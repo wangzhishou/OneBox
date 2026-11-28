@@ -73,6 +73,12 @@ sealed interface RobotMotion {
 
     /** 开心蹦跳欢呼（双击反馈：向上弹跳 + 双臂高举 + 弯弯笑眼 ^ ^） */
     data object HappyJump : RobotMotion
+
+    /** 撞击屏幕边缘反弹反馈（受惊歪头 + 双臂张开回弹） */
+    data class Bounced(
+        val impactDirectionX: Float = 0f,
+        val impactDirectionY: Float = 0f,
+    ) : RobotMotion
 }
 
 /**
@@ -191,6 +197,9 @@ class RobotPoseSampler internal constructor(
     private val walkingBlend: State<Float>,
     private val wavingBlend: State<Float>,
     private val happyJumpBlend: State<Float>,
+    private val bouncedBlend: State<Float>,
+    private val bounceDirX: State<Float>,
+    private val bounceDirY: State<Float>,
     private val walkDirection: State<Float>,
     private val walkLookY: State<Float>,
 ) {
@@ -207,24 +216,29 @@ class RobotPoseSampler internal constructor(
         val walking = walkingBlend.value
         val waving = wavingBlend.value
         val happyJump = happyJumpBlend.value
+        val bounced = bouncedBlend.value
+        val bDirX = bounceDirX.value.coerceIn(-1f, 1f)
+        val bDirY = bounceDirY.value.coerceIn(-1f, 1f)
         val dirX = walkDirection.value.coerceIn(-1f, 1f)
         val dirY = walkLookY.value.coerceIn(-1f, 1f)
 
-        // 1. 身体起伏与前倾：悬浮正弦呼吸 + 行走迈步弹跳 + 开心跳跃
+        // 1. 身体起伏与前倾：悬浮正弦呼吸 + 行走迈步弹跳 + 开心跳跃 + 撞边回弹
         val hoverAmp = 0.026f * (1f - 0.55f * sleeping) + 0.006f * streaming
         val hoverY = sin(phase) * hoverAmp + 0.018f * sleeping
         val walkBounceY = -abs(sin(walkP)) * 0.026f
         val happyJumpY = -abs(sin(walkP * 1.15f)) * 0.095f
+        val bounceLiftY = -bDirY * 0.045f * bounced
         val baseY = hoverY * (1f - walking) + walkBounceY * walking
-        val offsetYFraction = baseY * (1f - happyJump) + happyJumpY * happyJump
-        val bodyTiltDeg = dirX * 9.5f * walking + sin(walkP * 1.15f) * 5f * happyJump
+        val offsetYFraction = baseY * (1f - happyJump) + happyJumpY * happyJump + bounceLiftY
+        val bodyTiltDeg = dirX * 9.5f * walking + sin(walkP * 1.15f) * 5f * happyJump - bDirX * 14f * bounced
 
         // 2. 头部柔和歪头与自然眨眼
         val baseHeadTilt = cos(phase) * (3.2f * (1f - 0.65f * sleeping) + 1.8f * streaming)
         val headTiltDeg = baseHeadTilt * (1f - waving) * (1f - happyJump) +
             (6f + sin(phase * 2f) * 3f) * waving +
             (sin(walkP * 1.15f) * 8f) * happyJump -
-            dirX * 3.5f * walking
+            dirX * 3.5f * walking +
+            bDirX * 10f * bounced
 
         val blinkScaleY = when {
             blinkT < 0.94f -> 1f
@@ -245,9 +259,9 @@ class RobotPoseSampler internal constructor(
         val cheerLeftArm = 148f + sin(walkP * 2f) * 14f
         val cheerRightArm = -148f - sin(walkP * 2f) * 14f
 
-        val leftArmAngle = baseLeftArm * (1f - happyJump) + cheerLeftArm * happyJump
-        val rightArmAngle = (baseRightArm * (1f - waving) + wavingRightArm * waving) * (1f - happyJump) +
-            cheerRightArm * happyJump
+        val leftArmAngle = (baseLeftArm * (1f - happyJump) + cheerLeftArm * happyJump) * (1f - bounced) + 64f * bounced
+        val rightArmAngle = ((baseRightArm * (1f - waving) + wavingRightArm * waving) * (1f - happyJump) +
+            cheerRightArm * happyJump) * (1f - bounced) - 64f * bounced
 
         // 4. 左右双腿（绕髋关节交替摆动 + 抬腿）
         val leftLegAngle = -sin(walkP) * 26f * walking
@@ -320,7 +334,7 @@ fun rememberRobotPoseSampler(
     )
 
     val gearDurationMillis = when (motion) {
-        RobotMotion.Streaming, RobotMotion.HappyJump -> 1500
+        RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> 1500
         RobotMotion.Sleeping -> 9000
         is RobotMotion.Walking -> 2200
         RobotMotion.Idle, RobotMotion.Waving -> 3600
@@ -356,13 +370,13 @@ fun rememberRobotPoseSampler(
     )
 
     val targetEyeColor = when (motion) {
-        RobotMotion.Streaming, RobotMotion.HappyJump -> palette.eyeStreaming
+        RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> palette.eyeStreaming
         RobotMotion.Sleeping -> palette.eyeSleeping
         RobotMotion.Idle, is RobotMotion.Walking, RobotMotion.Waving -> palette.eyeIdle
     }
     val eyePulseDuration = when (motion) {
         RobotMotion.Sleeping -> 1400
-        RobotMotion.Streaming, RobotMotion.HappyJump -> 480
+        RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> 480
         else -> 900
     }
     val eyeColor = transition.animateColor(
@@ -400,6 +414,21 @@ fun rememberRobotPoseSampler(
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "happyJumpBlend",
     )
+    val bouncedBlend = animateFloatAsState(
+        targetValue = if (motion is RobotMotion.Bounced) 1f else 0f,
+        animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+        label = "bouncedBlend",
+    )
+    val bounceDirX = animateFloatAsState(
+        targetValue = (motion as? RobotMotion.Bounced)?.impactDirectionX?.coerceIn(-1f, 1f) ?: 0f,
+        animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+        label = "bounceDirX",
+    )
+    val bounceDirY = animateFloatAsState(
+        targetValue = (motion as? RobotMotion.Bounced)?.impactDirectionY?.coerceIn(-1f, 1f) ?: 0f,
+        animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+        label = "bounceDirY",
+    )
     val walkDirection = animateFloatAsState(
         targetValue = (motion as? RobotMotion.Walking)?.direction?.coerceIn(-1f, 1f) ?: 0f,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
@@ -423,6 +452,9 @@ fun rememberRobotPoseSampler(
         walkingBlend,
         wavingBlend,
         happyJumpBlend,
+        bouncedBlend,
+        bounceDirX,
+        bounceDirY,
         walkDirection,
         walkLookY,
     ) {
@@ -438,6 +470,9 @@ fun rememberRobotPoseSampler(
             walkingBlend = walkingBlend,
             wavingBlend = wavingBlend,
             happyJumpBlend = happyJumpBlend,
+            bouncedBlend = bouncedBlend,
+            bounceDirX = bounceDirX,
+            bounceDirY = bounceDirY,
             walkDirection = walkDirection,
             walkLookY = walkLookY,
         )

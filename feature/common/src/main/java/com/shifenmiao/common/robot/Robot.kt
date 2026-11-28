@@ -35,6 +35,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +55,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,6 +70,7 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.shapes.DownArrowBubbleShape
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import kotlinx.coroutines.delay
 
 /** 气泡区域固定高度（含下箭头），机器人出现/消失时布局不跳动 */
 private val BUBBLE_AREA_HEIGHT = 56.dp
@@ -99,11 +100,16 @@ fun FloatingRobot(
      * - 非空字符串：截取末尾最多 [BUBBLE_MAX_CHARS] 字符展示
      */
     streamingMessage: String? = null,
-    /** 拖动中自动切换至行走姿态，并随拖动方向驱动身体前倾与眼球注视 */
+    /** 拖动/甩动中自动切换至行走姿态，并随速度驱动身体前倾与眼球注视 */
     isDragging: Boolean = false,
     dragDirectionX: Float = 0f,
     dragDirectionY: Float = 0f,
     dragSpeed: Float = 1f,
+    /** 外部事件（如撞击屏幕边缘反弹）触发的瞬时动作反馈 */
+    externalBurstMotion: RobotMotion? = null,
+    externalBurstToken: Int = 0,
+    /** 可热切换的角色皮肤渲染器，默认使用 [AssistantAvatarRegistry.activeRenderer] */
+    avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
 ) {
     val isStreaming = streamingMessage != null
     val bubbleTipState = rememberBubbleTipState()
@@ -112,12 +118,43 @@ fun FloatingRobot(
     var burstMotion by remember { mutableStateOf<RobotMotion?>(null) }
     var burstToken by remember { mutableIntStateOf(0) }
 
-    // 短促互动反馈计时器：单击招手（750ms）、双击开心跳跃（850ms）后自动恢复常态
+    // 接收外部瞬时动作（例如撞边反弹）
+    LaunchedEffect(externalBurstToken) {
+        if (externalBurstToken > 0 && externalBurstMotion != null) {
+            burstMotion = externalBurstMotion
+            burstToken++
+        }
+    }
+
+    // 短促互动反馈计时器：撞边反弹（320ms）、单击招手（750ms）、双击开心跳跃（850ms）后自动恢复常态
     LaunchedEffect(burstToken) {
         val activeBurst = burstMotion ?: return@LaunchedEffect
-        val durationMs = if (activeBurst == RobotMotion.HappyJump) 850L else 750L
+        val durationMs = when (activeBurst) {
+            RobotMotion.HappyJump -> 850L
+            is RobotMotion.Bounced -> 320L
+            else -> 750L
+        }
         delay(durationMs)
         burstMotion = null
+    }
+
+    // 当机器人在默认位置展开显示且未处于流式/拖动时，允许已注册的自定义气泡插件（如天气/AI 每日物语）触发一次问候
+    LaunchedEffect(robotState.visible, robotState.hasBeenDragged, isStreaming, isDragging) {
+        if (robotState.visible && !robotState.hasBeenDragged && !isStreaming && !isDragging) {
+            val customTip = AssistantTipRegistry.nextMessage(
+                AssistantTipContext(
+                    isAtDefaultPosition = true,
+                    isOutsideChatView = isOutsideChatView,
+                )
+            )
+            if (customTip != null) {
+                customTip.motion?.let {
+                    burstMotion = it
+                    burstToken++
+                }
+                bubbleTipState.showCustomMessage(customTip)
+            }
+        }
     }
 
     LaunchedEffect(isStreaming, isOutsideChatView, bubbleTipState) {
@@ -161,8 +198,7 @@ fun FloatingRobot(
         {
             visualMode = RobotVisualMode.Normal
             burstMotion = RobotMotion.HappyJump
-            burstToken++
-            Unit
+            burstToken += 1
         }
     }
 
@@ -172,7 +208,7 @@ fun FloatingRobot(
             .width(robotState.size),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        // ── ② 模块化原生 Canvas 机器人主体：与气泡独立，流式时被 Compose 跳过重组 ────
+        // ── ② 可换肤助手主体：与气泡独立，流式时被 Compose 跳过重组 ────
         RobotBody(
             robotState = robotState,
             visualMode = visualMode,
@@ -181,12 +217,13 @@ fun FloatingRobot(
             dragDirectionX = dragDirectionX,
             dragDirectionY = dragDirectionY,
             dragSpeed = dragSpeed,
+            avatarRenderer = avatarRenderer,
             onTap = stableOnTap,
             onDoubleTap = stableOnDoubleTap,
         )
 
         SleepIndicator(
-            isVisible = visualMode == RobotVisualMode.Sleeping,
+            isVisible = visualMode == RobotVisualMode.Sleeping && !isDragging,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 28.dp, end = 6.dp),
@@ -227,6 +264,7 @@ private fun FloatingRobotBubble(
         streamingMessage.length <= BUBBLE_MAX_CHARS -> streamingMessage
         else -> "…${streamingMessage.takeLast(BUBBLE_MAX_CHARS - 1)}"
     }
+    val bubbleClickAction = if (isStreaming) null else bubbleTipState.currentAction
 
     // 固定高度保证机器人位置不随气泡出现/消失而抖动
     AnimatedVisibility(
@@ -234,12 +272,12 @@ private fun FloatingRobotBubble(
         enter = fadeIn(tween(200)) + slideInVertically(tween(200)) { -it / 2 },
         exit = fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 2 },
     ) {
-        BubbleContainer {
+        BubbleContainer(onClick = bubbleClickAction) {
             if (isStreaming) {
                 // 流式模式：滚动文字动画（新文本从下方滚入）
                 RollingText(text = message)
             } else {
-                // 默认轮播：静态文字
+                // 默认轮播或插件自定义提示：静态文字
                 Text(
                     text = message,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -262,8 +300,6 @@ private fun RollingText(text: String) {
     AnimatedContent(
         targetState = text,
         transitionSpec = {
-            // 新文本：从下方淡入 + 向上滑入
-            // 旧文本：向上淡出
             (fadeIn(tween(120)) + slideInVertically(tween(100)) { it / 2 })
                 .togetherWith(fadeOut(tween(80)))
                 .using(SizeTransform(clip = true))
@@ -283,7 +319,10 @@ private fun RollingText(text: String) {
 
 /** 气泡外壳：带下箭头的 glass 背景容器 */
 @Composable
-private fun BubbleContainer(content: @Composable () -> Unit) {
+private fun BubbleContainer(
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     Box(
         modifier = Modifier
             .glassBackground(
@@ -291,6 +330,7 @@ private fun BubbleContainer(content: @Composable () -> Unit) {
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = DownArrowBubbleShape(8.dp),
             )
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -299,7 +339,7 @@ private fun BubbleContainer(content: @Composable () -> Unit) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 模块化机器人主体：骨骼姿态见 RobotRig.kt，各部件绘制见 RobotParts.kt
+// 可换肤助手主体：角色抽象见 AssistantAvatar.kt，骨骼见 RobotRig.kt，部件见 RobotParts.kt
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -311,10 +351,12 @@ private fun RobotBody(
     dragDirectionX: Float,
     dragDirectionY: Float,
     dragSpeed: Float,
+    avatarRenderer: AssistantAvatarRenderer,
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
 ) {
     val motion = when {
+        burstMotion is RobotMotion.Bounced -> burstMotion
         isDragging -> RobotMotion.Walking(
             direction = dragDirectionX,
             speed = dragSpeed,
@@ -337,8 +379,9 @@ private fun RobotBody(
             },
         contentAlignment = Alignment.Center,
     ) {
-        ModularRobotCanvas(
+        ActiveAssistantAvatar(
             motion = motion,
+            renderer = avatarRenderer,
             modifier = Modifier.fillMaxSize(),
         )
     }

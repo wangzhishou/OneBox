@@ -33,7 +33,11 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -42,6 +46,8 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.shifenmiao.common.robot.ActiveAssistantAvatar
+import com.shifenmiao.common.robot.RobotMotion
 import com.t8rin.logger.Logger.makeLog
 import kotlin.math.abs
 
@@ -144,8 +150,14 @@ class FloatingRobotService : Service() {
 
         val composeView = ComposeView(this).apply {
             setContent {
-                makeLog{ "FloatingRobotService setContent" }
-//                FloatingRobot()
+                makeLog { "FloatingRobotService setContent" }
+                MaterialTheme {
+                    // 直接复用全局角色注册表中的当前助手形象，与 App 内保持完全一致
+                    ActiveAssistantAvatar(
+                        motion = RobotMotion.Idle,
+                        modifier = Modifier.size(108.dp),
+                    )
+                }
             }
         }
 

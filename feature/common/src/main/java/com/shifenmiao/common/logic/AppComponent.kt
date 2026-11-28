@@ -589,25 +589,34 @@ class AppComponent @AssistedInject internal constructor(
         }
     }
 
-    fun setRobotScale(collapsedFraction: Float) {
+    fun setRobotScale(scale: Float) {
         componentScope.launch {
             _robotState.value = _robotState.value.copy(
-                scale = collapsedFraction
+                scale = scale
             )
         }
     }
 
     fun toggleRobotVisibility(b: Boolean) {
         componentScope.launch {
-            if (b) {
-                setRobotIsMenuExpanded(false)
-                setRobotScale(0.6f)
-            }
             if (!_robotState.value.hasBeenDragged) {
                 _robotState.value = _robotState.value.copy(
-                    visible = b
+                    visible = b,
+                    scale = 1f,
                 )
             }
+        }
+    }
+
+    /** 甩动机器人飞出屏幕顶部时收起隐藏，并重置拖动标记以便下次展开标题栏时自然归位 */
+    fun dismissRobotByFling() {
+        componentScope.launch {
+            _robotState.value = _robotState.value.copy(
+                visible = false,
+                isDragging = false,
+                hasBeenDragged = false,
+                scale = 1f,
+            )
         }
     }
 
@@ -622,7 +631,8 @@ class AppComponent @AssistedInject internal constructor(
         componentScope.launch {
             if (!_robotState.value.disabled) {
                 _robotState.value = _robotState.value.copy(
-                    visible = true
+                    visible = true,
+                    scale = 1f,
                 )
             }
         }
@@ -637,13 +647,8 @@ class AppComponent @AssistedInject internal constructor(
     }
 
     fun setRobotIsMenuExpanded(b: Boolean) {
-        componentScope.launch {
-            if (b) {
-                setRobotScale(1f)
-            } else {
-                setRobotScale(0.6f)
-            }
-        }
+        // 原生机器人已按实际尺寸绘制，不再缩放至 0.6f
+        setRobotScale(1f)
     }
 
     fun setRobotHasBeenDragged(b: Boolean) {

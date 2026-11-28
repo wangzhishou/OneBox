@@ -63,6 +63,9 @@ class BubbleTipState(
     var currentMessage by mutableStateOf(defaultMessage)
         private set
 
+    var currentAction by mutableStateOf<(() -> Unit)?>(null)
+        private set
+
     fun markUserClicked() {
         hasUserClicked = true
         hide()
@@ -70,12 +73,23 @@ class BubbleTipState(
 
     suspend fun showCompletedHint() {
         currentMessage = completedMessage
+        currentAction = null
         isVisible = true
         delay(COMPLETION_HINT_DURATION_MILLIS.milliseconds)
         hide()
     }
 
+    /** 展示由 [AssistantTipProvider] 插件产出的自定义消息（如天气播报、AI 每日物语） */
+    suspend fun showCustomMessage(message: AssistantBubbleMessage) {
+        currentMessage = message.text
+        currentAction = message.onClick
+        isVisible = true
+        delay(message.durationMillis.coerceAtLeast(1200L).milliseconds)
+        hide()
+    }
+
     fun hide() {
         isVisible = false
+        currentAction = null
     }
 }

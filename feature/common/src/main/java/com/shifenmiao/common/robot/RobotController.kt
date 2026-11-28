@@ -111,8 +111,8 @@ object RobotController {
             val robotBodySize = appComponent.robotState.value.size.toPx()
             val robotContainerHeight = ROBOT_CONTAINER_HEIGHT.toPx()
 
-            // Scale: expanded 100%, collapsed 60%
-            val targetScale = 1.0f - (collapsedFraction * 0.4f)
+            // 原生机器人始终保持实际尺寸（不再因折叠或拖动缩小至 0.6f）
+            val targetScale = 1f
 
             // AppBar 视觉垂直中心
             val appBarCenterY = appBarTop + currentAppBarHeightPx / 2f

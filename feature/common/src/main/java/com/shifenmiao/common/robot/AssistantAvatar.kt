@@ -1,0 +1,116 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+ */
+
+package com.shifenmiao.common.robot
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+
+/**
+ * 助手形象渲染器抽象接口。
+ *
+ * 将“助手皮肤/角色绘制”与“拖拽物理、气泡插件、App 内/全局悬浮窗宿主”彻底解耦。
+ * 以后新增小猫、太空人、像素龙等角色，只需实现本接口并注册到 [AssistantAvatarRegistry]，
+ * 无需改动拖拽、甩动反弹、气泡或系统级悬浮窗服务代码。
+ */
+@Stable
+interface AssistantAvatarRenderer {
+    /** 角色唯一标识（用于持久化用户选择的皮肤） */
+    val id: String
+
+    /** 角色展示名称 */
+    val displayName: String
+
+    /** 渲染角色本体（需响应 [motion] 驱动的待机、行走、招手、跳跃、撞边反弹等状态） */
+    @Composable
+    fun Render(
+        motion: RobotMotion,
+        modifier: Modifier,
+        colorScheme: ColorScheme,
+        poseModifier: ((RobotPose) -> RobotPose)?,
+    )
+}
+
+/** 默认万宝盒小机器人形象实现 */
+object DefaultRobotAvatarRenderer : AssistantAvatarRenderer {
+    override val id: String = "onebox_robot_default"
+    override val displayName: String = "OneBox Robot"
+
+    @Composable
+    override fun Render(
+        motion: RobotMotion,
+        modifier: Modifier,
+        colorScheme: ColorScheme,
+        poseModifier: ((RobotPose) -> RobotPose)?,
+    ) {
+        ModularRobotCanvas(
+            motion = motion,
+            modifier = modifier,
+            colorScheme = colorScheme,
+            poseModifier = poseModifier,
+        )
+    }
+}
+
+/**
+ * 全局角色皮肤注册表（支持运行时热切换，App 内与全局悬浮窗 Service 共用同一套形象）。
+ */
+object AssistantAvatarRegistry {
+    private val renderers = LinkedHashMap<String, AssistantAvatarRenderer>().apply {
+        put(DefaultRobotAvatarRenderer.id, DefaultRobotAvatarRenderer)
+    }
+
+    var activeRenderer: AssistantAvatarRenderer by mutableStateOf(DefaultRobotAvatarRenderer)
+        private set
+
+    fun register(renderer: AssistantAvatarRenderer) {
+        renderers[renderer.id] = renderer
+    }
+
+    fun select(id: String): Boolean {
+        val target = renderers[id] ?: return false
+        activeRenderer = target
+        return true
+    }
+
+    fun all(): List<AssistantAvatarRenderer> = renderers.values.toList()
+}
+
+/** 便捷入口：使用当前激活的 [AssistantAvatarRenderer] 渲染助手 */
+@Composable
+fun ActiveAssistantAvatar(
+    motion: RobotMotion,
+    modifier: Modifier = Modifier,
+    renderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
+    colorScheme: ColorScheme = MaterialTheme.colorScheme,
+    poseModifier: ((RobotPose) -> RobotPose)? = null,
+) {
+    renderer.Render(
+        motion = motion,
+        modifier = modifier,
+        colorScheme = colorScheme,
+        poseModifier = poseModifier,
+    )
+}
