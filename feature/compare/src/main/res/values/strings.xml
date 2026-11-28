@@ -3,4 +3,26 @@
     <string name="swap_images">Swap images</string>
     <string name="rotate_images">Rotate images</string>
     <string name="toggle_image_labels">Toggle image labels</string>
+    <string name="compare_start_title">Compare two images</string>
+    <string name="compare_start_subtitle">Pick image A and image B individually, or select a pair at once</string>
+    <string name="compare_slot_a">Image A (Reference)</string>
+    <string name="compare_slot_b">Image B (Compare)</string>
+    <string name="compare_slot_hint">Tap to pick</string>
+    <string name="compare_pick_pair">Pick 2 at once</string>
+    <string name="compare_replace_a">Replace A</string>
+    <string name="compare_replace_b">Replace B</string>
+    <string name="compare_auto_align">Auto align</string>
+    <string name="compare_aligning">Aligning…</string>
+    <string name="compare_aligned">Aligned</string>
+    <string name="compare_align_failed">Not enough matching features</string>
+    <string name="compare_param_position">Split %1$d%%</string>
+    <string name="compare_param_opacity">Opacity %1$d%%</string>
+    <string name="compare_param_sensitivity">Sensitivity %1$d</string>
+    <string name="compare_tap_hint">Tap image to switch A / B</string>
+    <string name="compare_mode_slide">Slide</string>
+    <string name="compare_mode_side_by_side">Split</string>
+    <string name="compare_mode_tap">Tap</string>
+    <string name="compare_mode_transparency">Blend</string>
+    <string name="compare_mode_diff">Diff</string>
+    <string name="compare_immersive">Fullscreen</string>
 </resources>
