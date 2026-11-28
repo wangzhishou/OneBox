@@ -138,13 +138,12 @@ internal object ImageLoaderModule {
                 add(AnimatedWebPDecoder.Factory())
             }
             add(ResvgDecoder.Factory())
-            add(HeifDecoder.Factory())
-            add(AnimatedJxlDecoder.Factory())
+            // app/build.gradle.kts 已剔除 libheif / libjxl / libdjvu-coder 原生库，
+            // 不再注册对应解码器以减少每次图片解码的无效探测开销。
             add(Jpeg2000Decoder.Factory())
             add(TiffDecoder.Factory())
             add(QoiDecoder.Factory())
             add(PsdDecoder.Factory())
-            add(DjvuDecoder.Factory())
             add(Base64Fetcher.Factory())
             add(PdfDecoder.Factory())
             if (BuildConfig.DEBUG) add(TimeMeasureInterceptor)

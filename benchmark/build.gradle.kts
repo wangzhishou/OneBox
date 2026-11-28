@@ -31,7 +31,7 @@ plugins {
 }
 
 android {
-    namespace = "ru.tech.imageresizershrinker.benchmark"
+    namespace = "com.shifenmiao.app.benchmark"
     compileSdk = libs.versions.androidCompileSdk.get().toIntOrNull()
 
     defaultConfig {
@@ -46,29 +46,30 @@ android {
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
 
-    kotlinOptions {
-        jvmTarget = libs.versions.jvmTarget.get()
-    }
-
-    buildTypes {
-        // This benchmark buildType is used for benchmarking, and should function like your
-        // release build (for example, with minification on). It"s signed with a debug key
-        // for easy local/CI testing.
-        create("benchmark") {
-            isDebuggable = true
-            signingConfig = getByName("debug").signingConfig
-            matchingFallbacks += listOf("release")
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(libs.versions.jvmTarget.get()))
         }
     }
 
-    flavorDimensions += listOf("app")
+    flavorDimensions += listOf("app", "abi")
     productFlavors {
+        create("onebox") { dimension = "app" }
+        create("google") { dimension = "app" }
         create("foss") { dimension = "app" }
-        create("market") { dimension = "app" }
+        create("xiaomi") { dimension = "app" }
+        create("yyb") { dimension = "app" }
+        create("oppo") { dimension = "app" }
+        create("vivo") { dimension = "app" }
+        create("huawei") { dimension = "app" }
+        create("arm64") { dimension = "abi" }
     }
 
     targetProjectPath = ":app"
-    experimentalProperties["android.experimental.self-instrumenting"] = true
+}
+
+baselineProfile {
+    useConnectedDevices = true
 }
 
 dependencies {
@@ -76,10 +77,4 @@ dependencies {
     implementation(libs.espresso)
     implementation(libs.uiautomator)
     implementation(libs.benchmark.macro.junit4)
-}
-
-androidComponents {
-    beforeVariants(selector().all()) {
-        it.enable = it.buildType == "benchmark"
-    }
 }

@@ -76,7 +76,6 @@ class AppApplication : BaseApplication() {
 
         Wechat.applyChannelEnabled(enabled = AppBuildConfig.ENABLE_WECHAT)
         NetworkBuilder.setBaseUrl(AppBuildConfig.API_BASE_URL)
-        tryInvokeGoogleChannelInitializer()
 
         StartupTrace.addFileSink(File(cacheDir, "startup_trace.log"))
         StartupTrace.addSink { entry ->
@@ -260,6 +259,7 @@ class AppApplication : BaseApplication() {
      * 用反射避免在 main 源集里硬引用 google-only 类, 国内 flavor 编译时找不到类也不报错.
      */
     private fun tryInvokeGoogleChannelInitializer() {
+        if (!AppBuildConfig.ENABLE_GMS) return
         runCatching {
             val cls = Class.forName("com.shifenmiao.app.channel.GoogleChannelInitializer")
             // GoogleChannelInitializer 是 Kotlin object, tryInit 是单例的实例方法,
@@ -275,9 +275,10 @@ class AppApplication : BaseApplication() {
     /**
      * google 渠道 FCM token 冷启动补报 (src/google/ 源集, 反射调用)。
      * 必须在 MMKV.initialize 之后调用(只挂在 startBackgroundInitIfNeeded 里);
-     * 国内 flavor 没有该类, runCatching 静默跳过。
+     * 非 google flavor 直接短路返回，避免冷启动反射抛 ClassNotFoundException。
      */
     private fun tryUploadFcmToken() {
+        if (!AppBuildConfig.ENABLE_GMS) return
         runCatching {
             val cls = Class.forName("com.shifenmiao.app.push.FcmTokenUploader")
             val instance = cls.getDeclaredField("INSTANCE").get(null)

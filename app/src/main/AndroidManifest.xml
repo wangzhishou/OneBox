@@ -368,6 +368,19 @@
             android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
             tools:node="remove" />
 
+        <!-- 启动优化: 本应用未使用 WorkManager，移除其 App Startup 自动初始化器，
+             避免冷启动在 Application.onCreate 前同步初始化 WorkManager 数据库与线程池。 -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
     </application>
 
 </manifest>
