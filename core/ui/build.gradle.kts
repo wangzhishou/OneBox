@@ -153,7 +153,6 @@ dependencies {
     implementation(projects.core.interfaces)
     implementation(project(":core:storage"))
     implementation(libs.org.greenrebot.eventbus)
-    implementation(libs.com.airbnb.lottie)
 
     api(libs.squircle.shape)
 

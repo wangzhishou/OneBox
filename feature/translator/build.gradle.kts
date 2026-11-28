@@ -34,6 +34,5 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.storage)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.com.airbnb.lottie)
     "arm64Api"(libs.com.tencent.mmkv)
 }

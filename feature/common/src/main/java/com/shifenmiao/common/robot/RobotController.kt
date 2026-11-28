@@ -39,12 +39,6 @@ object RobotController {
     /** 机器人可点击区域与搜索按钮之间的间距，避免挡住搜索。 */
     private val searchButtonGap = 16.dp
 
-    /**
-     * 默认 Y 在标题栏视觉中心之上再抬一段。
-     * 机器人主体偏下，居中时下缘会盖住标题栏下面的分类导航。
-     */
-    private val robotTopLift = 28.dp
-
     fun updateSearchAnchor(leftPx: Float, rightPx: Float) {
         searchAnchorLeftPx = leftPx
         searchAnchorRightPx = rightPx
@@ -113,37 +107,33 @@ object RobotController {
             val appBarTop = positionInRoot.y
             val appBarRight = positionInRoot.x + coordinates.size.width
 
-            // Robot's *layout* size (unscaled)
-            val robotLayoutSize = appComponent.robotState.value.size.toPx()
+            // FloatingRobot 真实布局宽高（宽 = robotState.size，高 = ROBOT_CONTAINER_HEIGHT）
+            val robotBodySize = appComponent.robotState.value.size.toPx()
+            val robotContainerHeight = ROBOT_CONTAINER_HEIGHT.toPx()
 
             // Scale: expanded 100%, collapsed 60%
             val targetScale = 1.0f - (collapsedFraction * 0.4f)
 
-            // Visual size (scaled)
-            val visualRobotSize = robotLayoutSize * targetScale
-
-            // AppBar vertical center uses the approximated visual height.
+            // AppBar 视觉垂直中心
             val appBarCenterY = appBarTop + currentAppBarHeightPx / 2f
 
-            val targetTopLeftY = appBarCenterY - visualRobotSize / 2f + topOffsetPx - robotTopLift.toPx()
+            // RobotBody 贴底居中在 FloatingRobot 容器内，视觉中心位于容器顶部以下 (containerHeight - bodySize / 2)
+            val bodyCenterFromContainerTop = robotContainerHeight - robotBodySize / 2f
+            val targetTopLeftY = appBarCenterY - bodyCenterFromContainerTop + topOffsetPx
 
-            // IMPORTANT:
-            // FloatingRobotDragController maps percent to an extended range:
-            //   min = -robotSize/2; max = container - robotSize/2
-            // RobotController must compute percent using the same contract,
-            // otherwise the robot will not align with the intended center.
-            val minX = -robotLayoutSize / 2f
-            val maxX = screenWidth - robotLayoutSize / 2f
+            // 与 FloatingRobotDragController 使用完全一致的宽高映射区间，消除原先 130dp/160dp 错位
+            val minX = -robotBodySize / 2f
+            val maxX = screenWidth - robotBodySize / 2f
             val xRange = (maxX - minX).takeIf { it > 0f } ?: 1f
 
-            val minY = -robotLayoutSize / 2f
-            val maxY = screenHeight - robotLayoutSize / 2f
+            val minY = -robotContainerHeight / 2f
+            val maxY = screenHeight - robotContainerHeight / 2f
             val yRange = (maxY - minY).takeIf { it > 0f } ?: 1f
 
             val finalY = targetTopLeftY.coerceIn(minY, maxY)
             val percentY = ((finalY - minY) / yRange).coerceIn(0f, 1f)
 
-            // X 跟搜索按钮走，不跟屏幕宽度百分比走：可点击区域贴在按钮朝标题的一侧，并留出间距。
+            // X 跟搜索按钮走，贴在搜索按钮朝标题的一侧并留出间距
             val anchorLeft = searchAnchorLeftPx
             val anchorRight = searchAnchorRightPx
             val appBarLeft = positionInRoot.x
@@ -158,12 +148,12 @@ object RobotController {
                 val searchCenterX = (anchorLeft + anchorRight) / 2f
                 val appBarCenterX = (appBarLeft + appBarRight) / 2f
                 if (searchCenterX >= appBarCenterX) {
-                    (anchorLeft - gapPx) - robotLayoutSize
+                    (anchorLeft - gapPx) - robotBodySize
                 } else {
                     anchorRight + gapPx
                 }
             } else {
-                (appBarRight - 80.dp.toPx()) - robotLayoutSize
+                (appBarRight - 80.dp.toPx()) - robotBodySize
             }
 
             val finalX = targetTopLeftX.coerceIn(minX, maxX)

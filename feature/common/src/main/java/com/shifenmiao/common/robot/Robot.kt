@@ -22,10 +22,9 @@ package com.shifenmiao.common.robot
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateColor
-import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.StartOffsetType
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -40,6 +39,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,37 +48,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.airbnb.lottie.LottieProperty
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.rememberLottieComposition
-import com.airbnb.lottie.compose.rememberLottieDynamicProperties
-import com.airbnb.lottie.compose.rememberLottieDynamicProperty
-import com.wanbaohe.base.ui.shapes.DownArrowBubbleShape
 import com.shifenmiao.core.R
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.shapes.DownArrowBubbleShape
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 
 /** 气泡区域固定高度（含下箭头），机器人出现/消失时布局不跳动 */
-private val BUBBLE_AREA_HEIGHT = 64.dp
+private val BUBBLE_AREA_HEIGHT = 56.dp
+
+/** FloatingRobot 整体容器高度（气泡区 + 机器人主体），与 RobotController 定位共用单一真相源 */
+internal val ROBOT_CONTAINER_HEIGHT = 152.dp
 
 /** 气泡内最多显示的字符数，防止布局溢出 */
 private const val BUBBLE_MAX_CHARS = 30
@@ -150,11 +145,11 @@ fun FloatingRobot(
 
     Box(
         modifier = modifier
-            .height(160.dp)
+            .height(ROBOT_CONTAINER_HEIGHT)
             .width(robotState.size),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        // ── ② Lottie 机器人主体：与气泡独立，流式时被 Compose 跳过重组 ────
+        // ── ② 模块化原生 Canvas 机器人主体：与气泡独立，流式时被 Compose 跳过重组 ────
         RobotBody(
             robotState = robotState,
             visualMode = visualMode,
@@ -276,7 +271,7 @@ private fun BubbleContainer(content: @Composable () -> Unit) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Lottie 机器人主体：独立 composable，流式输出时参数不变 → Compose 跳过重组
+// 模块化机器人主体：骨骼姿态见 RobotRig.kt，各部件绘制见 RobotParts.kt
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -286,8 +281,11 @@ private fun RobotBody(
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
 ) {
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.robot))
-    val dynamicProperties = rememberRobotDynamicProperties(visualMode = visualMode)
+    val motion = when (visualMode) {
+        RobotVisualMode.Normal -> RobotMotion.Idle
+        RobotVisualMode.Streaming -> RobotMotion.Streaming
+        RobotVisualMode.Sleeping -> RobotMotion.Sleeping
+    }
 
     Box(
         modifier = Modifier
@@ -300,10 +298,9 @@ private fun RobotBody(
             },
         contentAlignment = Alignment.Center,
     ) {
-        LottieAnimation(
-            composition = composition,
-            iterations = LottieConstants.IterateForever,
-            dynamicProperties = dynamicProperties,
+        ModularRobotCanvas(
+            motion = motion,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -395,131 +392,3 @@ fun AnimatedBubbleTip(message: String, isVisible: Boolean) {
         }
     }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Lottie 动态属性：眼睛颜色在流式时脉冲，其余属性恒定
-// ─────────────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun rememberRobotDynamicProperties(visualMode: RobotVisualMode = RobotVisualMode.Normal) =
-    with(MaterialTheme.colorScheme) {
-        // 只对眼睛颜色做动画；initial==target 时 InfiniteTransition 不触发额外重组
-        val eyeTransition = rememberInfiniteTransition(label = "robotEyePulse")
-        val targetEyeColor = when (visualMode) {
-            RobotVisualMode.Streaming -> tertiary
-            RobotVisualMode.Sleeping -> outlineVariant
-            RobotVisualMode.Normal -> primaryContainer
-        }
-        val pulseDurationMillis = when (visualMode) {
-            RobotVisualMode.Sleeping -> 1400
-            RobotVisualMode.Streaming -> 500
-            RobotVisualMode.Normal -> 500
-        }
-        val eyeColor by eyeTransition.animateColor(
-            initialValue = primaryContainer,
-            targetValue = targetEyeColor,
-            animationSpec = infiniteRepeatable(
-                animation = tween(pulseDurationMillis, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "eyeColor",
-        )
-        rememberLottieDynamicProperties(
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = primaryContainer.toArgb(),
-                keyPath = arrayOf("1 Outlines", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = primaryContainer.toArgb(),
-                keyPath = arrayOf("2 Outlines", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.STROKE_COLOR,
-                value = primaryContainer.toArgb(),
-                keyPath = arrayOf("3 Outlines", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = eyeColor.toArgb(),
-                keyPath = arrayOf("**", "RightEyeShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = eyeColor.toArgb(),
-                keyPath = arrayOf("**", "LeftEyeShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = onSurfaceVariant.toArgb(),
-                keyPath = arrayOf("**", "HeadEyeBgRight", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = onSurface.toArgb(),
-                keyPath = arrayOf("**", "HeadEyeBg", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = primaryContainer.toArgb(),
-                keyPath = arrayOf("**", "EarLeftShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = primaryContainer.toArgb(),
-                keyPath = arrayOf("**", "EarRightShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.GRADIENT_COLOR,
-                value = arrayOf(
-                    surfaceContainer.toArgb(),
-                    surfaceContainer.toArgb(),
-                    primaryContainer.toArgb()
-                ),
-                keyPath = arrayOf("**", "HeadBackground", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.GRADIENT_COLOR,
-                value = arrayOf(
-                    surfaceContainer.toArgb(),
-                    surfaceContainer.toArgb(),
-                    primaryContainer.toArgb()
-                ),
-                keyPath = arrayOf("**", "ArmLeftShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.GRADIENT_COLOR,
-                value = arrayOf(
-                    surfaceContainer.toArgb(),
-                    surfaceContainer.toArgb(),
-                    primaryContainer.toArgb()
-                ),
-                keyPath = arrayOf("**", "ArmRightShape", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = outlineVariant.toArgb(),
-                keyPath = arrayOf("**", "FooterBottom", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.COLOR,
-                value = outlineVariant.toArgb(),
-                keyPath = arrayOf("**", "BodyTop", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.STROKE_COLOR,
-                value = outlineVariant.toArgb(),
-                keyPath = arrayOf("**", "BodyTop", "**")
-            ),
-            rememberLottieDynamicProperty(
-                property = LottieProperty.GRADIENT_COLOR,
-                value = arrayOf(
-                    surfaceContainer.toArgb(),
-                    primaryContainer.toArgb(),
-                    surfaceContainer.toArgb()
-                ),
-                keyPath = arrayOf("**", "Body", "**")
-            ),
-        )
-    }

@@ -83,10 +83,6 @@ dependencies {
      * mmkv
      */
     "arm64Api"(libs.com.tencent.mmkv)
-    /**
-     * lottie
-     */
-    implementation(libs.com.airbnb.lottie)
 
     /**
      * Json

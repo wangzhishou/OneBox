@@ -50,8 +50,6 @@ dependencies {
     // 编辑器状态类型（NativeMarkdownEditorState）出现在 feature/common 的公开 API 里，必须 api 暴露
     api(projects.libs.richTextEditor)
 
-    implementation(libs.com.airbnb.lottie)
-
     // Coil 3
     api(libs.coil)
     api(libs.coil.compose)

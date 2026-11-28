@@ -36,9 +36,6 @@ dependencies {
     // Coil (AsyncImage)
     implementation(libs.coil.compose)
 
-    // Lottie
-    implementation(libs.com.airbnb.lottie)
-
     // OkHttp (HttpAction)
     implementation(libs.com.squareup.okhttp3.okhttp)
 

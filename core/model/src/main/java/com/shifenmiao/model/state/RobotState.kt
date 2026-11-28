@@ -31,9 +31,9 @@ data class RobotState(
      */
     val isInitialized: Boolean = false,
     /**
-     * 机器人大小
+     * 机器人主体区域大小（原生绘制无需 Lottie 大画布留白）
      */
-    val size: Dp = 130.dp,
+    val size: Dp = 108.dp,
     /**
      * 是否禁用机器人
      */

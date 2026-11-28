@@ -168,7 +168,6 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 com-tencent-mmkv = "com.tencent:mmkv:2.4.3"
 com-tencent-opensdk = "com.tencent.mm.opensdk:wechat-sdk-android:6.8.40"
 org-greenrebot-eventbus = "org.greenrobot:eventbus:3.3.1"
-com-airbnb-lottie = "com.airbnb.android:lottie-compose:6.7.1"
 androidx-security-crypto = { module = "androidx.security:security-crypto-ktx", version.ref = "androidxSecurityCrypto" }
 com-squareup-retrofit2-retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 com-squareup-retrofit2-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
