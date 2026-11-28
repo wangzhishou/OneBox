@@ -608,11 +608,13 @@ private fun ItemGrid(
                     VerticalStaggeredCard(
                         index = index,
                         useHomeColorCycle = true,
-                        modifier = Modifier.onSizeChanged { size ->
-                            if (size.height > 0) {
-                                siblingCardHeight = with(density) { size.height.toDp() }
-                            }
-                        },
+                        modifier = Modifier
+                            .animateItem()
+                            .onSizeChanged { size ->
+                                if (size.height > 0) {
+                                    siblingCardHeight = with(density) { size.height.toDp() }
+                                }
+                            },
                         itemListComponent = itemListComponent,
                         itemWithStats = item,
                         maxTitleLines = cardMaxTitleLines,
