@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">Choose a stitch mode</string>
+    <string name="stitch_start_subtitle">Pick a layout first, then select your photos to stitch</string>
+    <string name="stitch_start_pick_photos">Select photos</string>
+    <string name="stitch_preset_dedup">Long Screenshot</string>
+    <string name="stitch_preset_dedup_desc">Auto-detect and remove overlapping areas between screenshots</string>
+    <string name="stitch_preset_vertical">Vertical Stitch</string>
+    <string name="stitch_preset_vertical_desc">Stack photos top to bottom into a seamless long image</string>
+    <string name="stitch_preset_horizontal">Horizontal Stitch</string>
+    <string name="stitch_preset_horizontal_desc">Place photos side by side for panoramas or comparisons</string>
+    <string name="stitch_preset_grid">Grid Collage</string>
+    <string name="stitch_preset_grid_desc">Arrange multiple photos into neat rows and columns</string>
+    <string name="stitch_tab_layout">Layout</string>
+    <string name="stitch_tab_style">Style</string>
+    <string name="stitch_tab_images">Images (%1$d)</string>
+    <string name="stitch_auto_dedup">Auto-dedup overlap</string>
+    <string name="stitch_auto_dedup_sub">Match overlapping regions and trim status bars automatically</string>
+    <string name="stitch_dedup_banner">Same-width screenshots detected</string>
+    <string name="stitch_dedup_banner_action">Auto-dedup</string>
+    <string name="stitch_seam_title">Seam %1$d fine-tune</string>
+    <string name="stitch_seam_reset">Reset seams</string>
+    <string name="stitch_need_more_images">Add at least one more image to stitch and export</string>
+    <string name="stitch_export_scale">Output scale</string>
+</resources>

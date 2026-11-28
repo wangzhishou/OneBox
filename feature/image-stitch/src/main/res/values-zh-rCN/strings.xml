@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">选择拼接方式</string>
+    <string name="stitch_start_subtitle">先选好拼接场景，再挑选图片直接生成</string>
+    <string name="stitch_start_pick_photos">选图开始</string>
+    <string name="stitch_preset_dedup">长截图自动去重</string>
+    <string name="stitch_preset_dedup_desc">自动识别相邻截图重叠区域并裁掉重复状态栏</string>
+    <string name="stitch_preset_vertical">竖向长图</string>
+    <string name="stitch_preset_vertical_desc">自上而下无缝拼接多张图片</string>
+    <string name="stitch_preset_horizontal">横向拼接</string>
+    <string name="stitch_preset_horizontal_desc">左右并排拼接，适合对比图或宽幅图</string>
+    <string name="stitch_preset_grid">宫格拼图</string>
+    <string name="stitch_preset_grid_desc">按行列整齐排布多张照片</string>
+    <string name="stitch_tab_layout">布局</string>
+    <string name="stitch_tab_style">样式</string>
+    <string name="stitch_tab_images">图片 (%1$d)</string>
+    <string name="stitch_auto_dedup">长截图自动去重</string>
+    <string name="stitch_auto_dedup_sub">OpenCV 自动匹配重叠行并裁剪重复状态栏</string>
+    <string name="stitch_dedup_banner">检测到同宽连续截图</string>
+    <string name="stitch_dedup_banner_action">一键去重</string>
+    <string name="stitch_seam_title">接缝 %1$d 微调</string>
+    <string name="stitch_seam_reset">重置微调</string>
+    <string name="stitch_need_more_images">请再添加至少 1 张图片以完成拼接导出</string>
+    <string name="stitch_export_scale">输出缩放</string>
+</resources>

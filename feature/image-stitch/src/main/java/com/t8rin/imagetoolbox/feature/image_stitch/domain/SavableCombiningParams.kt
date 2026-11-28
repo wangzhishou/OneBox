@@ -34,7 +34,8 @@ data class SavableCombiningParams(
     val scaleSmallImagesToLarge: Boolean,
     val backgroundColor: Int,
     val fadingEdgesMode: Int?,
-    val alignment: StitchAlignment
+    val alignment: StitchAlignment,
+    val autoDedupOverlap: Boolean = false,
 )
 
 fun CombiningParams.toSavable() = SavableCombiningParams(
@@ -43,7 +44,8 @@ fun CombiningParams.toSavable() = SavableCombiningParams(
     scaleSmallImagesToLarge = scaleSmallImagesToLarge,
     backgroundColor = backgroundColor,
     fadingEdgesMode = fadingEdgesMode,
-    alignment = alignment
+    alignment = alignment,
+    autoDedupOverlap = autoDedupOverlap,
 )
 
 fun SavableCombiningParams.toParams() = CombiningParams(
@@ -52,5 +54,6 @@ fun SavableCombiningParams.toParams() = CombiningParams(
     scaleSmallImagesToLarge = scaleSmallImagesToLarge,
     backgroundColor = backgroundColor,
     fadingEdgesMode = fadingEdgesMode,
-    alignment = alignment
+    alignment = alignment,
+    autoDedupOverlap = autoDedupOverlap,
 )
