@@ -98,6 +98,9 @@
     <string name="markup_adjust_brightness">亮度</string>
     <string name="markup_adjust_contrast">对比度</string>
     <string name="markup_adjust_saturation">饱和度</string>
+    <string name="markup_adjust_exposure">曝光</string>
+    <string name="markup_adjust_temperature">色温</string>
+    <string name="markup_adjust_tint">色调</string>
     <string name="markup_reset">重置</string>
 
     <!-- 滤镜面板 -->
@@ -251,4 +254,75 @@
     <string name="markup_text_size_increase">增大字号</string>
     <string name="markup_text_clear_format">清除格式</string>
     <string name="markup_select_text_first">请先选中文字图层</string>
+
+    <!-- P1 旗舰能力：文字投影与预设、上下文快捷条、模板库、分屏对比 -->
+    <string name="markup_text_presets">一键样式</string>
+    <string name="markup_text_preset_clean">简洁黑字</string>
+    <string name="markup_text_preset_outline">白字黑边</string>
+    <string name="markup_text_preset_badge">红底胶囊</string>
+    <string name="markup_text_preset_gold">黑金高级</string>
+    <string name="markup_text_preset_highlight">荧光醒目</string>
+    <string name="markup_text_preset_shadow">柔和投影</string>
+    <string name="markup_text_shadow">投影</string>
+    <string name="markup_text_shadow_blur">模糊度</string>
+    <string name="markup_quick_replace_image">换图</string>
+    <string name="markup_quick_center">居中</string>
+    <string name="markup_quick_flip">镜像</string>
+    <string name="markup_quick_style">样式</string>
+    <string name="markup_templates_title">场景模板</string>
+    <string name="markup_templates_subtitle">精选版式一键开做，所有图层均可自由编辑</string>
+    <string name="markup_template_xhs_cover">小红书封面</string>
+    <string name="markup_template_wechat_header">公众号头图</string>
+    <string name="markup_template_daily_quote">朋友圈日签</string>
+    <string name="markup_template_tech_banner">深色科技横幅</string>
+    <string name="markup_template_story_poster">竖屏故事海报</string>
+    <string name="markup_template_promo_card">电商主图卡</string>
+    <string name="markup_compare_original_label">原图</string>
+    <string name="markup_compare_edited_label">效果</string>
+
+    <!-- P2 本地离线主体抠图 -->
+    <string name="markup_local_cutout_title">本地离线抠图（免费）</string>
+    <string name="markup_local_cutout_sub">端侧本地分割主体，不上传照片、不扣积分</string>
+    <string name="markup_local_cutout_badge">离线 · 免费</string>
+    <string name="markup_local_cutout_onnx_ready">端侧精抠已就绪</string>
+    <string name="markup_local_cutout_onnx_download">下载端侧人像精抠模型（~4.7 MB）</string>
+    <string name="markup_local_cutout_onnx_downloading">正在下载端侧模型 %1$d%%…</string>
+    <string name="markup_local_cutout_onnx_downloading_indeterminate">正在下载端侧模型…</string>
+    <string name="markup_local_cutout_onnx_download_done">端侧精抠模型已就绪，离线抠图已自动升级</string>
+    <string name="markup_local_cutout_onnx_download_failed">模型下载失败，当前仍可使用离线基础抠图</string>
+    <string name="markup_ai_cloud_section">云端高精度 AI</string>
+
+    <!-- 模板图层名称与默认文案 -->
+    <string name="markup_tpl_layer_tag">标签底色</string>
+    <string name="markup_tpl_layer_tag_text">标签文字</string>
+    <string name="markup_tpl_layer_headline">主标题</string>
+    <string name="markup_tpl_layer_subtitle">副标题</string>
+    <string name="markup_tpl_layer_accent_bar">强调色条</string>
+    <string name="markup_tpl_layer_title">标题</string>
+    <string name="markup_tpl_layer_frame">边框</string>
+    <string name="markup_tpl_layer_quote">金句正文</string>
+    <string name="markup_tpl_layer_signature">落款</string>
+    <string name="markup_tpl_layer_badge">角标底色</string>
+    <string name="markup_tpl_layer_badge_text">角标文字</string>
+    <string name="markup_tpl_layer_main_title">主标题</string>
+    <string name="markup_tpl_layer_tagline">标语</string>
+    <string name="markup_tpl_layer_top_label">顶部标签</string>
+    <string name="markup_tpl_layer_promo_ribbon">促销横幅</string>
+    <string name="markup_tpl_layer_promo_text">促销文案</string>
+    <string name="markup_tpl_layer_product_title">商品标题</string>
+
+    <string name="markup_tpl_xhs_tag">干货合集</string>
+    <string name="markup_tpl_xhs_headline">把你的核心标题\n写在这里更吸睛</string>
+    <string name="markup_tpl_xhs_subtitle">双击文字即可直接编辑 · 自由替换配图</string>
+    <string name="markup_tpl_wechat_title">深度复盘与实战指南</string>
+    <string name="markup_tpl_wechat_subtitle">副标题或核心观点一句话概括</string>
+    <string name="markup_tpl_quote_body">“保持热爱，奔赴下一场山海。”</string>
+    <string name="markup_tpl_quote_signature">— 每日一签 · OneBox</string>
+    <string name="markup_tpl_tech_badge">NEW RELEASE</string>
+    <string name="markup_tpl_tech_title">新一代创作工作流</string>
+    <string name="markup_tpl_tech_tagline">更快 · 更稳 · 本地优先</string>
+    <string name="markup_tpl_story_label">WEEKEND STORY</string>
+    <string name="markup_tpl_story_headline">记录此刻的\n光影与瞬间</string>
+    <string name="markup_tpl_promo_cta">限时特惠 · 立即入手</string>
+    <string name="markup_tpl_promo_title">商品核心卖点标题</string>
 </resources>

@@ -81,6 +81,14 @@ class TextLayerExportRenderer @Inject constructor(
             if (LayerType.Text.Decoration.LineThrough in decorations) {
                 flags = flags or Paint.STRIKE_THRU_TEXT_FLAG
             }
+            type.shadow?.let { shadow ->
+                setShadowLayer(
+                    (shadow.blurRatio * imageWidth).coerceAtLeast(0.01f),
+                    shadow.offsetXRatio * imageWidth,
+                    shadow.offsetYRatio * imageWidth,
+                    shadow.color
+                )
+            }
         }
 
         // 与预览 padding 一致:背景/块尺寸含 padding,文字在框内折行

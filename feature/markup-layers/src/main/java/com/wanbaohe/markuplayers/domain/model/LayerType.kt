@@ -64,7 +64,16 @@ sealed interface LayerType {
         val widthRatio: Float? = null,
         /** 是否被框尺寸手柄手动拖过:true = 固定框宽;false = 框随文字收缩(对齐图文卡片) */
         val widthManuallySet: Boolean = false,
+        /** 可选文字投影(相对底图宽的比例,保证预览与全分辨率导出一致) */
+        val shadow: TextShadow? = null,
     ) : LayerType {
+        data class TextShadow(
+            val color: Int = 0x99000000.toInt(),
+            val offsetXRatio: Float = 0.004f,
+            val offsetYRatio: Float = 0.006f,
+            val blurRatio: Float = 0.008f,
+        )
+
         enum class Decoration {
             Bold, Italic, Underline, LineThrough
         }

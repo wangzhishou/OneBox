@@ -27,7 +27,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -78,6 +80,16 @@ object TextLayerPreviewRenderer : LayerPreviewRenderer {
                 )
             )
         }
+        val composeShadow = type.shadow?.let { shadow ->
+            Shadow(
+                color = shadow.color.toColor(),
+                offset = Offset(
+                    x = shadow.offsetXRatio * canvasWidthPx,
+                    y = shadow.offsetYRatio * canvasWidthPx
+                ),
+                blurRadius = (shadow.blurRatio * canvasWidthPx).coerceAtLeast(0f)
+            )
+        }
 
         // 框宽:固定框宽态(拖过框尺寸手柄)= requiredWidth;自适应(默认)= widthIn 上限,
         // 框随文字收紧——选框始终贴合文字,放大后手柄不会飞出画布(对齐图文卡片)
@@ -116,7 +128,7 @@ object TextLayerPreviewRenderer : LayerPreviewRenderer {
                 LayerType.Text.TextAlignment.Right -> TextAlign.Right
                 LayerType.Text.TextAlignment.Justify -> TextAlign.Justify
             },
-            style = LocalTextStyle.current,
+            style = LocalTextStyle.current.copy(shadow = composeShadow),
             modifier = Modifier
                 .then(widthModifier)
                 .background(

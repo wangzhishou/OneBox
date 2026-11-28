@@ -22,189 +22,91 @@ package com.wanbaohe.markuplayers.presentation.editor
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
-import com.wanbaohe.base.ui.button.CancelButton
-import com.wanbaohe.base.ui.button.ConfirmButton
 import com.shifenmiao.base.utils.ActionUtils
-import com.shifenmiao.common.ai.report.AiContentReportDialog
-import com.shifenmiao.common.ai.report.AiContentReportMenuItem
+import com.shifenmiao.base.utils.aiImageProcessPointsCost
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.ui.ImmersiveModeState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
-import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheet
-import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.BackgroundColor
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
-import com.t8rin.imagetoolbox.core.resources.icons.Eraser
-import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
-import com.t8rin.imagetoolbox.core.resources.icons.Share
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRename
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOut
-import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
-import com.wanbaohe.core.ui.utils.content_pickers.Picker
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.editor.AiStickerGeneration
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.glass.glassDense
-import com.wanbaohe.core.ui.widget.image.Picture
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.tappable
-import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
-import com.wanbaohe.markuplayers.R
-import com.wanbaohe.markuplayers.domain.model.LayerTransform
-import com.wanbaohe.core.ui.widget.editor.BoxResizeConfig
-import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
-import com.wanbaohe.core.ui.widget.editor.EditorViewportState
-import com.wanbaohe.markuplayers.domain.model.LayerType
-import com.wanbaohe.markuplayers.domain.model.MarkupLayer
-import com.wanbaohe.markuplayers.domain.model.NormalizedRect
-import com.wanbaohe.markuplayers.domain.model.ShapeKind
-import com.wanbaohe.markuplayers.domain.model.ShapeSpec
-import com.wanbaohe.markuplayers.presentation.components.EditBox
-import com.wanbaohe.markuplayers.presentation.components.LayersFloatingPanel
-import com.wanbaohe.markuplayers.presentation.components.LayersSheet
-import com.wanbaohe.markuplayers.presentation.components.SheetHeader
-import com.wanbaohe.markuplayers.presentation.components.TextEditDialog
-import com.wanbaohe.markuplayers.presentation.draw.BrushSettingsDialog
-import com.wanbaohe.markuplayers.presentation.draw.DrawFloatingBar
-import com.wanbaohe.markuplayers.presentation.draw.DrawOverlay
-import com.wanbaohe.markuplayers.presentation.draw.DrawSessionState
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCompressionControl
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.export.targetDimensions
+import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
+import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheet
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.utils.fileSize
+import com.wanbaohe.base.ui.button.CancelButton
+import com.wanbaohe.base.ui.button.ConfirmButton
+import com.wanbaohe.core.ui.utils.content_pickers.Picker
+import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.editor.AiStickerGeneration
+import com.wanbaohe.core.ui.widget.editor.StickerToolSheet
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
-import com.wanbaohe.markuplayers.presentation.export.toImageExportConfig
+import com.wanbaohe.markuplayers.R
+import com.wanbaohe.markuplayers.domain.model.AiGenerationTarget
+import com.wanbaohe.markuplayers.domain.model.AiImageOp
+import com.wanbaohe.markuplayers.domain.model.LayerType
+import com.wanbaohe.markuplayers.domain.model.MarkupLayer
+import com.wanbaohe.markuplayers.domain.model.NormalizedRect
+import com.wanbaohe.markuplayers.domain.model.ShapeKind
+import com.wanbaohe.markuplayers.domain.model.ShapeSpec
+import com.wanbaohe.markuplayers.presentation.components.LayersSheet
+import com.wanbaohe.markuplayers.presentation.components.SheetHeader
+import com.wanbaohe.markuplayers.presentation.components.TextEditDialog
+import com.wanbaohe.markuplayers.presentation.draw.BrushSettingsDialog
+import com.wanbaohe.markuplayers.presentation.draw.DrawSessionState
 import com.wanbaohe.markuplayers.presentation.export.ExportValidationError
+import com.wanbaohe.markuplayers.presentation.export.toImageExportConfig
 import com.wanbaohe.markuplayers.presentation.export.withImageExportConfig
 import com.wanbaohe.markuplayers.presentation.recipe.RecipeBatchSheet
-import com.wanbaohe.markuplayers.presentation.render.InPlaceTextLayerEditor
-import com.wanbaohe.markuplayers.presentation.render.LayerPreviewRenderers
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.markuplayers.presentation.tools.EditorTool
 import com.wanbaohe.markuplayers.presentation.tools.EditorTools
 import com.wanbaohe.markuplayers.presentation.tools.adjust.AdjustToolSheet
-import com.wanbaohe.markuplayers.presentation.tools.adjust.toColorMatrixValues
-import com.wanbaohe.markuplayers.domain.model.AiImageOp
-import com.wanbaohe.markuplayers.domain.model.AiGenerationTarget
-import com.shifenmiao.base.utils.aiImageProcessPointsCost
-import com.wanbaohe.markuplayers.presentation.tools.ai.AiRectSelectOverlay
 import com.wanbaohe.markuplayers.presentation.tools.ai.AiToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.crop.CropToolScreen
-import com.wanbaohe.markuplayers.presentation.tools.filter.FilterPanel
 import com.wanbaohe.markuplayers.presentation.tools.effects.EffectsToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.mask.MaskToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.shape.ShapeToolSheet
-import com.wanbaohe.core.ui.widget.editor.StickerSource
-import com.wanbaohe.core.ui.widget.editor.StickerToolSheet
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import kotlin.math.abs
-import kotlin.math.min
-import kotlin.math.max
-import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.FitScreen
-import androidx.compose.material.icons.outlined.Gradient
-import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material.icons.outlined.ZoomOutMap
 
 /**
  * 主编辑界面(设计稿「图片创作」):基于 BaseScreen,背景槽为画布背景
@@ -322,6 +224,11 @@ fun EditorScaffold(
             MarkupLayer(type = LayerType.Image(imageData = uri))
         )
     }
+    val replaceImagePicker = rememberImagePicker { uri: Uri ->
+        component.selectedLayerId?.let { id ->
+            component.replaceImageLayerAsset(id, uri)
+        }
+    }
 
     // 批处理选图:多选相册图片,uri 列表交给 Component 暂存
     val batchImagePicker = rememberImagePicker(
@@ -368,6 +275,11 @@ fun EditorScaffold(
         if (!component.hasImage || component.isImageLoading) return@LaunchedEffect
         component.consumePendingAiOp()
         startAiOp(op)
+    }
+    LaunchedEffect(component.pendingLocalCutout, component.hasImage, component.isImageLoading) {
+        if (!component.pendingLocalCutout || !component.hasImage || component.isImageLoading) return@LaunchedEffect
+        component.consumePendingLocalCutout()
+        component.processLocalCutout()
     }
 
     // 框选/绘制模式下返回先取消当前模式;接力模式直接返回发起页,普通编辑保持原逻辑
@@ -480,6 +392,9 @@ fun EditorScaffold(
                 onExpandLayers = { showLayersSheet = true },
                 onOpenFullFilterCatalog = { showFullFilterSheet = true },
                 onOpenEffects = { showEffectsSheet = true },
+                onOpenMask = { showMaskSheet = true },
+                onReplaceImageLayer = { replaceImagePicker.pickImage() },
+                onOpenTextStyle = { openTextStylePanel() },
                 onRequestRasterize = { layerId, filter ->
                     pendingRasterize = RasterizeRequest(layerId, filter, append = false)
                 },
@@ -645,6 +560,10 @@ fun EditorScaffold(
         onDismiss = { if (activeBottomTab == EditorTools.ID_AI) activeBottomTab = null },
         component = component,
         pointsCost = aiImageProcessPointsCost(),
+        onLocalCutoutClick = {
+            activeBottomTab = null
+            component.processLocalCutout()
+        },
         onOpClick = { op ->
             activeBottomTab = null
             startAiOp(op)
@@ -942,1129 +861,8 @@ private fun AiResultSheet(component: MarkupLayersComponent) {
     )
 }
 
-@Composable
-private fun EditorTopBarActions(
-    component: MarkupLayersComponent,
-    immersiveModeState: ImmersiveModeState,
-    onOpenCanvasBackground: () -> Unit,
-    onOpenEffects: () -> Unit,
-    onOpenMask: () -> Unit,
-    onOpenBatch: () -> Unit,
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    var showRenameProject by rememberSaveable { mutableStateOf(false) }
-    var projectName by rememberSaveable { mutableStateOf("") }
-    var showSaveError by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(component.projectSaveError) {
-        if (component.projectSaveError != null) showSaveError = true
-    }
-    // 「清空图层」二次确认:删除全部图层(可撤销),先弹确认对话框
-    var showClearLayersDialog by remember { mutableStateOf(false) }
-    var showAiContentReport by remember { mutableStateOf(false) }
-    EnhancedIconButton(
-        onClick = { component.saveProject() },
-        enabled = !component.isProjectSaving
-    ) {
-        Icon(
-            imageVector = MaterialIcons.Outlined.Save,
-            contentDescription = stringResource(R.string.studio_project_save)
-        )
-    }
-    Box {
-        EnhancedIconButton(onClick = { menuExpanded = true }) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                contentDescription = stringResource(R.string.markup_more_options)
-            )
-        }
-        EnhancedDropdownMenu(
-            expanded = menuExpanded,
-            onDismissRequest = { menuExpanded = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_project_rename)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.LineRename, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    projectName = component.projectName
-                    showRenameProject = true
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_effects_edit, component.targetEffects.size)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.LineFilters, contentDescription = null)
-                },
-                enabled = component.activeToolId != EditorTools.ID_DRAW,
-                onClick = {
-                    menuExpanded = false
-                    onOpenEffects()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_mask)) },
-                leadingIcon = {
-                    Icon(MaterialIcons.Outlined.Gradient, contentDescription = null)
-                },
-                enabled = component.activeToolId != EditorTools.ID_DRAW,
-                onClick = {
-                    menuExpanded = false
-                    onOpenMask()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_batch_recipes)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.LineBurstMode, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    onOpenBatch()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.markup_menu_immersive_preview)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Fullscreen, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    immersiveModeState.enterImmersive()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_workspace_background)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.BackgroundColor, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    onOpenCanvasBackground()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.markup_menu_share)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Share, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    component.shareBitmap(AppToastHost::showConfetti)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.markup_menu_copy)) },
-                leadingIcon = {
-                    Icon(Icons.Rounded.ContentCopy, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    component.cacheCurrentImage(Clipboard::copy)
-                }
-            )
-            AiContentReportMenuItem(
-                onClick = {
-                    menuExpanded = false
-                    showAiContentReport = true
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.markup_menu_clear_layers)) },
-                leadingIcon = {
-                    Icon(Icons.Outlined.DeleteSweep, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    showClearLayersDialog = true
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.studio_effects_clear)) },
-                leadingIcon = {
-                    Icon(Icons.Rounded.Eraser, contentDescription = null)
-                },
-                // 清除当前目标的滤镜:选中图层 → 清图层滤镜(入 undo);无选中 → 清背景图
-                enabled = component.targetEffects.isNotEmpty(),
-                onClick = {
-                    menuExpanded = false
-                    component.selectFilter(null)
-                }
-            )
-        }
-    }
-
-    if (showAiContentReport) {
-        AiContentReportDialog(
-            contentPreview = component.aiContentReportPreview,
-            onDismiss = { showAiContentReport = false },
-            onSubmit = { reason, details ->
-                component.submitAiContentReport(reason, details)
-            },
-        )
-    }
-
-    EnhancedAlertDialog(
-        visible = showRenameProject,
-        onDismissRequest = { showRenameProject = false },
-        title = { Text(stringResource(R.string.studio_project_rename)) },
-        text = {
-            GlassOutlinedTextField(
-                value = projectName,
-                onValueChange = { projectName = it.take(120) },
-                label = { Text(stringResource(R.string.studio_project_name)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-        },
-        dismissButton = {
-            CancelButton(
-                text = stringResource(R.string.markup_cancel),
-                onClick = { showRenameProject = false }
-            )
-        },
-        confirmButton = {
-            ConfirmButton(
-                text = stringResource(R.string.markup_confirm),
-                enabled = projectName.isNotBlank(),
-                onClick = {
-                    component.renameProject(projectName.trim())
-                    showRenameProject = false
-                }
-            )
-        }
-    )
-    EnhancedAlertDialog(
-        visible = showSaveError && component.projectSaveError != null,
-        onDismissRequest = { showSaveError = false },
-        title = { Text(stringResource(R.string.studio_project_save_failed_title)) },
-        text = {
-            Text(stringResource(R.string.studio_project_save_error, component.projectSaveError.orEmpty()))
-        },
-        dismissButton = {
-            CancelButton(
-                text = stringResource(R.string.markup_cancel),
-                onClick = { showSaveError = false }
-            )
-        },
-        confirmButton = {
-            ConfirmButton(
-                text = stringResource(R.string.studio_retry),
-                enabled = !component.isProjectSaving,
-                onClick = {
-                    showSaveError = false
-                    component.saveProject()
-                }
-            )
-        }
-    )
-
-    // 清空图层二次确认(确认后执行,仍可通过撤销恢复)
-    EnhancedAlertDialog(
-        visible = showClearLayersDialog,
-        onDismissRequest = { showClearLayersDialog = false },
-        title = { Text(stringResource(R.string.markup_clear_layers_title)) },
-        text = { Text(stringResource(R.string.markup_clear_layers_message)) },
-        dismissButton = {
-            CancelButton(
-                text = stringResource(R.string.markup_cancel),
-                onClick = { showClearLayersDialog = false }
-            )
-        },
-        confirmButton = {
-            ConfirmButton(
-                text = stringResource(R.string.markup_confirm),
-                onClick = {
-                    showClearLayersDialog = false
-                    component.clearLayers()
-                }
-            )
-        }
-    )
-}
-
-/** 一组图层的实时渲染(按 z 序):背景上下两段各调用一次,与导出侧逐图层烘焙一致 */
-@Composable
-private fun BoxScope.EditorLayerStack(
-    component: MarkupLayersComponent,
-    layers: List<MarkupLayer>,
-    drawMode: Boolean,
-    aiRectSelect: Boolean,
-    immersiveModeState: ImmersiveModeState,
-    canvasScale: Float,
-    selectionToolbarVisible: Boolean,
-    onOpenTextStyle: () -> Unit,
-    onEditTextLayer: (String) -> Unit,
-) {
-    if (layers.isEmpty()) return
-    BoxWithConstraints(
-        modifier = Modifier.matchParentSize()
-    ) {
-        val layerCanvasWidth = constraints.maxWidth.toFloat()
-        val layerCanvasHeight = constraints.maxHeight.toFloat()
-        layers.forEach { layer ->
-            key(layer.id) {
-                val textType = layer.type as? LayerType.Text
-                val onEditRequest = textType
-                    ?.let { { onEditTextLayer(layer.id) } }
-                // 就地编辑会话中:手势关闭,避免与光标/选字冲突;
-                // 纯面板会话(editSessionInPlace=false)保持可选中可拖动,只出样式面板
-                val isTextEditing = layer.id == component.editSessionLayerId &&
-                    component.editSessionInPlace
-                EditBox(
-                    transform = layer.transform,
-                    isSelected = layer.id in component.selectedLayerIds &&
-                        !drawMode && !aiRectSelect && !immersiveModeState.isImmersive,
-                    showHandles = component.selectedLayerId == layer.id && !isTextEditing,
-                    onSelect = { component.selectLayer(layer.id) },
-                    onEditRequest = onEditRequest,
-                    // 选中框底边外侧的红色 X 删除(组件内记 undo 快照);
-                    // 绘制/框选/就地编辑模式下不显示
-                    onDelete = if (!drawMode && !aiRectSelect && !isTextEditing) {
-                        { component.removeLayer(layer.id) }
-                    } else null,
-                    onTransformStart = component::beginLayerTransformChange,
-                    onTransformChange = {
-                        component.updateLayerTransformTransient(layer.id, it)
-                    },
-                    onTransformEnd = {
-                        component.updateLayerTransformTransient(
-                            layer.id,
-                            component.snapLayerTransform(it)
-                        )
-                        component.endLayerTransformChange()
-                    },
-                    canvasScale = canvasScale,
-                    gesturesEnabled = !drawMode && !aiRectSelect &&
-                        !immersiveModeState.isImmersive && !isTextEditing,
-                    // 绘制/框选模式下图层不响应手势(纯静态渲染)
-                    tapSelectable = !drawMode && !aiRectSelect && layer.type !is LayerType.Draw,
-                    // 文字层:8 向框尺寸手柄(拖边/角改框宽,文字重排,字号不变);
-                    // 手势开始记 undo 快照,中间帧 transient(手势结束即一次 undo)
-                    resizeConfig = textType?.takeIf {
-                        !drawMode && !aiRectSelect && component.selectedLayerId == layer.id
-                    }?.let {
-                        BoxResizeConfig(
-                            minWidthPx = layerCanvasWidth * 0.1f,
-                            maxWidthPx = layerCanvasWidth,
-                            minHeightPx = 1f,
-                            maxHeightPx = layerCanvasHeight * 2f,
-                            onResize = { newW, newH, newLeft, newTop ->
-                                component.updateTextWidthRatioTransient(
-                                    layer.id,
-                                    newW / layerCanvasWidth
-                                )
-                                component.updateLayerTransformTransient(
-                                    layer.id,
-                                    layer.transform.copy(
-                                        centerX = ((newLeft + newW / 2) / layerCanvasWidth)
-                                            .coerceIn(0f, 1f),
-                                        centerY = ((newTop + newH / 2) / layerCanvasHeight)
-                                            .coerceIn(0f, 1f)
-                                    )
-                                )
-                            },
-                            onGestureStart = {
-                                component.beginLayerTransformChange()
-                            }
-                        )
-                    }
-                ) {
-                    // 图层调节:离屏合成后过 colorFilter,只作用于本图层内容
-                    val layerColorFilter = remember(layer.adjustments) {
-                        if (layer.adjustments.isNeutral) null
-                        else ColorFilter.colorMatrix(
-                            ColorMatrix(layer.adjustments.toColorMatrixValues())
-                        )
-                    }
-                    Box(
-                        modifier = Modifier.then(
-                            if (layerColorFilter != null) {
-                                Modifier.graphicsLayer {
-                                    compositingStrategy =
-                                        CompositingStrategy.Offscreen
-                                    colorFilter = layerColorFilter
-                                }
-                            } else Modifier
-                        )
-                    ) {
-                        if (isTextEditing && textType != null) {
-                            InPlaceTextLayerEditor(
-                                type = textType,
-                                canvasWidthPx = layerCanvasWidth,
-                                onTextChange = { value, spans ->
-                                    component.updateLayerInEditSession(
-                                        layer.id
-                                    ) { current ->
-                                        (current.type as? LayerType.Text)
-                                            ?.let {
-                                                current.copy(
-                                                    type = it.copy(
-                                                        text = value,
-                                                        styleSpans = spans
-                                                    )
-                                                )
-                                            }
-                                            ?: current
-                                    }
-                                },
-                                onCommit = {
-                                    component.commitLayerEditSession()
-                                    component.setActiveTool(null)
-                                },
-                                selectionToolbarVisible = selectionToolbarVisible,
-                                onOpenStylePanel = onOpenTextStyle,
-                                // 框宽随内容变:钉住锚点边,输入时文字不左右飘
-                                onContentWidthChanged = { deltaWidthPx ->
-                                    component.shiftTextLayerAnchor(
-                                        id = layer.id,
-                                        deltaWidthPx = deltaWidthPx,
-                                        canvasWidthPx = layerCanvasWidth
-                                    )
-                                }
-                            )
-                        } else {
-                            LayerPreviewRenderers.Content(
-                                layer = layer,
-                                canvasWidthPx = layerCanvasWidth,
-                                canvasHeightPx = layerCanvasHeight,
-                                filteredBitmap = component
-                                    .layerFilteredBitmap(layer)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EditorCanvas(
-    component: MarkupLayersComponent,
-    immersiveModeState: ImmersiveModeState,
-    drawSession: DrawSessionState?,
-    sideBarVisible: Boolean,
-    layersPanelVisible: Boolean,
-    filterPanelVisible: Boolean,
-    aiRectSelect: Boolean,
-    aiRect: NormalizedRect,
-    onAiRectChange: (NormalizedRect) -> Unit,
-    onEditTextLayer: (String) -> Unit,
-    onToolClick: (EditorTool) -> Unit,
-    onOpenBrushSettings: () -> Unit,
-    onAddImageLayer: () -> Unit,
-    onExpandLayers: () -> Unit,
-    onOpenFullFilterCatalog: () -> Unit,
-    onOpenEffects: () -> Unit,
-    onRequestRasterize: (layerId: String, filter: UiFilter<*>) -> Unit,
-    onReopenTextStyle: () -> Unit = {},
-    textStyleSheetVisible: Boolean = false,
-    modifier: Modifier = Modifier,
-) {
-    val viewport = remember { EditorViewportState() }
-    val drawMode = drawSession != null
-    val localAiTarget = aiRectSelect && component.selectedLayer != null
-    val canvasBitmap = if (localAiTarget) component.maskTargetBitmap else component.bitmap
-    val canPanSingle = drawSession == null || drawSession.isPanMode
-
-    BoxWithConstraints(
-        modifier = modifier
-            .clipToBounds()
-    ) {
-        val containerHeightPx = constraints.maxHeight.toFloat()
-        val containerWidthPx = constraints.maxWidth.toFloat()
-        val density = LocalDensity.current
-        val paddingPx = with(density) { 16.dp.roundToPx() } * 2
-        val fittedSize = canvasBitmap?.let {
-            val fit = min(
-                (constraints.maxWidth - paddingPx).coerceAtLeast(1) / it.width.toFloat(),
-                (constraints.maxHeight - paddingPx).coerceAtLeast(1) / it.height.toFloat()
-            )
-            IntSize(
-                (it.width * fit).toInt().coerceAtLeast(1),
-                (it.height * fit).toInt().coerceAtLeast(1)
-            )
-        } ?: IntSize.Zero
-        val sourceSize = if (localAiTarget) {
-            canvasBitmap?.let { IntSize(it.width, it.height) }
-        } else component.sourceSize ?: canvasBitmap?.let { IntSize(it.width, it.height) }
-        val fittedSourceScale = sourceSize?.let {
-            min(fittedSize.width / it.width.toFloat(), fittedSize.height / it.height.toFloat())
-        }?.takeIf { it > 0f } ?: 1f
-        SideEffect {
-            viewport.configure(
-                layoutSize = Size(containerWidthPx, containerHeightPx),
-                contentSize = fittedSize,
-                actualSizeScale = 1f / fittedSourceScale
-            )
-        }
-        LaunchedEffect(sourceSize, localAiTarget) { viewport.fit() }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(aiRectSelect, canPanSingle, containerWidthPx, containerHeightPx) {
-                    if (aiRectSelect) return@pointerInput
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        var multiTouch = false
-                        var moved = false
-                        var accumulatedPan = Offset.Zero
-                        while (true) {
-                            val initial = awaitPointerEvent(PointerEventPass.Initial)
-                            if (initial.changes.count { it.pressed } >= 2) {
-                                multiTouch = true
-                                viewport.applyGesture(
-                                    pan = initial.calculatePan(),
-                                    zoom = initial.calculateZoom(),
-                                    focalPoint = initial.calculateCentroid()
-                                )
-                            }
-                            if (multiTouch) initial.changes.forEach { it.consume() }
-                            val event = awaitPointerEvent(PointerEventPass.Main)
-                            val consumed = event.changes.any { it.isConsumed }
-                            if (!multiTouch && !consumed && canPanSingle) {
-                                accumulatedPan += event.calculatePan()
-                                if (accumulatedPan.getDistance() > viewConfiguration.touchSlop) {
-                                    moved = true
-                                }
-                                if (moved) {
-                                    viewport.applyGesture(
-                                        pan = event.calculatePan(),
-                                        zoom = 1f,
-                                        focalPoint = Offset(containerWidthPx / 2f, containerHeightPx / 2f)
-                                    )
-                                    event.changes.forEach { if (it.positionChange() != Offset.Zero) it.consume() }
-                                }
-                            }
-                            if (event.changes.none { it.pressed }) {
-                                if (!multiTouch && !moved && !consumed && !drawMode && !component.isComparing) {
-                                    if (immersiveModeState.isImmersive) immersiveModeState.exitImmersive()
-                                    else component.selectLayer(null)
-                                }
-                                break
-                            }
-                        }
-                    }
-                }
-                .graphicsLayer {
-                    scaleX = viewport.scale
-                    scaleY = viewport.scale
-                    translationX = viewport.offset.x
-                    translationY = viewport.offset.y
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            val bitmap = canvasBitmap
-            if (bitmap != null) {
-                // 底图(带背景滤镜预览)+ 全量图层 live 渲染;背景调节只作用于底图 Picture,
-                // 各图层自身的滤镜(过滤后位图)/调节(colorFilter)在图层渲染处应用
-                val display = when {
-                    component.isComparing -> component.originalPreviewBitmap ?: bitmap
-                    localAiTarget -> bitmap
-                    else -> component.displayBitmap ?: bitmap
-                }
-                val imageBitmap = remember(display) { display.asImageBitmap() }
-                val baseAdjustments = component.baseAdjustments
-                val baseColorFilter = remember(baseAdjustments, component.isComparing, localAiTarget) {
-                    if (baseAdjustments.isNeutral || component.isComparing || localAiTarget) null
-                    else ColorFilter.colorMatrix(ColorMatrix(baseAdjustments.toColorMatrixValues()))
-                }
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val fitScale = min(
-                        constraints.maxWidth / bitmap.width.toFloat(),
-                        constraints.maxHeight / bitmap.height.toFloat()
-                    )
-                    // 画布尺寸统一向下取整到整像素:底图 Picture、透明棋盘格(按 Picture
-                    // 布局尺寸绘制)、图层画布与手势/绘制层全部共用同一 IntSize。
-                    // 此前直接用 Float 像素转小数 Dp,布局阶段再四舍五入,容器可能比
-                    // 图片实际显示尺寸大 1~2px,下缘/右缘露出一条棋盘格
-                    val canvasSize = IntSize(
-                        width = (bitmap.width * fitScale).toInt().coerceAtLeast(1),
-                        height = (bitmap.height * fitScale).toInt().coerceAtLeast(1)
-                    )
-                    val canvasWidthPx = canvasSize.width.toFloat()
-                    val canvasHeightPx = canvasSize.height.toFloat()
-                    val density = LocalDensity.current
-
-                    Box(
-                        modifier = Modifier
-                            .size(
-                                width = with(density) { canvasSize.width.toDp() },
-                                height = with(density) { canvasSize.height.toDp() }
-                            )
-                            // 底图外扩绘制后裁回画布,避免外扩越界
-                            .clipToBounds()
-                    ) {
-                        // 透明棋盘格铺满画布:图片内部真正的透明区域透出
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .transparencyChecker()
-                        )
-                        // 背景层可经图层面板调整 z 序:baseOrder 个底层图层画在底图之下;
-                        // 按可见图层计算分段,与导出侧(renderDocument)口径一致
-                        val liveLayers = component.layers
-                        val showLiveLayers = liveLayers.isNotEmpty() &&
-                            !component.isComparing && !localAiTarget
-                        val orderedLayers = liveLayers.filter { it.transform.visible }
-                        val baseSplit = component.baseOrder.coerceIn(0, orderedLayers.size)
-                        if (showLiveLayers && baseSplit > 0) {
-                            EditorLayerStack(
-                                component = component,
-                                layers = orderedLayers.take(baseSplit),
-                                drawMode = drawMode,
-                                aiRectSelect = aiRectSelect,
-                                immersiveModeState = immersiveModeState,
-                                canvasScale = viewport.scale,
-                                selectionToolbarVisible = !textStyleSheetVisible,
-                                onOpenTextStyle = onReopenTextStyle,
-                                onEditTextLayer = onEditTextLayer
-                            )
-                        }
-                        // 底图一次重采样画到外扩矩形(不经 graphicsLayer 二次缩放)。
-                        // 外扩按屏幕像素折算,读 viewport.scale 不触发重组:双线性边缘过渡约 1px,
-                        // 视图缩小时父级 graphicsLayer 再叠一层重采样,用 2 / scale 补偿,
-                        // 任意 density / 缩放级别下屏幕空间都不漏棋盘格。
-                        // 背景调节只作用于底图(colorFilter,与导出烘焙一致)。
-                        // 背景隐藏时跳过底图绘制,画布透出透明棋盘格(对比/框选模式除外)
-                        val baseFilter = baseColorFilter
-                        if (component.baseVisible || component.isComparing || localAiTarget) {
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .drawBehind {
-                                        val minScale = min(viewport.scale, 1f).coerceAtLeast(0.05f)
-                                        val pad = (2f / minScale).roundToInt().coerceIn(2, 16)
-                                        drawImage(
-                                            image = imageBitmap,
-                                            dstOffset = IntOffset(-pad, -pad),
-                                            dstSize = IntSize(
-                                                size.width.roundToInt() + pad * 2,
-                                                size.height.roundToInt() + pad * 2
-                                            ),
-                                            colorFilter = baseFilter,
-                                        )
-                                    }
-                            )
-                        }
-                        // 背景之上的图层实时渲染;每个图层应用自身的滤镜(组件预算的过滤后位图)
-                        // 与调节(离屏 colorFilter),与导出侧逐图层烘焙一致
-                        if (showLiveLayers && baseSplit < liveLayers.size) {
-                            EditorLayerStack(
-                                component = component,
-                                layers = liveLayers.drop(baseSplit),
-                                drawMode = drawMode,
-                                aiRectSelect = aiRectSelect,
-                                immersiveModeState = immersiveModeState,
-                                canvasScale = viewport.scale,
-                                selectionToolbarVisible = !textStyleSheetVisible,
-                                onOpenTextStyle = onReopenTextStyle,
-                                onEditTextLayer = onEditTextLayer
-                            )
-                        }
-                        // 绘制模式:共享 Ink 笔画覆盖层(湿墨/干墨分层)
-                        if (drawSession != null && !component.isComparing) {
-                            DrawOverlay(
-                                session = drawSession,
-                                canvasWidthPx = canvasWidthPx,
-                                canvasHeightPx = canvasHeightPx
-                            )
-                        }
-                        // 图像修复框选模式:框选层置顶(铺满底图适配盒,归一化坐标直接对应)
-                        if (aiRectSelect) {
-                            AiRectSelectOverlay(
-                                rect = aiRect,
-                                onRectChange = onAiRectChange,
-                                modifier = Modifier.matchParentSize()
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!drawMode && !aiRectSelect && immersiveModeState.isUiVisible) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
-            ) {
-                ZoomCapsule(
-                    viewport = viewport,
-                    fittedSourceScale = fittedSourceScale,
-                    component = component
-                )
-                Spacer(Modifier.width(4.dp))
-                CompareButton(component = component)
-                // 就地编辑中收起样式面板后,可从这里再次打开
-                if (component.editSessionLayerId != null && !textStyleSheetVisible) {
-                    Spacer(Modifier.width(4.dp))
-                    EnhancedIconButton(
-                        onClick = onReopenTextStyle
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineText,
-                            contentDescription = stringResource(R.string.markup_edit_text),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // 绘制模式:画布右侧精简浮动竖条(画笔设置/橡皮擦/撤销重做/浏览模式)
-        if (drawSession != null) {
-            DrawFloatingBar(
-                session = drawSession,
-                onOpenSettings = onOpenBrushSettings,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 8.dp)
-            )
-        }
-
-        // 滤镜横滚面板:半浮动玻璃卡片,浮在画布底部(底部 Tab 栏上方),「滤镜」Tab 控制显隐
-        AnimatedVisibility(
-            visible = immersiveModeState.isUiVisible && !drawMode && filterPanelVisible && !component.isComparing,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            FilterPanel(
-                component = component,
-                onOpenFullCatalog = onOpenFullFilterCatalog,
-                onOpenEffects = onOpenEffects,
-                onRequestRasterize = onRequestRasterize,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
-
-        // 左侧工具栏:浮动卡片,可垂直拖动;「基础工具」Tab 控制显隐
-        AnimatedVisibility(
-            visible = immersiveModeState.isUiVisible && !drawMode && sideBarVisible && !component.isComparing,
-            modifier = Modifier.align(Alignment.CenterStart)
-        ) {
-            VerticalDraggable(containerHeightPx = containerHeightPx) {
-                EditorSideBar(
-                    component = component,
-                    onToolClick = onToolClick,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
-        }
-
-        // 右侧浮动图层面板:浮动卡片,可垂直拖动;「图层」Tab 控制显隐
-        AnimatedVisibility(
-            visible = immersiveModeState.isUiVisible && !drawMode && layersPanelVisible && !component.isComparing,
-            modifier = Modifier.align(Alignment.CenterEnd)
-        ) {
-            VerticalDraggable(
-                containerHeightPx = containerHeightPx,
-                consumeTap = true
-            ) {
-                LayersFloatingPanel(
-                    component = component,
-                    // 图层面板的「添加文字」保持纯新增语义,不走 onToolClick
-                    // (文字工具已改为感知当前选中:选中文字图层时是编辑而非新建)
-                    onAddText = {
-                        component.beginTextEditSession()
-                        component.setActiveTool(EditorTools.ID_TEXT)
-                    },
-                    onAddSticker = { EditorTools.byId(EditorTools.ID_STICKER)?.let(onToolClick) },
-                    onAddImage = onAddImageLayer,
-                    onExpand = onExpandLayers,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-            }
-        }
-    }
-}
-
-/** 垂直可拖动的浮动卡片容器:本地 offset,钳制在画布区域内,会话级 remember */
-@Composable
-private fun VerticalDraggable(
-    containerHeightPx: Float,
-    modifier: Modifier = Modifier,
-    consumeTap: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    var offsetY by remember { mutableFloatStateOf(0f) }
-    var contentHeightPx by remember { mutableIntStateOf(0) }
-    Box(
-        modifier = modifier
-            .onSizeChanged { contentHeightPx = it.height }
-            .offset { IntOffset(x = 0, y = offsetY.roundToInt()) }
-            // consumeTap:吞掉落在卡片空白处的点按,避免穿透成「点空白取消选择」
-            .pointerInput(consumeTap) {
-                if (consumeTap) detectTapGestures { }
-            }
-            .pointerInput(Unit) {
-                detectDragGestures { change, dragAmount ->
-                    change.consume()
-                    val limit = ((containerHeightPx - contentHeightPx) / 2f).coerceAtLeast(0f)
-                    offsetY = (offsetY + dragAmount.y).coerceIn(-limit, limit)
-                }
-            }
-    ) {
-        content()
-    }
-}
-
-/**
- * 画布顶部浮动控制条,全图标无文字:缩放(缩小/适应屏幕/实际像素/放大)+ 撤销/重做。
- * Fit and source-pixel 100% are different operations, including for upscaled small images.
- */
-@Composable
-private fun ZoomCapsule(
-    viewport: EditorViewportState,
-    fittedSourceScale: Float,
-    component: MarkupLayersComponent,
-    modifier: Modifier = Modifier,
-) {
-    val scale = viewport.scale
-    val actualScale = 1f / fittedSourceScale
-    val actualAvailable = actualScale in viewport.minScale..viewport.maxScale
-    val actualDescription = stringResource(
-        if (actualAvailable) R.string.studio_zoom_actual_description
-        else R.string.studio_zoom_actual_unavailable
-    )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .glassBackground(
-                style = GlassStyle.None,
-                shape = ShapeDefaults.circle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            )
-            .padding(horizontal = 2.dp)
-    ) {
-        EnhancedIconButton(
-            onClick = { viewport.zoomTo(scale - ZOOM_STEP) },
-            enabled = scale > viewport.minScale,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LineZoomOut,
-                contentDescription = stringResource(R.string.markup_zoom_out),
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        EnhancedIconButton(
-            onClick = viewport::fit,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = MaterialIcons.Outlined.FitScreen,
-                contentDescription = stringResource(R.string.studio_zoom_fit_description),
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        EnhancedIconButton(
-            onClick = { viewport.zoomTo(actualScale) },
-            enabled = actualAvailable,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = MaterialIcons.Outlined.ZoomOutMap,
-                contentDescription = actualDescription,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        EnhancedIconButton(
-            onClick = { viewport.zoomTo(scale + ZOOM_STEP) },
-            enabled = scale < viewport.maxScale,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LineZoomIn,
-                contentDescription = stringResource(R.string.markup_zoom_in),
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        // 撤销/重做:从顶栏挪入本控制条
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 2.dp)
-                .size(width = 1.dp, height = 18.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant)
-        )
-        EnhancedIconButton(
-            onClick = component::undo,
-            enabled = component.canUndo,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LineUndo,
-                contentDescription = stringResource(R.string.markup_undo),
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        EnhancedIconButton(
-            onClick = component::redo,
-            enabled = component.canRedo,
-            modifier = Modifier.size(44.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LineRedo,
-                contentDescription = stringResource(R.string.markup_redo),
-                modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-/** 对比原图:点按切换原图/编辑态预览;按住(超过长按阈值)松手前临时看原图,松手恢复。 */
-@Composable
-private fun CompareButton(component: MarkupLayersComponent) {
-    val enabled = component.originalPreviewBitmap != null
-    val description = stringResource(R.string.studio_compare)
-    val previewState = stringResource(
-        if (component.isComparing) R.string.studio_compare_original else R.string.studio_compare_edited
-    )
-    DisposableEffect(component) {
-        onDispose { component.setComparing(false) }
-    }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(48.dp)
-            .glassBackground(
-                style = GlassStyle.None,
-                shape = ShapeDefaults.circle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            )
-            .semantics {
-                contentDescription = description
-                stateDescription = previewState
-                if (enabled) onClick {
-                    component.setComparing(!component.isComparing)
-                    true
-                }
-            }
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                detectTapGestures(
-                    onPress = {
-                        // 按下即看原图:长按则松手恢复;点按切换——原本在对比态则这次点按关回编辑态
-                        val wasComparing = component.isComparing
-                        component.setComparing(true)
-                        val quickTap = withTimeoutOrNull(
-                            viewConfiguration.longPressTimeoutMillis
-                        ) { tryAwaitRelease() } != null
-                        if (quickTap) {
-                            if (wasComparing) component.setComparing(false)
-                        } else {
-                            tryAwaitRelease()
-                            component.setComparing(false)
-                        }
-                    }
-                )
-            }
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.LineCompare,
-            contentDescription = null,
-            tint = when {
-                !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                component.isComparing -> MaterialTheme.colorScheme.onPrimaryContainer
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-/** 缩放胶囊「−」「+」的单次步进 */
-private const val ZOOM_STEP = 0.5f
-
-@Composable
-private fun EditorSideBar(
-    component: MarkupLayersComponent,
-    onToolClick: (EditorTool) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier
-            .glassBackground(
-                style = GlassStyle.None,
-                shape = ShapeDefaults.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            )
-            .heightIn(max = 480.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 4.dp, vertical = 8.dp)
-    ) {
-        EditorTools.sideBar.forEach { tool ->
-            EditorToolItem(
-                tool = tool,
-                isActive = component.activeToolId == tool.id,
-                onClick = { onToolClick(tool) }
-            )
-        }
-    }
-}
-
-/** 底部主 Tab 栏:Tab 区窄屏可横滑、宽屏按可用宽度均分;「保存」固定右端 */
-@Composable
-private fun EditorBottomBar(
-    component: MarkupLayersComponent,
-    activeBottomTab: String?,
-    onToolClick: (EditorTool) -> Unit,
-    onExportClick: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            // 容器背景走全局玻璃体系(顶部圆角),玻璃关闭时退化为实色
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-    ) {
-        BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            val tabs = EditorTools.bottomTab
-            // 每项规定最小宽度:放得下就均分填满,放不下收窄到最小宽度并可横滑
-            val itemWidth = maxOf(TAB_ITEM_MIN_WIDTH, maxWidth / tabs.size)
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                tabs.forEach { tool ->
-                    EditorToolItem(
-                        tool = tool,
-                        isActive = activeBottomTab == tool.id,
-                        onClick = { onToolClick(tool) },
-                        modifier = Modifier.width(itemWidth)
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        if (component.isBackgroundHandoff) {
-            ConfirmButton(
-                text = stringResource(R.string.markup_use_as_card_background),
-                enabled = component.hasImage && !component.isSaving,
-                onClick = component::completeBackgroundHandoff
-            )
-        } else {
-            // 「保存」主操作走项目封装的实心确认按钮
-            ConfirmButton(
-                text = stringResource(R.string.studio_export_image),
-                onClick = onExportClick
-            )
-        }
-    }
-}
-
-/** 底部 Tab 单项的最小宽度,窄屏低于该宽度时 Tab 区进入横滑 */
-private val TAB_ITEM_MIN_WIDTH = 64.dp
-
-/** 绘制模式底部操作条:左「取消」丢弃退出,右「完成」落成 Draw 图层;与底部 Tab 栏同款玻璃容器 */
-@Composable
-private fun DrawModeActionBar(
-    onCancel: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        CancelButton(
-            text = stringResource(R.string.markup_cancel),
-            onClick = onCancel
-        )
-        Spacer(Modifier.weight(1f))
-        ConfirmButton(
-            text = stringResource(R.string.markup_draw_done),
-            onClick = onConfirm
-        )
-    }
-}
-
-/** 框选模式底部操作条:左「取消」退出框选,中间提示文案,右「确认」执行图像修复;与底部 Tab 栏同款玻璃容器 */
-@Composable
-private fun AiRectActionBar(
-    onCancel: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        CancelButton(
-            text = stringResource(R.string.markup_cancel),
-            onClick = onCancel
-        )
-        Text(
-            text = stringResource(R.string.markup_ai_rect_hint),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp)
-        )
-        ConfirmButton(
-            text = stringResource(R.string.markup_confirm),
-            onClick = onConfirm
-        )
-    }
-}
-
 /** 框选模式初始矩形:居中 50% 区域 */
 private val DEFAULT_AI_RECT = NormalizedRect(0.25f, 0.25f, 0.75f, 0.75f)
 
 /** AI 图像处理登录/积分预检的来源标识 */
 private const val AI_POINTS_SOURCE = "markup_ai"
-
-@Composable
-private fun EditorToolItem(
-    tool: EditorTool,
-    isActive: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val contentColor = if (isActive) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .size(width = 64.dp, height = 56.dp)
-            .clip(ShapeDefaults.default)
-            .background(
-                if (isActive) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else androidx.compose.ui.graphics.Color.Transparent
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 6.dp)
-    ) {
-        Icon(
-            imageVector = tool.icon,
-            contentDescription = stringResource(tool.titleRes),
-            tint = contentColor,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(Modifier.height(2.dp))
-        // 长标签(基础工具/文本样式等)按可用宽度自动降字号,整词显示不被硬裁
-        EditorToolLabel(
-            text = stringResource(tool.titleRes),
-            color = contentColor
-        )
-    }
-}

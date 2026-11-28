@@ -80,6 +80,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.ImageOverlay
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
 import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
@@ -95,6 +96,7 @@ import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.AiImageOp
+import com.wanbaohe.markuplayers.presentation.recipe.RecipeBatchSheet
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
 import java.text.DateFormat
@@ -116,8 +118,14 @@ fun MarkupHomeContent(
         mode = ImagePickerMode.CameraCapture,
         onSuccess = { uris -> uris.firstOrNull()?.let(setImage) }
     )
+    val batchImagePicker = rememberImagePicker(
+        picker = Picker.Multiple,
+        onSuccess = { uris: List<Uri> -> component.setBatchImages(uris) }
+    )
     val readClipboardImages = rememberClipboardImageReader()
     var showBlankCanvasSheet by rememberSaveable { mutableStateOf(false) }
+    var showTemplateSheet by rememberSaveable { mutableStateOf(false) }
+    var showRecipeSheet by rememberSaveable { mutableStateOf(false) }
     val canvasBudget = remember { ImageMemoryBudget() }
 
     BaseScreen(
@@ -203,7 +211,13 @@ fun MarkupHomeContent(
                         QuickTasksSection(
                             component = component,
                             setImage = setImage,
-                            onMakeCover = { showBlankCanvasSheet = true }
+                            onMakeCover = { showTemplateSheet = true },
+                            onOpenBatchRecipes = { showRecipeSheet = true }
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        TemplatesStripSection(
+                            onSelectTemplate = component::startWithTemplate,
+                            onSeeAll = { showTemplateSheet = true }
                         )
                         Spacer(Modifier.height(24.dp))
                         SavedProjectsSection(component = component)
@@ -230,6 +244,30 @@ fun MarkupHomeContent(
                 backgroundColor = backgroundColor
             )
         }
+    )
+
+    TemplateGallerySheet(
+        visible = showTemplateSheet,
+        onDismiss = { showTemplateSheet = false },
+        onSelectTemplate = component::startWithTemplate,
+        onOpenBlankCanvas = { showBlankCanvasSheet = true }
+    )
+
+    RecipeBatchSheet(
+        visible = showRecipeSheet,
+        recipes = component.recipes,
+        onDismiss = { showRecipeSheet = false },
+        onSaveCurrentRecipe = component::saveRecipeFromCurrent,
+        onApplyRecipe = { showRecipeSheet = false },
+        onPickBatchImages = { batchImagePicker.pickImage() },
+        onRunBatch = component::runBatch,
+        onCancelBatch = component::cancelBatch,
+        selectedImageCount = component.batchImageCount,
+        progress = component.batchProgress,
+        report = component.batchReport,
+        error = component.recipeError,
+        canSaveCurrentRecipe = false,
+        onDeleteRecipe = component::deleteRecipe
     )
 }
 
@@ -317,15 +355,23 @@ private fun QuickTasksSection(
     component: MarkupLayersComponent,
     setImage: (Uri) -> Unit,
     onMakeCover: () -> Unit,
+    onOpenBatchRecipes: () -> Unit,
 ) {
     // 任务化入口:选图并加载成功后直接执行对应操作;取消或加载失败时清除
     val taskPicker = rememberImagePicker(
         picker = Picker.Single,
-        onFailure = { component.requestAiOpOnOpen(null) },
+        onFailure = {
+            component.requestAiOpOnOpen(null)
+            component.requestLocalCutoutOnOpen(false)
+        },
         onSuccess = { uris: List<Uri> -> uris.firstOrNull()?.let(setImage) }
     )
     val pickForOp: (AiImageOp) -> Unit = { op ->
         component.requestAiOpOnOpen(op)
+        taskPicker.pickImage()
+    }
+    val pickForLocalCutout: () -> Unit = {
+        component.requestLocalCutoutOnOpen(true)
         taskPicker.pickImage()
     }
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -336,13 +382,13 @@ private fun QuickTasksSection(
         )
         Spacer(Modifier.height(8.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             QuickTaskEntry(
                 icon = Icons.Filled.Transparency,
                 label = stringResource(R.string.studio_task_remove_bg),
-                onClick = { pickForOp(AiImageOp.Segment) },
+                onClick = pickForLocalCutout,
                 modifier = Modifier.weight(1f)
             )
             QuickTaskEntry(
@@ -355,6 +401,12 @@ private fun QuickTasksSection(
                 icon = Icons.Outlined.ImageOverlay,
                 label = stringResource(R.string.studio_task_make_cover),
                 onClick = onMakeCover,
+                modifier = Modifier.weight(1f)
+            )
+            QuickTaskEntry(
+                icon = Icons.Outlined.LineBurstMode,
+                label = stringResource(R.string.studio_batch_recipes),
+                onClick = onOpenBatchRecipes,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -397,6 +449,37 @@ private fun QuickTaskEntry(
                 stepSize = 0.25.sp,
             )
         )
+    }
+}
+
+@Composable
+private fun TemplatesStripSection(
+    onSelectTemplate: (StudioTemplate) -> Unit,
+    onSeeAll: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = stringResource(R.string.markup_templates_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onSeeAll) {
+            Text(stringResource(R.string.markup_filter_more))
+        }
+    }
+    Spacer(Modifier.height(4.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(StudioTemplates.all, key = { it.id }) { template ->
+            TemplateCard(
+                template = template,
+                onClick = { onSelectTemplate(template) },
+                modifier = Modifier.size(width = 148.dp, height = 166.dp)
+            )
+        }
     }
 }
 

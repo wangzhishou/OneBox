@@ -38,6 +38,8 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.imageGeneration)
     implementation(projects.feature.common)
+    implementation(projects.libs.opencvTools)
+    implementation(libs.onnxruntime.android)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)

@@ -83,8 +83,15 @@ import com.wanbaohe.markuplayers.data.render.STICKER_EXPORT_BASE_RATIO
 import com.wanbaohe.markuplayers.data.render.StickerLayerExportRenderer
 import com.wanbaohe.markuplayers.data.render.LayerBitmapLoader
 import com.wanbaohe.markuplayers.data.render.LayerEffectsProcessor
+import com.wanbaohe.markuplayers.data.image.LocalSubjectCutoutEngine
 import com.wanbaohe.markuplayers.data.image.StudioImageReader
 import com.wanbaohe.markuplayers.data.image.BaseImageTransformer
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.MarkupAiController
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.MarkupExportController
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.MarkupLayerTransformController
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.MarkupProjectController
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.MarkupRecipeController
+import com.wanbaohe.markuplayers.presentation.screenLogic.controllers.partitionVisibleLayersAroundBase
 import com.wanbaohe.markuplayers.data.recipe.MarkupExportEncoder
 import com.wanbaohe.markuplayers.data.recipe.MarkupBatchProcessor
 import com.wanbaohe.markuplayers.data.project.MarkupProjectStore
@@ -119,6 +126,7 @@ import com.wanbaohe.markuplayers.presentation.export.ExportSettings
 import com.wanbaohe.markuplayers.presentation.export.ExportResolution
 import com.wanbaohe.markuplayers.presentation.export.toExportFormat
 import com.wanbaohe.markuplayers.presentation.editor.CanvasBackground
+import com.wanbaohe.markuplayers.presentation.home.StudioTemplate
 import com.wanbaohe.markuplayers.presentation.render.IMAGE_LAYER_BASE_WIDTH_RATIO
 import com.wanbaohe.markuplayers.presentation.tools.adjust.BaseAdjustments
 import com.wanbaohe.markuplayers.presentation.tools.adjust.toColorMatrixValues
@@ -185,51 +193,48 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private val exportEncoder: MarkupExportEncoder,
     private val recipeStore: RecipeStore,
     private val batchProcessor: MarkupBatchProcessor,
+    private val localCutoutEngine: LocalSubjectCutoutEngine,
     addFiltersSheetComponentFactory: AddFiltersSheetComponent.Factory,
     filterTemplateCreationSheetComponentFactory: FilterTemplateCreationSheetComponent.Factory
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    private val _aiContentReport = mutableStateOf<AiContentReport?>(null)
-    val aiContentReportPreview: String
-        get() = _aiContentReport.value?.content?.takeIf(String::isNotBlank)
-            ?: appContext.getString(com.shifenmiao.core.R.string.ai_content_report_image_preview)
+    // P2 领域协作者：配方/批处理、AI/离线抠图、导出/分享、项目持久化、图层几何变换
+    private val recipeController = MarkupRecipeController(
+        scope = componentScope,
+        recipeStore = recipeStore,
+        batchProcessor = batchProcessor,
+    )
+    private val aiController = MarkupAiController(
+        scope = componentScope,
+        defaultDispatcher = defaultDispatcher,
+        imageGetter = imageGetter,
+        imageProcessRepository = imageProcessRepository,
+        localCutoutEngine = localCutoutEngine,
+        imageGenerationLoader = imageGenerationLoader,
+        imageGenerationManager = imageGenerationManager,
+        aiContentReportRepository = aiContentReportRepository,
+        projectStore = projectStore,
+        memoryBudget = memoryBudget,
+        toSoftwareBitmap = ::softwareBitmap,
+    )
+    private val projectController = MarkupProjectController(
+        scope = componentScope,
+        ioDispatcher = ioDispatcher,
+        projectStore = projectStore,
+        recentAccessRepository = recentAccessRepository,
+        onRegisterChangesCleared = ::registerChangesCleared,
+    )
+    private val transformController = MarkupLayerTransformController()
+
+    val aiContentReportPreview: String get() = aiController.aiContentReportPreview
+    val onnxCutoutModelState get() = aiController.onnxCutoutModelState
+
+    fun downloadOnnxCutoutModel() = aiController.downloadOnnxCutoutModel()
 
     suspend fun submitAiContentReport(
         reason: AiContentReportReason,
         details: String,
-    ): Result<Unit> {
-        val report = _aiContentReport.value ?: AiContentReport(
-            source = "markup_ai_image",
-            contentType = AiContentType.IMAGE,
-            content = projectName,
-            model = currentImageModel(),
-        )
-        return aiContentReportRepository.submit(report, reason, details)
-    }
-
-    private fun recordAiContentReport(
-        source: String,
-        prompt: String,
-        cacheKey: String = "",
-        model: String = currentImageModel(),
-    ) {
-        _aiContentReport.value = AiContentReport(
-            source = source,
-            contentType = AiContentType.IMAGE,
-            content = prompt,
-            prompt = prompt,
-            model = model,
-            contentId = cacheKey,
-        )
-    }
-
-    private fun currentImageModel(): String {
-        val config = imageGenerationManager.getActiveConfig() ?: return ""
-        return listOf(config.displayName, config.model)
-            .filter(String::isNotBlank)
-            .distinct()
-            .joinToString(" / ")
-    }
+    ): Result<Unit> = aiController.submitAiContentReport(projectName, reason, details)
 
     // AddFiltersSheet 子组件:随本组件创建,生命周期一致
     val addFiltersSheetComponent: AddFiltersSheetComponent = addFiltersSheetComponentFactory(
@@ -254,15 +259,10 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             if (!isBackgroundHandoffCompleted) handoffId?.let(backgroundHandoffBus::cancel)
         }
         debounce {
-            observeRecentProjects()
-            observeProjects()
-            refreshRecipes()
-            componentScope.launch {
-                imageGenerationManager.observeActiveConfig().collect { config ->
-                    _canAiEdit.value = imageGenerationManager.getProviderDescriptors()
-                        .firstOrNull { it.providerId == config?.providerId }?.supportsEditing == true
-                }
-            }
+            projectController.observeRecentProjects()
+            projectController.observeProjects()
+            recipeController.refreshRecipes()
+            aiController.observeActiveProvider()
             lifecycle.doOnStop {
                 if (hasImage && haveChanges) saveProject()
             }
@@ -298,18 +298,11 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         fun clear() = documentHistory.clear()
     }
 
-    private var projectId: String? = null
-    private val _projectName = mutableStateOf("")
-    val projectName: String by _projectName
-    private val _projects = mutableStateOf<List<MarkupProjectSummary>>(emptyList())
-    val projects: List<MarkupProjectSummary> by _projects
-    private val _isProjectSaving = mutableStateOf(false)
-    val isProjectSaving: Boolean by _isProjectSaving
-    private val _projectSaveError = mutableStateOf<String?>(null)
-    val projectSaveError: String? by _projectSaveError
-    private var documentRevision = 0L
-    private var autosaveJob: Job? = null
-    private val projectWriteMutex = Mutex()
+    val projectName: String get() = projectController.projectName
+    val projects: List<MarkupProjectSummary> get() = projectController.projects
+    val isProjectSaving: Boolean get() = projectController.isProjectSaving
+    val projectSaveError: String? get() = projectController.projectSaveError
+    val recentProjects: List<RecentAccessEntity> get() = projectController.recentProjects
     private val _originalUri = mutableStateOf<String?>(null)
     private val _sourceUri = mutableStateOf<String?>(null)
     private val _baseTransforms = mutableStateOf<List<BaseTransformSpec>>(emptyList())
@@ -319,12 +312,9 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     val baseVisible: Boolean by _baseVisible
     private val _baseOrder = mutableStateOf(0)
     val baseOrder: Int by _baseOrder
-    private val _aiGenerationTarget = mutableStateOf(AiGenerationTarget.NewLayer)
-    val aiGenerationTarget: AiGenerationTarget by _aiGenerationTarget
-    private val _canAiEdit = mutableStateOf(false)
-    val canAiEdit: Boolean by _canAiEdit
-    private val _pendingAiResult = mutableStateOf<AiImageResult?>(null)
-    val pendingAiResult: AiImageResult? by _pendingAiResult
+    val aiGenerationTarget: AiGenerationTarget get() = aiController.aiGenerationTarget
+    val canAiEdit: Boolean get() = aiController.canAiEdit
+    val pendingAiResult: AiImageResult? get() = aiController.pendingAiResult
     val aiEditImageUri: String?
         get() = when (aiGenerationTarget) {
             AiGenerationTarget.NewLayer -> null
@@ -343,9 +333,8 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private var taskGeneration = 0L
     private val _taskLabel = mutableStateOf<String?>(null)
     val taskLabel: String? by _taskLabel
-    private val _selectedLayerIds = mutableStateOf<Set<String>>(emptySet())
-    val selectedLayerIds: Set<String> by _selectedLayerIds
-    private var layerTransformTransactionActive = false
+    val selectedLayerIds: Set<String> get() = transformController.selectedLayerIds
+    val selectedLayerId: String? get() = transformController.selectedLayerId
     private var isCompoundEdit = false
     private val _maskTargetBitmap = mutableStateOf<Bitmap?>(null)
     val maskTargetBitmap: Bitmap? by _maskTargetBitmap
@@ -357,18 +346,11 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     val compositePreviewBitmap: Bitmap? by _compositePreview
     private var compositePreviewJob: Job? = null
     private var compositePreviewRevision = -1L
-    private val _recipes = mutableStateOf<List<MarkupRecipe>>(emptyList())
-    val recipes: List<MarkupRecipe> by _recipes
-    private val _recipeError = mutableStateOf<String?>(null)
-    val recipeError: String? by _recipeError
-    private val _batchProgress = mutableStateOf<BatchProgress?>(null)
-    val batchProgress: BatchProgress? by _batchProgress
-    private val _batchReport = mutableStateOf<BatchReport?>(null)
-    val batchReport: BatchReport? by _batchReport
-    private val _batchImageCount = mutableIntStateOf(0)
-    val batchImageCount: Int by _batchImageCount
-    private var batchImages: List<String> = emptyList()
-    private var batchJob: Job? = null
+    val recipes: List<MarkupRecipe> get() = recipeController.recipes
+    val recipeError: String? get() = recipeController.recipeError
+    val batchProgress: BatchProgress? get() = recipeController.batchProgress
+    val batchReport: BatchReport? get() = recipeController.batchReport
+    val batchImageCount: Int get() = recipeController.batchImageCount
 
     private val _bitmap: MutableState<Bitmap?> = mutableStateOf(null)
     val bitmap: Bitmap? by _bitmap
@@ -384,48 +366,69 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private val _layers: MutableState<List<MarkupLayer>> = mutableStateOf(emptyList())
     val layers: List<MarkupLayer> by _layers
 
-    private val _selectedLayerId: MutableState<String?> = mutableStateOf(null)
-    val selectedLayerId: String? by _selectedLayerId
-
-    /** 首页快捷任务:图片打开后要直接执行的 AI 操作,UI 消费一次即清除 */
+    /** 首页快捷任务:图片打开后要直接执行的云端 AI 操作,UI 消费一次即清除 */
     private val _pendingAiOp = mutableStateOf<AiImageOp?>(null)
     val pendingAiOp: AiImageOp? by _pendingAiOp
 
+    /** 首页快捷任务:图片打开后直接执行免费离线主体抠图 */
+    private val _pendingLocalCutout = mutableStateOf(false)
+    val pendingLocalCutout: Boolean by _pendingLocalCutout
+
     fun requestAiOpOnOpen(op: AiImageOp?) {
+        _pendingLocalCutout.value = false
         _pendingAiOp.value = op
+    }
+
+    fun requestLocalCutoutOnOpen(enabled: Boolean) {
+        _pendingAiOp.value = null
+        _pendingLocalCutout.value = enabled
     }
 
     fun consumePendingAiOp() {
         _pendingAiOp.value = null
     }
 
+    fun consumePendingLocalCutout() {
+        _pendingLocalCutout.value = false
+    }
+
+    private fun clearPendingQuickTasks() {
+        _pendingAiOp.value = null
+        _pendingLocalCutout.value = false
+    }
+
     private val _activeToolId: MutableState<String?> = mutableStateOf(null)
     val activeToolId: String? by _activeToolId
 
-    private val _imageFormat = mutableStateOf(ImageFormat.Default)
-    val imageFormat by _imageFormat
+    private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
+    val isSaving: Boolean by _isSaving
 
-    private val _saveExif: MutableState<Boolean> = mutableStateOf(false)
-    val saveExif: Boolean by _saveExif
-
-    // 导出设置(格式/质量/分辨率/导出后分享),由导出设置面板编辑
-    private val _exportSettings = mutableStateOf(ExportSettings())
-    val exportSettings by _exportSettings
+    private val exportController = MarkupExportController(
+        scope = componentScope,
+        fileController = fileController,
+        shareProvider = shareProvider,
+        exportEncoder = exportEncoder,
+        isSavingState = _isSaving,
+        renderResultBitmap = ::renderResultBitmap,
+        onReportFailure = ::reportProcessingFailure,
+        onRegisterSave = ::registerSave,
+        onRecordRecentAccess = projectController::recordRecentAccess,
+        onDocumentChanged = ::registerDocumentChange,
+        onRegisterChanges = ::registerChanges,
+    )
+    val imageFormat: ImageFormat get() = exportController.imageFormat
+    val saveExif: Boolean get() = exportController.saveExif
+    val exportSettings: ExportSettings get() = exportController.exportSettings
 
     // 原图全分辨率尺寸(供导出面板展示各档位实际像素)
     private val _sourceSize: MutableState<IntSize?> = mutableStateOf(null)
     val sourceSize: IntSize? by _sourceSize
-
-    private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
-    val isSaving: Boolean by _isSaving
 
     private val _canUndo: MutableState<Boolean> = mutableStateOf(false)
     val canUndo: Boolean by _canUndo
 
     private val _canRedo: MutableState<Boolean> = mutableStateOf(false)
     val canRedo: Boolean by _canRedo
-
-    private var savingJob: Job? = null
     private var mergeJob: Job? = null
     private var baseTransformJob: Job? = null
 
@@ -437,7 +440,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
      * 滤镜仅位图类图层([isBitmapFilterable])与背景图支持,文字/形状需先光栅化。
      */
     val selectedLayer: MarkupLayer?
-        get() = _layers.value.firstOrNull { it.id == _selectedLayerId.value }
+        get() = _layers.value.firstOrNull { it.id == selectedLayerId }
 
     /** 当前目标的调节参数(选中图层 → 图层自身;否则背景图) */
     val targetAdjustments: BaseAdjustments
@@ -841,7 +844,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         backgroundColor: Int?
     ) {
         if (isBusy) return
-        _pendingAiOp.value = null
+        clearPendingQuickTasks()
         imageLoadingJob = launchImageTask(R.string.studio_task_loading, ImageTask.Loading) {
             memoryBudget.requireCanRender(width, height)
             val transparent = backgroundColor == null
@@ -864,6 +867,38 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                     exportSettings = ExportSettings(format = format)
                 ),
                 preview
+            )
+        }
+    }
+
+    /** 从内置场景模板启动创作：生成模板底图并预置全量可编辑图层 */
+    fun startWithTemplate(template: StudioTemplate) {
+        if (isBusy) return
+        clearPendingQuickTasks()
+        imageLoadingJob = launchImageTask(R.string.studio_task_loading, ImageTask.Loading) {
+            memoryBudget.requireCanRender(template.width, template.height)
+            val base = withContext(defaultDispatcher) {
+                Bitmap.createBitmap(template.width, template.height, Bitmap.Config.ARGB_8888).apply {
+                    eraseColor(template.backgroundColor)
+                }
+            }
+            val path = projectStore.storeBitmap(base)
+            val preview = studioImageReader.load(
+                path, memoryBudget.previewSize(template.width, template.height)
+            )
+            ensureActive()
+            val name = appContext.getString(template.titleRes)
+            beginProject(
+                MarkupDocument(
+                    baseUri = path,
+                    width = template.width,
+                    height = template.height,
+                    layers = template.buildLayers(appContext::getString),
+                    originalUri = path,
+                    exportSettings = ExportSettings(format = ImageFormat.Jpg)
+                ),
+                preview,
+                name = name
             )
         }
     }
@@ -948,10 +983,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             _uri.value = path.toUri()
             _blankBaseBitmap.value = null
             _sourceSize.value = IntSize(result.width, result.height)
-            _imageFormat.update { ImageFormat.Png.Lossless }
-            _exportSettings.update {
-                it.copy(format = ImageFormat.Png.Lossless.toExportFormat())
-            }
+            exportController.applyFormat(ImageFormat.Png.Lossless.toExportFormat())
             _layers.value = transformedLayers
             _baseMask.value = transformedMask
             _baseTransforms.update {
@@ -963,8 +995,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                     cropRect = cropRect
                 )
             }
-            _selectedLayerId.value = null
-            _selectedLayerIds.value = emptySet()
+            transformController.clearSelection()
             updateBitmap(preview)
             onLayersChanged()
         }
@@ -998,6 +1029,30 @@ class MarkupLayersComponent @AssistedInject internal constructor(
      * 登录与积分预检由调用方(UI 层 ActionUtils.ensureLoginAndCheckPoints)完成。
      * [pointsCost] 记在预览结果上,用户采用后才扣;取消预览或处理失败不扣。
      */
+    /**
+     * 本地离线主体抠图：完全在端侧 OpenCV 运行，免登录、0 积分、不上传图片，
+     * 结果同样走预览确认（可替换底图或作为透明图层插入，可撤销）。
+     */
+    fun processLocalCutout(roi: NormalizedRect? = null) {
+        if (isBusy) return
+        val target = selectedLayer
+        if (target != null && target.type !is LayerType.Image) {
+            AppToastHost.showFailureToast(R.string.studio_ai_image_target_required)
+            return
+        }
+        aiProcessJob = launchImageTask(R.string.studio_task_ai, ImageTask.Ai) {
+            val path = (target?.type as? LayerType.Image)?.imageData?.let(::assetReference)
+                ?: captureDocument().baseUri
+            val result = aiController.executeLocalCutout(
+                sourcePath = path,
+                targetLayerId = target?.id,
+                roi = roi,
+            )
+            ensureActive()
+            aiController.setPendingResult(result)
+        }
+    }
+
     fun processAiImage(
         op: AiImageOp,
         rect: NormalizedRect? = null,
@@ -1012,26 +1067,15 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         aiProcessJob = launchImageTask(R.string.studio_task_ai, ImageTask.Ai) {
             val path = (target?.type as? LayerType.Image)?.imageData?.let(::assetReference)
                 ?: captureDocument().baseUri
-            val source = imageGetter.getImage(data = path, size = IntegerSize(3000, 3000))
-                ?.let(::softwareBitmap) ?: error("Could not load the AI input")
-            val result = imageProcessRepository.process(
-                op = op.processOp,
-                bitmap = source,
-                rect = rect?.toImageProcessRect(),
-                maxResultPixels = memoryBudget.maxWorkingPixels
-            ).getOrThrow()
-            memoryBudget.requireCanRender(result.width, result.height)
-            val resultPath = projectStore.storeBitmap(result)
-            ensureActive()
-            _pendingAiResult.value = AiImageResult(
-                imagePath = resultPath,
-                title = appContext.getString(op.nameRes),
+            val result = aiController.executeCloudAiOp(
+                op = op,
+                sourcePath = path,
                 targetLayerId = target?.id,
-                replaceBackground = target == null,
-                width = result.width,
-                height = result.height,
-                pointsCost = pointsCost.coerceAtLeast(0)
+                rect = rect,
+                pointsCost = pointsCost,
             )
+            ensureActive()
+            aiController.setPendingResult(result)
         }
     }
 
@@ -1040,33 +1084,25 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     fun setAiGenerationTarget(target: AiGenerationTarget) {
-        if (target != AiGenerationTarget.NewLayer && !canAiEdit) {
-            AppToastHost.showFailureToast(R.string.studio_ai_edit_unsupported)
-            return
-        }
-        if (target == AiGenerationTarget.SelectedLayer && selectedLayer?.type !is LayerType.Image) {
-            AppToastHost.showFailureToast(R.string.studio_ai_image_target_required)
-            return
-        }
-        _aiGenerationTarget.value = target
+        aiController.setAiGenerationTarget(target, selectedLayer)
     }
 
     fun discardAiResult() {
-        _pendingAiResult.value = null
+        aiController.discardResult()
     }
 
     fun acceptAiResult(asNewLayer: Boolean = false) {
-        val result = _pendingAiResult.value ?: return
+        val result = aiController.pendingAiResult ?: return
         if (asNewLayer || (!result.replaceBackground && result.targetLayerId == null)) {
             commitAddedLayer(MarkupLayer(type = LayerType.Image(result.imagePath)))
-            _pendingAiResult.value = null
-            chargeAcceptedAiResult(result)
+            aiController.discardResult()
+            aiController.chargeAcceptedAiResult(result)
             return
         }
         if (result.targetLayerId != null) {
             if (!replaceImageLayer(result.targetLayerId, result.imagePath)) return
-            _pendingAiResult.value = null
-            chargeAcceptedAiResult(result)
+            aiController.discardResult()
+            aiController.chargeAcceptedAiResult(result)
             return
         }
         if (isBusy) return
@@ -1079,25 +1115,13 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             _baseImageHistory.update { (it + captureDocument().baseUri).distinct().takeLast(50) }
             _uri.value = result.imagePath.toUri()
             _sourceSize.value = IntSize(result.width, result.height)
-            _exportSettings.update { it.copy(format = ImageFormat.Png.Lossless) }
-            _imageFormat.value = ImageFormat.Png.Lossless
+            exportController.applyFormat(ImageFormat.Png.Lossless)
             _baseMask.value = null
             updateBitmap(preview)
             onLayersChanged()
-            _pendingAiResult.value = null
-            chargeAcceptedAiResult(result)
+            aiController.discardResult()
+            aiController.chargeAcceptedAiResult(result)
         }
-    }
-
-    /** 预览被采用后才扣积分。贴纸生成没有预览步骤,仍在落图层时扣。 */
-    private fun chargeAcceptedAiResult(result: AiImageResult) {
-        if (result.pointsCost <= 0) return
-        BaseUtils.consumePoints(
-            degree = result.pointsCost,
-            desc = result.title,
-            source = AI_POINTS_SOURCE,
-            showToast = true
-        )
     }
 
     private fun replaceImageLayer(id: String, path: String): Boolean {
@@ -1155,17 +1179,15 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                 check(inputUri != null) { "No AI editing target is selected" }
             }
             val size = _sourceSize.value ?: error("No image is open")
-            val image = imageGenerationLoader.load(
-                ImageGenerationRequest(
-                    prompt = trimmed,
-                    inputImages = inputUri?.let { listOf(encodeImageAsDataUri(it)) }.orEmpty(),
-                    outputSize = qwenOutputSize(size.width, size.height)
-                )
-            ).getOrThrow()
+            val image = aiController.loadGeneratedImage(
+                prompt = trimmed,
+                inputUri = inputUri,
+                outputSize = aiController.qwenOutputSize(size.width, size.height),
+            )
             _taskLabel.value = appContext.getString(R.string.studio_task_ai_download)
             val path = projectStore.importAsset(image.file.absolutePath)
             ensureActive()
-            recordAiContentReport(
+            aiController.recordAiContentReport(
                 source = "markup_ai_image_generation",
                 prompt = trimmed,
                 cacheKey = image.cacheKey,
@@ -1173,56 +1195,38 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             when (target) {
                 AiGenerationTarget.NewLayer -> {
                     commitAddedLayer(MarkupLayer(type = LayerType.Image(path)))
-                    chargeAiGeneration(image.fromCache)
+                    aiController.chargeAiGeneration(image.fromCache)
                 }
 
                 AiGenerationTarget.SelectedLayer -> {
                     val layerId = editLayer?.id ?: error("No AI editing target is selected")
-                    if (replaceImageLayer(layerId, path)) chargeAiGeneration(image.fromCache)
+                    if (replaceImageLayer(layerId, path)) aiController.chargeAiGeneration(image.fromCache)
                 }
 
                 AiGenerationTarget.Background -> {
-                    // 背景目标当前 UI 不提供,保留预览采用链路兜底
                     val (dimensions, _) = studioImageReader.preview(path)
-                    _pendingAiResult.value = AiImageResult(
-                        imagePath = path,
-                        title = appContext.getString(R.string.markup_ai_generate_title),
-                        targetLayerId = null,
-                        replaceBackground = true,
-                        width = dimensions.width,
-                        height = dimensions.height,
-                        pointsCost = if (image.fromCache) 0 else aiImageProcessPointsCost()
+                    aiController.setPendingResult(
+                        AiImageResult(
+                            imagePath = path,
+                            title = appContext.getString(R.string.markup_ai_generate_title),
+                            targetLayerId = null,
+                            replaceBackground = true,
+                            width = dimensions.width,
+                            height = dimensions.height,
+                            pointsCost = if (image.fromCache) 0 else aiImageProcessPointsCost()
+                        )
                     )
                 }
             }
         }
     }
 
-    /** 生成落图成功后扣积分;缓存命中不计价 */
-    private fun chargeAiGeneration(fromCache: Boolean) {
-        if (fromCache) return
-        BaseUtils.consumePoints(
-            degree = aiImageProcessPointsCost(),
-            desc = appContext.getString(R.string.markup_ai_generate_title),
-            source = AI_POINTS_SOURCE,
-            showToast = true
-        )
-    }
-
     // ---------------- AI 生成贴纸(共享贴纸弹层 AI tab) ----------------
 
-    /** AI 生成贴纸进行中(弹层内 loading;不复用 isAiProcessing,避免触发全屏 LoadingDialog) */
     private val _isGeneratingSticker: MutableState<Boolean> = mutableStateOf(false)
     val isGeneratingSticker: Boolean by _isGeneratingSticker
-
     private var generateStickerJob: Job? = null
 
-    /**
-     * AI 生成贴纸:文生图(提示词追加贴纸风格描述,正方形输出),成功落 Sticker 图层
-     *(addLayer 自动进 undo 历史),[onSuccess] 供弹层关闭。
-     * 登录与积分预检由调用方(UI 层 ActionUtils.ensureLoginAndCheckPoints)完成;
-     * 仅非缓存结果(!fromCache)扣积分,失败/取消不扣。
-     */
     fun generateSticker(prompt: String, onSuccess: () -> Unit = {}) {
         val trimmed = prompt.trim()
         if (trimmed.isEmpty()) {
@@ -1230,20 +1234,19 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             return
         }
         if (_isGeneratingSticker.value || isBusy) return
-        val currentProject = projectId
+        val currentProject = projectController.projectId
         generateStickerJob = componentScope.launch {
             _isGeneratingSticker.value = true
             try {
-                val image = imageGenerationLoader.load(
-                    ImageGenerationRequest(
-                        prompt = "$trimmed, $STICKER_PROMPT_STYLE_SUFFIX",
-                        outputSize = STICKER_OUTPUT_SIZE
-                    )
-                ).getOrThrow()
+                val image = aiController.loadGeneratedImage(
+                    prompt = "$trimmed, ${MarkupAiController.STICKER_PROMPT_STYLE_SUFFIX}",
+                    inputUri = null,
+                    outputSize = MarkupAiController.STICKER_OUTPUT_SIZE,
+                )
                 val path = projectStore.importAsset(image.file.absolutePath)
                 ensureActive()
-                check(projectId == currentProject) { "The image project was closed" }
-                recordAiContentReport(
+                check(projectController.projectId == currentProject) { "The image project was closed" }
+                aiController.recordAiContentReport(
                     source = "markup_ai_sticker_generation",
                     prompt = trimmed,
                     cacheKey = image.cacheKey,
@@ -1259,7 +1262,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                         desc = appContext.getString(
                             com.t8rin.imagetoolbox.core.resources.R.string.sticker_category_ai
                         ),
-                        source = AI_POINTS_SOURCE,
+                        source = MarkupAiController.AI_POINTS_SOURCE,
                         showToast = true
                     )
                 }
@@ -1272,27 +1275,6 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                 _isGeneratingSticker.value = false
             }
         }
-    }
-
-    /** 本地图片文件 → base64 data URI(图生图输入) */
-    private suspend fun encodeImageAsDataUri(path: String): String = withContext(defaultDispatcher) {
-        val image = imageGetter.getImage(data = path, size = IntegerSize(2048, 2048))
-            ?.let(::softwareBitmap) ?: error("Could not load the AI input")
-        val output = ByteArrayOutputStream()
-        check(image.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Could not encode the AI input" }
-        "data:image/png;base64," + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
-    }
-
-    /** 生成输出尺寸(服务商限制:像素总数 ≤ 2048²、宽高比 ≤ 8:1),按底图等比收窄 */
-    private fun qwenOutputSize(width: Int, height: Int): String {
-        require(width > 0 && height > 0) { "Invalid generation dimensions" }
-        require(maxOf(width, height).toDouble() / minOf(width, height) <= 8.0) {
-            "AI generation supports aspect ratios up to 8:1"
-        }
-        val maxPixels = 2048.0 * 2048.0
-        val pixels = width.toDouble() * height
-        val scale = if (pixels > maxPixels) sqrt(maxPixels / pixels) else 1.0
-        return "${(width * scale).roundToInt()}*${(height * scale).roundToInt()}"
     }
 
     // ---------------- 图层操作(修改前一律先记快照) ----------------
@@ -1339,8 +1321,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private fun commitAddedLayer(layer: MarkupLayer) {
         history.snapshot(_layers.value)
         _layers.update { it + layer }
-        _selectedLayerId.value = layer.id
-        _selectedLayerIds.value = setOf(layer.id)
+        transformController.setSingleSelection(layer.id)
         onLayersChanged()
     }
 
@@ -1360,7 +1341,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         id: String,
         transform: LayerTransform
     ) {
-        if (!layerTransformTransactionActive) history.snapshot(_layers.value)
+        if (!transformController.isTransformTransactionActive) history.snapshot(_layers.value)
         updateLayerTransformTransient(id, transform)
         endLayerTransformChange()
         refreshHistoryFlags()
@@ -1369,58 +1350,29 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     /** 画布手势拖动开始:整段手势只记一次历史快照,配合 [updateLayerTransformTransient] 使用 */
     fun beginLayerTransformChange() {
         history.snapshot(_layers.value)
-        layerTransformTransactionActive = true
+        transformController.beginTransformTransaction()
         refreshHistoryFlags()
     }
 
-    fun endLayerTransformChange() {
-        layerTransformTransactionActive = false
-    }
+    fun endLayerTransformChange() = transformController.endTransformTransaction()
 
     /** 画布手势拖动中:直接改值不入历史(快照已在 [beginLayerTransformChange] 记录) */
     fun updateLayerTransformTransient(
         id: String,
         transform: LayerTransform
     ) {
-        val primary = _layers.value.firstOrNull { it.id == id } ?: return
-        if (primary.transform.locked) return
-        val old = primary.transform
-        val deltaScale = transform.scale / old.scale
-        val deltaRotation = transform.rotation - old.rotation
-        val radians = Math.toRadians(deltaRotation.toDouble())
-        val size = _sourceSize.value ?: return
-        val linked = if (id in selectedLayerIds) selectedLayerIds else setOf(id)
-        _layers.update { list ->
-            list.map { layer ->
-                if (layer.id == id) {
-                    layer.copy(transform = transform)
-                } else if (layer.id in linked && !layer.transform.locked) {
-                    val dx = (layer.transform.centerX - old.centerX) * size.width
-                    val dy = (layer.transform.centerY - old.centerY) * size.height
-                    val x = (dx * cos(radians) - dy * sin(radians)) * deltaScale
-                    val y = (dx * sin(radians) + dy * cos(radians)) * deltaScale
-                    layer.copy(transform = layer.transform.copy(
-                        centerX = transform.centerX + x.toFloat() / size.width,
-                        centerY = transform.centerY + y.toFloat() / size.height,
-                        scale = layer.transform.scale * deltaScale,
-                        rotation = layer.transform.rotation + deltaRotation
-                    ))
-                } else layer
-            }
-        }
+        val updated = transformController.applyTransformTransient(
+            id = id,
+            transform = transform,
+            layers = _layers.value,
+            sourceSize = _sourceSize.value,
+        ) ?: return
+        _layers.value = updated
         registerDocumentChange()
     }
 
-    fun snapLayerTransform(transform: LayerTransform): LayerTransform {
-        val snappedRotation = (transform.rotation / 15f).roundToInt() * 15f
-        return transform.copy(
-            centerX = if (abs(transform.centerX - 0.5f) < 0.015f) 0.5f else transform.centerX,
-            centerY = if (abs(transform.centerY - 0.5f) < 0.015f) 0.5f else transform.centerY,
-            rotation = if (abs(transform.rotation - snappedRotation) < 2f) {
-                snappedRotation
-            } else transform.rotation
-        )
-    }
+    fun snapLayerTransform(transform: LayerTransform): LayerTransform =
+        transformController.snapTransform(transform)
 
     fun renameLayer(id: String, name: String) {
         val normalized = name.trim()
@@ -1429,20 +1381,14 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     fun alignLayer(id: String, horizontal: Boolean, position: Float) {
-        require(position.isFinite() && position in 0f..1f) { "Invalid alignment position" }
         val layer = _layers.value.firstOrNull { it.id == id && !it.transform.locked } ?: return
-        updateLayerTransform(id, layer.transform.run {
-            if (horizontal) copy(centerX = position) else copy(centerY = position)
-        })
+        updateLayerTransform(id, transformController.computeAlignedTransform(layer, horizontal, position))
     }
 
     fun nudgeLayer(id: String, dx: Int, dy: Int) {
         val layer = _layers.value.firstOrNull { it.id == id && !it.transform.locked } ?: return
         val size = _sourceSize.value ?: return
-        updateLayerTransform(id, layer.transform.copy(
-            centerX = layer.transform.centerX + dx.toFloat() / size.width,
-            centerY = layer.transform.centerY + dy.toFloat() / size.height
-        ))
+        updateLayerTransform(id, transformController.computeNudgedTransform(layer, dx, dy, size))
     }
 
     fun flipLayer(id: String, horizontal: Boolean) {
@@ -1456,29 +1402,22 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     fun toggleLayerSelection(id: String) {
-        val layer = _layers.value.firstOrNull { it.id == id && !it.transform.locked } ?: return
-        endLayerTransformChange()
-        _selectedLayerIds.update { if (id in it) it - id else it + id }
-        _selectedLayerId.value = if (id in selectedLayerIds) id else selectedLayerIds.lastOrNull()
-        _maskTargetBitmap.value = null
+        if (transformController.toggleLayerSelection(id, _layers.value)) {
+            _maskTargetBitmap.value = null
+        }
     }
 
     fun groupSelectedLayers() {
-        if (selectedLayerIds.size < 2) return
-        val group = UUID.randomUUID().toString()
+        val updated = transformController.groupSelected(_layers.value) ?: return
         history.snapshot(_layers.value)
-        _layers.update { list ->
-            list.map { if (it.id in selectedLayerIds) it.copy(groupId = group) else it }
-        }
+        _layers.value = updated
         onLayersChanged()
     }
 
     fun ungroupSelectedLayers() {
-        if (selectedLayerIds.isEmpty()) return
+        val updated = transformController.ungroupSelected(_layers.value) ?: return
         history.snapshot(_layers.value)
-        _layers.update { list ->
-            list.map { if (it.id in selectedLayerIds) it.copy(groupId = null) else it }
-        }
+        _layers.value = updated
         onLayersChanged()
     }
 
@@ -1492,35 +1431,19 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     fun duplicateSelectedLayers() {
-        val groups = selectedLayerIds.mapNotNull { id ->
-            _layers.value.firstOrNull { it.id == id }?.groupId
-        }.distinct().associateWith { UUID.randomUUID().toString() }
-        val copies = _layers.value.filter { it.id in selectedLayerIds && !it.transform.locked }
-            .associate { layer ->
-                layer.id to layer.copy(
-                    id = UUID.randomUUID().toString(),
-                    groupId = layer.groupId?.let(groups::get)
-                )
-            }
-        if (copies.isEmpty()) return
+        val (updated, newIds) = transformController.duplicateSelected(_layers.value) ?: return
         history.snapshot(_layers.value)
-        _layers.update { list -> list.flatMap { layer ->
-            copies[layer.id]?.let { listOf(layer, it) } ?: listOf(layer)
-        } }
-        _selectedLayerIds.value = copies.values.map { it.id }.toSet()
-        _selectedLayerId.value = selectedLayerIds.firstOrNull()
+        _layers.value = updated
+        transformController.setSelection(newIds, newIds.firstOrNull())
         onLayersChanged()
     }
 
     fun removeLayer(id: String) {
         if (_layers.value.none { it.id == id }) return
-        // 删除的是会话图层(纯面板会话期间可选中可删):直接结束会话簿记,
-        // 不走 cancel(那会恢复图层);删除本身走下方正常历史快照,可撤销
         if (id == _editSessionLayerId.value) endLayerEditSession()
         history.snapshot(_layers.value)
         _layers.update { list -> list.filterNot { it.id == id } }
-        if (_selectedLayerId.value == id) _selectedLayerId.value = null
-        _selectedLayerIds.update { it - id }
+        transformController.onLayerRemoved(id)
         onLayersChanged()
     }
 
@@ -1531,8 +1454,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         _layers.update { list ->
             list.toMutableList().apply { add(list.indexOf(source) + 1, copy) }
         }
-        _selectedLayerId.value = copy.id
-        _selectedLayerIds.value = setOf(copy.id)
+        transformController.setSingleSelection(copy.id)
         onLayersChanged()
     }
 
@@ -1603,23 +1525,9 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         deltaWidthPx: Float,
         canvasWidthPx: Float
     ) {
-        if (deltaWidthPx == 0f || canvasWidthPx <= 0f) return
         val layer = _layers.value.find { it.id == id } ?: return
-        val text = layer.type as? LayerType.Text ?: return
-        val direction = when (text.alignment) {
-            LayerType.Text.TextAlignment.Left -> 1f
-            LayerType.Text.TextAlignment.Right -> -1f
-            else -> 0f
-        }
-        if (direction == 0f) return
-        val shift = direction * deltaWidthPx / 2f / canvasWidthPx
-        updateLayerInEditSession(id) { current ->
-            current.copy(
-                transform = current.transform.copy(
-                    centerX = (current.transform.centerX + shift).coerceIn(0f, 1f)
-                )
-            )
-        }
+        val shifted = transformController.computeTextAnchorShift(layer, deltaWidthPx, canvasWidthPx) ?: return
+        updateLayerInEditSession(id) { current -> current.copy(transform = shifted) }
     }
 
     /** 形状图层参数更新(形状种类/样式/颜色等离散修改),正常入历史 */
@@ -1752,8 +1660,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                     }
                 }
             }
-            _selectedLayerId.value = mergedLayer.id
-            _selectedLayerIds.value = setOf(mergedLayer.id)
+            transformController.setSingleSelection(mergedLayer.id)
             onLayersChanged()
         }
     }
@@ -1875,8 +1782,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             _baseAdjustments.value = BaseAdjustments()
             _selectedFilter.value = null
             _baseVisible.value = true
-            _imageFormat.value = ImageFormat.Png.Lossless
-            _exportSettings.update { it.copy(format = ImageFormat.Png.Lossless) }
+            exportController.applyFormat(ImageFormat.Png.Lossless)
             updateBitmap(preview)
             onLayersChanged()
         }
@@ -1886,26 +1792,17 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         if (_layers.value.isEmpty()) return
         history.snapshot(_layers.value)
         _layers.value = emptyList()
-        _selectedLayerId.value = null
+        transformController.clearSelection()
         onLayersChanged()
     }
 
     fun selectLayer(id: String?) {
         endEffectsChange()
         endLayerTransformChange()
-        // 选中目标变更前先结算进行中的文字编辑会话(一次历史粒度);
-        // 同图层重复选中不动会话(就地编辑态点按不退出)
         if (id != _editSessionLayerId.value && editSession != null) {
             commitLayerEditSession()
         }
-        val target = _layers.value.firstOrNull { it.id == id }
-        _selectedLayerId.value = target?.id
-        _selectedLayerIds.value = if (target == null) {
-            emptySet()
-        } else if (target.groupId != null) {
-            _layers.value.filter { it.groupId == target.groupId && !it.transform.locked }
-                .map { it.id }.toSet()
-        } else setOf(target.id)
+        transformController.selectLayer(id, _layers.value)
         _maskTargetBitmap.value = null
         // 选中只负责选中,不自动弹文字样式面板:
         // 面板/选区工具条要等用户真正框选文字或主动点底部「文字设置」Tab 才出现。
@@ -1988,8 +1885,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         )
         _editSessionInPlace.value = effectiveInPlace
         _editSessionLayerId.value = targetId
-        _selectedLayerId.value = targetId
-        _selectedLayerIds.value = setOf(targetId)
+        transformController.setSingleSelection(targetId)
     }
 
     /** 会话内图层修改:直接改值不入历史,确认/取消时统一结算 */
@@ -2017,7 +1913,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             list.toMutableList().apply { add(list.indexOf(source) + 1, copy) }
         }
         _editSessionLayerId.value = copy.id
-        _selectedLayerId.value = copy.id
+        transformController.setSingleSelection(copy.id)
         registerDocumentChange()
     }
 
@@ -2083,17 +1979,29 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private fun traverseHistory(undo: Boolean) {
         if (!hasImage || isBusy) return
         endEffectsChange()
+        val current = captureDocument()
+        val next = if (undo) documentHistory.undo(current) else documentHistory.redo(current)
+        if (next == null) return
+        val existingPreview = _bitmap.value
+        // 底图未变更（绝大多数图层/文字/调色撤销场景）：直接复用内存底图与未失效图层缓存，实现零闪烁瞬切
+        if (existingPreview != null && !existingPreview.isRecycled &&
+            next.baseUri == current.baseUri &&
+            next.width == current.width &&
+            next.height == current.height
+        ) {
+            applyDocument(next, existingPreview, reuseBaseAndCache = true)
+            pruneSelection()
+            onLayersChanged()
+            return
+        }
         imageLoadingJob = launchImageTask(R.string.studio_task_loading, ImageTask.Loading) {
-            val current = captureDocument()
-            val next = if (undo) documentHistory.undo(current) else documentHistory.redo(current)
-            if (next == null) return@launchImageTask
             var restored = false
             try {
                 val preview = studioImageReader.load(
                     next.baseUri, memoryBudget.previewSize(next.width, next.height)
                 )
                 ensureActive()
-                applyDocument(next, preview)
+                applyDocument(next, preview, reuseBaseAndCache = false)
                 restored = true
                 pruneSelection()
                 onLayersChanged()
@@ -2106,12 +2014,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun pruneSelection() {
-        if (_selectedLayerId.value !in _layers.value.map { it.id }) {
-            _selectedLayerId.value = null
-        }
-        _selectedLayerIds.value = _selectedLayerIds.value.intersect(_layers.value.map { it.id }.toSet())
-    }
+    private fun pruneSelection() = transformController.pruneSelection(_layers.value)
 
     private fun onLayersChanged() {
         refreshHistoryFlags()
@@ -2136,23 +2039,34 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             baseMask = _baseMask.value,
             baseTransforms = _baseTransforms.value,
             baseImageHistory = _baseImageHistory.value,
-            exportSettings = _exportSettings.value,
+            exportSettings = exportController.exportSettings,
             originalUri = _originalUri.value,
             sourceUri = _sourceUri.value,
-            saveExif = _saveExif.value,
+            saveExif = exportController.saveExif,
             workspaceBackground = _canvasBackground.value,
             baseVisible = _baseVisible.value,
             baseOrder = _baseOrder.value
         )
     }
 
-    private fun applyDocument(document: MarkupDocument, preview: Bitmap) {
-        documentRevision++
+    private fun applyDocument(
+        document: MarkupDocument,
+        preview: Bitmap,
+        reuseBaseAndCache: Boolean = false,
+    ) {
+        projectController.incrementRevision()
         compositePreviewJob?.cancel()
-        filterPreviewJob = null
-        layerFilterJob = null
-        layerFilterCache.clear()
-        _filterPreviewBitmap.value = null
+        val baseEffectsUnchanged = reuseBaseAndCache &&
+            document.baseEffects == _baseEffects.value &&
+            document.baseMask == _baseMask.value
+        if (!baseEffectsUnchanged) {
+            filterPreviewJob = null
+            _filterPreviewBitmap.value = null
+        }
+        if (!reuseBaseAndCache) {
+            layerFilterJob = null
+            layerFilterCache.clear()
+        }
         _compositePreview.value = null
         _maskTargetBitmap.value = null
         _uri.value = document.baseUri.toUri()
@@ -2165,156 +2079,64 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         _baseMask.value = document.baseMask
         _baseTransforms.value = document.baseTransforms
         _baseImageHistory.value = document.baseImageHistory
-        _exportSettings.value = document.exportSettings
-        _imageFormat.value = document.exportSettings.format
-        _saveExif.value = document.saveExif
+        exportController.applyFromDocument(document.exportSettings, document.saveExif)
         _originalUri.value = document.originalUri
         _sourceUri.value = document.sourceUri
         _canvasBackground.value = document.workspaceBackground
         _baseVisible.value = document.baseVisible
         _baseOrder.value = document.baseOrder.coerceIn(0, document.layers.size)
-        _bitmap.value = softwareBitmap(preview)
+        if (!reuseBaseAndCache) {
+            _bitmap.value = softwareBitmap(preview)
+        }
         _isComparing.value = false
-        updateFilterPreview()
+        if (!baseEffectsUnchanged) updateFilterPreview()
         syncLayerFilterCache()
     }
 
     private fun registerDocumentChange() {
         registerChanges()
-        documentRevision++
+        projectController.incrementRevision()
         _compositePreview.value = null
         if (hasImage && editSession == null) {
-            scheduleAutosave()
-            scheduleCompositePreview()
-        }
-    }
-
-    private fun scheduleAutosave() {
-        val id = projectId ?: return
-        val document = captureDocument()
-        val name = _projectName.value
-        val revision = documentRevision
-        autosaveJob?.cancel()
-        autosaveJob = componentScope.launch {
-            delay(750)
-            persistProject(id, name, document, revision, interactive = false)
-        }
-    }
-
-    private suspend fun persistProject(
-        id: String,
-        name: String,
-        document: MarkupDocument,
-        revision: Long,
-        interactive: Boolean,
-    ): Boolean = projectWriteMutex.withLock {
-        _isProjectSaving.value = true
-        try {
-            val thumbnail = _compositePreview.value.takeIf { compositePreviewRevision == revision }
-            projectStore.save(id, name, document, thumbnail)
-            if (projectId == id && documentRevision == revision) {
-                _projectSaveError.value = null
-                registerChangesCleared()
-            }
-            true
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (failure: Exception) {
-            failure.makeLog(LOG_TAG)
-            val message = appContext.getString(
-                R.string.studio_project_save_failed, failure.message.orEmpty()
+            projectController.scheduleAutosave(
+                document = captureDocument(),
+                cachedThumbnail = { _compositePreview.value to compositePreviewRevision },
+                renderThumbnail = { doc -> renderDocument(doc, preview = true) },
             )
-            // 自动保存失败不弹阻断对话框(编辑可继续),只 toast 提示;
-            // 手动保存失败才置 projectSaveError 触发重试对话框
-            if (interactive && projectId == id) _projectSaveError.value = message
-            AppToastHost.showFailureToast(message)
-            false
-        } finally {
-            _isProjectSaving.value = false
         }
     }
 
-    private fun observeProjects() {
-        componentScope.launch {
-            projectStore.projects.collect { _projects.value = it }
-        }
-        componentScope.launch {
-            try {
-                projectStore.refresh()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                AppToastHost.showFailureToast(
-                    appContext.getString(R.string.studio_project_load_failed, failure.message.orEmpty())
-                )
-            }
-        }
+    private suspend fun persistCurrentProject(interactive: Boolean): Boolean {
+        val id = projectController.projectId ?: error("No project ID")
+        return projectController.persistProject(
+            id = id,
+            name = projectName,
+            document = captureDocument(),
+            revision = projectController.documentRevision,
+            interactive = interactive,
+            cachedThumbnail = { _compositePreview.value to compositePreviewRevision },
+            renderThumbnail = { doc -> renderDocument(doc, preview = true) },
+        )
     }
 
     fun saveProject(onComplete: () -> Unit = {}) {
         if (!hasImage || editSession != null) return
-        val id = projectId ?: return
-        val document = captureDocument()
-        val revision = documentRevision
-        val name = _projectName.value
-        autosaveJob?.cancel()
-        autosaveJob = componentScope.launch {
-            if (persistProject(id, name, document, revision, interactive = true)) onComplete()
-        }
+        projectController.saveProject(
+            document = captureDocument(),
+            cachedThumbnail = { _compositePreview.value to compositePreviewRevision },
+            renderThumbnail = { doc -> renderDocument(doc, preview = true) },
+            onComplete = onComplete,
+        )
     }
 
-    // ---------------- 配方与批处理 ----------------
+    // ---------------- 配方与批处理（委托给 MarkupRecipeController） ----------------
 
-    private fun refreshRecipes() {
-        componentScope.launch {
-            try {
-                _recipes.value = recipeStore.listRecipes()
-                _recipeError.value = null
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                _recipeError.value = failure.message
-            }
-        }
-    }
-
-    /** 把当前文档(调节/效果/蒙版/图层/导出设置)存为可复用配方 */
     fun saveRecipeFromCurrent(name: String) {
         if (!hasImage || editSession != null) return
-        val recipe = try {
-            MarkupRecipe.fromDocument(name, captureDocument())
-        } catch (failure: Exception) {
-            _recipeError.value = failure.message
-            return
-        }
-        componentScope.launch {
-            try {
-                recipeStore.saveRecipe(recipe)
-                refreshRecipes()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                _recipeError.value = failure.message
-            }
-        }
+        recipeController.saveRecipeFromDocument(name, captureDocument())
     }
 
-    fun deleteRecipe(recipe: MarkupRecipe) {
-        componentScope.launch {
-            try {
-                recipeStore.deleteRecipe(recipe.id)
-                _recipes.update { list -> list.filterNot { it.id == recipe.id } }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                _recipeError.value = failure.message
-            }
-        }
-    }
+    fun deleteRecipe(recipe: MarkupRecipe) = recipeController.deleteRecipe(recipe)
 
     /** 把配方应用到当前项目:一步 undo 可整体撤回 */
     fun applyRecipe(recipe: MarkupRecipe) {
@@ -2327,65 +2149,29 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         _baseAdjustments.value = recipe.adjustments
         _baseEffects.value = recipe.effects
         _baseMask.value = recipe.mask
-        _exportSettings.value = recipe.exportSettings
-        _imageFormat.value = recipe.exportSettings.format
+        exportController.applyFromDocument(recipe.exportSettings, exportController.saveExif)
         updateFilterPreview()
         onLayersChanged()
     }
 
-    fun setBatchImages(uris: List<Uri>) {
-        batchImages = uris.map { it.toString() }
-        _batchImageCount.value = batchImages.size
-        _batchReport.value = null
-    }
+    fun setBatchImages(uris: List<Uri>) = recipeController.setBatchImages(uris)
 
-    fun runBatch(recipe: MarkupRecipe) {
-        if (batchJob?.isActive == true || batchImages.isEmpty()) return
-        _batchReport.value = null
-        _recipeError.value = null
-        batchJob = componentScope.launch {
-            try {
-                val report = batchProcessor.process(recipe, batchImages) { progress ->
-                    _batchProgress.value = progress
-                }
-                _batchReport.value = report
-            } catch (cancelled: MarkupBatchCancelledException) {
-                // 用户取消:展示已落盘部分的报告,不再抛出
-                _batchReport.value = cancelled.report
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                _recipeError.value = failure.message
-            } finally {
-                _batchProgress.value = null
-            }
-        }
-    }
+    fun runBatch(recipe: MarkupRecipe) = recipeController.runBatch(recipe)
 
-    fun cancelBatch() {
-        batchJob?.cancel()
-    }
+    fun cancelBatch() = recipeController.cancelBatch()
 
     fun renameProject(name: String) {
-        val normalized = name.trim()
-        require(normalized.isNotEmpty()) { "Project name must not be empty" }
-        if (normalized == _projectName.value) return
-        _projectName.value = normalized
-        registerDocumentChange()
+        if (projectController.renameProject(name)) registerDocumentChange()
     }
 
     fun openProject(id: String) {
         if (isBusy) return
-        _pendingAiOp.value = null
+        clearPendingQuickTasks()
         imageLoadingJob = launchImageTask(R.string.studio_task_loading, ImageTask.Loading) {
-            // 切项目前结算进行中的文字编辑会话(空内容新建层会被提交逻辑丢弃,
-            // 避免会话中的临时图层随写盘落库)
             settleTextEditSession()
-            if (hasImage && haveChanges &&
-                !persistProject(projectId ?: error("No project ID"), projectName,
-                    captureDocument(), documentRevision, interactive = false)
-            ) return@launchImageTask
+            if (hasImage && haveChanges && !persistCurrentProject(interactive = false)) {
+                return@launchImageTask
+            }
             val document = projectStore.load(id)
             val preview = studioImageReader.load(
                 document.baseUri, memoryBudget.previewSize(document.width, document.height)
@@ -2394,33 +2180,16 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             ensureActive()
             history.clear()
             endLayerEditSession()
-            _selectedLayerId.value = null
-            _selectedLayerIds.value = emptySet()
-            projectId = id
-            _projectName.value = projects.firstOrNull { it.id == id }?.name
-                ?: appContext.getString(R.string.studio_project_untitled)
+            transformController.clearSelection()
+            projectController.onProjectOpened(id)
             applyDocument(document, preview)
             _originalPreviewBitmap.value = original
-            _projectSaveError.value = null
             registerChangesCleared()
             refreshHistoryFlags()
         }
     }
 
-    fun deleteProject(id: String) {
-        componentScope.launch {
-            try {
-                projectStore.delete(id)
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: Exception) {
-                failure.makeLog(LOG_TAG)
-                AppToastHost.showFailureToast(
-                    appContext.getString(R.string.studio_project_save_failed, failure.message.orEmpty())
-                )
-            }
-        }
-    }
+    fun deleteProject(id: String) = projectController.deleteProject(id)
 
     fun closeProject() {
         if (isBusy) return
@@ -2475,10 +2244,10 @@ class MarkupLayersComponent @AssistedInject internal constructor(
 
     private fun cancelImageTasks() {
         taskGeneration++
-        listOf(savingJob, mergeJob, baseTransformJob, aiProcessJob, rasterizeJob,
+        exportController.cancelSaving()
+        listOf(mergeJob, baseTransformJob, aiProcessJob, rasterizeJob,
             imageLoadingJob, generateStickerJob)
             .forEach { it?.cancel() }
-        savingJob = null
         mergeJob = null
         baseTransformJob = null
         aiProcessJob = null
@@ -2502,61 +2271,6 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                 ?: error("Could not create a software image")
         } else bitmap
 
-    // ---------------- 首页「最近文件」(最近打开的图片文件,非可续编项目) ----------------
-
-    /**
-     * 最近打开/保存的图片文件,供首页「最近文件」横排展示(点击是开新项目,
-     * 与上方可续编的项目列表不同)。
-     * 数据来自公共最近访问表([RecentAccessRepository]):setUri 打开图片与
-     * 保存成功时各记录一次,uri 为唯一键自动去重;失效 uri 由 UI 层加载失败时剔除。
-     */
-    private val _recentProjects: MutableState<List<RecentAccessEntity>> = mutableStateOf(emptyList())
-    val recentProjects: List<RecentAccessEntity> by _recentProjects
-
-    private fun observeRecentProjects() {
-        componentScope.launch {
-            recentAccessRepository
-                .observeByType(RecentAccessRepository.TYPE_FILE, limit = RECENT_OBSERVE_LIMIT)
-                .collect { entries ->
-                    _recentProjects.update {
-                        entries.filter { entity ->
-                            IMAGE_EXTENSIONS.any {
-                                entity.displayName.lowercase().endsWith(".$it")
-                            }
-                        }.take(RECENT_PROJECTS_LIMIT)
-                    }
-                }
-        }
-    }
-
-    /**
-     * 记录一次图片文件访问(最近打开/保存产物),uri 为唯一键自动去重。
-     * 相机拍摄/粘贴缓存等临时 uri 直接跳过,其余失败静默(记录只是辅助行为)。
-     */
-    private fun recordRecentAccess(
-        uri: Uri,
-        displayName: String? = null
-    ) {
-        if (uri.isTransientUri()) return
-        componentScope.launch(ioDispatcher) {
-            runCatching {
-                recentAccessRepository.recordAccess(
-                    uri = uri.toString(),
-                    displayName = displayName?.takeIf { it.isNotBlank() }
-                        ?: uri.filename().orEmpty().ifBlank { FALLBACK_IMAGE_NAME },
-                    accessType = RecentAccessRepository.TYPE_FILE,
-                    pathHint = uri.path
-                )
-            }
-        }
-    }
-
-    /** 相机拍摄(app FileProvider)与粘贴缓存(cacheDir 下 file://)等临时 uri 不进最近记录 */
-    private fun Uri.isTransientUri(): Boolean =
-        toString().contains(appContext.fileProviderAuthority) ||
-            (scheme == ContentResolver.SCHEME_FILE &&
-                path?.startsWith(appContext.cacheDir.absolutePath) == true)
-
     // ---------------- 图片加载 ----------------
 
     fun setUri(
@@ -2564,24 +2278,20 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         onFailure: (Throwable) -> Unit,
     ) {
         if (isBusy) {
-            _pendingAiOp.value = null
+            clearPendingQuickTasks()
             return
         }
         imageLoadingJob = launchImageTask(
             R.string.studio_task_loading,
             ImageTask.Loading,
             onFailure = { failure ->
-                _pendingAiOp.value = null
+                clearPendingQuickTasks()
                 onFailure(failure)
             }
         ) {
-            // 同 openProject:打开新图片前先结算文字编辑会话,避免会话临时图层落库
             settleTextEditSession()
-            if (hasImage && haveChanges &&
-                !persistProject(projectId ?: error("No project ID"), projectName,
-                    captureDocument(), documentRevision, interactive = false)
-            ) {
-                _pendingAiOp.value = null
+            if (hasImage && haveChanges && !persistCurrentProject(interactive = false)) {
+                clearPendingQuickTasks()
                 return@launchImageTask
             }
             val path = projectStore.importAsset(uri.toString())
@@ -2601,7 +2311,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                 preview,
                 uri.filename()?.substringBeforeLast('.')
             )
-            recordRecentAccess(uri)
+            projectController.recordRecentAccess(uri)
         }
     }
 
@@ -2616,16 +2326,11 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     private fun beginProject(document: MarkupDocument, preview: Bitmap, name: String? = null) {
-        autosaveJob?.cancel()
         history.clear()
         endLayerEditSession()
-        _selectedLayerId.value = null
-        _selectedLayerIds.value = emptySet()
+        transformController.clearSelection()
         _activeToolId.value = null
-        projectId = UUID.randomUUID().toString()
-        _projectName.value = name?.takeIf { it.isNotBlank() }
-            ?: appContext.getString(R.string.studio_project_untitled)
-        _projectSaveError.value = null
+        projectController.beginNewProject(name)
         _originalPreviewBitmap.value = preview
         applyDocument(document, preview)
         refreshHistoryFlags()
@@ -2641,19 +2346,15 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     }
 
     private fun clearEditorState() {
+        clearPendingQuickTasks()
         cancelImageTasks()
-        autosaveJob?.cancel()
-        autosaveJob = null
+        projectController.reset()
         endEffectsChange()
-        endLayerTransformChange()
+        transformController.reset()
         isCompoundEdit = false
         compositePreviewJob?.cancel()
         compositePreviewJob = null
         compositePreviewRevision = -1L
-        documentRevision++
-        projectId = null
-        _projectName.value = ""
-        _projectSaveError.value = null
         _originalUri.value = null
         _sourceUri.value = null
         _originalPreviewBitmap.value = null
@@ -2666,8 +2367,6 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         _sourceSize.value = null
         aiProcessJob = null
         _layers.value = emptyList()
-        _selectedLayerId.value = null
-        _selectedLayerIds.value = emptySet()
         _activeToolId.value = null
         _baseAdjustments.value = BaseAdjustments()
         _selectedFilter.value = null
@@ -2677,9 +2376,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         _baseImageHistory.value = emptyList()
         _baseVisible.value = true
         _baseOrder.value = 0
-        _pendingAiResult.value = null
-        _aiGenerationTarget.value = AiGenerationTarget.NewLayer
-        _aiContentReport.value = null
+        aiController.reset()
         _filterPreviewBitmap.value = null
         layerFilterJob = null
         layerFilterCache.clear()
@@ -2703,10 +2400,10 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             }
         }
         memoryBudget.requireCanRender(target.width, target.height)
-        val visibleLayers = document.layers.filter { it.transform.visible }
-        val split = document.baseOrder.coerceIn(0, visibleLayers.size)
-        val belowBase = visibleLayers.take(split)
-        val aboveBase = visibleLayers.drop(split)
+        val (belowBase, aboveBase) = partitionVisibleLayersAroundBase(
+            layers = document.layers,
+            baseOrder = document.baseOrder,
+        )
         // 背景隐藏时用透明底,不再解码底图;调节/效果/蒙版只作用于真实底图
         val preparedBase = if (document.baseVisible) {
             val source = studioImageReader.load(document.baseUri, target)
@@ -2736,12 +2433,6 @@ class MarkupLayersComponent @AssistedInject internal constructor(
 
     private suspend fun renderResultBitmap(): Bitmap = renderDocument(captureDocument(), preview = false)
 
-    private fun resultImageInfo(bitmap: Bitmap): ImageInfo =
-        _exportSettings.value.toImageInfo(bitmap.width, bitmap.height).copy(
-            width = bitmap.width,
-            height = bitmap.height
-        )
-
     fun prepareExportPreview() {
         scheduleCompositePreview(immediate = true)
     }
@@ -2749,13 +2440,13 @@ class MarkupLayersComponent @AssistedInject internal constructor(
     private fun scheduleCompositePreview(immediate: Boolean = false) {
         if (!hasImage) return
         val document = captureDocument()
-        val revision = documentRevision
+        val revision = projectController.documentRevision
         compositePreviewJob?.cancel()
         compositePreviewJob = componentScope.launch {
             try {
                 if (!immediate) delay(400)
                 val preview = renderDocument(document, preview = true)
-                if (revision == documentRevision) {
+                if (revision == projectController.documentRevision) {
                     _compositePreview.value = preview
                     compositePreviewRevision = revision
                 }
@@ -2767,118 +2458,22 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         }
     }
 
-    fun updateExportSettings(settings: ExportSettings) {
-        if (settings == _exportSettings.value) return
-        _exportSettings.value = settings
-        _imageFormat.value = settings.format
-        registerDocumentChange()
-    }
-
-    private fun onRenderFailed() {
-        AppToastHost.showFailureToast(R.string.markup_export_failed_no_image)
-    }
+    fun updateExportSettings(settings: ExportSettings) = exportController.updateExportSettings(settings)
 
     fun saveBitmap(
         oneTimeSaveLocationUri: String?,
         onComplete: (saveResult: SaveResult) -> Unit,
-    ) {
-        // 快速连点防抖:保存/分享/复制共用 savingJob,进行中直接忽略新请求
-        if (_isSaving.value) return
-        savingJob = componentScope.launch {
-            _isSaving.value = true
-            val rendered = renderResultBitmap()
-            if (rendered == null) {
-                onRenderFailed()
-                _isSaving.value = false
-                return@launch
-            }
-            val settings = _exportSettings.value
-            // rendered 已是导出分辨率(renderDocument 按 exportSettings 渲染),
-            // 编码器只做格式/质量/体积控制,不再二次缩放
-            val encoded = try {
-                exportEncoder.encodeForExport(
-                    image = rendered,
-                    settings = settings.copy(resolution = ExportResolution.Original)
-                )
-            } catch (cancellation: CancellationException) {
-                _isSaving.value = false
-                throw cancellation
-            } catch (failure: Exception) {
-                reportProcessingFailure(failure)
-                _isSaving.value = false
-                return@launch
-            }
-            val imageInfo = encoded.imageInfo
-            val overwrite = !settings.saveCopy && canOverwriteOriginal
-            val saveResult = fileController.save(
-                saveTarget = ImageSaveTarget(
-                    imageInfo = imageInfo,
-                    originalUri = if (overwrite) {
-                        _sourceUri.value.orEmpty()
-                    } else {
-                        _uri.value?.toString().orEmpty()
-                    },
-                    sequenceNumber = null,
-                    data = encoded.data,
-                    overwriteOriginal = overwrite
-                ),
-                keepOriginalMetadata = _saveExif.value,
-                oneTimeSaveLocationUri = oneTimeSaveLocationUri
-            ).onSuccess(::registerSave)
-            onComplete(saveResult)
-            if (saveResult is SaveResult.Success) {
-                // 保存产物记入「最近项目」(覆盖原图时 fileUri 即原 uri,等于刷新其时间戳)
-                saveResult.fileUri?.let { recordRecentAccess(it.toUri(), saveResult.fileName) }
-                if (_exportSettings.value.shareAfterSave) {
-                    shareProvider.shareImage(
-                        image = rendered,
-                        imageInfo = imageInfo,
-                        onComplete = {}
-                    )
-                }
-            }
-            _isSaving.value = false
-        }
-    }
+    ) = exportController.saveBitmap(
+        sourceUri = _sourceUri.value,
+        currentUri = _uri.value,
+        canOverwriteOriginal = canOverwriteOriginal,
+        oneTimeSaveLocationUri = oneTimeSaveLocationUri,
+        onComplete = onComplete,
+    )
 
-    fun shareBitmap(onComplete: () -> Unit) {
-        if (_isSaving.value) return
-        savingJob = componentScope.launch {
-            _isSaving.value = true
-            val rendered = renderResultBitmap()
-            if (rendered == null) {
-                onRenderFailed()
-                _isSaving.value = false
-                return@launch
-            }
-            shareProvider.shareImage(
-                image = rendered,
-                imageInfo = resultImageInfo(rendered),
-                onComplete = onComplete
-            )
-            _isSaving.value = false
-        }
-    }
+    fun shareBitmap(onComplete: () -> Unit) = exportController.shareBitmap(onComplete)
 
-    fun cacheCurrentImage(onComplete: (Uri) -> Unit) {
-        if (_isSaving.value) return
-        savingJob = componentScope.launch {
-            _isSaving.value = true
-            val rendered = renderResultBitmap()
-            if (rendered == null) {
-                onRenderFailed()
-                _isSaving.value = false
-                return@launch
-            }
-            shareProvider.cacheImage(
-                image = rendered,
-                imageInfo = resultImageInfo(rendered)
-            )?.let { uri ->
-                onComplete(uri.toUri())
-            }
-            _isSaving.value = false
-        }
-    }
+    fun cacheCurrentImage(onComplete: (Uri) -> Unit) = exportController.cacheCurrentImage(onComplete)
 
     fun completeBackgroundHandoff() {
         val request = backgroundHandoffRequest ?: return
@@ -2891,21 +2486,11 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         }
     }
 
-    fun cancelSaving() {
-        savingJob?.cancel()
-        savingJob = null
-        _isSaving.value = false
-    }
+    fun cancelSaving() = exportController.cancelSaving()
 
-    fun setImageFormat(imageFormat: ImageFormat) {
-        _imageFormat.value = imageFormat
-        registerChanges()
-    }
+    fun setImageFormat(imageFormat: ImageFormat) = exportController.setImageFormat(imageFormat)
 
-    fun setSaveExif(bool: Boolean) {
-        _saveExif.value = bool
-        registerDocumentChange()
-    }
+    fun setSaveExif(bool: Boolean) = exportController.setSaveExif(bool)
 
     fun getFormatForFilenameSelection(): ImageFormat = imageFormat
 
@@ -2932,26 +2517,5 @@ private const val MAX_CANVAS_SIDE = 8192
  */
 private const val LAYER_PREVIEW_CACHE_BYTES = 48L * 1024 * 1024
 
-/** 首页「最近项目」展示条数上限 */
-private const val RECENT_PROJECTS_LIMIT = 12
-
-/** 观察最近访问表的拉取条数(过滤图片扩展名后再截取展示上限) */
-private const val RECENT_OBSERVE_LIMIT = 50
-
-/** 「最近项目」纳入展示的图片扩展名(小写比较) */
-private val IMAGE_EXTENSIONS = listOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
-
-/** 无法从 uri 解析文件名时的兜底显示名 */
-private const val FALLBACK_IMAGE_NAME = "图片"
-
 /** 底图变换(裁剪/旋转/翻转)链路日志 tag */
 private const val LOG_TAG = "MarkupBaseTransform"
-
-/** AI 图像处理积分消耗/预检的来源标识 */
-private const val AI_POINTS_SOURCE = "markup_ai"
-
-/** AI 生成贴纸:提示词追加的贴纸风格描述(文生图模型对英文风格词更稳定) */
-private const val STICKER_PROMPT_STYLE_SUFFIX = "sticker style, clean simple solid background"
-
-/** AI 生成贴纸输出尺寸(正方形,服务商像素限制内的固定值) */
-private const val STICKER_OUTPUT_SIZE = "1024*1024"

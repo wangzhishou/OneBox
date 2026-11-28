@@ -210,6 +210,14 @@ private fun encodeType(type: LayerType): JsonObject = when (type) {
             "styleSpans" to array(type.styleSpans, ::encodeStyleSpan),
             "widthRatio" to nullable(type.widthRatio, ::json),
             "widthManuallySet" to json(type.widthManuallySet),
+            "shadow" to nullable(type.shadow) {
+                obj(
+                    "color" to json(it.color),
+                    "offsetXRatio" to json(it.offsetXRatio),
+                    "offsetYRatio" to json(it.offsetYRatio),
+                    "blurRatio" to json(it.blurRatio),
+                )
+            },
         )
         is LayerType.Draw -> obj(
             "kind" to json("draw"),
@@ -271,7 +279,7 @@ private fun encodeType(type: LayerType): JsonObject = when (type) {
                         "decorations", "outline", "alignment", "lineHeight", "letterSpacingEm",
                         "widthRatio"
                     ),
-                    optional = setOf("widthManuallySet", "styleSpans")
+                    optional = setOf("widthManuallySet", "styleSpans", "shadow")
                 )
                 val decorations = value.list("decorations") {
                     enumValue<LayerType.Text.Decoration>(it.stringValue())
@@ -302,6 +310,15 @@ private fun encodeType(type: LayerType): JsonObject = when (type) {
                     widthRatio = widthRatio,
                     widthManuallySet = (value["widthManuallySet"] as? JsonPrimitive)
                         ?.booleanOrNull ?: false,
+                    shadow = value["shadow"]?.takeIf { it != JsonNull }?.let { raw ->
+                        val s = raw.objectWith("color", "offsetXRatio", "offsetYRatio", "blurRatio")
+                        LayerType.Text.TextShadow(
+                            color = s.int("color"),
+                            offsetXRatio = s.float("offsetXRatio"),
+                            offsetYRatio = s.float("offsetYRatio"),
+                            blurRatio = s.float("blurRatio").nonnegative("Shadow blur"),
+                        )
+                    },
                 )
             }
             "draw" -> {

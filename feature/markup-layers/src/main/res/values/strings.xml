@@ -98,6 +98,9 @@
     <string name="markup_adjust_brightness">Brightness</string>
     <string name="markup_adjust_contrast">Contrast</string>
     <string name="markup_adjust_saturation">Saturation</string>
+    <string name="markup_adjust_exposure">Exposure</string>
+    <string name="markup_adjust_temperature">Temperature</string>
+    <string name="markup_adjust_tint">Tint</string>
     <string name="markup_reset">Reset</string>
 
     <!-- 滤镜面板 -->
@@ -252,4 +255,78 @@
     <string name="markup_text_size_increase">Increase text size</string>
     <string name="markup_text_clear_format">Clear formatting</string>
     <string name="markup_select_text_first">Select a text layer first</string>
+
+    <!-- P1 旗舰能力：文字投影与预设、上下文快捷条、模板库、分屏对比 -->
+    <string name="markup_text_presets">Presets</string>
+    <string name="markup_text_preset_clean">Clean</string>
+    <string name="markup_text_preset_outline">Outline</string>
+    <string name="markup_text_preset_badge">Red Pill</string>
+    <string name="markup_text_preset_gold">Black Gold</string>
+    <string name="markup_text_preset_highlight">Highlight</string>
+    <string name="markup_text_preset_shadow">Soft Shadow</string>
+    <string name="markup_text_shadow">Shadow</string>
+    <string name="markup_text_shadow_blur">Blur</string>
+    <string name="markup_quick_replace_image">Replace</string>
+    <string name="markup_quick_center">Center</string>
+    <string name="markup_quick_flip">Flip</string>
+    <string name="markup_quick_style">Style</string>
+    <string name="markup_templates_title">Templates</string>
+    <string name="markup_templates_subtitle">Start from curated layouts, every layer editable</string>
+    <string name="markup_template_xhs_cover">Xiaohongshu Cover</string>
+    <string name="markup_template_wechat_header">Article Header</string>
+    <string name="markup_template_daily_quote">Daily Quote Card</string>
+    <string name="markup_template_tech_banner">Dark Tech Banner</string>
+    <string name="markup_template_story_poster">Vertical Story</string>
+    <string name="markup_template_promo_card">Product Promo</string>
+    <string name="markup_compare_original_label">Before</string>
+    <string name="markup_compare_edited_label">After</string>
+
+    <!-- P2 本地离线主体抠图 -->
+    <string name="markup_local_cutout_title">Offline Cutout (Free)</string>
+    <string name="markup_local_cutout_sub">On-device subject cutout, private &amp; instant</string>
+    <string name="markup_local_cutout_badge">Offline · Free</string>
+    <string name="markup_local_cutout_onnx_ready">Neural HD ready</string>
+    <string name="markup_local_cutout_onnx_download">Download HD neural model (~4.7 MB)</string>
+    <string name="markup_local_cutout_onnx_downloading">Downloading neural model %1$d%%…</string>
+    <string name="markup_local_cutout_onnx_downloading_indeterminate">Downloading neural model…</string>
+    <string name="markup_local_cutout_onnx_download_done">On-device neural cutout model ready</string>
+    <string name="markup_local_cutout_onnx_download_failed">Model download failed; basic offline cutout still works</string>
+    <string name="markup_ai_cloud_section">Cloud AI Pro</string>
+
+    <!-- Optional flavor-specific ONNX cutout model URLs; falls back to RemoteConfig CDN base when empty -->
+    <string-array name="markup_onnx_cutout_model_urls" translatable="false" />
+
+    <!-- Template layer names & sample content -->
+    <string name="markup_tpl_layer_tag">Tag</string>
+    <string name="markup_tpl_layer_tag_text">Tag Text</string>
+    <string name="markup_tpl_layer_headline">Headline</string>
+    <string name="markup_tpl_layer_subtitle">Subtitle</string>
+    <string name="markup_tpl_layer_accent_bar">Accent Bar</string>
+    <string name="markup_tpl_layer_title">Title</string>
+    <string name="markup_tpl_layer_frame">Frame</string>
+    <string name="markup_tpl_layer_quote">Quote</string>
+    <string name="markup_tpl_layer_signature">Signature</string>
+    <string name="markup_tpl_layer_badge">Badge</string>
+    <string name="markup_tpl_layer_badge_text">Badge Text</string>
+    <string name="markup_tpl_layer_main_title">Main Title</string>
+    <string name="markup_tpl_layer_tagline">Tagline</string>
+    <string name="markup_tpl_layer_top_label">Top Label</string>
+    <string name="markup_tpl_layer_promo_ribbon">Promo Ribbon</string>
+    <string name="markup_tpl_layer_promo_text">Promo Text</string>
+    <string name="markup_tpl_layer_product_title">Product Title</string>
+
+    <string name="markup_tpl_xhs_tag">Top Picks</string>
+    <string name="markup_tpl_xhs_headline">Put Your Main\nHeadline Here</string>
+    <string name="markup_tpl_xhs_subtitle">Tap twice to edit text · Swap photos freely</string>
+    <string name="markup_tpl_wechat_title">Deep Dive &amp; Practical Guide</string>
+    <string name="markup_tpl_wechat_subtitle">Summarize your key takeaway in one line</string>
+    <string name="markup_tpl_quote_body">"Stay curious and keep creating."</string>
+    <string name="markup_tpl_quote_signature">— Daily Quote · OneBox</string>
+    <string name="markup_tpl_tech_badge">NEW RELEASE</string>
+    <string name="markup_tpl_tech_title">Next-Gen Creative Workflow</string>
+    <string name="markup_tpl_tech_tagline">Faster · Smarter · Local-First</string>
+    <string name="markup_tpl_story_label">WEEKEND STORY</string>
+    <string name="markup_tpl_story_headline">Capture Light\n&amp; Moments</string>
+    <string name="markup_tpl_promo_cta">Limited Offer · Shop Now</string>
+    <string name="markup_tpl_promo_title">Highlight Your Product</string>
 </resources>

@@ -157,19 +157,26 @@ class LayerEffectsProcessor @Inject constructor(
         filtered: Bitmap,
         strength: Float,
     ): Bitmap {
-        val output = Bitmap.createBitmap(original.width, original.height, Bitmap.Config.ARGB_8888)
-        val before = IntArray(original.width)
-        val after = IntArray(original.width)
+        val width = original.width
+        val height = original.height
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val chunkRows = minOf(height, PIXEL_CHUNK_ROWS)
+        val before = IntArray(width * chunkRows)
+        val after = IntArray(width * chunkRows)
         var completed = false
         try {
-            for (y in 0 until original.height) {
+            var y = 0
+            while (y < height) {
                 currentCoroutineContext().ensureActive()
-                original.getPixels(before, 0, original.width, 0, y, original.width, 1)
-                filtered.getPixels(after, 0, original.width, 0, y, original.width, 1)
-                for (x in before.indices) {
-                    before[x] = interpolateEffectPixel(before[x], after[x], strength)
+                val rows = minOf(chunkRows, height - y)
+                val count = width * rows
+                original.getPixels(before, 0, width, 0, y, width, rows)
+                filtered.getPixels(after, 0, width, 0, y, width, rows)
+                for (i in 0 until count) {
+                    before[i] = interpolateEffectPixel(before[i], after[i], strength)
                 }
-                output.setPixels(before, 0, original.width, 0, y, original.width, 1)
+                output.setPixels(before, 0, width, 0, y, width, rows)
+                y += rows
             }
             completed = true
             return output
@@ -182,31 +189,56 @@ class LayerEffectsProcessor @Inject constructor(
         val width = image.width
         val height = image.height
         require(width.toLong() * height <= Int.MAX_VALUE) { "Layer mask dimensions are too large" }
-        val alpha = rasterMask(mask, width, height)
-        if (mask.feather > 0f) {
-            val radius = (mask.feather.coerceAtMost(LayerMask.MaxFeather) * min(width, height))
-                .roundToInt()
-            if (radius > 0) {
-                featherLayerMaskAlpha(alpha, width, height, radius)
-            }
-        }
-        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val pixels = IntArray(width)
         val software = if (Build.VERSION.SDK_INT >= 26 && image.config == Bitmap.Config.HARDWARE) {
             checkNotNull(image.copy(Bitmap.Config.ARGB_8888, false)) {
                 "Cannot read hardware layer content"
             }
         } else image
+        val featherRadius = if (mask.feather > 0f) {
+            (mask.feather.coerceAtMost(LayerMask.MaxFeather) * min(width, height)).roundToInt()
+        } else 0
+        // 无羽化时走 Skia 原生 PorterDuff 合成，避免 Kotlin 逐像素遍历
+        if (featherRadius == 0) {
+            val maskBitmap = rasterMaskBitmap(mask, width, height)
+            val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            var completed = false
+            try {
+                val canvas = Canvas(output)
+                canvas.drawBitmap(software, 0f, 0f, null)
+                val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    xfermode = PorterDuffXfermode(
+                        if (mask.inverted) PorterDuff.Mode.DST_OUT else PorterDuff.Mode.DST_IN
+                    )
+                }
+                canvas.drawBitmap(maskBitmap, 0f, 0f, maskPaint)
+                completed = true
+                return output
+            } finally {
+                maskBitmap.recycle()
+                if (software !== image) software.recycle()
+                if (!completed) output.recycle()
+            }
+        }
+
+        val alpha = rasterMask(mask, width, height)
+        featherLayerMaskAlpha(alpha, width, height, featherRadius)
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val chunkRows = minOf(height, PIXEL_CHUNK_ROWS)
+        val pixels = IntArray(width * chunkRows)
         var completed = false
         try {
-            for (y in 0 until height) {
+            var y = 0
+            while (y < height) {
                 currentCoroutineContext().ensureActive()
-                software.getPixels(pixels, 0, width, 0, y, width, 1)
-                val rowOffset = y * width
-                for (x in pixels.indices) {
-                    pixels[x] = applyMaskPixel(pixels[x], alpha[rowOffset + x].toInt() and 255)
+                val rows = minOf(chunkRows, height - y)
+                val count = width * rows
+                software.getPixels(pixels, 0, width, 0, y, width, rows)
+                val alphaOffset = y * width
+                for (i in 0 until count) {
+                    pixels[i] = applyMaskPixel(pixels[i], alpha[alphaOffset + i].toInt() and 255)
                 }
-                output.setPixels(pixels, 0, width, 0, y, width, 1)
+                output.setPixels(pixels, 0, width, 0, y, width, rows)
+                y += rows
             }
             completed = true
             return output
@@ -216,10 +248,11 @@ class LayerEffectsProcessor @Inject constructor(
         }
     }
 
-    private suspend fun rasterMask(mask: LayerMask, width: Int, height: Int): ByteArray {
+    private suspend fun rasterMaskBitmap(mask: LayerMask, width: Int, height: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        var completed = false
         try {
             val rect = mask.rect
             if (rect != null) {
@@ -265,21 +298,45 @@ class LayerEffectsProcessor @Inject constructor(
                     canvas.drawPath(path, paint)
                 }
             }
+            completed = true
+            return bitmap
+        } finally {
+            if (!completed) bitmap.recycle()
+        }
+    }
 
+    private suspend fun rasterMask(mask: LayerMask, width: Int, height: Int): ByteArray {
+        val bitmap = rasterMaskBitmap(mask, width, height)
+        try {
             val alpha = ByteArray(width * height)
-            val row = IntArray(width)
-            for (y in 0 until height) {
+            val chunkRows = minOf(height, PIXEL_CHUNK_ROWS)
+            val buffer = IntArray(width * chunkRows)
+            var y = 0
+            while (y < height) {
                 currentCoroutineContext().ensureActive()
-                bitmap.getPixels(row, 0, width, 0, y, width, 1)
-                for (x in row.indices) {
-                    val value = Color.alpha(row[x])
-                    alpha[y * width + x] = (if (mask.inverted) 255 - value else value).toByte()
+                val rows = minOf(chunkRows, height - y)
+                val count = width * rows
+                bitmap.getPixels(buffer, 0, width, 0, y, width, rows)
+                val offset = y * width
+                if (mask.inverted) {
+                    for (i in 0 until count) {
+                        alpha[offset + i] = (255 - (buffer[i] ushr 24)).toByte()
+                    }
+                } else {
+                    for (i in 0 until count) {
+                        alpha[offset + i] = (buffer[i] ushr 24).toByte()
+                    }
                 }
+                y += rows
             }
             return alpha
         } finally {
             bitmap.recycle()
         }
+    }
+
+    private companion object {
+        const val PIXEL_CHUNK_ROWS = 64
     }
 
     private fun recycleIntermediate(bitmap: Bitmap?, retained: Bitmap, original: Bitmap) {

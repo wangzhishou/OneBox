@@ -48,6 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons as MaterialIcons
+import androidx.compose.material.icons.outlined.Exposure
+import androidx.compose.material.icons.outlined.Gradient
+import androidx.compose.material.icons.outlined.Thermostat
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContrast
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSunny
@@ -102,7 +106,7 @@ fun AdjustToolSheet(
 }
 
 /**
- * 基础调节面板内容(亮度/对比度/饱和度三条滑杆 + 重置),
+ * 基础调节面板内容(亮度/对比度/饱和度/曝光/色温/色调 + 重置),
  * 供「基础工具」Sheet 等容器组装复用。读写当前目标的调节状态
  * (选中图层 → 图层字段,无选中 → 背景图);图层目标的拖动开始经
  * [MarkupLayersComponent.beginAdjustmentsChange] 记一次 undo 快照,
@@ -147,6 +151,36 @@ fun AdjustPanelContent(
             onDragStart = component::beginAdjustmentsChange,
             onValueChange = {
                 component.updateBaseAdjustments(adjustments.copy(saturation = it))
+            }
+        )
+        AdjustSliderRow(
+            icon = MaterialIcons.Outlined.Exposure,
+            label = stringResource(R.string.markup_adjust_exposure),
+            value = adjustments.exposure,
+            enabled = enabled,
+            onDragStart = component::beginAdjustmentsChange,
+            onValueChange = {
+                component.updateBaseAdjustments(adjustments.copy(exposure = it))
+            }
+        )
+        AdjustSliderRow(
+            icon = MaterialIcons.Outlined.Thermostat,
+            label = stringResource(R.string.markup_adjust_temperature),
+            value = adjustments.temperature,
+            enabled = enabled,
+            onDragStart = component::beginAdjustmentsChange,
+            onValueChange = {
+                component.updateBaseAdjustments(adjustments.copy(temperature = it))
+            }
+        )
+        AdjustSliderRow(
+            icon = MaterialIcons.Outlined.Gradient,
+            label = stringResource(R.string.markup_adjust_tint),
+            value = adjustments.tint,
+            enabled = enabled,
+            onDragStart = component::beginAdjustmentsChange,
+            onValueChange = {
+                component.updateBaseAdjustments(adjustments.copy(tint = it))
             }
         )
         Row(modifier = Modifier.fillMaxWidth()) {

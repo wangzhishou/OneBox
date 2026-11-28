@@ -149,6 +149,53 @@ class MarkupProjectStore @Inject constructor(
         publishProjects(directories, cancellation)
     }
 
+    /**
+     * 回收不再被任何已保存项目、已保存配方或当前编辑会话引用的孤儿资产文件。
+     * 为避免误删进行中的编辑或最近撤销历史，默认仅清理超过 [minAgeMillis]（24 小时）的未引用资产；
+     * 若扫描任意项目或配方文件失败则立即中止，宁可漏删也不误删。
+     */
+    suspend fun pruneOrphanAssets(
+        protectedPaths: Set<String> = emptySet(),
+        minAgeMillis: Long = OrphanGracePeriodMillis,
+    ): Int = onDisk { directories, cancellation ->
+        val referencedNames = mutableSetOf<String>()
+        protectedPaths.forEach { path ->
+            File(path).name.takeIf { it.matches(AssetPattern) }?.let(referencedNames::add)
+        }
+        // 扫描所有项目 JSON（含 .bak）中出现的 SHA-256 资产文件名
+        val projectFiles = directories.projects.listFiles().orEmpty()
+        projectFiles.forEach { file ->
+            cancellation.ensureActive()
+            if (!file.isFile) return@forEach
+            if (!file.name.endsWith(".json") && !file.name.endsWith(".json.bak")) return@forEach
+            val text = file.readText(Charsets.UTF_8)
+            AssetPattern.findAll(text).forEach { match -> referencedNames.add(match.value) }
+        }
+        // 扫描所有配方 JSON（含 .bak）中出现的资产文件名
+        val recipesDir = File(directories.projects.parentFile, "recipes")
+        if (recipesDir.isDirectory) {
+            recipesDir.listFiles().orEmpty().forEach { file ->
+                cancellation.ensureActive()
+                if (!file.isFile) return@forEach
+                if (!file.name.endsWith(".json") && !file.name.endsWith(".json.bak")) return@forEach
+                val text = file.readText(Charsets.UTF_8)
+                AssetPattern.findAll(text).forEach { match -> referencedNames.add(match.value) }
+            }
+        }
+        val cutoff = System.currentTimeMillis() - minAgeMillis.coerceAtLeast(0L)
+        var deleted = 0
+        directories.assets.listFiles().orEmpty().forEach { asset ->
+            cancellation.ensureActive()
+            if (!asset.isFile || !asset.name.matches(AssetPattern)) return@forEach
+            if (asset.name in referencedNames) return@forEach
+            if (asset.lastModified() > cutoff) return@forEach
+            if (asset.delete()) deleted++
+        }
+        if (deleted > 0) syncDirectory(directories.assets)
+        deleted
+    }
+
+
     private suspend fun <T> onDisk(
         action: (Directories, CoroutineContext) -> T,
     ): T = withContext(Dispatchers.IO) {
@@ -656,6 +703,7 @@ class MarkupProjectStore @Inject constructor(
 
         /** 项目列表缩略图长边上限(卡片 176dp,3x 屏约 528px) */
         const val ThumbnailSide = 640
+        const val OrphanGracePeriodMillis = 24L * 60 * 60 * 1000
         const val LogTag = "MarkupProjectStore"
         val ExtensionPattern = Regex("[a-z0-9]{1,10}")
         val AssetPattern = Regex("[a-f0-9]{64}\\.[a-z0-9]{1,10}")

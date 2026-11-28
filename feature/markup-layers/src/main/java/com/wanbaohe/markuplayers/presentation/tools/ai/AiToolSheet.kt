@@ -33,14 +33,19 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.wanbaohe.markuplayers.data.image.OnnxCutoutModelState
+import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,6 +82,7 @@ fun AiToolSheet(
     onDismiss: () -> Unit,
     component: MarkupLayersComponent,
     pointsCost: Int,
+    onLocalCutoutClick: () -> Unit,
     onOpClick: (AiImageOp) -> Unit,
     onGenerateSubmit: (prompt: String, edit: Boolean) -> Unit,
 ) {
@@ -109,6 +115,22 @@ fun AiToolSheet(
                     .imePadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
+                // 本地离线主体抠图（免费、免登录、不上传图片；支持一键按需下载 4.7MB ONNX 精抠模型）
+                val onnxModelState by component.onnxCutoutModelState.collectAsState()
+                LocalCutoutBannerCard(
+                    enabled = canProcess && !component.isAiProcessing,
+                    modelState = onnxModelState,
+                    onClick = {
+                        if (canProcess) {
+                            onLocalCutoutClick()
+                        } else {
+                            AppToastHost.showFailureToast(
+                                R.string.studio_ai_image_target_required
+                            )
+                        }
+                    },
+                    onDownloadModelClick = component::downloadOnnxCutoutModel,
+                )
                 GlassOutlinedTextField(
                     value = prompt,
                     onValueChange = { prompt = it },
@@ -143,6 +165,11 @@ fun AiToolSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
+                Text(
+                    text = stringResource(R.string.markup_ai_cloud_section),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 AiImageOp.entries.toList().chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { op ->
@@ -167,6 +194,142 @@ fun AiToolSheet(
             }
         }
     )
+}
+
+@Composable
+private fun LocalCutoutBannerCard(
+    enabled: Boolean,
+    modelState: OnnxCutoutModelState,
+    onClick: () -> Unit,
+    onDownloadModelClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.45f)
+            .glassBackground(
+                style = GlassStyle.None,
+                shape = ShapeDefaults.default,
+                color = MaterialTheme.colorScheme.primaryContainer
+            )
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Icon(
+                imageVector = AiImageOp.Segment.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier
+                    .clip(ShapeDefaults.small)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(8.dp)
+                    .size(20.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.markup_local_cutout_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = stringResource(
+                            if (modelState is OnnxCutoutModelState.Ready) {
+                                R.string.markup_local_cutout_onnx_ready
+                            } else {
+                                R.string.markup_local_cutout_badge
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier
+                            .clip(ShapeDefaults.extraSmall)
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.markup_local_cutout_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 2
+                )
+            }
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Outlined.LineChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        when (modelState) {
+            is OnnxCutoutModelState.NotDownloaded,
+            is OnnxCutoutModelState.Failed -> {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable(onClick = onDownloadModelClick)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.markup_local_cutout_onnx_download),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+
+            is OnnxCutoutModelState.Downloading -> {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    val progress = modelState.progress
+                    Text(
+                        text = if (progress != null) {
+                            stringResource(
+                                R.string.markup_local_cutout_onnx_downloading,
+                                (progress * 100f).roundToInt().coerceIn(0, 100)
+                            )
+                        } else {
+                            stringResource(R.string.markup_local_cutout_onnx_downloading_indeterminate)
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    if (progress != null) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                        )
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                        )
+                    }
+                }
+            }
+
+            OnnxCutoutModelState.Ready -> Unit
+        }
+    }
 }
 
 @Composable

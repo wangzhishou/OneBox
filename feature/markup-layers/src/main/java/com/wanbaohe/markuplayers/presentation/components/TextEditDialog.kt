@@ -26,6 +26,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,6 +198,10 @@ private fun TextStyleContent(
                 .heightIn(max = 420.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            TextStylePresetsRow(
+                onApplyPreset = { apply -> onTextChange(apply) }
+            )
+
             FontRow(
                 selectedFont = text.font,
                 onPickFont = onPickFont
@@ -278,6 +283,13 @@ private fun TextStyleContent(
                 outline = text.outline,
                 onOutlineChange = { outline ->
                     onTextChange { it.copy(outline = outline) }
+                }
+            )
+
+            ShadowRow(
+                shadow = text.shadow,
+                onShadowChange = { shadow ->
+                    onTextChange { it.copy(shadow = shadow) }
                 }
             )
             Spacer(Modifier.height(4.dp))
@@ -696,6 +708,179 @@ private fun TextSliderRow(
             textAlign = TextAlign.End,
             maxLines = 1,
             modifier = Modifier.widthIn(min = 40.dp)
+        )
+    }
+}
+
+/** 一键花字预设横滚条：不改变文字内容与字号，一键切换高颜值组合样式 */
+@Composable
+private fun TextStylePresetsRow(
+    onApplyPreset: ((LayerType.Text) -> LayerType.Text) -> Unit,
+) {
+    SettingRow(label = stringResource(R.string.markup_text_presets)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+        ) {
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_clean),
+                bgColor = Color(0xFFF3F4F6),
+                textColor = Color(0xFF111827),
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFF111827.toInt(),
+                            backgroundColor = 0,
+                            outline = null,
+                            shadow = null,
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_outline),
+                bgColor = Color(0xFF1F2937),
+                textColor = Color.White,
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFFFFFFFF.toInt(),
+                            backgroundColor = 0,
+                            outline = Outline(color = 0xFF000000.toInt(), width = 0.006f),
+                            shadow = LayerType.Text.TextShadow(),
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_badge),
+                bgColor = Color(0xFFFF2442),
+                textColor = Color.White,
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFFFFFFFF.toInt(),
+                            backgroundColor = 0xFFFF2442.toInt(),
+                            outline = null,
+                            shadow = null,
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_gold),
+                bgColor = Color(0xFF111827),
+                textColor = Color(0xFFFBBF24),
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFFFBBF24.toInt(),
+                            backgroundColor = 0xE6111827.toInt(),
+                            outline = null,
+                            shadow = LayerType.Text.TextShadow(color = 0x99000000.toInt()),
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_highlight),
+                bgColor = Color(0xFFFEF08A),
+                textColor = Color(0xFF111827),
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFF111827.toInt(),
+                            backgroundColor = 0xFFFEF08A.toInt(),
+                            outline = null,
+                            shadow = null,
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+            TextPresetChip(
+                label = stringResource(R.string.markup_text_preset_shadow),
+                bgColor = Color(0xFF334155),
+                textColor = Color.White,
+                onClick = {
+                    onApplyPreset {
+                        it.copy(
+                            color = 0xFFFFFFFF.toInt(),
+                            backgroundColor = 0,
+                            outline = null,
+                            shadow = LayerType.Text.TextShadow(
+                                color = 0xCC000000.toInt(),
+                                offsetXRatio = 0.005f,
+                                offsetYRatio = 0.008f,
+                                blurRatio = 0.012f,
+                            ),
+                            decorations = setOf(LayerType.Text.Decoration.Bold)
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TextPresetChip(
+    label: String,
+    bgColor: Color,
+    textColor: Color,
+    onClick: () -> Unit,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .clip(ShapeDefaults.small)
+            .background(bgColor)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = textColor,
+            maxLines = 1
+        )
+    }
+}
+
+/** 投影:开关 + 颜色 + 模糊度滑杆 */
+@Composable
+private fun ShadowRow(
+    shadow: LayerType.Text.TextShadow?,
+    onShadowChange: (LayerType.Text.TextShadow?) -> Unit,
+) {
+    SettingRow(label = stringResource(R.string.markup_text_shadow)) {
+        Spacer(Modifier.weight(1f))
+        GlassSwitch(
+            checked = shadow != null,
+            onCheckedChange = { checked ->
+                onShadowChange(if (checked) LayerType.Text.TextShadow() else null)
+            }
+        )
+    }
+    if (shadow != null) {
+        ColorSelectionRow(
+            value = Color(shadow.color),
+            onValueChange = { onShadowChange(shadow.copy(color = it.toArgb())) },
+            allowAlpha = true
+        )
+        TextSliderRow(
+            label = stringResource(R.string.markup_text_shadow_blur),
+            value = shadow.blurRatio,
+            valueRange = 0f..0.025f,
+            valueText = "${formatDecimal((shadow.blurRatio * 1000).roundToInt() / 10f)}%",
+            onValueChange = { onShadowChange(shadow.copy(blurRatio = it)) }
         )
     }
 }
