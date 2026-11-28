@@ -18,9 +18,6 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.t8rin.imagetoolbox.feature.image_stacking.presentation.screenLogic
@@ -35,7 +32,10 @@ import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
+import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.model.BlendingMode
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
@@ -48,6 +48,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
 import com.t8rin.imagetoolbox.feature.image_stacking.domain.ImageStacker
 import com.t8rin.imagetoolbox.feature.image_stacking.domain.StackImage
+import com.t8rin.imagetoolbox.feature.image_stacking.domain.StackingMode
 import com.t8rin.imagetoolbox.feature.image_stacking.domain.StackingParams
 import com.t8rin.imagetoolbox.feature.image_stacking.domain.toStackImage
 import dagger.assisted.Assisted
@@ -63,6 +64,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
     @Assisted val onNavigate: (Screen) -> Unit,
     private val shareProvider: ImageShareProvider<Bitmap>,
     private val imageStacker: ImageStacker<Bitmap>,
+    private val imageGetter: ImageGetter<Bitmap>,
     private val fileController: FileController,
     private val imageCompressor: ImageCompressor<Bitmap>,
     dispatchersHolder: DispatchersHolder
@@ -80,15 +82,11 @@ class ImageStackingComponent @AssistedInject internal constructor(
     private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
     val isSaving by _isSaving
 
-    fun updateUris(uris: List<Uri>) {
-        _stackImages.value = uris.map { it.toString().toStackImage() }
-        if (uris.isNotEmpty()) {
-            calculatePreview()
-        }
-    }
-
     private val _previewBitmap: MutableState<Bitmap?> = mutableStateOf(null)
     val previewBitmap: Bitmap? by _previewBitmap
+
+    private val _originalBaseBitmap: MutableState<Bitmap?> = mutableStateOf(null)
+    val originalBaseBitmap: Bitmap? by _originalBaseBitmap
 
     private val _stackingParams: MutableState<StackingParams> =
         mutableStateOf(StackingParams.Default)
@@ -103,9 +101,106 @@ class ImageStackingComponent @AssistedInject internal constructor(
     private val _done: MutableState<Int> = mutableIntStateOf(0)
     val done by _done
 
+    fun applyStartPreset(mode: StackingMode, autoAlign: Boolean) {
+        _stackingParams.update {
+            it.copy(mode = mode, autoAlign = autoAlign)
+        }
+    }
+
+    fun setStackingMode(mode: StackingMode) {
+        if (_stackingParams.value.mode == mode) return
+        _stackingParams.update { it.copy(mode = mode) }
+        calculatePreview()
+    }
+
+    fun toggleAutoAlign(enabled: Boolean) {
+        if (_stackingParams.value.autoAlign == enabled) return
+        _stackingParams.update { it.copy(autoAlign = enabled) }
+        calculatePreview()
+    }
+
+    fun applyEqualAlphaToAll() {
+        val count = stackImages.size
+        if (count == 0) return
+        _stackImages.update { list ->
+            list.mapIndexed { idx, img ->
+                // Classic progressive averaging weight: 1 / (idx + 1)
+                img.copy(alpha = 1f / (idx + 1).toFloat())
+            }
+        }
+        calculatePreview()
+    }
+
+    fun applyBlendingModeToAll(blendingMode: BlendingMode) {
+        if (stackImages.isEmpty()) return
+        _stackImages.update { list ->
+            list.mapIndexed { idx, img ->
+                if (idx == 0) img else img.copy(blendingMode = blendingMode)
+            }
+        }
+        calculatePreview()
+    }
+
+    fun updateUris(uris: List<Uri>) {
+        _stackImages.value = uris.map { it.toString().toStackImage() }
+        if (uris.isNotEmpty()) {
+            loadOriginalBase(uris.first())
+            calculatePreview()
+        } else {
+            _originalBaseBitmap.value = null
+            _previewBitmap.value = null
+        }
+    }
+
+    private var originalBaseJob: Job? by smartJob {}
+
+    private fun loadOriginalBase(uri: Uri) {
+        originalBaseJob = componentScope.launch {
+            _originalBaseBitmap.value = imageGetter.getImage(
+                data = uri.toString(),
+                size = 1280
+            )
+        }
+    }
+
+    fun moveImage(fromIndex: Int, toIndex: Int) {
+        val list = _stackImages.value.toMutableList()
+        if (fromIndex !in list.indices || toIndex !in list.indices || fromIndex == toIndex) return
+        val item = list.removeAt(fromIndex)
+        list.add(toIndex, item)
+        _stackImages.value = list
+        if (fromIndex == 0 || toIndex == 0) {
+            list.firstOrNull()?.let { loadOriginalBase(it.uri.toUri()) }
+        }
+        calculatePreview()
+    }
+
+    fun setAsBaseFrame(index: Int) {
+        moveImage(index, 0)
+    }
+
     fun setImageFormat(imageFormat: ImageFormat) {
         _imageInfo.value = _imageInfo.value.copy(imageFormat = imageFormat)
         calculatePreview()
+    }
+
+    fun updateExportConfig(config: ImageExportConfig) {
+        val updatedQuality = when {
+            config.format is ImageFormat.Png.Lossy && imageInfo.quality is Quality.PngLossy -> {
+                (imageInfo.quality as Quality.PngLossy).copy(compressionLevel = config.quality)
+            }
+            (config.format is ImageFormat.Tif || config.format is ImageFormat.Tiff) &&
+                imageInfo.quality is Quality.Tiff -> {
+                (imageInfo.quality as Quality.Tiff).copy(compressionScheme = config.quality)
+            }
+            else -> Quality.Base(config.quality)
+        }.coerceIn(config.format)
+        _imageInfo.update {
+            it.copy(
+                imageFormat = config.format,
+                quality = updatedQuality,
+            )
+        }
     }
 
     private var calculationPreviewJob: Job? by smartJob {
@@ -114,7 +209,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
 
     private fun calculatePreview() {
         calculationPreviewJob = componentScope.launch {
-            delay(300L)
+            delay(250L)
             _isImageLoading.value = true
             stackImages.takeIf { it.isNotEmpty() }?.let {
                 registerChanges()
@@ -155,7 +250,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
                     _done.value = it
                 }
             )?.let { image ->
-                val imageInfo = ImageInfo(
+                val targetInfo = ImageInfo(
                     height = image.height,
                     width = image.width,
                     quality = imageInfo.quality,
@@ -164,13 +259,13 @@ class ImageStackingComponent @AssistedInject internal constructor(
                 onComplete(
                     fileController.save(
                         saveTarget = ImageSaveTarget(
-                            imageInfo = imageInfo,
+                            imageInfo = targetInfo,
                             metadata = null,
                             originalUri = "Stacked",
                             sequenceNumber = null,
                             data = imageCompressor.compressAndTransform(
                                 image = image,
-                                imageInfo = imageInfo
+                                imageInfo = targetInfo
                             )
                         ),
                         keepOriginalMetadata = true,
@@ -194,7 +289,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
                 },
                 onFailure = {}
             )?.let { image ->
-                val imageInfo = ImageInfo(
+                val targetInfo = ImageInfo(
                     height = image.height,
                     width = image.width,
                     quality = imageInfo.quality,
@@ -202,7 +297,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
                 )
                 shareProvider.shareImage(
                     image = image,
-                    imageInfo = imageInfo,
+                    imageInfo = targetInfo,
                     onComplete = onComplete
                 )
             }
@@ -222,21 +317,29 @@ class ImageStackingComponent @AssistedInject internal constructor(
     }
 
     fun addUrisToEnd(uris: List<Uri>) {
+        val wasEmpty = _stackImages.value.isEmpty()
         _stackImages.update { list ->
             list + uris.map { it.toString().toStackImage() }.filter { it !in list }
+        }
+        if (wasEmpty && _stackImages.value.isNotEmpty()) {
+            loadOriginalBase(_stackImages.value.first().uri.toUri())
         }
         calculatePreview()
     }
 
     fun removeImageAt(index: Int) {
-        _stackImages.update { list ->
-            list.toMutableList().apply {
-                removeAt(index)
-            }.takeIf { it.size >= 2 }.also {
-                if (it == null) _previewBitmap.value = null
-            } ?: emptyList()
+        val list = _stackImages.value.toMutableList()
+        if (index !in list.indices) return
+        list.removeAt(index)
+        // Keep the remaining single image instead of wiping the whole screen
+        _stackImages.value = list
+        if (list.isEmpty()) {
+            _previewBitmap.value = null
+            _originalBaseBitmap.value = null
+        } else {
+            loadOriginalBase(list.first().uri.toUri())
+            calculatePreview()
         }
-        calculatePreview()
     }
 
     fun cacheCurrentImage(onComplete: (Uri) -> Unit) {
@@ -251,7 +354,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
                 },
                 onFailure = {}
             )?.let { image ->
-                val imageInfo = ImageInfo(
+                val targetInfo = ImageInfo(
                     height = image.height,
                     width = image.width,
                     quality = imageInfo.quality,
@@ -260,7 +363,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
 
                 shareProvider.cacheImage(
                     image = image,
-                    imageInfo = imageInfo
+                    imageInfo = targetInfo
                 )?.let { uri ->
                     onComplete(uri.toUri())
                 }
@@ -269,9 +372,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
         }
     }
 
-    fun updateParams(
-        newParams: StackingParams
-    ) {
+    fun updateParams(newParams: StackingParams) {
         _stackingParams.update { newParams }
         calculatePreview()
     }
@@ -291,19 +392,19 @@ class ImageStackingComponent @AssistedInject internal constructor(
     }
 
     fun reorderUris(uris: List<Uri>) {
-        if (stackImages.map { it.uri } != uris) {
+        if (stackImages.map { it.uri } != uris.map { it.toString() }) {
             _stackImages.update { stack ->
                 val stackOrder = uris.map { it.toString() }
                 val data = stack.associateBy { it.uri }
                 val leftStack = stack.filter { it.uri !in stackOrder }
                 (leftStack + stackOrder.mapNotNull { data[it] }).distinct()
             }
+            _stackImages.value.firstOrNull()?.let { loadOriginalBase(it.uri.toUri()) }
             calculatePreview()
         }
     }
 
     fun getFormatForFilenameSelection(): ImageFormat = imageInfo.imageFormat
-
 
     @AssistedFactory
     fun interface Factory {

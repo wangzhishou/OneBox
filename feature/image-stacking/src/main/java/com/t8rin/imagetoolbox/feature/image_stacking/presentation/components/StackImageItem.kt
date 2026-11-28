@@ -97,7 +97,7 @@ fun StackImageItem(
             modifier = Modifier.weight(1f)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!isRemoveVisible) {
+                if (isRemoveVisible) {
                     EnhancedIconButton(
                         onClick = onRemove
                     ) {

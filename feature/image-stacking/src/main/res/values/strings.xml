@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Choose a stacking scene</string>
+    <string name="stacking_start_subtitle">Select what you want to achieve, then pick a burst of photos</string>
+    <string name="stacking_start_pick_photos">Select photos</string>
+    <string name="stacking_mode_remove_passersby">Remove Passersby</string>
+    <string name="stacking_mode_remove_passersby_desc">Median stack with handheld alignment to erase moving crowds (3+ photos recommended)</string>
+    <string name="stacking_mode_denoise">Denoise / Slow Shutter</string>
+    <string name="stacking_mode_denoise_desc">Average frames to reduce night noise and smooth water</string>
+    <string name="stacking_mode_light_trails">Light Trails</string>
+    <string name="stacking_mode_light_trails_desc">Keep brightest pixels for star trails and traffic lights</string>
+    <string name="stacking_mode_darken">Darken</string>
+    <string name="stacking_mode_darken_desc">Keep darkest pixels across all frames</string>
+    <string name="stacking_mode_custom">Custom Layers</string>
+    <string name="stacking_mode_custom_desc">Manually adjust per-frame opacity, blend mode and position</string>
+    <string name="stacking_tab_mode">Mode</string>
+    <string name="stacking_tab_images">Images (%1$d)</string>
+    <string name="stacking_auto_align">Handheld auto-align</string>
+    <string name="stacking_auto_align_sub">OpenCV feature alignment to compensate for hand shake</string>
+    <string name="stacking_equal_opacity">Progressive equal blend</string>
+    <string name="stacking_apply_blend_all">Apply blend to all</string>
+    <string name="stacking_hold_compare">Hold to compare original</string>
+    <string name="stacking_badge_original">Original</string>
+    <string name="stacking_need_more_images">Add at least one more photo to stack</string>
+    <string name="stacking_two_frame_hint">2 frames blend as average; add 3–5+ photos for clean passersby removal</string>
+    <string name="stacking_canvas_size">Canvas size</string>
+    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_move_left">Move left</string>
+    <string name="stacking_move_right">Move right</string>
+    <string name="stacking_set_base">Set as base</string>
+</resources>

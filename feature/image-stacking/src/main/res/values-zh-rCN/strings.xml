@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">选择堆叠场景</string>
+    <string name="stacking_start_subtitle">先选好目标效果，再挑选一组连拍照片自动合成</string>
+    <string name="stacking_start_pick_photos">选图开始</string>
+    <string name="stacking_mode_remove_passersby">手持去路人</string>
+    <string name="stacking_mode_remove_passersby_desc">自动对齐后计算中值堆栈，消除移动的行人与车辆（建议 3 张以上）</string>
+    <string name="stacking_mode_denoise">降噪与慢门</string>
+    <string name="stacking_mode_denoise_desc">多帧均值合成，降低夜景噪点或模拟丝滑水流</string>
+    <string name="stacking_mode_light_trails">星轨与车轨</string>
+    <string name="stacking_mode_light_trails_desc">保留每帧最亮像素，轻松合成光绘、车轨与星轨</string>
+    <string name="stacking_mode_darken">暗部保留</string>
+    <string name="stacking_mode_darken_desc">保留每帧最暗像素</string>
+    <string name="stacking_mode_custom">自定义图层</string>
+    <string name="stacking_mode_custom_desc">逐帧调节透明度、混合模式、位置与缩放</string>
+    <string name="stacking_tab_mode">模式</string>
+    <string name="stacking_tab_images">图片 (%1$d)</string>
+    <string name="stacking_auto_align">手持自动对齐</string>
+    <string name="stacking_auto_align_sub">使用 OpenCV 特征点对齐消除手持拍摄位移</string>
+    <string name="stacking_equal_opacity">按顺序等权合成</string>
+    <string name="stacking_apply_blend_all">混合模式应用到全部</string>
+    <string name="stacking_hold_compare">按住画面对比原图</string>
+    <string name="stacking_badge_original">原图</string>
+    <string name="stacking_need_more_images">请再添加至少 1 张照片以进行堆栈合成</string>
+    <string name="stacking_two_frame_hint">2 张图仅做均值合成，建议添加 3～5 张以上连拍以干净去路人</string>
+    <string name="stacking_canvas_size">画布尺寸</string>
+    <string name="stacking_frame_label">第 %1$d 帧</string>
+    <string name="stacking_move_left">前移</string>
+    <string name="stacking_move_right">后移</string>
+    <string name="stacking_set_base">设为基准帧</string>
+</resources>
