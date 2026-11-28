@@ -20,41 +20,63 @@
 package com.wanbaohe.ocr.data
 
 import android.graphics.Bitmap
+import com.google.ai.edge.litert.Accelerator
+import com.google.ai.edge.litert.CompiledModel
+import com.google.ai.edge.litert.Environment
+import com.google.ai.edge.litert.TensorBuffer
+import com.wanbaohe.litert.LiteRtEnvironmentProvider
 import com.wanbaohe.ocr.domain.PixelPoint
 import com.wanbaohe.ocr.domain.PpOcrSpec
 import com.wanbaohe.ocr.domain.RecognizedLine
 import com.wanbaohe.ocr.domain.orderReadingLines
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.Mat
+import org.opencv.core.Rect
 import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
-import java.nio.FloatBuffer
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.ceil
 import kotlin.math.exp
-import kotlin.math.max
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
+import kotlin.math.min
 
+/**
+ * 基于 LiteRT CompiledModel 的 PP-OCRv6 Small 端侧文字识别引擎。
+ *
+ * - 检测：固定 `[1, 3, 640, 640]`（保持宽高比缩放，右侧/底部以归一化零值填充）
+ * - 识别：固定高 48，按自然宽度自动落入 320 / 640 / 960 三档静态模型并按需懒加载；超宽行自动分段拼接
+ * - 加速：所有模型绑定在单线程 Dispatcher 上保证 GPU 线程亲和性，GPU 显式指定 FP32 精度，失败回退 CPU
+ */
 @Singleton
 class PpOcrV6Engine @Inject constructor(
     private val modelStore: OcrModelStore,
+    private val envProvider: LiteRtEnvironmentProvider,
 ) {
-    private val environment = OrtEnvironment.getEnvironment()
-    private val lock = Any()
+    private val inferenceDispatcher = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "litert-ocr-worker").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+
+    private val openCvLock = Any()
     private var openCvLoaded = false
-    private var detection: OrtSession? = null
-    private var recognition: OrtSession? = null
-    private var orientation: OrtSession? = null
+
+    private var loadedPackId: String? = null
+    private var detection: ModelHolder? = null
+    private var orientation: ModelHolder? = null
+    private var orientationChecked = false
+    private val recognizers = HashMap<Int, ModelHolder>()
     private var labels: List<String> = emptyList()
 
-    fun recognize(bitmap: Bitmap): List<RecognizedLine> {
+    suspend fun recognize(bitmap: Bitmap): List<RecognizedLine> = withContext(inferenceDispatcher) {
         ensureOpenCv()
-        val sessions = openSessions()
+        val env = envProvider.getEnvironment()
+        ensureBaseModels(env)
+
         val argb = if (bitmap.config == Bitmap.Config.ARGB_8888) {
             bitmap
         } else {
@@ -66,35 +88,54 @@ class PpOcrV6Engine @Inject constructor(
         Imgproc.cvtColor(rgba, bgr, Imgproc.COLOR_RGBA2BGR)
         rgba.release()
         if (argb !== bitmap) argb.recycle()
-        return try {
-            val found = detect(sessions.detection, bgr)
-            val lines = found.mapNotNull { box -> readLine(sessions, bgr, box.corners) }
+
+        try {
+            val detModel = detection ?: error("detection model missing")
+            val found = detect(detModel, bgr)
+            val lines = found.mapNotNull { box -> readLine(env, bgr, box.corners) }
             orderReadingLines(lines)
         } finally {
             bgr.release()
         }
     }
 
-    private fun detect(session: OrtSession, bgr: Mat): List<DetectedBox> {
-        val limit = PpOcrSpec.DET_LIMIT
-        val ratio = if (maxSide(bgr.cols(), bgr.rows()) > limit) {
-            limit.toDouble() / maxSide(bgr.cols(), bgr.rows())
-        } else {
-            1.0
-        }
-        val resizedWidth = roundToAlign(bgr.cols() * ratio, PpOcrSpec.ALIGN)
-        val resizedHeight = roundToAlign(bgr.rows() * ratio, PpOcrSpec.ALIGN)
+    suspend fun closeModels() = withContext(inferenceDispatcher) {
+        closeModelsInternal()
+    }
+
+    private fun closeModelsInternal() {
+        loadedPackId = null
+        detection?.close()
+        detection = null
+        orientation?.close()
+        orientation = null
+        orientationChecked = false
+        recognizers.values.forEach { it.close() }
+        recognizers.clear()
+        labels = emptyList()
+    }
+
+    private fun detect(detModel: ModelHolder, bgr: Mat): List<DetectedBox> {
+        val targetSize = PpOcrSpec.DET_SIZE
+        val ratio = min(
+            targetSize.toDouble() / bgr.cols().coerceAtLeast(1),
+            targetSize.toDouble() / bgr.rows().coerceAtLeast(1),
+        )
+        val scaledWidth = (bgr.cols() * ratio).toInt().coerceIn(1, targetSize)
+        val scaledHeight = (bgr.rows() * ratio).toInt().coerceIn(1, targetSize)
+
         val resized = Mat()
-        Imgproc.resize(bgr, resized, Size(resizedWidth.toDouble(), resizedHeight.toDouble()))
-        val tensor = resized.toImageNetTensor()
+        Imgproc.resize(bgr, resized, Size(scaledWidth.toDouble(), scaledHeight.toDouble()))
+        val tensor = resized.toPaddedImageNetTensor(targetSize, targetSize)
         resized.release()
-        val output = run(session, tensor, longArrayOf(1, CHANNELS, resizedHeight.toLong(), resizedWidth.toLong()))
-        val scaleX = resizedWidth.toFloat() / bgr.cols()
-        val scaleY = resizedHeight.toFloat() / bgr.rows()
+
+        val output = detModel.run(tensor)
+        val scaleX = scaledWidth.toFloat() / bgr.cols()
+        val scaleY = scaledHeight.toFloat() / bgr.rows()
         return DetectionDecoder.boxes(
             probability = output,
-            mapWidth = resizedWidth,
-            mapHeight = resizedHeight,
+            mapWidth = targetSize,
+            mapHeight = targetSize,
             scaleX = scaleX,
             scaleY = scaleY,
             imageWidth = bgr.cols(),
@@ -102,12 +143,12 @@ class PpOcrV6Engine @Inject constructor(
         )
     }
 
-    private fun readLine(sessions: Sessions, source: Mat, corners: FloatArray): RecognizedLine? {
+    private fun readLine(env: Environment, source: Mat, corners: FloatArray): RecognizedLine? {
         val crop = TextLineCropper.crop(source, corners) ?: return null
         return try {
-            val oriented = correctOrientation(sessions.orientation, crop)
+            val oriented = correctOrientation(crop)
             try {
-                val (text, confidence) = recognizeText(sessions.recognition, oriented)
+                val (text, confidence) = recognizeLineText(env, oriented)
                 if (text.isBlank() || confidence < PpOcrSpec.MIN_CONFIDENCE) {
                     null
                 } else {
@@ -127,7 +168,8 @@ class PpOcrV6Engine @Inject constructor(
         }
     }
 
-    private fun correctOrientation(session: OrtSession, crop: Mat): Mat {
+    private fun correctOrientation(crop: Mat): Mat {
+        val oriModel = orientation ?: return crop
         val resized = Mat()
         Imgproc.resize(
             crop,
@@ -135,11 +177,7 @@ class PpOcrV6Engine @Inject constructor(
             Size(PpOcrSpec.ORI_WIDTH.toDouble(), PpOcrSpec.ORI_HEIGHT.toDouble()),
         )
         val scores = probabilities(
-            run(
-                session,
-                resized.toImageNetTensor(),
-                longArrayOf(1, CHANNELS, PpOcrSpec.ORI_HEIGHT.toLong(), PpOcrSpec.ORI_WIDTH.toLong()),
-            ),
+            oriModel.run(resized.toPaddedImageNetTensor(PpOcrSpec.ORI_WIDTH, PpOcrSpec.ORI_HEIGHT)),
         )
         resized.release()
         val flip = scores.size > PpOcrSpec.ORI_FLIP_INDEX &&
@@ -151,117 +189,190 @@ class PpOcrV6Engine @Inject constructor(
         return rotated
     }
 
-    private fun recognizeText(session: OrtSession, crop: Mat): Pair<String, Float> {
-        val width = ceil(PpOcrSpec.REC_HEIGHT * crop.cols() / crop.rows().toFloat()).toInt()
-            .coerceIn(PpOcrSpec.REC_MIN_WIDTH, PpOcrSpec.REC_MAX_WIDTH)
+    private fun recognizeLineText(env: Environment, crop: Mat): Pair<String, Float> {
+        val naturalWidth = ceil(PpOcrSpec.REC_HEIGHT * crop.cols() / crop.rows().toFloat())
+            .toInt()
+            .coerceAtLeast(1)
+        if (naturalWidth <= PpOcrSpec.REC_BUCKET_960) {
+            return recognizeSegment(env, crop, naturalWidth)
+        }
+        // 超出 960 宽的长行按等宽窗口切片识别后拼接，避免强行压缩导致字形模糊
+        val maxChunkCols = ((crop.rows().toLong() * PpOcrSpec.REC_BUCKET_960) / PpOcrSpec.REC_HEIGHT)
+            .toInt()
+            .coerceAtLeast(1)
+        val combined = StringBuilder()
+        var weightedConf = 0f
+        var charCount = 0
+        var offset = 0
+        while (offset < crop.cols()) {
+            val sliceWidth = min(maxChunkCols, crop.cols() - offset)
+            val slice = Mat(crop, Rect(offset, 0, sliceWidth, crop.rows()))
+            try {
+                val segNaturalWidth = ceil(PpOcrSpec.REC_HEIGHT * sliceWidth / crop.rows().toFloat())
+                    .toInt()
+                    .coerceIn(1, PpOcrSpec.REC_BUCKET_960)
+                val (segText, segConf) = recognizeSegment(env, slice, segNaturalWidth)
+                if (segText.isNotEmpty()) {
+                    combined.append(segText)
+                    weightedConf += segConf * segText.length
+                    charCount += segText.length
+                }
+            } finally {
+                slice.release()
+            }
+            offset += sliceWidth
+        }
+        val avgConfidence = if (charCount == 0) 0f else weightedConf / charCount
+        return combined.toString() to avgConfidence
+    }
+
+    private fun recognizeSegment(env: Environment, crop: Mat, naturalWidth: Int): Pair<String, Float> {
+        val bucketWidth = when {
+            naturalWidth <= PpOcrSpec.REC_BUCKET_320 -> PpOcrSpec.REC_BUCKET_320
+            naturalWidth <= PpOcrSpec.REC_BUCKET_640 -> PpOcrSpec.REC_BUCKET_640
+            else -> PpOcrSpec.REC_BUCKET_960
+        }
+        val targetWidth = naturalWidth.coerceIn(1, bucketWidth)
         val resized = Mat()
-        Imgproc.resize(crop, resized, Size(width.toDouble(), PpOcrSpec.REC_HEIGHT.toDouble()))
-        val output = run(
-            session,
-            resized.toRecognitionTensor(),
-            longArrayOf(1, CHANNELS, PpOcrSpec.REC_HEIGHT.toLong(), width.toLong()),
-        )
+        Imgproc.resize(crop, resized, Size(targetWidth.toDouble(), PpOcrSpec.REC_HEIGHT.toDouble()))
+        val tensor = resized.toPaddedRecognitionTensor(bucketWidth, PpOcrSpec.REC_HEIGHT)
         resized.release()
+
+        val recModel = getOrCreateRecognizer(env, bucketWidth)
+        val output = recModel.run(tensor)
         return decodeCtc(output, labels)
     }
 
     private fun ensureOpenCv() {
         if (openCvLoaded) return
-        synchronized(lock) {
+        synchronized(openCvLock) {
             if (openCvLoaded) return
             check(OpenCVLoader.initLocal()) { "OpenCV native library failed to load" }
             openCvLoaded = true
         }
     }
 
-    private fun openSessions(): Sessions {
-        synchronized(lock) {
-            val readyDetection = detection
-            val readyRecognition = recognition
-            val readyOrientation = orientation
-            if (readyDetection != null && readyRecognition != null && readyOrientation != null && labels.isNotEmpty()) {
-                return Sessions(readyDetection, readyRecognition, readyOrientation)
-            }
+    private fun ensureBaseModels(env: Environment) {
+        val activePackId = modelStore.activePackId()
+        if (loadedPackId != null && loadedPackId != activePackId) {
+            closeModelsInternal()
+        }
+        loadedPackId = activePackId
+        if (labels.isEmpty()) {
             labels = loadLabels()
-            detection = createSession(PpOcrSpec.DET_FILE)
-            recognition = createSession(PpOcrSpec.REC_FILE)
-            orientation = createSession(PpOcrSpec.ORI_FILE)
-            return Sessions(
-                detection ?: error("detection session missing"),
-                recognition ?: error("recognition session missing"),
-                orientation ?: error("orientation session missing"),
-            )
+        }
+        if (detection == null) {
+            detection = createModelHolder(PpOcrSpec.DET_FILE, env)
+        }
+        if (!orientationChecked) {
+            orientationChecked = true
+            if (modelStore.hasOptionalFile(PpOcrSpec.ORI_FILE)) {
+                orientation = runCatching { createModelHolder(PpOcrSpec.ORI_FILE, env) }.getOrNull()
+            }
         }
     }
 
-    private fun createSession(fileName: String): OrtSession {
-        return OrtSession.SessionOptions().use { options ->
-            options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            options.setIntraOpNumThreads(INTRA_OP_THREADS)
-            environment.createSession(modelStore.file(fileName).absolutePath, options)
+    private fun getOrCreateRecognizer(env: Environment, bucketWidth: Int): ModelHolder {
+        recognizers[bucketWidth]?.let { return it }
+        val fileName = when (bucketWidth) {
+            PpOcrSpec.REC_BUCKET_320 -> PpOcrSpec.REC_320_FILE
+            PpOcrSpec.REC_BUCKET_640 -> PpOcrSpec.REC_640_FILE
+            else -> PpOcrSpec.REC_960_FILE
         }
+        return createModelHolder(fileName, env).also { recognizers[bucketWidth] = it }
+    }
+
+    private fun createModelHolder(fileName: String, env: Environment): ModelHolder {
+        val path = modelStore.file(fileName).absolutePath
+        val model = createOcrCompiledModel(path, env)
+        return ModelHolder(
+            model = model,
+            inputBuffers = model.createInputBuffers(),
+            outputBuffers = model.createOutputBuffers(),
+        )
+    }
+
+    private fun createOcrCompiledModel(path: String, env: Environment): CompiledModel {
+        // PP-OCRv6-Small-LiteRT 在 GPU 上必须显式指定 FP32 精度（默认精度会导致部分识别掉点）
+        if (envProvider.isGpuAvailable(env)) {
+            runCatching {
+                val gpuOptions = CompiledModel.Options(setOf(Accelerator.GPU)).apply {
+                    gpuOptions = CompiledModel.GpuOptions(
+                        precision = CompiledModel.GpuOptions.Precision.FP32,
+                    )
+                }
+                return CompiledModel.create(path, gpuOptions, env)
+            }
+        }
+        return CompiledModel.create(path, CompiledModel.Options(Accelerator.CPU), env)
     }
 
     private fun loadLabels(): List<String> {
-        val lines = modelStore.file(PpOcrSpec.DICT_FILE).readLines()
-            .map { it.removeSuffix("\r") }
-        return lines + " "
+        val raw = modelStore.file(PpOcrSpec.DICT_FILE).readText()
+        return Json.decodeFromString<List<String>>(raw)
     }
 
-    private fun run(session: OrtSession, data: FloatArray, shape: LongArray): FloatArray {
-        val buffer = FloatBuffer.wrap(data)
-        OnnxTensor.createTensor(environment, buffer, shape).use { tensor ->
-            session.run(mapOf(PpOcrSpec.INPUT_NAME to tensor)).use { result ->
-                val output = result.get(0) as OnnxTensor
-                val floats = output.floatBuffer
-                return FloatArray(floats.remaining()).also { floats.get(it) }
-            }
+    private class ModelHolder(
+        private val model: CompiledModel,
+        private val inputBuffers: List<TensorBuffer>,
+        private val outputBuffers: List<TensorBuffer>,
+    ) {
+        fun run(input: FloatArray): FloatArray {
+            inputBuffers[0].writeFloat(input)
+            model.run(inputBuffers, outputBuffers)
+            return outputBuffers[0].readFloat()
+        }
+
+        fun close() {
+            inputBuffers.forEach { runCatching { it.close() } }
+            outputBuffers.forEach { runCatching { it.close() } }
+            runCatching { model.close() }
         }
     }
 
-    private data class Sessions(
-        val detection: OrtSession,
-        val recognition: OrtSession,
-        val orientation: OrtSession,
-    )
-
     private companion object {
-        const val CHANNELS = 3L
-        const val INTRA_OP_THREADS = 2
         const val CORNER_COUNT = 4
     }
 }
 
-private fun Mat.toImageNetTensor(): FloatArray = fillChw { channel, value ->
-    val mean = when (channel) {
-        0 -> PpOcrSpec.MEAN_B
-        1 -> PpOcrSpec.MEAN_G
-        else -> PpOcrSpec.MEAN_R
+private fun Mat.toPaddedImageNetTensor(targetWidth: Int, targetHeight: Int): FloatArray =
+    fillPaddedChw(targetWidth, targetHeight) { channel, value ->
+        val mean = when (channel) {
+            0 -> PpOcrSpec.MEAN_B
+            1 -> PpOcrSpec.MEAN_G
+            else -> PpOcrSpec.MEAN_R
+        }
+        val std = when (channel) {
+            0 -> PpOcrSpec.STD_B
+            1 -> PpOcrSpec.STD_G
+            else -> PpOcrSpec.STD_R
+        }
+        (value - mean) / std
     }
-    val std = when (channel) {
-        0 -> PpOcrSpec.STD_B
-        1 -> PpOcrSpec.STD_G
-        else -> PpOcrSpec.STD_R
+
+private fun Mat.toPaddedRecognitionTensor(targetWidth: Int, targetHeight: Int): FloatArray =
+    fillPaddedChw(targetWidth, targetHeight) { _, value ->
+        (value - PpOcrSpec.REC_SHIFT) / PpOcrSpec.REC_SHIFT
     }
-    (value - mean) / std
-}
 
-private fun Mat.toRecognitionTensor(): FloatArray = fillChw { _, value ->
-    (value - PpOcrSpec.REC_SHIFT) / PpOcrSpec.REC_SHIFT
-}
-
-private fun Mat.fillChw(normalize: (channel: Int, value: Float) -> Float): FloatArray {
-    val height = rows()
-    val width = cols()
-    val plane = height * width
-    val data = FloatArray(CHANNELS_INT * plane)
-    val row = ByteArray(width * CHANNELS_INT)
-    for (y in 0 until height) {
+private fun Mat.fillPaddedChw(
+    targetWidth: Int,
+    targetHeight: Int,
+    normalize: (channel: Int, value: Float) -> Float,
+): FloatArray {
+    val srcHeight = min(rows(), targetHeight)
+    val srcWidth = min(cols(), targetWidth)
+    val plane = targetHeight * targetWidth
+    val data = FloatArray(CHANNELS_INT * plane) // 默认 0f，即归一化零值填充右侧/底部
+    val row = ByteArray(cols() * CHANNELS_INT)
+    for (y in 0 until srcHeight) {
         get(y, 0, row)
-        for (x in 0 until width) {
-            val offset = y * width + x
+        val rowOffset = y * targetWidth
+        for (x in 0 until srcWidth) {
+            val offset = rowOffset + x
+            val base = x * CHANNELS_INT
             for (channel in 0 until CHANNELS_INT) {
-                val sample = (row[x * CHANNELS_INT + channel].toInt() and 0xFF) / PpOcrSpec.BYTE_SCALE
+                val sample = (row[base + channel].toInt() and 0xFF) / PpOcrSpec.BYTE_SCALE
                 data[channel * plane + offset] = normalize(channel, sample)
             }
         }
@@ -271,7 +382,8 @@ private fun Mat.fillChw(normalize: (channel: Int, value: Float) -> Float): Float
 
 private fun decodeCtc(output: FloatArray, labels: List<String>): Pair<String, Float> {
     if (labels.isEmpty() || output.isEmpty()) return "" to 0f
-    val classes = labels.size + 1
+    // characters.json 已包含索引 0 的 blank 及末尾空格
+    val classes = labels.size
     if (output.size % classes != 0) return "" to 0f
     val steps = output.size / classes
     val text = StringBuilder()
@@ -292,7 +404,7 @@ private fun decodeCtc(output: FloatArray, labels: List<String>): Pair<String, Fl
         if (best == previous) continue
         previous = best
         if (best == PpOcrSpec.BLANK_INDEX) continue
-        val label = labels.getOrNull(best - 1) ?: continue
+        val label = labels.getOrNull(best) ?: continue
         text.append(label)
         confidenceSum += bestValue
         kept += 1

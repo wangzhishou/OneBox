@@ -61,7 +61,7 @@ internal class OnDeviceOcrLayoutService @Inject constructor(
             }
         }
 
-    private fun recognizeLines(
+    private suspend fun recognizeLines(
         bitmap: Bitmap,
         coordinateScale: Float,
     ): List<OcrTextLine> = engine.recognize(bitmap).mapNotNull { line ->

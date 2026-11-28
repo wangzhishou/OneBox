@@ -38,30 +38,65 @@ import kotlin.coroutines.coroutineContext
 
 @Singleton
 class OcrModelStore @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
 ) {
-    private val root = File(context.filesDir, "ocr_models/${PpOcrSpec.PACK_ID}")
-    private val cacheZip = File(context.cacheDir, "${PpOcrSpec.PACK_ID}.zip")
+    private val modelsParent = File(context.filesDir, "ocr_models")
 
-    fun isReady(): Boolean = PpOcrSpec.files.all { name ->
-        file(name).isFile && file(name).length() > MIN_FILE_BYTES
+    init {
+        cleanupLegacyPacks(activePackId())
     }
 
-    fun file(name: String): File = File(root, name)
+    /**
+     * 当前生效的 LiteRT OCR 模型包配置：优先读取 RemoteConfig.litertOcrModel 动态下发值，
+     * 服务端未下发时回退至 PpOcrSpec 默认配置（不写死线上版本，服务端随时可热切）。
+     */
+    private fun resolveSpec(): ResolvedPackSpec {
+        val remote = RemoteConfigStorage.getRemoteConfig().litertOcrModel
+        val packId = remote?.packId?.takeIf { it.isNotBlank() } ?: PpOcrSpec.PACK_ID
+        val defaultBase = PpOcrSpec.DEFAULT_PACK_URL.substringBeforeLast('/')
+        val url = remote?.url?.takeIf { it.isNotBlank() } ?: "$defaultBase/$packId.zip"
+        val sha256 = remote?.sha256?.takeIf { it.isNotBlank() }?.lowercase()
+        return ResolvedPackSpec(packId = packId, url = url, sha256 = sha256)
+    }
+
+    fun activePackId(): String = resolveSpec().packId
+
+    private fun packRoot(packId: String = activePackId()): File = File(modelsParent, packId)
+
+    fun isReady(): Boolean {
+        val root = packRoot()
+        return PpOcrSpec.requiredFiles.all { name ->
+            val target = File(root, name)
+            target.isFile && target.length() > MIN_FILE_BYTES
+        }
+    }
+
+    fun file(name: String): File = File(packRoot(), name)
+
+    fun hasOptionalFile(name: String): Boolean {
+        val target = file(name)
+        return target.isFile && target.length() > MIN_FILE_BYTES
+    }
 
     suspend fun ensureDownloaded(onProgress: (Float?) -> Unit) {
+        val spec = resolveSpec()
+        val root = packRoot(spec.packId)
         if (isReady()) {
             onProgress(1f)
             return
         }
+        val cacheZip = File(context.cacheDir, "${spec.packId}.zip")
         withContext(Dispatchers.IO) {
             root.deleteRecursively()
             root.mkdirs()
             try {
-                downloadZip(onProgress)
-                check(sha256(cacheZip) == PpOcrSpec.PACK_SHA256) { "model pack checksum mismatch" }
+                downloadZip(spec.url, cacheZip, onProgress)
+                spec.sha256?.let { expected ->
+                    check(sha256(cacheZip) == expected) { "model pack checksum mismatch" }
+                }
                 unzip(cacheZip, root)
                 check(isReady()) { "model pack is incomplete" }
+                cleanupLegacyPacks(spec.packId)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 root.deleteRecursively()
                 throw cancelled
@@ -74,10 +109,21 @@ class OcrModelStore @Inject constructor(
         }
     }
 
-    private suspend fun downloadZip(onProgress: (Float?) -> Unit) {
-        val downloadUrl = RemoteConfigStorage.getRemoteConfig().ocrModelPackUrl
-            ?.takeIf { it.isNotBlank() }
-            ?: PpOcrSpec.DEFAULT_PACK_URL
+    private fun cleanupLegacyPacks(keepPackId: String) {
+        runCatching {
+            modelsParent.listFiles()?.forEach { child ->
+                if (child.name != keepPackId) {
+                    child.deleteRecursively()
+                }
+            }
+        }
+    }
+
+    private suspend fun downloadZip(
+        downloadUrl: String,
+        cacheZip: File,
+        onProgress: (Float?) -> Unit,
+    ) {
         val connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
@@ -119,7 +165,7 @@ class OcrModelStore @Inject constructor(
             while (true) {
                 val entry = archive.nextEntry ?: break
                 val name = File(entry.name).name
-                if (entry.isDirectory || name !in PpOcrSpec.files) {
+                if (entry.isDirectory || name !in PpOcrSpec.acceptedFiles) {
                     archive.closeEntry()
                     continue
                 }
@@ -145,6 +191,12 @@ class OcrModelStore @Inject constructor(
             "%02x".format(byte.toInt() and 0xFF)
         }
     }
+
+    private data class ResolvedPackSpec(
+        val packId: String,
+        val url: String,
+        val sha256: String?,
+    )
 
     private companion object {
         const val MIN_FILE_BYTES = 8_000L

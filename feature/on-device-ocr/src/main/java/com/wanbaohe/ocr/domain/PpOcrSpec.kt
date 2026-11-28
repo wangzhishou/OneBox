@@ -25,17 +25,18 @@ package com.wanbaohe.ocr.domain
  * 这两套归一化来自官方 inference.yml，不能混用。
  */
 object PpOcrSpec {
-    const val PACK_ID = "ppocrv6-small-e47f928e"
+    const val PACK_ID = "ppocrv6-small-litert-v1"
     const val DEFAULT_PACK_URL = "https://images.oneboxable.com/models/$PACK_ID.zip"
-    const val PACK_SHA256 = "e47f928e47d2058a917827a121a15e8fe5b98fd2a214e1a91584f984fb427a1e"
+    const val DET_FILE = "ppocrv6_small_det_640_fp32.tflite"
+    const val REC_320_FILE = "ppocrv6_small_rec_320_fp32.tflite"
+    const val REC_640_FILE = "ppocrv6_small_rec_640_fp32.tflite"
+    const val REC_960_FILE = "ppocrv6_small_rec_960_fp32.tflite"
+    const val DICT_FILE = "characters.json"
 
-    const val DET_FILE = "det.onnx"
-    const val REC_FILE = "rec.onnx"
-    const val ORI_FILE = "ori.onnx"
-    const val DICT_FILE = "dict.txt"
+    // 可选：180° 文本行方向分类器（若模型包内包含则自动启用，否则跳过）
+    const val ORI_FILE = "ori.tflite"
 
-    const val DET_LIMIT = 960
-    const val ALIGN = 32
+    const val DET_SIZE = 640
     const val BIN_THRESH = 0.2
     const val BOX_THRESH = 0.45
     const val UNCLIP_RATIO = 1.4
@@ -44,8 +45,9 @@ object PpOcrSpec {
     const val MAX_UNCLIP = 48
 
     const val REC_HEIGHT = 48
-    const val REC_MIN_WIDTH = 8
-    const val REC_MAX_WIDTH = 3200
+    const val REC_BUCKET_320 = 320
+    const val REC_BUCKET_640 = 640
+    const val REC_BUCKET_960 = 960
     const val MIN_CONFIDENCE = 0.4f
 
     const val ORI_WIDTH = 160
@@ -64,7 +66,16 @@ object PpOcrSpec {
     const val BYTE_SCALE = 255f
 
     const val BLANK_INDEX = 0
-    const val INPUT_NAME = "x"
 
-    val files = listOf(DET_FILE, REC_FILE, ORI_FILE, DICT_FILE)
+    val requiredFiles = listOf(
+        DET_FILE,
+        REC_320_FILE,
+        REC_640_FILE,
+        REC_960_FILE,
+        DICT_FILE,
+    )
+
+    val optionalFiles = listOf(ORI_FILE)
+
+    val acceptedFiles = requiredFiles + optionalFiles
 }

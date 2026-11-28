@@ -33,12 +33,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import java.io.File
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * 端侧 ONNX 抠图模型下载状态。
+ * 端侧抠图模型下载状态。
  */
 sealed interface OnnxCutoutModelState {
     data object NotDownloaded : OnnxCutoutModelState
@@ -48,10 +49,11 @@ sealed interface OnnxCutoutModelState {
 }
 
 /**
- * 端侧 ONNX 人像/主体精抠模型（U²-Net-P，Apache-2.0，约 4.7 MB）本地存储与断点续传按需下载管理。
+ * 端侧 LiteRT 人像/主体精抠模型本地存储与断点续传按需下载管理。
  * 不打入 APK（零包体积增量），复用 `core:network` 的 [ResumableFileDownloader]。
- * 下载地址优先读取 `R.array.markup_onnx_cutout_model_urls`，若未配置则自动沿用
- * `RemoteConfigStorage` 中与 PP-OCRv6 同目录的模型 CDN 基址（`<modelsDir>/u2netp.onnx`）。
+ *
+ * 下载配置优先读取 `RemoteConfig.litertCutoutModel`（支持动态下发 version / url / sha256 / minBytes），
+ * 未下发时依次回退至 `R.array.markup_onnx_cutout_model_urls` 与 OCR 模型 CDN 同目录。
  */
 @Singleton
 class OnnxCutoutModelStore @Inject constructor(
@@ -59,53 +61,122 @@ class OnnxCutoutModelStore @Inject constructor(
     @Named("DefaultOkHttpClient") okHttpClient: OkHttpClient,
 ) {
     private val rootDir = File(context.filesDir, "cutout_models")
-    private val modelFile = File(rootDir, MODEL_FILE_NAME)
     private val downloader = ResumableFileDownloader(okHttpClient)
     private val downloadMutex = Mutex()
+
+    @Volatile
+    private var verifiedInProcessKey: String? = null
 
     private val _state = MutableStateFlow<OnnxCutoutModelState>(
         if (isReady()) OnnxCutoutModelState.Ready else OnnxCutoutModelState.NotDownloaded
     )
     val state: StateFlow<OnnxCutoutModelState> = _state.asStateFlow()
 
-    fun isReady(): Boolean = modelFile.isFile && modelFile.length() >= MIN_VALID_BYTES
+    init {
+        cleanupLegacyModels(activeFileName())
+    }
 
-    fun modelPath(): String = modelFile.absolutePath
+    private fun resolveSpec(): ResolvedCutoutSpec {
+        val remote = RemoteConfigStorage.getRemoteConfig()
+        val cutout = remote.litertCutoutModel
+        val fileName = cutout?.version
+            ?.takeIf(String::isNotBlank)
+            ?.let { version -> if (version.endsWith(".tflite")) version else "$version.tflite" }
+            ?: DEFAULT_MODEL_FILE_NAME
+        val minBytes = cutout?.minBytes?.takeIf { it > 0L } ?: DEFAULT_MIN_VALID_BYTES
+        val sha256 = cutout?.sha256?.takeIf(String::isNotBlank)?.lowercase()
+        val urls = buildList {
+            cutout?.url?.takeIf(String::isNotBlank)?.let(::add)
+            context.resources
+                .getStringArray(R.array.markup_onnx_cutout_model_urls)
+                .filter(String::isNotBlank)
+                .forEach { if (it !in this) add(it) }
+            val fallbackBase = remote.litertOcrModel?.url
+                ?.takeIf(String::isNotBlank)
+                ?: remote.ocrModelPackUrl?.takeIf(String::isNotBlank)
+            fallbackBase
+                ?.substringBeforeLast('/', missingDelimiterValue = "")
+                ?.takeIf(String::isNotBlank)
+                ?.let { "$it/$fileName" }
+                ?.let { if (it !in this) add(it) }
+        }
+        return ResolvedCutoutSpec(
+            fileName = fileName,
+            urls = urls,
+            sha256 = sha256,
+            minBytes = minBytes,
+        )
+    }
 
-    private fun resolveCandidateUrls(): List<String> {
-        val configured = context.resources
-            .getStringArray(R.array.markup_onnx_cutout_model_urls)
-            .filter(String::isNotBlank)
-        val remoteBase = RemoteConfigStorage.getRemoteConfig()
-            .ocrModelPackUrl
-            ?.takeIf(String::isNotBlank)
-            ?.substringBeforeLast('/', missingDelimiterValue = "")
-            ?.takeIf(String::isNotBlank)
-            ?.let { "$it/$MODEL_FILE_NAME" }
-        return buildList {
-            addAll(configured)
-            if (remoteBase != null && remoteBase !in this) add(remoteBase)
+    private fun activeFileName(): String = resolveSpec().fileName
+
+    private fun activeModelFile(fileName: String = activeFileName()): File = File(rootDir, fileName)
+
+    private fun sha256MarkerFile(fileName: String): File = File(rootDir, "$fileName$SHA256_MARKER_SUFFIX")
+
+    private fun readVerifiedSha256(fileName: String): String? =
+        runCatching {
+            sha256MarkerFile(fileName).takeIf { it.isFile }?.readText()?.trim()?.lowercase()
+        }.getOrNull()
+
+    private fun writeVerifiedSha256(fileName: String, digest: String) {
+        runCatching {
+            rootDir.mkdirs()
+            sha256MarkerFile(fileName).writeText(digest.lowercase())
         }
     }
 
+    private fun cacheKey(file: File, expectedSha256: String): String =
+        "${file.name}:$expectedSha256:${file.length()}:${file.lastModified()}"
+
+    fun isReady(): Boolean {
+        val spec = resolveSpec()
+        val file = activeModelFile(spec.fileName)
+        if (!file.isFile || file.length() < spec.minBytes) return false
+        val expectedSha = spec.sha256 ?: return true
+        return readVerifiedSha256(spec.fileName) == expectedSha
+    }
+
+    fun modelPath(): String = activeModelFile().absolutePath
+
     suspend fun ensureDownloaded(
-        urls: List<String> = resolveCandidateUrls(),
+        urls: List<String>? = null,
     ): Result<File> = downloadMutex.withLock {
-        if (isReady()) {
-            _state.value = OnnxCutoutModelState.Ready
-            return@withLock Result.success(modelFile)
+        val spec = resolveSpec()
+        val targetFile = activeModelFile(spec.fileName)
+        if (targetFile.isFile && targetFile.length() >= spec.minBytes) {
+            val expectedSha = spec.sha256
+            if (expectedSha == null) {
+                _state.value = OnnxCutoutModelState.Ready
+                return@withLock Result.success(targetFile)
+            }
+            val key = cacheKey(targetFile, expectedSha)
+            val valid = verifiedInProcessKey == key || sha256(targetFile) == expectedSha
+            if (valid) {
+                verifiedInProcessKey = key
+                writeVerifiedSha256(spec.fileName, expectedSha)
+                _state.value = OnnxCutoutModelState.Ready
+                return@withLock Result.success(targetFile)
+            }
+            // 已落盘文件损坏或远端 sha256 已更新：清理失效文件与标记后重新下载
+            targetFile.delete()
+            sha256MarkerFile(spec.fileName).delete()
+            File(rootDir, "${spec.fileName}$PART_SUFFIX").delete()
+            verifiedInProcessKey = null
         }
-        if (urls.isEmpty()) {
+
+        val candidateUrls = urls ?: spec.urls
+        if (candidateUrls.isEmpty()) {
             val message = "Cutout model URL is not configured"
             _state.value = OnnxCutoutModelState.Failed(message)
             return@withLock Result.failure(IllegalStateException(message))
         }
         _state.value = OnnxCutoutModelState.Downloading(progress = null)
         var lastError: Throwable? = null
-        for (url in urls) {
+        for (url in candidateUrls) {
             var downloadedFile: File? = null
             try {
-                downloader.download(url = url, destinationFile = modelFile).collect { state ->
+                downloader.download(url = url, destinationFile = targetFile).collect { state ->
                     when (state) {
                         is DownloadState.Progress -> {
                             val progress = state.totalBytes?.takeIf { it > 0L }?.let { total ->
@@ -123,9 +194,23 @@ class OnnxCutoutModelStore @Inject constructor(
                         }
                     }
                 }
-                if (downloadedFile != null && isReady()) {
+                if (downloadedFile != null && targetFile.isFile && targetFile.length() >= spec.minBytes) {
+                    val expectedSha = spec.sha256
+                    if (expectedSha != null) {
+                        val actualSha = sha256(targetFile)
+                        if (actualSha != expectedSha) {
+                            targetFile.delete()
+                            sha256MarkerFile(spec.fileName).delete()
+                            verifiedInProcessKey = null
+                            lastError = IllegalStateException("Cutout model checksum mismatch")
+                            continue
+                        }
+                        verifiedInProcessKey = cacheKey(targetFile, expectedSha)
+                        writeVerifiedSha256(spec.fileName, expectedSha)
+                    }
+                    cleanupLegacyModels(spec.fileName)
                     _state.value = OnnxCutoutModelState.Ready
-                    return@withLock Result.success(modelFile)
+                    return@withLock Result.success(targetFile)
                 }
             } catch (cancelled: CancellationException) {
                 _state.value = if (isReady()) {
@@ -143,8 +228,49 @@ class OnnxCutoutModelStore @Inject constructor(
         Result.failure(lastError ?: IllegalStateException(message))
     }
 
+    private fun cleanupLegacyModels(keepFileName: String) {
+        // 保留当前目标模型及其断点续传 .part 文件与 .sha256 校验标记
+        val keepNames = setOf(
+            keepFileName,
+            "$keepFileName$PART_SUFFIX",
+            "$keepFileName$SHA256_MARKER_SUFFIX",
+        )
+        runCatching {
+            rootDir.listFiles()?.forEach { child ->
+                if (child.isFile && child.name !in keepNames) {
+                    child.delete()
+                }
+            }
+        }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(HASH_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString(separator = "") { byte ->
+            "%02x".format(byte.toInt() and 0xFF)
+        }
+    }
+
+    private data class ResolvedCutoutSpec(
+        val fileName: String,
+        val urls: List<String>,
+        val sha256: String?,
+        val minBytes: Long,
+    )
+
     companion object {
-        const val MODEL_FILE_NAME = "u2netp.onnx"
-        private const val MIN_VALID_BYTES = 4_000_000L
+        const val DEFAULT_MODEL_FILE_NAME = "u2net_fp16.tflite"
+        private const val DEFAULT_MIN_VALID_BYTES = 4_000_000L
+        private const val HASH_BUFFER_SIZE = 8_192
+        private const val PART_SUFFIX = ".part"
+        private const val SHA256_MARKER_SUFFIX = ".sha256"
     }
 }

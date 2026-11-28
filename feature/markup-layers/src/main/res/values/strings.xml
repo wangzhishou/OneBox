@@ -286,7 +286,7 @@
     <string name="markup_local_cutout_sub">On-device subject cutout, private &amp; instant</string>
     <string name="markup_local_cutout_badge">Offline · Free</string>
     <string name="markup_local_cutout_onnx_ready">Neural HD ready</string>
-    <string name="markup_local_cutout_onnx_download">Download HD neural model (~4.7 MB)</string>
+    <string name="markup_local_cutout_onnx_download">Download HD neural model</string>
     <string name="markup_local_cutout_onnx_downloading">Downloading neural model %1$d%%…</string>
     <string name="markup_local_cutout_onnx_downloading_indeterminate">Downloading neural model…</string>
     <string name="markup_local_cutout_onnx_download_done">On-device neural cutout model ready</string>

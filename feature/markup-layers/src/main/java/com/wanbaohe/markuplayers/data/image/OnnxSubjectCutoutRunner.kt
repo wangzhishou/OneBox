@@ -19,39 +19,47 @@
 
 package com.wanbaohe.markuplayers.data.image
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
-import java.nio.FloatBuffer
+import com.google.ai.edge.litert.Accelerator
+import com.google.ai.edge.litert.CompiledModel
+import com.google.ai.edge.litert.Environment
+import com.google.ai.edge.litert.TensorBuffer
+import com.wanbaohe.litert.LiteRtEnvironmentProvider
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
 
 /**
- * 端侧 ONNX U²-Net-P 主体/人像抠图推理引擎。
+ * 端侧 LiteRT CompiledModel U²-Net 主体/人像抠图推理引擎。
  *
- * 模型约定（Apache-2.0 `u2netp.onnx`）：
- * - 输入：`[1, 3, 320, 320]` float32 NCHW，RGB 顺序，缩放至 `[0, 1]` 后按 ImageNet 均值方差归一化
- * - 输出：取首个融合显著性图 `d0`（`[1, 1, 320, 320]`），min-max 归一化后作为软 Alpha 蒙版
+ * 兼容 Apache-2.0 `litert-community/U-2-Net` FP16 `.tflite`（及同规格 U²-Net-P `.tflite`）：
+ * - 输入：`[1, 3, 320, 320]` float32 NCHW，RGB 顺序，按单图最大值归一化后应用 ImageNet 均值方差归一化
+ * - 输出：首个融合显著性图 `[1, 1, 320, 320]`，min-max 归一化后作为软 Alpha 蒙版
  *   经双线性过滤放大回原图分辨率，再以 `DST_IN` 合成透明底 ARGB_8888 位图（自动保留原图透明区域）。
+ * - 加速策略：固定在单线程 Dispatcher 上运行以保证 GPU（ML Drift）上下文线程亲和性，
+ *   优先使用 `Accelerator.GPU` 并在设备不支持或编译失败时自动回退至 `Accelerator.CPU`。
  */
 @Singleton
 class OnnxSubjectCutoutRunner @Inject constructor(
     private val modelStore: OnnxCutoutModelStore,
+    private val envProvider: LiteRtEnvironmentProvider,
 ) {
-    private val environment = OrtEnvironment.getEnvironment()
-    private val sessionLock = Any()
-    private var cachedSession: OrtSession? = null
-    private var cachedPath: String? = null
+    // GPU CompiledModel 需在同一线程创建、推理与释放，避免跨线程 OpenCL/EGL 上下文失效
+    private val inferenceDispatcher = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "litert-cutout-worker").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
 
-    fun removeBackground(source: Bitmap): Bitmap {
-        val session = getOrCreateSession()
+    private var cachedHolder: ModelHolder? = null
+
+    suspend fun removeBackground(source: Bitmap): Bitmap {
         val argb = if (source.config == Bitmap.Config.ARGB_8888) {
             source
         } else {
@@ -65,7 +73,7 @@ class OnnxSubjectCutoutRunner @Inject constructor(
                 if (scaled !== argb) scaled.recycle()
             }
 
-            val maskData = runInference(session, inputTensorData)
+            val maskData = runInference(inputTensorData)
             val maskBitmap = buildAlphaMaskBitmap(maskData)
             try {
                 applyAlphaMask(argb, maskBitmap)
@@ -77,56 +85,85 @@ class OnnxSubjectCutoutRunner @Inject constructor(
         }
     }
 
-    fun closeSession() {
-        synchronized(sessionLock) {
-            cachedSession?.close()
-            cachedSession = null
-            cachedPath = null
-        }
+    suspend fun closeSession() = withContext(inferenceDispatcher) {
+        closeSessionInternal()
     }
 
-    private fun getOrCreateSession(): OrtSession {
-        synchronized(sessionLock) {
-            check(modelStore.isReady()) { "ONNX cutout model is not downloaded" }
-            val path = modelStore.modelPath()
-            val existing = cachedSession
-            if (existing != null && cachedPath == path) return existing
-            existing?.close()
-            val created = OrtSession.SessionOptions().use { options ->
-                options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-                options.setIntraOpNumThreads(INTRA_OP_THREADS)
-                environment.createSession(path, options)
-            }
-            cachedSession = created
-            cachedPath = path
-            return created
+    private suspend fun runInference(inputData: FloatArray): FloatArray =
+        withContext(inferenceDispatcher) {
+            val holder = getOrCreateHolder()
+            holder.inputBuffers[0].writeFloat(inputData)
+            holder.model.run(holder.inputBuffers, holder.outputBuffers)
+            holder.outputBuffers[0].readFloat()
         }
+
+    private suspend fun getOrCreateHolder(): ModelHolder {
+        check(modelStore.isReady()) { "LiteRT cutout model is not downloaded" }
+        val path = modelStore.modelPath()
+        val existing = cachedHolder
+        if (existing != null && existing.path == path) return existing
+
+        closeSessionInternal()
+        val env = envProvider.getEnvironment()
+        val model = createCompiledModel(path, env)
+        val inputs = model.createInputBuffers()
+        val outputs = model.createOutputBuffers()
+        return ModelHolder(
+            path = path,
+            model = model,
+            inputBuffers = inputs,
+            outputBuffers = outputs,
+        ).also { cachedHolder = it }
     }
 
-    private fun runInference(session: OrtSession, inputData: FloatArray): FloatArray {
-        val inputName = session.inputNames.firstOrNull()
-            ?: error("ONNX cutout model has no input tensor")
-        val shape = longArrayOf(1L, CHANNELS.toLong(), INPUT_SIZE.toLong(), INPUT_SIZE.toLong())
-        val buffer = FloatBuffer.wrap(inputData)
-        OnnxTensor.createTensor(environment, buffer, shape).use { tensor ->
-            session.run(mapOf(inputName to tensor)).use { result ->
-                val output = result.get(0) as OnnxTensor
-                val floats = output.floatBuffer
-                return FloatArray(floats.remaining()).also { floats.get(it) }
+    private fun createCompiledModel(path: String, env: Environment): CompiledModel {
+        if (envProvider.isGpuAvailable(env)) {
+            runCatching {
+                return CompiledModel.create(
+                    path,
+                    CompiledModel.Options(Accelerator.GPU, Accelerator.CPU),
+                    env,
+                )
             }
         }
+        return CompiledModel.create(
+            path,
+            CompiledModel.Options(Accelerator.CPU),
+            env,
+        )
+    }
+
+    private fun closeSessionInternal() {
+        val existing = cachedHolder ?: return
+        cachedHolder = null
+        existing.inputBuffers.forEach { runCatching { it.close() } }
+        existing.outputBuffers.forEach { runCatching { it.close() } }
+        runCatching { existing.model.close() }
     }
 
     private fun bitmapToNchwTensor(bitmap: Bitmap): FloatArray {
         val plane = INPUT_SIZE * INPUT_SIZE
         val pixels = IntArray(plane)
         bitmap.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
+
+        var maxChannel = 1
+        for (i in 0 until plane) {
+            val pixel = pixels[i]
+            val r = (pixel ushr 16) and 0xFF
+            val g = (pixel ushr 8) and 0xFF
+            val b = pixel and 0xFF
+            if (r > maxChannel) maxChannel = r
+            if (g > maxChannel) maxChannel = g
+            if (b > maxChannel) maxChannel = b
+        }
+        val scale = maxChannel.toFloat()
+
         val tensor = FloatArray(CHANNELS * plane)
         for (i in 0 until plane) {
             val pixel = pixels[i]
-            val r = ((pixel ushr 16) and 0xFF) / 255f
-            val g = ((pixel ushr 8) and 0xFF) / 255f
-            val b = (pixel and 0xFF) / 255f
+            val r = ((pixel ushr 16) and 0xFF) / scale
+            val g = ((pixel ushr 8) and 0xFF) / scale
+            val b = (pixel and 0xFF) / scale
             tensor[i] = (r - MEAN_R) / STD_R
             tensor[plane + i] = (g - MEAN_G) / STD_G
             tensor[plane * 2 + i] = (b - MEAN_B) / STD_B
@@ -180,10 +217,16 @@ class OnnxSubjectCutoutRunner @Inject constructor(
         return output
     }
 
+    private data class ModelHolder(
+        val path: String,
+        val model: CompiledModel,
+        val inputBuffers: List<TensorBuffer>,
+        val outputBuffers: List<TensorBuffer>,
+    )
+
     private companion object {
         const val INPUT_SIZE = 320
         const val CHANNELS = 3
-        const val INTRA_OP_THREADS = 2
 
         const val MEAN_R = 0.485f
         const val MEAN_G = 0.456f

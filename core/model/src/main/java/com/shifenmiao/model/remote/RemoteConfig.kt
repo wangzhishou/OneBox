@@ -372,7 +372,22 @@ data class RemoteConfig(
      * 注意：RemoteConfig 是 Parcelable，本字段必须追加在类末尾；老缓存按字段声明顺序
      * 读取，插在中间会让后续字段整体错位。
      */
-    val agentToolMaxResultChars: Int? = null
+    val agentToolMaxResultChars: Int? = null,
+
+    /**
+     * LiteRT 端侧 OCR 模型包配置（动态下发，替代旧 ONNX 版 [ocrModelPackUrl]）。
+     * 老版本客户端仍读取 [ocrModelPackUrl]，互不影响；新版本服务端可随时热更新 packId/url/sha256。
+     *
+     * 必须追加在 Parcelable 末尾。
+     */
+    val litertOcrModel: LiteRtOcrModelConfig? = null,
+
+    /**
+     * LiteRT 端侧抠图模型配置（动态下发 `.tflite` 版本、地址与 SHA-256）。
+     *
+     * 必须追加在 Parcelable 末尾。
+     */
+    val litertCutoutModel: LiteRtCutoutModelConfig? = null
 ) : Parcelable {
 
     /**
@@ -450,7 +465,9 @@ data class RemoteConfig(
         adWatchRewardPoints = mergeField(net.adWatchRewardPoints, adWatchRewardPoints),
         blessingWallTabTexts = mergeField(net.blessingWallTabTexts, blessingWallTabTexts),
         voiceInput = mergeField(net.voiceInput, voiceInput),
-        appUpdate = mergeField(net.appUpdate, appUpdate)
+        appUpdate = mergeField(net.appUpdate, appUpdate),
+        litertOcrModel = mergeField(net.litertOcrModel, litertOcrModel),
+        litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel)
     )
 
     /**
@@ -518,7 +535,9 @@ data class RemoteConfig(
                 adWatchRewardPoints == other.adWatchRewardPoints &&
                 blessingWallTabTexts == other.blessingWallTabTexts &&
                 voiceInput == other.voiceInput &&
-                appUpdate == other.appUpdate
+                appUpdate == other.appUpdate &&
+                litertOcrModel == other.litertOcrModel &&
+                litertCutoutModel == other.litertCutoutModel
     }
 
     override fun hashCode(): Int {
@@ -572,7 +591,9 @@ data class RemoteConfig(
             adWatchRewardPoints,
             blessingWallTabTexts,
             voiceInput,
-            appUpdate
+            appUpdate,
+            litertOcrModel,
+            litertCutoutModel
         )
     }
 }
@@ -653,6 +674,30 @@ data class AppUpdateConfig(
         const val DEFAULT_DIALOG_COOLDOWN_HOURS = 24
     }
 }
+
+@Parcelize
+@Serializable
+data class LiteRtOcrModelConfig(
+    /** 模型包唯一标识（用于本地目录隔离与版本切换，更换后自动下载新包并清理旧目录） */
+    val packId: String? = null,
+    /** 模型压缩包下载地址 */
+    val url: String? = null,
+    /** 压缩包 SHA-256 校验值（64 位小写 hex）；未下发或为空时跳过校验 */
+    val sha256: String? = null,
+) : Parcelable
+
+@Parcelize
+@Serializable
+data class LiteRtCutoutModelConfig(
+    /** 模型版本标识（用于本地文件名隔离，如 "u2net_fp16_v1"；更换后自动下载新模型并清理旧文件） */
+    val version: String? = null,
+    /** `.tflite` 模型下载地址 */
+    val url: String? = null,
+    /** 模型文件 SHA-256 校验值（64 位小写 hex）；未下发或为空时跳过校验 */
+    val sha256: String? = null,
+    /** 最小有效文件字节数，防止下载到损坏文件或错误页 */
+    val minBytes: Long? = null,
+) : Parcelable
 
 @Parcelize
 @Serializable
