@@ -1700,13 +1700,6 @@
     <string name="history">Kasaysayan</string>
     <string name="delete_item_confirm_message">Sigurado ka bang gusto mong tanggalin ang \"%1$s\"?</string>
     <string name="error_url_empty">Hindi maaaring walang laman ang URL</string>
-    <string name="robot_exit_dialog_title">Teka! Itatago mo na ba ako?</string>
-    <string name="robot_exit_dialog_message">Naghanda pa lamang akong magpakitang-gilas! Sigurado ka bang paalisin mo na ako?
-
-Tip: kapag pinili mo ang \"Itago Magpakailanman\", maaari mo akong ibalik sa Mga Setting &gt; Display &gt; AI Assistant.</string>
-    <string name="robot_exit_dialog_this_time">Itago muna ngayon</string>
-    <string name="robot_exit_dialog_forever">Itago magpakailanman</string>
-    <string name="robot_exit_dialog_cancel">Titiisin ko muna</string>
     <string name="robot_hint_executing">Isinasagawa ang tool…</string>
     <string name="robot_hint_max_iterations">Naghihintay ng iyong mga tagubilin</string>
     <string name="robot_hint_planning">Pinaplanuho ang mga tawag sa tool…</string>

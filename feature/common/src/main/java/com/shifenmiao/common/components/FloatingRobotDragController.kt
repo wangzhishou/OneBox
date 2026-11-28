@@ -46,15 +46,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.wanbaohe.base.ui.OptionConfirmDialog
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.FloatingRobot
-import com.shifenmiao.core.R
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.storage.AppSharedStorage
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 @Composable
@@ -65,30 +63,6 @@ fun FloatingRobotDragController(
     streamingMessage: String? = null,
 ) {
     val haptic = LocalHapticFeedback.current
-    val showExitConfirmState = remember { mutableStateOf(false) }
-    OptionConfirmDialog(
-        title = stringResource(id = R.string.robot_exit_dialog_title),
-        message = stringResource(id = R.string.robot_exit_dialog_message),
-        primaryButtonText = stringResource(id = R.string.robot_exit_dialog_this_time),
-        secondaryButtonText = stringResource(id = R.string.robot_exit_dialog_forever),
-        cancelButtonText = stringResource(id = R.string.robot_exit_dialog_cancel),
-        onPrimary = {
-            // Hide only this time.
-            appComponent.setRobotIsMenuExpanded(false)
-            appComponent.setRobotHasBeenDragged(false)
-            appComponent.toggleRobotVisibility(false)
-        },
-        onSecondary = {
-            // Disable (persist) and hide.
-            appComponent.setDisableRobot(true)
-            appComponent.setRobotIsMenuExpanded(false)
-            appComponent.toggleRobotVisibility(false)
-        },
-        onCancel = {
-            // no-op
-        },
-        showDialog = showExitConfirmState,
-    )
 
     val dragState = rememberRobotDragState(
         robotState = robotState,
@@ -134,14 +108,13 @@ fun FloatingRobotDragController(
                     robotState = robotState,
                     isOutsideChatView = isOutsideChatView,
                     streamingMessage = streamingMessage,
+                    isDragging = robotState.isDragging,
+                    dragDirectionX = dragState.dragDirectionX,
+                    dragDirectionY = dragState.dragDirectionY,
+                    dragSpeed = dragState.dragSpeed,
                     onRobotClick = {
-                            appComponent.showAIChat()
-                            AppSharedStorage.saveRobotClick()
-                            appComponent.setRobotIsDoubleClick(AppSharedStorage.loadIsRobotDoubleClick())
-                    },
-                    onExitClick = {
-                        appComponent.setRobotScale(0.6f)
-                        showExitConfirmState.value = true
+                        appComponent.showAIChat()
+                        AppSharedStorage.saveRobotClick()
                     },
                     modifier = Modifier
                         .offset { animatedOffset }
@@ -196,6 +169,17 @@ private class RobotDragState(
 
     private var dragOffsetX by mutableFloatStateOf(0f)
     private var dragOffsetY by mutableFloatStateOf(0f)
+
+    /** 低通滤波后的拖动速度，用于平滑驱动机器人走路前倾与眼球注视 */
+    private var smoothedDx = 0f
+    private var smoothedDy = 0f
+
+    var dragDirectionX by mutableFloatStateOf(0f)
+        private set
+    var dragDirectionY by mutableFloatStateOf(0f)
+        private set
+    var dragSpeed by mutableFloatStateOf(1f)
+        private set
 
     /**
      * When we end a drag we send percentX/Y to state owner, but that update arrives asynchronously.
@@ -350,15 +334,24 @@ private class RobotDragState(
         pendingDragEnd = false
         dragOffsetX = 0f
         dragOffsetY = 0f
+        resetDragMotion()
     }
 
     fun onDrag(dragAmount: androidx.compose.ui.geometry.Offset) {
         dragOffsetX += dragAmount.x
         dragOffsetY += dragAmount.y
+
+        // 指数平滑滤波，过滤手指微抖并自然跟随移动方向
+        smoothedDx = smoothedDx * 0.65f + dragAmount.x * 0.35f
+        smoothedDy = smoothedDy * 0.65f + dragAmount.y * 0.35f
+        dragDirectionX = (smoothedDx / 16f).coerceIn(-1f, 1f)
+        dragDirectionY = (smoothedDy / 16f).coerceIn(-1f, 1f)
+        dragSpeed = (0.95f + hypot(smoothedDx, smoothedDy) / 22f).coerceIn(0.9f, 2.2f)
     }
 
     fun onDragEnd() {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        resetDragMotion()
 
         val minX = -robotSize.width / 2f
         val maxX = containerSize.width - robotSize.width / 2f
@@ -402,5 +395,14 @@ private class RobotDragState(
         pendingDragEnd = false
         dragOffsetX = 0f
         dragOffsetY = 0f
+        resetDragMotion()
+    }
+
+    private fun resetDragMotion() {
+        smoothedDx = 0f
+        smoothedDy = 0f
+        dragDirectionX = 0f
+        dragDirectionY = 0f
+        dragSpeed = 1f
     }
 }

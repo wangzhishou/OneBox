@@ -1700,13 +1700,6 @@
     <string name="history">Geçmiş</string>
     <string name="delete_item_confirm_message">\"%1$s\" öğesini silmek istediğinizden emin misiniz?</string>
     <string name="error_url_empty">URL boş olamaz</string>
-    <string name="robot_exit_dialog_title">Bekle! Beni mi saklıyorsun?</string>
-    <string name="robot_exit_dialog_message">Becerilerimi gösterecek şekilde tam hazırlanmıştım! Gerçekten sahneden inmemi istiyor musun?
-
-İpucu: \"Kalıcı olarak gizle\" seçeneğini seçersen, beni daha sonra Ayarlar &gt; Ekran &gt; Yapay Zekâ Asistanı bölümünden geri çağırabilirsin.</string>
-    <string name="robot_exit_dialog_this_time">Şimdilik gizle</string>
-    <string name="robot_exit_dialog_forever">Kalıcı olarak gizle</string>
-    <string name="robot_exit_dialog_cancel">Biraz daha katlanacağım</string>
     <string name="robot_hint_executing">Araç çalışıyor…</string>
     <string name="robot_hint_max_iterations">Talimatlarınızı bekliyorum</string>
     <string name="robot_hint_planning">Araç çağrıları planlanıyor…</string>

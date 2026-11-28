@@ -1064,13 +1064,6 @@
     <string name="robot_status_executing">Đang thực thi</string>
     <string name="robot_status_waiting_llm">Đang trả lời</string>
     <string name="robot_status_max_iterations">Chờ chỉ dẫn</string>
-    <string name="robot_exit_dialog_title">Khoan đã! Muốn giấu tôi đi sao?</string>
-    <string name="robot_exit_dialog_message">Tôi vừa mới chuẩn bị thể hiện tài năng mà～thật sự muốn để tôi rút lui trước sao?
-
-Mẹo nhỏ: Sau khi chọn \"Thoát vĩnh viễn\", bạn cũng có thể gọi tôi quay lại trong 【Cài đặt-Hiển thị cài đặt-Trợ lý thông minh】～</string>
-    <string name="robot_exit_dialog_this_time">Trốn một lát</string>
-    <string name="robot_exit_dialog_forever">Thoát vĩnh viễn</string>
-    <string name="robot_exit_dialog_cancel">Cố chịu thêm chút</string>
     <string name="data_database">Dữ liệu</string>
     <string name="data_backup">Sao lưu</string>
     <string name="data_restore">Khôi phục</string>

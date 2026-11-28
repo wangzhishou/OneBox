@@ -1050,13 +1050,6 @@
     <string name="robot_status_executing">執行中</string>
     <string name="robot_status_waiting_llm">回覆中</string>
     <string name="robot_status_max_iterations">待指示</string>
-    <string name="robot_exit_dialog_title">等等！要把我藏起來嗎？</string>
-    <string name="robot_exit_dialog_message">我才剛準備好大顯身手呢～真的要讓我先退場嗎？
-
-小提示：選擇「永久退出」後，你也可以在【設定-顯示設定-智慧助手】裡把我再叫回來～</string>
-    <string name="robot_exit_dialog_this_time">先躲一會</string>
-    <string name="robot_exit_dialog_forever">永久退出</string>
-    <string name="robot_exit_dialog_cancel">再忍一忍</string>
     <string name="data_database">資料</string>
     <string name="data_backup">備份</string>
     <string name="data_restore">還原</string>

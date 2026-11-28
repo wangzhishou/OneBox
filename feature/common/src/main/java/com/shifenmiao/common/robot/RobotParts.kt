@@ -45,7 +45,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 可复用的模块化原生 Canvas 机器人组件（无硬描边柔和 3D 渐变风格，贴近原版形象）。
+ * 可复用的模块化原生 Canvas 机器人组件（深浅色自适应无硬描边柔和 3D 渐变风格）。
  *
  * - 常规场景：传入 [motion]（`Idle` / `Streaming` / `Sleeping` / `Walking` / `Waving`）自动驱动骨骼动画。
  * - 高级程序化控制：传入 [poseModifier]，可在每帧绘制前覆写任意肢体角度（如单独抬左臂、迈右腿、眼球追踪）。
@@ -77,7 +77,7 @@ internal class RobotDrawCache(
     val s: Float,
     val cx: Float,
     val cy: Float,
-    val colorScheme: ColorScheme,
+    val palette: RobotPalette,
     val headPath: Path,
     val visorPath: Path,
     val visorHighlightPath: Path,
@@ -89,6 +89,7 @@ internal class RobotDrawCache(
     val bodyBrush: Brush,
     val armBrush: Brush,
     val legBrush: Brush,
+    val darkRimStroke: Stroke,
     val signalStroke: Stroke,
     val ringStroke: Stroke,
     val sparkleStroke: Stroke,
@@ -102,6 +103,7 @@ internal fun createRobotDrawCache(
     val s = min(size.width, size.height)
     val cx = size.width * 0.5f
     val cy = size.height * 0.52f
+    val palette = resolveRobotPalette(colorScheme)
 
     // 1. 半球穹顶式头盔路径（以头部中心为局部原点，便于随颈关节旋转）
     val headW = s * 0.53f
@@ -159,30 +161,30 @@ internal fun createRobotDrawCache(
         holeRadius = s * 0.010f,
     )
 
-    // 6. 无描边柔和 3D 主题渐变（左浅亮 -> 右淡主题色环境光）
+    // 6. 深浅色自适应无硬描边 3D 主题渐变
     val headBrush = Brush.linearGradient(
-        0.0f to colorScheme.surfaceContainer,
-        0.55f to colorScheme.surfaceContainer,
-        1.0f to colorScheme.primaryContainer,
+        0.0f to palette.shellBase,
+        0.55f to palette.shellBase,
+        1.0f to palette.shellAccent,
         start = Offset(-headW * 0.5f, -headH * 0.35f),
         end = Offset(headW * 0.5f, headH * 0.35f),
     )
     val bodyBrush = Brush.linearGradient(
-        0.0f to colorScheme.surfaceContainer,
-        0.52f to colorScheme.primaryContainer,
-        1.0f to colorScheme.surfaceContainer,
+        0.0f to palette.shellBase,
+        0.52f to palette.shellAccent,
+        1.0f to palette.shellBase,
         start = Offset(-bodyW * 0.5f, bodyH * 0.5f),
         end = Offset(bodyW * 0.5f, bodyH * 0.5f),
     )
     val armBrush = Brush.linearGradient(
-        0.0f to colorScheme.surfaceContainer,
-        0.58f to colorScheme.surfaceContainer,
-        1.0f to colorScheme.primaryContainer,
+        0.0f to palette.shellBase,
+        0.58f to palette.shellBase,
+        1.0f to palette.shellAccent,
         start = Offset(-armW * 0.5f, 0f),
         end = Offset(armW * 0.5f, armH),
     )
     val legBrush = Brush.linearGradient(
-        colors = listOf(colorScheme.surfaceContainer, colorScheme.primaryContainer),
+        colors = listOf(palette.shellBase, palette.shellAccent),
         start = Offset(0f, 0f),
         end = Offset(0f, s * 0.12f),
     )
@@ -191,7 +193,7 @@ internal fun createRobotDrawCache(
         s = s,
         cx = cx,
         cy = cy,
-        colorScheme = colorScheme,
+        palette = palette,
         headPath = headPath,
         visorPath = visorPath,
         visorHighlightPath = visorHighlightPath,
@@ -203,6 +205,7 @@ internal fun createRobotDrawCache(
         bodyBrush = bodyBrush,
         armBrush = armBrush,
         legBrush = legBrush,
+        darkRimStroke = Stroke(width = (s * 0.009f).coerceAtLeast(1f)),
         signalStroke = Stroke(width = s * 0.016f, cap = StrokeCap.Round),
         ringStroke = Stroke(width = (s * 0.011f).coerceAtLeast(1.2f)),
         sparkleStroke = Stroke(width = (s * 0.011f).coerceAtLeast(1.2f), cap = StrokeCap.Round),
@@ -228,7 +231,7 @@ internal fun DrawScope.drawModularRobot(
 
     translate(left = rootOffsetX, top = rootOffsetY) {
         rotate(degrees = pose.bodyTiltDeg, pivot = hipPivot) {
-            // 3.1 下肢模块（悬浮态隐藏，Walking 时平滑展开双腿）
+            // 3.1 下肢模块（悬浮态隐藏，Walking/拖动时平滑展开双腿）
             drawRobotLegs(cache = cache, pose = pose)
 
             // 3.2 左臂模块（绕左肩关节旋转）
@@ -259,7 +262,7 @@ internal fun DrawScope.drawRobotShadow(
     val shadowW = s * 0.27f * factor
     val shadowH = s * 0.044f * factor
     drawOval(
-        color = cache.colorScheme.outlineVariant.copy(alpha = 0.45f * factor),
+        color = cache.palette.shadowColor.copy(alpha = cache.palette.shadowColor.alpha * factor),
         topLeft = Offset(
             x = cache.cx + s * pose.offsetXFraction - shadowW * 0.5f,
             y = cache.cy + s * 0.365f - shadowH * 0.5f,
@@ -278,18 +281,18 @@ internal fun DrawScope.drawRobotAmbientDecor(
 ) {
     if (pose.decorAlpha <= 0.01f) return
     val s = cache.s
-    val tint = cache.colorScheme.primaryContainer
+    val tint = cache.palette.decorColor
     val twinkleA = 0.55f + 0.45f * sin(pose.sparklePhase)
     val twinkleB = 0.55f + 0.45f * cos(pose.sparklePhase * 1.3f)
 
-    // 左上小齿轮（对应原版 1 Outlines）
+    // 左上小齿轮
     translate(left = cache.cx - s * 0.31f, top = cache.cy - s * 0.32f) {
         rotate(degrees = pose.largeGearDeg, pivot = Offset.Zero) {
             drawPath(cache.largeGearPath, color = tint.copy(alpha = pose.decorAlpha * 0.92f))
         }
     }
 
-    // 右中偏下小齿轮（对应原版 2 Outlines）
+    // 右中偏下小齿轮
     translate(left = cache.cx + s * 0.39f, top = cache.cy - s * 0.01f) {
         rotate(degrees = pose.smallGearDeg, pivot = Offset.Zero) {
             drawPath(cache.smallGearPath, color = tint.copy(alpha = pose.decorAlpha * 0.85f))
@@ -348,7 +351,7 @@ private fun DrawScope.drawTinySparkle(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 独立部件 3：下肢（悬浮态隐藏，Walking 时从躯干底部平滑展开双腿）
+// 独立部件 3：下肢（悬浮态隐藏，Walking/拖动时从躯干底部平滑展开双腿）
 // ─────────────────────────────────────────────────────────────────────────────
 
 internal fun DrawScope.drawRobotLegs(
@@ -425,6 +428,13 @@ internal fun DrawScope.drawRobotArm(
                 path = cache.armPath,
                 brush = cache.armBrush,
             )
+            if (cache.palette.isDark) {
+                drawPath(
+                    path = cache.armPath,
+                    color = cache.palette.darkRimHighlight,
+                    style = cache.darkRimStroke,
+                )
+            }
         }
     }
 }
@@ -440,17 +450,23 @@ internal fun DrawScope.drawRobotTorso(
     val bodyTopY = cache.cy + s * 0.052f
 
     translate(left = cache.cx, top = bodyTopY) {
-        // 躯干本体（无描边三段柔和渐变）
         drawPath(
             path = cache.torsoPath,
             brush = cache.bodyBrush,
         )
+        if (cache.palette.isDark) {
+            drawPath(
+                path = cache.torsoPath,
+                color = cache.palette.darkRimHighlight,
+                style = cache.darkRimStroke,
+            )
+        }
 
-        // 顶部凹陷椭圆领口（对应原版 BodyTop）
+        // 顶部凹陷椭圆领口
         val collarW = s * 0.215f
         val collarH = s * 0.054f
         drawOval(
-            color = cache.colorScheme.outlineVariant.copy(alpha = 0.72f),
+            color = cache.palette.collarColor,
             topLeft = Offset(-collarW * 0.5f, -collarH * 0.35f),
             size = Size(collarW, collarH),
         )
@@ -473,7 +489,7 @@ internal fun DrawScope.drawRobotHead(
 
     rotate(degrees = pose.headTiltDeg, pivot = neckPivot) {
         translate(left = headCenter.x, top = headCenter.y) {
-            // 流式输出时在头顶上方扩散柔和双环信号弧（待机态完全干净，无多余天线）
+            // 流式输出时在头顶上方扩散柔和双环信号弧
             if (pose.signalAlpha > 0.02f) {
                 drawHeadSignalArcs(cache = cache, headH = headH, pose = pose)
             }
@@ -481,13 +497,20 @@ internal fun DrawScope.drawRobotHead(
             // 左右柔和半椭圆耳麦
             drawRobotEars(cache = cache, headW = headW, headH = headH)
 
-            // 半球穹顶头盔外壳（无描边 3D 柔和渐变）
+            // 半球穹顶头盔外壳（深色模式附加极细微边缘反光提亮轮廓）
             drawPath(
                 path = cache.headPath,
                 brush = cache.headBrush,
             )
+            if (cache.palette.isDark) {
+                drawPath(
+                    path = cache.headPath,
+                    color = cache.palette.darkRimHighlight,
+                    style = cache.darkRimStroke,
+                )
+            }
 
-            // 护目屏（深色底 + 右半区弧形斜切玻璃反光）
+            // 护目屏（深黑玻璃底 + 右半区弧形斜切反光）
             drawRobotVisor(cache = cache)
 
             // 双眼（修长竖直胶囊眼 / 流式发光 / 睡眠闭眼弧线）
@@ -509,7 +532,7 @@ private fun DrawScope.drawHeadSignalArcs(
         val alpha = (1f - progress) * 0.72f * pose.signalAlpha
         if (alpha > 0.02f) {
             drawArc(
-                color = cache.colorScheme.primaryContainer.copy(alpha = alpha),
+                color = cache.palette.signalColor.copy(alpha = alpha),
                 startAngle = 225f,
                 sweepAngle = 90f,
                 useCenter = false,
@@ -530,12 +553,12 @@ private fun DrawScope.drawRobotEars(
     val earH = headH * 0.38f
     val earY = headH * 0.06f
     drawOval(
-        color = cache.colorScheme.primaryContainer,
+        color = cache.palette.earColor,
         topLeft = Offset(-headW * 0.5f - earW * 0.45f, earY - earH * 0.5f),
         size = Size(earW, earH),
     )
     drawOval(
-        color = cache.colorScheme.primaryContainer,
+        color = cache.palette.earColor,
         topLeft = Offset(headW * 0.5f - earW * 0.55f, earY - earH * 0.5f),
         size = Size(earW, earH),
     )
@@ -546,12 +569,12 @@ private fun DrawScope.drawRobotVisor(
 ) {
     drawPath(
         path = cache.visorPath,
-        color = cache.colorScheme.onSurface,
+        color = cache.palette.visorBase,
     )
     clipPath(cache.visorPath) {
         drawPath(
             path = cache.visorHighlightPath,
-            color = cache.colorScheme.onSurfaceVariant.copy(alpha = 0.42f),
+            color = cache.palette.visorSheen,
         )
     }
 }
@@ -565,7 +588,7 @@ private fun DrawScope.drawRobotEyes(
     val s = cache.s
     val visorW = headW * 0.78f
     val visorH = headH * 0.55f
-    val eyeTint = if (pose.eyeColor == Color.Unspecified) cache.colorScheme.primaryContainer else pose.eyeColor
+    val eyeTint = if (pose.eyeColor == Color.Unspecified) cache.palette.eyeIdle else pose.eyeColor
     val eyeOffsetX = visorW * 0.26f
     val lookX = visorW * pose.eyeLookXFraction
     val lookY = visorH * pose.eyeLookYFraction
@@ -574,19 +597,23 @@ private fun DrawScope.drawRobotEyes(
     val rightEyeCenter = Offset(eyeOffsetX + lookX, eyeCenterY)
 
     // 睁眼（原版同款修长竖直胶囊眼）
-    val openAlpha = (1f - pose.sleepEyeAlpha * 1.4f).coerceIn(0f, 1f)
+    val closedBlend = maxOf(pose.sleepEyeAlpha, pose.happyEyeAlpha)
+    val openAlpha = (1f - closedBlend * 1.4f).coerceIn(0f, 1f)
     if (openAlpha > 0.01f) {
         val eyeW = s * 0.036f
         val eyeH = s * 0.102f * pose.eyeOpenness.coerceIn(0.12f, 1f)
-        if (pose.eyeGlowAlpha > 0.05f) {
-            val glowR = s * (0.055f + 0.012f * sin(pose.signalWaveProgress * PI.toFloat()))
+        // 深色模式下给眼睛加一层极柔和的微光晕，流式输出时明显增强
+        val baseGlow = if (cache.palette.isDark) 0.14f else 0f
+        val glowAlpha = (baseGlow + 0.26f * pose.eyeGlowAlpha) * openAlpha
+        if (glowAlpha > 0.02f) {
+            val glowR = s * (0.052f + 0.014f * pose.eyeGlowAlpha * sin(pose.signalWaveProgress * PI.toFloat()))
             drawCircle(
-                color = eyeTint.copy(alpha = 0.28f * pose.eyeGlowAlpha * openAlpha),
+                color = eyeTint.copy(alpha = glowAlpha),
                 radius = glowR,
                 center = leftEyeCenter,
             )
             drawCircle(
-                color = eyeTint.copy(alpha = 0.28f * pose.eyeGlowAlpha * openAlpha),
+                color = eyeTint.copy(alpha = glowAlpha),
                 radius = glowR,
                 center = rightEyeCenter,
             )
@@ -605,7 +632,32 @@ private fun DrawScope.drawRobotEyes(
         )
     }
 
-    // 睡眠闭眼弧线
+    // 开心笑眼弧线（^ ^，双击跳跃欢呼反馈）
+    if (pose.happyEyeAlpha > 0.05f) {
+        val arcW = s * 0.072f
+        val arcH = s * 0.048f
+        val happyColor = eyeTint.copy(alpha = pose.happyEyeAlpha)
+        drawArc(
+            color = happyColor,
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = false,
+            topLeft = Offset(leftEyeCenter.x - arcW * 0.5f, leftEyeCenter.y - arcH * 0.35f),
+            size = Size(arcW, arcH),
+            style = cache.sleepEyeStroke,
+        )
+        drawArc(
+            color = happyColor,
+            startAngle = 195f,
+            sweepAngle = 150f,
+            useCenter = false,
+            topLeft = Offset(rightEyeCenter.x - arcW * 0.5f, rightEyeCenter.y - arcH * 0.35f),
+            size = Size(arcW, arcH),
+            style = cache.sleepEyeStroke,
+        )
+    }
+
+    // 睡眠闭眼弧线（u u）
     if (pose.sleepEyeAlpha > 0.05f) {
         val arcW = s * 0.072f
         val arcH = s * 0.044f
@@ -640,15 +692,10 @@ private fun buildDomeHeadPath(w: Float, h: Float): Path = Path().apply {
     val hw = w * 0.5f
     val hh = h * 0.5f
     moveTo(-hw * 0.68f, hh)
-    // 底部柔和微弧
     quadraticTo(0f, hh * 1.08f, hw * 0.68f, hh)
-    // 右下圆角过渡到右侧面
     cubicTo(hw * 0.98f, hh, hw, hh * 0.52f, hw, hh * 0.08f)
-    // 右侧弧形向上收拢至穹顶
     cubicTo(hw, -hh * 0.68f, hw * 0.56f, -hh, 0f, -hh)
-    // 穹顶过渡到左侧面
     cubicTo(-hw * 0.56f, -hh, -hw, -hh * 0.68f, -hw, hh * 0.08f)
-    // 左下圆角回到底部
     cubicTo(-hw, hh * 0.52f, -hw * 0.98f, hh, -hw * 0.68f, hh)
     close()
 }
@@ -657,13 +704,9 @@ private fun buildDomeHeadPath(w: Float, h: Float): Path = Path().apply {
 private fun buildCupTorsoPath(w: Float, h: Float): Path = Path().apply {
     val hw = w * 0.5f
     moveTo(-hw * 0.72f, 0f)
-    // 顶部微弧
     quadraticTo(0f, -h * 0.12f, hw * 0.72f, 0f)
-    // 右侧饱满下收
     cubicTo(hw * 1.05f, h * 0.14f, hw * 1.02f, h * 0.72f, hw * 0.42f, h * 0.95f)
-    // 底部圆润收口
     quadraticTo(0f, h * 1.06f, -hw * 0.42f, h * 0.95f)
-    // 左侧对称回顶
     cubicTo(-hw * 1.02f, h * 0.72f, -hw * 1.05f, h * 0.14f, -hw * 0.72f, 0f)
     close()
 }

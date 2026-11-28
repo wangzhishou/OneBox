@@ -34,6 +34,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -55,17 +57,86 @@ sealed interface RobotMotion {
     data object Sleeping : RobotMotion
 
     /**
-     * 行走状态：自动展开双腿并驱动身体前倾、双臂/双腿交替摆动与眼球注视方向。
-     * @param direction 移动方向，正数向右、负数向左（建议范围 -1f..1f）
+     * 行走/拖动移动状态：自动展开双腿并驱动身体前倾、双臂/双腿交替摆动与眼球注视方向。
+     * @param direction 水平移动方向，正数向右、负数向左（建议范围 -1f..1f）
      * @param speed 步频倍率（默认 1f）
+     * @param lookY 垂直注视方向，正数向下、负数向上（建议范围 -1f..1f）
      */
     data class Walking(
         val direction: Float = 1f,
         val speed: Float = 1f,
+        val lookY: Float = 0f,
     ) : RobotMotion
 
     /** 举起右臂大幅招手打招呼 */
     data object Waving : RobotMotion
+
+    /** 开心蹦跳欢呼（双击反馈：向上弹跳 + 双臂高举 + 弯弯笑眼 ^ ^） */
+    data object HappyJump : RobotMotion
+}
+
+/**
+ * 深浅色自适应机器人语义配色板。
+ * 保证在深色模式下护目屏始终保持深邃玻璃质感、外壳有足够明度层次与微弱轮廓光、眼睛保持明亮发光。
+ */
+@Immutable
+internal data class RobotPalette(
+    val isDark: Boolean,
+    val shellBase: Color,
+    val shellAccent: Color,
+    val earColor: Color,
+    val visorBase: Color,
+    val visorSheen: Color,
+    val eyeIdle: Color,
+    val eyeStreaming: Color,
+    val eyeSleeping: Color,
+    val collarColor: Color,
+    val decorColor: Color,
+    val signalColor: Color,
+    val shadowColor: Color,
+    val darkRimHighlight: Color,
+)
+
+internal fun resolveRobotPalette(colorScheme: ColorScheme): RobotPalette {
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    return if (!isDark) {
+        RobotPalette(
+            isDark = false,
+            shellBase = lerp(colorScheme.surfaceContainerLowest, colorScheme.surfaceContainer, 0.45f),
+            shellAccent = colorScheme.primaryContainer,
+            earColor = colorScheme.primaryContainer,
+            visorBase = lerp(colorScheme.onSurface, Color(0xFF1F222A), 0.35f),
+            visorSheen = Color.White.copy(alpha = 0.16f),
+            eyeIdle = lerp(colorScheme.primaryContainer, Color.White, 0.18f),
+            eyeStreaming = colorScheme.tertiaryContainer,
+            eyeSleeping = colorScheme.outlineVariant,
+            collarColor = colorScheme.outlineVariant.copy(alpha = 0.72f),
+            decorColor = colorScheme.primaryContainer,
+            signalColor = colorScheme.primary,
+            shadowColor = colorScheme.outlineVariant.copy(alpha = 0.45f),
+            darkRimHighlight = Color.Transparent,
+        )
+    } else {
+        // 深色模式：外壳提亮至柔和冷瓷灰并融入主题色微光，护目屏维持深黑玻璃，眼睛使用高明度 primary/tertiary
+        val liftedShell = lerp(colorScheme.surfaceContainerHighest, colorScheme.onSurface, 0.16f)
+        val glowingAccent = lerp(colorScheme.primaryContainer, colorScheme.primary, 0.42f)
+        RobotPalette(
+            isDark = true,
+            shellBase = liftedShell,
+            shellAccent = glowingAccent,
+            earColor = glowingAccent,
+            visorBase = Color(0xFF0E1118),
+            visorSheen = Color.White.copy(alpha = 0.13f),
+            eyeIdle = colorScheme.primary,
+            eyeStreaming = colorScheme.tertiary,
+            eyeSleeping = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+            collarColor = colorScheme.surfaceContainerLow.copy(alpha = 0.85f),
+            decorColor = colorScheme.primary.copy(alpha = 0.82f),
+            signalColor = colorScheme.primary,
+            shadowColor = Color.Black.copy(alpha = 0.45f),
+            darkRimHighlight = Color.White.copy(alpha = 0.14f),
+        )
+    }
 }
 
 /**
@@ -94,6 +165,7 @@ data class RobotPose(
     val eyeColor: Color = Color.Unspecified,
     val eyeGlowAlpha: Float = 0f,
     val sleepEyeAlpha: Float = 0f,
+    val happyEyeAlpha: Float = 0f,
     val signalWaveProgress: Float = 0f,
     val signalAlpha: Float = 0f,
     val largeGearDeg: Float = 0f,
@@ -118,7 +190,9 @@ class RobotPoseSampler internal constructor(
     private val sleepingBlend: State<Float>,
     private val walkingBlend: State<Float>,
     private val wavingBlend: State<Float>,
+    private val happyJumpBlend: State<Float>,
     private val walkDirection: State<Float>,
+    private val walkLookY: State<Float>,
 ) {
     fun sample(): RobotPose {
         val phase = bobPhase.value
@@ -132,18 +206,25 @@ class RobotPoseSampler internal constructor(
         val sleeping = sleepingBlend.value
         val walking = walkingBlend.value
         val waving = wavingBlend.value
-        val dir = walkDirection.value.coerceIn(-1f, 1f)
+        val happyJump = happyJumpBlend.value
+        val dirX = walkDirection.value.coerceIn(-1f, 1f)
+        val dirY = walkLookY.value.coerceIn(-1f, 1f)
 
-        // 1. 身体起伏与前倾：悬浮正弦呼吸 + 行走双倍频迈步弹跳
+        // 1. 身体起伏与前倾：悬浮正弦呼吸 + 行走迈步弹跳 + 开心跳跃
         val hoverAmp = 0.026f * (1f - 0.55f * sleeping) + 0.006f * streaming
         val hoverY = sin(phase) * hoverAmp + 0.018f * sleeping
         val walkBounceY = -abs(sin(walkP)) * 0.026f
-        val offsetYFraction = hoverY * (1f - walking) + walkBounceY * walking
-        val bodyTiltDeg = dir * 7.5f * walking
+        val happyJumpY = -abs(sin(walkP * 1.15f)) * 0.095f
+        val baseY = hoverY * (1f - walking) + walkBounceY * walking
+        val offsetYFraction = baseY * (1f - happyJump) + happyJumpY * happyJump
+        val bodyTiltDeg = dirX * 9.5f * walking + sin(walkP * 1.15f) * 5f * happyJump
 
         // 2. 头部柔和歪头与自然眨眼
         val baseHeadTilt = cos(phase) * (3.2f * (1f - 0.65f * sleeping) + 1.8f * streaming)
-        val headTiltDeg = baseHeadTilt * (1f - waving) + (6f + sin(phase * 2f) * 3f) * waving - dir * 3f * walking
+        val headTiltDeg = baseHeadTilt * (1f - waving) * (1f - happyJump) +
+            (6f + sin(phase * 2f) * 3f) * waving +
+            (sin(walkP * 1.15f) * 8f) * happyJump -
+            dirX * 3.5f * walking
 
         val blinkScaleY = when {
             blinkT < 0.94f -> 1f
@@ -152,26 +233,30 @@ class RobotPoseSampler internal constructor(
         }
 
         // 3. 左右双臂（绕肩关节独立控制）
-        // Idle 时还原原版标志性姿态：左臂优雅微垂，右臂微扬轻摆；Sleeping 时双臂自然垂落休息
         val idleLeftArm = 6f + sin(phase) * (5f + 7f * streaming) * (1f - 0.7f * sleeping)
         val idleRightArm = -142f + sin(phase * 2f) * (7f + 10f * streaming)
         val sleepRightArm = -10f - sin(phase) * 2f
         val restingRightArm = idleRightArm * (1f - sleeping) + sleepRightArm * sleeping
 
-        val walkArmSwing = sin(walkP) * 26f * walking
-        val leftArmAngle = idleLeftArm * (1f - walking) + (6f + walkArmSwing) * walking
-        val baseRightArm = restingRightArm * (1f - walking) + (-6f + walkArmSwing) * walking
-        val wavingRightArm = -146f + sin(phase * 3f) * 22f
-        val rightArmAngle = baseRightArm * (1f - waving) + wavingRightArm * waving
+        val walkArmSwing = sin(walkP) * 28f * walking
+        val baseLeftArm = idleLeftArm * (1f - walking) + (8f + walkArmSwing) * walking
+        val baseRightArm = restingRightArm * (1f - walking) + (-8f + walkArmSwing) * walking
+        val wavingRightArm = -148f + sin(phase * 4.5f) * 24f
+        val cheerLeftArm = 148f + sin(walkP * 2f) * 14f
+        val cheerRightArm = -148f - sin(walkP * 2f) * 14f
+
+        val leftArmAngle = baseLeftArm * (1f - happyJump) + cheerLeftArm * happyJump
+        val rightArmAngle = (baseRightArm * (1f - waving) + wavingRightArm * waving) * (1f - happyJump) +
+            cheerRightArm * happyJump
 
         // 4. 左右双腿（绕髋关节交替摆动 + 抬腿）
-        val leftLegAngle = -sin(walkP) * 24f * walking
-        val rightLegAngle = sin(walkP) * 24f * walking
+        val leftLegAngle = -sin(walkP) * 26f * walking
+        val rightLegAngle = sin(walkP) * 26f * walking
         val leftLegLift = max(0f, cos(walkP)) * 0.022f * walking
         val rightLegLift = max(0f, -cos(walkP)) * 0.022f * walking
 
         // 5. 底部投影随高度反向微缩
-        val shadowScale = 1f - (offsetYFraction / 0.08f).coerceIn(-0.2f, 0.25f) * 0.35f
+        val shadowScale = (1f - (offsetYFraction / 0.08f).coerceIn(-0.45f, 0.25f) * 0.35f).coerceIn(0.65f, 1.15f)
 
         return RobotPose(
             offsetXFraction = 0f,
@@ -186,16 +271,18 @@ class RobotPoseSampler internal constructor(
             rightLegLiftFraction = rightLegLift,
             legsBlend = walking,
             eyeOpenness = blinkScaleY,
-            eyeLookXFraction = dir * 0.14f * walking,
-            eyeLookYFraction = 0f,
+            eyeLookXFraction = dirX * 0.16f * walking,
+            eyeLookYFraction = dirY * 0.14f * walking,
             eyeColor = eyeTint,
-            eyeGlowAlpha = streaming,
+            eyeGlowAlpha = max(streaming, happyJump * 0.65f),
             sleepEyeAlpha = sleeping,
+            happyEyeAlpha = happyJump,
             signalWaveProgress = waveT,
             signalAlpha = streaming,
             largeGearDeg = gearDeg,
             smallGearDeg = -gearDeg * (8f / 6f),
-            decorAlpha = (0.85f - 0.30f * sleeping + 0.12f * streaming) * (1f - 0.35f * walking),
+            decorAlpha = (0.85f - 0.30f * sleeping + 0.12f * streaming + 0.15f * happyJump)
+                .coerceAtMost(1f) * (1f - 0.35f * walking),
             sparklePhase = phase,
             shadowScale = shadowScale,
         )
@@ -207,6 +294,7 @@ fun rememberRobotPoseSampler(
     motion: RobotMotion,
     colorScheme: ColorScheme,
 ): RobotPoseSampler {
+    val palette = remember(colorScheme) { resolveRobotPalette(colorScheme) }
     val transition = rememberInfiniteTransition(label = "modularRobotLoop")
 
     val bobPhase = transition.animateFloat(
@@ -232,7 +320,7 @@ fun rememberRobotPoseSampler(
     )
 
     val gearDurationMillis = when (motion) {
-        RobotMotion.Streaming -> 1500
+        RobotMotion.Streaming, RobotMotion.HappyJump -> 1500
         RobotMotion.Sleeping -> 9000
         is RobotMotion.Walking -> 2200
         RobotMotion.Idle, RobotMotion.Waving -> 3600
@@ -268,17 +356,17 @@ fun rememberRobotPoseSampler(
     )
 
     val targetEyeColor = when (motion) {
-        RobotMotion.Streaming -> colorScheme.tertiary
-        RobotMotion.Sleeping -> colorScheme.outlineVariant
-        RobotMotion.Idle, is RobotMotion.Walking, RobotMotion.Waving -> colorScheme.primaryContainer
+        RobotMotion.Streaming, RobotMotion.HappyJump -> palette.eyeStreaming
+        RobotMotion.Sleeping -> palette.eyeSleeping
+        RobotMotion.Idle, is RobotMotion.Walking, RobotMotion.Waving -> palette.eyeIdle
     }
     val eyePulseDuration = when (motion) {
         RobotMotion.Sleeping -> 1400
-        RobotMotion.Streaming -> 480
+        RobotMotion.Streaming, RobotMotion.HappyJump -> 480
         else -> 900
     }
     val eyeColor = transition.animateColor(
-        initialValue = colorScheme.primaryContainer,
+        initialValue = palette.eyeIdle,
         targetValue = targetEyeColor,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = eyePulseDuration, easing = FastOutSlowInEasing),
@@ -299,18 +387,28 @@ fun rememberRobotPoseSampler(
     )
     val walkingBlend = animateFloatAsState(
         targetValue = if (motion is RobotMotion.Walking) 1f else 0f,
-        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "walkingBlend",
     )
     val wavingBlend = animateFloatAsState(
         targetValue = if (motion == RobotMotion.Waving) 1f else 0f,
-        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
         label = "wavingBlend",
+    )
+    val happyJumpBlend = animateFloatAsState(
+        targetValue = if (motion == RobotMotion.HappyJump) 1f else 0f,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "happyJumpBlend",
     )
     val walkDirection = animateFloatAsState(
         targetValue = (motion as? RobotMotion.Walking)?.direction?.coerceIn(-1f, 1f) ?: 0f,
-        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "walkDirection",
+    )
+    val walkLookY = animateFloatAsState(
+        targetValue = (motion as? RobotMotion.Walking)?.lookY?.coerceIn(-1f, 1f) ?: 0f,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "walkLookY",
     )
 
     return remember(
@@ -324,7 +422,9 @@ fun rememberRobotPoseSampler(
         sleepingBlend,
         walkingBlend,
         wavingBlend,
+        happyJumpBlend,
         walkDirection,
+        walkLookY,
     ) {
         RobotPoseSampler(
             bobPhase = bobPhase,
@@ -337,7 +437,9 @@ fun rememberRobotPoseSampler(
             sleepingBlend = sleepingBlend,
             walkingBlend = walkingBlend,
             wavingBlend = wavingBlend,
+            happyJumpBlend = happyJumpBlend,
             walkDirection = walkDirection,
+            walkLookY = walkLookY,
         )
     }
 }

@@ -1699,13 +1699,6 @@
     <string name="history">Riwayat</string>
     <string name="delete_item_confirm_message">Apakah Anda yakin ingin menghapus \"%1$s\"?</string>
     <string name="error_url_empty">URL tidak boleh kosong</string>
-    <string name="robot_exit_dialog_title">Tunggu! Sudah mau menyembunyikanku?</string>
-    <string name="robot_exit_dialog_message">Aku baru saja siap memamerkan kemampuanku! Yakin mau membuatku turun dari panggung?
-
-Tips: jika memilih \"Sembunyikan Selamanya\", kamu bisa memanggilku kembali nanti di Setelan &gt; Tampilan &gt; Asisten AI.</string>
-    <string name="robot_exit_dialog_this_time">Sembunyikan sementara</string>
-    <string name="robot_exit_dialog_forever">Sembunyikan selamanya</string>
-    <string name="robot_exit_dialog_cancel">Aku sabar dulu</string>
     <string name="robot_hint_executing">Alat sedang dijalankan…</string>
     <string name="robot_hint_max_iterations">Menunggu instruksimu</string>
     <string name="robot_hint_planning">Merencanakan pemanggilan alat…</string>

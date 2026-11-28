@@ -1005,13 +1005,6 @@
     <string name="note_category_empty">لا توجد فئات بعد. اضغط إدارة لإنشاء واحدة.</string>
     <string name="note_edit_title">عنوان الملاحظة</string>
     <string name="note_title_hint">أدخل عنوانًا مخصصًا</string>
-    <string name="robot_exit_dialog_title">انتظر! أتخفيني بهذه السرعة؟</string>
-    <string name="robot_exit_dialog_message">كنت أستعد للتو لإظهار مهاراتي! هل أنت متأكد من أنك تريدني أن أترك المسرح؟
-
-تلميح: إذا اخترت \"إخفاء إلى الأبد\"، يمكنك إعادتي لاحقًا من الإعدادات &gt; العرض &gt; مساعد الذكاء الاصطناعي.</string>
-    <string name="robot_exit_dialog_this_time">إخفاء الآن</string>
-    <string name="robot_exit_dialog_forever">إخفاء إلى الأبد</string>
-    <string name="robot_exit_dialog_cancel">سأتحمّله</string>
     <string name="data_database">البيانات</string>
     <string name="data_backup">نسخ احتياطي</string>
     <string name="data_restore">استعادة</string>

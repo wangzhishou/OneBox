@@ -1703,13 +1703,6 @@
     <string name="history">履歴</string>
     <string name="delete_item_confirm_message">\"%1$s\" を削除してもよろしいですか？</string>
     <string name="error_url_empty">URLは空にできません</string>
-    <string name="robot_exit_dialog_title">待って！もう隠れちゃうの？</string>
-    <string name="robot_exit_dialog_message">せっかく腕前を見せようとしていたのに～本当にこの舞台から降りさせちゃいますか？
-
-ヒント：「完全に非表示」を選んだ場合でも、後から［設定＞表示＞AIアシスタント］で呼び戻せますよ。</string>
-    <string name="robot_exit_dialog_this_time">一時的に非表示</string>
-    <string name="robot_exit_dialog_forever">完全に非表示</string>
-    <string name="robot_exit_dialog_cancel">もう少し我慢する</string>
     <string name="robot_hint_executing">ツール実行中…</string>
     <string name="robot_hint_max_iterations">あなたの指示を待っています</string>
     <string name="robot_hint_planning">ツール呼び出しを計画中…</string>

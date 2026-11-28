@@ -1700,13 +1700,6 @@
     <string name="history">इतिहास</string>
     <string name="delete_item_confirm_message">क्या आप वाकई \"%1$s\" को हटाना चाहते हैं?</string>
     <string name="error_url_empty">URL खाली नहीं हो सकती</string>
-    <string name="robot_exit_dialog_title">रुको! क्या आप मुझे छुपा रहे हैं?</string>
-    <string name="robot_exit_dialog_message">मैं अभी-अभी अपने हुनर दिखाने के लिए तैयार हुआ था! क्या आप सच में मुझे मंच से उतरने देंगे?
-
-सुझाव: यदि आप \"हमेशा के लिए छुपाएँ\" चुनते हैं, तो आप मुझे बाद में सेटिंग &gt; डिस्प्ले &gt; AI सहायक से वापस बुला सकते हैं।</string>
-    <string name="robot_exit_dialog_this_time">अभी के लिए छुपाएँ</string>
-    <string name="robot_exit_dialog_forever">हमेशा के लिए छुपाएँ</string>
-    <string name="robot_exit_dialog_cancel">थोड़ा और सह लूँगा</string>
     <string name="robot_hint_executing">टूल चल रहा है…</string>
     <string name="robot_hint_max_iterations">आपके निर्देशों की प्रतीक्षा में</string>
     <string name="robot_hint_planning">टूल कॉल की योजना बना रहा है…</string>

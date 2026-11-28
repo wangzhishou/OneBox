@@ -1064,13 +1064,6 @@
     <string name="robot_status_executing">Exécution</string>
     <string name="robot_status_waiting_llm">Réponse en cours</string>
     <string name="robot_status_max_iterations">En attente d\'instructions</string>
-    <string name="robot_exit_dialog_title">Attendez ! Vous voulez me cacher ?</string>
-    <string name="robot_exit_dialog_message">Je viens tout juste d\'être prêt à montrer mon talent～ Vous voulez vraiment me faire sortir d\'abord ?
-
-Astuce : après avoir choisi « Quitter définitivement », vous pourrez me rappeler dans 【Paramètres - Paramètres d\'affichage - Assistant intelligent】～</string>
-    <string name="robot_exit_dialog_this_time">Se cacher un moment</string>
-    <string name="robot_exit_dialog_forever">Quitter définitivement</string>
-    <string name="robot_exit_dialog_cancel">Patienter encore</string>
     <string name="data_database">Données</string>
     <string name="data_backup">Sauvegarde</string>
     <string name="data_restore">Restauration</string>

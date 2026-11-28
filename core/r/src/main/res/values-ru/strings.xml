@@ -1702,13 +1702,6 @@
     <string name="history">История</string>
     <string name="delete_item_confirm_message">Вы уверены, что хотите удалить \"%1$s\"?</string>
     <string name="error_url_empty">URL не может быть пустым</string>
-    <string name="robot_exit_dialog_title">Подожди! Уже прячешь меня?</string>
-    <string name="robot_exit_dialog_message">Я только приготовился показать себя во всей красе! Точно хочешь, чтобы я ушёл со сцены?
-
-Подсказка: если выберешь «Скрыть навсегда», потом сможешь вернуть меня в Настройки &gt; Экран &gt; ИИ-помощник.</string>
-    <string name="robot_exit_dialog_this_time">Скрыть пока</string>
-    <string name="robot_exit_dialog_forever">Скрыть навсегда</string>
-    <string name="robot_exit_dialog_cancel">Я ещё потерплю</string>
     <string name="robot_hint_executing">Инструмент выполняется…</string>
     <string name="robot_hint_max_iterations">Ожидаю ваших указаний</string>
     <string name="robot_hint_planning">Планирую вызовы инструментов…</string>

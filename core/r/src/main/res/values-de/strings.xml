@@ -1700,13 +1700,6 @@
     <string name="history">Verlauf</string>
     <string name="delete_item_confirm_message">Möchten Sie \"%1$s\" wirklich löschen?</string>
     <string name="error_url_empty">Die URL darf nicht leer sein</string>
-    <string name="robot_exit_dialog_title">Warte! Willst du mich schon verstecken?</string>
-    <string name="robot_exit_dialog_message">Ich hatte mich doch gerade erst bereitgemacht, so richtig glänzen zu dürfen! Soll ich wirklich schon von der Bühne gehen?
-
-Tipp: Wenn du „Für immer ausblenden“ wählst, kannst du mich später unter Einstellungen &gt; Anzeige &gt; KI-Assistent zurückholen.</string>
-    <string name="robot_exit_dialog_this_time">Vorübergehend ausblenden</string>
-    <string name="robot_exit_dialog_forever">Für immer ausblenden</string>
-    <string name="robot_exit_dialog_cancel">Ich ertrag es noch</string>
     <string name="robot_hint_executing">Werkzeug wird ausgeführt…</string>
     <string name="robot_hint_max_iterations">Warte auf deine Anweisungen</string>
     <string name="robot_hint_planning">Plane Werkzeugaufrufe…</string>

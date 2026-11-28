@@ -1133,13 +1133,6 @@
     <string name="note_title_hint">Enter a custom title</string>
 
     <!--Floating Robot exit confirm (playful) -->
-    <string name="robot_exit_dialog_title">Wait! Hiding me already?</string>
-    <string name="robot_exit_dialog_message">I was just getting ready to show off my skills! Are you sure you want me to step off stage?
-
-Hint: If you choose "Hide Forever", you can bring me back later in Settings > Display > AI Assistant.</string>
-    <string name="robot_exit_dialog_this_time">Hide for Now</string>
-    <string name="robot_exit_dialog_forever">Hide Forever</string>
-    <string name="robot_exit_dialog_cancel">I\'ll Bear It</string>
     <string name="data_database">Data</string>
     <string name="data_backup">Backup</string>
     <string name="data_restore">Restore</string>

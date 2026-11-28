@@ -1701,13 +1701,6 @@
     <string name="history">Historial</string>
     <string name="delete_item_confirm_message">¿Estás seguro de que deseas eliminar \\"%1$s\\"?</string>
     <string name="error_url_empty">La URL no puede estar vacía</string>
-    <string name="robot_exit_dialog_title">¡Espera! ¿Ya me vas a esconder?</string>
-    <string name="robot_exit_dialog_message">¡Justo estaba preparándome para presumir de mis habilidades! ¿Seguro que quieres que me baje del escenario?
-
-Consejo: si eliges «Ocultar para siempre», podrás devolverme más tarde en Ajustes &gt; Pantalla &gt; Asistente de IA.</string>
-    <string name="robot_exit_dialog_this_time">Ocultar por ahora</string>
-    <string name="robot_exit_dialog_forever">Ocultar para siempre</string>
-    <string name="robot_exit_dialog_cancel">Lo soporto un rato más</string>
     <string name="robot_hint_executing">Herramienta en ejecución…</string>
     <string name="robot_hint_max_iterations">Esperando tus instrucciones</string>
     <string name="robot_hint_planning">Planificando llamadas a herramientas…</string>

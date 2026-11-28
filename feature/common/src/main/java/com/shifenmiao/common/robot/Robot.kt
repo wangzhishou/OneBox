@@ -50,9 +50,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -89,7 +91,6 @@ fun FloatingRobot(
     robotState: RobotState,
     onRobotClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onExitClick: (() -> Unit)? = null,
     isOutsideChatView: Boolean = false,
     /**
      * 流式输出时传入正在生成的文本片段，气泡将实时滚动显示它，覆盖默认轮播提示。
@@ -98,11 +99,26 @@ fun FloatingRobot(
      * - 非空字符串：截取末尾最多 [BUBBLE_MAX_CHARS] 字符展示
      */
     streamingMessage: String? = null,
+    /** 拖动中自动切换至行走姿态，并随拖动方向驱动身体前倾与眼球注视 */
+    isDragging: Boolean = false,
+    dragDirectionX: Float = 0f,
+    dragDirectionY: Float = 0f,
+    dragSpeed: Float = 1f,
 ) {
     val isStreaming = streamingMessage != null
     val bubbleTipState = rememberBubbleTipState()
     var wasStreaming by remember { mutableStateOf(false) }
     var visualMode by remember { mutableStateOf(RobotVisualMode.Normal) }
+    var burstMotion by remember { mutableStateOf<RobotMotion?>(null) }
+    var burstToken by remember { mutableIntStateOf(0) }
+
+    // 短促互动反馈计时器：单击招手（750ms）、双击开心跳跃（850ms）后自动恢复常态
+    LaunchedEffect(burstToken) {
+        val activeBurst = burstMotion ?: return@LaunchedEffect
+        val durationMs = if (activeBurst == RobotMotion.HappyJump) 850L else 750L
+        delay(durationMs)
+        burstMotion = null
+    }
 
     LaunchedEffect(isStreaming, isOutsideChatView, bubbleTipState) {
         if (isStreaming) {
@@ -116,6 +132,7 @@ fun FloatingRobot(
         }
 
         val hasJustFinishedStreaming = wasStreaming && isOutsideChatView
+        val finishedInChat = wasStreaming && !isOutsideChatView
         wasStreaming = false
 
         if (hasJustFinishedStreaming) {
@@ -123,6 +140,10 @@ fun FloatingRobot(
             visualMode = RobotVisualMode.Sleeping
         } else if (visualMode == RobotVisualMode.Streaming) {
             visualMode = RobotVisualMode.Normal
+            if (finishedInChat) {
+                burstMotion = RobotMotion.Waving
+                burstToken++
+            }
         }
     }
 
@@ -130,15 +151,17 @@ fun FloatingRobot(
     val stableOnTap = remember(onRobotClick, bubbleTipState) {
         {
             visualMode = RobotVisualMode.Normal
+            burstMotion = RobotMotion.Waving
+            burstToken++
             bubbleTipState.markUserClicked()
             onRobotClick()
         }
     }
-    val stableOnDoubleTap = remember(onExitClick, bubbleTipState) {
+    val stableOnDoubleTap = remember {
         {
             visualMode = RobotVisualMode.Normal
-            bubbleTipState.hide()
-            onExitClick?.invoke()
+            burstMotion = RobotMotion.HappyJump
+            burstToken++
             Unit
         }
     }
@@ -153,6 +176,11 @@ fun FloatingRobot(
         RobotBody(
             robotState = robotState,
             visualMode = visualMode,
+            burstMotion = burstMotion,
+            isDragging = isDragging,
+            dragDirectionX = dragDirectionX,
+            dragDirectionY = dragDirectionY,
+            dragSpeed = dragSpeed,
             onTap = stableOnTap,
             onDoubleTap = stableOnDoubleTap,
         )
@@ -278,13 +306,24 @@ private fun BubbleContainer(content: @Composable () -> Unit) {
 private fun RobotBody(
     robotState: RobotState,
     visualMode: RobotVisualMode,
+    burstMotion: RobotMotion?,
+    isDragging: Boolean,
+    dragDirectionX: Float,
+    dragDirectionY: Float,
+    dragSpeed: Float,
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
 ) {
-    val motion = when (visualMode) {
-        RobotVisualMode.Normal -> RobotMotion.Idle
-        RobotVisualMode.Streaming -> RobotMotion.Streaming
-        RobotVisualMode.Sleeping -> RobotMotion.Sleeping
+    val motion = when {
+        isDragging -> RobotMotion.Walking(
+            direction = dragDirectionX,
+            speed = dragSpeed,
+            lookY = dragDirectionY,
+        )
+        burstMotion != null -> burstMotion
+        visualMode == RobotVisualMode.Streaming -> RobotMotion.Streaming
+        visualMode == RobotVisualMode.Sleeping -> RobotMotion.Sleeping
+        else -> RobotMotion.Idle
     }
 
     Box(

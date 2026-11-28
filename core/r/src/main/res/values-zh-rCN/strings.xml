@@ -1244,13 +1244,6 @@
     <string name="robot_status_max_iterations">待指示</string>
 
     <!--Floating Robot exit confirm (playful) -->
-    <string name="robot_exit_dialog_title">等等！要把我藏起来吗？</string>
-    <string name="robot_exit_dialog_message">我才刚准备好大显身手呢～真的要让我先退场吗？
-
-小提示：选择“永久退出”后，你也可以在【设置-显示设置-智能助手】里把我再叫回来～</string>
-    <string name="robot_exit_dialog_this_time">先躲一会</string>
-    <string name="robot_exit_dialog_forever">永久退出</string>
-    <string name="robot_exit_dialog_cancel">再忍一忍</string>
     <string name="data_database">数据</string>
     <string name="data_backup">备份</string>
     <string name="data_restore">恢复</string>
