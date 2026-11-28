@@ -17,9 +17,15 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.wanbaohe.dailywhisper.model
+package com.wanbaohe.aiassistant.model
 
 import kotlinx.serialization.Serializable
+
+/** AI 助手中心底部双 Tab */
+enum class AIAssistantTab {
+    WHISPER,
+    SETTINGS,
+}
 
 /**
  * 一条 AI 每日物语历史记录。

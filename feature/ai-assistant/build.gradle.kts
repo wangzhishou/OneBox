@@ -24,7 +24,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.wanbaohe.dailywhisper"
+android.namespace = "com.wanbaohe.aiassistant"
 
 dependencies {
     api(projects.core.base)

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">AI 助手中心</string>
+    <string name="ai_assistant_tab_whisper">AI 物语</string>
+    <string name="ai_assistant_tab_settings">设置</string>
+
+    <string name="ai_assistant_robot_section_title">悬浮助手</string>
+    <string name="ai_assistant_robot_section_desc">控制悬浮 AI 助手的显示状态与摇一摇快捷唤醒手势。</string>
+    <string name="ai_assistant_show_robot_title">显示 AI 助手</string>
+    <string name="ai_assistant_show_robot_desc">在首页与常用界面展示可交互的悬浮 AI 助手形象。</string>
+    <string name="ai_assistant_shake_wake_title">摇一摇显示 AI 助手</string>
+    <string name="ai_assistant_shake_wake_desc">轻摇手机即可快速唤起 AI 对话助手。</string>
+
+    <string name="ai_assistant_toggle_section_title">对话偏好</string>
+    <string name="ai_assistant_toggle_section_desc">控制 AI 对话体验中的自动行为与功能偏好。</string>
+    <string name="ai_assistant_title_summary_toggle_title">自动生成历史标题</string>
+    <string name="ai_assistant_title_summary_toggle_desc">首轮问答落库后，自动为会话生成 AI 摘要标题。关闭后将保留默认标题或首句标题。</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">默认展开深度思考</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">控制 AI 回复中的深度思考内容是否默认展开显示。</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">默认展开提示词</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">控制聊天中的提示词内容是否默认展开显示。</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">默认展开工具卡片</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">控制 AI 回复中工具调用记录卡片是否默认展开显示。</string>
+
+    <string name="ai_assistant_agent_section_title">Agent 执行</string>
+    <string name="ai_assistant_agent_section_desc">控制 Agent 在单次自动执行中的最大连续轮次。达到上限后，仍可在聊天页手动继续。</string>
+    <string name="ai_assistant_max_iterations_title">最大连续执行轮次</string>
+    <string name="ai_assistant_max_iterations_desc">限制单次 Agent 自动执行的最大轮次，当前可设置范围为 %1$d-%2$d 轮。</string>
+    <string name="ai_assistant_max_iterations_decrement">减少最大连续执行轮次</string>
+    <string name="ai_assistant_max_iterations_increment">增加最大连续执行轮次</string>
+    <string name="ai_assistant_context_compaction_toggle_title">上下文智能压缩</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Agent 上下文接近模型上限时，先将早期对话交由 AI 总结为摘要保留，而不是直接丢弃。关闭后将直接裁剪早期消息。</string>
+</resources>

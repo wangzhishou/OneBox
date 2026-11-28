@@ -60,6 +60,7 @@ import com.shifenmiao.common.robot.RobotMotion
 import com.shifenmiao.common.robot.runFloatingFlingPhysics
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.storage.AppSharedStorage
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -129,6 +130,9 @@ fun FloatingRobotDragController(
                     dragSpeed = dragState.dragSpeed,
                     externalBurstMotion = dragState.bounceMotion,
                     externalBurstToken = dragState.bounceToken,
+                    onOpenDailyWhisper = {
+                        appComponent.onNavigate(Screen.DailyWhisper)
+                    },
                     onRobotClick = {
                         appComponent.showAIChat()
                         AppSharedStorage.saveRobotClick()

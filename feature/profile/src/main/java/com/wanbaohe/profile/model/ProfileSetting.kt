@@ -80,7 +80,6 @@ sealed class ProfileSetting(
     data object OperateGroup : ProfileSetting(
         groupTitle = R.string.profile_group_system,
         settingsList = listOf(
-            DailyWhisper,
             AuthCode,
             DisplaySetting,
             LanguageSetting,
@@ -104,7 +103,7 @@ sealed class ProfileSetting(
             AIModelSettings,
             AIModelWorkSettings,
             AITokenUsage,
-            AIFeatureSettings,
+            DailyWhisper,
             AIPersonalization
         )
     )

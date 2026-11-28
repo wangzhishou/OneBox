@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.tencent.mmkv.MMKV
 
 /**
  * 助手形象渲染器抽象接口。
@@ -43,7 +44,7 @@ interface AssistantAvatarRenderer {
     /** 角色展示名称 */
     val displayName: String
 
-    /** 渲染角色本体（需响应 [motion] 驱动的待机、行走、招手、跳跃、撞边反弹等状态） */
+    /** 渲染角色本体（需响应 [motion] 驱动的待机、行走、招手、跳跃、撞边反弹、充电等状态） */
     @Composable
     fun Render(
         motion: RobotMotion,
@@ -75,15 +76,18 @@ object DefaultRobotAvatarRenderer : AssistantAvatarRenderer {
 }
 
 /**
- * 全局角色皮肤注册表（支持运行时热切换，App 内与全局悬浮窗 Service 共用同一套形象）。
+ * 全局角色皮肤注册表（支持运行时热切换与 MMKV 持久化，App 内与全局悬浮窗 Service 共用同一套形象）。
  */
 object AssistantAvatarRegistry {
+    private const val MMKV_ID = "onebox_assistant_prefs"
+    private const val KEY_ACTIVE_AVATAR_ID = "active_avatar_id"
+
     private val renderers = LinkedHashMap<String, AssistantAvatarRenderer>().apply {
         put(DefaultRobotAvatarRenderer.id, DefaultRobotAvatarRenderer)
         put(CatAvatarRenderer.id, CatAvatarRenderer)
     }
 
-    var activeRenderer: AssistantAvatarRenderer by mutableStateOf(DefaultRobotAvatarRenderer)
+    var activeRenderer: AssistantAvatarRenderer by mutableStateOf(loadSavedRenderer())
         private set
 
     fun register(renderer: AssistantAvatarRenderer) {
@@ -93,6 +97,7 @@ object AssistantAvatarRegistry {
     fun select(id: String): Boolean {
         val target = renderers[id] ?: return false
         activeRenderer = target
+        saveRendererId(id)
         return true
     }
 
@@ -103,10 +108,28 @@ object AssistantAvatarRegistry {
         val idx = list.indexOfFirst { it.id == activeRenderer.id }
         val next = list[(idx + 1) % list.size]
         activeRenderer = next
+        saveRendererId(next.id)
         return next
     }
 
     fun all(): List<AssistantAvatarRenderer> = renderers.values.toList()
+
+    private fun loadSavedRenderer(): AssistantAvatarRenderer {
+        val savedId = runCatching {
+            MMKV.mmkvWithID(MMKV_ID).decodeString(KEY_ACTIVE_AVATAR_ID)
+        }.getOrNull()
+        return if (!savedId.isNullOrBlank()) {
+            renderers[savedId] ?: DefaultRobotAvatarRenderer
+        } else {
+            DefaultRobotAvatarRenderer
+        }
+    }
+
+    private fun saveRendererId(id: String) {
+        runCatching {
+            MMKV.mmkvWithID(MMKV_ID).encode(KEY_ACTIVE_AVATAR_ID, id)
+        }
+    }
 }
 
 /** 便捷入口：使用当前激活的 [AssistantAvatarRenderer] 渲染助手 */

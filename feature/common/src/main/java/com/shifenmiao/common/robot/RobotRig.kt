@@ -79,6 +79,9 @@ sealed interface RobotMotion {
         val impactDirectionX: Float = 0f,
         val impactDirectionY: Float = 0f,
     ) : RobotMotion
+
+    /** 设备充电感知状态（翡翠绿充能眼睛脉冲 + 轻快呼吸光环） */
+    data object Charging : RobotMotion
 }
 
 /**
@@ -335,6 +338,7 @@ fun rememberRobotPoseSampler(
 
     val gearDurationMillis = when (motion) {
         RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> 1500
+        RobotMotion.Charging -> 2000
         RobotMotion.Sleeping -> 9000
         is RobotMotion.Walking -> 2200
         RobotMotion.Idle, RobotMotion.Waving -> 3600
@@ -369,13 +373,16 @@ fun rememberRobotPoseSampler(
         label = "robotSignal",
     )
 
+    val chargingEmerald = Color(0xFF4ADE80)
     val targetEyeColor = when (motion) {
         RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> palette.eyeStreaming
+        RobotMotion.Charging -> chargingEmerald
         RobotMotion.Sleeping -> palette.eyeSleeping
         RobotMotion.Idle, is RobotMotion.Walking, RobotMotion.Waving -> palette.eyeIdle
     }
     val eyePulseDuration = when (motion) {
         RobotMotion.Sleeping -> 1400
+        RobotMotion.Charging -> 1050
         RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> 480
         else -> 900
     }

@@ -2306,6 +2306,6 @@
     <string name="ai_chat_loading_byok_hint">用自己的 API Key 跳过排队</string>
     <string name="ai_chat_loading_byok_action">配置</string>
 
-    <string name="profile_item_daily_whisper">AI 每日物语</string>
-    <string name="profile_item_daily_whisper_sub">切换助手形象与查看每日物语历史</string>
+    <string name="profile_item_daily_whisper">AI 助手中心</string>
+    <string name="profile_item_daily_whisper_sub">角色换肤、AI 物语与助手功能开关</string>
 </resources>

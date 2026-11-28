@@ -214,7 +214,7 @@ include(":game-survive30s")
 include(":feature:visual-automation")
 include(":feature:password-vault")
 include(":feature:poem")
-include(":feature:daily-whisper")
+include(":feature:ai-assistant")
 include(":feature:record-center")
 include(":feature:translator")
 

@@ -40,23 +40,27 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -108,15 +112,28 @@ fun FloatingRobot(
     /** 外部事件（如撞击屏幕边缘反弹）触发的瞬时动作反馈 */
     externalBurstMotion: RobotMotion? = null,
     externalBurstToken: Int = 0,
+    /** 长按快捷胶囊中的“每日物语”跳转回调 */
+    onOpenDailyWhisper: (() -> Unit)? = null,
     /** 可热切换的角色皮肤渲染器，默认使用 [AssistantAvatarRegistry.activeRenderer] */
     avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
 ) {
     val isStreaming = streamingMessage != null
+    val isCharging by rememberBatteryChargingState()
     val bubbleTipState = rememberBubbleTipState()
     var wasStreaming by remember { mutableStateOf(false) }
     var visualMode by remember { mutableStateOf(RobotVisualMode.Normal) }
     var burstMotion by remember { mutableStateOf<RobotMotion?>(null) }
     var burstToken by remember { mutableIntStateOf(0) }
+    var showQuickCapsule by remember { mutableStateOf(false) }
+    var pendingDoubleTapBubble by remember { mutableStateOf<AssistantBubbleMessage?>(null) }
+    var doubleTapBubbleToken by remember { mutableIntStateOf(0) }
+
+    // 拖动或进入流式输出时自动收起快捷胶囊
+    LaunchedEffect(isDragging, isStreaming) {
+        if (isDragging || isStreaming) {
+            showQuickCapsule = false
+        }
+    }
 
     // 接收外部瞬时动作（例如撞边反弹）
     LaunchedEffect(externalBurstToken) {
@@ -138,12 +155,20 @@ fun FloatingRobot(
         burstMotion = null
     }
 
-    // 当机器人在默认位置展开显示且未处于流式/拖动时，允许已注册的自定义气泡插件（如天气/AI 每日物语）触发一次问候
-    LaunchedEffect(robotState.visible, robotState.hasBeenDragged, isStreaming, isDragging) {
-        if (robotState.visible && !robotState.hasBeenDragged && !isStreaming && !isDragging) {
+    // 双击主动读取剪贴板后触发的气泡提示
+    LaunchedEffect(doubleTapBubbleToken) {
+        if (doubleTapBubbleToken > 0) {
+            val msg = pendingDoubleTapBubble ?: return@LaunchedEffect
+            bubbleTipState.showCustomMessage(msg)
+        }
+    }
+
+    // 只要机器人显示在屏幕上且未处于流式/拖动，在任意位置都允许已注册的自定义气泡插件（如每日物语/天气问候）触发问候
+    LaunchedEffect(robotState.visible, isStreaming, isDragging) {
+        if (robotState.visible && !isStreaming && !isDragging) {
             val customTip = AssistantTipRegistry.nextMessage(
                 AssistantTipContext(
-                    isAtDefaultPosition = true,
+                    isAtDefaultPosition = !robotState.hasBeenDragged,
                     isOutsideChatView = isOutsideChatView,
                 )
             )
@@ -154,6 +179,47 @@ fun FloatingRobot(
                 }
                 bubbleTipState.showCustomMessage(customTip)
             }
+        }
+    }
+
+    // 空闲自主巡逻：只要显示在屏幕上且拖动停止后静止超过 14 秒，任意位置都会偶尔轻迈几步张望再走回原位
+    var patrolOffsetXFraction by remember { mutableFloatStateOf(0f) }
+    var patrolMotion by remember { mutableStateOf<RobotMotion?>(null) }
+    LaunchedEffect(
+        robotState.visible,
+        isStreaming,
+        isDragging,
+        isCharging,
+        visualMode,
+        showQuickCapsule,
+    ) {
+        patrolOffsetXFraction = 0f
+        patrolMotion = null
+        if (!robotState.visible ||
+            isStreaming ||
+            isDragging ||
+            isCharging ||
+            showQuickCapsule ||
+            visualMode != RobotVisualMode.Normal
+        ) {
+            return@LaunchedEffect
+        }
+        while (true) {
+            delay(14_000L)
+            patrolMotion = RobotMotion.Walking(direction = -0.8f, speed = 0.85f)
+            for (step in 1..16) {
+                patrolOffsetXFraction = -0.14f * (step / 16f)
+                delay(45L)
+            }
+            patrolMotion = RobotMotion.Idle
+            delay(900L)
+            patrolMotion = RobotMotion.Walking(direction = 0.8f, speed = 0.85f)
+            for (step in 16 downTo 0) {
+                patrolOffsetXFraction = -0.14f * (step / 16f)
+                delay(45L)
+            }
+            patrolOffsetXFraction = 0f
+            patrolMotion = null
         }
     }
 
@@ -187,17 +253,36 @@ fun FloatingRobot(
     // 用 remember 包裹 lambda，使 RobotBody 在流式输出期间能被 Compose 跳过重组
     val stableOnTap = remember(onRobotClick, bubbleTipState) {
         {
-            visualMode = RobotVisualMode.Normal
-            burstMotion = RobotMotion.Waving
-            burstToken += 1
-            bubbleTipState.markUserClicked()
-            onRobotClick()
+            if (showQuickCapsule) {
+                showQuickCapsule = false
+            } else {
+                visualMode = RobotVisualMode.Normal
+                burstMotion = RobotMotion.Waving
+                burstToken += 1
+                bubbleTipState.markUserClicked()
+                onRobotClick()
+            }
         }
     }
-    val stableOnDoubleTap = remember {
+    val stableOnDoubleTap = remember(onRobotClick) {
         {
+            showQuickCapsule = false
             visualMode = RobotVisualMode.Normal
             burstMotion = RobotMotion.HappyJump
+            burstToken += 1
+            val clipMsg = ClipboardAssistantInspector.inspectOnDoubleTap(
+                onOpenAiChat = onRobotClick,
+            )
+            if (clipMsg != null) {
+                pendingDoubleTapBubble = clipMsg
+                doubleTapBubbleToken += 1
+            }
+        }
+    }
+    val stableOnLongPress = remember {
+        {
+            showQuickCapsule = !showQuickCapsule
+            burstMotion = RobotMotion.Waving
             burstToken += 1
         }
     }
@@ -212,7 +297,9 @@ fun FloatingRobot(
         RobotBody(
             robotState = robotState,
             visualMode = visualMode,
-            burstMotion = burstMotion,
+            burstMotion = burstMotion ?: patrolMotion,
+            patrolOffsetXFraction = patrolOffsetXFraction,
+            isCharging = isCharging,
             isDragging = isDragging,
             dragDirectionX = dragDirectionX,
             dragDirectionY = dragDirectionY,
@@ -220,6 +307,7 @@ fun FloatingRobot(
             avatarRenderer = avatarRenderer,
             onTap = stableOnTap,
             onDoubleTap = stableOnDoubleTap,
+            onLongPress = stableOnLongPress,
         )
 
         SleepIndicator(
@@ -237,11 +325,50 @@ fun FloatingRobot(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {
-            // ── ① 气泡区域：固定高度，浮在机器人上方 ──────────────────────────
-            FloatingRobotBubble(
-                streamingMessage = streamingMessage,
-                bubbleTipState = bubbleTipState,
-            )
+            if (showQuickCapsule && !isStreaming) {
+                // ── 长按快捷胶囊：一键换肤 / 进入每日物语 ───────────────────────
+                BubbleContainer {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "换肤",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    AssistantAvatarRegistry.cycleNext()
+                                    showQuickCapsule = false
+                                    burstMotion = RobotMotion.HappyJump
+                                    burstToken += 1
+                                }
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                        )
+                        if (onOpenDailyWhisper != null) {
+                            Text(
+                                text = "物语",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        showQuickCapsule = false
+                                        onOpenDailyWhisper()
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+            } else {
+                // ── ① 气泡区域：固定高度，浮在机器人上方 ──────────────────────
+                FloatingRobotBubble(
+                    streamingMessage = streamingMessage,
+                    bubbleTipState = bubbleTipState,
+                )
+            }
         }
     }
 }
@@ -274,10 +401,8 @@ private fun FloatingRobotBubble(
     ) {
         BubbleContainer(onClick = bubbleClickAction) {
             if (isStreaming) {
-                // 流式模式：滚动文字动画（新文本从下方滚入）
                 RollingText(text = message)
             } else {
-                // 默认轮播或插件自定义提示：静态文字
                 Text(
                     text = message,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -347,6 +472,8 @@ private fun RobotBody(
     robotState: RobotState,
     visualMode: RobotVisualMode,
     burstMotion: RobotMotion?,
+    patrolOffsetXFraction: Float,
+    isCharging: Boolean,
     isDragging: Boolean,
     dragDirectionX: Float,
     dragDirectionY: Float,
@@ -354,6 +481,7 @@ private fun RobotBody(
     avatarRenderer: AssistantAvatarRenderer,
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
+    onLongPress: () -> Unit,
 ) {
     val motion = when {
         burstMotion is RobotMotion.Bounced -> burstMotion
@@ -365,16 +493,18 @@ private fun RobotBody(
         burstMotion != null -> burstMotion
         visualMode == RobotVisualMode.Streaming -> RobotMotion.Streaming
         visualMode == RobotVisualMode.Sleeping -> RobotMotion.Sleeping
+        isCharging -> RobotMotion.Charging
         else -> RobotMotion.Idle
     }
 
     Box(
         modifier = Modifier
             .size(robotState.size)
-            .pointerInput(onTap, onDoubleTap) {
+            .pointerInput(onTap, onDoubleTap, onLongPress) {
                 detectTapGestures(
                     onTap = { onTap() },
                     onDoubleTap = { onDoubleTap() },
+                    onLongPress = { onLongPress() },
                 )
             },
         contentAlignment = Alignment.Center,
@@ -382,6 +512,11 @@ private fun RobotBody(
         ActiveAssistantAvatar(
             motion = motion,
             renderer = avatarRenderer,
+            poseModifier = if (patrolOffsetXFraction != 0f && !isDragging) {
+                { pose -> pose.copy(offsetXFraction = pose.offsetXFraction + patrolOffsetXFraction) }
+            } else {
+                null
+            },
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.wanbaohe.dailywhisper.service
+package com.wanbaohe.aiassistant.service
 
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
@@ -27,9 +27,9 @@ import com.shifenmiao.common.robot.AssistantTipContext
 import com.shifenmiao.common.robot.AssistantTipProvider
 import com.shifenmiao.common.robot.AssistantTipRegistry
 import com.shifenmiao.common.robot.RobotMotion
-import com.wanbaohe.dailywhisper.data.DailyWhisperRepository
-import com.wanbaohe.dailywhisper.model.DailyWhisper
-import com.wanbaohe.dailywhisper.model.WhisperMood
+import com.wanbaohe.aiassistant.data.DailyWhisperRepository
+import com.wanbaohe.aiassistant.model.DailyWhisper
+import com.wanbaohe.aiassistant.model.WhisperMood
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
@@ -39,7 +39,7 @@ import javax.inject.Singleton
  * AI 每日物语生成与悬浮助手气泡联动服务。
  *
  * 复用项目统一的 [AIPromptExecutor]（支持 BYOK 直连与代理路由），
- * 生成时自动附带近期历史避免重复，让助手可以源源不断说出不同的贴心话语。
+ * 生成时自动附带近期历史避免重复，让助手在屏幕任意位置都可以说出不同的贴心话语。
  */
 @Singleton
 class DailyWhisperService @Inject constructor(
@@ -50,16 +50,15 @@ class DailyWhisperService @Inject constructor(
 
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
-     * 当机器人在首页标题栏展开处于默认位置时，自动说出今日最新物语或时段问候，点击气泡直达每日物语模块。
+     * 只要机器人显示在屏幕上且未处于拖动/流式状态，均可自动说出今日最新物语或时段问候，点击气泡直达 AI 助手中心。
      */
-    fun registerRobotTipPlugin(onOpenDailyWhisper: () -> Unit) {
+    fun registerRobotTipPlugin(onOpenAssistantHub: () -> Unit) {
         AssistantTipRegistry.register(
             object : AssistantTipProvider {
                 override val id: String = "daily_whisper_tip"
                 override val priority: Int = 20
 
                 override suspend fun produce(context: AssistantTipContext): AssistantBubbleMessage? {
-                    if (!context.isAtDefaultPosition) return null
                     val todayKey = repository.todayDateKey()
                     if (lastTipShownDateKey == todayKey) return null
                     lastTipShownDateKey = todayKey
@@ -70,7 +69,7 @@ class DailyWhisperService @Inject constructor(
                         text = text,
                         durationMillis = 4200L,
                         motion = RobotMotion.Waving,
-                        onClick = onOpenDailyWhisper,
+                        onClick = onOpenAssistantHub,
                     )
                 }
             }

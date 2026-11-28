@@ -2340,6 +2340,6 @@
     <string name="ai_chat_loading_byok_hint">Skip the queue with your own API key</string>
     <string name="ai_chat_loading_byok_action">Set up</string>
 
-    <string name="profile_item_daily_whisper">AI Daily Whisper</string>
-    <string name="profile_item_daily_whisper_sub">Assistant skin &amp; daily whisper history</string>
+    <string name="profile_item_daily_whisper">AI Assistant Hub</string>
+    <string name="profile_item_daily_whisper_sub">Avatar skins, AI Whisper &amp; assistant toggles</string>
 </resources>

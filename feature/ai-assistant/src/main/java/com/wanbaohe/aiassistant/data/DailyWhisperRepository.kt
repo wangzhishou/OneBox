@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.wanbaohe.dailywhisper.data
+package com.wanbaohe.aiassistant.data
 
 import com.tencent.mmkv.MMKV
-import com.wanbaohe.dailywhisper.model.DailyWhisper
+import com.wanbaohe.aiassistant.model.DailyWhisper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +34,7 @@ import javax.inject.Singleton
 
 /**
  * AI 每日物语本地历史仓库（MMKV + Kotlinx Serialization）。
- * 支持完整历史保存、收藏置顶、删除与清空非收藏记录，同时供首页悬浮助手气泡实时读取。
+ * 沿用原有 MMKV ID 保证历史数据平滑无损迁移，供 AI 助手中心与悬浮助手气泡共同读取。
  */
 @Singleton
 class DailyWhisperRepository @Inject constructor() {

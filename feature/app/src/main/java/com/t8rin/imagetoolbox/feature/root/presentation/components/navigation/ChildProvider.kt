@@ -1475,13 +1475,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        Screen.AIFeatureSettings -> NavigationChild.SettingsRouter(
-            lifeFactories.get().settingRouterComponentFactory(
+        Screen.AIFeatureSettings -> NavigationChild.AIAssistantHub(
+            lifeFactories.get().aiAssistantHubComponentFactory(
                 componentContext = componentContext,
-                route = SettingsRoute.AIFeatureSettings,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
-                appComponent = null,
+                appComponent = appComponent,
+                initialTab = com.wanbaohe.aiassistant.model.AIAssistantTab.SETTINGS,
             )
         )
 
@@ -1687,11 +1687,13 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        Screen.DailyWhisper -> NavigationChild.DailyWhisper(
-            lifeFactories.get().dailyWhisperComponentFactory(
+        Screen.DailyWhisper -> NavigationChild.AIAssistantHub(
+            lifeFactories.get().aiAssistantHubComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
+                appComponent = appComponent,
+                initialTab = com.wanbaohe.aiassistant.model.AIAssistantTab.WHISPER,
             )
         )
 

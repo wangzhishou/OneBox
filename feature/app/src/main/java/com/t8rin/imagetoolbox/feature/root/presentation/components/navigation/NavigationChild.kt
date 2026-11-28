@@ -84,8 +84,8 @@ import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemSearchComponent
 import com.wanbaohe.poem.screen.PoemScreen
 import com.wanbaohe.poem.screen.PoemSearchScreen
-import com.wanbaohe.dailywhisper.component.DailyWhisperComponent
-import com.wanbaohe.dailywhisper.screen.DailyWhisperScreen
+import com.wanbaohe.aiassistant.component.AIAssistantHubComponent
+import com.wanbaohe.aiassistant.screen.AIAssistantHubScreen
 import com.wanbaohe.blessingwall.screen.BlessingRecordScreen
 import com.wanbaohe.blessingwall.screen.BlessingWallScreen
 import com.shifenmiao.marquee.screen.MarqueeScreen
@@ -1085,12 +1085,12 @@ sealed interface NavigationChild {
         }
     }
 
-    class DailyWhisper(
-        private val component: DailyWhisperComponent
+    class AIAssistantHub(
+        private val component: AIAssistantHubComponent
     ) : NavigationChild {
         @Composable
         override fun Content() {
-            DailyWhisperScreen(component = component)
+            AIAssistantHubScreen(component = component)
         }
     }
 

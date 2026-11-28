@@ -37,27 +37,51 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -70,11 +94,31 @@ import com.shifenmiao.common.robot.ActiveAssistantAvatar
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
 import com.shifenmiao.common.robot.FloatingPhysicsConfig
 import com.shifenmiao.common.robot.RobotMotion
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.Language
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.logger.Logger.makeLog
+import com.shifenmiao.core.R as CoreR
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
+
+private data class RadialQuickAction(
+    val icon: ImageVector,
+    val label: String,
+    val isDestructive: Boolean = false,
+    val onClick: () -> Unit,
+)
 
 /**
  * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW）。
@@ -82,7 +126,7 @@ import kotlin.math.roundToInt
  * 直接复用 [ActiveAssistantAvatar] 与 [FloatingPhysicsConfig]：
  * - 支持自由拖拽 + 真实甩动惯性 + 左/右/下边缘弹性反弹 + 向上甩出顶部收起关闭；
  * - 静止 5 秒自动贴边半隐藏“探头”偷看，点击或拖动立刻弹出完整形态；
- * - 单击唤醒万宝盒，长按弹出快捷胶囊（切换角色皮肤 / 收起悬浮窗）。
+ * - 单击直达 AI 对话，长按围绕机器人弹出径向快捷菜单（笔记、待办、扫一扫、提示词、翻译、AI 物语、换肤、收起）。
  */
 class FloatingRobotService : Service() {
     private lateinit var windowManager: WindowManager
@@ -97,12 +141,17 @@ class FloatingRobotService : Service() {
     private var initialTouchX = 0f
     private var initialTouchY = 0f
     private var isMoving = false
+    private var longPressTriggered = false
     private var velocityTracker: VelocityTracker? = null
 
     private var currentMotion by mutableStateOf<RobotMotion>(RobotMotion.Idle)
-    private var showQuickCapsule by mutableStateOf(false)
+    private var showQuickMenu by mutableStateOf(false)
     private var isPeekedAtEdge by mutableStateOf(false)
     private var peekOnRightEdge = true
+
+    /** 展开径向菜单前记录的机器人原始左上角坐标，收起时平滑还原 */
+    private var collapsedOriginX: Int? = null
+    private var collapsedOriginY: Int? = null
 
     private var flingRunnable: Runnable? = null
     private var longPressRunnable: Runnable? = null
@@ -110,8 +159,21 @@ class FloatingRobotService : Service() {
     private var burstResetRunnable: Runnable? = null
 
     companion object {
+        const val EXTRA_QUICK_ACTION = "onebox_floating_robot_quick_action"
+        const val ACTION_AI_CHAT = "ai_chat"
+        const val ACTION_NOTE = "note"
+        const val ACTION_TODO = "todo"
+        const val ACTION_SCAN = "scan"
+        const val ACTION_PROMPT = "prompt"
+        const val ACTION_TRANSLATE = "translate"
+        const val ACTION_DAILY_WHISPER = "daily_whisper"
+
+        private const val COLLAPSED_SIZE_DP = 104
+        private const val EXPANDED_SIZE_DP = 276
+        private const val RADIAL_RADIUS_DP = 96f
+
         private const val IDLE_PEEK_DELAY_MS = 5_000L
-        private const val LONG_PRESS_TIMEOUT_MS = 480L
+        private const val LONG_PRESS_TIMEOUT_MS = 450L
         private const val MOVE_SLOP_PX = 12f
 
         private var isShowing = false
@@ -200,56 +262,32 @@ class FloatingRobotService : Service() {
 
         val composeView = ComposeView(this).apply {
             setContent {
-                MaterialTheme {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        AnimatedVisibility(
-                            visible = showQuickCapsule,
-                            enter = fadeIn(),
-                            exit = fadeOut(),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(bottom = 4.dp)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.94f))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = "换肤",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable {
-                                            AssistantAvatarRegistry.cycleNext()
-                                            triggerBurstMotion(RobotMotion.HappyJump, 800L)
-                                            showQuickCapsule = false
-                                            scheduleIdlePeek()
-                                        }
-                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                                Text(
-                                    text = "收起",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable {
-                                            showQuickCapsule = false
-                                            stopSelf()
-                                        }
-                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-
-                        ActiveAssistantAvatar(
-                            motion = currentMotion,
-                            modifier = Modifier.size(104.dp),
-                        )
-                    }
+                val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+                MaterialTheme(colorScheme = colorScheme) {
+                    FloatingRobotOverlayContent(
+                        motion = currentMotion,
+                        menuExpanded = showQuickMenu,
+                        onDismissMenu = {
+                            setQuickMenuVisible(false)
+                            scheduleIdlePeek()
+                        },
+                        onQuickAction = { actionKey ->
+                            setQuickMenuVisible(false)
+                            triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                            launchOneBoxAction(actionKey)
+                            scheduleIdlePeek()
+                        },
+                        onSwitchSkin = {
+                            AssistantAvatarRegistry.cycleNext()
+                            triggerBurstMotion(RobotMotion.HappyJump, 800L)
+                            setQuickMenuVisible(false)
+                            scheduleIdlePeek()
+                        },
+                        onCloseOverlay = {
+                            setQuickMenuVisible(false)
+                            stopSelf()
+                        },
+                    )
                 }
             }
         }
@@ -263,6 +301,223 @@ class FloatingRobotService : Service() {
         scheduleIdlePeek()
 
         return START_STICKY
+    }
+
+    @Composable
+    private fun FloatingRobotOverlayContent(
+        motion: RobotMotion,
+        menuExpanded: Boolean,
+        onDismissMenu: () -> Unit,
+        onQuickAction: (String) -> Unit,
+        onSwitchSkin: () -> Unit,
+        onCloseOverlay: () -> Unit,
+    ) {
+        val noteLabel = stringResource(CoreR.string.nav_notebook)
+        val todoLabel = stringResource(CoreR.string.nav_todo_list)
+        val scanLabel = stringResource(CoreR.string.nav_new_qr_code)
+        val promptLabel = stringResource(CoreR.string.prompt_create)
+        val translateLabel = stringResource(CoreR.string.translator)
+
+        val actions = remember(noteLabel, todoLabel, scanLabel, promptLabel, translateLabel) {
+            listOf(
+                RadialQuickAction(
+                    icon = Icons.Outlined.LineNote,
+                    label = noteLabel,
+                    onClick = { onQuickAction(ACTION_NOTE) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Outlined.LineSchedule,
+                    label = todoLabel,
+                    onClick = { onQuickAction(ACTION_TODO) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Outlined.LineScanQrCode,
+                    label = scanLabel,
+                    onClick = { onQuickAction(ACTION_SCAN) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Outlined.LinePrompt,
+                    label = promptLabel,
+                    onClick = { onQuickAction(ACTION_PROMPT) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Rounded.Language,
+                    label = translateLabel,
+                    onClick = { onQuickAction(ACTION_TRANSLATE) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Outlined.LineMagic,
+                    label = "AI物语",
+                    onClick = { onQuickAction(ACTION_DAILY_WHISPER) },
+                ),
+                RadialQuickAction(
+                    icon = Icons.Outlined.LineTheme,
+                    label = "换肤",
+                    onClick = onSwitchSkin,
+                ),
+                RadialQuickAction(
+                    icon = Icons.Rounded.Close,
+                    label = "收起",
+                    isDestructive = true,
+                    onClick = onCloseOverlay,
+                ),
+            )
+        }
+
+        val expandProgress by animateFloatAsState(
+            targetValue = if (menuExpanded) 1f else 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+            label = "radial_menu_expand",
+        )
+
+        val density = LocalDensity.current
+        val radiusPx = with(density) { RADIAL_RADIUS_DP.dp.toPx() }
+        val containerSize = if (menuExpanded || expandProgress > 0.02f) {
+            EXPANDED_SIZE_DP.dp
+        } else {
+            COLLAPSED_SIZE_DP.dp
+        }
+
+        Box(
+            modifier = Modifier.size(containerSize),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (menuExpanded) {
+                // 点击菜单空白处即可收起径向菜单
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onDismissMenu,
+                        ),
+                )
+            }
+
+            // 围绕机器人 360° 均匀分布的 8 个径向快捷气泡
+            if (expandProgress > 0.02f) {
+                val count = actions.size
+                actions.forEachIndexed { index, item ->
+                    val angleRad = (-90.0 + index * (360.0 / count)) * PI / 180.0
+                    val offsetX = (cos(angleRad) * radiusPx * expandProgress).roundToInt()
+                    val offsetY = (sin(angleRad) * radiusPx * expandProgress).roundToInt()
+                    RadialActionBubble(
+                        action = item,
+                        progress = expandProgress,
+                        modifier = Modifier.offset { IntOffset(offsetX, offsetY) },
+                    )
+                }
+            }
+
+            // 中心机器人本体
+            ActiveAssistantAvatar(
+                motion = motion,
+                modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
+            )
+        }
+    }
+
+    @Composable
+    private fun RadialActionBubble(
+        action: RadialQuickAction,
+        progress: Float,
+        modifier: Modifier = Modifier,
+    ) {
+        val bgColor: Color = if (action.isDestructive) {
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+        }
+        val contentColor: Color = if (action.isDestructive) {
+            MaterialTheme.colorScheme.onErrorContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+        val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+
+        Column(
+            modifier = modifier
+                .scale(0.55f + 0.45f * progress)
+                .alpha(progress.coerceIn(0f, 1f))
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(onClick = action.onClick)
+                .padding(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .shadow(4.dp, CircleShape, clip = false)
+                    .clip(CircleShape)
+                    .background(bgColor)
+                    .border(0.8.dp, borderColor, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = action.icon,
+                    contentDescription = action.label,
+                    modifier = Modifier.size(20.dp),
+                    tint = contentColor,
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = action.label,
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(bgColor.copy(alpha = 0.88f))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+            )
+        }
+    }
+
+    /**
+     * 切换径向菜单显隐时，同步调整悬浮窗坐标以保持机器人居中且不让 8 个快捷气泡超出屏幕边缘。
+     */
+    private fun setQuickMenuVisible(visible: Boolean) {
+        if (showQuickMenu == visible) return
+        val dm = resources.displayMetrics
+        val collapsedPx = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
+        val expandedPx = (EXPANDED_SIZE_DP * dm.density).roundToInt()
+        val halfDelta = (expandedPx - collapsedPx) / 2
+        val marginPx = (8 * dm.density).roundToInt()
+        val topMarginPx = (36 * dm.density).roundToInt()
+
+        if (visible) {
+            if (isPeekedAtEdge) {
+                unpeekFromEdge()
+            }
+            collapsedOriginX = layoutParams.x
+            collapsedOriginY = layoutParams.y
+            val maxX = (dm.widthPixels - expandedPx - marginPx).coerceAtLeast(marginPx)
+            val maxY = (dm.heightPixels - expandedPx - marginPx).coerceAtLeast(topMarginPx)
+            layoutParams.x = (layoutParams.x - halfDelta).coerceIn(marginPx, maxX)
+            layoutParams.y = (layoutParams.y - halfDelta).coerceIn(topMarginPx, maxY)
+            showQuickMenu = true
+            safeUpdateWindowLayout()
+        } else {
+            val targetX = collapsedOriginX ?: (layoutParams.x + halfDelta)
+            val targetY = collapsedOriginY ?: (layoutParams.y + halfDelta)
+            collapsedOriginX = null
+            collapsedOriginY = null
+            val maxX = (dm.widthPixels - collapsedPx).coerceAtLeast(0)
+            val maxY = (dm.heightPixels - collapsedPx).coerceAtLeast(0)
+            layoutParams.x = targetX.coerceIn(0, maxX)
+            layoutParams.y = targetY.coerceIn(0, maxY)
+            showQuickMenu = false
+            safeUpdateWindowLayout()
+        }
     }
 
     private fun createTouchListener(): View.OnTouchListener = View.OnTouchListener { _, event ->
@@ -281,13 +536,15 @@ class FloatingRobotService : Service() {
                 initialTouchX = event.rawX
                 initialTouchY = event.rawY
                 isMoving = false
+                longPressTriggered = false
 
                 velocityTracker?.recycle()
                 velocityTracker = VelocityTracker.obtain().apply { addMovement(event) }
 
                 longPressRunnable = Runnable {
                     if (!isMoving) {
-                        showQuickCapsule = !showQuickCapsule
+                        longPressTriggered = true
+                        setQuickMenuVisible(!showQuickMenu)
                         triggerBurstMotion(RobotMotion.Waving, 650L)
                     }
                 }
@@ -301,18 +558,24 @@ class FloatingRobotService : Service() {
 
                 if (!isMoving && (abs(deltaX) > MOVE_SLOP_PX || abs(deltaY) > MOVE_SLOP_PX)) {
                     isMoving = true
-                    showQuickCapsule = false
                     cancelLongPress()
+                    if (showQuickMenu) {
+                        setQuickMenuVisible(false)
+                        initialX = layoutParams.x
+                        initialY = layoutParams.y
+                        initialTouchX = event.rawX
+                        initialTouchY = event.rawY
+                    }
                 }
 
                 if (isMoving) {
-                    layoutParams.x = initialX + deltaX.roundToInt()
-                    layoutParams.y = initialY + deltaY.roundToInt()
+                    layoutParams.x = initialX + (event.rawX - initialTouchX).roundToInt()
+                    layoutParams.y = initialY + (event.rawY - initialTouchY).roundToInt()
                     safeUpdateWindowLayout()
                     currentMotion = RobotMotion.Walking(
-                        direction = (deltaX / 60f).coerceIn(-1f, 1f),
+                        direction = ((event.rawX - initialTouchX) / 60f).coerceIn(-1f, 1f),
                         speed = 1.2f,
-                        lookY = (deltaY / 60f).coerceIn(-1f, 1f),
+                        lookY = ((event.rawY - initialTouchY) / 60f).coerceIn(-1f, 1f),
                     )
                 }
             }
@@ -328,11 +591,22 @@ class FloatingRobotService : Service() {
 
                 if (isMoving) {
                     startWindowFling(vx, vy)
-                } else if (event.actionMasked == MotionEvent.ACTION_UP && !showQuickCapsule) {
-                    // 单击：招手并唤醒万宝盒主界面
-                    triggerBurstMotion(RobotMotion.Waving, 700L)
-                    launchOneBoxApp()
-                    scheduleIdlePeek()
+                } else if (longPressTriggered) {
+                    // 刚刚通过本次长按切换了径向菜单状态，抬手时不重复触发收起或单击
+                    if (!showQuickMenu) {
+                        scheduleIdlePeek()
+                    }
+                } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                    if (showQuickMenu) {
+                        // 菜单展开时点击中心机器人直接收起菜单
+                        setQuickMenuVisible(false)
+                        scheduleIdlePeek()
+                    } else {
+                        // 单击：招手并直达万宝盒 AI 对话
+                        triggerBurstMotion(RobotMotion.Waving, 700L)
+                        launchOneBoxAction(ACTION_AI_CHAT)
+                        scheduleIdlePeek()
+                    }
                 } else {
                     scheduleIdlePeek()
                 }
@@ -343,8 +617,8 @@ class FloatingRobotService : Service() {
 
     private fun startWindowFling(initialVx: Float, initialVy: Float) {
         val dm = resources.displayMetrics
-        val viewW = robotView.width.takeIf { it > 0 } ?: 280
-        val viewH = robotView.height.takeIf { it > 0 } ?: 280
+        val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
+        val viewH = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
         val minX = 0f
         val maxX = (dm.widthPixels - viewW).toFloat().coerceAtLeast(0f)
         val maxY = (dm.heightPixels - viewH).toFloat().coerceAtLeast(0f)
@@ -441,13 +715,13 @@ class FloatingRobotService : Service() {
     private fun scheduleIdlePeek() {
         cancelIdlePeek()
         idlePeekRunnable = Runnable {
-            if (!::robotView.isInitialized || showQuickCapsule) return@Runnable
-            val screenWidth = resources.displayMetrics.widthPixels
-            val viewW = robotView.width.takeIf { it > 0 } ?: 280
+            if (!::robotView.isInitialized || showQuickMenu) return@Runnable
+            val dm = resources.displayMetrics
+            val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
             val centerX = layoutParams.x + viewW / 2f
-            peekOnRightEdge = centerX >= screenWidth / 2f
+            peekOnRightEdge = centerX >= dm.widthPixels / 2f
             val targetX = if (peekOnRightEdge) {
-                (screenWidth - viewW * 0.48f).roundToInt()
+                (dm.widthPixels - viewW * 0.48f).roundToInt()
             } else {
                 (-viewW * 0.52f).roundToInt()
             }
@@ -467,10 +741,10 @@ class FloatingRobotService : Service() {
     }
 
     private fun unpeekFromEdge() {
-        val screenWidth = resources.displayMetrics.widthPixels
-        val viewW = robotView.width.takeIf { it > 0 } ?: 280
+        val dm = resources.displayMetrics
+        val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
         layoutParams.x = if (peekOnRightEdge) {
-            (screenWidth - viewW).coerceAtLeast(0)
+            (dm.widthPixels - viewW).coerceAtLeast(0)
         } else {
             0
         }
@@ -486,9 +760,11 @@ class FloatingRobotService : Service() {
         mainHandler.postDelayed(reset, durationMs)
     }
 
-    private fun launchOneBoxApp() {
+    /** 通过 Intent 携带快捷动作参数拉起万宝盒并直达指定模块 */
+    private fun launchOneBoxAction(actionKey: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_QUICK_ACTION, actionKey)
         }
         if (launchIntent != null) {
             startActivity(launchIntent)

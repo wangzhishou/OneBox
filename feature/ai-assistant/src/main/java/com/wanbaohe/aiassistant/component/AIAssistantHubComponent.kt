@@ -17,17 +17,21 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.wanbaohe.dailywhisper.component
+package com.wanbaohe.aiassistant.component
 
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
+import com.shifenmiao.storage.AIChatStorage
+import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.aiassistant.data.DailyWhisperRepository
+import com.wanbaohe.aiassistant.model.AIAssistantTab
+import com.wanbaohe.aiassistant.model.DailyWhisper
+import com.wanbaohe.aiassistant.model.WhisperMood
+import com.wanbaohe.aiassistant.service.DailyWhisperService
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.dailywhisper.data.DailyWhisperRepository
-import com.wanbaohe.dailywhisper.model.DailyWhisper
-import com.wanbaohe.dailywhisper.model.WhisperMood
-import com.wanbaohe.dailywhisper.service.DailyWhisperService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -37,7 +41,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class DailyWhisperUiState(
+data class AIAssistantHubUiState(
+    val selectedTab: AIAssistantTab = AIAssistantTab.WHISPER,
     val selectedMood: WhisperMood = WhisperMood.WARM,
     val history: List<DailyWhisper> = emptyList(),
     val showFavoritesOnly: Boolean = false,
@@ -53,17 +58,39 @@ data class DailyWhisperUiState(
         get() = history.firstOrNull()
 }
 
-class DailyWhisperComponent @AssistedInject internal constructor(
+class AIAssistantHubComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
+    @Assisted private val appComponent: AppComponent,
+    @Assisted initialTab: AIAssistantTab,
     private val repository: DailyWhisperRepository,
     private val service: DailyWhisperService,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    private val _uiState = MutableStateFlow(DailyWhisperUiState())
-    val uiState: StateFlow<DailyWhisperUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(AIAssistantHubUiState(selectedTab = initialTab))
+    val uiState: StateFlow<AIAssistantHubUiState> = _uiState.asStateFlow()
+
+    // ── 悬浮助手控制开关 ──────────────────────────────────────────────
+    val isDisableRobot: StateFlow<Boolean> = AppSharedStorage.isDisableRobot
+    val isShakeToWakeEnabled: StateFlow<Boolean> = AppSharedStorage.isEnableSensor
+
+    // ── AI 功能开关（从原 AIFeatureSettings 完整迁入） ──────────────────
+    val isConversationTitleSummaryEnabled: StateFlow<Boolean> =
+        AIChatStorage.isEnableConversationTitleSummary
+    val isExpandedReasoningChat: StateFlow<Boolean> =
+        AppSharedStorage.isExpandedReasoningChat
+    val isExpandedPrompt: StateFlow<Boolean> =
+        AppSharedStorage.isExpandedPrompt
+    val isExpandedToolCall: StateFlow<Boolean> =
+        AppSharedStorage.isExpandedToolCall
+    val maxAgentIterations: StateFlow<Int> =
+        AIChatStorage.maxAgentIterations
+    val maxAgentIterationsRange: IntRange =
+        AIChatStorage.MIN_MAX_AGENT_ITERATIONS..AIChatStorage.MAX_MAX_AGENT_ITERATIONS
+    val isContextCompactionEnabled: StateFlow<Boolean> =
+        AIChatStorage.isEnableContextCompaction
 
     init {
         componentScope.launch {
@@ -71,6 +98,47 @@ class DailyWhisperComponent @AssistedInject internal constructor(
                 _uiState.update { it.copy(history = list) }
             }
         }
+    }
+
+    fun selectTab(tab: AIAssistantTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun updateShowFloatingRobot(show: Boolean) {
+        appComponent.setDisableRobot(!show)
+    }
+
+    fun updateShakeToWakeEnabled(enabled: Boolean) {
+        AppSharedStorage.saveIsEnableSensor(enabled)
+        if (enabled) {
+            appComponent.registerShakeListener()
+        } else {
+            appComponent.unregisterShakeListener()
+        }
+    }
+
+    fun updateConversationTitleSummaryEnabled(enabled: Boolean) {
+        AIChatStorage.saveIsEnableConversationTitleSummary(enabled)
+    }
+
+    fun updateExpandedReasoningChat(enabled: Boolean) {
+        AppSharedStorage.saveIsExpandedReasoningChat(enabled)
+    }
+
+    fun updateExpandedPrompt(enabled: Boolean) {
+        AppSharedStorage.saveIsExpandedPrompt(enabled)
+    }
+
+    fun updateExpandedToolCall(enabled: Boolean) {
+        AppSharedStorage.saveIsExpandedToolCall(enabled)
+    }
+
+    fun updateMaxAgentIterations(value: Int) {
+        AIChatStorage.saveMaxAgentIterations(value)
+    }
+
+    fun updateContextCompactionEnabled(enabled: Boolean) {
+        AIChatStorage.saveIsEnableContextCompaction(enabled)
     }
 
     fun selectMood(mood: WhisperMood) {
@@ -87,11 +155,6 @@ class DailyWhisperComponent @AssistedInject internal constructor(
                 it.copy(activeAvatarName = AssistantAvatarRegistry.activeRenderer.displayName)
             }
         }
-    }
-
-    fun cycleAvatarSkin() {
-        val next = AssistantAvatarRegistry.cycleNext()
-        _uiState.update { it.copy(activeAvatarName = next.displayName) }
     }
 
     fun generateNewWhisper() {
@@ -153,6 +216,8 @@ class DailyWhisperComponent @AssistedInject internal constructor(
             componentContext: ComponentContext,
             onGoBack: () -> Unit,
             onNavigate: (Screen) -> Unit,
-        ): DailyWhisperComponent
+            appComponent: AppComponent,
+            initialTab: AIAssistantTab = AIAssistantTab.WHISPER,
+        ): AIAssistantHubComponent
     }
 }

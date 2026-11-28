@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">AI Assistant Hub</string>
+    <string name="ai_assistant_tab_whisper">AI Whisper</string>
+    <string name="ai_assistant_tab_settings">Settings</string>
+
+    <string name="ai_assistant_robot_section_title">Floating Assistant</string>
+    <string name="ai_assistant_robot_section_desc">Control floating AI assistant visibility and shake-to-wake gesture.</string>
+    <string name="ai_assistant_show_robot_title">Show Floating AI Assistant</string>
+    <string name="ai_assistant_show_robot_desc">Display the interactive floating AI assistant on the home screen and across pages.</string>
+    <string name="ai_assistant_shake_wake_title">Shake to Wake AI Assistant</string>
+    <string name="ai_assistant_shake_wake_desc">Gently shake your phone to quickly summon the AI chat assistant.</string>
+
+    <string name="ai_assistant_toggle_section_title">Conversation Preferences</string>
+    <string name="ai_assistant_toggle_section_desc">Control automated behaviors and feature preferences for the AI conversation experience.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Auto-generate history titles</string>
+    <string name="ai_assistant_title_summary_toggle_desc">After the first Q&amp;A is saved, an AI-generated summary title is created for the conversation automatically. When disabled, the default title or the first-message title is kept.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Expand reasoning by default</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Whether the reasoning content inside AI replies is expanded by default.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Expand prompts by default</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Whether prompt content inside the chat is expanded by default.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Expand tool cards by default</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Whether tool-call result cards inside AI replies are expanded by default.</string>
+
+    <string name="ai_assistant_agent_section_title">Agent Execution</string>
+    <string name="ai_assistant_agent_section_desc">Controls the maximum number of consecutive iterations in a single Agent auto-run. After hitting the limit, you can still continue manually from the chat page.</string>
+    <string name="ai_assistant_max_iterations_title">Max Consecutive Iterations</string>
+    <string name="ai_assistant_max_iterations_desc">Maximum number of iterations in a single Agent auto-run. Configurable range is %1$d–%2$d iterations.</string>
+    <string name="ai_assistant_max_iterations_decrement">Decrease max iterations</string>
+    <string name="ai_assistant_max_iterations_increment">Increase max iterations</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Smart context compaction</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">When the Agent context nears the model limit, earlier conversation is summarized by AI and kept as a digest instead of being dropped. When disabled, earlier messages are truncated directly.</string>
+</resources>

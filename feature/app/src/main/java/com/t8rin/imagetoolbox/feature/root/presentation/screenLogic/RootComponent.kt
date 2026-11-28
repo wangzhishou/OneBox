@@ -77,6 +77,7 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Ch
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild
 import com.t8rin.imagetoolbox.feature.root.presentation.components.utils.BackEventObserver
 import com.t8rin.logger.makeLog
+import com.wanbaohe.app.service.FloatingRobotService
 import com.wanbaohe.profile.viewmodel.PayComponent
 import dagger.Lazy
 import dagger.assisted.Assisted
@@ -375,6 +376,22 @@ class RootComponent @AssistedInject internal constructor(
     }
 
     fun handleDeeplinks(intent: Intent?, context: Context) {
+        // 跨 App 悬浮窗单击/长按径向菜单的快捷直达路由
+        val floatingAction = intent?.getStringExtra(FloatingRobotService.EXTRA_QUICK_ACTION)
+        if (!floatingAction.isNullOrBlank()) {
+            intent.removeExtra(FloatingRobotService.EXTRA_QUICK_ACTION)
+            when (floatingAction) {
+                FloatingRobotService.ACTION_AI_CHAT -> appComponent.showAIChat()
+                FloatingRobotService.ACTION_NOTE -> navigateTo(Screen.CreateNote())
+                FloatingRobotService.ACTION_TODO -> navigateTo(Screen.MarkTodoRouter())
+                FloatingRobotService.ACTION_SCAN -> navigateTo(Screen.ScanCode)
+                FloatingRobotService.ACTION_PROMPT -> navigateTo(Screen.EditPromptItem())
+                FloatingRobotService.ACTION_TRANSLATE -> navigateTo(Screen.Translator())
+                FloatingRobotService.ACTION_DAILY_WHISPER -> navigateTo(Screen.DailyWhisper)
+            }
+            return
+        }
+
         /**
          * 有限使用 Deeplink 打开 App 时的 URL 导航
          */
