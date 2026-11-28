@@ -3,4 +3,26 @@
     <string name="swap_images">交换图片</string>
     <string name="rotate_images">旋转图片</string>
     <string name="toggle_image_labels">切换图片标签</string>
+    <string name="compare_start_title">对比两张图片</string>
+    <string name="compare_start_subtitle">可分别选择图 A、图 B，或一次勾选两张直接进入对比</string>
+    <string name="compare_slot_a">图 A（基准）</string>
+    <string name="compare_slot_b">图 B（对比）</string>
+    <string name="compare_slot_hint">点击选择</string>
+    <string name="compare_pick_pair">一次选两张</string>
+    <string name="compare_replace_a">换图 A</string>
+    <string name="compare_replace_b">换图 B</string>
+    <string name="compare_auto_align">自动对齐</string>
+    <string name="compare_aligning">对齐中…</string>
+    <string name="compare_aligned">已自动对齐</string>
+    <string name="compare_align_failed">特征点不足，无法对齐</string>
+    <string name="compare_param_position">分割位置 %1$d%%</string>
+    <string name="compare_param_opacity">叠透度 %1$d%%</string>
+    <string name="compare_param_sensitivity">差异灵敏度 %1$d</string>
+    <string name="compare_tap_hint">点击画面切换图 A / 图 B</string>
+    <string name="compare_mode_slide">卷帘</string>
+    <string name="compare_mode_side_by_side">并排</string>
+    <string name="compare_mode_tap">闪烁</string>
+    <string name="compare_mode_transparency">叠透</string>
+    <string name="compare_mode_diff">找不同</string>
+    <string name="compare_immersive">全屏</string>
 </resources>

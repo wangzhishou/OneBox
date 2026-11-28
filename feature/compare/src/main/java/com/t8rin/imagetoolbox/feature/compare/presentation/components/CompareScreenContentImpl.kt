@@ -80,7 +80,9 @@ internal fun CompareScreenContentImpl(
     onCompareProgressChange: (Float) -> Unit,
     isPortrait: Boolean,
     isLabelsEnabled: Boolean,
-    createPixelByPixelTransformation: () -> Transformation
+    createPixelByPixelTransformation: () -> Transformation,
+    tapShowSecond: Boolean? = null,
+    onToggleTapImage: (() -> Unit)? = null,
 ) {
     val modifier = Modifier
         .padding(16.dp)
@@ -241,12 +243,14 @@ internal fun CompareScreenContentImpl(
             }
 
             CompareType.Tap -> {
-                var showSecondImage by rememberSaveable {
+                var localShowSecond by rememberSaveable {
                     mutableStateOf(false)
                 }
+                val showSecondImage = tapShowSecond ?: localShowSecond
                 Box(
                     modifier = modifier.tappable {
-                        showSecondImage = !showSecondImage
+                        if (onToggleTapImage != null) onToggleTapImage()
+                        else localShowSecond = !localShowSecond
                     }
                 ) {
                     val first = bitmapPair.first?.image
