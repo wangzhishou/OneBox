@@ -78,10 +78,16 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.utils.BackEventObserver
 import com.t8rin.logger.makeLog
 import com.wanbaohe.profile.viewmodel.PayComponent
+import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Provider
 
@@ -101,9 +107,9 @@ class RootComponent @AssistedInject internal constructor(
     val authorizationCodeStateHolder: com.shifenmiao.base.auth.AuthorizationCodeStateHolder,
     private val globalToolUiHostProvider: Provider<GlobalToolUiHost>,
     private val effectHostProvider: Provider<com.shifenmiao.ai.component.EffectHost>,
-    val dataDraftHelper: com.shifenmiao.database.data_draft.DataDraftHelper,
-    val cityPickerDataHolder: com.wanbaohe.base.ui.picker.viewmodel.CityPickerDataHolder,
-    val imageShareProvider: ImageShareProvider<Bitmap>,
+    private val dataDraftHelperLazy: Lazy<com.shifenmiao.database.data_draft.DataDraftHelper>,
+    private val cityPickerDataHolderLazy: Lazy<com.wanbaohe.base.ui.picker.viewmodel.CityPickerDataHolder>,
+    private val imageShareProviderLazy: Lazy<ImageShareProvider<Bitmap>>,
     val contentRouter: ContentRouter,
 ) : BaseComponent(dispatchersHolder, componentContext), ResourceManager by resourceManager {
 
@@ -157,6 +163,18 @@ class RootComponent @AssistedInject internal constructor(
      *
      * 导航栈中的 [com.shifenmiao.ai.screen.AIChatScreen] 保持独立组件实例。
      */
+    val dataDraftHelper: com.shifenmiao.database.data_draft.DataDraftHelper
+        get() = dataDraftHelperLazy.get()
+
+    val cityPickerDataHolder: com.wanbaohe.base.ui.picker.viewmodel.CityPickerDataHolder
+        get() = cityPickerDataHolderLazy.get()
+
+    val imageShareProvider: ImageShareProvider<Bitmap>
+        get() = imageShareProviderLazy.get()
+
+    private val _globalChatActive = MutableStateFlow(false)
+    val globalChatActive: StateFlow<Boolean> = _globalChatActive.asStateFlow()
+
     private var _globalAIChatComponent: AIChatComponent? = null
     val globalAIChatComponent: AIChatComponent
         get() = _globalAIChatComponent ?: childProvider.homeFactories.aiChatComponentFactory(
@@ -164,7 +182,14 @@ class RootComponent @AssistedInject internal constructor(
             conversation = Conversation(entryType = AIConversationEntryType.ASSISTANT),
             interactionOwnerId = "global_ai_chat",
             ownsInteractiveRuntimeLifecycle = false
-        ).also { _globalAIChatComponent = it }
+        ).also { created ->
+            _globalAIChatComponent = created
+            created.chatUIState
+                .map { it.chatActive }
+                .distinctUntilChanged()
+                .onEach { _globalChatActive.value = it }
+                .launchIn(componentScope)
+        }
 
     val isGlobalAIChatComponentInitialized: Boolean
         get() = _globalAIChatComponent != null

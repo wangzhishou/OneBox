@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.request.crossfade
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.file.browser.R
@@ -125,10 +127,15 @@ fun FileListItem(
 /**
  * Check if the file is an image that can show thumbnail
  */
+private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
+private val VIDEO_EXTENSIONS = setOf("mp4", "mkv", "avi", "mov", "webm", "flv", "wmv", "3gp")
+private val FILE_DATE_FORMAT = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+}
+
 private fun isImageFile(mimeType: String?, extension: String): Boolean {
     if (mimeType?.startsWith("image/") == true) return true
-    val imageExtensions = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
-    return extension.lowercase() in imageExtensions
+    return extension.lowercase() in IMAGE_EXTENSIONS
 }
 
 /**
@@ -136,8 +143,7 @@ private fun isImageFile(mimeType: String?, extension: String): Boolean {
  */
 private fun isVideoFile(mimeType: String?, extension: String): Boolean {
     if (mimeType?.startsWith("video/") == true) return true
-    val videoExtensions = setOf("mp4", "mkv", "avi", "mov", "webm", "flv", "wmv", "3gp")
-    return extension.lowercase() in videoExtensions
+    return extension.lowercase() in VIDEO_EXTENSIONS
 }
 
 /**
@@ -153,7 +159,15 @@ private fun FileIcon(
     val isVideo = !item.isDirectory && isVideoFile(item.mimeType, item.extension)
 
     if (isImage || isVideo) {
-        // Show thumbnail for images and videos
+        // 仅在只读缩略图展示请求上开启硬件位图与降采样尺寸，避免影响全局编辑链路
+        val request = remember(context, item.uri) {
+            ImageRequest.Builder(context)
+                .data(item.uri)
+                .allowHardware(true)
+                .crossfade(true)
+                .size(120)
+                .build()
+        }
         Box(
             modifier = modifier
                 .clip(RoundedCornerShape(6.dp))
@@ -161,11 +175,7 @@ private fun FileIcon(
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(item.uri)
-                    .crossfade(true)
-                    .size(120) // Thumbnail size
-                    .build(),
+                model = request,
                 contentDescription = stringResource(R.string.cd_file_icon),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -200,18 +210,16 @@ private fun FileIcon(
  */
 @Composable
 private fun FileMetadata(item: FileItem) {
-    val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    val modifiedString = dateFormat.format(item.lastModified)
-
-    // 读不到元数据的条目（分区存储下的文档）显示破折号：名字还在，点开时再申请授权
-    val metadataText = if (!item.isAccessible) {
-        "—"
-    } else buildString {
-        if (!item.isDirectory) {
-            append(item.getFormattedSize())
-            append(" · ")
+    val metadataText = remember(item.isAccessible, item.isDirectory, item.size, item.lastModified.time) {
+        if (!item.isAccessible) {
+            "—"
+        } else buildString {
+            if (!item.isDirectory) {
+                append(item.getFormattedSize())
+                append(" · ")
+            }
+            append(FILE_DATE_FORMAT.get()?.format(item.lastModified).orEmpty())
         }
-        append(modifiedString)
     }
 
     Text(

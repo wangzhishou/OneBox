@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -57,7 +58,9 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import kotlin.math.abs
 
 internal val LocalGlassBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
-private val LocalGlassScrolling = staticCompositionLocalOf { false }
+// 使用 compositionLocalOf 替代 staticCompositionLocalOf：仅重组实际读取它的节点，
+// 避免起滑/停滑时强制整棵列表子树全量重组。
+private val LocalGlassScrolling = compositionLocalOf { false }
 
 private fun Color.chroma(): Float {
     if (this == Color.Unspecified || this == Color.Transparent) return 0f
@@ -122,122 +125,137 @@ internal fun glassVeil(
 ): GlassVeil {
     val settings = LocalSettingsState.current
     val scheme = MaterialTheme.colorScheme
-    val isLight = scheme.surface.luminance() > 0.5f
     val glassBaseAlpha = settings.glassBaseAlpha.coerceIn(0f, 1f)
     val hasWallpaper = settings.isMeshGradientBackgroundEnabled ||
         settings.customBackgroundImageUri != null
     val borderSetting = settings.glassBorderAlpha.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.2f
-    val rimStrength = when {
-        !enabled -> 0.4f
-        !contour -> 0f
-        borderSetting <= 0f && hasWallpaper -> 0f
-        hasWallpaper -> borderSetting
-        else -> 0.45f
-    }.coerceIn(0f, 1f)
-    val coverage = (backgroundAlpha / style.backgroundAlpha.coerceAtLeast(0.04f)).coerceIn(0.65f, 1.35f)
-    val weight = styleWeight(style) * glassBaseAlpha * coverage * (if (isControl) 1.05f else 1f) *
-        (if (enabled) 1f else 0.65f)
-    val liquidScale = if (isLiquid) 0.82f else 1f
-    val plain = !hasWallpaper
-    // 表面角色本身几乎是灰的（色差常在 0.03–0.06）。以前色差不到 0.08 就当成没颜色，
-    // 再铺一层最多 86% 的白霜，渐变页上每张卡片都变成同一块白，嵌套层次也没了。
-    // 色相跟当前主题的 surfaceTint 走，日夜和换主题都会跟着变。
-    // 角色离页面 surface 越远，色相和明度差越大，外层浅、内层深。
-    // 普通玻璃只是两次纯色填充；液态玻璃会在共享背景副本上叠加渐进模糊。
-    val base = if (color == Color.Unspecified) scheme.surfaceContainer else color
-    val hueRoom = ((0.10f - base.chroma()) / 0.10f).coerceIn(0f, 1f)
-    val lift = abs(base.luminance() - scheme.surface.luminance())
-    val step = if (hueRoom < 0.15f) {
-        0f
-    } else {
-        (lift * if (isLight) 2.2f else 10f).coerceIn(0f, 1f)
-    }
-    val hueBase = when {
-        isControl -> if (hasWallpaper) 0.04f else 0.02f
-        isLight && hasWallpaper -> 0.12f
-        isLight -> 0.05f
-        hasWallpaper -> 0.10f
-        else -> 0.04f
-    }
-    val hueMix = (hueRoom * hueBase * (1f + step * 0.35f)).coerceIn(0f, 0.16f)
-    val hued = if (hueMix > 0.004f) lerp(base, scheme.surfaceTint, hueMix) else base
-    val separated = when {
-        step < 0.008f -> hued
-        isLight -> lerp(hued, scheme.scrim, (step * 0.12f).coerceAtMost(0.02f))
-        else -> lerp(hued, scheme.primaryContainer, (step * 0.22f).coerceAtMost(0.06f))
-    }
-    // 白/黑霜只留一层薄奶，不再盖住上面的色相。
-    val frostStrength = when {
-        isControl && isLight && plain -> 0.22f
-        isControl && isLight -> 0.10f
-        isControl && plain -> 0.16f
-        isControl -> 0.10f
-        isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.12f else 0.08f
-        isLight && plain -> 0.16f
-        hasWallpaper -> 0.14f
-        else -> 0.12f
-    }
-    val frostAlpha = (frostStrength * weight * liquidScale).coerceIn(
-        0f,
-        when {
-            isControl && isLight -> 0.40f
-            isLight && hasWallpaper -> 0.18f
-            isLight -> 0.32f
-            hasWallpaper -> 0.26f
-            else -> 0.22f
-        },
-    )
-    val tintStrength = when {
-        isControl && hueRoom > 0.35f && hasWallpaper -> 0.16f
-        isControl && hueRoom > 0.35f -> 0.08f
-        isControl && isLight && plain -> 0.42f
-        isControl && isLight -> 0.36f
-        isControl && plain -> 0.32f
-        isControl -> 0.28f
-        isLight && hasWallpaper -> 0.40f
-        isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
-        hasWallpaper -> 0.40f
-        else -> 0.36f
-    }
-    val tintAlpha = chromaticContrastAlpha(
-        hueRoom = hueRoom,
-        colorLum = separated.luminance(),
-        tintAlpha = (tintStrength * weight * liquidScale).coerceIn(
+    val surface = scheme.surface
+    val surfaceContainer = scheme.surfaceContainer
+    val surfaceTint = scheme.surfaceTint
+    val scrimColor = scheme.scrim
+    val primaryContainer = scheme.primaryContainer
+    return remember(
+        color,
+        style,
+        backgroundAlpha,
+        isLiquid,
+        isControl,
+        enabled,
+        contour,
+        borderWidth,
+        glassBaseAlpha,
+        hasWallpaper,
+        borderSetting,
+        surface,
+        surfaceContainer,
+        surfaceTint,
+        scrimColor,
+        primaryContainer,
+    ) {
+        val isLight = surface.luminance() > 0.5f
+        val rimStrength = when {
+            !enabled -> 0.4f
+            !contour -> 0f
+            borderSetting <= 0f && hasWallpaper -> 0f
+            hasWallpaper -> borderSetting
+            else -> 0.45f
+        }.coerceIn(0f, 1f)
+        val coverage = (backgroundAlpha / style.backgroundAlpha.coerceAtLeast(0.04f)).coerceIn(0.65f, 1.35f)
+        val weight = styleWeight(style) * glassBaseAlpha * coverage * (if (isControl) 1.05f else 1f) *
+            (if (enabled) 1f else 0.65f)
+        val liquidScale = if (isLiquid) 0.82f else 1f
+        val plain = !hasWallpaper
+        val base = if (color == Color.Unspecified) surfaceContainer else color
+        val hueRoom = ((0.10f - base.chroma()) / 0.10f).coerceIn(0f, 1f)
+        val lift = abs(base.luminance() - surface.luminance())
+        val step = if (hueRoom < 0.15f) {
+            0f
+        } else {
+            (lift * if (isLight) 2.2f else 10f).coerceIn(0f, 1f)
+        }
+        val hueBase = when {
+            isControl -> if (hasWallpaper) 0.04f else 0.02f
+            isLight && hasWallpaper -> 0.12f
+            isLight -> 0.05f
+            hasWallpaper -> 0.10f
+            else -> 0.04f
+        }
+        val hueMix = (hueRoom * hueBase * (1f + step * 0.35f)).coerceIn(0f, 0.16f)
+        val hued = if (hueMix > 0.004f) lerp(base, surfaceTint, hueMix) else base
+        val separated = when {
+            step < 0.008f -> hued
+            isLight -> lerp(hued, scrimColor, (step * 0.12f).coerceAtMost(0.02f))
+            else -> lerp(hued, primaryContainer, (step * 0.22f).coerceAtMost(0.06f))
+        }
+        val frostStrength = when {
+            isControl && isLight && plain -> 0.22f
+            isControl && isLight -> 0.10f
+            isControl && plain -> 0.16f
+            isControl -> 0.10f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.12f else 0.08f
+            isLight && plain -> 0.16f
+            hasWallpaper -> 0.14f
+            else -> 0.12f
+        }
+        val frostAlpha = (frostStrength * weight * liquidScale).coerceIn(
             0f,
             when {
-                isControl && isLight && plain -> 0.58f
-                isControl && isLight -> 0.56f
-                isControl -> 0.42f
-                isLight && hasWallpaper -> 0.54f
-                isLight -> 0.50f
-                hasWallpaper -> 0.54f
-                else -> 0.46f
+                isControl && isLight -> 0.40f
+                isLight && hasWallpaper -> 0.18f
+                isLight -> 0.32f
+                hasWallpaper -> 0.26f
+                else -> 0.22f
             },
-        ),
-        frostAlpha = frostAlpha,
-        isLight = isLight,
-    )
-    // 四边同一条线，写死白。浅色清楚，暗色只留很淡的一条，避免发亮。
-    val rim = Color.White.copy(alpha = if (isLight) 0.42f else 0.10f)
-    val frost = (if (isLight) Color.White else Color.Black).copy(alpha = frostAlpha)
-
-    val scrimAlpha = when {
-        !isLiquid -> 0f
-        !enabled -> 0.05f
-        isLight -> 0.08f
-        else -> 0.16f
-    } * glassBaseAlpha
-    return GlassVeil(
-        scrim = (if (isLight) Color.White else Color.Black).copy(alpha = scrimAlpha),
-        frost = frost,
-        tint = if (tintAlpha > 0f) separated.copy(alpha = tintAlpha) else Color.Transparent,
-        // borderWidth <= 0 表示调用方不要描边，避免再被抬成 1dp 边框。
-        rimWidth = when {
-            borderWidth <= 0.dp || rimStrength <= 0f -> 0.dp
-            else -> borderWidth.coerceAtLeast(1.dp).coerceAtMost(1.25.dp)
-        },
-        rim = rim,
-    )
+        )
+        val tintStrength = when {
+            isControl && hueRoom > 0.35f && hasWallpaper -> 0.16f
+            isControl && hueRoom > 0.35f -> 0.08f
+            isControl && isLight && plain -> 0.42f
+            isControl && isLight -> 0.36f
+            isControl && plain -> 0.32f
+            isControl -> 0.28f
+            isLight && hasWallpaper -> 0.40f
+            isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
+            hasWallpaper -> 0.40f
+            else -> 0.36f
+        }
+        val tintAlpha = chromaticContrastAlpha(
+            hueRoom = hueRoom,
+            colorLum = separated.luminance(),
+            tintAlpha = (tintStrength * weight * liquidScale).coerceIn(
+                0f,
+                when {
+                    isControl && isLight && plain -> 0.58f
+                    isControl && isLight -> 0.56f
+                    isControl -> 0.42f
+                    isLight && hasWallpaper -> 0.54f
+                    isLight -> 0.50f
+                    hasWallpaper -> 0.54f
+                    else -> 0.46f
+                },
+            ),
+            frostAlpha = frostAlpha,
+            isLight = isLight,
+        )
+        val rim = Color.White.copy(alpha = if (isLight) 0.42f else 0.10f)
+        val frost = (if (isLight) Color.White else Color.Black).copy(alpha = frostAlpha)
+        val scrimAlpha = when {
+            !isLiquid -> 0f
+            !enabled -> 0.05f
+            isLight -> 0.08f
+            else -> 0.16f
+        } * glassBaseAlpha
+        GlassVeil(
+            scrim = (if (isLight) Color.White else Color.Black).copy(alpha = scrimAlpha),
+            frost = frost,
+            tint = if (tintAlpha > 0f) separated.copy(alpha = tintAlpha) else Color.Transparent,
+            rimWidth = when {
+                borderWidth <= 0.dp || rimStrength <= 0f -> 0.dp
+                else -> borderWidth.coerceAtLeast(1.dp).coerceAtMost(1.25.dp)
+            },
+            rim = rim,
+        )
+    }
 }
 
 @Composable
@@ -386,6 +404,11 @@ fun GlassScrollEffectScope(
     isScrolling: Boolean,
     content: @Composable () -> Unit,
 ) {
+    val settings = LocalSettingsState.current
+    if (!settings.isGlassAlphaEnabled || !settings.isLiquidGlassEnabled) {
+        content()
+        return
+    }
     val isParentScrolling = LocalGlassScrolling.current
     CompositionLocalProvider(
         LocalGlassScrolling provides (isParentScrolling || isScrolling),

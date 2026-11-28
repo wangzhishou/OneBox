@@ -94,8 +94,8 @@ class AppComponent @AssistedInject internal constructor(
     @Assisted val onGoBack: () -> Unit,
     @Assisted("navigate") val onNavigate: (Screen) -> Unit,
     @Assisted("navigateReplacingCurrent") val onNavigateReplacingCurrent: (Screen) -> Unit,
-    private val deviceInfoModule: DeviceInfoModule,
-    private val shareProvider: ImageShareProvider<Bitmap>,
+    private val deviceInfoModuleLazy: Lazy<DeviceInfoModule>,
+    private val shareProviderLazy: Lazy<ImageShareProvider<Bitmap>>,
     private val apiService: ApiService,
     settingsManager: SettingsManager,
     fileController: FileController,
@@ -107,7 +107,7 @@ class AppComponent @AssistedInject internal constructor(
     private val aiEngineCatalogManagerLazy: Lazy<AIEngineCatalogManager>,
     private val aiEngineSyncManagerLazy: Lazy<AIEngineSyncManager>,
     private val itemSyncManagerLazy: Lazy<com.shifenmiao.common.sync.ItemSyncManager>,
-    val ttsService: com.shifenmiao.tts.service.TTSService,
+    private val ttsServiceLazy: Lazy<com.shifenmiao.tts.service.TTSService>,
     private val channelConfig: ChannelConfig,
 ) : CommonComponent(
     settingsManager,
@@ -119,6 +119,20 @@ class AppComponent @AssistedInject internal constructor(
 ),
     SensorEventListener, DefaultLifecycleObserver {
 
+    private val deviceInfoModuleInitialized = AtomicBoolean(false)
+
+    private val deviceInfoModule: DeviceInfoModule
+        get() {
+            deviceInfoModuleInitialized.set(true)
+            return deviceInfoModuleLazy.get()
+        }
+
+    private val shareProvider: ImageShareProvider<Bitmap>
+        get() = shareProviderLazy.get()
+
+    val ttsService: com.shifenmiao.tts.service.TTSService
+        get() = ttsServiceLazy.get()
+
     val aiEngineManager: AIEngineManager
         get() = aiEngineManagerLazy.get()
 
@@ -129,7 +143,9 @@ class AppComponent @AssistedInject internal constructor(
         get() = aiEngineSyncManagerLazy.get()
 
     fun onDestroy() {
-        deviceInfoModule.cleanup()
+        if (deviceInfoModuleInitialized.get()) {
+            deviceInfoModuleLazy.get().cleanup()
+        }
     }
 
     // 生命周期方法的实现

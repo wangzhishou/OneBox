@@ -32,6 +32,7 @@ import java.util.UUID
 plugins {
     alias(libs.plugins.image.toolbox.application)
     alias(libs.plugins.image.toolbox.hilt)
+    id("androidx.baselineprofile")
     // 注意: 不应用 google-services plugin
     // - google flavor 的 Firebase 由 src/google/assets/google-services.json 初始化 (debug/release 均启用)
     // - 国内 flavor 完全没有 Firebase 依赖
@@ -535,7 +536,12 @@ aboutLibraries {
     export.excludeFields.addAll("generated")
 }
 
+baselineProfile {
+    dexLayoutOptimization = true
+}
+
 dependencies {
+    baselineProfile(project(":benchmark"))
     implementation(libs.compose.runtime)
 
     implementation(project(":feature:app"))

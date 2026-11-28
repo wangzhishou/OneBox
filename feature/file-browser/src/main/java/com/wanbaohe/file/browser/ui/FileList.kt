@@ -75,7 +75,8 @@ fun FileList(
             ) {
                 items(
                     items = files,
-                    key = { it.uri.toString() }
+                    key = { it.uri.toString() },
+                    contentType = { if (it.isDirectory) "file_dir" else "file_item" }
                 ) { file ->
                     FileListItem(
                         item = file,
@@ -109,7 +110,8 @@ fun FileList(
             ) {
                 items(
                     items = files,
-                    key = { it.uri.toString() }
+                    key = { it.uri.toString() },
+                    contentType = { if (it.isDirectory) "file_grid_dir" else "file_grid_item" }
                 ) { file ->
                     FileGridItem(
                         item = file,

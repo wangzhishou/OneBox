@@ -58,11 +58,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 
@@ -168,28 +165,13 @@ class AppActivity : ComposeActivity() {
     private fun observePictureInPicture() {
         if (!supportsPip) return
         pipScope.launch {
-            combine(videoPipState.spec, chatActiveFlow()) { spec, chatActive ->
+            combine(videoPipState.spec, component.globalChatActive) { spec, chatActive ->
                 spec to chatActive
             }
-                // chatActiveFlow 每 500ms 发一次；不变化时不要反复 setPictureInPictureParams
                 .distinctUntilChanged()
                 .collect { (spec, chatActive) ->
                     applyPipParams(spec, chatActive)
                 }
-        }
-    }
-
-    /** 聊天组件按需创建，没创建过就当没在聊；500ms 轮询比提前拉起重量级组件便宜。 */
-    private fun chatActiveFlow(): Flow<Boolean> = flow {
-        while (true) {
-            emit(
-                if (component.isGlobalAIChatComponentInitialized) {
-                    component.globalAIChatComponent.chatUIState.value.chatActive
-                } else {
-                    false
-                }
-            )
-            delay(CHAT_POLL_INTERVAL_MS)
         }
     }
 
@@ -378,7 +360,6 @@ class AppActivity : ComposeActivity() {
     }
 
     private companion object {
-        const val CHAT_POLL_INTERVAL_MS = 500L
         const val PIP_TOGGLE_REQUEST_CODE = 0x50495041
     }
 }

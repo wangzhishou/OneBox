@@ -78,6 +78,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "WanBaoHe"
 
 include(":app")
+include(":benchmark")
 
 include(":libs:opencv-tools")
 include(":libs:documentscanner")

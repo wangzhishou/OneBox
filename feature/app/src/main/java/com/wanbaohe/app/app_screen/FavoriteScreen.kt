@@ -25,7 +25,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -158,24 +162,27 @@ fun FavoriteScreen(
 ) {
     val lazyListState = rememberLazyListState()
 
-    // 动态获取当前顶部可见的 Section 标题
+    // 动态获取当前顶部可见的 Section 标题：避免在滚动每帧 map/toString 分配新列表
     val currentTitleRes by remember {
         derivedStateOf {
-            val visibleKeys = lazyListState.layoutInfo.visibleItemsInfo.map { it.key }
-            when {
-                visibleKeys.any { it.toString().startsWith(KEY_RECENT) } -> R.string.recent_visits
-                visibleKeys.any {
-                    it.toString().startsWith(KEY_FEATURED)
-                } -> R.string.favorite_featured_title
-
-                visibleKeys.any {
-                    it.toString().startsWith(KEY_MINE)
-                } -> R.string.favorite_mine_title
-
-                visibleKeys.any { it.toString().startsWith(KEY_FAVORITE) } -> R.string.favorite
-                visibleKeys.any { it.toString().startsWith(KEY_HISTORY) } -> R.string.ai_history
-                else -> R.string.recent_visits
+            var titleRes: Int? = null
+            val visibleItems = lazyListState.layoutInfo.visibleItemsInfo
+            for (i in visibleItems.indices) {
+                val key = visibleItems[i].key as? String ?: continue
+                val matched = when {
+                    key.startsWith(KEY_RECENT) -> R.string.recent_visits
+                    key.startsWith(KEY_FEATURED) -> R.string.favorite_featured_title
+                    key.startsWith(KEY_MINE) -> R.string.favorite_mine_title
+                    key.startsWith(KEY_FAVORITE) -> R.string.favorite
+                    key.startsWith(KEY_HISTORY) -> R.string.ai_history
+                    else -> null
+                }
+                if (matched != null) {
+                    titleRes = matched
+                    break
+                }
             }
+            titleRes ?: R.string.recent_visits
         }
     }
 
@@ -228,6 +235,7 @@ private fun ContentListSection(
     val showClearHistoryDialog = remember { mutableStateOf(false) }
     val onNavigate = LocalOnNavigate.current
     val carouselCardLayout = FeaturedCardLayout.spacious()
+    val favoritedRows = remember(favoritedItems) { favoritedItems.chunked(2) }
 
     LazyColumn(
         state = lazyListState,
@@ -239,7 +247,7 @@ private fun ContentListSection(
     ) {
         // ── 1. 最近 Section ──
         if (recentItems.isNotEmpty()) {
-            item(key = "${KEY_RECENT}_row") {
+            item(key = "${KEY_RECENT}_row", contentType = "featured_row") {
                 FeaturedGrid(
                     items = recentItems,
                     clickInfo = ClickInfoType.TIME,
@@ -249,17 +257,17 @@ private fun ContentListSection(
                     }
                 )
             }
-            item(key = "${KEY_RECENT}_spacer") {
+            item(key = "${KEY_RECENT}_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             }
         }
 
         // ── 2. 精选 Section ──
         if (recommended.isNotEmpty()) {
-            item(key = KEY_FEATURED) {
+            item(key = KEY_FEATURED, contentType = "section_header") {
                 SectionHeader(title = stringResource(R.string.favorite_featured_title))
             }
-            item(key = "${KEY_FEATURED}_grid") {
+            item(key = "${KEY_FEATURED}_grid", contentType = "featured_row") {
                 FeaturedGrid(
                     items = recommended,
                     clickInfo = ClickInfoType.COUNT,
@@ -269,19 +277,20 @@ private fun ContentListSection(
                     }
                 )
             }
-            item(key = "${KEY_FEATURED}_spacer") {
+            item(key = "${KEY_FEATURED}_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             }
         }
 
         // ── 3. 我的 Section ──
         if (editableItems.isNotEmpty()) {
-            item(key = KEY_MINE) {
+            item(key = KEY_MINE, contentType = "section_header") {
                 SectionHeader(title = stringResource(R.string.favorite_mine_title))
             }
             itemsIndexed(
                 items = editableItems,
-                key = { index, item -> "${KEY_MINE}_item_${item.item.id}_$index" }
+                key = { index, item -> "${KEY_MINE}_item_${item.item.id}_$index" },
+                contentType = { _, _ -> "mine_item" }
             ) { index, item ->
                 MineListItemCard(
                     itemWithCategories = item,
@@ -299,31 +308,53 @@ private fun ContentListSection(
                 )
                 Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall - timelineItemGap))
             }
-            item(key = "${KEY_MINE}_spacer") {
+            item(key = "${KEY_MINE}_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             }
         }
 
-        // ── 4. 收藏 Section ──
-        if (favoritedItems.isNotEmpty()) {
-            item(key = KEY_FAVORITE) {
+        // ── 4. 收藏 Section（按行懒加载，避免大收藏列表一次性全量组合测量）──
+        if (favoritedRows.isNotEmpty()) {
+            item(key = KEY_FAVORITE, contentType = "section_header") {
                 SectionHeader(title = stringResource(R.string.favorite))
             }
-            item(key = "${KEY_FAVORITE}_grid") {
-                CompactGrid(
-                    items = favoritedItems,
-                    onItemClick = { item ->
-                        favoriteComponent.handleItemClick(item, onNavigate)
+            itemsIndexed(
+                items = favoritedRows,
+                key = { rowIndex, row -> "${KEY_FAVORITE}_row_${row.first().item.id}_$rowIndex" },
+                contentType = { _, _ -> "favorite_row" }
+            ) { rowIndex, row ->
+                val baseIndex = rowIndex * 2
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CompactGridItemCard(
+                        item = row[0],
+                        themeIndex = baseIndex,
+                        modifier = Modifier.weight(1f),
+                        onClick = { favoriteComponent.handleItemClick(row[0], onNavigate) }
+                    )
+                    if (row.size > 1) {
+                        CompactGridItemCard(
+                            item = row[1],
+                            themeIndex = baseIndex + 1,
+                            modifier = Modifier.weight(1f),
+                            onClick = { favoriteComponent.handleItemClick(row[1], onNavigate) }
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
-                )
+                }
             }
-            item(key = "${KEY_FAVORITE}_spacer") {
+            item(key = "${KEY_FAVORITE}_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             }
         }
 
         // ── 5. 历史记录 Section ──
-        item(key = KEY_HISTORY) {
+        item(key = KEY_HISTORY, contentType = "section_header") {
             SectionHeader(
                 stringResource(id = R.string.ai_history)
             ) {
@@ -343,10 +374,14 @@ private fun ContentListSection(
             }
         }
         if (activityLogItems.itemCount > 0) {
-            items(activityLogItems.itemCount, key = { index ->
-                activityLogItems[index]?.let { "${KEY_HISTORY}_${it.id}" }
-                    ?: "${KEY_HISTORY}_placeholder_$index"
-            }) { index ->
+            items(
+                count = activityLogItems.itemCount,
+                key = { index ->
+                    activityLogItems[index]?.let { "${KEY_HISTORY}_${it.id}" }
+                        ?: "${KEY_HISTORY}_placeholder_$index"
+                },
+                contentType = { "history_item" }
+            ) { index ->
                 val entry = activityLogItems[index]
                 if (entry != null) {
                     val previous = if (index > 0) activityLogItems.peek(index - 1) else null
@@ -371,13 +406,13 @@ private fun ContentListSection(
                 }
             }
         } else {
-            item(key = "${KEY_HISTORY}_empty") {
+            item(key = "${KEY_HISTORY}_empty", contentType = "history_empty") {
                 EmptyHistoryPlaceholder()
             }
         }
 
         // 底部间距
-        item(key = "bottom_spacer") {
+        item(key = "bottom_spacer", contentType = "spacer") {
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
@@ -745,6 +780,7 @@ private fun ActivityLogTimelineItem(
 ) {
     // 与「精选」同一套轮换配色：每条记录一个色调, 只负责区分, 浓淡交给 GlassStyle 阶梯
     val theme = sectionThemeForIndex(themeIndex)
+    val timeText = remember(entry.createdAt) { recordTimeFormat.format(entry.createdAt) }
     Column(modifier = Modifier.fillMaxWidth()) {
         if (showDateHeader) {
             Text(
@@ -755,24 +791,55 @@ private fun ActivityLogTimelineItem(
                 modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Max)
-        ) {
-            TimelineRail(
-                timeText = recordTimeFormat.format(entry.createdAt),
-                isFirstInDay = isFirstInDay,
-                isLastInDay = isLastInDay
-            )
-            ActivityLogCard(
-                entry = entry,
-                theme = theme,
-                onDeleteRequested = onDeleteRequested,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
-            )
+        // 自定义单次测量布局替代 Row(height(IntrinsicSize.Max))：先测右侧卡片，
+        // 再以卡片精确高度测量左侧 TimelineRail，彻底消除每条记录的二次测量开销。
+        TimelineRowLayout(
+            rail = {
+                TimelineRail(
+                    timeText = timeText,
+                    isFirstInDay = isFirstInDay,
+                    isLastInDay = isLastInDay
+                )
+            },
+            card = {
+                ActivityLogCard(
+                    entry = entry,
+                    theme = theme,
+                    onDeleteRequested = onDeleteRequested,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun TimelineRowLayout(
+    rail: @Composable () -> Unit,
+    card: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        content = {
+            rail()
+            card()
+        },
+        modifier = modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val railWidthPx = railWidth.roundToPx().coerceAtMost(constraints.maxWidth)
+        val cardMaxWidth = (constraints.maxWidth - railWidthPx).coerceAtLeast(0)
+        val cardPlaceable = measurables[1].measure(
+            constraints.copy(minWidth = cardMaxWidth, maxWidth = cardMaxWidth, minHeight = 0)
+        )
+        val rowHeight = cardPlaceable.height
+        val railPlaceable = measurables[0].measure(
+            Constraints.fixed(railWidthPx, rowHeight)
+        )
+        layout(constraints.maxWidth, rowHeight) {
+            railPlaceable.placeRelative(0, 0)
+            cardPlaceable.placeRelative(railWidthPx, 0)
         }
     }
 }
@@ -1010,35 +1077,40 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
 }
 
 private fun isSameDay(a: Date, b: Date): Boolean {
-    val ca = Calendar.getInstance().apply { time = a }
-    val cb = Calendar.getInstance().apply { time = b }
-    return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) &&
-        ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
+    val zone = ZoneId.systemDefault()
+    val da = Instant.ofEpochMilli(a.time).atZone(zone).toLocalDate()
+    val db = Instant.ofEpochMilli(b.time).atZone(zone).toLocalDate()
+    return da == db
 }
 
 /** 分组标题，如「今天 · 8月15日」「昨天 · 8月14日」「8月13日」 */
 @Composable
 private fun recordDayHeaderText(date: Date): String {
-    val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }.time
-    val dayLabel = when {
-        TimeFormatter.isToday(date.time) -> stringResource(R.string.activity_log_today)
-        isSameDay(date, yesterday) -> stringResource(R.string.activity_log_yesterday)
-        else -> null
-    }
-    val sameYear = Calendar.getInstance().get(Calendar.YEAR) ==
-        Calendar.getInstance().apply { time = date }.get(Calendar.YEAR)
     val locale = LocalConfiguration.current.locales[0]
-    val isZh = locale.language == Locale.CHINESE.language
-    val pattern = when {
-        isZh && sameYear -> "M月d日"
-        isZh -> "yyyy年M月d日"
-        else -> DateFormat.getBestDateTimePattern(
-            locale,
-            if (sameYear) "MMMd" else "yMMMd",
-        )
+    val todayLabel = stringResource(R.string.activity_log_today)
+    val yesterdayLabel = stringResource(R.string.activity_log_yesterday)
+    return remember(date.time, locale, todayLabel, yesterdayLabel) {
+        val zone = ZoneId.systemDefault()
+        val targetDay = Instant.ofEpochMilli(date.time).atZone(zone).toLocalDate()
+        val today = LocalDate.now(zone)
+        val dayLabel = when (targetDay) {
+            today -> todayLabel
+            today.minusDays(1) -> yesterdayLabel
+            else -> null
+        }
+        val sameYear = targetDay.year == today.year
+        val isZh = locale.language == Locale.CHINESE.language
+        val pattern = when {
+            isZh && sameYear -> "M月d日"
+            isZh -> "yyyy年M月d日"
+            else -> DateFormat.getBestDateTimePattern(
+                locale,
+                if (sameYear) "MMMd" else "yMMMd",
+            )
+        }
+        val dateText = SimpleDateFormat(pattern, locale).format(date)
+        listOfNotNull(dayLabel, dateText).joinToString(" · ")
     }
-    val dateText = SimpleDateFormat(pattern, locale).format(date)
-    return listOfNotNull(dayLabel, dateText).joinToString(" · ")
 }
 
 @Composable
