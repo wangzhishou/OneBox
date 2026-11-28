@@ -26,10 +26,12 @@
 package com.t8rin.imagetoolbox.feature.image_stitch.domain
 
 data class CombiningParams(
-    val stitchMode: StitchMode = StitchMode.Horizontal,
+    val stitchMode: StitchMode = StitchMode.Vertical,
     val spacing: Int = 0,
     val scaleSmallImagesToLarge: Boolean = true,
     val backgroundColor: Int = 0x00000000,
     val fadingEdgesMode: Int? = 0,
-    val alignment: StitchAlignment = StitchAlignment.Start
+    val alignment: StitchAlignment = StitchAlignment.Start,
+    val autoDedupOverlap: Boolean = false,
+    val seamAdjustments: List<Int> = emptyList(),
 )

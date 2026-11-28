@@ -35,4 +35,5 @@ android.namespace = "com.t8rin.imagetoolbox.feature.image_stitch"
 dependencies {
     implementation(projects.feature.common)
     implementation(projects.core.filters)
+    implementation(projects.libs.opencvTools)
 }
