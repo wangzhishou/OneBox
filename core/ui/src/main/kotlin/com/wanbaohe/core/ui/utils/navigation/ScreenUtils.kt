@@ -403,6 +403,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.BlessingWallRecord -> "BlessingWallRecord"
     is Screen.Poem -> "Poem"
     is Screen.PoemSearch -> "PoemSearch"
+    is Screen.DailyWhisper -> "DailyWhisper"
     is Screen.CloudStorage -> "CloudStorage"
     is Screen.XiangqiRouter -> "XiangqiRouter"
     is Screen.GomokuRouter -> "GomokuRouter"
@@ -555,6 +556,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.BlessingWallRecord -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
     is Screen.Poem -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePoem
     is Screen.PoemSearch -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBook
+    is Screen.DailyWhisper -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     is Screen.BackupCenter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload
     is Screen.VideoPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
@@ -869,6 +871,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.PasswordVault(),
                     Screen.BlessingWall(),
                     Screen.Poem(),
+                    Screen.DailyWhisper,
                     Screen.AdWatch,
                     // 媒体播放：必须进 entries，否则 CMS 条目按 miniProgramId 反查 Screen 会落空
                     Screen.VideoPlayer(),

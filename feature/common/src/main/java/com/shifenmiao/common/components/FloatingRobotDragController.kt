@@ -281,32 +281,27 @@ private class RobotDragState(
             return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
         }
 
-        val shouldAnimate = currentRobotState.hasBeenDragged
+        // 未被拖动（跟随标题栏默认位置或刚从顶部收起后归位）直接贴合目标坐标，避免弹簧插值造成二次抖动
+        if (!currentRobotState.hasBeenDragged) {
+            return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
+        }
         val x by animateFloatAsState(
             targetValue = offsetX,
-            animationSpec = if (shouldAnimate) {
-                spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                )
-            } else {
-                spring(dampingRatio = 1f, stiffness = 5000f)
-            },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
             label = "offsetX",
         )
         val y by animateFloatAsState(
             targetValue = offsetY,
-            animationSpec = if (shouldAnimate) {
-                spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                )
-            } else {
-                spring(dampingRatio = 1f, stiffness = 5000f)
-            },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
             label = "offsetY",
         )
-        return IntOffset(x.toInt(), y.toInt())
+        return IntOffset(x.roundToInt(), y.roundToInt())
     }
 
     fun updateContainerSize(size: IntSize) {
@@ -404,7 +399,7 @@ private class RobotDragState(
                         impactDirectionX = impactDirX,
                         impactDirectionY = impactDirY,
                     )
-                    bounceToken++
+                    bounceToken += 1
                 },
                 onDismissToTop = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)

@@ -142,6 +142,7 @@ dependencies {
     implementation(projects.feature.passwordVault)
     implementation(projects.feature.blessingWall)
     implementation(projects.feature.poem)
+    implementation(projects.feature.dailyWhisper)
     implementation(projects.feature.translator)
     implementation(projects.feature.a2ui)
     implementation(projects.core.network)

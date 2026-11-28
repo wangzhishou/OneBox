@@ -608,16 +608,42 @@ class AppComponent @AssistedInject internal constructor(
         }
     }
 
+    /**
+     * 标题栏布局变化时原子更新机器人可见性与默认坐标。
+     * 避免原先先 toggleRobotVisibility(true) 再异步更新 offsetPercent 导致的 1 帧旧位置跳动/抖动。
+     */
+    fun updateRobotAppBarLayout(
+        visible: Boolean?,
+        offsetXPercent: Float?,
+        offsetYPercent: Float?,
+        isInitialized: Boolean = true,
+        hasComputedInitialPosition: Boolean = true,
+    ) {
+        val current = _robotState.value
+        val nextVisible = if (!current.hasBeenDragged && visible != null) visible else current.visible
+        val nextX = if (!current.hasBeenDragged && offsetXPercent != null) offsetXPercent else current.offsetXPercent
+        val nextY = if (!current.hasBeenDragged && offsetYPercent != null) offsetYPercent else current.offsetYPercent
+        val next = current.copy(
+            visible = nextVisible,
+            offsetXPercent = nextX,
+            offsetYPercent = nextY,
+            scale = 1f,
+            isInitialized = current.isInitialized || isInitialized,
+            hasComputedInitialPosition = current.hasComputedInitialPosition || hasComputedInitialPosition,
+        )
+        if (next != current) {
+            _robotState.value = next
+        }
+    }
+
     /** 甩动机器人飞出屏幕顶部时收起隐藏，并重置拖动标记以便下次展开标题栏时自然归位 */
     fun dismissRobotByFling() {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
-                visible = false,
-                isDragging = false,
-                hasBeenDragged = false,
-                scale = 1f,
-            )
-        }
+        _robotState.value = _robotState.value.copy(
+            visible = false,
+            isDragging = false,
+            hasBeenDragged = false,
+            scale = 1f,
+        )
     }
 
     /**

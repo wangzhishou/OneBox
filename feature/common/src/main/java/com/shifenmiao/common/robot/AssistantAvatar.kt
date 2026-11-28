@@ -80,6 +80,7 @@ object DefaultRobotAvatarRenderer : AssistantAvatarRenderer {
 object AssistantAvatarRegistry {
     private val renderers = LinkedHashMap<String, AssistantAvatarRenderer>().apply {
         put(DefaultRobotAvatarRenderer.id, DefaultRobotAvatarRenderer)
+        put(CatAvatarRenderer.id, CatAvatarRenderer)
     }
 
     var activeRenderer: AssistantAvatarRenderer by mutableStateOf(DefaultRobotAvatarRenderer)
@@ -93,6 +94,16 @@ object AssistantAvatarRegistry {
         val target = renderers[id] ?: return false
         activeRenderer = target
         return true
+    }
+
+    /** 循环切换到下一个已注册角色皮肤（方便快捷按钮或悬浮窗一键换肤） */
+    fun cycleNext(): AssistantAvatarRenderer {
+        val list = all()
+        if (list.size <= 1) return activeRenderer
+        val idx = list.indexOfFirst { it.id == activeRenderer.id }
+        val next = list[(idx + 1) % list.size]
+        activeRenderer = next
+        return next
     }
 
     fun all(): List<AssistantAvatarRenderer> = renderers.values.toList()

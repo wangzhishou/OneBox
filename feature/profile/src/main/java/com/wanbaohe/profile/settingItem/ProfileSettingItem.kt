@@ -381,6 +381,18 @@ fun ProfileSettingItem(
             )
         }
 
+        ProfileSetting.DailyWhisper -> {
+            BaseSettingItem(
+                modifier,
+                settingsComponent = settingsComponent,
+                setting = setting,
+                themeIndex = themeIndex,
+                onclick = {
+                    onNavigate(Screen.DailyWhisper)
+                }
+            )
+        }
+
         ProfileSetting.AuthCode -> {
             BaseSettingItem(
                 modifier,

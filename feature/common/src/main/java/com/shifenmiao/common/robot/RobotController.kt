@@ -67,13 +67,10 @@ object RobotController {
         if (!coordinates.isAttached) return
 
         val robotState = appComponent.robotState.value
-
-        // Auto visibility follows app bar collapse only before the user drags the robot.
-        if (!robotState.hasBeenDragged) {
-            val shouldShow = !robotState.disabled && collapsedFraction < 0.95f
-            if (robotState.visible != shouldShow) {
-                appComponent.toggleRobotVisibility(shouldShow)
-            }
+        val shouldShow = if (!robotState.hasBeenDragged) {
+            !robotState.disabled && collapsedFraction < 0.95f
+        } else {
+            null
         }
 
         val rootCoordinates = coordinates.findRootCoordinates()
@@ -110,9 +107,6 @@ object RobotController {
             // FloatingRobot 真实布局宽高（宽 = robotState.size，高 = ROBOT_CONTAINER_HEIGHT）
             val robotBodySize = appComponent.robotState.value.size.toPx()
             val robotContainerHeight = ROBOT_CONTAINER_HEIGHT.toPx()
-
-            // 原生机器人始终保持实际尺寸（不再因折叠或拖动缩小至 0.6f）
-            val targetScale = 1f
 
             // AppBar 视觉垂直中心
             val appBarCenterY = appBarTop + currentAppBarHeightPx / 2f
@@ -159,18 +153,14 @@ object RobotController {
             val finalX = targetTopLeftX.coerceIn(minX, maxX)
             val percentX = ((finalX - minX) / xRange).coerceIn(0f, 1f)
 
-            // Mark initialized only after we computed a real position (prevents (0,0) flash)
-            if (!appComponent.robotState.value.isInitialized) {
-                appComponent.setIsInitialized(true)
-            }
-            if (!appComponent.robotState.value.hasComputedInitialPosition) {
-                appComponent.setRobotHasComputedInitialPosition(true)
-            }
-
-            if (!appComponent.robotState.value.hasBeenDragged) {
-                appComponent.setRobotOffsetPercent(percentX, percentY)
-            }
-            appComponent.setRobotScale(targetScale)
+            // 单次原子更新坐标、可见性与初始化标记，彻底消除甩出顶部归位时的 1 帧旧坐标跳动
+            appComponent.updateRobotAppBarLayout(
+                visible = shouldShow,
+                offsetXPercent = percentX,
+                offsetYPercent = percentY,
+                isInitialized = true,
+                hasComputedInitialPosition = true,
+            )
         }
     }
 }

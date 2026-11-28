@@ -122,7 +122,7 @@ fun FloatingRobot(
     LaunchedEffect(externalBurstToken) {
         if (externalBurstToken > 0 && externalBurstMotion != null) {
             burstMotion = externalBurstMotion
-            burstToken++
+            burstToken += 1
         }
     }
 
@@ -150,7 +150,7 @@ fun FloatingRobot(
             if (customTip != null) {
                 customTip.motion?.let {
                     burstMotion = it
-                    burstToken++
+                    burstToken += 1
                 }
                 bubbleTipState.showCustomMessage(customTip)
             }
@@ -179,7 +179,7 @@ fun FloatingRobot(
             visualMode = RobotVisualMode.Normal
             if (finishedInChat) {
                 burstMotion = RobotMotion.Waving
-                burstToken++
+                burstToken += 1
             }
         }
     }
@@ -189,7 +189,7 @@ fun FloatingRobot(
         {
             visualMode = RobotVisualMode.Normal
             burstMotion = RobotMotion.Waving
-            burstToken++
+            burstToken += 1
             bubbleTipState.markUserClicked()
             onRobotClick()
         }

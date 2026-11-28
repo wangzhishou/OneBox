@@ -43,6 +43,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroup
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHelp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
@@ -79,6 +80,7 @@ sealed class ProfileSetting(
     data object OperateGroup : ProfileSetting(
         groupTitle = R.string.profile_group_system,
         settingsList = listOf(
+            DailyWhisper,
             AuthCode,
             DisplaySetting,
             LanguageSetting,
@@ -259,6 +261,13 @@ sealed class ProfileSetting(
         id = 19,
         title = R.string.profile_item_community,
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGroup
+    )
+
+    data object DailyWhisper : ProfileSetting(
+        id = 34,
+        title = R.string.profile_item_daily_whisper,
+        subtitle = R.string.profile_item_daily_whisper_sub,
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     )
 
     data object AuthCode : ProfileSetting(

@@ -722,17 +722,23 @@ class ChildProvider @Inject constructor(
         )
 
 
-        is Screen.NewApp -> NavigationChild.NewApp(
-            appComponent = appComponent,
-            itemListComponent = homeFactories.itemListComponentFactory(
-                componentContext = componentContext,
-                onGoBack = ::navigateBack,
-            ),
-            playgroundComponent = homeFactories.playgroundComponentFactory(
-                componentContext = componentContext,
-            ),
-            initialTab = config.initialTab,
-        )
+        is Screen.NewApp -> {
+            // 注册「AI 每日物语」到首页悬浮助手气泡插件，点击气泡直达独立模块
+            lifeFactories.get().dailyWhisperService.registerRobotTipPlugin {
+                navigateTo(Screen.DailyWhisper)
+            }
+            NavigationChild.NewApp(
+                appComponent = appComponent,
+                itemListComponent = homeFactories.itemListComponentFactory(
+                    componentContext = componentContext,
+                    onGoBack = ::navigateBack,
+                ),
+                playgroundComponent = homeFactories.playgroundComponentFactory(
+                    componentContext = componentContext,
+                ),
+                initialTab = config.initialTab,
+            )
+        }
 
         is Screen.Online -> NavigationChild.Online(
             activityLogComponent = homeFactories.activityLogComponentFactory(
@@ -1676,6 +1682,14 @@ class ChildProvider @Inject constructor(
             lifeFactories.get().poemSearchComponentFactory(
                 componentContext = componentContext,
                 initialQuery = config.initialQuery,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            )
+        )
+
+        Screen.DailyWhisper -> NavigationChild.DailyWhisper(
+            lifeFactories.get().dailyWhisperComponentFactory(
+                componentContext = componentContext,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
             )

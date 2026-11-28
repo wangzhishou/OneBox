@@ -2506,6 +2506,16 @@ sealed class Screen(
         subtitle = 0,
     )
 
+    @Serializable
+    @SerialName("DailyWhisper")
+    data object DailyWhisper : Screen(
+        id = 1127,
+        title = com.shifenmiao.core.R.string.ai_chat_title,
+        subtitle = 0,
+        name = "AI 每日物语",
+        description = "听 AI 说一句今天最想说的话，并珍藏每日历史物语",
+    )
+
     companion object : ScreenConstants by ScreenConstantsImpl {
         /** 深链携带内置模板 id 的参数名，占位在 core:ui 供所有 feature 与导航注册表可见。 */
         const val PARAM_PRESET_ID = "presetId"
