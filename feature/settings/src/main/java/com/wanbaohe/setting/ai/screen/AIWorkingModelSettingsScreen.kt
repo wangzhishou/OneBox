@@ -19,6 +19,7 @@
 
 package com.wanbaohe.setting.ai.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,8 +54,8 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.setting.ai.component.AIWorkingModelSettingsComponent
 import com.wanbaohe.settings.R
@@ -108,9 +110,9 @@ fun AIWorkingModelSettingsScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = OneBoxDesignSystem.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
 
             WorkingEngineSummaryCard(
                 title = stringResource(R.string.ai_working_model_default_title),
@@ -139,6 +141,8 @@ fun AIWorkingModelSettingsScreen(
                 engine = duelEngineB,
                 onClick = { selectingSlot = AIWorkingModelSettingsComponent.WorkingModelSlot.DUEL_B }
             )
+
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
     }
 }
@@ -150,16 +154,25 @@ private fun WorkingEngineSummaryCard(
     engine: AiEngine,
     onClick: () -> Unit,
 ) {
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    // 中性实底卡片压在主题页面上,和参考稿一样先把面板从背景里分开
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = OneBoxDesignSystem.sectionCardShape,
+        style = GlassStyle.Dense,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
         Column(
             modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = description,
@@ -169,18 +182,18 @@ private fun WorkingEngineSummaryCard(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // 文字列让位给右侧按钮,引擎名较长时按钮不会被挤掉
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.ai_working_model_current_engine, engine.title),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     // 代理中转链路按模型倍率扣积分,模型名后追加倍率; Jev 不展示倍率(不暴露中转概念)
                     val modelText = stringResource(
@@ -194,50 +207,93 @@ private fun WorkingEngineSummaryCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        text = stringResource(
-                            when {
-                                engine.canChatDirectly() -> R.string.ai_working_model_status_direct
-                                // Jev/Pikafish 的中转链路是内置基础设施, 不暴露"代理"概念, 仅显示可用
-                                engine.requestProtocol.isNonChat &&
-                                    engine.hasProxyRouteConfigured() -> R.string.ai_working_model_status_available
-                                engine.hasProxyRouteConfigured() -> R.string.ai_working_model_status_proxy
-                                else -> R.string.ai_working_model_status_unavailable
-                            }
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (engine.hasAvailableChatRoute()) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        },
+                    val routeAvailable = engine.hasAvailableChatRoute()
+                    val statusText = stringResource(
+                        when {
+                            engine.canChatDirectly() -> R.string.ai_working_model_status_direct
+                            // Jev/Pikafish 的中转链路是内置基础设施, 不暴露"代理"概念, 仅显示可用
+                            engine.requestProtocol.isNonChat &&
+                                engine.hasProxyRouteConfigured() -> R.string.ai_working_model_status_available
+                            engine.hasProxyRouteConfigured() -> R.string.ai_working_model_status_proxy
+                            else -> R.string.ai_working_model_status_unavailable
+                        }
                     )
+                    val splitAt = statusText.indexOf('：').takeIf { it >= 0 }
+                        ?: statusText.indexOf(':').takeIf { it >= 0 }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (splitAt != null) {
+                            Text(
+                                text = statusText.substring(0, splitAt + 1).trim(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        RouteStatusTag(
+                            text = if (splitAt != null) {
+                                statusText.substring(splitAt + 1).trim()
+                            } else {
+                                statusText
+                            },
+                            available = routeAvailable,
+                        )
+                    }
                 }
-                // 实心强调色 + 换向图标:让"更换"成为卡片里唯一的高对比动作入口
-                // (走 material3 Button 而非 glass 版 EnhancedButton,玻璃底色会把强调色冲淡)
+                // 胶囊实心 primary:卡片是中性底,更换是唯一动作,颜色仍跟主题走
                 Button(
                     onClick = onClick,
-                    modifier = Modifier.padding(start = OneBoxDesignSystem.itemSpacing),
-                    shape = OneBoxDesignSystem.listRowShape,
+                    shape = OneBoxDesignSystem.pillShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineSwapHoriz,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                     )
-                    Spacer(modifier = Modifier.size(OneBoxDesignSystem.compactSpacing))
+                    Spacer(modifier = Modifier.size(OneBoxDesignSystem.microSpacing))
                     Text(
                         text = stringResource(R.string.ai_working_model_change),
                         style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
                     )
                 }
             }
         }
     }
+}
+
+/**
+ * 链路状态标签。填充色和文字色都取自主题成对角色，
+ * 日间、夜间和任意主题种子下对比度由配色方案保证。
+ */
+@Composable
+private fun RouteStatusTag(
+    text: String,
+    available: Boolean,
+) {
+    val containerColor = if (available) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+    val contentColor = if (available) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = contentColor,
+        modifier = Modifier
+            .background(containerColor, OneBoxDesignSystem.pillShape)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    )
 }
 
