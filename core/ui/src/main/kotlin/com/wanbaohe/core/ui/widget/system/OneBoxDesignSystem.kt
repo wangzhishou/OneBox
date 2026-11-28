@@ -41,6 +41,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -425,11 +426,13 @@ fun OneBoxPillButton(
 fun OneBoxButtonIcon(
     imageVector: ImageVector,
     contentDescription: String? = null,
+    tint: Color = LocalContentColor.current,
 ) {
     Icon(
         modifier = Modifier.size(16.dp),
         imageVector = imageVector,
         contentDescription = contentDescription,
+        tint = tint,
     )
 }
 
@@ -440,6 +443,7 @@ fun OnePrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    iconTint: Color = Color.Unspecified,
 ) {
     OneBoxPillButton(
         text = text,
@@ -448,7 +452,18 @@ fun OnePrimaryButton(
         enabled = enabled,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        leadingIcon = leadingIcon?.let { { OneBoxButtonIcon(it) } },
+        leadingIcon = leadingIcon?.let { icon ->
+            {
+                OneBoxButtonIcon(
+                    icon,
+                    tint = if (iconTint == Color.Unspecified) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        iconTint
+                    },
+                )
+            }
+        },
     )
 }
 
@@ -459,13 +474,25 @@ fun OneSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    iconTint: Color = Color.Unspecified,
 ) {
     OneBoxPillButton(
         text = text,
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = leadingIcon?.let { { OneBoxButtonIcon(it) } },
+        leadingIcon = leadingIcon?.let { icon ->
+            {
+                OneBoxButtonIcon(
+                    icon,
+                    tint = if (iconTint == Color.Unspecified) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        iconTint
+                    },
+                )
+            }
+        },
     )
 }
 
@@ -484,7 +511,9 @@ fun OneBoxDangerButton(
         enabled = enabled,
         containerColor = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        leadingIcon = leadingIcon?.let { { OneBoxButtonIcon(it) } },
+        leadingIcon = leadingIcon?.let { icon ->
+            { OneBoxButtonIcon(icon, tint = MaterialTheme.colorScheme.onErrorContainer) }
+        },
     )
 }
 
@@ -504,6 +533,9 @@ fun OneBoxBottomActionBar(
     primaryIcon: ImageVector? = null,
     secondaryIcon: ImageVector? = null,
     dangerIcon: ImageVector? = null,
+    /** 未指定时图标跟随按钮文字色。扫一扫等处可改成和关闭按钮一样的 onSurfaceVariant。 */
+    primaryIconTint: Color = Color.Unspecified,
+    secondaryIconTint: Color = Color.Unspecified,
     /** false 表示外层（BaseScreen）已经加过导航栏内边距，避免叠两次 */
     applyNavigationBarsPadding: Boolean = true,
 ) {
@@ -548,6 +580,7 @@ fun OneBoxBottomActionBar(
                         onClick = onSecondaryClick,
                         enabled = secondaryEnabled,
                         leadingIcon = secondaryIcon,
+                        iconTint = secondaryIconTint,
                     )
                 }
                 OnePrimaryButton(
@@ -555,6 +588,7 @@ fun OneBoxBottomActionBar(
                     onClick = onPrimaryClick,
                     enabled = primaryEnabled,
                     leadingIcon = primaryIcon,
+                    iconTint = primaryIconTint,
                 )
             }
         }

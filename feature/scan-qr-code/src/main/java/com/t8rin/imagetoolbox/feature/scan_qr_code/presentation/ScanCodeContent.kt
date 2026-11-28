@@ -160,6 +160,7 @@ fun ScanCodeContent(
             }
         },
         buttons = {
+            val barIconColor = MaterialTheme.colorScheme.onSurfaceVariant
             OneBoxBottomActionBar(
                 primaryText = stringResource(R.string.start_scanning),
                 onPrimaryClick = { scanner.scan(contextActivity = activity) },
@@ -167,6 +168,8 @@ fun ScanCodeContent(
                 secondaryText = if (canOpenLatest) stringResource(R.string.open_latest_result) else null,
                 onSecondaryClick = if (canOpenLatest) component::openLatest else null,
                 secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
+                primaryIconTint = barIconColor,
+                secondaryIconTint = barIconColor,
             )
         },
         canShowScreenData = true,
