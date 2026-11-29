@@ -234,6 +234,23 @@ fun ThemeSettingsScreen(
     val canReset = editingDraft != null && component.canResetDraft()
     val isSaveAsNew = component.isSaveAsNewMode()
 
+    // 退出回调读取即时状态，避免使用点击保存前那帧的 hasUnsavedChanges。
+    fun hasUnsavedChangesNow(): Boolean = component.editingDraft.value != null && (
+        component.hasDraftChanged() ||
+            overlayAlphaDirty ||
+            currentColorSystem != colorSystemSnapshot.value ||
+            currentSettingsState.drawContainerShadows != containerShadowsSnapshot.value
+    )
+
+    fun requestExit() {
+        if (component.deferExitUntilSaveCompletes()) return
+        if (hasUnsavedChangesNow()) {
+            showExitConfirmDialog = true
+        } else {
+            component.onGoBack()
+        }
+    }
+
     LaunchedEffect(Unit) {
         component.events.collect { event ->
             when (event) {
@@ -243,6 +260,9 @@ fun ThemeSettingsScreen(
                     originalOverlayAlpha.floatValue = latestOverlayAlpha
                     containerShadowsSnapshot.value = latestContainerShadows
                     AppToastHost.showToast(getString(R.string.theme_saved_success))
+                    if (component.consumeExitAfterSave()) {
+                        component.onGoBack()
+                    }
                 }
                 is ThemeSettingsEvent.SaveFailed ->
                     AppToastHost.showFailureToast(getString(R.string.theme_save_failed))
@@ -254,8 +274,8 @@ fun ThemeSettingsScreen(
         }
     }
 
-    BackHandler(enabled = hasUnsavedChanges) {
-        showExitConfirmDialog = true
+    BackHandler(enabled = editingDraft != null) {
+        requestExit()
     }
 
     BaseScreen(
@@ -265,13 +285,7 @@ fun ThemeSettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
         },
-        onGoBack = {
-            if (hasUnsavedChanges) {
-                showExitConfirmDialog = true
-            } else {
-                component.onGoBack()
-            }
-        },
+        onGoBack = { requestExit() },
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
@@ -459,10 +473,7 @@ fun ThemeSettingsScreen(
             cancelEnabled = editingDraft != null,
             saveEnabled = editingDraft != null && hasUnsavedChanges,
             saveText = saveText,
-            onCancel = {
-                if (hasUnsavedChanges) showExitConfirmDialog = true
-                else component.onGoBack()
-            },
+            onCancel = { requestExit() },
             onSave = {
                 // 色彩系统是即时预览(值已落盘), 保存时只把"基线"推进到当前值
                 colorSystemSnapshot.value = currentColorSystem
