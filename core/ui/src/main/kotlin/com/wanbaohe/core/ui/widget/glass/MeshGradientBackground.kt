@@ -93,7 +93,6 @@ fun MeshGradientBackground(
             val primaryContainer = scheme.primaryContainer
             val secondaryContainer = scheme.secondaryContainer
             val tertiaryContainer = scheme.tertiaryContainer
-            val surfaceContainer = scheme.surfaceContainer
             val schemePrimaryFixed = scheme.primaryFixed
             val schemePrimaryFixedDim = scheme.primaryFixedDim
             val schemeSecondaryFixed = scheme.secondaryFixed
@@ -121,7 +120,6 @@ fun MeshGradientBackground(
                 primaryContainer,
                 secondaryContainer,
                 tertiaryContainer,
-                surfaceContainer,
                 schemePrimaryFixed,
                 schemePrimaryFixedDim,
                 schemeSecondaryFixed,
@@ -158,7 +156,7 @@ fun MeshGradientBackground(
                                 schemeSecondaryFixedDim,
                             ),
                             listOf(
-                                surfaceContainer,
+                                surfaceContainerLowest,
                                 primaryContainer,
                                 secondaryContainer,
                                 surfaceContainerHigh,
@@ -186,21 +184,17 @@ fun MeshGradientBackground(
             val meshPainter = remember(meshSpec) { meshSpec.toPainter() }
             MeshGradientLayer(meshSpec, meshPainter)
 
-            val veilBrush = remember(surfaceColor, isDark) {
-                if (isDark) {
-                    Brush.verticalGradient(
-                        0.0f to surfaceColor.copy(alpha = 0.08f),
-                        0.42f to Color.Transparent,
-                        1.0f to surfaceColor.copy(alpha = 0.16f),
-                    )
-                } else {
-                    // 浅色下给中下部内容区铺一层极轻柔的雾白面纱：保留顶部氛围光晕，同时让背景稳稳退后不抢卡片。
-                    Brush.verticalGradient(
-                        0.0f to surfaceColor.copy(alpha = 0.06f),
-                        0.32f to surfaceColor.copy(alpha = 0.20f),
-                        1.0f to surfaceColor.copy(alpha = 0.28f),
-                    )
-                }
+            val meshGradientVeilMultiplier = if (isDark) 1f else 0.88f
+            val veilBrush = remember(surfaceColor, isDark, meshGradientVeilMultiplier) {
+                Brush.verticalGradient(
+                    0.0f to surfaceColor.copy(
+                        alpha = (if (isDark) 0.08f else 0.03f) * meshGradientVeilMultiplier
+                    ),
+                    0.42f to Color.Transparent,
+                    1.0f to surfaceColor.copy(
+                        alpha = (if (isDark) 0.16f else 0.07f) * meshGradientVeilMultiplier
+                    ),
+                )
             }
             Box(
                 modifier = Modifier
@@ -286,7 +280,7 @@ private fun organicMeshSpec(
 /**
  * 极简晨雾画布：2×2 超疏柔和光场，直接从当前 ColorScheme 派生。
  * 浅色下基底保持 ~93.5% 高明度冷暖柔雾，右上角给一抹主题色柔和日光晕，
- * 让清透亮白卡片自然浮起；深色下给深邃夜雾与克制的右上微光。
+ * 为主题卡片提供柔和对比；深色下给深邃夜雾与克制的右上微光。
  */
 private fun morningMistSpec(
     isDark: Boolean,
@@ -311,7 +305,7 @@ private fun morningMistSpec(
         )
     } else {
         // 浅色极简晨雾：极低饱和的冷暖浅灰白基底（~91%–93% 明度），只在边角保留一抹轻盈光晕，
-        // 让背景退后一层不抢镜，使亮白卡片和彩色卡片都能干净浮起。
+        // 让背景退后一层不抢镜，卡片仍按各自的主题容器色呈现。
         val calmMist = lerp(
             surface,
             airyColor(primaryHue, 0.07f, 0.91f, isDark = false),
@@ -442,121 +436,107 @@ private fun meshRecipe(
             rows = 2,
             columns = 3,
             hues = spread,
-            saturation = (if (isDark) 0.24f else 0.15f) * themeIntensity,
-            lightness = if (isDark) 0.17f else 0.91f,
-            jitter = 0.018f,
+            saturation = 0.26f * themeIntensity,
+            lightness = if (isDark) 0.30f else 0.84f,
+            jitter = 0.02f,
             flow = 0.10f,
-            satSpread = 0.05f,
-            lightSpread = 0.02f,
-            darkLuminanceCeiling = 0.19f,
         )
     }
     val light = !isDark
     return when (style) {
-        // 清透星云极光：浅色压低饱和度（0.20）并提亮至 90%–91%，背景退后不抢卡片，深色维持 17%–21%。
+        // 竖向薄幕：青绿和紫罗兰还在，饱和度压低，颜色本身半透明，底色透出来。
         GradientBackgroundStyle.Aurora -> recipe(
-            rows = 2, columns = 3,
-            hues = listOf(196f, 258f, 212f, 278f, 186f, 246f),
+            rows = 6, columns = 3,
+            hues = listOf(158f, 292f, 174f, 318f, 188f, 274f),
             light = light,
-            saturation = if (light) 0.20f else 0.34f,
-            lightLightness = 0.905f,
-            darkLightness = 0.17f,
-            jitter = 0.02f,
-            flow = 0.12f,
-            satSpread = if (light) 0.07f else 0.10f,
-            lightSpread = if (light) 0.02f else 0.05f,
-            darkLuminanceCeiling = 0.21f,
-            alpha = if (light) 0.78f else 0.90f,
+            saturation = if (light) 0.22f else 0.28f,
+            lightLightness = 0.86f,
+            darkLightness = 0.20f,
+            jitter = 0.03f,
+            flow = 0.20f,
+            satSpread = 0.10f,
+            lightSpread = 0.08f,
+            darkLuminanceCeiling = 0.30f,
+            alpha = if (light) 0.46f else 0.58f,
         )
-        // 只有蓝和青绿。浅色极淡海雾，深色收口为深邃海雾。
+        // 只有蓝和青绿。整体偏淡，顶点一深一浅。
         GradientBackgroundStyle.Ocean -> recipe(
-            rows = 3, columns = 3,
+            rows = 5, columns = 3,
             hues = listOf(204f, 196f, 216f, 186f, 224f),
-            light = light, saturation = if (light) 0.20f else 0.38f, lightLightness = 0.905f, darkLightness = 0.17f,
-            jitter = 0.02f, flow = 0.12f,
-            satSpread = if (light) 0.07f else 0.16f, lightSpread = if (light) 0.02f else 0.07f, darkLuminanceCeiling = 0.22f,
-            alpha = if (light) 0.80f else 1f,
+            light = light, saturation = 0.40f, lightLightness = 0.66f, darkLightness = 0.24f,
+            jitter = 0.035f, flow = 0.14f,
+            satSpread = 0.26f, lightSpread = 0.16f, darkLuminanceCeiling = 0.46f,
         )
-        // 樱粉薄雾：浅色极轻柔淡粉雾（饱和 0.19），避免大面积粉色把樱粉卡片吃掉。
+        // 樱粉铺得很淡，底色透出来，卡片才有一层可站。
+        // 少数顶点点浅叶绿，粉和叶交错，避免整屏一块粉、和卡片糊在一起。
         GradientBackgroundStyle.SakuraMist -> recipe(
-            rows = 2, columns = 3,
-            hues = listOf(346f, 352f, 338f, 356f, 344f),
-            light = light, saturation = if (light) 0.19f else 0.36f,
-            lightLightness = 0.91f, darkLightness = 0.18f,
-            jitter = 0.018f, flow = 0.10f,
-            satSpread = if (light) 0.05f else 0.12f,
-            lightSpread = if (light) 0.02f else 0.06f,
-            darkLuminanceCeiling = 0.21f,
-            alpha = if (light) 0.76f else 1f,
-            accentHue = if (light) 138f else null,
-            accentEvery = if (light) 5 else 0,
-            accentSaturation = 0.14f,
-            accentLightness = 0.92f,
-            accentAlpha = 0.30f,
-        )
-        // 薄荷、汽水蓝、青柠：清冽轻薄薄荷雾。
-        GradientBackgroundStyle.MintBreeze -> recipe(
-            rows = 2, columns = 4,
-            hues = listOf(164f, 188f, 150f, 198f, 140f, 176f),
-            light = light, saturation = if (light) 0.20f else 0.40f, lightLightness = 0.905f, darkLightness = 0.17f,
-            jitter = 0.02f, flow = 0.14f,
-            satSpread = if (light) 0.06f else 0.12f, lightSpread = if (light) 0.02f else 0.06f,
-            darkLuminanceCeiling = 0.21f,
-            alpha = if (light) 0.78f else 1f,
-        )
-        // 浅色是轻银靛薄暮，深色压到海军蓝。
-        GradientBackgroundStyle.StarryNight -> recipe(
-            rows = 4, columns = 3,
-            hues = listOf(232f, 250f, 222f, 268f, 238f),
-            light = light, saturation = if (light) 0.18f else 0.42f, lightLightness = 0.90f, darkLightness = 0.16f,
-            jitter = 0.03f, flow = 0.12f,
-            satSpread = if (light) 0.06f else 0.16f, lightSpread = if (light) 0.025f else 0.07f, darkLuminanceCeiling = 0.22f,
-            alpha = if (light) 0.80f else 1f,
-        )
-        // 紫罗兰到丁香柔光：浅色克制清透紫雾，深色统一收口避免背景过亮。
-        GradientBackgroundStyle.Lavender -> recipe(
             rows = 3, columns = 4,
+            hues = listOf(346f, 352f, 338f, 356f, 344f),
+            light = light, saturation = if (light) 0.36f else 0.42f,
+            lightLightness = 0.92f, darkLightness = 0.30f,
+            jitter = 0.02f, flow = 0.10f,
+            satSpread = if (light) 0.04f else 0.16f,
+            lightSpread = if (light) 0.01f else 0.10f,
+            darkLuminanceCeiling = 0.40f,
+            alpha = if (light) 0.42f else 1f,
+            accentHue = if (light) 132f else null,
+            accentEvery = if (light) 5 else 0,
+            accentSaturation = 0.16f,
+            accentLightness = 0.92f,
+            accentAlpha = 0.22f,
+        )
+        // 薄荷、汽水蓝、青柠、一点柠檬。
+        GradientBackgroundStyle.MintBreeze -> recipe(
+            rows = 3, columns = 5,
+            hues = listOf(164f, 188f, 146f, 200f, 86f, 54f),
+            light = light, saturation = 0.50f, lightLightness = 0.74f, darkLightness = 0.28f,
+            jitter = 0.045f, flow = 0.18f,
+        )
+        // 浅色是银靛薄暮，深色压到海军蓝。夜色里也要有亮斑和暗块。
+        GradientBackgroundStyle.StarryNight -> recipe(
+            rows = 5, columns = 4,
+            hues = listOf(232f, 250f, 222f, 268f, 238f),
+            light = light, saturation = if (light) 0.34f else 0.48f, lightLightness = 0.56f, darkLightness = 0.22f,
+            jitter = 0.08f, flow = 0.12f,
+            satSpread = 0.22f, lightSpread = 0.12f, darkLuminanceCeiling = 0.38f,
+        )
+        // 一整片紫罗兰到丁香。淡底上让饱和的紫和近白的紫交错。
+        GradientBackgroundStyle.Lavender -> recipe(
+            rows = 3, columns = 5,
             hues = listOf(276f, 288f, 264f, 302f, 252f),
-            light = light, saturation = if (light) 0.20f else 0.34f, lightLightness = 0.905f, darkLightness = 0.18f,
-            jitter = 0.02f, flow = 0.12f,
-            satSpread = if (light) 0.07f else 0.16f, lightSpread = if (light) 0.02f else 0.07f, darkLuminanceCeiling = 0.22f,
-            alpha = if (light) 0.78f else 1f,
+            light = light, saturation = 0.34f, lightLightness = 0.76f, darkLightness = 0.34f,
+            jitter = 0.025f, flow = 0.12f,
+            satSpread = 0.28f, lightSpread = 0.16f, darkLuminanceCeiling = 0.50f,
         )
-        // 玫瑰、琥珀、金色：轻柔晨曦暖光。
+        // 玫瑰、琥珀、金色。比焦糖更淡，顶点从近白到较饱和交错。
         GradientBackgroundStyle.Sunset -> recipe(
-            rows = 2, columns = 3,
+            rows = 3, columns = 4,
             hues = listOf(348f, 24f, 42f, 8f, 32f),
-            light = light, saturation = if (light) 0.20f else 0.34f, lightLightness = 0.905f, darkLightness = 0.19f,
-            jitter = 0.02f, flow = 0.12f,
-            satSpread = if (light) 0.07f else 0.16f, lightSpread = if (light) 0.02f else 0.07f, darkLuminanceCeiling = 0.22f,
-            alpha = if (light) 0.78f else 1f,
+            light = light, saturation = 0.32f, lightLightness = 0.78f, darkLightness = 0.36f,
+            jitter = 0.025f, flow = 0.14f,
+            satSpread = 0.28f, lightSpread = 0.16f, darkLuminanceCeiling = 0.50f,
         )
-        // 蜜桃、琥珀、焦糖，全在暖色里：温润奶油暖雾。
+        // 蜜桃、琥珀、焦糖，全在暖色里。淡的蜂蜜和深的焦糖相邻。
         GradientBackgroundStyle.WarmGlow -> recipe(
-            rows = 2, columns = 3,
-            hues = listOf(24f, 36f, 16f, 44f, 28f),
-            light = light, saturation = if (light) 0.19f else 0.38f, lightLightness = 0.905f, darkLightness = 0.18f,
-            jitter = 0.02f, flow = 0.12f,
-            satSpread = if (light) 0.06f else 0.16f, lightSpread = if (light) 0.02f else 0.07f, darkLuminanceCeiling = 0.22f,
-            alpha = if (light) 0.78f else 1f,
+            rows = 3, columns = 4,
+            hues = listOf(22f, 34f, 12f, 42f, 4f),
+            light = light, saturation = 0.44f, lightLightness = 0.72f, darkLightness = 0.34f,
+            jitter = 0.035f, flow = 0.15f,
+            satSpread = 0.26f, lightSpread = 0.15f, darkLuminanceCeiling = 0.48f,
         )
         // 电青、品红、紫罗兰、荧光绿，饱和度最高。
         GradientBackgroundStyle.NeonCyber -> recipe(
-            rows = 4, columns = 4,
+            rows = 5, columns = 5,
             hues = listOf(178f, 318f, 268f, 142f, 198f, 332f),
-            light = light, saturation = if (light) 0.44f else 0.72f, lightLightness = 0.84f, darkLightness = 0.21f,
-            jitter = 0.04f, flow = 0.20f,
-            darkLuminanceCeiling = 0.25f,
-            alpha = if (light) 0.82f else 1f,
+            light = light, saturation = 0.84f, lightLightness = 0.62f, darkLightness = 0.30f,
+            jitter = 0.07f, flow = 0.24f,
         )
         // 色环铺满，网格最密，就是现在这种溢彩。
         GradientBackgroundStyle.PrismFlow -> recipe(
-            rows = 4, columns = 5,
+            rows = 4, columns = 6,
             hues = listOf(12f, 200f, 48f, 276f, 160f, 328f, 92f, 232f),
-            light = light, saturation = if (light) 0.42f else 0.68f, lightLightness = 0.86f, darkLightness = 0.20f,
-            jitter = 0.04f, flow = 0.24f,
-            darkLuminanceCeiling = 0.25f,
-            alpha = if (light) 0.82f else 1f,
+            light = light, saturation = 0.80f, lightLightness = 0.70f, darkLightness = 0.28f,
+            jitter = 0.08f, flow = 0.30f,
         )
         GradientBackgroundStyle.Classic,
         GradientBackgroundStyle.MorningMist,

@@ -192,7 +192,7 @@ internal fun glassVeil(
         }
         val hueBase = when {
             isControl -> if (hasWallpaper) 0.05f else 0.03f
-            isLight && hasWallpaper -> 0.10f
+            isLight && hasWallpaper -> 0.12f
             isLight -> 0.05f
             hasWallpaper -> 0.12f
             else -> 0.06f
@@ -204,26 +204,18 @@ internal fun glassVeil(
             isLight -> lerp(hued, scrimColor, (step * 0.12f).coerceAtMost(0.02f))
             else -> lerp(hued, primaryContainer, (step * 0.24f).coerceAtMost(0.08f))
         }
-        // 统一四层光学色阶模型（L0 画布 / L1 中性卡片 / L2 卡片内中性控件 / L3 彩色或选中态）：
-        // - 浅色 L1 卡片：向上提亮为清透白霜，配合 L0 84%–87% 柔雾画布自然浮起；
-        // - 浅色 L2 中性控件：不叠白霜，改用低透明 onSurface+surfaceTint 微沉底，彻底解决白卡内白胶囊顺色；
-        // - 深色 L1/L2：摒弃沉闷黑霜，改用极薄微光白霜逐级提亮（L0 < L1 < L2 < L3），深色同样通透立体；
-        // - L3 彩色/选中态：压低白霜并提升染色占比，保证跨主题色彩鲜活且文字高对比。
-        val isNeutralCard = !isControl && hueRoom > 0.35f
+        // 卡片继承调用方传入的 M3 容器色，白霜只保留轻微的玻璃质感，不替代主题色。
+        // 浅色中性控件不叠白霜，改用低透明 onSurface+surfaceTint 微沉底，避免与卡片顺色。
         val isNeutralControl = isControl && hueRoom > 0.35f
         val frostStrength = when {
             isNeutralControl && isLight -> 0f
             isNeutralControl -> if (hasWallpaper) 0.11f else 0.09f
             isControl && isLight -> 0.18f
             isControl -> 0.04f
-            // 浅色中性卡与彩色卡都先铺一层清透白霜托底，隔绝背景透色，让前景卡片干净亮起。
-            isLight && hasWallpaper && isNeutralCard -> 0.78f
-            isLight && hasWallpaper -> 0.56f
-            isLight && plain && isNeutralCard -> 0.42f
-            isLight && plain -> 0.24f
-            isNeutralCard && hasWallpaper -> 0.10f
-            isNeutralCard -> 0.08f
-            else -> 0.04f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.12f else 0.08f
+            isLight && plain -> 0.16f
+            hasWallpaper -> 0.14f
+            else -> 0.12f
         }
         val frostAlpha = (frostStrength * weight * liquidScale).coerceIn(
             0f,
@@ -232,11 +224,10 @@ internal fun glassVeil(
                 isNeutralControl -> 0.14f
                 isControl && isLight -> 0.22f
                 isControl -> 0.08f
-                isLight && hasWallpaper && isNeutralCard -> 0.84f
-                isLight && hasWallpaper -> 0.62f
-                isLight -> 0.46f
-                isNeutralCard -> 0.13f
-                else -> 0.08f
+                isLight && hasWallpaper -> 0.18f
+                isLight -> 0.32f
+                hasWallpaper -> 0.26f
+                else -> 0.22f
             },
         )
         val tintStrength = when {
@@ -248,14 +239,10 @@ internal fun glassVeil(
             isControl && isLight -> 0.58f
             isControl && plain -> 0.46f
             isControl -> 0.48f
-            isLight && hasWallpaper && isNeutralCard -> 0.06f
-            isLight && hasWallpaper -> 0.44f
-            isLight && plain && isNeutralCard -> 0.14f
-            isLight && plain -> 0.48f
-            isNeutralCard && hasWallpaper -> 0.36f
-            isNeutralCard -> 0.34f
-            hasWallpaper -> 0.46f
-            else -> 0.42f
+            isLight && hasWallpaper -> 0.40f
+            isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
+            hasWallpaper -> 0.40f
+            else -> 0.36f
         }
         val tintColorBase = if (isNeutralControl && isLight) {
             lerp(onSurface, surfaceTint, 0.28f)
@@ -269,11 +256,10 @@ internal fun glassVeil(
                 isNeutralControl -> 0.34f
                 isControl && isLight -> 0.70f
                 isControl -> 0.60f
-                isLight && hasWallpaper && isNeutralCard -> 0.10f
-                isLight && hasWallpaper -> 0.52f
-                isLight -> 0.56f
-                isNeutralCard -> 0.46f
-                else -> 0.58f
+                isLight && hasWallpaper -> 0.54f
+                isLight -> 0.50f
+                hasWallpaper -> 0.54f
+                else -> 0.46f
             },
         )
         val tintAlpha = if (isNeutralControl && isLight) {
@@ -287,7 +273,7 @@ internal fun glassVeil(
                 isLight = isLight,
             )
         }
-        // 定向镜面高光：浅色微沉控件改用极克制轮廓避免白卡内白边发虚，深色卡片与控件保持清晰微光边。
+        // 定向镜面高光：浅色微沉控件使用极克制轮廓避免边线发虚，深色卡片与控件保持清晰微光边。
         val rimBase = when {
             isNeutralControl && isLight -> lerp(onSurface, surfaceTint, 0.30f)
             isLight -> lerp(Color.White, surfaceTint, 0.04f)
@@ -304,7 +290,7 @@ internal fun glassVeil(
             alpha = (if (isLight) 0.56f else 0.20f) * rimStrength * controlRimScale,
         )
         // 极柔扩散环境浮起影：受 drawContainerShadows 全局开关控制，带微微主题色温，
-        // 仅绘于浅色独立卡片外侧，让白卡与彩卡在同一高度自然浮起。
+        // 仅绘于浅色独立卡片外侧，不改变卡片自身的主题配色。
         val ambientShadow = if (drawCardShadows && isLight && hasWallpaper && contour && enabled && !isControl) {
             lerp(scrimColor, surfaceTint, 0.24f).copy(alpha = 0.11f)
         } else {

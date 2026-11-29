@@ -92,26 +92,25 @@ data class AppThemePreset(
 
         /**
          * 默认主题「千色千面」(壁纸动态取色)。
-         * 保留每台设备独一无二的动态取色，同时默认开启「动态极简晨雾画布 + 轻量清透玻璃」
-         * （不开启实时模糊/折射，兼顾首屏 120fps 流畅度与清透高级感）。
+         * 刻意不带玻璃透明: 首启要的是流畅, 玻璃是用户自己到主题设置里打开的加特效。
+         * 其余内置预设保留各自的玻璃观感(卡片上有透明角标提示), 由用户主动点选。
          */
         val Default = AppThemePreset(
             id = "builtin_dynamic",
             name = "千色千面",
             colorTupleString = "",
             isDynamicColors = true,
-            isGlassmorphismEnabled = true,
+            isGlassmorphismEnabled = false,
             isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
-            glassBaseAlpha = 0.80f,
-            glassBorderAlpha = 0.38f,
+            isMeshGradientBackgroundEnabled = false,
+            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
+            glassBaseAlpha = 1.0f,
             isBuiltin = true,
         )
 
         /**
-         * 品牌紫 + 冰青，底色提亮为清透冷雾白，配 2×3 柔和星云极光画布。
-         * 清透玻璃开、液态玻璃关，日夜跟随系统。
+         * 品牌紫 + 冰青，背景用极光（青绿光幕和紫罗兰），跟这两色是同一族。
+         * 磨砂玻璃开、液态玻璃关，日夜跟随系统。
          */
         val LogoTheme = AppThemePreset(
             id = "builtin_logo",
