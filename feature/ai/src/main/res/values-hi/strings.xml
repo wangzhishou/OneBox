@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">list पेजिनेशन ऑफ़सेट; पिछले परिणाम के next_offset से अगला पृष्ठ लोड करें।</string>
     <string name="agent_tool_manage_todo_param_query">वैकल्पिक कीवर्ड, कार्य शीर्षक, नोट्स और टैग खोजता है।</string>
     <string name="agent_tool_unknown_action_with_options">अज्ञात ऑपरेशन: %1$s, उपलब्ध: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">फ़ाइलों का बैच नाम बदलें</string>
+    <string name="agent_tool_batch_rename_summary">उपसर्ग/प्रत्यय, क्रम संख्या, रेगेक्स/वाइल्डकार्ड या एक्सटेंशन नियमों से पूर्वावलोकन और पूर्ववत के साथ बैच नाम बदलें</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>बैच नाम बदलें</item>
+        <item>नाम बदलें</item>
+        <item>क्रम संख्या</item>
+        <item>एक्सटेंशन</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Download की फ़ोटो को IMG_001, IMG_002 में बदलें</item>
+        <item>सभी .JPG एक्सटेंशन को .jpg में बदलें</item>
+    </string-array>
+
 </resources>

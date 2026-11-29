@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">إزاحة ترقيم صفحات list؛ استخدم next_offset من النتيجة السابقة لمتابعة التصفح.</string>
     <string name="agent_tool_manage_todo_param_query">كلمات مفتاحية اختيارية، تبحث في عناوين المهام والملاحظات والوسوم.</string>
     <string name="agent_tool_unknown_action_with_options">عملية غير معروفة: %1$s، المتاح: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">إعادة تسمية الملفات جماعياً</string>
+    <string name="agent_tool_batch_rename_summary">إعادة تسمية الملفات بقواعد البادئة/اللاحقة أو الترقيم أو Regex أو الامتداد مع معاينة وتراجع</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>إعادة تسمية جماعية</item>
+        <item>إعادة تسمية</item>
+        <item>ترقيم</item>
+        <item>امتداد</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>إعادة تسمية الصور في Download إلى IMG_001 وIMG_002</item>
+        <item>تحويل جميع امتدادات .JPG إلى .jpg</item>
+    </string-array>
+
 </resources>

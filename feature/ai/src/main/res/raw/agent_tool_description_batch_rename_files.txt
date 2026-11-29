@@ -1,0 +1,12 @@
+批量重命名文件工具，支持预览（preview）、执行（execute）和撤销（undo）。
+
+核心能力：
+1. 规则重命名：统一前缀/后缀、查找替换、序号递增（如 IMG_001、IMG_002）或模板（{name}、{index:03d}、{date:yyyyMMdd}）
+2. 通配符（*、?）与正则表达式（支持 $1/$2 捕获组）匹配替换
+3. 批量修改扩展名或统一扩展名大小写
+4. 执行前必须先调用 action="preview" 生成新旧文件名对照清单并检查同名冲突，待用户确认后再调用 action="execute"
+5. 支持通过 action="undo"（可指定 batch_id 或默认撤销最近一次）一键恢复原始文件名
+
+使用规范：
+- 整理目录或批量改名时，先 preview 展示计划与冲突项，不要未经预览直接 execute。
+- 支持通过 directory_uri + glob_pattern 批量处理整个文件夹，或传入 file_uris 指定文件列表。

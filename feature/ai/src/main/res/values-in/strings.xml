@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">Offset halaman list; gunakan next_offset dari hasil sebelumnya untuk melanjutkan halaman.</string>
     <string name="agent_tool_manage_todo_param_query">Kata kunci opsional, mencari judul tugas, catatan, dan tag.</string>
     <string name="agent_tool_unknown_action_with_options">Operasi tidak dikenal: %1$s, tersedia: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Ubah Nama File Massal</string>
+    <string name="agent_tool_batch_rename_summary">Ubah nama file secara massal dengan awalan/akhiran, nomor urut, regex/wildcard, atau ekstensi disertai pratinjau dan urungkan</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>ubah nama massal</item>
+        <item>ubah nama</item>
+        <item>nomor urut</item>
+        <item>ekstensi</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Ubah nama foto di Download menjadi IMG_001, IMG_002</item>
+        <item>Ubah semua ekstensi .JPG menjadi .jpg</item>
+    </string-array>
+
 </resources>

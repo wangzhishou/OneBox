@@ -60,6 +60,9 @@ import com.shifenmiao.model.file.AgentSearchContextParams
 import com.shifenmiao.model.file.AgentSearchFileData
 import com.shifenmiao.model.file.AgentSearchFileParams
 import com.shifenmiao.model.file.AgentStatFileData
+import com.shifenmiao.model.file.AgentBatchRenameData
+import com.shifenmiao.model.file.AgentBatchRenameItemData
+import com.shifenmiao.model.file.AgentBatchRenameParams
 import com.shifenmiao.model.file.AgentUnzipFileData
 import com.shifenmiao.model.file.AgentUnzipFileItem
 import com.shifenmiao.model.file.AgentUnzipFileParams
@@ -67,6 +70,15 @@ import com.shifenmiao.model.file.AgentWorkspaceRootItem
 import com.shifenmiao.model.file.AgentWorkspaceRootsData
 import com.t8rin.imagetoolbox.core.data.utils.SafUriUtils
 import com.wanbaohe.file.browser.model.FileItem
+import com.wanbaohe.file.browser.rename.BatchRenameEngine
+import com.wanbaohe.file.browser.rename.BatchRenameExecutor
+import com.wanbaohe.file.browser.rename.BatchRenameRule
+import com.wanbaohe.file.browser.rename.BatchRenameSource
+import com.wanbaohe.file.browser.rename.CaseTransform
+import com.wanbaohe.file.browser.rename.ConflictPolicy
+import com.wanbaohe.file.browser.rename.ExtensionMode
+import com.wanbaohe.file.browser.rename.MatchMode
+import com.wanbaohe.file.browser.rename.SequencePosition
 import com.wanbaohe.file.browser.utils.FileHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +96,7 @@ import javax.inject.Singleton
 class AgentFileServiceImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fileHelper: FileHelper,
+    private val batchRenameExecutor: BatchRenameExecutor,
     private val appWorkspaceResolver: AppWorkspaceResolver,
 ) : AgentFileService {
 
@@ -614,6 +627,272 @@ class AgentFileServiceImpl @Inject constructor(
                 }
             }.getOrElse {
                 AgentFileOperationResult.Error(it.message ?: "File operation failed")
+            }
+        }
+    }
+
+    override suspend fun batchRenameFiles(params: AgentBatchRenameParams): AgentFileOperationResult<AgentBatchRenameData> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                if (params.action == "undo") {
+                    val tx = params.batchId?.takeIf { it.isNotBlank() }?.let(batchRenameExecutor::getTransaction)
+                        ?: batchRenameExecutor.getLastTransaction()
+                    val res = batchRenameExecutor.undo(params.batchId)
+                    val firstParent = tx?.entries?.firstOrNull()?.oldUri?.let(::resolveLocalFile)?.parentFile
+                    if (res.failedCount > 0 || res.errors.isNotEmpty()) {
+                        if (res.batchId != null && res.entries.isNotEmpty()) {
+                            return@withContext AgentFileOperationResult.Success(
+                                AgentBatchRenameData(
+                                    action = "undo",
+                                    success = false,
+                                    directoryUri = firstParent?.toFileUriString(),
+                                    displayPath = firstParent?.absolutePath,
+                                    batchId = res.batchId,
+                                    totalCount = tx?.entries?.size ?: res.entries.size,
+                                    changedCount = res.entries.size,
+                                    renamedCount = res.renamedCount,
+                                    failedCount = res.failedCount,
+                                    items = res.entries.map { entry ->
+                                        AgentBatchRenameItemData(
+                                            oldUri = entry.oldUri,
+                                            newUri = entry.newUri,
+                                            oldName = entry.oldName,
+                                            newName = entry.newName,
+                                            status = "UNRECOVERED",
+                                        )
+                                    },
+                                    errors = res.errors,
+                                )
+                            )
+                        }
+                        return@withContext errorResult(res.errors.joinToString("; ").ifBlank { "Undo failed" })
+                    }
+                    return@withContext AgentFileOperationResult.Success(
+                        AgentBatchRenameData(
+                            action = "undo",
+                            success = true,
+                            directoryUri = firstParent?.toFileUriString(),
+                            displayPath = firstParent?.absolutePath,
+                            batchId = tx?.batchId,
+                            totalCount = res.entries.size,
+                            changedCount = res.entries.size,
+                            renamedCount = res.renamedCount,
+                            items = res.entries.map { entry ->
+                                AgentBatchRenameItemData(
+                                    oldUri = entry.oldUri,
+                                    newUri = entry.newUri,
+                                    oldName = entry.oldName,
+                                    newName = entry.newName,
+                                    status = "RESTORED",
+                                )
+                            },
+                        )
+                    )
+                }
+
+                val targetFiles: List<File>
+                val parentDir: File
+                val requestedFileUris = params.fileUris
+                if (!requestedFileUris.isNullOrEmpty()) {
+                    val resolved = mutableListOf<File>()
+                    for (rawUri in requestedFileUris) {
+                        val file = resolveExistingFile(rawUri)
+                            ?: return@withContext errorResult("File not found or cannot be resolved: $rawUri")
+                        resolved += file
+                    }
+                    val distinctParents = resolved.map {
+                        it.parentFile?.canonicalFile
+                            ?: return@withContext errorResult("Target file has no parent directory: ${it.absolutePath}")
+                    }.distinct()
+                    if (distinctParents.size > 1) {
+                        return@withContext errorResult(
+                            "All file_uris must be in the same directory (found ${distinctParents.size} directories)"
+                        )
+                    }
+                    parentDir = distinctParents.first()
+                    targetFiles = resolved
+                } else {
+                    val dir = resolveDirectoryOrDefault(params.directoryUri)
+                        ?: return@withContext errorResult("Unable to resolve directory_uri to local file path")
+                    if (!dir.exists() || !dir.isDirectory) {
+                        return@withContext errorResult("Directory does not exist: ${dir.absolutePath}")
+                    }
+                    parentDir = dir
+                    val globRegex = params.globPattern?.takeIf { it.isNotBlank() }?.let {
+                        runCatching { Pattern.compile(globToRegex(it), Pattern.CASE_INSENSITIVE) }.getOrElse { err ->
+                            return@withContext errorResult(err.message ?: "Invalid glob_pattern")
+                        }
+                    }
+                    targetFiles = dir.listFiles().orEmpty()
+                        .filter { child ->
+                            val typeOk = child.isFile || (child.isDirectory && params.includeDirectories)
+                            val globOk = globRegex == null || globRegex.matcher(child.name).matches()
+                            typeOk && globOk
+                        }
+                }
+
+                val sortedFiles = when (params.sortBy.lowercase(Locale.ROOT)) {
+                    "date" -> targetFiles.sortedBy { it.lastModified() }
+                    "size" -> targetFiles.sortedBy { it.length() }
+                    else -> targetFiles.sortedBy { it.name.lowercase(Locale.ROOT) }
+                }
+
+                val rule = BatchRenameRule(
+                    findPattern = params.findPattern,
+                    replaceWith = params.replaceWith,
+                    matchMode = when (params.matchMode.lowercase(Locale.ROOT)) {
+                        "wildcard" -> MatchMode.WILDCARD
+                        "regex" -> MatchMode.REGEX
+                        else -> MatchMode.LITERAL
+                    },
+                    caseSensitive = params.caseSensitive,
+                    prefix = params.prefix,
+                    suffix = params.suffix,
+                    useSequence = params.useSequence,
+                    sequenceStart = params.sequenceStart,
+                    sequenceStep = params.sequenceStep,
+                    sequencePadding = params.sequencePadding,
+                    sequencePosition = when (params.sequencePosition.lowercase(Locale.ROOT)) {
+                        "prefix" -> SequencePosition.PREFIX
+                        "replace_name" -> SequencePosition.REPLACE_NAME
+                        else -> SequencePosition.SUFFIX
+                    },
+                    sequenceSeparator = params.sequenceSeparator,
+                    template = params.template,
+                    extensionMode = when (params.extensionMode.lowercase(Locale.ROOT)) {
+                        "replace" -> ExtensionMode.REPLACE
+                        "lowercase" -> ExtensionMode.LOWERCASE
+                        "uppercase" -> ExtensionMode.UPPERCASE
+                        else -> ExtensionMode.KEEP
+                    },
+                    newExtension = params.newExtension,
+                    caseTransform = when (params.caseTransform.lowercase(Locale.ROOT)) {
+                        "lowercase" -> CaseTransform.LOWERCASE
+                        "uppercase" -> CaseTransform.UPPERCASE
+                        "title_case" -> CaseTransform.TITLE_CASE
+                        else -> CaseTransform.NONE
+                    },
+                    conflictPolicy = when (params.conflictPolicy.lowercase(Locale.ROOT)) {
+                        "auto_number" -> ConflictPolicy.AUTO_NUMBER
+                        "skip" -> ConflictPolicy.SKIP
+                        else -> ConflictPolicy.BLOCK
+                    },
+                )
+
+                val sources = sortedFiles.map { file ->
+                    BatchRenameSource(
+                        id = file.toFileUriString(),
+                        name = file.name,
+                        isDirectory = file.isDirectory,
+                        lastModifiedMillis = file.lastModified(),
+                    )
+                }
+                val existingSiblingNames = parentDir.listFiles().orEmpty().mapTo(mutableSetOf()) { it.name }
+                val plan = BatchRenameEngine.plan(
+                    sources = sources,
+                    rule = rule,
+                    existingDirectoryNames = existingSiblingNames,
+                )
+
+                if (params.action == "preview") {
+                    return@withContext AgentFileOperationResult.Success(
+                        AgentBatchRenameData(
+                            action = "preview",
+                            directoryUri = parentDir.toFileUriString(),
+                            displayPath = parentDir.absolutePath,
+                            totalCount = plan.items.size,
+                            changedCount = plan.changedCount,
+                            unchangedCount = plan.unchangedCount,
+                            conflictCount = plan.conflictCount,
+                            invalidCount = plan.invalidCount,
+                            skippedCount = plan.skippedCount,
+                            canExecute = plan.canExecute,
+                            patternError = plan.patternError,
+                            items = plan.items.take(200).map { item ->
+                                AgentBatchRenameItemData(
+                                    oldUri = item.id,
+                                    oldName = item.oldName,
+                                    newName = item.newName,
+                                    status = item.status.name,
+                                    conflictReason = item.conflictReason,
+                                )
+                            },
+                        )
+                    )
+                }
+
+                if (plan.patternError != null) {
+                    return@withContext errorResult(plan.patternError!!)
+                }
+
+                val uriById = sortedFiles.associate { it.toFileUriString() to it.toFileUri() }
+                val execResult = batchRenameExecutor.execute(plan, uriById)
+                if (execResult.failedCount > 0 || execResult.errors.isNotEmpty()) {
+                    if (execResult.batchId != null && execResult.entries.isNotEmpty()) {
+                        return@withContext AgentFileOperationResult.Success(
+                            AgentBatchRenameData(
+                                action = "execute",
+                                success = false,
+                                directoryUri = parentDir.toFileUriString(),
+                                displayPath = parentDir.absolutePath,
+                                batchId = execResult.batchId,
+                                totalCount = plan.items.size,
+                                changedCount = plan.changedCount,
+                                renamedCount = execResult.renamedCount,
+                                failedCount = execResult.failedCount,
+                                unchangedCount = plan.unchangedCount,
+                                conflictCount = plan.conflictCount,
+                                invalidCount = plan.invalidCount,
+                                skippedCount = execResult.skippedCount,
+                                canExecute = false,
+                                items = execResult.entries.take(200).map { entry ->
+                                    AgentBatchRenameItemData(
+                                        oldUri = entry.oldUri,
+                                        newUri = entry.newUri,
+                                        oldName = entry.oldName,
+                                        newName = entry.newName,
+                                        status = "UNRECOVERED",
+                                    )
+                                },
+                                errors = execResult.errors,
+                            )
+                        )
+                    }
+                    return@withContext errorResult(
+                        execResult.errors.joinToString("; ").ifBlank { "Batch rename failed" }
+                    )
+                }
+
+                AgentFileOperationResult.Success(
+                    AgentBatchRenameData(
+                        action = "execute",
+                        success = true,
+                        directoryUri = parentDir.toFileUriString(),
+                        displayPath = parentDir.absolutePath,
+                        batchId = execResult.batchId,
+                        totalCount = plan.items.size,
+                        changedCount = plan.changedCount,
+                        renamedCount = execResult.renamedCount,
+                        failedCount = 0,
+                        unchangedCount = plan.unchangedCount,
+                        conflictCount = plan.conflictCount,
+                        invalidCount = plan.invalidCount,
+                        skippedCount = execResult.skippedCount,
+                        canExecute = plan.canExecute,
+                        items = execResult.entries.take(200).map { entry ->
+                            AgentBatchRenameItemData(
+                                oldUri = entry.oldUri,
+                                newUri = entry.newUri,
+                                oldName = entry.oldName,
+                                newName = entry.newName,
+                                status = "RENAMED",
+                            )
+                        },
+                        errors = execResult.errors,
+                    )
+                )
+            }.getOrElse {
+                AgentFileOperationResult.Error(it.message ?: "Batch rename failed")
             }
         }
     }

@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">Deslocamento de paginação de list; use o next_offset do resultado anterior para continuar.</string>
     <string name="agent_tool_manage_todo_param_query">Palavra-chave opcional, pesquisa título, notas e tags das tarefas.</string>
     <string name="agent_tool_unknown_action_with_options">Operação desconhecida: %1$s, disponíveis: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Renomear arquivos em lote</string>
+    <string name="agent_tool_batch_rename_summary">Renomeia arquivos por prefixo/sufixo, numeração, regex/curinga ou extensão com prévia e desfazer</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>renomear em lote</item>
+        <item>renomear</item>
+        <item>numeração</item>
+        <item>extensão</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Renomear fotos em Download para IMG_001, IMG_002</item>
+        <item>Trocar todas as extensões .JPG para .jpg</item>
+    </string-array>
+
 </resources>

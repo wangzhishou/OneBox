@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">Смещение страницы list; используйте next_offset из предыдущего результата для продолжения.</string>
     <string name="agent_tool_manage_todo_param_query">Необязательные ключевые слова для поиска по заголовку, заметкам и тегам задач.</string>
     <string name="agent_tool_unknown_action_with_options">Неизвестная операция: %1$s, доступны: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Пакетное переименование файлов</string>
+    <string name="agent_tool_batch_rename_summary">Пакетное переименование файлов по правилам, маске/regex, нумерации или расширению с предпросмотром и отменой</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>пакетное переименование</item>
+        <item>переименовать</item>
+        <item>нумерация</item>
+        <item>расширение</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Переименовать фото в Download в IMG_001, IMG_002</item>
+        <item>Заменить все расширения .JPG на .jpg</item>
+    </string-array>
+
 </resources>

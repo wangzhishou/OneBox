@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">list のページングオフセット。前回の結果の next_offset を使って続きを取得します。</string>
     <string name="agent_tool_manage_todo_param_query">任意のキーワード。タスクのタイトル、メモ、タグを検索します。</string>
     <string name="agent_tool_unknown_action_with_options">不明な操作: %1$s。使用可能: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">ファイル一括リネーム</string>
+    <string name="agent_tool_batch_rename_summary">接頭辞・接尾辞、連番、正規表現・ワイルドカード、拡張子ルールでプレビュー・元に戻す付きの一括リネームを実行</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>一括リネーム</item>
+        <item>ファイル名変更</item>
+        <item>連番</item>
+        <item>拡張子</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Download フォルダの画像を IMG_001、IMG_002 に一括リネーム</item>
+        <item>現在のフォルダの .JPG を小文字 .jpg に統一</item>
+    </string-array>
+
 </resources>

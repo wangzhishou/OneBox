@@ -61,12 +61,15 @@ fun RecentAccessList(
             ) {
                 items(
                     items = items,
-                    key = { it.uri.toString() }
+                    key = { it.uri.toString() },
+                    contentType = { if (it.accessType == "folder") "recent_dir" else "recent_file" }
                 ) { item ->
                     RecentAccessListItem(
                         item = item,
                         onClick = { onItemClick(item.uri) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem()
                     )
                 }
             }
@@ -82,11 +85,13 @@ fun RecentAccessList(
             ) {
                 items(
                     items = items,
-                    key = { it.uri.toString() }
+                    key = { it.uri.toString() },
+                    contentType = { if (it.accessType == "folder") "recent_grid_dir" else "recent_grid_file" }
                 ) { item ->
                     RecentAccessGridItem(
                         item = item,
-                        onClick = { onItemClick(item.uri) }
+                        onClick = { onItemClick(item.uri) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }

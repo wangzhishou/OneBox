@@ -22,14 +22,13 @@ package com.wanbaohe.file.browser.prefs
 import android.content.Context
 import android.net.Uri
 import com.wanbaohe.file.browser.model.FileBrowserViewMode
+import com.wanbaohe.file.browser.model.SortConfig
+import com.wanbaohe.file.browser.model.SortOrder
+import com.wanbaohe.file.browser.model.SortType
 import com.wanbaohe.file.browser.screenLogic.FileBrowserComponent
 
 /**
- * Tiny persistence for FileBrowser UI state.
- *
- * Goals:
- * - Zero new dependencies
- * - Safe defaults and easy to remove/replace later
+ * Lightweight persistence for FileBrowser UI state.
  */
 internal class FileBrowserPrefs(
     context: Context
@@ -64,10 +63,38 @@ internal class FileBrowserPrefs(
         return runCatching { FileBrowserViewMode.valueOf(raw) }.getOrElse { default }
     }
 
+    fun saveSortConfig(config: SortConfig) {
+        prefs.edit()
+            .putString(KEY_SORT_TYPE, config.type.name)
+            .putString(KEY_SORT_ORDER, config.order.name)
+            .apply()
+    }
+
+    fun loadSortConfig(): SortConfig {
+        val type = prefs.getString(KEY_SORT_TYPE, null)
+            ?.let { runCatching { SortType.valueOf(it) }.getOrNull() }
+            ?: SortType.NAME
+        val order = prefs.getString(KEY_SORT_ORDER, null)
+            ?.let { runCatching { SortOrder.valueOf(it) }.getOrNull() }
+            ?: SortOrder.ASCENDING
+        return SortConfig(type = type, order = order)
+    }
+
+    fun saveShowHiddenFiles(show: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_HIDDEN_FILES, show).apply()
+    }
+
+    fun loadShowHiddenFiles(): Boolean {
+        return prefs.getBoolean(KEY_SHOW_HIDDEN_FILES, false)
+    }
+
     private companion object {
         private const val PREFS_NAME = "file_browser_prefs"
         private const val KEY_LAST_DESTINATION = "last_destination"
         private const val KEY_LAST_WORKSPACE_URI = "last_workspace_uri"
         private const val KEY_VIEW_MODE = "view_mode"
+        private const val KEY_SORT_TYPE = "sort_type"
+        private const val KEY_SORT_ORDER = "sort_order"
+        private const val KEY_SHOW_HIDDEN_FILES = "show_hidden_files"
     }
 }

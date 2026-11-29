@@ -32,8 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,20 +50,21 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileItem
 import com.wanbaohe.file.browser.utils.FileIconProvider
+import com.wanbaohe.file.browser.utils.MediaExtensionUtils
 import java.text.SimpleDateFormat
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+
+private val FILE_DATE_FORMAT = ThreadLocal.withInitial {
+    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+}
 
 /**
  * Individual file item in the list
- *
- * @param item The file item to display
- * @param onClick Callback when the item is clicked
- * @param modifier Modifier for the composable
  */
 @Composable
 fun FileListItem(
@@ -124,42 +123,18 @@ fun FileListItem(
     }
 }
 
-/**
- * Check if the file is an image that can show thumbnail
- */
-private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
-private val VIDEO_EXTENSIONS = setOf("mp4", "mkv", "avi", "mov", "webm", "flv", "wmv", "3gp")
-private val FILE_DATE_FORMAT = ThreadLocal.withInitial {
-    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-}
-
-private fun isImageFile(mimeType: String?, extension: String): Boolean {
-    if (mimeType?.startsWith("image/") == true) return true
-    return extension.lowercase() in IMAGE_EXTENSIONS
-}
-
-/**
- * Check if the file is a video that can show thumbnail
- */
-private fun isVideoFile(mimeType: String?, extension: String): Boolean {
-    if (mimeType?.startsWith("video/") == true) return true
-    return extension.lowercase() in VIDEO_EXTENSIONS
-}
-
-/**
- * File icon based on type, with thumbnail support for images/videos
- */
 @Composable
 private fun FileIcon(
     item: FileItem,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val isImage = !item.isDirectory && isImageFile(item.mimeType, item.extension)
-    val isVideo = !item.isDirectory && isVideoFile(item.mimeType, item.extension)
+    val isMedia = !item.isDirectory && (
+        MediaExtensionUtils.isImageFile(item.mimeType, item.extension) ||
+            MediaExtensionUtils.isVideoFile(item.mimeType, item.extension)
+        )
 
-    if (isImage || isVideo) {
-        // 仅在只读缩略图展示请求上开启硬件位图与降采样尺寸，避免影响全局编辑链路
+    if (isMedia) {
         val request = remember(context, item.uri) {
             ImageRequest.Builder(context)
                 .data(item.uri)
@@ -182,16 +157,11 @@ private fun FileIcon(
             )
         }
     } else {
-        // Show icon for other files
         val icon: ImageVector = FileIconProvider.getIcon(
             isDirectory = item.isDirectory,
             extension = item.extension,
             mimeType = item.mimeType
         )
-
-        // 文件图标与文件夹同一强调色；surfaceContainer 在浅色卡片上几乎看不见
-        val tint = MaterialTheme.colorScheme.onPrimaryContainer
-
         Icon(
             imageVector = icon,
             contentDescription = if (item.isDirectory) {
@@ -199,15 +169,12 @@ private fun FileIcon(
             } else {
                 stringResource(R.string.cd_file_icon)
             },
-            tint = tint,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = modifier
         )
     }
 }
 
-/**
- * File metadata (size, date)
- */
 @Composable
 private fun FileMetadata(item: FileItem) {
     val metadataText = remember(item.isAccessible, item.isDirectory, item.size, item.lastModified.time) {

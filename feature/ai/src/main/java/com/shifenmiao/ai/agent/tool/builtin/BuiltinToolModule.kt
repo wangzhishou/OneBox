@@ -30,6 +30,7 @@ import com.shifenmiao.ai.agent.tool.builtin.network.FetchWebpageTool
 import com.shifenmiao.ai.agent.tool.builtin.network.GetNetworkInfoTool
 import com.shifenmiao.ai.agent.tool.builtin.network.SearchWebTool
 import com.shifenmiao.ai.agent.tool.builtin.network.SendHttpRequestTool
+import com.wanbaohe.ai.agent.tool.builtin.BatchRenameFilesTool
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -204,6 +205,11 @@ object BuiltinToolModule {
     @IntoMap
     @StringKey("manage_files")
     fun provideManageFilesTool(tool: ManageFilesTool): AgentTool = tool
+
+    @Provides
+    @IntoMap
+    @StringKey("batch_rename_files")
+    fun provideBatchRenameFilesTool(tool: BatchRenameFilesTool): AgentTool = tool
 
     @Provides
     @IntoMap

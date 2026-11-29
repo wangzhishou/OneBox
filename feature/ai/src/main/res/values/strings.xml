@@ -355,6 +355,19 @@
     <string name="agent_tool_browse_files_failed">File browse tool execution failed: %1$s</string>
 
     <string name="agent_tool_manage_files_title">Manage Files</string>
+    <string name="agent_tool_batch_rename_title">Batch Rename Files</string>
+    <string name="agent_tool_batch_rename_summary">Batch rename files by rules, regex/wildcards, sequence numbering, or extension with preview and undo</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>batch rename</item>
+        <item>rename files</item>
+        <item>bulk rename</item>
+        <item>sequence</item>
+        <item>extension</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Batch rename all photos in Download to IMG_001, IMG_002</item>
+        <item>Replace spaces with underscores in this folder</item>
+    </string-array>
     <string name="agent_tool_manage_files_summary">Perform high-risk file write operations: delete, rename, copy, move and create</string>
     <string name="agent_tool_manage_files_param_action">Action type. delete/rename/copy/move/create_file/create_folder all really modify the file system.</string>
     <string name="agent_tool_manage_files_param_source_uri">Workspace source file or source directory path / URI for delete, rename, copy, move, write_file modes.</string>

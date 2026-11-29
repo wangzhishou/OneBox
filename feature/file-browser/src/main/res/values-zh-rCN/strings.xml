@@ -137,4 +137,68 @@
 
     <string name="file_browser_restricted_files_hint">受系统存储限制，这些文档需要授权这个文件夹后才能打开。</string>
 
+    <!-- 新建文件夹 / 剪贴板 / 详情 / 隐藏文件 / 分享 -->
+    <string name="action_new_folder">新建文件夹</string>
+    <string name="dialog_new_folder_title">新建文件夹</string>
+    <string name="dialog_new_folder_hint">请输入文件夹名称</string>
+    <string name="action_paste">粘贴到此</string>
+    <string name="action_share">分享</string>
+    <string name="action_details">详情</string>
+    <string name="action_invert_selection">反选</string>
+    <string name="action_show_hidden">显示隐藏文件</string>
+    <string name="clipboard_copy_status">已复制 %d 项</string>
+    <string name="clipboard_move_status">已剪切 %d 项</string>
+    <string name="paste_success">已粘贴 %d 项</string>
+    <string name="file_details_title">文件详情</string>
+    <string name="file_details_name">名称</string>
+    <string name="file_details_path">路径</string>
+    <string name="file_details_size">大小</string>
+    <string name="file_details_mime">类型</string>
+    <string name="file_details_modified">修改时间</string>
+    <string name="file_details_created">创建时间</string>
+    <string name="copy_path">复制路径</string>
+    <string name="path_copied">路径已复制</string>
+    <string name="selected_count_with_size">已选 %1$d 项 · %2$s</string>
+
+    <!-- 批量重命名 -->
+    <string name="action_batch_rename">批量重命名</string>
+    <string name="batch_rename_title">批量重命名</string>
+    <string name="batch_rename_summary_short">将变更 %1$d/%2$d</string>
+    <string name="batch_rename_tab_rules">规则</string>
+    <string name="batch_rename_tab_preview_count">预览 (%d)</string>
+    <string name="batch_rename_prefix">统一前缀</string>
+    <string name="batch_rename_suffix">统一后缀</string>
+    <string name="batch_rename_find">查找内容</string>
+    <string name="batch_rename_replace">替换为</string>
+    <string name="batch_rename_mode_literal">文本</string>
+    <string name="batch_rename_mode_wildcard">通配符</string>
+    <string name="batch_rename_mode_regex">正则</string>
+    <string name="batch_rename_sequence">序号递增</string>
+    <string name="batch_rename_seq_suffix">名称后</string>
+    <string name="batch_rename_seq_prefix">名称前</string>
+    <string name="batch_rename_seq_replace">替换主名</string>
+    <string name="batch_rename_seq_start">起始</string>
+    <string name="batch_rename_seq_step">步长</string>
+    <string name="batch_rename_seq_pad">位数</string>
+    <string name="batch_rename_ext_keep">保留扩展名</string>
+    <string name="batch_rename_ext_replace">改扩展名</string>
+    <string name="batch_rename_ext_lower">小写后缀</string>
+    <string name="batch_rename_ext_upper">大写后缀</string>
+    <string name="batch_rename_ext_input">新扩展名（如 jpg）</string>
+    <string name="batch_rename_conflict_block">冲突拦截</string>
+    <string name="batch_rename_conflict_auto">自动编号(1)</string>
+    <string name="batch_rename_conflict_skip">跳过冲突</string>
+    <string name="batch_rename_conflict_banner">存在 %d 项同名冲突或非法文件名</string>
+    <string name="batch_rename_apply">确认重命名 (%d)</string>
+    <string name="batch_rename_done_undo">已重命名 %d 项</string>
+    <string name="batch_rename_undo">撤销</string>
+    <string name="batch_rename_undone">已撤销 %d 项重命名</string>
+
+
+    <string name="batch_rename_pattern_error">表达式错误：%s</string>
+    <string name="batch_rename_reason_exists">文件夹中已存在同名文件</string>
+    <string name="batch_rename_reason_duplicate">批量目标文件名重复</string>
+    <string name="batch_rename_reason_invalid">文件名非法</string>
+    <string name="batch_rename_reason_skipped">因同名冲突已跳过</string>
+
 </resources>
