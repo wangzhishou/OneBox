@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -58,8 +57,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
 import kotlin.math.roundToInt
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 enum class CameraSettingsTab(@StringRes val labelRes: Int) {
     WATERMARK(R.string.camera_tab_watermark),
@@ -405,7 +407,7 @@ private fun CameraFilterStrip(
             GlassSurface(
                 onClick = { onSelected(filter) },
                 modifier = Modifier.width(72.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
@@ -430,7 +432,7 @@ private fun CameraFilterStrip(
                         colorFilter = filter.previewColorFilter(),
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(8.dp)),
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                     )
                     Text(
                         text = stringResource(filter.labelRes),

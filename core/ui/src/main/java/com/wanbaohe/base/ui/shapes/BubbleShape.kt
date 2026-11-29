@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.CornerRadiusScale
 
 /**
  * 气泡形状，支持箭头方向和水平对齐方式。
@@ -56,7 +57,8 @@ class BubbleShape(
         density: Density
     ): Outline {
         val arrowPx = with(density) { arrowSize.toPx() }
-        val cornerPx = with(density) { cornerRadius.toPx() }
+        val cornerPx = with(density) { cornerRadius.toPx() } *
+            CornerRadiusScale.type.strength.coerceAtLeast(0f)
         val offsetPx = with(density) { arrowOffset.toPx() }
 
         // 计算箭头顶点的水平中心位置

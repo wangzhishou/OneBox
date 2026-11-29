@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -62,6 +61,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.component.RecordEditorComponent
 import com.wanbaohe.recordcenter.component.RecordFieldError
@@ -70,6 +70,8 @@ import com.wanbaohe.recordcenter.screen.util.formatRecordDateTime
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 记录录入/编辑页 — 按类型定义动态生成数值表单,附记录时间与备注。
@@ -114,7 +116,7 @@ fun AddRecordScreen(component: RecordEditorComponent) {
                     else AppTheme.colors.getPrimaryColor(),
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(ThemeCorners(50))
                         .clickable(enabled = !saving, onClick = component::submit)
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -164,7 +166,7 @@ fun AddRecordScreen(component: RecordEditorComponent) {
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         )
                     }
 
@@ -182,7 +184,7 @@ fun AddRecordScreen(component: RecordEditorComponent) {
                     GlassCard(
                         onClick = { showDatePicker = true },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         borderWidth = 0.dp,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
@@ -222,7 +224,7 @@ fun AddRecordScreen(component: RecordEditorComponent) {
                         label = { Text(text = stringResource(R.string.record_center_label_note)) },
                         minLines = 2,
                         maxLines = 4,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

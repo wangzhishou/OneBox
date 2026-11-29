@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -43,7 +44,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -144,6 +144,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ══════════════════════════════════════════════════════════════
 //  分区 Key 前缀（用于顶部标题跟随）
@@ -547,7 +549,7 @@ private fun CompactGridItemCard(
         modifier = modifier,
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Row(
             modifier = Modifier
@@ -560,7 +562,7 @@ private fun CompactGridItemCard(
                 modifier = Modifier
                     .size(40.dp)
                     .glassMedium(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = iconBgColor,
                     ),
                 contentAlignment = Alignment.Center
@@ -632,7 +634,7 @@ private fun MineListItemCard(
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(
@@ -650,7 +652,7 @@ private fun MineListItemCard(
                 modifier = Modifier
                     .size(AppTheme.dimens.cardIconSize)
                     .glassMedium(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = iconBgColor,
                     ),
                 contentAlignment = Alignment.Center
@@ -698,7 +700,7 @@ private fun MineListItemCard(
                                 .glassBackground(
                                     style = GlassStyle.Thick,
                                     color = iconBgColor,
-                                    shape = RoundedCornerShape(50)
+                                    shape = ThemeCorners(50)
                                 )
                                 .padding(
                                     horizontal = AppTheme.dimens.paddingSmall,
@@ -908,7 +910,7 @@ private fun ActivityLogCard(
     val onNavigate = LocalOnNavigate.current
     val dataDraftHelper = LocalDataDraftHelper.current
     val logScope = rememberCoroutineScope()
-    val shape = RoundedCornerShape(16.dp)
+    val shape = ThemeCorners(16.dp)
     val containerColor = sectionGradient(theme)
 
     SwipeToDismissBox(
@@ -991,7 +993,7 @@ private fun ActivityLogCardContent(
                     .size(40.dp)
                     .glassRegular(
                         // 卡片是 Thin，图标井深一档到 Regular，色跟卡片同属一个色调
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = sectionIconContainerColor(theme),
                     ),
                 contentAlignment = Alignment.Center
@@ -1119,7 +1121,7 @@ private fun EmptyHistoryPlaceholder() {
         modifier = Modifier
             .fillMaxWidth()
             .height(180.dp)
-            .glassRegular(shape = RoundedCornerShape(16.dp)),
+            .glassRegular(shape = ThemeCorners(16.dp)),
         contentAlignment = Alignment.Center
     ) {
         Column(

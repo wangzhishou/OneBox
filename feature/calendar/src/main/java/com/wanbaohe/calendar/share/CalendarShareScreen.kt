@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -97,6 +96,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -576,7 +576,7 @@ private fun BottomActions(
     onShare: () -> Unit,
 ) {
     val glassEnabled = LocalSettingsState.current.isGlassAlphaEnabled
-    val shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+    val shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()

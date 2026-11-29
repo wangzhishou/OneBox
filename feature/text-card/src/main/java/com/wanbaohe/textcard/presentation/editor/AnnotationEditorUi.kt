@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -93,6 +92,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.TextCardAnnotation
 import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
@@ -198,7 +198,7 @@ internal fun AnnotationBottomBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {

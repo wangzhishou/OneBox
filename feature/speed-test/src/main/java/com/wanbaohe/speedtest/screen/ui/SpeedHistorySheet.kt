@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -47,12 +46,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
 import com.wanbaohe.speedtest.domain.SpeedTestRecord
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 测速历史记录底部弹出层
@@ -112,7 +114,7 @@ fun SpeedHistorySheet(
                     .fillMaxWidth()
                     .glassThin(
                         color = AppTheme.colors.getContainerSurfaceColor(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -157,7 +159,7 @@ fun SpeedHistorySheet(
                         .height(120.dp)
                         .glassThin(
                             color = AppTheme.colors.getContainerSurfaceColor(),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -178,9 +180,9 @@ fun SpeedHistorySheet(
                                 .fillMaxWidth()
                                 .glassThin(
                                     color = AppTheme.colors.getContainerSurfaceColor(),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                                 )
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                 .clickable(role = Role.Button) { onSelectRecord(record) }
                                 .padding(horizontal = 16.dp, vertical = 12.dp)
                         ) {

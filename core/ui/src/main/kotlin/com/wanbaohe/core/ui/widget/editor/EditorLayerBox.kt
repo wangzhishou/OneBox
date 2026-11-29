@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.editor.LayerTransform
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -536,7 +536,7 @@ private fun BoxScope.LayerTransformHandle(
 /** 角用手柄为方块,边中点用方向条,旋转和删除不占用调整区域。 */
 @Composable
 private fun HandleBlock(horizontal: Boolean? = null) {
-    val shape = RoundedCornerShape(2.dp)
+    val shape = ThemeCorners(2.dp)
     Box(
         modifier = Modifier
             .then(

@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 
 // ──────────────────────────────────────────────────────────────
 //  毛玻璃输入容器 — 用于包裹全透明 TextField
@@ -71,7 +71,7 @@ fun GlassTextFieldContainer(
     modifier: Modifier = Modifier,
     isFocused: Boolean = false,
     style: GlassStyle = GlassStyle.Medium,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = AutoCornersShape(percent = 50),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.5.dp,
     blurRadius: Dp = 24.dp,

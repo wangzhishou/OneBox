@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +71,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
@@ -198,7 +198,7 @@ private fun SudokuBoard(
             .glassBackground(
                 style = GlassStyle.Thick,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(OneBoxDesignSystem.largeRadius)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             )
             .padding(BOARD_PADDING)
     ) {
@@ -284,7 +284,7 @@ private fun SudokuCell(
             .glassBackground(
                 style = cellStyle,
                 color = cellTint,
-                shape = RoundedCornerShape(6.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = if (selected) 1.2.dp else 0.6.dp
             )
             .clickable { onClick(index) },
@@ -384,7 +384,7 @@ private fun InfoCard(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(OneBoxDesignSystem.mediumRadius)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Row(
         modifier = modifier
             .glassBackground(style = GlassStyle.Thick, color = palette.tint, shape = shape)
@@ -525,7 +525,7 @@ private fun KeyButton(
             .glassBackground(
                 style = GlassStyle.Thin,
                 color = palette.tint,
-                shape = RoundedCornerShape(OneBoxDesignSystem.mediumRadius)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             )
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center

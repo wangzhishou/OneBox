@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +55,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
@@ -152,7 +152,7 @@ private fun HomeActionCard(
                     .glassBackground(
                         style = GlassStyle.Thick,
                         color = palette.icon,
-                        shape = RoundedCornerShape(OneBoxDesignSystem.mediumRadius)
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -216,7 +216,7 @@ private fun DifficultyMeter(
             Box(
                 modifier = Modifier
                     .size(width = 14.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(OneBoxDesignSystem.pillRadius))
+                    .clip(ThemeCorners(OneBoxDesignSystem.pillRadius))
                     .background(
                         if (index < level) palette.icon else palette.ink.copy(alpha = 0.22f)
                     )
@@ -238,7 +238,7 @@ private fun MiniGrid(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(ThemeCorners(2.dp))
                             .background(if (filled) accent else accent.copy(alpha = 0.3f))
                     )
                 }

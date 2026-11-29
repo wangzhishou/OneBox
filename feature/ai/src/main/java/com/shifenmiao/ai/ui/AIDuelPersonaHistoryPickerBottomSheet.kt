@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSheetHeader
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun AIDuelPersonaHistoryPickerBottomSheet(
@@ -98,7 +98,7 @@ fun AIDuelPersonaHistoryPickerBottomSheet(
                                 .fillMaxWidth()
                                 .glassBackground(
                                     style = GlassStyle.Regular,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = ThemeCorners(16.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainer
                                 )
                                 .clickable {

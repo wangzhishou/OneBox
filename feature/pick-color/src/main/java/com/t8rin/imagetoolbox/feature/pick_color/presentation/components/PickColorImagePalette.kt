@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,9 @@ import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 图片配色条：选完图片直接把这幅图的主色摊开，不用一个个去点。
@@ -93,7 +95,7 @@ internal fun PickColorImagePalette(
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -120,7 +122,7 @@ internal fun PickColorImagePalette(
                 GlassButton(
                     onClick = { showAddSheet = true },
                     modifier = Modifier.height(48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp)
                 ) {
                     Icon(
@@ -152,7 +154,7 @@ internal fun PickColorImagePalette(
                             )
                         },
                         showCopyIcon = false,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         contentPadding = 4.dp,
                         textStyle = MaterialTheme.typography.labelSmall,
                         modifier = Modifier

@@ -40,6 +40,8 @@
     <string name="theme_color_spec_2025_hint">开启后颜色更饱和、更鲜艳（新版配色方案）。</string>
     <string name="theme_expressive_motion">灵动动效</string>
     <string name="theme_expressive_motion_hint">按钮、弹层、切换等动画更活泼、更有弹性。</string>
+    <string name="theme_corner_radius_label">组件圆角</string>
+    <string name="theme_corner_radius_hint">统一缩放卡片、按钮和输入框等组件的圆角，默认值 100 表示保持原始形状。</string>
     <string name="theme_preset_primary_color">主色</string>
     <string name="theme_preset_secondary_color">次要色</string>
     <string name="theme_preset_tertiary_color">第三色</string>
@@ -68,6 +70,7 @@
     <!-- 玻璃效果 -->
     <string name="glass_alpha_effect">玻璃透明</string>
     <string name="liquid_glass_effect">液态玻璃</string>
+    <string name="theme_glass_card_shadow">卡片柔和阴影</string>
     
     <!-- 渐变背景 -->
     <string name="mesh_gradient_background">渐变背景</string>
@@ -81,6 +84,7 @@
     <string name="gradient_style_lavender">薰衣草田</string>
     <string name="gradient_style_warm_glow">焦糖余晖</string>
     <string name="gradient_style_ethereal">丝雾</string>
+    <string name="gradient_style_morning_mist">极简晨雾</string>
     <string name="gradient_style_neon_cyber">电子梦境</string>
     <string name="gradient_style_prism_flow">流光溢彩</string>
 

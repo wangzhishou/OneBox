@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -81,6 +80,7 @@ import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.bottomBarHasBackdrop
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.glass.glassSelectionBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Immutable
 data class BottomNavItem(
@@ -111,7 +111,7 @@ data class BottomNavCenterAction(
 @Immutable
 data class BottomNavigationBarStyle(
     val containerGlassStyle: GlassStyle = GlassStyle.Regular,
-    val containerShape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+    val containerShape: Shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
     val outerHorizontalPadding: Dp = 0.dp,
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
     val innerHorizontalPadding: Dp = 10.dp,
@@ -119,7 +119,7 @@ data class BottomNavigationBarStyle(
     val innerTopPadding: Dp = 4.dp,
     val selectedItemGlassStyle: GlassStyle = GlassStyle.Regular,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
-    val tabItemShape: Shape = RoundedCornerShape(16.dp),
+    val tabItemShape: Shape = ThemeCorners(16.dp),
     /** 选中胶囊的最大宽度:文字短时胶囊贴合文字,超长不突破该上限,内部跑马灯滚动 */
     val tabMaxWidth: Dp = 96.dp,
     val tabHorizontalPadding: Dp = 12.dp,

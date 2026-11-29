@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,8 +64,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.model.GameCardData
 import com.wanbaohe.boardgame.model.GameCardLabels
 import com.wanbaohe.boardgame.model.GameCardPlayer
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.text.DateFormat
 import java.util.Date
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 棋谱库历史对局卡片,棋种无关。
@@ -91,7 +93,7 @@ fun GameCard(
     GlassSurface(
         modifier = modifier.fillMaxWidth().clickable { onContinue() },
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -103,8 +105,8 @@ fun GameCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), RoundedCornerShape(4.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), ThemeCorners(4.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), ThemeCorners(4.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(

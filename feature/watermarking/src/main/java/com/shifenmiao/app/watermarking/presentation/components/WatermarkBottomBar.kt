@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons as MaterialIcons
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Layers
@@ -51,6 +50,7 @@ import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun WatermarkBottomBar(
@@ -65,7 +65,7 @@ fun WatermarkBottomBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
             // 手势区 inset 只在玻璃底色内部让位;竖直 padding 收到 4dp,
             // 避免 56dp 条目 + 8dp 内边距 + 系统 inset 叠出一条过高的空带。
             .navigationBarsPadding()

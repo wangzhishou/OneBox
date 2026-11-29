@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 毛玻璃风格 Checkbox —— 参数与 Material3 [Checkbox] 完全对齐。
@@ -71,7 +74,7 @@ fun GlassCheckbox(
             modifier = modifier.glassSelectionBackground(
                 selected = checked,
                 style = style,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = glassColor,
                 borderWidth = glassBorderWidth,
                 enabled = enabled,

@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +58,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.aidetect.R
 import com.wanbaohe.aidetect.component.AiDetectComponent
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /** 图片检测 tab:虚线边框上传区 + 预览 + 检测按钮 + 结果卡片 */
 @Composable
@@ -87,7 +87,7 @@ fun ImageDetectTab(component: AiDetectComponent) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(ThemeCorners(16.dp)),
                     contentScale = ContentScale.Crop,
                 )
 
@@ -165,7 +165,7 @@ private fun ImageUploadArea(onClick: () -> Unit) {
                     cornerRadius = CornerRadius(16.dp.toPx()),
                 )
             }
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

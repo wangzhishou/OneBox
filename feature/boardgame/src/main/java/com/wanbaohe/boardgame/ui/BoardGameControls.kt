@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -56,6 +55,9 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.model.BoardGameSideOption
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun BoardGamePillButton(
@@ -71,7 +73,7 @@ fun BoardGamePillButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(50),
+        shape = ThemeCorners(50),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (primary) {
                 MaterialTheme.colorScheme.primaryContainer
@@ -127,7 +129,7 @@ fun BoardGameToolButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 52.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = when {
             selected && enabled -> MaterialTheme.colorScheme.primaryContainer
             else -> Color.Transparent
@@ -160,7 +162,7 @@ fun BoardGameSetupHeader(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    GlassSurface(modifier, style = GlassStyle.Medium, shape = RoundedCornerShape(18.dp)) {
+    GlassSurface(modifier, style = GlassStyle.Medium, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)) {
         Row(
             modifier = Modifier.fillMaxWidth().selectableGroup().padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -176,7 +178,7 @@ fun BoardGameSetupHeader(
             sides.forEach { side ->
                 Row(
                     modifier = Modifier.weight(1.2f)
-                        .clip(RoundedCornerShape(50))
+                        .clip(ThemeCorners(50))
                         .background(if (side.selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                         .selectable(
                             selected = side.selected, enabled = enabled,
@@ -215,7 +217,7 @@ fun BoardGamePaletteItem(
     enabled: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Surface(
         selected = selected,
         onClick = onClick,

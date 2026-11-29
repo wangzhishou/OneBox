@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.loading.DotDanceLoading
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun SearchLoadingBox() {
@@ -83,7 +83,7 @@ fun LoadingOverlay(
         ) {
             Surface(
                 modifier = Modifier.width(210.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.background,
                 tonalElevation = 6.dp
             ) {

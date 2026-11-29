@@ -22,7 +22,6 @@ package com.wanbaohe.base.ui.image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,13 +41,14 @@ import coil3.request.crossfade
 import coil3.size.Size
 import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun IconImageBox(
     modifier: Modifier,
     textColor: Color? = MaterialTheme.colorScheme.onSurfaceVariant,
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(0.3f),
-    shape: Shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal),
+    shape: Shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal),
     iconPath: String? = null,
     firstCharacter: String = "null",
     size: Dp = AppTheme.dimens.cardIconSize,
@@ -106,7 +106,7 @@ fun IconImageBox(
                         textColor = effectiveTextColor,
                         text = firstCharacter,
                         size = size,
-                        shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                        shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
                     )
                 },
                 error = {
@@ -116,7 +116,7 @@ fun IconImageBox(
                         textColor = effectiveTextColor,
                         text = firstCharacter,
                         size = size,
-                        shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                        shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
                     )
                 }
             )
@@ -128,7 +128,7 @@ fun IconImageBox(
                 textColor = effectiveTextColor,
                 text = firstCharacter,
                 size = size,
-                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
             )
         }
     }
@@ -139,7 +139,7 @@ fun IconBox(
     modifier: Modifier = Modifier,
     contentColor: Color? = MaterialTheme.colorScheme.onSurfaceVariant,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = ThemeCorners(50),
     firstCharacter: String = "null",
     size: Dp = 24.dp,
     iconName: String? = null
@@ -176,7 +176,7 @@ fun IconBox(
                 textColor = effectiveContentColor,
                 text = firstCharacter,
                 size = size,
-                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
             )
         }
     }
@@ -186,7 +186,7 @@ fun IconBox(
 fun IconImage(
     modifier: Modifier = Modifier,
     textColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    shape: Shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal),
+    shape: Shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal),
     iconPath: String? = null,
     firstCharacter: String = "null",
     alpha: Float = DefaultAlpha,
@@ -227,7 +227,7 @@ fun IconImage(
                         text = firstCharacter,
                         textSize = size * 2,
                         alpha = alpha,
-                        shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                        shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
                     )
                 },
                 error = {
@@ -237,7 +237,7 @@ fun IconImage(
                         text = firstCharacter,
                         textSize = size * 2,
                         alpha = alpha,
-                        shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                        shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
                     )
                 }
             )
@@ -249,7 +249,7 @@ fun IconImage(
                 text = firstCharacter,
                 textSize = size * 2,
                 alpha = alpha,
-                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+                shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
             )
         }
     }

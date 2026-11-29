@@ -22,7 +22,6 @@ package com.wanbaohe.app.components
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -38,8 +37,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.RoundedTextField as CoreRoundedTextField
 import com.wanbaohe.core.ui.widget.text.RoundedTextFieldColors as CoreRoundedTextFieldColors
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun RoundedTextField(
@@ -47,7 +49,7 @@ fun RoundedTextField(
     onValueChange: (String) -> Unit,
     label: String = "",
     hint: String = "",
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = ThemeCorners(16.dp),
     startIcon: ImageVector? = null,
     value: String,
     isError: Boolean = false,
@@ -120,7 +122,7 @@ fun RoundedTextField(
     onValueChange: (String) -> Unit,
     label: (@Composable () -> Unit)? = null,
     hint: (@Composable () -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     startIcon: (@Composable () -> Unit)? = null,
     value: String,
     isError: Boolean = false,

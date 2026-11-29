@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChipDefaults
@@ -56,9 +55,12 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.poem.R
 import com.wanbaohe.poem.component.PoemSearchComponent
 import com.wanbaohe.poem.model.Poem
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun PoemSearchScreen(component: PoemSearchComponent) {
@@ -293,7 +295,7 @@ private fun PoemResultItem(
                                 .padding(start = 8.dp)
                                 .coloredGlass(
                                     color = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     borderWidth = 0.dp,
                                 )
                                 .padding(horizontal = 6.dp, vertical = 2.dp),

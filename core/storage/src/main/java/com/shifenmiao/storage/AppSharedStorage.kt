@@ -580,26 +580,26 @@ object AppSharedStorage {
     fun loadStartupSelectedFont(): String =
         load(S_SELECTED_FONT, "0") ?: "0"  // default: System(0)
 
-    /** 与 SettingsState.Default 保持一致: 玻璃透明默认关闭, 首帧前也不闪一下玻璃 */
+    /** 与 SettingsState.Default 保持一致: 首启默认「动态极简晨雾 + 轻量清透玻璃」，不闪变 */
     fun loadStartupIsGlassmorphismEnabled(): Boolean =
-        load(S_GLASSMORPHISM_ENABLED, false) ?: false
+        load(S_GLASSMORPHISM_ENABLED, true) ?: true
 
     fun loadStartupIsLiquidGlassEnabled(): Boolean =
         load(S_LIQUID_GLASS_ENABLED, false) ?: false
 
     fun loadStartupIsMeshGradientEnabled(): Boolean =
-        load(S_MESH_GRADIENT_ENABLED, false) ?: false
+        load(S_MESH_GRADIENT_ENABLED, true) ?: true
 
     fun loadStartupGradientStyle(): Int =
-        load(S_GRADIENT_STYLE, 0) ?: 0  // default: Classic(0), 与 SettingsState.Default 一致
+        load(S_GRADIENT_STYLE, 12) ?: 12  // default: MorningMist(12), 与 SettingsState.Default 一致
 
     fun loadStartupGlassBaseAlpha(): Float =
-        load(S_GLASS_BASE_ALPHA, 1f) ?: 1f
+        load(S_GLASS_BASE_ALPHA, 0.82f) ?: 0.82f
 
     fun loadStartupGlassBorderAlpha(): Float =
-        load(S_GLASS_BORDER_ALPHA, ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA)
+        load(S_GLASS_BORDER_ALPHA, 0.36f)
             ?.takeIf { it.isFinite() }
-            ?.coerceIn(0f, 1f) ?: ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA
+            ?.coerceIn(0f, 1f) ?: 0.36f
 
     fun loadStartupCustomBackgroundImageUri(): String? =
         load(S_CUSTOM_BG_IMAGE_URI, "")?.takeIf { it.isNotEmpty() }

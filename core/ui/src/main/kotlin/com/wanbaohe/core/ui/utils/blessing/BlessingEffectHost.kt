@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.R
 import com.t8rin.modalsheet.FullscreenPopup
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -264,7 +264,7 @@ private fun FloatingMeritBubble(
     ) {
         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Text(

@@ -50,7 +50,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.rememberSelectionState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -140,6 +139,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassCardSegment
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.markdown.LocalMarkdownSelectionGroup
 import com.wanbaohe.markdown.MarkdownSelectionGroup
 import kotlinx.coroutines.Dispatchers
@@ -158,6 +158,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapVert
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // 提示词输入框字数上限
 private const val PERSONA_MAX_CHARS = 800
@@ -944,7 +946,7 @@ private fun DuelRoleSummaryCard(
                             modifier = Modifier
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
@@ -1107,7 +1109,7 @@ private fun DuelRoleConfigSection(
                             modifier = Modifier
                                 .background(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
@@ -1472,7 +1474,7 @@ private fun DuelErrorBanner(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(0.dp),
+        shape = ThemeCorners(0.dp),
         borderWidth = 0.dp,
     ) {
         Row(
@@ -1549,7 +1551,7 @@ private fun DuelStatusBar(
             // 底边只消费一次:键盘打开取 IME,关闭取导航栏,避免两层叠加
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+        shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
         borderWidth = 0.5.dp,
     ) {
         Column(
@@ -2080,7 +2082,7 @@ private fun DuelMessageActionBar(
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     }
     // 与 DuelUser/RobotMessageHeader 的 12dp 圆角对齐
-    val barShape = RoundedCornerShape(0.dp, 0.dp, 12.dp, 12.dp)
+    val barShape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius)
     // 必须包在 Column 里：聊天列表是 reverseLayout，一个 item 若吐出两个相邻节点
     // （栏 + 间距），间距会被排到栏上方，消息与操作栏之间就多出一条约 4dp 的透明缝。
     Column {
@@ -2144,7 +2146,7 @@ private fun DuelRobotFooter() {
             .height(12.dp)
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Bottom,
-                shape = RoundedCornerShape(0.dp, 0.dp, 12.dp, 12.dp),
+                shape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             )
     )
@@ -2161,7 +2163,7 @@ private fun DuelUserMessageHeader(
             .height(12.dp)
             .glassCardSegment(
                 segment = GlassCardSegment.Top,
-                shape = RoundedCornerShape(12.dp, 0.dp, 0.dp, 0.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius, 0.dp, 0.dp, 0.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
             )
     )
@@ -2212,7 +2214,7 @@ private fun DuelRobotMessageHeader(
             .height(12.dp)
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Top,
-                shape = RoundedCornerShape(0.dp, 12.dp, 0.dp, 0.dp),
+                shape = ThemeCorners(0.dp, OneBoxDesignSystem.mediumRadius, 0.dp, 0.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             )
     )

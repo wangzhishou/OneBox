@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
@@ -52,6 +51,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun SearchSuggestionPanel(
@@ -89,7 +89,7 @@ fun SearchSuggestionPanel(
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(0.dp),
+            shape = ThemeCorners(0.dp),
             containerAlpha = 1.0f,
             borderWidth = 0.dp
         ) {

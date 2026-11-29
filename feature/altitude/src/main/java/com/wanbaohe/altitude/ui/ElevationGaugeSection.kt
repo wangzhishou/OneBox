@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -62,12 +61,15 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.altitude.component.AltitudeUiState
 import com.wanbaohe.altitude.domain.AltitudeSource
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.ln
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 海拔仪表盘区域 — 大型圆弧仪表 + 海拔数字 + 趋势徽章
@@ -117,7 +119,7 @@ internal fun ElevationGaugeSection(
 
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -249,7 +251,7 @@ internal fun ElevationGaugeSection(
                 else -> onSurface.copy(alpha = 0.4f)
             }
             GlassSurface(
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 color = badgeColor.copy(alpha = 0.12f),
             ) {
                 Row(

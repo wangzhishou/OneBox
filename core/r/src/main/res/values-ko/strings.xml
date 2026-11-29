@@ -1133,6 +1133,7 @@
     <string name="gradient_style_lavender">라벤더 필드</string>
     <string name="gradient_style_warm_glow">카라멜 글로우</string>
     <string name="gradient_style_ethereal">실크 미스트</string>
+    <string name="gradient_style_morning_mist">모닝 미스트</string>
     <string name="gradient_style_neon_cyber">사이버 드림</string>
     <string name="custom_background">사용자 정의 배경</string>
     <string name="custom_background_pick">배경 이미지 선택</string>

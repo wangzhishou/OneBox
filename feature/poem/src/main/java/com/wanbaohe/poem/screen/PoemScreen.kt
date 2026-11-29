@@ -33,7 +33,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,6 +73,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.poem.R
 import com.wanbaohe.poem.component.PoemComponent
 import com.wanbaohe.poem.component.PoemUiState
@@ -501,7 +501,7 @@ private fun PoemEmptyState(onGenerate: () -> Unit) {
                 .fillMaxWidth()
                 .padding(16.dp)
                 .height(52.dp),
-            shape = RoundedCornerShape(50),
+            shape = ThemeCorners(50),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

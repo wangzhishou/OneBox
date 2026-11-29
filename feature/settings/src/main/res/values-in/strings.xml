@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Membuat semua warna lebih pekat dan cerah (skema warna baru).</string>
     <string name="theme_expressive_motion">Animasi hidup</string>
     <string name="theme_expressive_motion_hint">Tombol, panel, dan sakelar bergerak dengan kesan kenyal dan hidup.</string>
+    <string name="theme_corner_radius_label">Sudut Komponen</string>
+    <string name="theme_corner_radius_hint">Skalakan sudut kartu, tombol, dan kolom input secara bersamaan. Nilai default-nya adalah 100.</string>
     <string name="theme_preset_primary_color">Utama</string>
     <string name="theme_preset_secondary_color">Sekunder</string>
     <string name="theme_preset_tertiary_color">Tersier</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Lanjut Mengedit</string>
     <string name="glass_alpha_effect">Kaca Buram</string>
     <string name="liquid_glass_effect">Kaca Cair</string>
+    <string name="theme_glass_card_shadow">Bayangan Kartu Lembut</string>
     <string name="mesh_gradient_background">Latar Belakang Gradien</string>
     <string name="gradient_style_classic">Klasik</string>
     <string name="gradient_style_aurora">Aurora</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Ladang Lavender</string>
     <string name="gradient_style_warm_glow">Cahaya Karamel</string>
     <string name="gradient_style_ethereal">Kabut Sutra</string>
+    <string name="gradient_style_morning_mist">Kabut Pagi</string>
     <string name="gradient_style_neon_cyber">Mimpi Cyber</string>
     <string name="gradient_style_prism_flow">Aliran Prisma</string>
     <string name="theme_preview_banner">Pratinjau · Perubahan Belum Disimpan</string>

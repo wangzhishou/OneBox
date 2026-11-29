@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.drawHorizontalStroke
 
 @Composable
@@ -69,7 +69,7 @@ fun EnhancedTopAppBar(
     val topBarGlassModifier = if (isGlassActive) {
         modifier.glassBackground(
             style = GlassStyle.Transparent,
-            shape = RoundedCornerShape(0.dp, 0.dp, 0.dp, 0.dp),
+            shape = ThemeCorners(0.dp, 0.dp, 0.dp, 0.dp),
             borderWidth = 0.dp,
         )
     } else {

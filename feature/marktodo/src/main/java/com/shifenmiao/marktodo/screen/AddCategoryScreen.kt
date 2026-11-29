@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +64,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinEnd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSingleEdit
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
@@ -125,7 +125,7 @@ fun AddCategoryScreen(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(RoundedCornerShape(OneBoxDesignSystem.smallRadius))
+                                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
                                 .background(MaterialTheme.colorScheme.primaryContainer)
                                 .clickable { showIconPicker = true },
                             contentAlignment = Alignment.Center

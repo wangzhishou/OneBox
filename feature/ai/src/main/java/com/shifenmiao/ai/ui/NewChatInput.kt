@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowUpward
@@ -104,6 +103,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.icons.LineEditorIcons
@@ -114,6 +114,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 
 @Composable
@@ -179,7 +181,7 @@ fun NewChatInput(
     }
 
     val isMorePanelOpen = inputState.value.inputMore
-    val containerShape = RoundedCornerShape(28.dp)
+    val containerShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     AnimatedVisibility(
         visible = chatUIState.pageState != PageState.INITIALIZING,
@@ -504,10 +506,10 @@ private fun SelectedSystemPromptChip(
     ) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
+                .clip(ThemeCorners(16.dp))
                 .glassBackground(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = ThemeCorners(16.dp)
                 )
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -582,10 +584,10 @@ private fun AttachmentItem(
     Row(
         modifier = Modifier
             .widthIn(max = 240.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .glassBackground(
                 color = backgroundColor,
-                shape = RoundedCornerShape(16.dp)
+                shape = ThemeCorners(16.dp)
             )
             .clickable(onClick = onPreview)
             .padding(8.dp),
@@ -603,7 +605,7 @@ private fun AttachmentItem(
             }
             Box(modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(8.dp))) {
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))) {
                 AsyncImage(
                     model = imageModel,
                     contentDescription = item.name,

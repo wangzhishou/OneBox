@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,8 +76,11 @@ import com.shifenmiao.common.R
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import androidx.compose.material.icons.Icons as MaterialIcons
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-private val DockButtonShape = RoundedCornerShape(13.dp)
+
+private val DockButtonShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
 private const val DOCK_COLLAPSED_HEIGHT = 34
 private const val DOCK_EXPANDED_HEIGHT = 46
 private const val DISABLED_ALPHA = 0.38f

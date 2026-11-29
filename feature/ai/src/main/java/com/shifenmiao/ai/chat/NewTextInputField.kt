@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -57,6 +56,9 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.ChatInputState
 import com.shifenmiao.model.ai.Conversation
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 聊天输入框：单行时使用 Row 横排（leading + 文本 + trailing send）；
@@ -108,7 +110,7 @@ fun NewTextInputField(
         }
     }
 
-    val shape = RoundedCornerShape(if (isMultiline) 24.dp else 28.dp)
+    val shape = ThemeCorners(if (isMultiline) OneBoxDesignSystem.mediumRadius else 28.dp)
     val backgroundColor = if (isInternalFocused) {
         MaterialTheme.colorScheme.surfaceContainer
     } else {

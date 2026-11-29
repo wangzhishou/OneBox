@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,11 +50,14 @@ import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.util.PasswordGenerator
 import com.wanbaohe.passwordvault.util.PasswordGeneratorOptions
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 密码生成器对话框。
@@ -103,7 +105,7 @@ fun PasswordGeneratorDialog(
                     readOnly = true,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     leadingIcon = {
                         IconButton(onClick = { generated = generator.generate(options) }) {
                             Icon(

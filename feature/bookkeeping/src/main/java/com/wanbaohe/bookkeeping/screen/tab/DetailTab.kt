@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -77,6 +76,7 @@ import com.wanbaohe.bookkeeping.screen.sheet.CategoryPickerSheet
 import com.wanbaohe.bookkeeping.screen.util.centsText
 import com.wanbaohe.bookkeeping.screen.util.recordLineSubtitle
 import com.wanbaohe.bookkeeping.screen.util.signedAmount
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import com.wanbaohe.base.ui.empty.EmptyStateGuide
 import com.wanbaohe.base.ui.empty.EmptyStateGuideAction
@@ -84,6 +84,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 分类筛选状态
@@ -377,7 +379,7 @@ private fun SummaryMetricPill(
     contentColor: androidx.compose.ui.graphics.Color,
 ) {
     GlassCard(
-        shape = RoundedCornerShape(99.dp),
+        shape = ThemeCorners(99.dp),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
@@ -474,7 +476,7 @@ private fun RecordItemRow(
                     .fillMaxSize()
                     .background(
                         MaterialTheme.colorScheme.errorContainer.copy(alpha = color * 0.8f),
-                        RoundedCornerShape(12.dp)
+                        ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     )
                     .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd,
@@ -494,7 +496,7 @@ private fun RecordItemRow(
     ) {
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             borderWidth = 0.dp,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         ) {

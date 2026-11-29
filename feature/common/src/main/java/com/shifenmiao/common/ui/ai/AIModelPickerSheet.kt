@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -84,6 +83,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 
 /** 模型卡片排布：Grid 每行 3 张，List 每行 2 张（单卡更宽）。同一套卡片。 */
@@ -433,7 +435,7 @@ private fun ModelPickCard(
     GlassCard(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = palette.containerColor,
             contentColor = palette.titleColor,
@@ -512,7 +514,7 @@ private fun ModelBadge(text: String) {
             .glassBackground(
                 style = GlassStyle.Thin,
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 borderWidth = 0.dp,
             )
             .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -554,7 +556,7 @@ private fun ModelProviderIcon(
         modifier = modifier.glassBackground(
             style = GlassStyle.Medium,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(10.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             borderWidth = 0.dp,
         ),
         contentAlignment = Alignment.Center,
@@ -638,7 +640,7 @@ fun ModelGridItem(
     GlassSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = containerColor,
         border = if (isSelected) {
             BorderStroke(1.5.dp, MaterialTheme.colorScheme.onPrimaryContainer)

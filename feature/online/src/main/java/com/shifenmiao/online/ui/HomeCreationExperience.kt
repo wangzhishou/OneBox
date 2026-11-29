@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -75,6 +74,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.softTonalContainer
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun HomeEmptyState(
@@ -306,7 +306,7 @@ private fun CreationActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(CREATION_BUTTON_HEIGHT),
-        shape = RoundedCornerShape(percent = 50),
+        shape = ThemeCorners(percent = 50),
         color = containerColor,
         contentColor = contentColor,
         contentPadding = PaddingValues(horizontal = CREATION_BUTTON_HORIZONTAL_PADDING),

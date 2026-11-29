@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +63,7 @@ import com.wanbaohe.core.ui.widget.charts.LineTrendChart
 import com.wanbaohe.core.ui.widget.charts.TrendSeries
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.model.RecordTrendSummary
 import com.wanbaohe.recordcenter.registry.TrendChartKind
@@ -71,6 +71,8 @@ import com.wanbaohe.recordcenter.screen.util.formatChartDate
 import com.wanbaohe.recordcenter.screen.util.formatRecordValueParts
 import java.math.BigDecimal
 import java.math.RoundingMode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 趋势 tab:每种记录类型一张趋势卡片 —— 最新值 + 较上周增量 + 近 7 天图表。
@@ -136,7 +138,7 @@ private fun TrendCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = TREND_CARD_HEIGHT),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Column(
@@ -152,7 +154,7 @@ private fun TrendCard(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .background(iconBgColor),
                     contentAlignment = Alignment.Center,
                 ) {

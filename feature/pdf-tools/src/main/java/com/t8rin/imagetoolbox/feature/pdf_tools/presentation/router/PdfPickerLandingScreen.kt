@@ -46,7 +46,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +70,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import org.json.JSONObject
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
@@ -87,6 +87,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineNumbers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotate90
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun PdfPickerLandingScreen(
@@ -379,7 +381,7 @@ private fun ImportDocumentCard(
         modifier = Modifier
             .fillMaxWidth()
             .flatGlassContainer(
-                shape = RoundedCornerShape(20.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 resultPadding = 0.dp,
                 style = GlassStyle.Medium,
@@ -396,7 +398,7 @@ private fun ImportDocumentCard(
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -458,7 +460,7 @@ private fun RecentPdfChip(
             .width(156.dp)
             .height(48.dp)
             .flatGlassContainer(
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 resultPadding = 0.dp,
                 style = GlassStyle.Thick,
@@ -496,7 +498,7 @@ private fun ToolCard(
             .fillMaxWidth()
             .height(156.dp)
             .flatGlassContainer(
-                shape = RoundedCornerShape(18.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
@@ -555,7 +557,7 @@ private fun RecentDocCard(
             .width(176.dp)
             .height(124.dp)
             .flatGlassContainer(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
@@ -566,7 +568,7 @@ private fun RecentDocCard(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {

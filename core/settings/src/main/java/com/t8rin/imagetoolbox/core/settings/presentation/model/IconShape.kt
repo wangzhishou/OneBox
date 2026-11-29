@@ -70,9 +70,9 @@ data class IconShape(
 
         val entriesNoRandom: ImmutableList<IconShape> by lazy {
             listOf(
-                // 默认图标底座：和卡片/色块/底部导航共用 12dp 圆角，
-                // 不再用 squircle，避免同一屏里出现两种圆角语言。
-                IconShape(RoundedCornerShape(12.dp)),
+                // 默认图标底座：和 OneBoxDesignSystem.mediumRadius (16.dp) 对齐。
+                // 这个模块不能依赖 core/ui，所以这里写字面量。
+                IconShape(RoundedCornerShape(16.dp)),
                 IconShape(RoundedCornerShape(15)),
                 IconShape(RoundedCornerShape(25)),
                 IconShape(RoundedCornerShape(35)),

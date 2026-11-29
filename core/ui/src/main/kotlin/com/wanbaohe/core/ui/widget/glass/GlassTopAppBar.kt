@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 TopAppBar —— 参数与 Material3 [TopAppBar] 对齐。
@@ -68,7 +68,7 @@ fun GlassTopAppBar(
     style: GlassStyle = GlassStyle.Regular,
     color: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    shape: Shape = RoundedCornerShape(0.dp),
+    shape: Shape = ThemeCorners(0.dp),
     borderWidth: Dp = 0.dp,
     height: Dp = 64.dp,
 ) {

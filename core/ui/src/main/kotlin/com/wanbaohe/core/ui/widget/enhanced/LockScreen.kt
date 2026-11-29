@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -68,6 +67,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFingerprint
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 锁屏公共基础组件状态枚举。
@@ -455,7 +455,7 @@ private fun StatusBadge(
     GlassSurface(
         modifier = Modifier.wrapContentHeight(),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(50),
+        shape = ThemeCorners(50),
         color = accent,
         borderWidth = 0.9.dp,
     ) {
@@ -821,7 +821,7 @@ private fun FooterAction(
     GlassSurface(
         onClick = onClick,
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(50),
+        shape = ThemeCorners(50),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {

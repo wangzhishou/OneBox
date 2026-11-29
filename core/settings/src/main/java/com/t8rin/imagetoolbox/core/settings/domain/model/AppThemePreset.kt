@@ -92,34 +92,35 @@ data class AppThemePreset(
 
         /**
          * 默认主题「千色千面」(壁纸动态取色)。
-         * 刻意不带玻璃透明: 首启要的是流畅, 玻璃是用户自己到主题设置里打开的加特效。
-         * 其余内置预设保留各自的玻璃观感(卡片上有透明角标提示), 由用户主动点选。
+         * 保留每台设备独一无二的动态取色，同时默认开启「动态极简晨雾画布 + 轻量清透玻璃」
+         * （不开启实时模糊/折射，兼顾首屏 120fps 流畅度与清透高级感）。
          */
         val Default = AppThemePreset(
             id = "builtin_dynamic",
             name = "千色千面",
             colorTupleString = "",
             isDynamicColors = true,
-            isGlassmorphismEnabled = false,
+            isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = false,
-            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
-            glassBaseAlpha = 1.0f,
+            isMeshGradientBackgroundEnabled = true,
+            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
         /**
-         * 品牌紫 + 汽水青，背景用极光（青绿光幕和紫罗兰），跟这两色是同一族。
-         * 磨砂玻璃开、液态玻璃关，日夜跟随系统。
+         * 品牌紫 + 冰青，底色提亮为清透冷雾白，配 2×3 柔和星云极光画布。
+         * 清透玻璃开、液态玻璃关，日夜跟随系统。
          */
         val LogoTheme = AppThemePreset(
             id = "builtin_logo",
             name = "品牌色",
             colorTupleString = colorTuple(
-                primary   = 0xFF9592EA,
-                secondary = 0xFF73CDEC,
-                tertiary  = 0xFFD2B9EA,
-                surface   = 0xFFE5E5E5,
+                primary   = 0xFF8B88E8,
+                secondary = 0xFF6BC4E8,
+                tertiary  = 0xFFCDB8F0,
+                surface   = 0xFFF4F6FB,
             ),
             nightMode = NightMode.System,
             isDynamicColors = false,
@@ -127,8 +128,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.Aurora,
-            glassBaseAlpha = 1.0f,
-            glassBorderAlpha = 0.24f,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -151,8 +152,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = true,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.SakuraMist,
-            glassBaseAlpha = 0.72f,
-            glassBorderAlpha = 0.36f,
+            glassBaseAlpha = 0.78f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -163,15 +164,15 @@ data class AppThemePreset(
                 primary   = 0xFF4DB6AC,
                 secondary = 0xFF80CBC4,
                 tertiary  = 0xFFB2DFDB,
-                surface   = 0xFFE0F2F1,
+                surface   = 0xFFF2F8F7,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.MintBreeze,
-            glassBaseAlpha = 0.92f,
-            glassBorderAlpha = 0.20f,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -190,8 +191,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.StarryNight,
-            glassBaseAlpha = 0.78f,
-            glassBorderAlpha = 0.42f,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.40f,
             isBuiltin = true,
         )
 
@@ -210,7 +211,7 @@ data class AppThemePreset(
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.Classic,
-            glassBaseAlpha = 1.0f,
+            glassBaseAlpha = 0.86f,
             isBuiltin = true,
         )
 
@@ -221,15 +222,15 @@ data class AppThemePreset(
                 primary   = 0xFF7D8C9B,
                 secondary = 0xFFA9B4C2,
                 tertiary  = 0xFFD6DCE4,
-                surface   = 0xFFF0F3F7,
+                surface   = 0xFFF2F5F8,
             ),
             nightMode = NightMode.System,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.Ethereal,
-            glassBaseAlpha = 0.88f,
-            glassBorderAlpha = 0.20f,
+            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -240,15 +241,15 @@ data class AppThemePreset(
                 primary   = 0xFF9575CD,
                 secondary = 0xFFB39DDB,
                 tertiary  = 0xFFD1C4E9,
-                surface   = 0xFFF3E5F5,
+                surface   = 0xFFF5EFFA,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = true,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.Lavender,
-            glassBaseAlpha = 0.68f,
-            glassBorderAlpha = 0.32f,
+            glassBaseAlpha = 0.78f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -259,15 +260,15 @@ data class AppThemePreset(
                 primary   = 0xFFD4A373,
                 secondary = 0xFFE9C496,
                 tertiary  = 0xFFF4E4D0,
-                surface   = 0xFFFDF8F2,
+                surface   = 0xFFFBF7F2,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
-            glassBaseAlpha = 0.90f,
-            glassBorderAlpha = 0.22f,
+            glassBaseAlpha = 0.80f,
+            glassBorderAlpha = 0.38f,
             isBuiltin = true,
         )
 
@@ -286,8 +287,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = true,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.Ocean,
-            glassBaseAlpha = 0.62f,
-            glassBorderAlpha = 0.48f,
+            glassBaseAlpha = 0.76f,
+            glassBorderAlpha = 0.42f,
             isBuiltin = true,
         )
 
@@ -313,8 +314,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = true,
             isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.StarryNight,
-            glassBaseAlpha = 0.58f,
-            glassBorderAlpha = 0.50f,
+            glassBaseAlpha = 0.68f,
+            glassBorderAlpha = 0.46f,
             customBackgroundImageUri = STARFIELD_BACKGROUND_URL,
             isBuiltin = true,
         )
@@ -341,8 +342,8 @@ data class AppThemePreset(
             isLiquidGlassEnabled = true,
             isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
-            glassBaseAlpha = 0.72f,
-            glassBorderAlpha = 0.36f,
+            glassBaseAlpha = 0.76f,
+            glassBorderAlpha = 0.38f,
             customBackgroundImageUri = DAYBREAK_BACKGROUND_URL,
             isBuiltin = true,
         )

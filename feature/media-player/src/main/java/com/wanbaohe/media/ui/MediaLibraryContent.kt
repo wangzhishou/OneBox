@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -68,6 +67,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaFilter
 import com.wanbaohe.media.component.MediaPlayerComponent
@@ -79,6 +79,8 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlinx.coroutines.launch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 媒体库页正文（原型"视频库 / 音乐库"）。
@@ -329,7 +331,7 @@ private fun MediaDateHeader(title: String, count: Int) {
 private fun PermissionBanner(onGrant: () -> Unit) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Thin,
     ) {
         Row(
@@ -377,7 +379,7 @@ fun EmptyMediaState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         GlassSurface(
-            shape = RoundedCornerShape(36.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             style = GlassStyle.Thin,
         ) {
             Box(
@@ -473,7 +475,7 @@ fun MediaListRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glassRegular(RoundedCornerShape(14.dp))
+            .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -487,7 +489,7 @@ fun MediaListRow(
                 modifier = Modifier
                     .width(if (kind == MediaKind.VIDEO) 96.dp else 56.dp)
                     .aspectRatio(if (kind == MediaKind.VIDEO) 1.5f else 1f),
-                shape = RoundedCornerShape(10.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 iconSize = 22.dp,
             )
             DurationBadge(duration)

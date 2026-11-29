@@ -56,6 +56,7 @@ import com.t8rin.imagetoolbox.core.domain.utils.autoCast
 import com.t8rin.imagetoolbox.core.settings.domain.model.ShapeType
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.animation.lessSpringySpec
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -86,8 +87,8 @@ object ShapeDefaults {
 
     val top
         @Composable get() = AutoCornersShape(
-            topStart = 16.dp,
-            topEnd = 16.dp,
+            topStart = OneBoxDesignSystem.mediumRadius,
+            topEnd = OneBoxDesignSystem.mediumRadius,
             bottomStart = 4.dp,
             bottomEnd = 4.dp
         )
@@ -104,29 +105,29 @@ object ShapeDefaults {
         @Composable get() = AutoCornersShape(
             topStart = 4.dp,
             topEnd = 4.dp,
-            bottomStart = 16.dp,
-            bottomEnd = 16.dp
+            bottomStart = OneBoxDesignSystem.mediumRadius,
+            bottomEnd = OneBoxDesignSystem.mediumRadius
         )
 
     val start
         @Composable get() = AutoCornersShape(
-            topStart = 16.dp,
+            topStart = OneBoxDesignSystem.mediumRadius,
             topEnd = 4.dp,
-            bottomStart = 16.dp,
+            bottomStart = OneBoxDesignSystem.mediumRadius,
             bottomEnd = 4.dp
         )
 
     val end
         @Composable get() = AutoCornersShape(
             topStart = 4.dp,
-            topEnd = 16.dp,
+            topEnd = OneBoxDesignSystem.mediumRadius,
             bottomStart = 4.dp,
-            bottomEnd = 16.dp
+            bottomEnd = OneBoxDesignSystem.mediumRadius
         )
 
     val topEnd
         @Composable get() = AutoCornersShape(
-            topEnd = 16.dp,
+            topEnd = OneBoxDesignSystem.mediumRadius,
             topStart = 4.dp,
             bottomEnd = 4.dp,
             bottomStart = 4.dp
@@ -135,7 +136,7 @@ object ShapeDefaults {
     val topStart
         @Composable get() = AutoCornersShape(
             topEnd = 4.dp,
-            topStart = 16.dp,
+            topStart = OneBoxDesignSystem.mediumRadius,
             bottomEnd = 4.dp,
             bottomStart = 4.dp
         )
@@ -144,14 +145,14 @@ object ShapeDefaults {
         @Composable get() = AutoCornersShape(
             topEnd = 4.dp,
             topStart = 4.dp,
-            bottomEnd = 16.dp,
+            bottomEnd = OneBoxDesignSystem.mediumRadius,
             bottomStart = 4.dp
         )
 
     val smallTop
         @Composable get() = AutoCornersShape(
-            topStart = 12.dp,
-            topEnd = 12.dp,
+            topStart = OneBoxDesignSystem.mediumRadius,
+            topEnd = OneBoxDesignSystem.mediumRadius,
             bottomStart = 4.dp,
             bottomEnd = 4.dp
         )
@@ -160,23 +161,23 @@ object ShapeDefaults {
         @Composable get() = AutoCornersShape(
             topStart = 4.dp,
             topEnd = 4.dp,
-            bottomStart = 12.dp,
-            bottomEnd = 12.dp
+            bottomStart = OneBoxDesignSystem.mediumRadius,
+            bottomEnd = OneBoxDesignSystem.mediumRadius
         )
 
     val smallStart
         @Composable get() = AutoCornersShape(
-            topStart = 12.dp,
+            topStart = OneBoxDesignSystem.mediumRadius,
             topEnd = 4.dp,
-            bottomStart = 12.dp,
+            bottomStart = OneBoxDesignSystem.mediumRadius,
             bottomEnd = 4.dp
         )
 
     val smallEnd
         @Composable get() = AutoCornersShape(
-            topEnd = 12.dp,
+            topEnd = OneBoxDesignSystem.mediumRadius,
             topStart = 4.dp,
-            bottomEnd = 12.dp,
+            bottomEnd = OneBoxDesignSystem.mediumRadius,
             bottomStart = 4.dp
         )
 
@@ -186,15 +187,15 @@ object ShapeDefaults {
 
     val pressed @Composable get() = AutoCornersShape(6.dp)
 
-    val mini @Composable get() = AutoCornersShape(8.dp)
+    val mini @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
-    val smallMini @Composable get() = AutoCornersShape(10.dp)
+    val smallMini @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
-    val small @Composable get() = AutoCornersShape(12.dp)
+    val small @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
-    val default @Composable get() = AutoCornersShape(16.dp)
+    val default @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
-    val large @Composable get() = AutoCornersShape(20.dp)
+    val large @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
     val extraLarge @Composable get() = AutoCornersShape(24.dp)
 

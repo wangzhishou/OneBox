@@ -72,6 +72,7 @@ import com.shifenmiao.marquee.screenLogic.MarqueeComponent
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.shifenmiao.marquee.R as MarqueeR
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.alertDialogBorder
 import com.wanbaohe.core.ui.widget.other.LockScreenOrientation
 import kotlinx.coroutines.Job
@@ -303,7 +304,7 @@ fun FullScreenSubtitles(
                     // Small chip-like label to reduce confusion.
                     Surface(
                         color = Color.Black.copy(alpha = 0.35f),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
+                        shape = ThemeCorners(999.dp),
                         tonalElevation = 0.dp,
                         shadowElevation = 0.dp,
                     ) {

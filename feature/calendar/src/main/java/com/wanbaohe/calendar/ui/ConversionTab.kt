@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -75,6 +74,7 @@ import com.wanbaohe.calendar.data.LunarDate
 import com.wanbaohe.calendar.data.TaoData
 import com.wanbaohe.calendar.data.formatLunarMonthDay
 import com.wanbaohe.calendar.data.getChineseHourSlot
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import java.util.GregorianCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -179,7 +179,7 @@ fun ConversionTab(
         StaggeredAnimatedItem(index = 1) {
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(2.dp),
+                shape = ThemeCorners(2.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = cardBg
                 )
@@ -191,7 +191,7 @@ fun ConversionTab(
                             .width(3.dp)
                             .height(22.dp)
                             .glassBackground(
-                                shape = RoundedCornerShape(1.5.dp),
+                                shape = ThemeCorners(1.5.dp),
                                 color = accentSecondary
                             )
                     )
@@ -363,7 +363,7 @@ fun ConversionTab(
                 Column {
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = ThemeCorners(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = cardBg
                         )
@@ -527,7 +527,7 @@ private fun BuddhistCalendarCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardBg)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -539,7 +539,7 @@ private fun BuddhistCalendarCard(
                         .width(3.dp)
                         .height(22.dp)
                         .glassBackground(
-                            shape = RoundedCornerShape(1.5.dp),
+                            shape = ThemeCorners(1.5.dp),
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                 )
@@ -681,7 +681,7 @@ private fun DaoistCalendarCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardBg)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -693,7 +693,7 @@ private fun DaoistCalendarCard(
                         .width(3.dp)
                         .height(22.dp)
                         .glassBackground(
-                            shape = RoundedCornerShape(1.5.dp),
+                            shape = ThemeCorners(1.5.dp),
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                 )

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons as MaterialIcons
@@ -65,6 +64,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentPaste
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.richtext.editor.RichTextEditorState
 import com.wanbaohe.richtext.editor.RichTextSnapshot
 import com.wanbaohe.richtext.editor.command.applyBlockStyle
@@ -84,6 +84,8 @@ import com.wanbaohe.richtext.editor.ui.RichTextSelectionAction
 import com.wanbaohe.richtext.editor.ui.RichTextSelectionToolbar
 import com.wanbaohe.richtext.editor.ui.richTextInlineSelectionActions
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun NativeRichTextEditorDemoScreen(
@@ -246,7 +248,7 @@ private fun NativeRichTextToolbarButton(
                     true
                 }
             },
-        shape = RoundedCornerShape(10.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {

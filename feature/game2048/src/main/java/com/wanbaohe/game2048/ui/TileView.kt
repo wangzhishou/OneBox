@@ -24,7 +24,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 单个方块视图
@@ -77,7 +79,7 @@ fun TileView(
     GlassSurface(
         modifier = modifier.scale(scale.value),
         style = if (value == 0) GlassStyle.Thin else GlassStyle.Regular,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = bgColor,
         borderWidth = 0.dp,
     ) {

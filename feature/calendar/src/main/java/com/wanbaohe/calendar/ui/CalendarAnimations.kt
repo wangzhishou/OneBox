@@ -26,12 +26,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 
 /**
@@ -46,10 +49,10 @@ fun CalendarTabSkeleton(modifier: Modifier = Modifier) {
             .fillMaxWidth()
     ) {
         // 模拟 SelectedDayCard
-        SkeletonBlock(height = 250, shape = RoundedCornerShape(16.dp))
+        SkeletonBlock(height = 250, shape = ThemeCorners(16.dp))
         Spacer(modifier = Modifier.height(12.dp))
         // 模拟月导航栏
-        SkeletonBlock(height = 304, shape = RoundedCornerShape(12.dp))
+        SkeletonBlock(height = 304, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
         Spacer(modifier = Modifier.height(8.dp))
         // 模拟星期标题行
         Spacer(modifier = Modifier.height(4.dp))
@@ -60,12 +63,12 @@ fun CalendarTabSkeleton(modifier: Modifier = Modifier) {
         ) {
             SkeletonBlock(
                 height = 120,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 modifier = Modifier.weight(1f)
             )
             SkeletonBlock(
                 height = 120,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -82,15 +85,15 @@ fun BaZiTabSkeleton(modifier: Modifier = Modifier) {
             .fillMaxWidth()
     ) {
         Spacer(modifier = Modifier.height(8.dp))
-        SkeletonBlock(height = 44, shape = RoundedCornerShape(12.dp))
+        SkeletonBlock(height = 44, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
         Spacer(modifier = Modifier.height(8.dp))
-        SkeletonBlock(height = 52, shape = RoundedCornerShape(12.dp))
+        SkeletonBlock(height = 52, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
         Spacer(modifier = Modifier.height(12.dp))
-        SkeletonBlock(height = 200, shape = RoundedCornerShape(16.dp))
+        SkeletonBlock(height = 200, shape = ThemeCorners(16.dp))
         Spacer(modifier = Modifier.height(16.dp))
-        SkeletonBlock(height = 160, shape = RoundedCornerShape(16.dp))
+        SkeletonBlock(height = 160, shape = ThemeCorners(16.dp))
         Spacer(modifier = Modifier.height(16.dp))
-        SkeletonBlock(height = 140, shape = RoundedCornerShape(16.dp))
+        SkeletonBlock(height = 140, shape = ThemeCorners(16.dp))
     }
 }
 
@@ -102,7 +105,7 @@ fun BaZiTabSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun SkeletonBlock(
     height: Int,
-    shape: RoundedCornerShape,
+    shape: Shape,
     modifier: Modifier = Modifier,
 ) {
     Box(

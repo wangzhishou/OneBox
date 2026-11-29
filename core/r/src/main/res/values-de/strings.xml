@@ -1133,6 +1133,7 @@
     <string name="gradient_style_lavender">Lavendelfeld</string>
     <string name="gradient_style_warm_glow">Karamellglanz</string>
     <string name="gradient_style_ethereal">Seidennebel</string>
+    <string name="gradient_style_morning_mist">Morgennebel</string>
     <string name="gradient_style_neon_cyber">Cyber-Traum</string>
     <string name="custom_background">Benutzerdefinierter Hintergrund</string>
     <string name="custom_background_pick">Hintergrundbild auswählen</string>

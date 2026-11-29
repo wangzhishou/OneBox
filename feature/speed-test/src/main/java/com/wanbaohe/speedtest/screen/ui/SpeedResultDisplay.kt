@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -62,12 +61,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
 import com.wanbaohe.speedtest.domain.SpeedTestRecord
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNetworkCell
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 根据下载速度估算"打败全国X%用户"百分比 */
 private fun beatPercent(mbps: Float): Float = when {
@@ -155,7 +157,7 @@ fun SpeedResultDisplay(
             modifier = Modifier
                 .glassThin(
                     color = AppTheme.colors.getPrimaryColor(),
-                    shape = RoundedCornerShape(50),
+                    shape = ThemeCorners(50),
                     borderWidth = 0.dp
                 )
                 .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -185,7 +187,7 @@ fun SpeedResultDisplay(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             colors = CardDefaults.cardColors(
                 containerColor = AppTheme.colors.getContainerSurfaceColor()
             ),

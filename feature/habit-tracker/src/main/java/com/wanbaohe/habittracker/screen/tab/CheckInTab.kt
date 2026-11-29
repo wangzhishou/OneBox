@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +65,7 @@ import com.wanbaohe.core.ui.widget.charts.DonutChartSlice
 import com.wanbaohe.core.ui.widget.charts.DonutExpenseChart
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.week_selector.WeekSelector
 import com.wanbaohe.habittracker.R
 import com.wanbaohe.habittracker.component.HabitTrackerComponent
@@ -74,6 +74,8 @@ import com.wanbaohe.habittracker.model.HabitRepeat
 import com.wanbaohe.habittracker.model.HabitWithStatus
 import com.wanbaohe.habittracker.model.resolveHabitColor
 import java.time.LocalDate
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 打卡 tab:周日历条 + 今日汇总卡 + 习惯列表
@@ -129,7 +131,7 @@ internal fun CheckInTab(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(ThemeCorners(50))
                         .clickable(onClick = component::toggleEditMode)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
@@ -202,7 +204,7 @@ private fun SummaryCard(
         AppTheme.uiProfile.fontMode == AppFontMode.ExtraLarge
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         if (stacked) {
             Column(
@@ -323,7 +325,7 @@ private fun HabitListItem(
         // 整行可点:编辑模式进编辑页,普通模式直接打卡(未来日期只读除外)
         enabled = isEditMode || !isReadOnly,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Row(
             modifier = Modifier
@@ -336,7 +338,7 @@ private fun HabitListItem(
                 modifier = Modifier
                     .size(46.dp)
                     .glassBackground(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = habitColor.container,
                         borderWidth = 0.dp,
                     ),

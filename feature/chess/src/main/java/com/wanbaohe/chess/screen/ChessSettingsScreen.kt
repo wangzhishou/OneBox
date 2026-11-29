@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -67,6 +66,9 @@ import com.wanbaohe.chess.application.dto.GameAiPlayerConfig
 import com.wanbaohe.chess.presentation.displayNames
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
 import com.wanbaohe.chess.ui.ChessOpponentPicker
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private enum class AiSlot { FAST, DUEL_A, DUEL_B }
 
@@ -344,7 +346,7 @@ private fun SettingsSection(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

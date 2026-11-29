@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -73,6 +72,7 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.screen.DeliverablesRow
 import com.wanbaohe.dsh.screen.DshSuccessGreen
@@ -93,6 +93,8 @@ import kotlinx.serialization.json.contentOrNull
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 会话流节点渲染(对齐 Flutter node_widgets.dart):纯展示无业务逻辑。
@@ -141,7 +143,7 @@ private fun UserBubble(node: ChatNode.UserMessage) {
     ) {
         GlassCard(
             modifier = Modifier.widthIn(max = 300.dp),
-            shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp),
+            shape = ThemeCorners(16.dp, 16.dp, 4.dp, 16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -234,7 +236,7 @@ private fun ImageRefRow(images: List<ImageAttachmentRef>) {
         for (image in images) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -279,7 +281,7 @@ private fun ThinkRow(node: ChatNode.Think) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable { expanded = !expanded }
             .padding(horizontal = 4.dp, vertical = 6.dp)
     ) {
@@ -382,7 +384,7 @@ private fun ToolCard(node: ChatNode.Tool) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 6.dp),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 ) {
                     Row(
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -485,7 +487,7 @@ private fun ToolCard(node: ChatNode.Tool) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 6.dp),
-                shape = RoundedCornerShape(10.dp)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             ) {
                 Text(
                     text = formatNodeValue(output).let {
@@ -527,7 +529,7 @@ private fun NodeLabelIcon(icon: androidx.compose.ui.graphics.vector.ImageVector)
     Box(
         modifier = Modifier
             .size(24.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(MaterialTheme.colorScheme.surfaceContainer),
         contentAlignment = Alignment.Center
     ) {
@@ -618,7 +620,7 @@ private const val InlineDetailCap = 4000
 private fun TodoDock(node: ChatNode.Todo) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp)
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -797,7 +799,7 @@ private fun UnknownRow(node: ChatNode.Unknown) {
     GlassCard(
         onClick = { expanded = !expanded },
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

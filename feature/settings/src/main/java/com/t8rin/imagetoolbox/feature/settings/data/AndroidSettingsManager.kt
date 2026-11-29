@@ -55,6 +55,7 @@ import com.t8rin.imagetoolbox.core.domain.model.SystemBarsVisibility
 import com.t8rin.imagetoolbox.core.domain.utils.ListUtils.toggle
 import com.t8rin.imagetoolbox.core.domain.utils.timestamp
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
+import com.t8rin.imagetoolbox.core.settings.domain.model.AppColorSystem
 import com.t8rin.imagetoolbox.core.settings.domain.model.ColorHarmonizer
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.CopyToClipboardMode
@@ -64,6 +65,7 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.OneTimeSaveLocation
 import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ShapeType
 import com.t8rin.imagetoolbox.core.settings.domain.model.SnowfallMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.SwitchType
 import com.t8rin.imagetoolbox.feature.settings.data.keys.ADD_ORIGINAL_NAME_TO_FILENAME
@@ -161,6 +163,7 @@ import com.t8rin.imagetoolbox.feature.settings.data.keys.SELECTED_FONT
 import com.t8rin.imagetoolbox.feature.settings.data.keys.SELECTED_PALETTE_ID
 import com.t8rin.imagetoolbox.feature.settings.data.keys.RECENT_COLORS
 import com.t8rin.imagetoolbox.feature.settings.data.keys.SETTINGS_GROUP_VISIBILITY
+import com.t8rin.imagetoolbox.feature.settings.data.keys.SHAPES_TYPE
 import com.t8rin.imagetoolbox.feature.settings.data.keys.SHOW_SETTINGS_IN_LANDSCAPE
 import com.t8rin.imagetoolbox.feature.settings.data.keys.SHOW_UPDATE_DIALOG
 import com.t8rin.imagetoolbox.feature.settings.data.keys.SKIP_IMAGE_PICKING
@@ -1083,6 +1086,19 @@ internal class AndroidSettingsManager @Inject constructor(
         it[GLASS_BORDER_ALPHA] = alpha.takeIf { value -> value.isFinite() }
             ?.coerceIn(0f, 1f)
             ?: default.glassBorderAlpha
+    }
+
+    override suspend fun setCornerRadiusScale(scale: Float) = edit { preferences ->
+        val normalizedScale = scale.takeIf { it.isFinite() }
+            ?.coerceIn(
+                AppColorSystem.MIN_CORNER_RADIUS_SCALE,
+                AppColorSystem.MAX_CORNER_RADIUS_SCALE,
+            )
+            ?: default.shapesType.strength
+        val shapesType = currentSettings.shapesType.copy(strength = normalizedScale)
+        jsonParser.toJson(shapesType, ShapeType::class.java)?.let { json ->
+            preferences[SHAPES_TYPE] = json
+        }
     }
 
     override suspend fun applyThemePreset(

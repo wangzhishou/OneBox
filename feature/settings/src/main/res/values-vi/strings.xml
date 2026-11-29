@@ -35,6 +35,8 @@
     <string name="theme_color_spec_2025_hint">Khi bật, màu sắc sẽ đậm đà và rực rỡ hơn (bảng màu phiên bản mới).</string>
     <string name="theme_expressive_motion">Hiệu ứng động</string>
     <string name="theme_expressive_motion_hint">Hoạt ảnh của nút, lớp phủ, chuyển đổi... sẽ sinh động và đàn hồi hơn.</string>
+    <string name="theme_corner_radius_label">Góc bo của thành phần</string>
+    <string name="theme_corner_radius_hint">Điều chỉnh đồng thời độ bo góc của thẻ, nút và ô nhập. Giá trị mặc định là 100.</string>
     <string name="theme_preset_primary_color">Màu chính</string>
     <string name="theme_preset_secondary_color">Màu phụ</string>
     <string name="theme_preset_tertiary_color">Màu thứ ba</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Tiếp tục chỉnh sửa</string>
     <string name="glass_alpha_effect">Kính trong suốt</string>
     <string name="liquid_glass_effect">Kính lỏng</string>
+    <string name="theme_glass_card_shadow">Bóng thẻ dịu nhẹ</string>
     <string name="mesh_gradient_background">Nền chuyển sắc</string>
     <string name="gradient_style_classic">Cổ điển</string>
     <string name="gradient_style_aurora">Cực quang</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Cánh đồng oải hương</string>
     <string name="gradient_style_warm_glow">Ánh chiều caramel</string>
     <string name="gradient_style_ethereal">Sương mờ</string>
+    <string name="gradient_style_morning_mist">Sương sớm</string>
     <string name="gradient_style_neon_cyber">Giấc mơ điện tử</string>
     <string name="gradient_style_prism_flow">Rực rỡ sắc màu</string>
     <string name="theme_preview_banner">Đang xem trước · Chưa lưu thay đổi</string>

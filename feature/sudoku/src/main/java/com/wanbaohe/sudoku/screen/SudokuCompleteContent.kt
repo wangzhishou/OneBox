@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
@@ -130,7 +130,7 @@ fun SudokuCompleteContent(
                             .glassBackground(
                                 style = GlassStyle.Thick,
                                 color = palette.icon,
-                                shape = RoundedCornerShape(OneBoxDesignSystem.pillRadius)
+                                shape = ThemeCorners(OneBoxDesignSystem.pillRadius)
                             )
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
@@ -246,7 +246,7 @@ private fun CompleteStatCard(
             .glassBackground(
                 style = GlassStyle.Dense,
                 color = palette.tint,
-                shape = RoundedCornerShape(OneBoxDesignSystem.mediumRadius)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             )
             .padding(vertical = OneBoxDesignSystem.blockSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 海拔趋势折线图（Canvas 自绘，零第三方依赖）
@@ -65,8 +65,8 @@ internal fun AltitudeTrendChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .glassBackground(shape = RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
+            .glassBackground(shape = ThemeCorners(16.dp))
             .padding(16.dp)
     ) {
         Text(

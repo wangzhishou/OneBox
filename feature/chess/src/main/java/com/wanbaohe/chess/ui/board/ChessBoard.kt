@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +65,7 @@ import com.wanbaohe.chess.domain.model.BoardState
 import com.wanbaohe.chess.domain.model.Piece
 import com.wanbaohe.chess.domain.model.PieceType
 import com.wanbaohe.chess.domain.model.Side
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.roundToInt
 
 // 白方用空心字形、黑方用实心字形,统一深色字色,视觉上是同一套深色轮廓棋子
@@ -311,7 +311,7 @@ fun ChessBoard(
                     Box(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(ThemeCorners(999.dp))
                             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f))
                             .padding(horizontal = 16.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,

@@ -1278,6 +1278,7 @@
     <string name="gradient_style_lavender">Champ de lavande</string>
     <string name="gradient_style_warm_glow">Crépuscule caramel</string>
     <string name="gradient_style_ethereal">Brume soyeuse</string>
+    <string name="gradient_style_morning_mist">Brume matinale</string>
     <string name="gradient_style_neon_cyber">Rêve électronique</string>
     <string name="custom_background">Arrière-plan personnalisé</string>
     <string name="custom_background_pick">Choisir une image d\'arrière-plan</string>

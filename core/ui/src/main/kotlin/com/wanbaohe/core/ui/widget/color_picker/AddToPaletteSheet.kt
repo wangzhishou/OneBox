@@ -33,8 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,12 +71,15 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.helper.toHex
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 「加入调色板」选择面板：把一个颜色、或一整组颜色存进某组调色板，或当场新建一组。
@@ -399,11 +400,11 @@ private fun AddToPaletteHeader(colors: List<Int>) {
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(CircleShape)
+                    .clip(ThemeCorners(50))
                     .background(Color(colors.first()))
                     .colorSwatchOutline(
                         color = Color(colors.first()),
-                        shape = CircleShape
+                        shape = ThemeCorners(50)
                     )
             )
             Spacer(Modifier.width(2.dp))
@@ -417,11 +418,11 @@ private fun AddToPaletteHeader(colors: List<Int>) {
                 Box(
                     modifier = Modifier
                         .size(24.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .background(Color(argb))
                         .colorSwatchOutline(
                             color = Color(argb),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         )
                 )
             }
@@ -450,7 +451,7 @@ private fun PalettePreviewStrip(
         modifier = Modifier
             .width(72.dp)
             .heightIn(min = 32.dp)
-            .clip(RoundedCornerShape(10.dp)),
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
         horizontalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         if (colors.isEmpty()) {

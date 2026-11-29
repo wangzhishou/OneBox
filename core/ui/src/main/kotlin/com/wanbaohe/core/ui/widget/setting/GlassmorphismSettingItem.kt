@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilterChip
@@ -60,6 +59,7 @@ import coil3.request.ImageRequest
 import coil3.toBitmap
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.dynamic.theme.ColorTuple
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
@@ -250,6 +250,7 @@ fun GradientBackgroundStyleSettingItem(
 
     // ---- 渐变风格相关 ----
     val options = listOf(
+        GradientBackgroundStyle.MorningMist to stringResource(R.string.gradient_style_morning_mist),
         GradientBackgroundStyle.Classic to stringResource(R.string.gradient_style_classic),
         GradientBackgroundStyle.Aurora to stringResource(R.string.gradient_style_aurora),
         GradientBackgroundStyle.Ocean to stringResource(R.string.gradient_style_ocean),
@@ -368,7 +369,7 @@ fun GradientBackgroundStyleSettingItem(
                     .fillMaxWidth()
                     .background(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     )
                     .clickable { imagePicker.pickImage() }
                     .padding(horizontal = 12.dp, vertical = 10.dp),

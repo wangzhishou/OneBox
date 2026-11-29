@@ -21,7 +21,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgeDefaults
 import androidx.compose.material3.BadgedBox
@@ -36,6 +35,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 [Badge] —— 参数与 Material3 [Badge] 对齐。
@@ -55,7 +55,7 @@ fun GlassBadge(
     containerColor: Color = BadgeDefaults.containerColor,
     contentColor: Color = contentColorFor(containerColor),
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = ThemeCorners(50),
     borderWidth: Dp = 0.5.dp,
     content: @Composable (RowScope.() -> Unit)? = null,
 ) {

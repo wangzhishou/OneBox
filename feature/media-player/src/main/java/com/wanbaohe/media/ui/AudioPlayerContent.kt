@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,10 +48,13 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.min
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerComponent
 import com.wanbaohe.media.component.MediaPlayerUiState
 import com.wanbaohe.media.domain.PlaybackMode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 音乐播放页正文（原型"正在播放"）。
@@ -247,7 +249,7 @@ private fun EmptyAudioPlayer(
         Box(
             modifier = Modifier
                 .size(220.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
                         listOf(
@@ -306,7 +308,7 @@ private fun AudioCover(
                 modifier = Modifier
                     .size(side)
                     .aspectRatio(1f),
-                shape = RoundedCornerShape(24.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 iconSize = 64.dp,
             )
         }

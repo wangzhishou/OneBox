@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,7 +67,10 @@ import com.wanbaohe.core.ui.widget.color_picker.AddToPaletteSheet
 import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.glass.glassMedium
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 取色引导页（还没选图时）。
@@ -119,7 +121,7 @@ internal fun PickColorEmptyContent(
                     modifier = Modifier
                         .size(76.dp)
                         .glassMedium(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ),
                     contentAlignment = Alignment.Center
@@ -209,7 +211,7 @@ internal fun PickColorEmptyContent(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .hapticsClickable(onClick = onShowHistory)
                             .padding(horizontal = 6.dp, vertical = 4.dp)
                     )

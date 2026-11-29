@@ -30,7 +30,6 @@ import android.os.Build
 import android.view.RoundedCorner
 import android.view.View
 import android.view.WindowManager
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -194,8 +194,8 @@ data class LayoutCorner(
     val isFixed: Boolean = false,
 )
 
-fun LayoutCorners.toShape(progress: Float): RoundedCornerShape =
-    RoundedCornerShape(
+fun LayoutCorners.toShape(progress: Float): Shape =
+    ThemeCorners(
         topStart = topStart.getProgressRadius(progress),
         topEnd = topEnd.getProgressRadius(progress),
         bottomEnd = bottomEnd.getProgressRadius(progress),

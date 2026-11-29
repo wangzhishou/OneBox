@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.game2048.R
 
 /**
@@ -80,7 +80,7 @@ fun GameOverOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(ThemeCorners(20.dp))
                 // 只压暗棋盘: 结算内容落在下面那张实底卡上, 半透明底会把方格透上来
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)),
             contentAlignment = Alignment.Center,
@@ -88,7 +88,7 @@ fun GameOverOverlay(
             // 结算卡片是弹层容器, 不走玻璃管线, 给 M3 实底(与扫雷结算弹窗一致)
             Surface(
                 modifier = Modifier.padding(20.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = ThemeCorners(24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shadowElevation = 6.dp,
             ) {

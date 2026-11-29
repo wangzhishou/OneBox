@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Делает все цвета более насыщенными и яркими (новая цветовая схема).</string>
     <string name="theme_expressive_motion">Живая анимация</string>
     <string name="theme_expressive_motion_hint">Кнопки, панели и переключатели двигаются упруго и живо.</string>
+    <string name="theme_corner_radius_label">Скругление компонентов</string>
+    <string name="theme_corner_radius_hint">Одновременно масштабирует скругление карточек, кнопок и полей ввода. Значение по умолчанию — 100.</string>
     <string name="theme_preset_primary_color">Основной</string>
     <string name="theme_preset_secondary_color">Вторичный</string>
     <string name="theme_preset_tertiary_color">Третичный</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Продолжить редактирование</string>
     <string name="glass_alpha_effect">Матовая стеклянная</string>
     <string name="liquid_glass_effect">Жидкое стекло</string>
+    <string name="theme_glass_card_shadow">Мягкие тени карточек</string>
     <string name="mesh_gradient_background">Градиентный фон</string>
     <string name="gradient_style_classic">Классическая</string>
     <string name="gradient_style_aurora">Аврора</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Лавандовое поле</string>
     <string name="gradient_style_warm_glow">Карамельное сияние</string>
     <string name="gradient_style_ethereal">Шёлковый туман</string>
+    <string name="gradient_style_morning_mist">Утренний туман</string>
     <string name="gradient_style_neon_cyber">Кибер-мечта</string>
     <string name="gradient_style_prism_flow">Призменный поток</string>
     <string name="theme_preview_banner">Предпросмотр · Несохранённые изменения</string>

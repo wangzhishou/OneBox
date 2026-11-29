@@ -22,7 +22,6 @@ package com.wanbaohe.file_transfer.screen.components
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.RemoveRedEye
@@ -39,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.file_transfer.R
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSendToMobile
@@ -66,7 +66,7 @@ fun FileTransferTabs(
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
                     count = options.size,
-                    RoundedCornerShape(AppTheme.dimens.cornerRadiusSmall)
+                    ThemeCorners(AppTheme.dimens.cornerRadiusSmall)
                 ),
                 onClick = {
                     coroutineScope.launch {

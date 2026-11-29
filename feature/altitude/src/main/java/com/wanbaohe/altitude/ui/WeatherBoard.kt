@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +48,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.weather.domain.model.AirQuality
 import com.wanbaohe.core.weather.domain.model.DailyOutlook
 import com.wanbaohe.core.weather.domain.model.LifeIndex
@@ -56,6 +56,8 @@ import com.wanbaohe.core.weather.domain.model.PlaceWeather
 import com.wanbaohe.core.weather.domain.model.WeatherAlertItem
 import java.text.SimpleDateFormat
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 仪表盘里的天气块：实况、小时、逐日、空气、预警、生活指数。
@@ -75,7 +77,7 @@ internal fun WeatherBoard(
         if (place.minutelySummary.isNotBlank()) {
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 colors = tintedGlassCardColors(MaterialTheme.colorScheme.secondaryContainer),
             ) {
                 Text(
@@ -112,7 +114,7 @@ internal fun WeatherBoard(
 private fun AlertBanner(alert: WeatherAlertItem) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = tintedGlassCardColors(MaterialTheme.colorScheme.errorContainer),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -135,7 +137,7 @@ private fun AlertBanner(alert: WeatherAlertItem) {
 private fun DailyForecastCard(days: List<DailyOutlook>) {
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -249,7 +251,7 @@ private fun DailyRow(day: DailyOutlook) {
 private fun AirQualityCard(air: AirQuality) {
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -300,7 +302,7 @@ private fun LifeIndexRow(indices: List<LifeIndex>) {
         ) {
             items(indices) { index ->
                 GlassSurface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Column(

@@ -48,7 +48,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -111,6 +110,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.component.ChatUiState
 import com.wanbaohe.dsh.component.DshRootComponent
@@ -143,6 +143,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * DSH 聊天页(P5a 功能面):抽屉会话列表(搜索/长按菜单)+ 会话流节点渲染 +
@@ -263,7 +265,7 @@ fun ChatScreen(component: DshRootComponent) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             // 抽屉在屏幕右侧:圆角应在朝屏幕中间的一侧(此处已恢复 LTR,即 start 边)
             ModalDrawerSheet(
-                drawerShape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)
+                drawerShape = ThemeCorners(topStart = 16.dp, bottomStart = 16.dp)
             ) {
                 SessionDrawer(
                     summaries = summaries,
@@ -642,7 +644,7 @@ fun ChatScreen(component: DshRootComponent) {
                             onClick = component::sendMessage,
                             enabled = canSend,
                             modifier = Modifier.size(34.dp),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
@@ -794,14 +796,14 @@ private fun AttachmentThumbnail(image: PendingImage, onRemove: () -> Unit) {
                 contentDescription = image.name,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                 contentScale = ContentScale.Crop
             )
         } else {
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(MaterialTheme.colorScheme.surfaceContainer)
             )
         }
@@ -929,7 +931,7 @@ private fun SlashCommandPanel(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp),
-        shape = RoundedCornerShape(10.dp)
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     ) {
         if (current.degraded) {
             Text(
@@ -1193,7 +1195,7 @@ private fun SessionDrawer(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                 .clickable { onSelect(item.sessionId) }
                                 .padding(horizontal = 8.dp, vertical = 8.dp)
                         ) {
@@ -1374,7 +1376,7 @@ private fun SessionRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .combinedClickable(
                     onClick = onSelect,
                     onLongClick = { menuOpen = true }

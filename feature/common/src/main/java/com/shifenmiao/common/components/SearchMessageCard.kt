@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -48,6 +47,7 @@ import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun SearchMessageCard(
@@ -166,7 +166,7 @@ private fun TagLabel(text: String, containerColor: Color) {
         modifier = Modifier
             .background(
                 color = containerColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusSmall)
+                shape = ThemeCorners(AppTheme.dimens.cornerRadiusSmall)
             )
             .padding(
                 horizontal = AppTheme.dimens.paddingSmall,

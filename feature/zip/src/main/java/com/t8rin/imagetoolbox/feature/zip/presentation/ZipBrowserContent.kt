@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +76,9 @@ import com.t8rin.imagetoolbox.feature.zip.presentation.components.ZipProgressDia
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserItem
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun ZipBrowserContent(component: ZipBrowserComponent) {
@@ -325,7 +327,7 @@ private fun ZipAccessDeniedState(component: ZipBrowserComponent) {
                     modifier = Modifier
                         .padding(24.dp)
                         .fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = AccessDeniedGuidanceContainerColor
                 ) {
                     FileAccessGuidance(accessController)

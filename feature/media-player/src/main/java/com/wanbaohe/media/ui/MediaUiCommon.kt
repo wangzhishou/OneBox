@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerUiState
 import com.wanbaohe.media.domain.MediaEntry
@@ -60,6 +60,8 @@ import com.wanbaohe.media.domain.MediaKind
 import com.wanbaohe.media.domain.MediaMetadata
 import com.wanbaohe.media.domain.PlaybackMode
 import java.util.concurrent.TimeUnit
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 进度/时长的统一格式：不到一小时 mm:ss，超过一小时 h:mm:ss。 */
 fun formatMediaDuration(durationMs: Long): String {
@@ -93,7 +95,7 @@ fun MediaArtwork(
     maxSize: Int,
     loadArtwork: suspend (MediaEntry, Int) -> android.graphics.Bitmap?,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     iconSize: Dp = 28.dp,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -157,7 +159,7 @@ fun BoxScope.DurationBadge(durationMs: Long) {
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(6.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(Color.Black.copy(alpha = 0.55f))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     )

@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Ginagawang mas matingkad at mas saturated ang lahat ng kulay (bagong color scheme).</string>
     <string name="theme_expressive_motion">Masiglang animasyon</string>
     <string name="theme_expressive_motion_hint">Ang mga button, panel at switch ay gumagalaw nang may elastikong dating.</string>
+    <string name="theme_corner_radius_label">Mga Kanto ng Komponent</string>
+    <string name="theme_corner_radius_hint">Sabay-sabay na binabago ang bilog ng mga kanto ng card, button, at input field. Ang default na halaga ay 100.</string>
     <string name="theme_preset_primary_color">Pangunahin</string>
     <string name="theme_preset_secondary_color">Pangalawa</string>
     <string name="theme_preset_tertiary_color">Pangatlo</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Ipagpatuloy ang Pag-edit</string>
     <string name="glass_alpha_effect">Frosted Glass</string>
     <string name="liquid_glass_effect">Liquid Glass</string>
+    <string name="theme_glass_card_shadow">Soft Card Shadows</string>
     <string name="mesh_gradient_background">Gradient Background</string>
     <string name="gradient_style_classic">Klasiko</string>
     <string name="gradient_style_aurora">Aurora</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Lavender Field</string>
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
+    <string name="gradient_style_morning_mist">Morning Mist</string>
     <string name="gradient_style_neon_cyber">Cyber Dream</string>
     <string name="gradient_style_prism_flow">Prism Flow</string>
     <string name="theme_preview_banner">Preview · Hindi Na-save na Mga Pagbabago</string>

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material3.Icon
@@ -49,8 +48,11 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.file.browser.model.FileBrowserState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 最近访问列表项 — 列表视图。
@@ -72,7 +74,7 @@ fun RecentAccessListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glassRegular(RoundedCornerShape(8.dp))
+            .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -126,7 +128,7 @@ private fun RecentAccessThumbnail(
         val context = LocalContext.current
         Box(
             modifier = modifier
-                .clip(RoundedCornerShape(6.dp)),
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
             contentAlignment = Alignment.Center
         ) {
             AsyncImage(

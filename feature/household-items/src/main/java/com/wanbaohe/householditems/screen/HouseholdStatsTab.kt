@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +71,7 @@ import com.wanbaohe.core.ui.widget.charts.DonutExpenseChart
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.householditems.R
 import com.wanbaohe.householditems.component.HouseholdItemsComponent
 import com.wanbaohe.householditems.model.CategoryCountUi
@@ -84,6 +84,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 统计 tab:三统计卡 + 分类占比环形图 + 位置分布条形图 + 动态摘要
@@ -312,7 +314,7 @@ private fun StatsMetricCard(
 ) {
     GlassCard(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         style = GlassStyle.None,
@@ -389,7 +391,7 @@ private fun StatsSectionCard(
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         style = GlassStyle.None,
@@ -488,14 +490,14 @@ private fun LocationBarRow(
             modifier = Modifier
                 .weight(1f)
                 .height(8.dp)
-                .clip(RoundedCornerShape(99.dp))
+                .clip(ThemeCorners(99.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(animatedProgress)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(99.dp))
+                    .clip(ThemeCorners(99.dp))
                     .background(color),
             )
         }
@@ -631,7 +633,7 @@ private fun TimelineEntryRow(
                 .size(38.dp)
                 .glassBackground(
                     style = GlassStyle.Regular,
-                    shape = RoundedCornerShape(11.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = tint,
                     borderWidth = 0.dp,
                 ),

@@ -47,7 +47,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -115,6 +114,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun CameraWatermarkScreen(
@@ -397,7 +399,7 @@ private fun CameraPreviewArea(
                 .align(Alignment.Center)
         }
         Box(
-            modifier = previewModifier.clip(RoundedCornerShape(0.dp)),
+            modifier = previewModifier.clip(ThemeCorners(0.dp)),
             contentAlignment = Alignment.Center,
         ) {
             AndroidView(
@@ -835,7 +837,7 @@ private fun <T> ExpandedProfessionalOptions(
                 selected = false,
                 onClick = onDismiss,
                 label = { Text(stringResource(R.string.camera_back)) },
-                shape = RoundedCornerShape(percent = 50),
+                shape = ThemeCorners(percent = 50),
                 colors = FilterChipDefaults.filterChipColors(labelColor = Color.White),
                 glassContainerColor = Color.White,
             )
@@ -860,7 +862,7 @@ private fun <T> ExpandedProfessionalOptions(
                     selected = isSelected,
                     onClick = { onSelected(option) },
                     label = { Text(label(option)) },
-                    shape = RoundedCornerShape(percent = 50),
+                    shape = ThemeCorners(percent = 50),
                     colors = FilterChipDefaults.filterChipColors(
                         labelColor = Color.White,
                         selectedLabelColor = Color.Black,
@@ -892,7 +894,7 @@ private fun QuickSettingsCarousel(
                 label = {
                     Text(text = setting.label, style = MaterialTheme.typography.labelMedium)
                 },
-                shape = RoundedCornerShape(percent = 50),
+                shape = ThemeCorners(percent = 50),
                 colors = FilterChipDefaults.filterChipColors(
                     labelColor = Color.White,
                     selectedLabelColor = Color.Black,
@@ -940,7 +942,7 @@ private fun WatermarkTemplateCarousel(
                             fontWeight = if (selectedState) FontWeight.SemiBold else FontWeight.Normal,
                         )
                     },
-                    shape = RoundedCornerShape(percent = 50),
+                    shape = ThemeCorners(percent = 50),
                     colors = FilterChipDefaults.filterChipColors(
                         labelColor = Color.White,
                         selectedLabelColor = Color.Black,
@@ -1097,7 +1099,7 @@ private fun CameraGridOverlay(grid: CameraGrid, modifier: Modifier = Modifier) {
 @Composable
 private fun CameraHistogram(values: List<Int>, modifier: Modifier = Modifier) {
     val max = values.maxOrNull()?.coerceAtLeast(1) ?: 1
-    Canvas(modifier.background(Color.Black.copy(alpha = 0.42f), RoundedCornerShape(10.dp)).padding(6.dp)) {
+    Canvas(modifier.background(Color.Black.copy(alpha = 0.42f), ThemeCorners(OneBoxDesignSystem.mediumRadius)).padding(6.dp)) {
         val barWidth = size.width / values.size
         values.forEachIndexed { index, value ->
             val height = size.height * value.toFloat() / max
@@ -1115,7 +1117,7 @@ private fun RecordingBadge(durationMs: Long, paused: Boolean, modifier: Modifier
     val totalSeconds = durationMs / 1000L
     GlassSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = Color.Black.copy(alpha = 0.55f),
         style = GlassStyle.Thin,
         borderWidth = 0.dp,

@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Macht alle Farben satter und leuchtender (neues Farbschema).</string>
     <string name="theme_expressive_motion">Lebendige Animation</string>
     <string name="theme_expressive_motion_hint">Buttons, Dialoge und Schalter bewegen sich federnd und lebendig.</string>
+    <string name="theme_corner_radius_label">Ecken der Komponenten</string>
+    <string name="theme_corner_radius_hint">Skaliert die Ecken von Karten, Schaltflächen und Eingabefeldern gemeinsam. Der Standardwert ist 100.</string>
     <string name="theme_preset_primary_color">Primär</string>
     <string name="theme_preset_secondary_color">Sekundär</string>
     <string name="theme_preset_tertiary_color">Tertiär</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Weiter bearbeiten</string>
     <string name="glass_alpha_effect">Milchglas</string>
     <string name="liquid_glass_effect">Flüssigglas</string>
+    <string name="theme_glass_card_shadow">Weiche Kartenschatten</string>
     <string name="mesh_gradient_background">Verlaufshintergrund</string>
     <string name="gradient_style_classic">Klassisch</string>
     <string name="gradient_style_aurora">Aurora</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Lavendelfeld</string>
     <string name="gradient_style_warm_glow">Karamellglanz</string>
     <string name="gradient_style_ethereal">Seidennebel</string>
+    <string name="gradient_style_morning_mist">Morgennebel</string>
     <string name="gradient_style_neon_cyber">Cyber-Traum</string>
     <string name="gradient_style_prism_flow">Prisma-Fluss</string>
     <string name="theme_preview_banner">Vorschau · Ungespeicherte Änderungen</string>

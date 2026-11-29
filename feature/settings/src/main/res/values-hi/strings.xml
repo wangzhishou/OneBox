@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">सभी रंगों को अधिक गाढ़ा और चमकीला बनाता है (नई रंग योजना)।</string>
     <string name="theme_expressive_motion">जीवंत एनिमेशन</string>
     <string name="theme_expressive_motion_hint">बटन, शीट और स्विच लचीले और जीवंत तरीके से चलते हैं।</string>
+    <string name="theme_corner_radius_label">घटकों के कोने</string>
+    <string name="theme_corner_radius_hint">कार्ड, बटन और इनपुट फ़ील्ड के कोनों को एक साथ स्केल करें। डिफ़ॉल्ट मान 100 है।</string>
     <string name="theme_preset_primary_color">प्राथमिक</string>
     <string name="theme_preset_secondary_color">द्वितीयक</string>
     <string name="theme_preset_tertiary_color">तृतीयक</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">संपादन जारी रखें</string>
     <string name="glass_alpha_effect">फ्रॉस्टेड ग्लास</string>
     <string name="liquid_glass_effect">लिक्विड ग्लास</string>
+    <string name="theme_glass_card_shadow">सॉफ्ट कार्ड शैडो</string>
     <string name="mesh_gradient_background">ग्रेडिएंट पृष्ठभूमि</string>
     <string name="gradient_style_classic">क्लासिक</string>
     <string name="gradient_style_aurora">ऑरोरा</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">लैवेंडर क्षेत्र</string>
     <string name="gradient_style_warm_glow">कैरामेल चमक</string>
     <string name="gradient_style_ethereal">रेशम धुंध</string>
+    <string name="gradient_style_morning_mist">सुबह की धुंध</string>
     <string name="gradient_style_neon_cyber">साइबर सपना</string>
     <string name="gradient_style_prism_flow">प्रिज़्म फ़्लो</string>
     <string name="theme_preview_banner">पूर्वावलोकन · असंग्रहीत परिवर्तन</string>

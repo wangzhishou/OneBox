@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +64,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.color_picker.ColorTuplePicker
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import com.wanbaohe.profile.components.ProfileLogin
@@ -85,7 +85,7 @@ fun DrawerContentWrapper(
     onCloseDrawer: () -> Job,
 ) {
     LocalLayoutDirection.ProvidesValue(LayoutDirection.Ltr) {
-        val shape = RoundedCornerShape(
+        val shape = ThemeCorners(
             topStart = 16.dp,
             bottomStart = 16.dp,
             bottomEnd = 0.dp,

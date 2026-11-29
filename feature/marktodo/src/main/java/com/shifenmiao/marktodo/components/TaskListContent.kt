@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -77,6 +76,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.RevealDirection
 import com.wanbaohe.core.ui.widget.other.RevealValue
 import com.wanbaohe.core.ui.widget.other.SwipeToReveal
@@ -511,7 +511,7 @@ private fun SwipeableTaskListItem(
                     .fillMaxHeight()
                     .padding(start = OneBoxDesignSystem.compactSpacing)
                     .width(72.dp)
-                    .clip(RoundedCornerShape(OneBoxDesignSystem.mediumRadius))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(MaterialTheme.colorScheme.errorContainer)
                     .clickable {
                         scope.launch { revealState.animateTo(RevealValue.Default) }

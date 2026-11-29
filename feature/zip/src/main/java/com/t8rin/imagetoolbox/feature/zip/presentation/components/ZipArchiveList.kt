@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipProgress
 import kotlin.math.roundToInt
@@ -80,6 +80,8 @@ import com.t8rin.imagetoolbox.feature.zip.domain.ZipArchiveEntry
 import com.t8rin.imagetoolbox.feature.zip.presentation.formatZipTimestamp
 import com.t8rin.imagetoolbox.feature.zip.presentation.rememberFormattedSize
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserItem
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 压缩包信息卡：ZIP 图标 + 名称 + 文件数/体积/压缩率。
@@ -114,7 +116,7 @@ internal fun ZipArchiveHeaderCard(
         modifier = modifier
             .fillMaxWidth()
             .glassRegular(
-                shape = RoundedCornerShape(18.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .padding(16.dp),
@@ -124,7 +126,7 @@ internal fun ZipArchiveHeaderCard(
             category = FileVisualCategory.Archive,
             size = 56.dp,
             iconSize = 28.dp,
-            shape = RoundedCornerShape(16.dp)
+            shape = ThemeCorners(16.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Column(
@@ -185,7 +187,7 @@ internal fun ZipFolderRow(
         modifier = Modifier
             .fillMaxWidth()
             .glassRegular(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .clickable(onClick = onClick)
@@ -231,7 +233,7 @@ internal fun ZipFileRow(
         modifier = Modifier
             .fillMaxWidth()
             .glassRegular(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .clickable(onClick = onShowDetails)

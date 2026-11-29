@@ -88,15 +88,15 @@ val normalDimensions: Dimensions = object : Dimensions {
     override val cardHeight: Dp
         get() = 130.dp
 
-    // Corner Radius
+    // Corner Radius：和 OneBoxDesignSystem.mediumRadius 对齐。
     override val cornerRadiusSmall: Dp
-        get() = 12.dp
+        get() = 16.dp
     override val cornerRadiusLarge: Dp
-        get() = 12.dp
+        get() = 16.dp
     override val cornerRadiusNormal: Dp
-        get() = 12.dp
+        get() = 16.dp
     override val defaultCornerRadius: Dp
-        get() = 12.dp
+        get() = 16.dp
 
     // Icon Sizes
     override val iconSmallSize: Dp

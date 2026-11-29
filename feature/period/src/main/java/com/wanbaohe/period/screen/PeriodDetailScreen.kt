@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +57,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStickyNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.period.R
 import com.wanbaohe.period.component.PeriodDetailComponent
 import com.wanbaohe.period.component.PeriodDetailUi
@@ -74,6 +74,8 @@ import com.wanbaohe.period.screen.component.periodShortDate
 import com.wanbaohe.period.screen.component.periodWeekday
 import com.wanbaohe.period.screen.component.symptomLabel
 import java.time.format.TextStyle
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun PeriodDetailScreen(
@@ -143,7 +145,7 @@ fun PeriodDetailScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.accent,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(ThemeCorners(50))
                                         .background(colors.accentSoft)
                                         .padding(horizontal = 10.dp, vertical = 4.dp),
                                 )
@@ -195,7 +197,7 @@ private fun HeroCard(colors: PeriodColors, state: PeriodDetailUi) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(colors.accentContainer)
             .padding(20.dp),
     ) {
@@ -270,7 +272,7 @@ private fun HeroStatusBadge(colors: PeriodColors, status: PeriodStatus) {
         color = colors.onAccent,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(colors.accent)
             .padding(horizontal = 12.dp, vertical = 4.dp),
     )

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,8 +56,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.DayOfWeek
 import java.time.LocalDate
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 周筛选公共组件 — 头部 "年月 · 第N周" chip + 周一~周日 7 格周条。
@@ -83,10 +85,10 @@ fun WeekSelector(
         // ── 头部 chip:点击任选日期跳周(玻璃底) ──
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(ThemeCorners(50))
                 .glassBackground(
                     style = GlassStyle.Thick,
-                    shape = RoundedCornerShape(50),
+                    shape = ThemeCorners(50),
                     color = MaterialTheme.colorScheme.primaryContainer,
                 )
                 .clickable { showDatePicker = true }
@@ -161,7 +163,7 @@ private fun RowScope.WeekDayCell(
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(enabled = isEnabled, onClick = onSelect)
             .padding(vertical = 4.dp)
             // 超过 maxDate 的日期整体降透明度置灰
@@ -177,7 +179,7 @@ private fun RowScope.WeekDayCell(
         Box(
             modifier = Modifier
                 .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .background(
                     if (isSelected) MaterialTheme.colorScheme.primaryContainer
                     else Color.Transparent
@@ -188,7 +190,7 @@ private fun RowScope.WeekDayCell(
                         Modifier.border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         )
                     } else {
                         Modifier

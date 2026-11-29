@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,6 +84,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.NormalizedRect
@@ -883,7 +883,7 @@ private fun RatioButton(
             Box(
                 modifier = Modifier
                     .size(width = (16.dp * ratio).coerceAtMost(30.dp), height = 16.dp)
-                    .border(1.5.dp, contentColor, RoundedCornerShape(2.dp))
+                    .border(1.5.dp, contentColor, ThemeCorners(2.dp))
             )
         }
         Spacer(Modifier.height(4.dp))

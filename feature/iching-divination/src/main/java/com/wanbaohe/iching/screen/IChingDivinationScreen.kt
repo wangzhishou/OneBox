@@ -46,7 +46,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -84,6 +83,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.ReasoningCollapseSection
 import com.wanbaohe.iching.R
 import com.wanbaohe.iching.component.CastingStage
@@ -98,6 +98,8 @@ import com.wanbaohe.iching.ui.icons.CoinBackRipple
 import com.wanbaohe.iching.ui.icons.CoinFrontQian
 import com.wanbaohe.iching.ui.icons.CoinFrontLi
 import com.wanbaohe.iching.ui.icons.CoinFrontKun
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 三枚铜钱的正面(字)图标,依次 乾/坤/離 */
 private val CoinFronts = listOf(CoinFrontQian, CoinFrontKun, CoinFrontLi)
@@ -418,7 +420,7 @@ private fun LineExplanationCard(line: HexagramLine, position: Int) {
     val changing = stringResource(if (line.isChanging) R.string.iching_line_changing else R.string.iching_line_steady)
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.6.dp,
     ) {
@@ -456,7 +458,7 @@ private fun KnowledgeTipCard(tipIndex: Int) {
     )
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.6.dp,
     ) {
@@ -543,7 +545,7 @@ private fun ResultContent(
         GlassTonalButton(
             onClick = onReset,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            shape = RoundedCornerShape(18.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRestartAlt,
@@ -562,7 +564,7 @@ private fun JudgmentCard(primaryText: HexagramText, changingLineNumbers: List<In
     if (primaryText.judgment.isBlank()) return
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.7.dp,
     ) {
@@ -604,7 +606,7 @@ private fun linePositionName(position: Int): String = stringResource(
 private fun QuestionCard(question: String) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.7.dp,
     ) {
@@ -626,7 +628,7 @@ private fun QuestionCard(question: String) {
 private fun AIInterpretationSection(state: IChingUiState, onGenerate: () -> Unit) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.7.dp,
     ) {
@@ -717,7 +719,7 @@ private fun HexagramCard(
     trigramName: (Int) -> String,
 ) {
     GlassCard(
-        shape = RoundedCornerShape(28.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.9.dp,
         modifier = Modifier.fillMaxWidth(),
@@ -781,7 +783,7 @@ private fun GlassLineSegment(modifier: Modifier, color: Color) {
     GlassSurface(
         modifier = modifier.height(9.dp),
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(99.dp),
+        shape = ThemeCorners(99.dp),
         color = color,
         borderWidth = 0.4.dp,
     ) {}
@@ -798,7 +800,7 @@ private fun PrimaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         borderWidth = 0.8.dp,

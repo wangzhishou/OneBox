@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -92,9 +91,12 @@ import com.wanbaohe.adwatch.R
 import com.wanbaohe.adwatch.ads.AdWatchAds
 import com.wanbaohe.adwatch.ads.RewardedAdStatus
 import com.wanbaohe.adwatch.component.AdWatchComponent
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun AdWatchScreen(
@@ -363,7 +365,7 @@ private fun RemainingCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .glassRegular(shape = RoundedCornerShape(20.dp))
+            .glassRegular(shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -439,7 +441,7 @@ private fun WatchCta(
                 onClick = onWatch,
                 modifier = buttonModifier,
                 colors = ctaColors,
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Text(
                     text = stringResource(R.string.ad_watch_login_to_claim),
@@ -455,7 +457,7 @@ private fun WatchCta(
                 onClick = {},
                 modifier = buttonModifier,
                 enabled = false,
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Text(
                     text = stringResource(R.string.ad_watch_daily_limit_reached),
@@ -477,7 +479,7 @@ private fun WatchCta(
                     onClick = onRetry,
                     modifier = buttonModifier,
                     colors = ctaColors,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 ) {
                     Text(
                         text = stringResource(R.string.ad_watch_retry),
@@ -495,7 +497,7 @@ private fun WatchCta(
                 modifier = buttonModifier,
                 enabled = adStatus == RewardedAdStatus.READY && !isShowing,
                 colors = ctaColors,
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 if (isBusy) {
                     CircularProgressIndicator(

@@ -22,7 +22,6 @@ package com.shifenmiao.online.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.FilterChipDefaults
@@ -39,12 +38,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 笔记分类 chip 的唯一实现：保存/设置弹窗从这里取值，
  * 保证 chip 尺寸、内边距、圆角、选中态一致。
  */
-internal val NoteCategoryChipShape = RoundedCornerShape(16.dp)
+internal val NoteCategoryChipShape = ThemeCorners(16.dp)
 private val NoteCategoryChipPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
 private val NoteCategoryBarVerticalPadding = 4.dp
 private val NoteCategoryChipSpacing = 8.dp

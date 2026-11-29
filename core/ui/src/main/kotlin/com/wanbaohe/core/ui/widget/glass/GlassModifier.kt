@@ -21,7 +21,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.theme.ThemeDefaults
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.blend
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 
 /**
@@ -67,7 +69,7 @@ internal fun Color.withGlassBaseAlpha(glassBaseAlpha: Float): Color {
 @Composable
 fun Modifier.glassBackground(
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 1.dp,
     blurRadius: Dp = 24.dp,
@@ -312,7 +314,7 @@ fun Modifier.glassThin(
 
 @Composable
 fun Modifier.glassRegular(
-    shape: Shape = RoundedCornerShape(14.dp),
+    shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.9.dp,
     blurRadius: Dp = 24.dp,
@@ -326,7 +328,7 @@ fun Modifier.glassRegular(
 
 @Composable
 fun Modifier.glassMedium(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.95.dp,
     blurRadius: Dp = 28.dp,
@@ -340,7 +342,7 @@ fun Modifier.glassMedium(
 
 @Composable
 fun Modifier.glassThick(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.9.dp,
     blurRadius: Dp = 32.dp,
@@ -354,7 +356,7 @@ fun Modifier.glassThick(
 
 @Composable
 fun Modifier.glassDense(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 1.dp,
     blurRadius: Dp = 32.dp,
@@ -369,7 +371,7 @@ fun Modifier.glassDense(
 @Composable
 fun Modifier.glassTextField(
     style: GlassStyle = GlassStyle.Thin,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = AutoCornersShape(percent = 50),
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.9.dp,
 ): Modifier {

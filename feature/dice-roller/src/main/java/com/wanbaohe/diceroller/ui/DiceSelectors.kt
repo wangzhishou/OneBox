@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,8 +48,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.diceroller.R
 import com.wanbaohe.diceroller.component.DiceType
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 骰子类型选择行
@@ -117,7 +119,7 @@ private fun DiceTypeChip(
             modifier = Modifier
                 .size(width = 48.dp, height = 48.dp)
                 .glassThin(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = containerColor,
                     borderWidth = 0.dp
                 )
@@ -175,7 +177,7 @@ fun DiceCountSelector(
                 modifier = Modifier
                     .size(48.dp)
                     .glassThin(
-                        shape = RoundedCornerShape(50),
+                        shape = ThemeCorners(50),
                         color = containerColor,
                         borderWidth = 0.dp
                     )

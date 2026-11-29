@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Edit
@@ -74,6 +73,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ── 面板主色 ─────────────────────────────────────────────────────────────
 private val PanelBg = Color(0xFF1A1A1E)
@@ -135,7 +137,7 @@ fun PlayerControlPanel(
 
     Box(
         modifier = modifier.fillMaxWidth()
-            .background(backgroundColor, RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)).navigationBarsPadding(),
+            .background(backgroundColor, ThemeCorners(topStart = cornerRadius, topEnd = cornerRadius)).navigationBarsPadding(),
     ) {
         Column(
             modifier = Modifier
@@ -209,7 +211,7 @@ fun PlayerControlPanel(
                     FilledIconButton(
                         onClick = onTogglePlay,
                         modifier = Modifier.size(80.dp),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = primary.copy(alpha = 0.85f),
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -382,14 +384,14 @@ private fun SliderSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(ThemeCorners(2.dp))
                         .background(TrackInactive)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(state.coercedValueAsFraction)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(ThemeCorners(2.dp))
                             .background(accentColor)
                     )
                 }
@@ -408,13 +410,13 @@ private fun OutlinedPanelButton(
 ) {
     TextButton(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         modifier = modifier
             .height(48.dp)
             .border(
                 width = 1.dp,
                 color = OutlineColor,
-                shape = RoundedCornerShape(12.dp)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             ),
     ) {
         Icon(

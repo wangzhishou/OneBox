@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -91,6 +90,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWarning
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHourglass
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun AiExecutionTimelineCard(
@@ -114,7 +116,7 @@ fun AiExecutionTimelineCard(
             .fillMaxWidth()
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Middle,
-                shape = RoundedCornerShape(0.dp),
+                shape = ThemeCorners(0.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             )
             .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -122,7 +124,7 @@ fun AiExecutionTimelineCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(ThemeCorners(16.dp))
                 .clickable(enabled = uiModel.steps.size > 1) {
                     expanded = !expanded
                     onExpandedChange?.invoke(expanded)
@@ -130,7 +132,7 @@ fun AiExecutionTimelineCard(
                 .animateContentSize()
                 .flatGlassCardSegment(
                     segment = GlassCardSegment.Solo,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     style = GlassStyle.Thick,
                     borderWidth = 0.8.dp,
@@ -304,7 +306,7 @@ private fun AiExecutionStepRow(
                         .padding(top = 4.dp)
                         .width(2.dp)
                         .weight(1f)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(ThemeCorners(999.dp))
                         .background(
                             when (step.status) {
                                 ExecutionStepStatus.DONE,
@@ -403,7 +405,7 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .glassBackground(
                 style = GlassStyle.Dense,
                 color = if (primary) {
@@ -411,7 +413,7 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
                 } else {
                     MaterialTheme.colorScheme.surfaceContainer
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.8.dp,
             )
             .clickable {
@@ -484,11 +486,11 @@ private fun ToolCallDetailPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .glassBackground(
                 style = GlassStyle.Dense,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.7.dp
             )
             .clickable(onClick = onToggle)
@@ -561,11 +563,11 @@ private fun ToolCallDetailBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .glassBackground(
                 style = GlassStyle.Dense,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(10.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.6.dp
             )
             .padding(horizontal = 10.dp, vertical = 8.dp)

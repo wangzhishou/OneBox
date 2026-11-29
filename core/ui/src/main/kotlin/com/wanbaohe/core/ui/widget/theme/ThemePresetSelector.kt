@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -78,6 +77,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectionBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
@@ -90,6 +90,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurOn
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 主题卡片固定高度，避免选中/删除图标出现时跳动。两行标题留给阿语等较长名字。 */
 private val CARD_FIXED_HEIGHT = 136.dp
@@ -168,7 +170,7 @@ fun ThemePresetSelector(
             if (onNavigateToThemeSettings != null) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { onNavigateToThemeSettings() }
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically

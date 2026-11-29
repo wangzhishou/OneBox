@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CardDefaults
@@ -72,6 +71,9 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.com.string.TimeFormatter
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private val FeaturedCardMaxViewportWidth = 280.dp
 private const val FeaturedCardViewportFraction = 0.36f
@@ -241,7 +243,7 @@ private fun FeaturedCard(
                         .glassBackground(
                             style = TonalCardPaletteDefaults.accentStyle,
                             color = palette.tagBackgroundColor,
-                            shape = RoundedCornerShape(50)
+                            shape = ThemeCorners(50)
                         )
                         .padding(horizontal = 8.dp, vertical = layout.labelVerticalPadding),
                     text = infoText,
@@ -369,7 +371,7 @@ fun LocalArticleCard(
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -430,7 +432,7 @@ fun LocalArticleCard(
                                     .glassBackground(
                                         style = GlassStyle.Thick,
                                         color = sectionIconContainerColor(categoryTheme),
-                                        shape = RoundedCornerShape(50)
+                                        shape = ThemeCorners(50)
                                     )
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 text = name,

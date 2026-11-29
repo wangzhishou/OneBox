@@ -61,7 +61,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import com.t8rin.imagetoolbox.core.resources.Icons
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +88,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButtonType
 import com.wanbaohe.core.ui.widget.enhanced.ProvideFABType
 import com.wanbaohe.core.ui.widget.enhanced.enhancedVerticalScroll
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.drawHorizontalStroke
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -217,9 +217,9 @@ fun BottomButtonsBlock(
                     // 这里用 clip 而不是 shape 参数：当前 material3 版本的
                     // BottomAppBar 没有 shape 入参。
                     .clip(
-                        RoundedCornerShape(
-                            topStart = OneBoxDesignSystem.largeRadius,
-                            topEnd = OneBoxDesignSystem.largeRadius,
+                        ThemeCorners(
+                            topStart = OneBoxDesignSystem.mediumRadius,
+                            topEnd = OneBoxDesignSystem.mediumRadius,
                         )
                     ),
                 containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(0.68f),

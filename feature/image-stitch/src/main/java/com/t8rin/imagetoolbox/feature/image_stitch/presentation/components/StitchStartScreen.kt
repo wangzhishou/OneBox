@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -56,6 +55,9 @@ import com.t8rin.imagetoolbox.feature.image_stitch.domain.StitchMode
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 internal enum class StitchStartPreset(
     @StringRes val titleRes: Int,
@@ -143,7 +145,7 @@ internal fun StitchStartScreen(
                         GlassCard(
                             onClick = { onSelect(preset) },
                             modifier = Modifier.width(width),
-                            shape = RoundedCornerShape(20.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             colors = if (selected) {
                                 tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
                             } else {

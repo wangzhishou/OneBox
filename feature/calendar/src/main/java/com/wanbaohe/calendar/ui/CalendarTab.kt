@@ -47,7 +47,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -95,6 +94,7 @@ import com.wanbaohe.calendar.data.LunarDate
 import com.wanbaohe.calendar.data.LunarTimeSlot
 import com.wanbaohe.calendar.data.TaoData
 import com.wanbaohe.calendar.data.UpcomingFestivalItem
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.icons.Aquarius
 import com.wanbaohe.icons.Aries
 import com.wanbaohe.icons.Autumn
@@ -202,6 +202,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTombSweeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVirgo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWinter
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 日历 Tab（合并了原来的详情 Tab 内容）
@@ -382,7 +384,7 @@ fun CalendarTab(
 private fun TimeSlotsCard(timeSlots: List<LunarTimeSlot>) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -416,7 +418,7 @@ private fun TimeSlotItem(
 ) {
     GlassCard(
         modifier = modifier.width(260.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         )
@@ -492,7 +494,7 @@ private fun Badge(text: String) {
     Box(
         modifier = Modifier
             .glassBackground(
-                shape = RoundedCornerShape(999.dp),
+                shape = ThemeCorners(999.dp),
                 color = MaterialTheme.colorScheme.primaryContainer
             )
             .padding(horizontal = 8.dp, vertical = 3.dp)
@@ -529,7 +531,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier
@@ -557,7 +559,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                 Box(
                     modifier = Modifier
                         .glassBackground(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = warmContainer
                         )
                         .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -678,7 +680,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .glassBackground(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.surfaceContainerLow
                         )
                         .padding(14.dp)
@@ -701,7 +703,7 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier
@@ -729,7 +731,7 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
                 Box(
                     modifier = Modifier
                         .glassBackground(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = coolContainer
                         )
                         .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -809,7 +811,7 @@ private fun TaoCard(tao: TaoData, solarYear: Int) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .glassBackground(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.surfaceContainerLow
                         )
                         .padding(14.dp)
@@ -839,7 +841,7 @@ private fun FotoTaoInfoBlock(
         modifier = modifier
             .fillMaxWidth()
             .glassBackground(
-                shape = RoundedCornerShape(14.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
             .padding(14.dp)
@@ -853,7 +855,7 @@ private fun FotoTaoInfoBlock(
                     .width(3.dp)
                     .height(36.dp)
                     .glassBackground(
-                        shape = RoundedCornerShape(1.5.dp),
+                        shape = ThemeCorners(1.5.dp),
                         color = accentColor
                     )
             )
@@ -887,7 +889,7 @@ private fun FotoTaoDetailItem(
             .fillMaxWidth()
             .padding(bottom = 6.dp)
             .glassBackground(
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
             .padding(horizontal = 14.dp, vertical = 12.dp)
@@ -945,7 +947,7 @@ private fun FotoTaoTagSection(
                 Box(
                     modifier = Modifier
                         .glassBackground(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = containerColor
                         )
                         .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -966,7 +968,7 @@ private fun FotoTaoTagSection(
 private fun DetailInfoCard(lunar: LunarDate) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(
             modifier = Modifier
@@ -1140,7 +1142,7 @@ private fun InfoColumnSection(
                                 false -> MaterialTheme.colorScheme.errorContainer
                                 else -> MaterialTheme.colorScheme.surfaceContainerLow
                             },
-                            shape = RoundedCornerShape(8.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         )
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
@@ -1181,7 +1183,7 @@ private fun DetailMiniInfoItem(label: String, value: String) {
         Box(
             modifier = Modifier
                 .glassBackground(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.surfaceContainer
                 )
                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -1209,7 +1211,7 @@ private fun PillTextContent(content: String) {
         Box(
             modifier = Modifier
                 .glassBackground(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.surfaceContainer
                 )
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1375,7 +1377,7 @@ private fun InfoChip(icon: ImageVector, label: String) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .glassBackground(
-                shape = RoundedCornerShape(8.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1425,7 +1427,7 @@ private fun RowScope.DirectionChip(
             modifier = Modifier
                 .size(48.dp)
                 .glassBackground(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = containerColor
                 ),
             contentAlignment = Alignment.Center
@@ -1447,7 +1449,7 @@ private fun RowScope.DirectionChip(
         Text(
             modifier = Modifier
                 .glassBackground(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.surfaceContainerLow
                 )
                 .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1570,7 +1572,7 @@ private fun CalendarDayCell(
                         modifier = Modifier
                             .padding(end = 2.dp, top = 2.dp)
                             .glassBackground(
-                                shape = RoundedCornerShape(4.dp),
+                                shape = ThemeCorners(4.dp),
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.errorContainer
                             )
@@ -1614,7 +1616,7 @@ private fun SelectedDayCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -1733,7 +1735,7 @@ private fun SelectedDayCard(
                         Row(
                             modifier = Modifier
                                 .glassBackground(
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     color = MaterialTheme.colorScheme.primaryContainer
                                 )
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -1779,7 +1781,7 @@ private fun YiJiCard(
 ) {
     GlassCard(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor
         )
@@ -1819,7 +1821,7 @@ private fun YiJiCard(
                         modifier = Modifier
                             .glassBackground(
                                 color = chipContainerColor,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                             )
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center
@@ -1868,7 +1870,7 @@ private fun UpcomingFestivalItemCard(item: UpcomingFestivalItem) {
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Row(
             modifier = Modifier

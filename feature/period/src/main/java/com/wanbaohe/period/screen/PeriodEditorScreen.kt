@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,6 +64,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.period.R
 import com.wanbaohe.period.component.PeriodEditorComponent
 import com.wanbaohe.period.model.PeriodColors
@@ -79,6 +79,8 @@ import com.wanbaohe.period.screen.component.PeriodMoodFace
 import com.wanbaohe.period.screen.component.PeriodSymptomChip
 import com.wanbaohe.period.screen.component.moodLabel
 import com.wanbaohe.period.screen.component.periodFullDate
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun PeriodEditorScreen(
@@ -252,7 +254,7 @@ fun PeriodEditorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(26.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.accent,
                         contentColor = colors.onAccent,
@@ -349,7 +351,7 @@ private fun StatusPill(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .background(if (selected) colors.accent else colors.accentSoft)
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp),
@@ -382,7 +384,7 @@ private fun MoodItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(if (selected) colors.accent else colors.accentSoft)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),

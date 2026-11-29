@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.wanbaohe.altitude.domain.AltitudeRecord
 import com.wanbaohe.altitude.domain.AltitudeUnit
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -137,7 +137,7 @@ fun LazyListScope.altitudeHistoryItems(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(ThemeCorners(16.dp))
                         .background(bgColor)
                         .padding(end = 20.dp),
                     contentAlignment = Alignment.CenterEnd
@@ -168,7 +168,7 @@ private fun AltitudeHistoryCard(
         modifier = Modifier
             .fillMaxWidth()
             .glassBackground(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -261,7 +261,7 @@ private fun DeltaBadge(delta: Float, unit: AltitudeUnit) {
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDownward to fallingColor
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = 5.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically

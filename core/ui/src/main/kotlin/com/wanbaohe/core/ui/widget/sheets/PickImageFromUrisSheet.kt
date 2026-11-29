@@ -42,7 +42,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +65,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.animateShape
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
@@ -166,7 +166,7 @@ fun PickImageFromUrisSheet(
                                                 .padding(1.dp)
                                                 .size(36.dp)
                                                 .clip(
-                                                    RoundedCornerShape(
+                                                    ThemeCorners(
                                                         bottomStartPercent = 50
                                                     )
                                                 )
@@ -198,7 +198,7 @@ fun PickImageFromUrisSheet(
                                         .size(36.dp)
                                         .align(Alignment.TopEnd),
                                     enableAutoShadowAndBorder = false,
-                                    shape = RoundedCornerShape(
+                                    shape = ThemeCorners(
                                         bottomStartPercent = 50
                                     )
                                 ) {

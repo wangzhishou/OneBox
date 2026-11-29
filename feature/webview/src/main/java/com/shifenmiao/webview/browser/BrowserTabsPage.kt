@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
@@ -57,6 +56,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import androidx.compose.ui.res.stringResource
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.shifenmiao.webview.R
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun BrowserTabsPage(component: BrowserComponent) {
@@ -134,9 +136,9 @@ private fun TabCardItem(
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         containerAlpha = if (isActive) 0.35f else 0.2f,
         borderWidth = if (isActive) 1.dp else 0.5.dp
     ) {

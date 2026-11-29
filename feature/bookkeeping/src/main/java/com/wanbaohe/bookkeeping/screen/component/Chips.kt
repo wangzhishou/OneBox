@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 通用状态筛选 chip，用于浅色背景（如底部弹出表单、设置页）。
@@ -60,7 +62,7 @@ internal fun TypeChip(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             )
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
         glassContainerColor = MaterialTheme.colorScheme.surface,
     )
@@ -77,7 +79,7 @@ internal fun PrimaryTypeChip(
 ) {
     GlassSurface(
         modifier = Modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.primaryContainer,
         borderWidth = 0.dp,
         style = GlassStyle.Thin,

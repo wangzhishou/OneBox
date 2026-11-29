@@ -47,7 +47,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,7 +73,10 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.shapes.DownArrowBubbleShape
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 气泡区域固定高度（含下箭头），机器人出现/消失时布局不跳动 */
 private val BUBBLE_AREA_HEIGHT = 56.dp
@@ -342,7 +344,7 @@ fun FloatingRobot(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                 .clickable {
                                     AssistantAvatarRegistry.cycleNext()
                                     showQuickCapsule = false
@@ -357,7 +359,7 @@ fun FloatingRobot(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                     .clickable {
                                         showQuickCapsule = false
                                         onOpenDailyWhisper()
@@ -371,7 +373,7 @@ fun FloatingRobot(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                     .clickable {
                                         showQuickCapsule = false
                                         onHideRobot()

@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -79,6 +78,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.alertDialogBorder
 import com.wanbaohe.core.ui.widget.other.ExpandableItem
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
@@ -213,7 +213,7 @@ internal fun CrashRootContent(component: CrashComponent) {
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .navigationBarsPadding(),
-                    shape = RoundedCornerShape(cornerSize),
+                    shape = ThemeCorners(cornerSize),
                     interactionSource = interactionSource,
                     visibleContent = {
                         Icon(

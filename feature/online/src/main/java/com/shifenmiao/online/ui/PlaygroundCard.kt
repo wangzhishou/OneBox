@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +55,7 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.wanbaohe.com.string.TimeFormatter
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.util.Date
 import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.components.blog.BlogTagChips
@@ -68,6 +68,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun PlaygroundCard(
@@ -108,7 +110,7 @@ internal fun PlaygroundCard(
                     if (blog.fixed) {
                         GlassSurface(
                             style = GlassStyle.Thin,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(8.dp)
@@ -278,7 +280,7 @@ private fun PlaygroundAuthorRow(
                 username = name,
                 avatar = avatar,
                 size = 20.dp,
-                shape = RoundedCornerShape(50)
+                shape = ThemeCorners(50)
             )
 
             Text(

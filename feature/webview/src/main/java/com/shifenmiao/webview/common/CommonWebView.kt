@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentViewModel
 import com.wanbaohe.core.ui.widget.web.PersistentWebView
 import com.shifenmiao.webview.R
@@ -62,6 +62,8 @@ import com.shifenmiao.model.webview.WebViewType
 import com.shifenmiao.webview.WebViewComponent
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 通用 WebView Compose 容器。
@@ -212,12 +214,12 @@ private fun ErrorStateView(
                         .padding(horizontal = 16.dp)
                         .background(
                             color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         )
                         .border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         )
                         .padding(16.dp)
                 ) {

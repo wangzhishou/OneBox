@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -59,6 +58,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun BrowserBottomBar(
@@ -79,7 +79,7 @@ fun BrowserBottomBar(
 ) {
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
         borderWidth = 0.dp
     ) {
         Row(

@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -66,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.session.SessionStore
 import com.wanbaohe.dsh.session.TrajectoryExtractor
@@ -76,6 +76,8 @@ import com.wanbaohe.dsh.session.TrajectoryTurn
 import com.wanbaohe.dsh.wire.model.SessionEvent
 import kotlinx.serialization.json.Json
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 轨迹视图(对齐 Flutter trajectory_page.dart;DSH-PROTOCOL §9:零新 RPC,
@@ -374,7 +376,7 @@ private fun TrajectoryInspector(row: TrajectoryRow, onDismiss: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 240.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
                     .horizontalScroll(rememberScrollState())
                     .verticalScroll(rememberScrollState())

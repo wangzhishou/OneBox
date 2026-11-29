@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
@@ -78,6 +77,7 @@ import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
 import com.t8rin.imagetoolbox.core.domain.model.flexibleResize
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -175,7 +175,7 @@ internal fun PdfPage(
                 .width(with(density) { renderWidth.toDp() * zoom })
                 .aspectRatio(renderWidth / renderHeight.toFloat())
                 .padding(padding)
-                .clip(RoundedCornerShape(corners))
+                .clip(ThemeCorners(corners))
                 .background(Color.White),
             shape = RectangleShape,
             contentScale = contentScale,
@@ -191,7 +191,7 @@ internal fun PdfPage(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .clip(RoundedCornerShape(corners))
+                    .clip(ThemeCorners(corners))
                     .background(MaterialTheme.colorScheme.scrim.copy(0.32f)),
                 contentAlignment = Alignment.Center
             ) {

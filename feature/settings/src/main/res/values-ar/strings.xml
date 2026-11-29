@@ -35,6 +35,8 @@
     <string name="theme_color_spec_2025_hint">يجعل كل لون أغنى وأكثر تشبّعًا (نظام ألوان جديد).</string>
     <string name="theme_expressive_motion">حركة مرحة</string>
     <string name="theme_expressive_motion_hint">تتحرك الأزرار واللوحات والمفاتيح بحيوية ومرونة.</string>
+    <string name="theme_corner_radius_label">زوايا المكونات</string>
+    <string name="theme_corner_radius_hint">اضبط زوايا البطاقات والأزرار وحقول الإدخال معًا. القيمة الافتراضية هي 100.</string>
     <string name="theme_preset_primary_color">أساسي</string>
     <string name="theme_preset_secondary_color">ثانوي</string>
     <string name="theme_preset_tertiary_color">ثالثي</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">متابعة التعديل</string>
     <string name="glass_alpha_effect">زجاج مصنفر</string>
     <string name="liquid_glass_effect">زجاج سائل</string>
+    <string name="theme_glass_card_shadow">ظلال بطاقات ناعمة</string>
     <string name="mesh_gradient_background">خلفية متدرجة</string>
     <string name="gradient_style_classic">كلاسيكي</string>
     <string name="gradient_style_aurora">الشفق القطبي</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">حقل الخزامى</string>
     <string name="gradient_style_warm_glow">وهج الكراميل</string>
     <string name="gradient_style_ethereal">ضباب حريري</string>
+    <string name="gradient_style_morning_mist">ضباب الصباح</string>
     <string name="gradient_style_neon_cyber">حلم سيبراني</string>
     <string name="gradient_style_prism_flow">تدفق المنشور</string>
     <string name="theme_preview_banner">معاينة · تغييرات غير محفوظة</string>

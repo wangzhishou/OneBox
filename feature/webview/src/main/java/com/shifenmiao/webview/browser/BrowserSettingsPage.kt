@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -66,6 +65,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun BrowserSettingsPage(component: BrowserComponent) {
@@ -94,7 +96,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
 
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             borderWidth = 0.5.dp
         ) {
             Column {
@@ -125,7 +127,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
 
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             borderWidth = 0.5.dp
         ) {
             Column {
@@ -158,7 +160,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
 
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             borderWidth = 0.5.dp
         ) {
             Column {
@@ -198,7 +200,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                 .clickable {
                                     component.updateSettings(settings.copy(searchEngineName = engine.name))
                                     showSearchEngineDialog = false
@@ -229,7 +231,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                 Text(
                     text = stringResource(R.string.browser_cancel),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { showSearchEngineDialog = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -250,7 +252,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                 .clickable {
                                     component.updateSettings(settings.copy(userAgentPresetId = preset.id))
                                     if (preset.id != BrowserSettings.CUSTOM_PRESET_ID) {
@@ -291,7 +293,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .clickable {
                                 component.updateSettings(settings.copy(userAgentPresetId = BrowserSettings.CUSTOM_PRESET_ID))
                                 showCustomUaDialog = true
@@ -330,7 +332,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                 Text(
                     text = stringResource(R.string.browser_cancel),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { showUserAgentDialog = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -359,7 +361,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                     text = stringResource(R.string.browser_confirm),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable {
                             component.updateSettings(
                                 settings.copy(
@@ -377,7 +379,7 @@ fun BrowserSettingsPage(component: BrowserComponent) {
                 Text(
                     text = stringResource(R.string.browser_cancel),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { showCustomUaDialog = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -413,7 +415,7 @@ private fun SettingsItem(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(50)),
+                .clip(ThemeCorners(50)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -464,7 +466,7 @@ private fun SettingsItemWithSwitch(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(50)),
+                .clip(ThemeCorners(50)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

@@ -26,7 +26,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -370,7 +370,7 @@ fun IconAvatar(
     fallbackName: String? = null,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = ThemeCorners(16.dp),
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     tint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     glassStyle: GlassStyle = GlassStyle.Regular,

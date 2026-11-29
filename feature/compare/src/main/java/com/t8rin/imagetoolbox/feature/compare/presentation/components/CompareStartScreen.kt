@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.Icon
@@ -47,6 +46,9 @@ import com.t8rin.imagetoolbox.feature.compare.R as CompareR
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun CompareStartScreen(
@@ -119,7 +121,7 @@ private fun CompareSlotCard(
 ) {
     GlassCard(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         modifier = modifier.aspectRatio(0.75f),
     ) {
         Box(
@@ -131,12 +133,12 @@ private fun CompareSlotCard(
                     model = uri,
                     contentDescription = label,
                     contentScale = ContentScale.Crop,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     showTransparencyChecker = false,
                     shimmerEnabled = false,
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(20.dp)),
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                 )
             } else {
                 Column(

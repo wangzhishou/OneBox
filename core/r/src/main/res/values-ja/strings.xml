@@ -1134,6 +1134,7 @@
     <string name="gradient_style_lavender">ラベンダー畑</string>
     <string name="gradient_style_warm_glow">キャラメルの輝き</string>
     <string name="gradient_style_ethereal">シルクの霞</string>
+    <string name="gradient_style_morning_mist">朝霧</string>
     <string name="gradient_style_neon_cyber">サイバードリーム</string>
     <string name="custom_background">カスタム背景</string>
     <string name="custom_background_pick">背景画像を選択</string>

@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Icon
@@ -87,6 +86,7 @@ import com.shifenmiao.theme.AppWidthMode
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
@@ -198,7 +198,7 @@ private fun ActionGridOverlay(
                                     label = "actionScale"
                                 )
 
-                                val tileShape = RoundedCornerShape(16.dp)
+                                val tileShape = ThemeCorners(16.dp)
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center,
@@ -349,7 +349,6 @@ fun GenericTonalCard(
     }
     val cardModifier = if (onClick != null) {
         modifier
-            .clip(shape)
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
                 shape = shape,
@@ -370,7 +369,6 @@ fun GenericTonalCard(
             )
     } else {
         modifier
-            .clip(shape)
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
                 shape = shape,

@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -73,9 +72,12 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 笔记 AI 写作面板。
@@ -282,7 +284,7 @@ private fun NoteAiOriginalPreview(markdown: String) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        GlassSurface(style = GlassStyle.Thin, shape = RoundedCornerShape(12.dp)) {
+        GlassSurface(style = GlassStyle.Thin, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)) {
             OneBoxMarkdownContent(
                 message = markdown.ifBlank { "—" },
                 modifier = Modifier.fillMaxWidth().heightIn(max = 120.dp),
@@ -345,7 +347,7 @@ private fun NoteAiResultSection(
             }
 
             state.isGenerating || state.result.isNotBlank() -> {
-                GlassSurface(style = GlassStyle.Thin, shape = RoundedCornerShape(12.dp)) {
+                GlassSurface(style = GlassStyle.Thin, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)) {
                     OneBoxMarkdownContent(
                         message = state.result.ifBlank {
                             stringResource(R.string.note_ai_panel_generating)
@@ -381,7 +383,7 @@ private fun NoteAiCopyIcon(
     Box(
         modifier = modifier
             .size(28.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onCopy),
         contentAlignment = Alignment.Center,
     ) {

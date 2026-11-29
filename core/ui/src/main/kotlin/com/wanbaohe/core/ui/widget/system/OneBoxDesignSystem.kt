@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,6 +65,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 
 @Immutable
 object OneBoxDesignSystem {
@@ -87,21 +87,31 @@ object OneBoxDesignSystem {
     val listItemHorizontalPadding: Dp = 12.dp
     val listItemVerticalPadding: Dp = 16.dp
 
-    val smallRadius: Dp = 12.dp
+    /** 全项目组件圆角。卡片、列表、按钮、输入框、chip 都用这一档。 */
     val mediumRadius: Dp = 16.dp
+    val smallRadius: Dp = mediumRadius
+    /**
+     * 比统一圆角再大一档。弹窗走 Material extraLarge，底部浮层走 ShapeDefaults.extremeLarge，
+     * 不跟 [mediumRadius]。
+     */
     val largeRadius: Dp = 20.dp
     val pillRadius: Dp = 50.dp
 
-    val sectionCardShape: Shape = RoundedCornerShape(largeRadius)
-    val listRowShape: Shape = RoundedCornerShape(mediumRadius)
-    val compactBadgeShape: Shape = RoundedCornerShape(smallRadius)
-    val pillShape: Shape = RoundedCornerShape(pillRadius)
+    val sectionCardShape: Shape
+        @Composable get() = AutoCornersShape(mediumRadius)
+    val listRowShape: Shape
+        @Composable get() = AutoCornersShape(mediumRadius)
+    val compactBadgeShape: Shape
+        @Composable get() = AutoCornersShape(mediumRadius)
+    val pillShape: Shape
+        @Composable get() = AutoCornersShape(pillRadius)
     /**
      * 全项目 chip 统一圆角：和卡片/列表行的 16.dp 对齐。
      * chip 高度通常只有 28-32dp，16.dp 圆角在实际渲染时已接近胶囊，
      * 比 M3 默认的 shapes.small(8.dp) 更贴合项目其它圆角组件。
      */
-    val chipShape: Shape = RoundedCornerShape(mediumRadius)
+    val chipShape: Shape
+        @Composable get() = AutoCornersShape(mediumRadius)
 
     val toolbarGlassStyle: GlassStyle = GlassStyle.Medium
     val navigationGlassStyle: GlassStyle = GlassStyle.Regular

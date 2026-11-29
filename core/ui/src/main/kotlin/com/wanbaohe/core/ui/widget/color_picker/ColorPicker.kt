@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.smarttoolfactory.colordetector.util.ColorUtil
 import com.smarttoolfactory.colorpicker.selector.SelectorRectSaturationValueHSV
+import com.wanbaohe.core.ui.widget.modifier.CornerRadiusScale
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 
@@ -187,7 +188,7 @@ private fun HueSlider(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = thumbConfig.borderSize)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(ThemeCorners(4.dp))
         ) {
             drawRect(brush = Brush.verticalGradient(Color.colorList))
         }
@@ -207,8 +208,8 @@ private fun HueSlider(
                     ),
                     style = Stroke(width = thumbConfig.borderSize.toPx()),
                     cornerRadius = CornerRadius(
-                        thumbConfig.borderRadius,
-                        thumbConfig.borderRadius
+                        scaledThumbRadius(thumbConfig.borderRadius),
+                        scaledThumbRadius(thumbConfig.borderRadius)
                     )
                 )
             }
@@ -264,7 +265,7 @@ private fun AlphaSlider(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = thumbConfig.borderSize)
-                .clip(RoundedCornerShape(4.dp))
+                .clip(ThemeCorners(4.dp))
                 .transparencyChecker(
                     checkerWidth = check,
                     checkerHeight = check
@@ -294,12 +295,18 @@ private fun AlphaSlider(
                         height = thumbHeightPx
                     ),
                     style = Stroke(width = thumbConfig.borderSize.toPx()),
-                    cornerRadius = CornerRadius(thumbConfig.borderRadius, thumbConfig.borderRadius)
+                    cornerRadius = CornerRadius(
+                        scaledThumbRadius(thumbConfig.borderRadius),
+                        scaledThumbRadius(thumbConfig.borderRadius)
+                    )
                 )
             }
         }
     }
 }
+
+private fun scaledThumbRadius(radius: Float): Float =
+    radius * CornerRadiusScale.type.strength.coerceAtLeast(0f)
 
 private val Color.Companion.colorList by lazy {
     IntArray(359) { it }.map { deg ->

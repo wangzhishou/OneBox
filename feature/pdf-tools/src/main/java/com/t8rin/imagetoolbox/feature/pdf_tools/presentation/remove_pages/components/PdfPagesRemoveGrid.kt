@@ -85,6 +85,8 @@ import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun PdfPagesRemoveGrid(
@@ -219,7 +221,7 @@ internal fun PdfPagesRemoveGrid(
                                     color = MaterialTheme.colorScheme.surface,
                                     shape = AutoCornersShape(
                                         transition.animateDp {
-                                            if (it) 8.dp else 16.dp
+                                            if (it) OneBoxDesignSystem.mediumRadius else 16.dp
                                         }.value
                                     ),
                                     resultPadding = 8.dp
@@ -227,7 +229,7 @@ internal fun PdfPagesRemoveGrid(
                                 .container(
                                     shape = AutoCornersShape(
                                         transition.animateDp {
-                                            if (it) 4.dp else 12.dp
+                                            if (it) 4.dp else OneBoxDesignSystem.mediumRadius
                                         }.value
                                     ),
                                     color = Color.Transparent,

@@ -193,6 +193,24 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
         _editingDraft.value = _editingDraft.value?.copy(name = name)
     }
 
+    fun updateDraftColors(
+        primary: Int,
+        secondary: Int,
+        tertiary: Int,
+        surface: Int,
+    ) {
+        // 手动改色即脱离动态取色；由调用方带入当前实际显示的四色作为基线，
+        // 避免从「千色千面」微调单个色块时其余三块跳回默认绿色。
+        _editingDraft.value = _editingDraft.value?.copy(
+            primaryColor = primary,
+            secondaryColor = secondary,
+            tertiaryColor = tertiary,
+            surfaceColor = surface,
+            isDynamicColors = false,
+        )
+        applyDraftLive()
+    }
+
     fun updateDraftPrimaryColor(argb: Int) {
         // 手动改色即脱离动态取色, 预览/保存都按静态配色走
         _editingDraft.value = _editingDraft.value?.copy(primaryColor = argb, isDynamicColors = false)

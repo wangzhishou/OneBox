@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -47,6 +46,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -124,7 +124,7 @@ fun InteractorSection(
 @Composable
 private fun SessionBadge(sessionId: String) {
     GlassSurface(
-        shape = RoundedCornerShape(9.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surface,
         style = GlassStyle.None,
     ) {
@@ -153,10 +153,10 @@ private fun ApprovalCard(
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
@@ -191,7 +191,7 @@ private fun ApprovalCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 10.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.surface,
                     style = GlassStyle.None,
                 ) {
@@ -249,10 +249,10 @@ private fun QuestionFormCard(
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
     ) {
@@ -292,7 +292,7 @@ private fun QuestionFormCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.errorContainer,
                     style = GlassStyle.None,
                 ) {
@@ -364,7 +364,7 @@ private fun QuestionBlock(
     Column(modifier = Modifier.padding(top = 12.dp)) {
         if (!question.header.isNullOrEmpty()) {
             GlassSurface(
-                shape = RoundedCornerShape(8.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Text(
@@ -455,7 +455,7 @@ private fun QueueDock(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {

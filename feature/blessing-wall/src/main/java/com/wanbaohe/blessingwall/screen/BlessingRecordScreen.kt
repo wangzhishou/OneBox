@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,6 +75,7 @@ import com.wanbaohe.blessingwall.model.BlessingTabCustomization
 import com.wanbaohe.blessingwall.model.DailyBlessingRecord
 import com.wanbaohe.blessingwall.model.BlessingType
 import com.wanbaohe.blessingwall.model.resolveTabText
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -85,6 +85,8 @@ import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun BlessingRecordScreen(component: BlessingRecordComponent) {
@@ -176,7 +178,7 @@ private fun CalendarCard(
 
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -189,7 +191,7 @@ private fun CalendarCard(
                 }
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { showYearMonthPicker = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -312,7 +314,7 @@ private fun DailyRecordItem(
 
     GlassSurface(
         style = GlassStyle.Regular,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -347,7 +349,7 @@ private fun DailyRecordItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { onTypeClick(type) }
                         .padding(horizontal = 4.dp, vertical = 6.dp),
                 ) {

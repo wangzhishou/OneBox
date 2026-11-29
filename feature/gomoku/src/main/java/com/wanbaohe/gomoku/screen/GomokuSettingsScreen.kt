@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.gomoku.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.gomoku.data.GomokuTTSTemplate
@@ -66,6 +66,8 @@ import com.wanbaohe.gomoku.application.port.outbound.GomokuAiSource
 import com.wanbaohe.gomoku.application.dto.GameAiPlayerConfig
 import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private enum class AiSlot { FAST, DUEL_A, DUEL_B }
 
@@ -348,7 +350,7 @@ private fun SettingsSection(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

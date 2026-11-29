@@ -23,7 +23,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,6 +31,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 普通透明彩色玻璃。
@@ -43,7 +45,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 fun Modifier.coloredGlass(
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     borderWidth: Dp = 0.9.dp,
     blurRadius: Dp = 24.dp,
 ): Modifier {
@@ -74,7 +76,7 @@ fun Modifier.coloredGlass(
 fun Modifier.coloredLiquidGlass(
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     style: GlassStyle = GlassStyle.Medium,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
     borderWidth: Dp = 1.dp,
     blurRadius: Dp = 32.dp,
 ): Modifier {
@@ -102,7 +104,7 @@ fun Modifier.coloredLiquidGlass(
 @Composable
 fun Modifier.transparentGlass(
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     borderWidth: Dp = 0.9.dp,
     blurRadius: Dp = 24.dp,
 ): Modifier = coloredGlass(
@@ -118,7 +120,7 @@ fun ColoredGlassSurface(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     borderWidth: Dp = 0.9.dp,
     blurRadius: Dp = 24.dp,
     content: @Composable BoxScope.() -> Unit,
@@ -141,7 +143,7 @@ fun ColoredLiquidGlassSurface(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     style: GlassStyle = GlassStyle.Medium,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
     borderWidth: Dp = 1.dp,
     blurRadius: Dp = 32.dp,
     content: @Composable BoxScope.() -> Unit,

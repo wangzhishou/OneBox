@@ -21,7 +21,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +38,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 Switch —— 两模式自动适配：
@@ -71,7 +71,7 @@ fun GlassSwitch(
     colors: SwitchColors = AppTheme.colors.switchColors(),
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = ThemeCorners(50),
     checkedGlassColor: Color = MaterialTheme.colorScheme.primaryContainer,
     uncheckedGlassColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     glassBorderWidth: Dp = 0.9.dp,

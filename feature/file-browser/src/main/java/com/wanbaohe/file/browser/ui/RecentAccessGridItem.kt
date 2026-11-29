@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material3.Icon
@@ -45,8 +44,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.file.browser.model.FileBrowserState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 最近访问网格项 — Grid 视图。
@@ -68,7 +70,7 @@ fun RecentAccessGridItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .glassRegular(RoundedCornerShape(12.dp))
+            .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(12.dp),
         verticalArrangement = Arrangement.Center,
@@ -108,7 +110,7 @@ private fun RecentAccessGridThumbnail(
     if (isImage || isVideo) {
         Box(
             modifier = modifier
-                .clip(RoundedCornerShape(10.dp)),
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
             contentAlignment = Alignment.Center
         ) {
             SubcomposeAsyncImage(

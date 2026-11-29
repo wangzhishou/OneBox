@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.render.CardLayout
@@ -279,7 +279,7 @@ private fun BoxScope.TextBlockTransformHandle(
 
 @Composable
 private fun HandleSquare() {
-    val shape = RoundedCornerShape(2.dp)
+    val shape = ThemeCorners(2.dp)
     Box(
         modifier = Modifier
             .size(13.5.dp)

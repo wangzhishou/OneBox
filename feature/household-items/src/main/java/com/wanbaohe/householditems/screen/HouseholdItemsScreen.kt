@@ -41,7 +41,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -88,6 +87,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.householditems.R
@@ -103,6 +103,8 @@ import com.wanbaohe.householditems.model.locationIcon
 import com.wanbaohe.householditems.model.locationPathOf
 import com.wanbaohe.householditems.model.subtreeLocationIds
 import java.io.File
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 物品少于此数时不显示搜索框。 */
 private const val SearchFieldMinItemCount = 8
@@ -544,7 +546,7 @@ private fun BreadcrumbSegment(
         else MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = if (isLast) FontWeight.SemiBold else FontWeight.Normal,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     )
@@ -565,7 +567,7 @@ internal fun ItemRow(
     GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         style = GlassStyle.Medium,
         // 过期整卡高亮:errorContainer 玻璃底 + error 描边
         colors = if (isExpired) {
@@ -690,7 +692,7 @@ private fun LocationTag(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable { onClick(locationId) }
             .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -733,7 +735,7 @@ private fun ItemCard(
     GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         style = GlassStyle.Medium,
         // 过期整卡高亮:errorContainer 玻璃底 + error 描边
         colors = if (isExpired) {
@@ -794,7 +796,7 @@ private fun ItemCardCover(item: HouseholdItemUi) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(140.dp)
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                .clip(ThemeCorners(topStart = 16.dp, topEnd = 16.dp)),
             contentScale = ContentScale.Crop,
         )
     } else {
@@ -807,7 +809,7 @@ private fun ItemCardCover(item: HouseholdItemUi) {
             contentAlignment = Alignment.Center,
         ) {
             GlassSurface(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 style = GlassStyle.Medium,
             ) {
                 Box(
@@ -843,7 +845,7 @@ private fun ItemThumbnail(item: HouseholdItemUi) {
             contentDescription = null,
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(8.dp)),
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
             contentScale = ContentScale.Crop,
         )
     } else {

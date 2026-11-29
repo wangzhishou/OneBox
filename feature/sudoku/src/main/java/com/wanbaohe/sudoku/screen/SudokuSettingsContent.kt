@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -197,7 +197,7 @@ private fun SudokuSectionHeader(
         Box(
             modifier = Modifier
                 .size(width = 4.dp, height = 18.dp)
-                .clip(RoundedCornerShape(OneBoxDesignSystem.pillRadius))
+                .clip(ThemeCorners(OneBoxDesignSystem.pillRadius))
                 .background(palette.icon)
         )
         OneBoxSectionHeader(title = title)
@@ -286,7 +286,7 @@ private fun TimerModeSetting(
     selected: SudokuTimerMode,
     onSelect: (SudokuTimerMode) -> Unit
 ) {
-    val shape = RoundedCornerShape(OneBoxDesignSystem.pillRadius)
+    val shape = ThemeCorners(OneBoxDesignSystem.pillRadius)
     val selectedPalette = sudokuPalette(SudokuTint.SECONDARY)
     Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)) {
         Column {

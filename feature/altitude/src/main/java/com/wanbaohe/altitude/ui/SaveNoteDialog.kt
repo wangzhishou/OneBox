@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,9 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.TextButton
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.core.R as CoreR
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 保存海拔记录的对话框
@@ -63,7 +65,7 @@ internal fun SaveNoteDialog(
 
         visible = true,
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(20.dp),
         title = {
             Text(
                 text = stringResource(CoreR.string.altitude_save_record),
@@ -96,7 +98,7 @@ internal fun SaveNoteDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { onConfirm(note) }),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 )
             }
         },

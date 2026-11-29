@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,9 +66,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUpload
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
 import com.wanbaohe.speedtest.data.SpeedTestConfig
 import com.wanbaohe.speedtest.domain.SpeedTestRecord
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 一行网络信息；只保留真正有值的条目，空闲态不再渲染一整屏 "--"。 */
 private data class NetworkInfoItem(
@@ -144,7 +146,7 @@ internal fun SpeedNetworkDetails(
     ) {
         GlassCard(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer
             ),
@@ -239,7 +241,7 @@ private fun NetworkInfoRow(
         Box(
             modifier = Modifier
                 .size(26.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp)),
+                .background(MaterialTheme.colorScheme.primaryContainer, ThemeCorners(OneBoxDesignSystem.mediumRadius)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

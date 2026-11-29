@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -85,6 +84,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.editor.AnimatedSelectionBorder
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.ocr.R
 import com.wanbaohe.ocr.domain.PixelPoint
 import com.wanbaohe.ocr.domain.PpOcrSpec
@@ -93,6 +93,8 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun RecognizedImage(
@@ -125,7 +127,7 @@ internal fun RecognizedImage(
                 modifier = Modifier
                     .width(drawWidth)
                     .height(drawHeight)
-                    .clip(RoundedCornerShape(IMAGE_CORNER)),
+                    .clip(ThemeCorners(IMAGE_CORNER)),
             ) {
                 Image(
                     bitmap = image,
@@ -399,7 +401,7 @@ private fun contains(corners: List<PixelPoint>, x: Float, y: Float): Boolean {
     return inside
 }
 
-private val IMAGE_CORNER = 20.dp
+private val IMAGE_CORNER = OneBoxDesignSystem.mediumRadius
 private const val PLATE_RADIUS = 0.24f
 private const val PLATE_VERTICAL_PADDING = 0.14f
 private const val TEXT_HEIGHT_RATIO = 0.76f

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.CardDefaults
@@ -71,7 +70,10 @@ import androidx.compose.ui.window.PopupProperties
 import com.wanbaohe.base.ui.shapes.BubbleShape
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.roundToInt
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private val TOOLBAR_ARROW_SIZE = 10.dp
 private val TOOLBAR_CORNER_RADIUS = 20.dp
@@ -269,7 +271,7 @@ fun TextSelectionActionButton(
                     Modifier.size(36.dp)
                 }
             )
-            .clip(if (showLabel) RoundedCornerShape(12.dp) else CircleShape)
+            .clip(if (showLabel) ThemeCorners(OneBoxDesignSystem.mediumRadius) else CircleShape)
             .background(if (showLabel) Color.Transparent else container)
             .clickable(onClick = action.onClick)
             .semantics { contentDescription = action.label }

@@ -21,7 +21,6 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 [IconButton]（标准变体，无填充）—— 参数与 M3 对齐。
@@ -93,7 +93,7 @@ fun GlassIconButton(
             modifier = modifier.glassControlStyle(
                 style = style,
                 backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 color = glassColor,
                 borderWidth = glassBorderWidth,
                 enabled = enabled,
