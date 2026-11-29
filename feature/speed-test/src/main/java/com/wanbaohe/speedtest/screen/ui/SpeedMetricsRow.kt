@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +49,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUpload
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun SpeedMetricsRow(
@@ -99,7 +101,7 @@ private fun MetricCard(
 ) {
     GlassCard(
         modifier = modifier.height(108.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
@@ -117,7 +119,7 @@ private fun MetricCard(
                     .size(28.dp)
                     .background(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(9.dp)
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     ),
                 contentAlignment = Alignment.Center
             ) {

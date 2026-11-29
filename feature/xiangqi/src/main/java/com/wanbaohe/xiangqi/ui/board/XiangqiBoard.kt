@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import com.wanbaohe.boardgame.ui.BoardCueMotion
 import com.wanbaohe.boardgame.ui.drawMoveHalo
 import com.wanbaohe.boardgame.ui.drawPulsingDot
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.domain.model.BoardPoint
 import com.wanbaohe.xiangqi.domain.model.BoardState
 import com.wanbaohe.xiangqi.domain.model.Piece
@@ -316,12 +316,12 @@ fun XiangqiBoard(
                     Box(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(ThemeCorners(999.dp))
                             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f))
                             .border(
                                 width = 1.dp,
                                 color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.45f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = ThemeCorners(999.dp),
                             )
                             .padding(horizontal = 16.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,

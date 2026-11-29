@@ -56,7 +56,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
@@ -104,6 +103,7 @@ import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -450,7 +450,7 @@ private fun PillAction(
     val accent = MaterialTheme.colorScheme.primaryContainer
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
+        shape = ThemeCorners(50),
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         contentColor = accent,
         shadowElevation = 6.dp,

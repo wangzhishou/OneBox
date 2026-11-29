@@ -52,7 +52,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -98,6 +97,7 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.DecisionWheelCanvas
 import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
 import com.wanbaohe.core.ui.widget.other.DecisionWheelPointer
@@ -112,6 +112,8 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.floor
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun DecisionWheelSpinScreen(
@@ -332,7 +334,7 @@ fun DecisionWheelSpinScreen(
                 GlassTonalButton(
                     onClick = component::openEditor,
                     modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     colors = AppTheme.colors.getSurfaceContainerButtonColors()
                 ) {
                     Icon(
@@ -419,7 +421,7 @@ private fun ResultDialog(
                 .align(Alignment.Center)
                 .padding(horizontal = 24.dp)
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = AppTheme.colors.getContainerSurfaceColor(),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
@@ -436,7 +438,7 @@ private fun ResultDialog(
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     color = option.color,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp
@@ -637,7 +639,7 @@ private fun OptionChip(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = background,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp

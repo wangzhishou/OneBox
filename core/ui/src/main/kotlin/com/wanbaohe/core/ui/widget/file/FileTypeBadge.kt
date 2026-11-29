@@ -22,7 +22,6 @@ package com.wanbaohe.core.ui.widget.file
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +32,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.utils.file.FileTypeIconProvider
 import com.wanbaohe.core.ui.utils.file.FileVisualCategory
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 文件类型图标块 —— 列表行左侧统一的长相：
@@ -44,7 +46,7 @@ fun FileTypeBadge(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     contentDescription: String? = null
 ) {
     val style = FileTypeIconProvider.styleFor(category)

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,10 +49,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerUiState
 import com.wanbaohe.media.domain.MediaEntry
 import com.wanbaohe.media.domain.PlaybackMode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 播放模式选择面板。
@@ -273,7 +275,7 @@ fun MediaInfoDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassRegular(RoundedCornerShape(10.dp))
+                            .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Text(

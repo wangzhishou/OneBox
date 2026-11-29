@@ -30,7 +30,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -51,14 +50,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.theme.inverse
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.RoundedTextFieldColors
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 
 @Composable
 internal fun PaletteColorNameField(
     value: String,
     onValueChange: (String) -> Unit,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     colors: TextFieldColors = RoundedTextFieldColors(
         isError = false,
         unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant

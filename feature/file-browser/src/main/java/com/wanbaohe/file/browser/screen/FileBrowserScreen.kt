@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
@@ -129,6 +128,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.file.browser.R
@@ -1436,7 +1436,7 @@ private fun SelectionActionBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
             .navigationBarsPadding()
             .imePadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)

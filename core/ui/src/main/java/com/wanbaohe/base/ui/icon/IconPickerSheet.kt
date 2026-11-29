@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -74,6 +73,9 @@ import androidx.compose.ui.unit.sp
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.t8rin.imagetoolbox.core.resources.icons.Search
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private enum class IconTab(@StringRes val labelRes: Int) {
     APP(R.string.icon_picker_tab_app),
@@ -235,7 +237,7 @@ private fun IconSearchBar(
             )
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
@@ -270,7 +272,7 @@ private fun IconGridItem(
         modifier = Modifier
             .size(72.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = containerColor,
         tonalElevation = 0.dp
     ) {

@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,9 @@ import com.wanbaohe.core.ui.widget.color_picker.AddToPaletteSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 取色结果卡片。
@@ -82,7 +84,7 @@ internal fun PickColorColorCard(
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -97,7 +99,7 @@ internal fun PickColorColorCard(
             PickColorSwatch(
                 argb = color.toArgb(),
                 size = 64.dp,
-                shape = RoundedCornerShape(18.dp)
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
             )
             Spacer(Modifier.width(16.dp))
             Column(
@@ -146,7 +148,7 @@ internal fun PickColorColorCard(
                     onClick = onCopy,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
@@ -158,7 +160,7 @@ internal fun PickColorColorCard(
                     onClick = { showPaletteSheet = true },
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
@@ -178,7 +180,7 @@ internal fun PickColorColorCard(
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
@@ -210,7 +212,7 @@ internal fun PickColorHintCard(
 ) {
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer

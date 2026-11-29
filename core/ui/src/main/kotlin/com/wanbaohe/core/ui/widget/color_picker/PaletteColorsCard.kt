@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +63,7 @@ import com.wanbaohe.core.ui.widget.system.SelectorField
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlinx.coroutines.launch
@@ -338,7 +338,7 @@ private fun PaletteColorCell(
                     .align(Alignment.TopEnd)
                     .padding(3.dp)
                     .size(18.dp)
-                    .clip(CircleShape)
+                    .clip(ThemeCorners(50))
                     .background(MaterialTheme.colorScheme.errorContainer),
                 contentAlignment = Alignment.Center
             ) {

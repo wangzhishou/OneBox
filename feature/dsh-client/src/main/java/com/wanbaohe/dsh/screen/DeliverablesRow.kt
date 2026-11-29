@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 
 /**
@@ -66,7 +66,7 @@ fun DeliverablesRow(paths: List<String>, modifier: Modifier = Modifier) {
                 text = pathBasename(path),
                 modifier = Modifier
                     .widthIn(max = 160.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(ThemeCorners(16.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 fontSize = 13.sp,

@@ -44,7 +44,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -91,6 +90,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.t8rin.imagetoolbox.core.resources.icons.Close
@@ -99,6 +99,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReply
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 评论内容长度上限, 与 go-proxy [models.CommentContentMaxLen] 对齐.
@@ -442,11 +444,11 @@ private fun EmptyFeedbackState(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .glassBackground(
                     style = GlassStyle.Thin,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 )
                 .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -522,7 +524,7 @@ private fun CommentRow(
     onToggleBlock: () -> Unit,
 ) {
     val blocked = comment.blocked
-    val shape = RoundedCornerShape(12.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
 
     Column(
         modifier = Modifier
@@ -629,7 +631,7 @@ private fun CommentRow(
                         style = GlassStyle.Thin,
                         borderWidth = 0.dp
                     )
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .clickable(onClick = onReply)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 text = AppContext.getString(com.shifenmiao.core.R.string.comment_reply),
@@ -685,11 +687,11 @@ private fun ReplyPreview(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .glassBackground(
                 style = GlassStyle.Thin,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(8.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             )
             .clickable(onClick = onCancelReply)
             .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -943,12 +945,12 @@ private fun PendingImageChip(
     Box(
         modifier = Modifier
             .size(64.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(
                 width = 1.dp,
                 color = borderColor,
-                shape = RoundedCornerShape(10.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ),
         contentAlignment = Alignment.Center,
     ) {

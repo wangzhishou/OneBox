@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import com.t8rin.dynamic.theme.DynamicTheme
@@ -42,6 +43,8 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppCol
 import com.shifenmiao.theme.AppAdaptiveProvider
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.CornerRadiusScale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @SuppressLint("NewApi")
 @Composable
@@ -49,6 +52,9 @@ fun ImageToolboxTheme(
     content: @Composable () -> Unit
 ) {
     val settingsState = LocalSettingsState.current
+    // 组合结束后再写入，绘制阶段的 ThemeCorners 才能读到最新缩放。
+    val shapesType = settingsState.shapesType
+    SideEffect { CornerRadiusScale.type = shapesType }
     DynamicTheme(
         typography = rememberTypography(settingsState.font),
         state = rememberDynamicThemeState(rememberAppColorTuple()),
@@ -76,6 +82,7 @@ fun ImageToolboxTheme(
                     MaterialTheme(
                         motionScheme = CustomMotionScheme,
                         colorScheme = colorScheme,
+                        shapes = modifiedShapes(),
                         content = content
                     )
                 }
@@ -101,37 +108,14 @@ internal fun modifiedShapes(): Shapes {
     val shapes = MaterialTheme.shapes
     val shapesType = LocalSettingsState.current.shapesType
 
+    val componentRadius = OneBoxDesignSystem.mediumRadius
     return remember(shapes, shapesType) {
         derivedStateOf {
             shapes.copy(
-                extraSmall = AutoCornersShape(
-                    topStart = shapes.extraSmall.topStart,
-                    topEnd = shapes.extraSmall.topEnd,
-                    bottomEnd = shapes.extraSmall.bottomEnd,
-                    bottomStart = shapes.extraSmall.bottomStart,
-                    shapesType = shapesType
-                ),
-                small = AutoCornersShape(
-                    topStart = shapes.small.topStart,
-                    topEnd = shapes.small.topEnd,
-                    bottomEnd = shapes.small.bottomEnd,
-                    bottomStart = shapes.small.bottomStart,
-                    shapesType = shapesType
-                ),
-                medium = AutoCornersShape(
-                    topStart = shapes.medium.topStart,
-                    topEnd = shapes.medium.topEnd,
-                    bottomEnd = shapes.medium.bottomEnd,
-                    bottomStart = shapes.medium.bottomStart,
-                    shapesType = shapesType
-                ),
-                large = AutoCornersShape(
-                    topStart = shapes.large.topStart,
-                    topEnd = shapes.large.topEnd,
-                    bottomEnd = shapes.large.bottomEnd,
-                    bottomStart = shapes.large.bottomStart,
-                    shapesType = shapesType
-                ),
+                extraSmall = AutoCornersShape(componentRadius, shapesType),
+                small = AutoCornersShape(componentRadius, shapesType),
+                medium = AutoCornersShape(componentRadius, shapesType),
+                large = AutoCornersShape(componentRadius, shapesType),
                 extraLarge = AutoCornersShape(
                     topStart = shapes.extraLarge.topStart,
                     topEnd = shapes.extraLarge.topEnd,
@@ -139,13 +123,7 @@ internal fun modifiedShapes(): Shapes {
                     bottomStart = shapes.extraLarge.bottomStart,
                     shapesType = shapesType
                 ),
-                largeIncreased = AutoCornersShape(
-                    topStart = shapes.largeIncreased.topStart,
-                    topEnd = shapes.largeIncreased.topEnd,
-                    bottomEnd = shapes.largeIncreased.bottomEnd,
-                    bottomStart = shapes.largeIncreased.bottomStart,
-                    shapesType = shapesType
-                ),
+                largeIncreased = AutoCornersShape(componentRadius, shapesType),
                 extraLargeIncreased = AutoCornersShape(
                     topStart = shapes.extraLargeIncreased.topStart,
                     topEnd = shapes.extraLargeIncreased.topEnd,

@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
@@ -62,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.cloud.storage.R
@@ -252,7 +252,7 @@ private fun CloudFileGridCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(115.dp)
-                .clip(RoundedCornerShape(8.dp)),
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -263,7 +263,7 @@ private fun CloudFileGridCard(
                     ) {
                         Surface(
                             modifier = Modifier.size(54.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -282,7 +282,7 @@ private fun CloudFileGridCard(
                     if (isError) {
                         Surface(
                             modifier = Modifier.size(54.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -309,7 +309,7 @@ private fun CloudFileGridCard(
                 item.isImage -> {
                     Surface(
                         modifier = Modifier.size(54.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -325,7 +325,7 @@ private fun CloudFileGridCard(
                 else -> {
                     Surface(
                         modifier = Modifier.size(54.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -419,14 +419,14 @@ private fun CloudFileListRow(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                 contentAlignment = Alignment.Center
             ) {
                 when {
                     item.isDirectory -> {
                         Surface(
                             modifier = Modifier.fillMaxSize(),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -565,7 +565,7 @@ private fun FileTypeTile(
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(8.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = container
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -586,7 +586,7 @@ private fun SelectionIndicator(
 ) {
     Surface(
         modifier = modifier.size(22.dp),
-        shape = RoundedCornerShape(11.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {

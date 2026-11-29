@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -49,7 +48,6 @@ fun ProfileGroup(
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .clip(shape)
             .glassMedium(
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = shape,

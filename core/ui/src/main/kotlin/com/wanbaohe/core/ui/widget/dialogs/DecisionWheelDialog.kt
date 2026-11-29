@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.DecisionWheel
 import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
 import com.wanbaohe.com.color.ColorGenerator
@@ -180,7 +180,7 @@ fun DecisionWheelDialog(
                         )
 
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = ThemeCorners(16.dp),
                             color = item.color,
                             tonalElevation = 0.dp,
                             shadowElevation = 0.dp

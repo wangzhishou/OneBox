@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.sharp.Square
 import androidx.compose.material3.Icon
@@ -74,6 +73,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
 import com.wanbaohe.core.ui.widget.other.QrCodeParams
@@ -552,7 +552,7 @@ private fun FrameShape.Content() {
                                 bottomEndPercent = if (bottomRight) percent else 0
                             )
                         } else {
-                            RoundedCornerShape(
+                            ThemeCorners(
                                 topStartPercent = if (topLeft) percent else 0,
                                 topEndPercent = if (topRight) percent else 0,
                                 bottomStartPercent = if (bottomLeft) percent else 0,

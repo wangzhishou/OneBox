@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -68,6 +67,7 @@ import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import dagger.hilt.android.EntryPointAccessors
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.liquidGlassRegular
@@ -352,7 +352,7 @@ private fun AboutHero(
             modifier = Modifier
                 .size(100.dp)
                 .liquidGlassRegular(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = ThemeCorners(28.dp),
                     borderWidth = 0.8.dp,
                 ),
             contentAlignment = Alignment.Center,
@@ -374,7 +374,7 @@ private fun AboutHero(
         Box(
             modifier = Modifier
                 .liquidGlassRegular(
-                    shape = RoundedCornerShape(100.dp),
+                    shape = ThemeCorners(100.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     borderWidth = 0.8.dp,
                 )

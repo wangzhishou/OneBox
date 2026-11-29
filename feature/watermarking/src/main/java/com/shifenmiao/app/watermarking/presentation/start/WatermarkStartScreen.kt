@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -52,7 +51,10 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.watermark.template.domain.BuiltinTemplateId
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 按用途起步；自由编辑不需要预设。 */
 enum class WatermarkStartTemplate(
@@ -228,7 +230,7 @@ private fun WatermarkStartCard(
     GlassCard(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = if (selected) {
             tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
         } else {
@@ -238,7 +240,7 @@ private fun WatermarkStartCard(
         Box(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                .clip(ThemeCorners(topStart = 20.dp, topEnd = 20.dp)),
         ) {
             PresetSchematic(preset, height = 140.dp)
             if (showAddIcon) {

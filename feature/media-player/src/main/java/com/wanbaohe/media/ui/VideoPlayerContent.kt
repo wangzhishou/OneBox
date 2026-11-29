@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -71,6 +70,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
 import com.wanbaohe.media.component.MediaPlayerComponent
 import com.wanbaohe.media.component.MediaPlayerUiState
@@ -78,6 +78,8 @@ import com.wanbaohe.media.domain.MediaEntry
 import com.wanbaohe.media.domain.MediaKind
 import com.wanbaohe.media.domain.MediaMetadata
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 视频播放页正文（原型"视频播放"）。
@@ -195,7 +197,7 @@ fun VideoStage(
         modifier
             .fillMaxWidth()
             .aspectRatio(cardAspectRatio)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .background(Color.Black)
     }
 
@@ -506,7 +508,7 @@ fun RecentMediaCard(
     var expanded by rememberSaveable { mutableStateOf(true) }
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         style = GlassStyle.Regular,
     ) {
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
@@ -574,7 +576,7 @@ private fun RecentMediaTile(
     Column(
         modifier = Modifier
             .width(148.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(4.dp),
     ) {

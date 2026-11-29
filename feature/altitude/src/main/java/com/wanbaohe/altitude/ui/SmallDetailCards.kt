@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -34,8 +33,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.weather.domain.model.WeatherInfo
 import com.shifenmiao.core.R as CoreR
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 2×2 小型数据卡片网格 — Precipitation / Pressure / Dew Point / Cloud Cover
@@ -107,7 +109,7 @@ private fun SmallCard(
 
     GlassSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

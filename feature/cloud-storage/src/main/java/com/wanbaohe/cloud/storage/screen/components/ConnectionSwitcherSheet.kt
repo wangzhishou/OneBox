@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
@@ -52,6 +51,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.cloud.storage.R
 import com.wanbaohe.cloud.storage.model.CloudStorageConnection
@@ -97,7 +97,7 @@ fun ConnectionSwitcherSheet(
         ) {
             if (connections.isEmpty()) {
                 GlassSurface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -141,7 +141,7 @@ fun ConnectionSwitcherSheet(
                                 onSwitch(conn.id)
                                 onDismiss()
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = if (isCurrent) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {

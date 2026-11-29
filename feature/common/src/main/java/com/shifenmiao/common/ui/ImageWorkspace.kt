@@ -53,7 +53,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,6 +81,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.roundToInt
 import com.wanbaohe.base.ui.button.FixedHeightButton
 import com.shifenmiao.common.R
@@ -99,6 +99,8 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ==============================
 // 1. Tab 数据模型
@@ -497,7 +499,7 @@ fun ImageWorkspace(
                                     //        heightIn(max=) 限制最大高度
                                     GlassSurface(
                                         style = GlassStyle.Medium,
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = ThemeCorners(16.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = AppTheme.dimens.pageHorizontal)
@@ -530,7 +532,7 @@ fun ImageWorkspace(
                                 // ── Tab 选择 + 保存栏（下方）：同一个玻璃色块 ──
                                 GlassSurface(
                                     style = GlassStyle.Medium,
-                                    shape = RoundedCornerShape(20.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = AppTheme.dimens.pageHorizontal),
@@ -667,7 +669,7 @@ fun ImageWorkspace(
                             hasSelectedImages -> {
                                 GlassSurface(
                                     style = GlassStyle.Medium,
-                                    shape = RoundedCornerShape(20.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = AppTheme.dimens.pageHorizontal),
@@ -713,7 +715,7 @@ private fun GlassTabButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val contentColor = if (isSelected) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {

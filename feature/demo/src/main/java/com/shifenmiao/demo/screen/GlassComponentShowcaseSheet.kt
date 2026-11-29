@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -73,6 +72,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 private enum class GlassShowcaseMode(
     @StringRes val titleRes: Int,
@@ -202,7 +202,7 @@ fun GlassComponentShowcaseSheet() {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = ThemeCorners(24.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = colorScheme.surfaceContainer,
                         contentColor = colorScheme.onSurface,
@@ -220,7 +220,7 @@ fun GlassComponentShowcaseSheet() {
                     onClick = { cardClicks++ },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = true,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = ThemeCorners(24.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = colorScheme.surfaceContainer,
                         contentColor = colorScheme.onSurface,
@@ -259,7 +259,7 @@ fun GlassComponentShowcaseSheet() {
                     GlassButton(
                         onClick = { surfaceClicks++ },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = ThemeCorners(20.dp),
                         color = colorScheme.primaryContainer,
                         contentColor = colorScheme.onPrimaryContainer,
                         containerAlpha = (selectedMode.style.backgroundAlpha + 0.12f).coerceAtMost(1f),
@@ -274,7 +274,7 @@ fun GlassComponentShowcaseSheet() {
                     GlassTonalButton(
                         onClick = { surfaceClicks++ },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = ThemeCorners(20.dp),
                         style = selectedMode.style,
                         color = colorScheme.surfaceContainer,
                         contentColor = colorScheme.onSurface,
@@ -290,7 +290,7 @@ fun GlassComponentShowcaseSheet() {
                 GlassSurface(
                     onClick = { surfaceClicks++ },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = ThemeCorners(22.dp),
                     color = colorScheme.surfaceContainer,
                     style = selectedMode.style,
                     borderWidth = 0.5.dp,
@@ -334,7 +334,7 @@ fun GlassComponentShowcaseSheet() {
         item {
             GlassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = ThemeCorners(24.dp),
                 style = selectedMode.style,
                 color = colorScheme.surfaceContainer,
                 borderWidth = 0.5.dp,
@@ -423,7 +423,7 @@ fun GlassComponentShowcaseSheet() {
                 modifier = Modifier.fillMaxWidth(),
                 isFocused = isInputFocused,
                 style = selectedMode.style,
-                shape = RoundedCornerShape(22.dp),
+                shape = ThemeCorners(22.dp),
                 color = colorScheme.surfaceContainer,
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
             ) {
@@ -475,7 +475,7 @@ private fun PipelineConsistencySection(
     ) {
         GlassCard(
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(24.dp),
             style = style,
             colors = CardDefaults.cardColors(containerColor = colorScheme.primaryContainer),
         ) {
@@ -484,7 +484,7 @@ private fun PipelineConsistencySection(
         GlassSurface(
             modifier = Modifier.weight(1f),
             style = style,
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(24.dp),
             color = colorScheme.primaryContainer,
         ) {
             ConsistencyLabel(text = "GlassSurface")
@@ -493,7 +493,7 @@ private fun PipelineConsistencySection(
             modifier = Modifier.weight(1f),
             color = colorScheme.primaryContainer,
             style = style,
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(24.dp),
         ) {
             ConsistencyLabel(text = "coloredGlass")
         }
@@ -529,7 +529,7 @@ private fun ColoredGlassComparisonSection(
             modifier = Modifier.weight(1f),
             color = colorScheme.primaryContainer,
             style = style,
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(24.dp),
         ) {
             ColoredMaterialContent(
                 title = stringResource(R.string.demo_glass_showcase_colored_plain_title),
@@ -541,7 +541,7 @@ private fun ColoredGlassComparisonSection(
             modifier = Modifier.weight(1f),
             color = colorScheme.tertiaryContainer,
             style = style,
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(24.dp),
         ) {
             ColoredMaterialContent(
                 title = stringResource(R.string.demo_glass_showcase_colored_liquid_title),
@@ -588,7 +588,7 @@ private fun ShowcaseIntroCard(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = style,
-        shape = RoundedCornerShape(28.dp),
+        shape = ThemeCorners(28.dp),
         color = colorScheme.surfaceContainer,
         borderWidth = 0.5.dp,
     ) {
@@ -670,7 +670,7 @@ private fun TintValidationSurface(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = style,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(20.dp),
         color = color,
         borderWidth = 1.dp,
     ) {

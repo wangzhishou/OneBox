@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -78,6 +77,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.component.DecisionWheelEditorComponent
@@ -172,7 +172,7 @@ fun DecisionWheelEditorScreen(
                 GlassTonalButton(
                     onClick = { showPaletteSheet = true },
                     colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Icon(
@@ -232,7 +232,7 @@ fun DecisionWheelEditorScreen(
                 GlassTonalButton(
                     onClick = { showAddDialog = true },
                     colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -249,7 +249,7 @@ fun DecisionWheelEditorScreen(
                 GlassTonalButton(
                     onClick = { showAiDialog = true },
                     colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -267,7 +267,7 @@ fun DecisionWheelEditorScreen(
                 GlassTonalButton(
                     onClick = component::openAiAssistant,
                     colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -539,7 +539,7 @@ private fun AddOptionDialog(
                 onClick = { if (name.isNotBlank()) onAdd(name) },
                 enabled = name.isNotBlank(),
                 colors = AppTheme.colors.getPrimaryButtonColors(),
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 modifier = Modifier.height(40.dp)
             ) {
                 Text(stringResource(R.string.add))
@@ -549,7 +549,7 @@ private fun AddOptionDialog(
             GlassTonalButton(
                 onClick = onDismiss,
                 colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 modifier = Modifier.height(40.dp)
             ) {
                 Text(stringResource(R.string.cancel))
@@ -591,7 +591,7 @@ private fun AiCreateDialog(
                     label = { Text(stringResource(R.string.ai_create_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     colors = AppTheme.colors.getOutlinedTextFieldColors()
                 )
 
@@ -633,7 +633,7 @@ private fun AiCreateDialog(
                     ) {
                         suggestions.forEach { name ->
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 tonalElevation = 0.dp,
                                 shadowElevation = 0.dp
@@ -654,7 +654,7 @@ private fun AiCreateDialog(
                 onClick = { if (suggestions.isEmpty()) onGenerate(text) else onApply() },
                 enabled = !generating && text.isNotBlank(),
                 colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 modifier = Modifier.height(40.dp)
             ) {
                 Text(
@@ -670,7 +670,7 @@ private fun AiCreateDialog(
             GlassTonalButton(
                 onClick = onDismiss,
                 colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 modifier = Modifier.height(40.dp)
             ) {
                 Text(stringResource(R.string.cancel))

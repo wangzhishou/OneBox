@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -63,6 +62,9 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.shifenmiao.ai.R as AiR
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun ToolCenterBottomSheet(
@@ -339,7 +341,7 @@ private fun SessionSwitchRow(
             .fillMaxWidth()
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .toggleable(
@@ -429,7 +431,7 @@ private fun ToolRow(
             .fillMaxWidth()
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .toggleable(
@@ -522,7 +524,7 @@ private fun RiskBadge(riskLevel: ToolRiskLevel) {
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(background)
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {

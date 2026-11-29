@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.bookkeeping.R
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.YearMonth
 
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -56,6 +56,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 年月选择器弹窗。
@@ -109,7 +111,7 @@ internal fun MonthPickerDialog(
                                 color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceContainer,
                                 style = GlassStyle.Regular,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             )
                             .clickable { onMonthSelected(YearMonth.of(selectedYear, m)) }
                             .padding(vertical = 10.dp),

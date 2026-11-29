@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -79,11 +78,14 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.translator.R
 import com.wanbaohe.translator.component.TranslatorComponent
 import com.wanbaohe.translator.component.TranslatorUiState
 import com.wanbaohe.translator.domain.TranslationLanguage
 import com.wanbaohe.translator.domain.TranslationModelMode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun TranslationPane(
@@ -343,7 +345,7 @@ private fun ModelSelector(
         GlassCard(
             onClick = { expanded = true },
             style = GlassStyle.Thin,
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -470,7 +472,7 @@ private fun LanguageSelector(
         GlassCard(
             onClick = { expanded = true },
             style = GlassStyle.Thin,
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(

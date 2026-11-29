@@ -23,7 +23,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -39,6 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 贷款计算器通用输入行（卡片样式，极致扁平）
@@ -67,7 +69,7 @@ fun LoanInputItem(
     keyboardType: KeyboardType = KeyboardType.Number,
 ) {
     val containerColor = MaterialTheme.colorScheme.surfaceContainer
-    val shape = RoundedCornerShape(12.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
 
     Row(
         modifier = modifier

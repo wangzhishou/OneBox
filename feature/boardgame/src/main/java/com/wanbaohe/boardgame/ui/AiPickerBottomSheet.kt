@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.boardgame.model.AiPickerItem
 import com.wanbaohe.boardgame.model.AiSourceTag
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 走棋 AI 来源选择面板,棋种无关。
@@ -163,7 +163,7 @@ private fun SourceTags(tags: List<AiSourceTag>) {
 @Composable
 private fun SourceTag(tag: AiSourceTag) {
     Surface(
-        shape = RoundedCornerShape(999.dp),
+        shape = ThemeCorners(999.dp),
         color = tag.color.copy(alpha = 0.14f),
         shadowElevation = 0.dp,
     ) {

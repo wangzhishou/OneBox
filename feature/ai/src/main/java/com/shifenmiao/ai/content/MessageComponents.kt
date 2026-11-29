@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -97,6 +96,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.firstStrongLayoutDirection
 import com.wanbaohe.core.ui.widget.glass.glassCardSegment
 import com.t8rin.imagetoolbox.core.utils.appContext
@@ -109,6 +109,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwitchAccess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLiveHelp
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 消息头部组件，显示用户或AI头像和角色信息
@@ -125,7 +127,7 @@ fun UserMessageBlock(
             modifier = Modifier
                 .glassCardSegment(
                     segment = GlassCardSegment.Solo,
-                    shape = RoundedCornerShape(12.dp, 12.dp, 0.dp, 12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius, 0.dp, OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.primaryContainer,
                 )
         ) {
@@ -192,7 +194,7 @@ fun UserAttachmentsContent(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(120.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .clickable {
                                 imagePreviewNavigate(
                                     Screen.ImageViewer(
@@ -217,7 +219,7 @@ fun UserAttachmentsContent(
                 fileAttachments.forEach { dto ->
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp, 12.dp, 0.dp, 12.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius, 0.dp, OneBoxDesignSystem.mediumRadius))
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +265,7 @@ fun UserMessageHeader(
             .height(16.dp)
             .glassCardSegment(
                 segment = GlassCardSegment.Top,
-                shape = RoundedCornerShape(16.dp, 0.dp, 0.dp, 0.dp),
+                shape = ThemeCorners(16.dp, 0.dp, 0.dp, 0.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
             )
     )
@@ -306,7 +308,7 @@ fun UserMessageFooter(
             .height(16.dp)
             .glassCardSegment(
                 segment = GlassCardSegment.Bottom,
-                shape = RoundedCornerShape(0.dp, 0.dp, 16.dp, 16.dp),
+                shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
             )
     )
@@ -341,15 +343,15 @@ fun UserMessageTextContent(userTextContent: MessageUiModel.UserTextContent) {
     }
     val shape = when {
         userTextContent.isFirst && userTextContent.isLast ->
-            RoundedCornerShape(12.dp, 12.dp, 0.dp, 12.dp)
+            ThemeCorners(OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius, 0.dp, OneBoxDesignSystem.mediumRadius)
 
         userTextContent.isFirst ->
-            RoundedCornerShape(12.dp, 12.dp, 0.dp, 0.dp)
+            ThemeCorners(OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius, 0.dp, 0.dp)
 
         userTextContent.isLast ->
-            RoundedCornerShape(0.dp, 0.dp, 0.dp, 12.dp)
+            ThemeCorners(0.dp, 0.dp, 0.dp, OneBoxDesignSystem.mediumRadius)
 
-        else -> RoundedCornerShape(0.dp)
+        else -> ThemeCorners(0.dp)
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -378,7 +380,7 @@ fun RobotMessageHeader(robotContainerHeader: MessageUiModel.RobotContainerHeader
             .height(18.dp)
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Top,
-                shape = RoundedCornerShape(0.dp, 16.dp, 0.dp, 0.dp),
+                shape = ThemeCorners(0.dp, 16.dp, 0.dp, 0.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             )
             .padding(top = 2.dp)
@@ -432,7 +434,7 @@ fun RobotMessageFooter(
                 .height(12.dp)
                 .flatGlassCardSegment(
                     segment = GlassCardSegment.Bottom,
-                    shape = RoundedCornerShape(0.dp, 0.dp, 16.dp, 16.dp),
+                    shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
         )
@@ -449,7 +451,7 @@ fun RobotMessageFooter(
         AIUsageBar(
             modifier = Modifier.flatGlassCardSegment(
                 segment = GlassCardSegment.Bottom,
-                shape = RoundedCornerShape(0.dp, 0.dp, 16.dp, 16.dp),
+                shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             ),
             message = robotContainerFooter.messageEntity,
@@ -585,14 +587,14 @@ fun RobotReasoningHeader(
             modifier = Modifier.fillMaxWidth().flatGlassCardSegment(
                 segment = if (expanded) GlassCardSegment.Top else GlassCardSegment.Solo,
                 shape = if (expanded) {
-                    RoundedCornerShape(
+                    ThemeCorners(
                         topStart = 16.dp,
                         topEnd = 16.dp,
                         bottomStart = 0.dp,
                         bottomEnd = 0.dp
                     )
                 } else {
-                    RoundedCornerShape(16.dp)
+                    ThemeCorners(16.dp)
                 },
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
@@ -719,7 +721,7 @@ fun RobotReasoningContent(
         Box(
             modifier = Modifier.fillMaxWidth().flatGlassCardSegment(
                 segment = GlassCardSegment.Bottom,
-                shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
+                shape = ThemeCorners(bottomStart = 16.dp, bottomEnd = 16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
             ),

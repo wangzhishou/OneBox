@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,12 +51,15 @@ import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.poem.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.poem.model.Poem
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 历史记录底部弹层:标题行(含清空)+ 全量历史列表。
@@ -169,7 +171,7 @@ private fun PoemHistoryRow(
             .fillMaxWidth()
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = if (selected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {

@@ -56,6 +56,7 @@ import com.shifenmiao.lifetime.util.countdownStatusLabel
 import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
@@ -192,7 +193,7 @@ private fun CountdownHeroCard(status: CountdownStatus) {
                 size = 56.dp,
                 containerColor = accentContainer,
                 tint = accent,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+                shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                 iconSizeRatio = 0.6f,
             )
             Text(

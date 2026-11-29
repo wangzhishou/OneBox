@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +50,7 @@ import com.wanbaohe.chess.R
 import com.wanbaohe.chess.component.ChessLibraryComponent
 import com.wanbaohe.chess.di.ChessOnlineEntryPoint
 import com.wanbaohe.chess.domain.model.Side
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import dagger.hilt.android.EntryPointAccessors
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCasino
@@ -59,6 +59,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroup
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 在 Play / Analyze / History 三个 tab 上,如果没有对局数据,
@@ -216,7 +218,7 @@ private fun QuickActionCard(
     GlassSurface(
         onClick = action.onClick,
         modifier = modifier.fillMaxSize(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Medium,
     ) {
         Column(

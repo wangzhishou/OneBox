@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,6 +66,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.component.DecisionWheel
@@ -199,7 +199,7 @@ private fun WheelRow(
                         Box(
                             modifier = Modifier
                                 .size(16.dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(ThemeCorners(4.dp))
                                 .background(option.color.takeIf { it != Color.Unspecified } ?: fallback)
                         )
                     }
@@ -226,7 +226,7 @@ private fun WheelRow(
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontSize = 12.sp,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .heightIn(min = 48.dp)
                     .clickable(onClick = onDuplicate)
                     .padding(horizontal = 12.dp, vertical = 4.dp)

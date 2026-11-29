@@ -19,11 +19,12 @@
 
 package com.wanbaohe.core.ui.widget.glass
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 
 /**
  * 分段卡片中的片段位置 —— 用于由多个独立 Composable 拼接而成的卡片场景。
@@ -73,29 +74,30 @@ enum class GlassCardSegment {
      * @param bottomStart 左下圆角半径
      * @param bottomEnd   右下圆角半径
      */
+    @Composable
     fun toShape(
         topStart: Dp = 0.dp,
         topEnd: Dp = 0.dp,
         bottomStart: Dp = 0.dp,
         bottomEnd: Dp = 0.dp,
     ): Shape = when (this) {
-        Top -> RoundedCornerShape(
+        Top -> AutoCornersShape(
             topStart = topStart,
             topEnd = topEnd,
             bottomStart = 0.dp,
             bottomEnd = 0.dp
         )
 
-        Middle -> RoundedCornerShape(0.dp)
+        Middle -> AutoCornersShape(0.dp)
 
-        Bottom -> RoundedCornerShape(
+        Bottom -> AutoCornersShape(
             topStart = 0.dp,
             topEnd = 0.dp,
             bottomStart = bottomStart,
             bottomEnd = bottomEnd
         )
 
-        Solo -> RoundedCornerShape(
+        Solo -> AutoCornersShape(
             topStart = topStart,
             topEnd = topEnd,
             bottomStart = bottomStart,
@@ -108,24 +110,25 @@ enum class GlassCardSegment {
      *
      * [Top] 仅上方圆角，[Bottom] 仅下方圆角，[Middle] 无圆角，[Solo] 四角都有。
      */
+    @Composable
     fun toShape(cornerRadius: Dp = 16.dp): Shape = when (this) {
-        Top -> RoundedCornerShape(
+        Top -> AutoCornersShape(
             topStart = cornerRadius,
             topEnd = cornerRadius,
             bottomStart = 0.dp,
             bottomEnd = 0.dp
         )
 
-        Middle -> RoundedCornerShape(0.dp)
+        Middle -> AutoCornersShape(0.dp)
 
-        Bottom -> RoundedCornerShape(
+        Bottom -> AutoCornersShape(
             topStart = 0.dp,
             topEnd = 0.dp,
             bottomStart = cornerRadius,
             bottomEnd = cornerRadius
         )
 
-        Solo -> RoundedCornerShape(cornerRadius)
+        Solo -> AutoCornersShape(cornerRadius)
     }
 }
 

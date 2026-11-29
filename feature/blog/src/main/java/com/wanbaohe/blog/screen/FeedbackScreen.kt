@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -65,6 +64,7 @@ import com.shifenmiao.common.components.blog.BlogListItem
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun FeedbackScreen(
@@ -217,7 +217,7 @@ fun BlogList(
 
         ExtendedFloatingActionVerticalTextButton(
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
-            shape = RoundedCornerShape(50),
+            shape = ThemeCorners(50),
             text = {
                 VerticalText(
                     text = stringResource(id = R.string.feedback_create),

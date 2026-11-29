@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -93,6 +92,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.core.ui.widget.glass.glassThick
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.minesweeper.R
 import com.wanbaohe.minesweeper.component.MinesweeperComponent
 import com.wanbaohe.minesweeper.logic.BOARD_COLS
@@ -102,6 +102,8 @@ import com.wanbaohe.minesweeper.logic.BOARD_ROWS_MIN
 import com.wanbaohe.minesweeper.logic.Cell
 import com.wanbaohe.minesweeper.logic.GameState
 import kotlinx.coroutines.launch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 扫雷主页面。
@@ -218,7 +220,7 @@ fun MinesweeperScreen(
                         Box(
                             modifier = Modifier
                                 .capturable(captureController)
-                                .glassThick(shape = RoundedCornerShape(16.dp))
+                                .glassThick(shape = ThemeCorners(16.dp))
                                 .padding(FRAME_PADDING)
                         ) {
                             BoardGrid(
@@ -345,7 +347,7 @@ private fun StatChip(
 ) {
     Row(
         modifier = modifier
-            .glassThin(shape = RoundedCornerShape(12.dp))
+            .glassThin(shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -386,7 +388,7 @@ private fun BottomBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .glassThin(shape = RoundedCornerShape(12.dp))
+            .glassThin(shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -524,7 +526,7 @@ private fun CellView(
         targetValue = if (pressed) 0.86f else 1f,
         label = "cellPress"
     )
-    val shape = RoundedCornerShape(8.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val containerColor = when {
         !cell.isRevealed -> MaterialTheme.colorScheme.primaryContainer
         cell.isMine -> MaterialTheme.colorScheme.errorContainer
@@ -628,7 +630,7 @@ private fun ImmersiveStats(
     Row(
         modifier = Modifier
             .padding(top = 6.dp)
-            .glassThin(shape = RoundedCornerShape(12.dp))
+            .glassThin(shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -711,7 +713,7 @@ private fun ResultOverlay(
         // 压在棋盘上会透出格子, 结果文字糊成一团。这里给 M3 实底
         // surfaceContainerLowest, 任何棋盘底色下都看得清。
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             shadowElevation = 6.dp,
         ) {

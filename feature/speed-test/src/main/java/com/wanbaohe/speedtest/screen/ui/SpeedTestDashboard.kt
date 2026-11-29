@@ -30,7 +30,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -57,11 +56,14 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifi
 import com.wanbaohe.core.ui.widget.glass.glassThin
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
 import com.wanbaohe.speedtest.component.SpeedTestStatus
 import com.wanbaohe.speedtest.component.SpeedTestUiState
 import java.text.DateFormat
 import java.util.Date
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** Keep the gauge and metrics mounted; only the controls and gauge centre change state. */
 @Composable
@@ -108,7 +110,7 @@ internal fun SpeedTestDashboard(
             )
             Box(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 330.dp)
-                    .clip(RoundedCornerShape(24.dp)),
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(Modifier.matchParentSize()) {
@@ -267,7 +269,7 @@ private fun HistoryButton(onClick: () -> Unit) {
 private fun NetworkCard(networkType: String, isResult: Boolean = false) {
     Row(
         Modifier.fillMaxWidth()
-            .glassThin(color = AppTheme.colors.getContainerSurfaceColor(), shape = RoundedCornerShape(14.dp), borderWidth = 0.dp)
+            .glassThin(color = AppTheme.colors.getContainerSurfaceColor(), shape = ThemeCorners(OneBoxDesignSystem.mediumRadius), borderWidth = 0.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -299,7 +301,7 @@ private fun SpeedReferenceBar(mbps: Float) {
     }
     Column(
         Modifier.fillMaxWidth()
-            .glassThin(color = AppTheme.colors.getContainerSurfaceColor(), shape = RoundedCornerShape(16.dp), borderWidth = 0.dp)
+            .glassThin(color = AppTheme.colors.getContainerSurfaceColor(), shape = ThemeCorners(16.dp), borderWidth = 0.dp)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

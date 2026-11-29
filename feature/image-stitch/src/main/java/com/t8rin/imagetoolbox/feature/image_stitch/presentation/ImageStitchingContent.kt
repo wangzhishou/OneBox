@@ -49,7 +49,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -116,10 +115,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import kotlin.math.roundToInt
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private const val TAB_LAYOUT = "layout"
 private const val TAB_STYLE = "style"
@@ -324,7 +326,7 @@ fun ImageStitchingContent(
                     ) {
                         GlassSurface(
                             style = GlassStyle.Medium,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = ThemeCorners(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -408,7 +410,7 @@ fun ImageStitchingContent(
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp)),
+                                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                                 )
                             }
                         } else {

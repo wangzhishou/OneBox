@@ -21,7 +21,6 @@ package com.wanbaohe.base.ui.image
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import com.wanbaohe.base.ui.painter.TextPainter
 import com.wanbaohe.base.ui.painter.TextPainterNoBg
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun AvatarImage(
@@ -43,7 +43,7 @@ fun AvatarImage(
     textColor: Color,
     text: String,
     size: Dp = AppTheme.dimens.cardIconSize,
-    shape: Shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+    shape: Shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
 ) {
     val textMeasurer = rememberTextMeasurer()
     val avatarText = remember(backgroundColor, text, textColor) {
@@ -71,7 +71,7 @@ fun AvatarImage(
     text: String,
     alpha: Float = DefaultAlpha,
     textSize: Dp = AppTheme.dimens.cardIconSize,
-    shape: Shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal)
+    shape: Shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal)
 ) {
     val textMeasurer = rememberTextMeasurer()
     val avatarText = remember(text, textColor) {

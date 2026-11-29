@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.Refresh
@@ -76,6 +75,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiError
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiOff
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * AI 聊天错误卡片。
@@ -99,7 +101,7 @@ fun ChatErrorCard(
         GlassSurface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.errorContainer,
-            shape = RoundedCornerShape(14.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         ) {
             Column(
                 modifier = Modifier
@@ -149,7 +151,7 @@ fun ChatErrorCard(
             Button(
                 onClick = onRetry,
                 modifier = Modifier.height(34.dp),
-                shape = RoundedCornerShape(10.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -234,7 +236,7 @@ fun ChatErrorCard(
                     .fillMaxWidth()
                     .padding(top = 6.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(10.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Row(
                     modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp),

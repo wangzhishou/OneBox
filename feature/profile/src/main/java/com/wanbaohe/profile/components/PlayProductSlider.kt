@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,9 +63,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.components.modifier.pagerAnimation
 import kotlinx.coroutines.launch
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * Google Play Billing 商品选择器(google 渠道充值页用):
@@ -166,7 +168,7 @@ internal fun PlayProductSlider(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .glassRegular(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = if (pagerState.currentPage == index) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {

@@ -53,7 +53,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -106,6 +105,7 @@ import com.wanbaohe.blessingwall.model.BlessingTabCustomization
 import com.wanbaohe.blessingwall.model.BlessingType
 import com.wanbaohe.blessingwall.model.BlessingWallOrder
 import com.wanbaohe.blessingwall.model.resolveTabText
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -120,6 +120,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMeditation
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -493,7 +495,7 @@ private fun BlessingBottomTabBar(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .width(if (isLargeFont) 112.dp else 72.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .clickable { onTabSelected(index) }
                     .padding(horizontal = 2.dp, vertical = 4.dp),
             ) {
@@ -556,7 +558,7 @@ private fun BlessingBottomTabBar(
                             } else {
                                 Color.Transparent
                             },
-                            shape = RoundedCornerShape(50),
+                            shape = ThemeCorners(50),
                         ),
                 )
             }
@@ -849,7 +851,7 @@ private fun BlessingPage(
         } else {
             GlassButton(
                 onClick = ::triggerBlessing,
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 modifier = Modifier
                     .width(ACTION_CARD_WIDTH)
                     .height(52.dp),
@@ -878,7 +880,7 @@ private fun BlessingPage(
 
         GlassCard(
             onClick = ::openWishEditor,
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             modifier = Modifier.width(ACTION_CARD_WIDTH),
             colors = CardDefaults.cardColors(
                 containerColor = palette.buttonContainer,
@@ -913,7 +915,7 @@ private fun BlessingPage(
         Spacer(modifier = Modifier.height(12.dp))
 
         GlassCard(
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             modifier = Modifier
                 .width(ACTION_CARD_WIDTH)
                 .height(STAT_CARD_HEIGHT),

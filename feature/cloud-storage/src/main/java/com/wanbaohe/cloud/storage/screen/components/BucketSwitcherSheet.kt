@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
@@ -37,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -67,7 +67,7 @@ fun BucketSwitcherSheet(
 
             if (buckets.isEmpty()) {
                 GlassSurface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -110,7 +110,7 @@ fun BucketSwitcherSheet(
                                 onSelect(bucket.name)
                                 onDismiss()
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = if (isCurrent) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {

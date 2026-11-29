@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +79,9 @@ import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -180,6 +182,7 @@ fun ColorPickerSheet(
                 EnhancedIconButton(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     contentColor = MaterialTheme.colorScheme.onBackground,
+                    shape = AutoCircleShape(),
                     onClick = { imagePicker.pickImage() }
                 ) {
                     Icon(
@@ -188,6 +191,7 @@ fun ColorPickerSheet(
                     )
                 }
                 EnhancedButton(
+                    shape = OneBoxDesignSystem.pillShape,
                     onClick = {
                         scope.launch {
                             simpleSettingsInteractor.toggleRecentColor(
@@ -258,7 +262,7 @@ private fun ImageEyedropperDialog(
                 .fillMaxWidth()
                 .fillMaxHeight(0.9f)
                 .padding(12.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = ThemeCorners(28.dp),
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(
@@ -272,7 +276,10 @@ private fun ImageEyedropperDialog(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f)
                     )
-                    EnhancedIconButton(onClick = onDismiss) {
+                    EnhancedIconButton(
+                        onClick = onDismiss,
+                        shape = AutoCircleShape(),
+                    ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.cancel)

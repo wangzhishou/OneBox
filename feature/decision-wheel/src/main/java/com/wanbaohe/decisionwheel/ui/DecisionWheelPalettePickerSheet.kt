@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
@@ -53,10 +52,13 @@ import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelection
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.com.color.ColorGenerator
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * Decision Wheel palette picker sheet.
@@ -140,7 +142,7 @@ fun DecisionWheelPalettePickerSheet(
                             Box(
                                 modifier = Modifier
                                     .size(swatchSize)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                     .background(c.background)
                             )
                         }

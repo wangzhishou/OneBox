@@ -1133,6 +1133,7 @@
     <string name="gradient_style_lavender">Lavanta Tarlası</string>
     <string name="gradient_style_warm_glow">Karamel Parıltısı</string>
     <string name="gradient_style_ethereal">İpek Sisi</string>
+    <string name="gradient_style_morning_mist">Sabah Sisi</string>
     <string name="gradient_style_neon_cyber">Siber Rüya</string>
     <string name="custom_background">Özel Arka Plan</string>
     <string name="custom_background_pick">Arka Plan Görseli Seç</string>

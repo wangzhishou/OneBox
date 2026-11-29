@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,6 +57,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.port.outbound.EngineSlot
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiSource
@@ -76,6 +76,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 import com.wanbaohe.boardgame.ui.dangerTextButtonColors
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun XiangqiSettingsScreen(
@@ -435,7 +437,7 @@ private fun SettingsSection(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -591,7 +593,7 @@ private fun CurrentTTSConfigCard(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -604,7 +606,7 @@ private fun CurrentTTSConfigCard(
             ) {
                 GlassSurface(
                     style = GlassStyle.Medium,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
@@ -690,7 +692,7 @@ private fun TTSConfigSummaryItem(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -699,7 +701,7 @@ private fun TTSConfigSummaryItem(
         ) {
             GlassSurface(
                 style = GlassStyle.Thin,
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Icon(
                     imageVector = icon,
@@ -772,7 +774,7 @@ private fun AiSlotRow(
     GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         onClick = onClick,
     ) {
         Column(

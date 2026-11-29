@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +48,7 @@ import com.wanbaohe.base.ui.painter.TextPainter
 import com.shifenmiao.base.utils.StringUtils
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAvatarDefault
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun Avatar(
@@ -57,7 +57,7 @@ fun Avatar(
     avatar: String? = "",
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
-    shape: Shape = RoundedCornerShape(50),
+    shape: Shape = ThemeCorners(50),
     isLogin: Boolean = true
 ) {
     if (!isLogin) {

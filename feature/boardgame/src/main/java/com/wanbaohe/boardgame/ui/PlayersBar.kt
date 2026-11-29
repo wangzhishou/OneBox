@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
@@ -54,6 +53,9 @@ import com.shifenmiao.common.components.Avatar
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.model.PlayerBarData
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 双方玩家信息保持在同一行，行棋方显示动态描边。
@@ -72,7 +74,7 @@ fun PlayersBar(
     GlassSurface(
         modifier = modifier,
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(22.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Row(
             modifier = Modifier
@@ -175,7 +177,7 @@ private fun PlayerBarItem(
     Box(
         modifier = modifier
             .then(clickableModifier)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .then(
                 if (data.isActiveTurn) Modifier
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
@@ -211,7 +213,7 @@ private fun VsBadge(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier.clip(RoundedCornerShape(50))
+            modifier = Modifier.clip(ThemeCorners(50))
                 .background(
                     if (emphasized) MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),

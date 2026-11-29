@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.rememberRipple
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSliderState
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSliderColors
@@ -222,7 +222,7 @@ fun GlassCustomSlider(
 object GlassCustomSliderDefaults {
     val ThumbSize: DpSize = DpSize(30.dp, 30.dp)
     val TrackHeight: Dp = 40.dp
-    val TrackShape: Shape = RoundedCornerShape(percent = 50)
+    val TrackShape: Shape = ThemeCorners(percent = 50)
 
     /**
      * 轨道两端在 "thumb 半径补偿" 之外额外向外扩展的量。

@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
@@ -74,6 +73,7 @@ import com.t8rin.imagetoolbox.feature.media_picker.domain.model.Media
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun MediaImage(
@@ -131,22 +131,22 @@ fun MediaImage(
                 .align(Alignment.Center)
                 .aspectRatio(1f)
                 .padding(selectedSize)
-                .clip(RoundedCornerShape(selectedShapeSize))
+                .clip(ThemeCorners(selectedShapeSize))
                 .border(
                     width = strokeSize,
-                    shape = RoundedCornerShape(selectedShapeSize),
+                    shape = ThemeCorners(selectedShapeSize),
                     color = strokeColor
                 )
                 .then(
                     if (isSelected) {
                         Modifier.clip(
-                            RoundedCornerShape(selectedShapeSize + 2.dp)
+                            ThemeCorners(selectedShapeSize + 2.dp)
                         )
                     } else Modifier
                 )
                 .background(
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(selectedShapeSize)
+                    shape = ThemeCorners(selectedShapeSize)
                 )
         ) {
             Picture(

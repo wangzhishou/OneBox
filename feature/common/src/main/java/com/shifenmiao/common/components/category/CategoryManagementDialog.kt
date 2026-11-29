@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -73,6 +72,7 @@ import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.shifenmiao.model.Source
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import com.t8rin.imagetoolbox.core.resources.icons.Add
@@ -81,6 +81,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * Generic interface for items that can be managed
@@ -164,7 +166,7 @@ fun <T : ManageableItem> CategoryManagementDialog(
                 FilledTonalButton(
                     onClick = { showAddDialog = true },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -303,7 +305,7 @@ private fun <T : ManageableItem> CategoryGridCell(
             .fillMaxWidth()
             .heightIn(min = 96.dp),
         style = if (isDragging) GlassStyle.Medium else GlassStyle.Regular,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         borderWidth = 0.5.dp
     ) {
         Column(
@@ -400,7 +402,7 @@ private fun <T : ManageableItem> CategoryGridCell(
                         value = editText,
                         onValueChange = onEditTextChange,
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     )
@@ -443,7 +445,7 @@ fun <T : ManageableItem> CategoryItemRow(
         modifier = Modifier
             .fillMaxWidth(),
         style = if (isDragging) GlassStyle.Medium else GlassStyle.Regular,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         borderWidth = 0.5.dp
     ) {
         Column(
@@ -545,7 +547,7 @@ fun <T : ManageableItem> CategoryItemRow(
                         value = editText,
                         onValueChange = onEditTextChange,
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     )
                 } else {

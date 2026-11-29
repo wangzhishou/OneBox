@@ -98,6 +98,9 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
     /** 进入页面时的全局日夜模式，用于"放弃修改"时还原(日夜模式已不随主题预设走) */
     private var originalNightMode: NightMode? = null
 
+    private var saveInFlight = false
+    private var exitAfterSave = false
+
     private val _editingDraft = MutableStateFlow<EditingDraft?>(null)
     val editingDraft: StateFlow<EditingDraft?> = _editingDraft
 
@@ -191,6 +194,24 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
 
     fun updateDraftName(name: String) {
         _editingDraft.value = _editingDraft.value?.copy(name = name)
+    }
+
+    fun updateDraftColors(
+        primary: Int,
+        secondary: Int,
+        tertiary: Int,
+        surface: Int,
+    ) {
+        // 手动改色即脱离动态取色；由调用方带入当前实际显示的四色作为基线，
+        // 避免从「千色千面」微调单个色块时其余三块跳回默认绿色。
+        _editingDraft.value = _editingDraft.value?.copy(
+            primaryColor = primary,
+            secondaryColor = secondary,
+            tertiaryColor = tertiary,
+            surfaceColor = surface,
+            isDynamicColors = false,
+        )
+        applyDraftLive()
     }
 
     fun updateDraftPrimaryColor(argb: Int) {
@@ -371,6 +392,7 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
     }
 
     fun saveDraft() {
+        if (saveInFlight) return
         val draft = _editingDraft.value ?: return
         val mode = _editMode.value
 
@@ -379,6 +401,8 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
             is ThemeEditMode.CreatingNew, null -> draft.toPreset(id = "user_${UUID.randomUUID()}")
         }
 
+        saveInFlight = true
+        exitAfterSave = false
         // 内存状态同步推进到"已保存": 持久化(Room + DataStore 写盘)有几十到几百毫秒耗时,
         // 若等协程跑完再清脏标记, 窗口期内按返回会误弹"放弃修改"
         _editMode.value = ThemeEditMode.EditingUser(preset)
@@ -392,14 +416,30 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
                 themeSettingService.setNightMode(preset.nightMode)
                 originalPreset = preset
                 originalNightMode = preset.nightMode
+                saveInFlight = false
                 _events.send(ThemeSettingsEvent.SaveSuccess(preset.name))
             } catch (_: Exception) {
                 // 持久化失败: 回滚编辑模式与草稿, 页面回到"有未保存修改"状态
                 _editMode.value = mode
                 _editingDraft.value = draft
+                saveInFlight = false
+                exitAfterSave = false
                 _events.send(ThemeSettingsEvent.SaveFailed(preset.name))
             }
         }
+    }
+
+    /** 保存中只登记退出意图，待写盘成功后离开，避免页面销毁取消保存协程。 */
+    fun deferExitUntilSaveCompletes(): Boolean {
+        if (!saveInFlight) return false
+        exitAfterSave = true
+        return true
+    }
+
+    fun consumeExitAfterSave(): Boolean {
+        if (saveInFlight || !exitAfterSave) return false
+        exitAfterSave = false
+        return true
     }
 
     fun restoreAndGoBack() {

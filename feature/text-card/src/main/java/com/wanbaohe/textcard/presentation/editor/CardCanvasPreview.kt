@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -103,6 +102,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.t8rin.imagetoolbox.core.utils.toTypeface
 import com.wanbaohe.core.ui.widget.editor.AnimatedSelectionBorder
 import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
 import com.wanbaohe.core.ui.widget.text.OutlineParams
 import com.wanbaohe.core.ui.widget.text.OutlinedText
@@ -184,7 +184,7 @@ internal fun CardCanvasPreview(
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(state.canvas.aspectRatio)
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(ThemeCorners(cornerRadius))
             .clipToBounds()
             .pointerInput(interactive, annotationMode) {
                 if (interactive && annotationMode) {

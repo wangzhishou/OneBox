@@ -20,17 +20,21 @@
 package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/** 底栏顶角。导航栏和底部操作栏共用，避免两套圆角。 */
-val BottomBarContainerShape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+/** 底栏顶角。导航栏和底部操作栏共用，和组件圆角同一档。 */
+val BottomBarContainerShape: Shape
+    @Composable get() = AutoCornersShape(
+        topStart = OneBoxDesignSystem.mediumRadius,
+        topEnd = OneBoxDesignSystem.mediumRadius,
+    )
 
 /**
  * 页面有没有铺在内容后面的背景层（网格渐变或自定义背景图）。

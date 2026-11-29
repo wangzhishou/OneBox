@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -103,6 +102,7 @@ import com.wanbaohe.core.ui.widget.enhanced.overlayBackdrop
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.tappable
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import kotlin.math.roundToInt
@@ -321,8 +321,8 @@ private fun ThemeMenuThemeModeItem(settingsManager: SettingsManager) {
                 }
             },
             modifier = Modifier.fillMaxWidth().height(40.dp),
-            rowShape = RoundedCornerShape(50),
-            buttonShape = RoundedCornerShape(50),
+            rowShape = ThemeCorners(50),
+            buttonShape = ThemeCorners(50),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
             label = { triple ->
                 Row(

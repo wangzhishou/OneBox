@@ -40,6 +40,8 @@
     <string name="theme_color_spec_2025_hint">Makes every color richer and more saturated (new color scheme).</string>
     <string name="theme_expressive_motion">Playful motion</string>
     <string name="theme_expressive_motion_hint">Buttons, sheets and switches animate with a springy, lively feel.</string>
+    <string name="theme_corner_radius_label">Component Corners</string>
+    <string name="theme_corner_radius_hint">Scale cards, buttons and inputs together. The default value is 100.</string>
     <string name="theme_preset_primary_color">Primary</string>
     <string name="theme_preset_secondary_color">Secondary</string>
     <string name="theme_preset_tertiary_color">Tertiary</string>
@@ -68,6 +70,7 @@
     <!-- Glass effects -->
     <string name="glass_alpha_effect">Frosted Glass</string>
     <string name="liquid_glass_effect">Liquid Glass</string>
+    <string name="theme_glass_card_shadow">Soft Card Shadows</string>
 
     <!-- Gradient backgrounds -->
     <string name="mesh_gradient_background">Gradient Background</string>
@@ -81,6 +84,7 @@
     <string name="gradient_style_lavender">Lavender Field</string>
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
+    <string name="gradient_style_morning_mist">Morning Mist</string>
     <string name="gradient_style_neon_cyber">Cyber Dream</string>
     <string name="gradient_style_prism_flow">Prism Flow</string>
 

@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -93,6 +92,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.component.CloudUiState
 import com.wanbaohe.dsh.component.DshPage
@@ -106,6 +106,8 @@ import com.wanbaohe.dsh.wire.model.HostInfo
 import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanQRCode
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * DSH 根屏:按模块内页面状态分发 连接页 / 聊天页(P2)/ 配对页(P6)。
@@ -300,7 +302,7 @@ private fun ConnectTabRow(selected: ConnectTab, onSelect: (ConnectTab) -> Unit) 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
             .padding(4.dp)
     ) {
@@ -318,7 +320,7 @@ private fun ConnectTabRow(selected: ConnectTab, onSelect: (ConnectTab) -> Unit) 
                     modifier = Modifier
                         .weight(1f)
                         .then(if (wrapped) Modifier.height(twoLineHeight) else Modifier)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .background(
                             if (isSelected) {
                                 AppTheme.colors.getPrimaryColor().copy(alpha = 0.15f)

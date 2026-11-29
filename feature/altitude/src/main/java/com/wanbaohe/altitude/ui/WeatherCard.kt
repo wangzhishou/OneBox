@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -48,10 +47,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSunny
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.weather.domain.model.HourlyForecast
 import com.wanbaohe.core.weather.domain.model.WeatherInfo
 import com.weather.icons.QWeatherIcons
 import com.weather.icons.getIconByCode
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 天气主卡。hourly 为空时不画逐时条，历史快照走这条路径。
@@ -68,7 +70,7 @@ internal fun WeatherCard(
     ) {
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             colors = tintedGlassCardColors(weatherTint(weather.icon)),
         ) {
             Row(
@@ -120,7 +122,7 @@ private fun HourlyForecastRow(hourly: List<HourlyForecast>) {
             val current = index == 0
             val textColor = if (current) primary else onSurface
             GlassSurface(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = if (current) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {

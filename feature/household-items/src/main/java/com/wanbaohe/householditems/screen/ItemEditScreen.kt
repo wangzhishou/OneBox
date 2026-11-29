@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +77,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.householditems.R
 import com.wanbaohe.householditems.component.HouseholdItemsComponent
 import com.wanbaohe.householditems.model.LocationTreeNode
@@ -90,6 +90,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 添加/编辑物品(独立页面,支持外部跳转:Screen.HouseholdItems.Type.EditItem)
@@ -151,7 +153,7 @@ fun ItemEditScreen(
                     label = { Text(stringResource(R.string.household_editor_name_label)) },
                     placeholder = { Text(stringResource(R.string.household_editor_name_hint)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                 )
 
                 // ── 分类(预设 chips + 自定义输入) ──
@@ -194,7 +196,7 @@ fun ItemEditScreen(
                     label = { Text(stringResource(R.string.household_editor_note_label)) },
                     placeholder = { Text(stringResource(R.string.household_editor_note_hint)) },
                     minLines = 2,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ThemeCorners(16.dp),
                 )
                 }
                 EnhancedButton(
@@ -277,7 +279,7 @@ private fun CategoryField(
                         grow(1f)
                         basis(0f)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     style = GlassStyle.Medium,
                     border = if (selected) {
                         BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimaryContainer)
@@ -322,7 +324,7 @@ private fun CategoryField(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.household_category_custom_hint)) },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
         )
     }
 }
@@ -344,7 +346,7 @@ private fun LocationField(
         GlassCard(
             onClick = onPickClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             style = GlassStyle.Medium,
         ) {
             Row(
@@ -395,7 +397,7 @@ private fun ExpireField(
         GlassCard(
             onClick = onPickClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = ThemeCorners(16.dp),
             style = GlassStyle.Medium,
         ) {
             Row(
@@ -454,7 +456,7 @@ private fun PhotoField(
                     contentDescription = null,
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(ThemeCorners(16.dp)),
                     contentScale = ContentScale.Crop,
                 )
                 TextButton(onClick = onRemove) {
@@ -542,7 +544,7 @@ private fun LocationPickerDialog(
                             modifier = Modifier.weight(1f),
                             placeholder = { Text(stringResource(R.string.household_location_name_hint)) },
                             singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = ThemeCorners(16.dp),
                         )
                         TextButton(
                             onClick = {
@@ -584,7 +586,7 @@ private fun LocationPickerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(start = (depth * 20).dp),
         verticalAlignment = Alignment.CenterVertically,

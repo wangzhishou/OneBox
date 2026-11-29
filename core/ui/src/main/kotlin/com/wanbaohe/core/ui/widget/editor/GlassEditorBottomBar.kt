@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 图像编辑器底部通栏 Tab 描述项，与「图片创作」EditorBottomBar 保持一致。
@@ -68,7 +68,7 @@ data class GlassEditorTab(
 )
 
 private val EDITOR_TAB_MIN_WIDTH = 64.dp
-private val EDITOR_BOTTOM_BAR_SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+private val EDITOR_BOTTOM_BAR_SHAPE = ThemeCorners(topStart = 24.dp, topEnd = 24.dp)
 
 /**
  * 通栏无左右留白的 Glass 编辑器底栏与面板组合（对齐「图片创作」交互规范）：

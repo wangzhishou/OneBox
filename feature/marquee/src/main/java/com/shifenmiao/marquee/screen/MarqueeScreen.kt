@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -78,6 +77,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
 fun MarqueeScreen(
@@ -256,7 +256,7 @@ fun MarqueeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(80.dp),
-                    shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusSmall),
+                    shape = ThemeCorners(AppTheme.dimens.cornerRadiusSmall),
                     colors = CardDefaults.cardColors(
                         containerColor = Color(marqueeSettingsState.marqueeBackgroundColor)
                     )

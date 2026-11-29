@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -35,8 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R as CoreR
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.weather.domain.model.CityInfo
 import kotlin.math.abs
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 位置信息卡片 — Administrative Area / Timezone / UTC Offset / Region
@@ -68,7 +70,7 @@ internal fun LocationInfoCard(
 
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -87,7 +89,7 @@ internal fun LocationInfoCard(
                 if (rankText != "--") {
                     GlassSurface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                     ) {
                         Text(
                             text = "CITY RANK $rankText",

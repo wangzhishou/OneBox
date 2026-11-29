@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -88,6 +87,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.TextCardProjectSummary
 import com.wanbaohe.textcard.domain.model.CanvasSpec
@@ -99,6 +99,8 @@ import com.wanbaohe.textcard.presentation.editor.CardCanvasPreview
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import java.text.DateFormat
 import java.util.Date
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun CanvasSelectContent(component: TextCardComponent) {
@@ -137,7 +139,7 @@ fun CanvasSelectContent(component: TextCardComponent) {
                     }
                 }
                 GlassCard(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -202,7 +204,7 @@ fun CanvasSelectContent(component: TextCardComponent) {
                     .fillMaxWidth()
                     .imePadding(),
                 style = GlassStyle.Dense,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.End,
@@ -326,7 +328,7 @@ private fun RecentProjects(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp)
-                                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                                .clip(ThemeCorners(topStart = 16.dp, topEnd = 16.dp))
                         )
                         Text(
                             text = project.name,

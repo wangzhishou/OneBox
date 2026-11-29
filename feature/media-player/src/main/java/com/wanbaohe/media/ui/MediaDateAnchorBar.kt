@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,7 +46,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.media.R
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 长列表的日期锚点浮层（视频库 / 音乐库共用）。
@@ -76,7 +78,7 @@ internal fun MediaDateAnchorBar(
                 .padding(16.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = ThemeCorners(50),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 0.dp,
                 shadowElevation = 2.dp,
@@ -126,7 +128,7 @@ internal fun MediaDateAnchorBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 4.dp, vertical = 2.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .background(
                                 if (isActive) {
                                     MaterialTheme.colorScheme.primaryContainer

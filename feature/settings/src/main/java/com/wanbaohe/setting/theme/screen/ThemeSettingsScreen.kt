@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -100,6 +99,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsM
 import com.t8rin.dynamic.theme.ColorSpecVersion
 import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -170,6 +170,12 @@ fun ThemeSettingsScreen(
         mutableFloatStateOf(currentSettingsState.customBackgroundOverlayAlpha)
     }
     val latestOverlayAlpha by rememberUpdatedState(currentSettingsState.customBackgroundOverlayAlpha)
+    val containerShadowsSnapshot = remember {
+        mutableStateOf(currentSettingsState.drawContainerShadows)
+    }
+    val latestContainerShadows by rememberUpdatedState(currentSettingsState.drawContainerShadows)
+    val isContainerShadowsDirty =
+        currentSettingsState.drawContainerShadows != containerShadowsSnapshot.value
 
     /** 放弃修改时把滑动即落盘的遮罩透明度恢复到进入页面时的值 */
     fun restoreOverlayAlphaIfDirty() {
@@ -178,7 +184,13 @@ fun ThemeSettingsScreen(
         }
     }
 
-    // ── 全局色彩系统(调色板风格 / 对比度 / 色彩规范 / Expressive 动效) ──
+    fun discardContainerShadowChanges() {
+        if (isContainerShadowsDirty) {
+            scope.launch { settingsManager.toggleDrawContainerShadows() }
+        }
+    }
+
+    // ── 全局外观系统(调色板 / 对比度 / 色彩规范 / 组件圆角 / Expressive 动效) ──
     // 与颜色/玻璃同一套语义: 改完立即预览, 取消 / 放弃修改 / 重置 / 切预设时还原。
     // 它们不属于任何主题预设(全局生效), 因此"重置"回到的是进入页面时(或上次保存时)的值。
     val colorSystemSnapshot = remember {
@@ -188,6 +200,7 @@ fun ThemeSettingsScreen(
                 contrastLevel = currentSettingsState.themeContrastLevel,
                 colorSpec = currentSettingsState.themeColorSpec,
                 isExpressiveTheme = currentSettingsState.isExpressiveTheme,
+                cornerRadiusScale = currentSettingsState.shapesType.strength,
             )
         )
     }
@@ -196,6 +209,7 @@ fun ThemeSettingsScreen(
         contrastLevel = currentSettingsState.themeContrastLevel,
         colorSpec = currentSettingsState.themeColorSpec,
         isExpressiveTheme = currentSettingsState.isExpressiveTheme,
+        cornerRadiusScale = currentSettingsState.shapesType.strength,
     )
     val isColorSystemDirty = currentColorSystem != colorSystemSnapshot.value
 
@@ -207,13 +221,35 @@ fun ThemeSettingsScreen(
             settingsManager.setThemeContrast(snapshot.contrastLevel)
             settingsManager.setThemeColorSpec(snapshot.colorSpec.ordinal)
             settingsManager.setExpressiveTheme(snapshot.isExpressiveTheme)
+            settingsManager.setCornerRadiusScale(snapshot.cornerRadiusScale)
         }
     }
 
-    val hasUnsavedChanges = editingDraft != null &&
-        (component.hasDraftChanged() || overlayAlphaDirty || isColorSystemDirty)
+    val hasUnsavedChanges = editingDraft != null && (
+        component.hasDraftChanged() ||
+            overlayAlphaDirty ||
+            isColorSystemDirty ||
+            isContainerShadowsDirty
+    )
     val canReset = editingDraft != null && component.canResetDraft()
     val isSaveAsNew = component.isSaveAsNewMode()
+
+    // 退出回调读取即时状态，避免使用点击保存前那帧的 hasUnsavedChanges。
+    fun hasUnsavedChangesNow(): Boolean = component.editingDraft.value != null && (
+        component.hasDraftChanged() ||
+            overlayAlphaDirty ||
+            currentColorSystem != colorSystemSnapshot.value ||
+            currentSettingsState.drawContainerShadows != containerShadowsSnapshot.value
+    )
+
+    fun requestExit() {
+        if (component.deferExitUntilSaveCompletes()) return
+        if (hasUnsavedChangesNow()) {
+            showExitConfirmDialog = true
+        } else {
+            component.onGoBack()
+        }
+    }
 
     LaunchedEffect(Unit) {
         component.events.collect { event ->
@@ -222,7 +258,11 @@ fun ThemeSettingsScreen(
                     overlayAlphaDirty = false
                     // 保存后原值基线更新为当前值, 之后的取消不再回退它
                     originalOverlayAlpha.floatValue = latestOverlayAlpha
+                    containerShadowsSnapshot.value = latestContainerShadows
                     AppToastHost.showToast(getString(R.string.theme_saved_success))
+                    if (component.consumeExitAfterSave()) {
+                        component.onGoBack()
+                    }
                 }
                 is ThemeSettingsEvent.SaveFailed ->
                     AppToastHost.showFailureToast(getString(R.string.theme_save_failed))
@@ -234,8 +274,8 @@ fun ThemeSettingsScreen(
         }
     }
 
-    BackHandler(enabled = hasUnsavedChanges) {
-        showExitConfirmDialog = true
+    BackHandler(enabled = editingDraft != null) {
+        requestExit()
     }
 
     BaseScreen(
@@ -245,13 +285,7 @@ fun ThemeSettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
         },
-        onGoBack = {
-            if (hasUnsavedChanges) {
-                showExitConfirmDialog = true
-            } else {
-                component.onGoBack()
-            }
-        },
+        onGoBack = { requestExit() },
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
@@ -321,30 +355,72 @@ fun ThemeSettingsScreen(
                     onNameChange = { component.updateDraftName(it) },
                 )
 
+                // 动态取色模式下草稿里的 colorTuple 为空，直接读取当前生效的 MaterialTheme.colorScheme
+                // 让四格色块与屏幕真实动态配色一致；微调任一色块时以当前四色为基线平滑脱离动态模式。
+                val liveScheme = MaterialTheme.colorScheme
+                val displayPrimary = if (draft.isDynamicColors) liveScheme.primary else Color(draft.primaryColor)
+                val displaySecondary = if (draft.isDynamicColors) liveScheme.secondary else Color(draft.secondaryColor)
+                val displayTertiary = if (draft.isDynamicColors) liveScheme.tertiary else Color(draft.tertiaryColor)
+                val displaySurface = if (draft.isDynamicColors) liveScheme.surface else Color(draft.surfaceColor)
+
                 ColorSchemeCard(
-                    primaryColor = Color(draft.primaryColor),
-                    secondaryColor = Color(draft.secondaryColor),
-                    tertiaryColor = Color(draft.tertiaryColor),
-                    surfaceColor = Color(draft.surfaceColor),
-                    onPrimaryColorChange = { component.updateDraftPrimaryColor(it.toArgb()) },
-                    onSecondaryColorChange = { component.updateDraftSecondaryColor(it.toArgb()) },
-                    onTertiaryColorChange = { component.updateDraftTertiaryColor(it.toArgb()) },
-                    onSurfaceColorChange = { component.updateDraftSurfaceColor(it.toArgb()) },
+                    primaryColor = displayPrimary,
+                    secondaryColor = displaySecondary,
+                    tertiaryColor = displayTertiary,
+                    surfaceColor = displaySurface,
+                    onPrimaryColorChange = {
+                        component.updateDraftColors(
+                            primary = it.toArgb(),
+                            secondary = displaySecondary.toArgb(),
+                            tertiary = displayTertiary.toArgb(),
+                            surface = displaySurface.toArgb(),
+                        )
+                    },
+                    onSecondaryColorChange = {
+                        component.updateDraftColors(
+                            primary = displayPrimary.toArgb(),
+                            secondary = it.toArgb(),
+                            tertiary = displayTertiary.toArgb(),
+                            surface = displaySurface.toArgb(),
+                        )
+                    },
+                    onTertiaryColorChange = {
+                        component.updateDraftColors(
+                            primary = displayPrimary.toArgb(),
+                            secondary = displaySecondary.toArgb(),
+                            tertiary = it.toArgb(),
+                            surface = displaySurface.toArgb(),
+                        )
+                    },
+                    onSurfaceColorChange = {
+                        component.updateDraftColors(
+                            primary = displayPrimary.toArgb(),
+                            secondary = displaySecondary.toArgb(),
+                            tertiary = displayTertiary.toArgb(),
+                            surface = it.toArgb(),
+                        )
+                    },
                 )
 
                 GlassEffectCard(
                     isGlassmorphismEnabled = draft.isGlassAlphaEnabled,
                     isLiquidGlassEnabled = draft.isLiquidGlassEnabled,
+                    drawContainerShadows = currentSettingsState.drawContainerShadows,
                     glassBaseAlpha = draft.glassBaseAlpha,
                     glassBorderAlpha = draft.glassBorderAlpha,
+                    cornerRadiusScale = currentSettingsState.shapesType.strength,
                     // 描边只在页面真的铺了背景层时才画(见 effectiveGlassBorderAlpha),
                     // 所以没有背景层时这一行直接不出现, 不留一个"拉了没反应"的滑杆。
                     hasBackdropLayer = draft.isMeshGradientBgEnabled ||
                         draft.customBackgroundImageUri != null,
                     onGlassmorphismChange = { component.updateDraftGlassmorphism(it) },
                     onLiquidGlassChange = { component.updateDraftLiquidGlass(it) },
+                    onDrawContainerShadowsChange = { scope.launch { settingsManager.toggleDrawContainerShadows() } },
                     onGlassAlphaChange = { component.updateDraftGlassBaseAlpha(it) },
                     onGlassBorderAlphaChange = { component.updateDraftGlassBorderAlpha(it) },
+                    onCornerRadiusScaleChange = {
+                        scope.launch { settingsManager.setCornerRadiusScale(it) }
+                    },
                 )
 
                 GradientBackgroundCard(
@@ -397,24 +473,23 @@ fun ThemeSettingsScreen(
             cancelEnabled = editingDraft != null,
             saveEnabled = editingDraft != null && hasUnsavedChanges,
             saveText = saveText,
-            onCancel = {
-                if (hasUnsavedChanges) showExitConfirmDialog = true
-                else component.onGoBack()
-            },
+            onCancel = { requestExit() },
             onSave = {
                 // 色彩系统是即时预览(值已落盘), 保存时只把"基线"推进到当前值
                 colorSystemSnapshot.value = currentColorSystem
                 // 遮罩透明度同样是滑动即落盘, 同步清掉脏标记,
                 // 不等 SaveSuccess 事件(否则保存协程跑完前按返回会误弹"放弃修改")
                 overlayAlphaDirty = false
+                containerShadowsSnapshot.value = currentSettingsState.drawContainerShadows
                 component.saveDraft()
             },
             extraActions = {
-                if (canReset || isColorSystemDirty) {
+                if (canReset || isColorSystemDirty || isContainerShadowsDirty) {
                     TextButton(
                         onClick = {
                             component.resetDraftToSource()
                             discardColorSystemChanges()
+                            discardContainerShadowChanges()
                         }
                     ) {
                         Icon(
@@ -445,6 +520,7 @@ fun ThemeSettingsScreen(
                     restoreOverlayAlphaIfDirty()
                     overlayAlphaDirty = false
                     discardColorSystemChanges()
+                    discardContainerShadowChanges()
                     component.selectPresetForEditing(targetPreset)
                     pendingSelectPreset = null
                 }
@@ -481,6 +557,7 @@ fun ThemeSettingsScreen(
                 restoreOverlayAlphaIfDirty()
                 overlayAlphaDirty = false
                 discardColorSystemChanges()
+                discardContainerShadowChanges()
                 component.restoreAndGoBack()
             },
             onDismiss = { showExitConfirmDialog = false },
@@ -518,7 +595,7 @@ private fun EditModeBanner(editMode: ThemeEditMode?) {
             modifier = Modifier
                 .glassBackground(
                     style = GlassStyle.Regular,
-                    shape = RoundedCornerShape(OneBoxDesignSystem.largeRadius),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     color = MaterialTheme.colorScheme.primaryContainer,
                 )
                 .padding(horizontal = OneBoxDesignSystem.itemSpacing, vertical = OneBoxDesignSystem.compactSpacing),
@@ -730,10 +807,10 @@ private fun ColorBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1.4f)
-                .clip(RoundedCornerShape(OneBoxDesignSystem.smallRadius))
+                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
                 .semantics { contentDescription = label }
                 .clickable(onClick = onClick),
-            shape = RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+            shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
             color = color,
             style = GlassStyle.Medium,
         ) {
@@ -772,13 +849,17 @@ private fun colorLuminance(color: Color): Float {
 private fun GlassEffectCard(
     isGlassmorphismEnabled: Boolean,
     isLiquidGlassEnabled: Boolean,
+    drawContainerShadows: Boolean,
     glassBaseAlpha: Float,
     glassBorderAlpha: Float,
+    cornerRadiusScale: Float,
     hasBackdropLayer: Boolean,
     onGlassmorphismChange: (Boolean) -> Unit,
     onLiquidGlassChange: (Boolean) -> Unit,
+    onDrawContainerShadowsChange: (Boolean) -> Unit,
     onGlassAlphaChange: (Float) -> Unit,
     onGlassBorderAlphaChange: (Float) -> Unit,
+    onCornerRadiusScaleChange: (Float) -> Unit,
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -829,6 +910,13 @@ private fun GlassEffectCard(
                 label = stringResource(R.string.liquid_glass_effect),
                 checked = isLiquidGlassEnabled,
                 onCheckedChange = onLiquidGlassChange,
+                enabled = isGlassmorphismEnabled,
+            )
+
+            SwitchRow(
+                label = stringResource(R.string.theme_glass_card_shadow),
+                checked = drawContainerShadows,
+                onCheckedChange = onDrawContainerShadowsChange,
                 enabled = isGlassmorphismEnabled,
             )
 
@@ -909,6 +997,36 @@ private fun GlassEffectCard(
                     }
                 }
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.theme_corner_radius_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = "${(cornerRadiusScale * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Text(
+                text = stringResource(R.string.theme_corner_radius_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            CustomSlider(
+                modifier = Modifier.fillMaxWidth(),
+                value = cornerRadiusScale,
+                onValueChange = onCornerRadiusScaleChange,
+                valueRange = AppColorSystem.MIN_CORNER_RADIUS_SCALE..AppColorSystem.MAX_CORNER_RADIUS_SCALE,
+            )
         }
     }
 }
@@ -925,6 +1043,7 @@ private fun GradientBackgroundCard(
     onGradientStyleChange: (GradientBackgroundStyle) -> Unit,
 ) {
     val options = listOf(
+        GradientBackgroundStyle.MorningMist to stringResource(R.string.gradient_style_morning_mist),
         GradientBackgroundStyle.Classic to stringResource(R.string.gradient_style_classic),
         GradientBackgroundStyle.Aurora to stringResource(R.string.gradient_style_aurora),
         GradientBackgroundStyle.Ocean to stringResource(R.string.gradient_style_ocean),
@@ -1046,13 +1165,13 @@ private fun GradientBackgroundCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(160.dp),
-                        shape = RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+                        shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                         style = GlassStyle.Thin,
                     ) {
                         MeshGradientBackground(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(OneBoxDesignSystem.smallRadius)),
+                                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
                         ) {
                         Row(
                             modifier = Modifier
@@ -1060,7 +1179,7 @@ private fun GradientBackgroundCard(
                                 .padding(OneBoxDesignSystem.itemSpacing)
                                 .glassBackground(
                                     style = GlassStyle.Medium,
-                                    shape = RoundedCornerShape(OneBoxDesignSystem.largeRadius),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 )
                                 .padding(horizontal = OneBoxDesignSystem.itemSpacing, vertical = OneBoxDesignSystem.compactSpacing),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1165,7 +1284,7 @@ private fun CustomBackgroundCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(OneBoxDesignSystem.microSpacing))
+                            .clip(ThemeCorners(OneBoxDesignSystem.microSpacing))
                             .clickable { onBackgroundUriChange(null) }
                             .padding(horizontal = OneBoxDesignSystem.microSpacing, vertical = OneBoxDesignSystem.microSpacing),
                     )
@@ -1199,8 +1318,8 @@ private fun CustomBackgroundCard(
                 GlassSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(OneBoxDesignSystem.smallRadius)),
-                    shape = RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+                        .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
+                    shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                     style = GlassStyle.Thin,
                 ) {
                     Box(
@@ -1214,7 +1333,7 @@ private fun CustomBackgroundCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(previewAspectRatio)
-                                .clip(RoundedCornerShape(OneBoxDesignSystem.smallRadius)),
+                                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
                             onState = { state ->
                                 when (state) {
                                     is AsyncImagePainter.State.Loading -> {

@@ -20,7 +20,6 @@
 package com.shifenmiao.lifetime.ui
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +36,9 @@ import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 倒数日卡片。
@@ -103,7 +105,7 @@ private fun HolidayBadge() {
     val container = MaterialTheme.colorScheme.tertiaryContainer
     val onContainer = MaterialTheme.colorScheme.onTertiaryContainer
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = container,
     ) {
         Text(

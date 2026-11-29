@@ -25,7 +25,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,6 +34,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 
 // ──────────────────────────────────────────────────────────────
 //  Liquid Glass — 兼容层
@@ -64,7 +64,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 @Suppress("unused", "Unused")
 fun Modifier.liquidGlass(
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     blurRadius: Dp = 24.dp,
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.75.dp,
@@ -104,7 +104,7 @@ fun Modifier.liquidGlassThin(
 @Composable
 @Suppress("unused", "Unused")
 fun Modifier.liquidGlassRegular(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     blurRadius: Dp = 24.dp,
     borderWidth: Dp = 0.75.dp,
@@ -122,7 +122,7 @@ fun Modifier.liquidGlassRegular(
 @Composable
 @Suppress("unused", "Unused")
 fun Modifier.liquidGlassMedium(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     blurRadius: Dp = 28.dp,
     borderWidth: Dp = 0.75.dp,
@@ -140,7 +140,7 @@ fun Modifier.liquidGlassMedium(
 @Composable
 @Suppress("unused", "Unused")
 fun Modifier.liquidGlassThick(
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     color: Color = Color.Unspecified,
     blurRadius: Dp = 32.dp,
     borderWidth: Dp = 0.75.dp,
@@ -174,7 +174,7 @@ fun Modifier.liquidGlassThick(
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     style: GlassStyle = GlassStyle.Regular,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = AutoCornersShape(16.dp),
     blurRadius: Dp = 24.dp,
     color: Color = Color.Unspecified,
     borderWidth: Dp = 0.75.dp,

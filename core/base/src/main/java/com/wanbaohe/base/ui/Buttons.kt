@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -60,6 +59,7 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 自定义尺寸的浮动操作按钮
@@ -106,7 +106,7 @@ fun ActionButton(
     size: Int = 24,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = ThemeCorners(50)
     Box(
         modifier = modifier
             .clip(shape)

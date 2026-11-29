@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,12 +47,15 @@ import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.diceroller.R
 import com.wanbaohe.diceroller.component.RollRecord
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 投掷历史 BottomSheet
@@ -172,7 +174,7 @@ private fun HistoryRecordItem(record: RollRecord) {
         ),
         style = GlassStyle.Regular,
         borderWidth = 0.dp,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

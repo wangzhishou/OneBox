@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.loancalculator.R
 import com.wanbaohe.loancalculator.domain.LoanResult
 import com.shifenmiao.storage.AppSharedStorage
@@ -57,7 +57,7 @@ fun LoanSummaryCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(20.dp),
     ) {

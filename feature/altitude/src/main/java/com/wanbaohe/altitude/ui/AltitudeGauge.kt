@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
@@ -74,6 +73,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsNotFixed
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 海拔仪核心展示卡片（重构版）
@@ -120,7 +122,7 @@ internal fun AltitudeGauge(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(gradient)
             .clickable(onClick = onToggleUnit)
     ) {
@@ -338,7 +340,7 @@ private fun SignalBar(
         modifier = Modifier
             .width(5.dp)
             .height(height)
-            .clip(RoundedCornerShape(2.dp))
+            .clip(ThemeCorners(2.dp))
             .background(if (filled) accentColor else onContainer.copy(alpha = 0.22f))
     )
 }
@@ -401,7 +403,7 @@ private fun AccuracyRow(
     }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(onContainer.copy(alpha = 0.08f))
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
@@ -413,7 +415,7 @@ private fun AccuracyRow(
 private fun AwaitingAltitudeHint(onContainer: Color) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(onContainer.copy(alpha = 0.08f))
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
@@ -437,7 +439,7 @@ private fun CoordinatesRow(
     val lonStr = "%.5f° %s".format(kotlin.math.abs(lon), if (lon >= 0) "E" else "W")
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(onContainer.copy(alpha = 0.08f))
             .padding(horizontal = 14.dp, vertical = 5.dp)
     ) {

@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Tüm renkleri daha yoğun ve canlı yapar (yeni renk şeması).</string>
     <string name="theme_expressive_motion">Hareketli animasyon</string>
     <string name="theme_expressive_motion_hint">Düğmeler, paneller ve anahtarlar yaylı ve canlı bir şekilde hareket eder.</string>
+    <string name="theme_corner_radius_label">Bileşen Köşeleri</string>
+    <string name="theme_corner_radius_hint">Kart, düğme ve giriş alanlarının köşelerini birlikte ölçeklendirir. Varsayılan değer 100’dür.</string>
     <string name="theme_preset_primary_color">Birincil</string>
     <string name="theme_preset_secondary_color">İkincil</string>
     <string name="theme_preset_tertiary_color">Üçüncül</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Düzenlemeye Devam Et</string>
     <string name="glass_alpha_effect">Buzlu Cam</string>
     <string name="liquid_glass_effect">Sıvı Cam</string>
+    <string name="theme_glass_card_shadow">Yumuşak Kart Gölgeleri</string>
     <string name="mesh_gradient_background">Gradyan Arka Plan</string>
     <string name="gradient_style_classic">Klasik</string>
     <string name="gradient_style_aurora">Aurora</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Lavanta Tarlası</string>
     <string name="gradient_style_warm_glow">Karamel Parıltısı</string>
     <string name="gradient_style_ethereal">İpek Sisi</string>
+    <string name="gradient_style_morning_mist">Sabah Sisi</string>
     <string name="gradient_style_neon_cyber">Siber Rüya</string>
     <string name="gradient_style_prism_flow">Prizma Akışı</string>
     <string name="theme_preview_banner">Önizleniyor · Kaydedilmemiş Değişiklikler</string>

@@ -21,6 +21,7 @@ package com.wanbaohe.bookkeeping.screen.tab
 
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.shifenmiao.model.money.AppCurrency
 import androidx.compose.foundation.lazy.items
@@ -45,7 +46,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
@@ -238,7 +238,7 @@ internal fun SettingsTab(
         item {
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.dp,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             ) {
@@ -437,7 +437,7 @@ private fun CategorySectionCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         borderWidth = 0.dp,
         style = GlassStyle.None,
@@ -479,7 +479,7 @@ private fun CategorySectionCard(
                     // 在深浅色模式下都有稳定对比度，避免 alpha 叠加产生的对比漂移。
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(99.dp))
+                            .clip(ThemeCorners(99.dp))
                             .background(chipContainerColor)
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                         contentAlignment = Alignment.Center,
@@ -577,7 +577,7 @@ private fun CategorySectionCard(
                         colors = AppTheme.colors.getOutlinedTextFieldColors(),
                         modifier = Modifier.weight(1f),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     )
                     IconButton(
                         onClick = {
@@ -589,7 +589,7 @@ private fun CategorySectionCard(
                         },
                         modifier = Modifier
                             .size(46.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .background(accentColor),
                     ) {
                         Icon(
@@ -620,7 +620,7 @@ private fun CurrencyPickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                             .clickable { onSelect(currency) }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -667,7 +667,7 @@ private fun SettingsActionCard(
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         borderWidth = 0.dp,
         style = GlassStyle.None,
@@ -682,7 +682,7 @@ private fun SettingsActionCard(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(iconContainerColor)
                     .padding(12.dp),
                 contentAlignment = Alignment.Center,

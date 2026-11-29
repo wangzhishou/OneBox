@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.CardDefaults
@@ -72,6 +71,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 搜索结果展示组件
@@ -130,7 +132,7 @@ private fun SearchResultsHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onToggle)
             .padding(
                 bottom = AppTheme.dimens.paddingTooSmall
@@ -203,9 +205,9 @@ private fun SearchCitationChip(
     val navigator = LocalUrlNavigator.current
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .glassBackground(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .clickable {
@@ -258,7 +260,7 @@ private fun SearchCitationChip(
 private fun MoreCitationsChip(count: Int) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(ThemeCorners(16.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -300,7 +302,7 @@ private fun SearchCitationCard(
                     navigator.navigate(citation.url)
                 }
             },
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(

@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +57,7 @@ import com.wanbaohe.core.ui.theme.mixedContainer
 import com.wanbaohe.core.ui.theme.onMixedContainer
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
@@ -75,7 +75,7 @@ fun ImageTransformBar(
     canRotate: Boolean = true,
     leadingContent: @Composable RowScope.() -> Unit = {},
 ) {
-    val shape = RoundedCornerShape(
+    val shape = ThemeCorners(
         animateIntAsState(if (imageFormat?.canWriteExif == false) 20 else 50).value
     )
     Column(

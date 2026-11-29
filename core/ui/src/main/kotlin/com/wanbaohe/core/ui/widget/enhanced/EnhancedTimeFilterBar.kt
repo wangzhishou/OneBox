@@ -111,7 +111,8 @@ data class TimeFilterPreset(
 )
 
 /** 时间筛选条沿用全项目统一 chip 圆角。 */
-val TimeFilterBarShape: androidx.compose.ui.graphics.Shape = OneBoxDesignSystem.chipShape
+val TimeFilterBarShape: androidx.compose.ui.graphics.Shape
+    @Composable get() = OneBoxDesignSystem.chipShape
 
 @Composable
 private fun DateRangeChip(

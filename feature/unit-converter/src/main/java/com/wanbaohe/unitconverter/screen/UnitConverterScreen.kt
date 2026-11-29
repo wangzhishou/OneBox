@@ -50,7 +50,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CardDefaults
@@ -82,6 +81,7 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.unitconverter.R
@@ -112,6 +112,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWoman
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSyncAlt
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun UnitConverterScreen(component: UnitConverterComponent) {
@@ -246,7 +248,7 @@ private fun CalculatorTab(
         /* ── 显示区域（紧凑）── */
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             borderWidth = 0.dp,
         ) {
             Column(
@@ -357,9 +359,9 @@ private fun CalculatorTab(
         /* ── 键盘（固定行高 52dp，确保一屏显示）── */
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(
+            shape = ThemeCorners(
                 topStart = 28.dp, topEnd = 28.dp,
-                bottomStart = 24.dp, bottomEnd = 24.dp
+                bottomStart = OneBoxDesignSystem.mediumRadius, bottomEnd = OneBoxDesignSystem.mediumRadius
             ),
             borderWidth = 0.dp,
         ) {
@@ -444,7 +446,7 @@ private fun ConverterTab(
                 item {
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         borderWidth = 0.dp,
                     ) {
                         Text(
@@ -550,7 +552,7 @@ private fun RelativeTab(
         /* ── 结果面板：面包屑路径 + 称谓结果 ── */
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             borderWidth = 0.dp,
         ) {
             Column(
@@ -687,7 +689,7 @@ private fun CalculatorHistoryCard(
         modifier = Modifier
             .width(136.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         borderWidth = 0.dp,
     ) {
         Column(
@@ -743,7 +745,7 @@ private fun CalculatorKey(
     GlassSurface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = backgroundColor,
         borderWidth = 0.dp,
         style = GlassStyle.Regular,
@@ -777,7 +779,7 @@ private fun CategorySelectorRow(
             val selected = category == selectedCategory
             GlassSurface(
                 onClick = { onCategorySelected(category) },
-                shape = RoundedCornerShape(18.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = if (selected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
@@ -821,7 +823,7 @@ private fun ConverterDisplayCards(
             /* ── FROM 面板 ── */
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.dp,
             ) {
                 Column(
@@ -863,7 +865,7 @@ private fun ConverterDisplayCards(
             /* ── TO 面板 ── */
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 borderWidth = 0.dp,
             ) {
                 Column(
@@ -949,9 +951,9 @@ private fun ConverterKeypad(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(
+        shape = ThemeCorners(
             topStart = 28.dp, topEnd = 28.dp,
-            bottomStart = 24.dp, bottomEnd = 24.dp
+            bottomStart = OneBoxDesignSystem.mediumRadius, bottomEnd = OneBoxDesignSystem.mediumRadius
         ),
         borderWidth = 0.dp,
     ) {
@@ -1051,7 +1053,7 @@ private fun ConverterKey(
     GlassSurface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         color = bgColor,
         borderWidth = 0.dp,
     ) {
@@ -1090,7 +1092,7 @@ private fun ConverterInputBar(
     GlassSurface(
         onClick = onExpand,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
@@ -1126,7 +1128,7 @@ private fun UnitSelectorChip(
 ) {
     GlassSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
@@ -1159,7 +1161,7 @@ private fun ReferenceCard(
 ) {
     GlassCard(
         modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
     ) {
         Column(
@@ -1199,9 +1201,9 @@ private fun UnitPickerContent(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(
+        shape = ThemeCorners(
             topStart = 28.dp, topEnd = 28.dp,
-            bottomStart = 24.dp, bottomEnd = 24.dp
+            bottomStart = OneBoxDesignSystem.mediumRadius, bottomEnd = OneBoxDesignSystem.mediumRadius
         ),
         style = GlassStyle.None,
         borderWidth = 0.dp,
@@ -1249,7 +1251,7 @@ private fun UnitPickerContent(
                     val selected = unit == selectedUnit
                     GlassSurface(
                         onClick = { onUnitSelected(unit) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = ThemeCorners(16.dp),
                         color = if (selected) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
@@ -1312,7 +1314,7 @@ private fun GenderToggleRow(
 ) {
     GlassSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
@@ -1351,7 +1353,7 @@ private fun GenderChip(
     GlassSurface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = if (selected) {
             MaterialTheme.colorScheme.surfaceContainerLowest
         } else {
@@ -1410,7 +1412,7 @@ private fun RelationButton(
     GlassSurface(
         onClick = onClick,
         modifier = modifier.aspectRatio(1f),
-        shape = RoundedCornerShape(22.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         borderWidth = 0.dp,
     ) {

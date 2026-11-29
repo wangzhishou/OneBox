@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,11 +62,14 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.iching.R
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.iching.data.IChingHistoryRecord
 import java.text.DateFormat
 import java.util.Date
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun IChingHistoryScreen(component: IChingHistoryComponent) {
@@ -156,7 +158,7 @@ private fun HistoryRecordCard(
     GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         borderWidth = 0.6.dp,
     ) {
@@ -211,7 +213,7 @@ private fun HistoryHexagram(lineValues: List<Int>) {
     GlassSurface(
         modifier = Modifier.size(width = 68.dp, height = 72.dp),
         style = GlassStyle.Thin,
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         borderWidth = 0.6.dp,
     ) {
@@ -226,11 +228,11 @@ private fun HistoryHexagram(lineValues: List<Int>) {
                 } else MaterialTheme.colorScheme.onSurface
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     if (isYang) {
-                        Box(Modifier.fillMaxWidth().height(3.dp).background(color, RoundedCornerShape(99.dp)))
+                        Box(Modifier.fillMaxWidth().height(3.dp).background(color, ThemeCorners(99.dp)))
                     } else {
-                        Box(Modifier.weight(1f).height(3.dp).background(color, RoundedCornerShape(99.dp)))
+                        Box(Modifier.weight(1f).height(3.dp).background(color, ThemeCorners(99.dp)))
                         Box(Modifier.width(5.dp))
-                        Box(Modifier.weight(1f).height(3.dp).background(color, RoundedCornerShape(99.dp)))
+                        Box(Modifier.weight(1f).height(3.dp).background(color, ThemeCorners(99.dp)))
                     }
                 }
             }

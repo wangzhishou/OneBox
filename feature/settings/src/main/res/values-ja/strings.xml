@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">すべての色がより濃く鮮やかになります(新しい配色仕様)。</string>
     <string name="theme_expressive_motion">はずむ動き</string>
     <string name="theme_expressive_motion_hint">ボタンやシート、スイッチの動きが弾むように元気になります。</string>
+    <string name="theme_corner_radius_label">コンポーネントの角丸</string>
+    <string name="theme_corner_radius_hint">カード、ボタン、入力欄の角丸をまとめて拡大縮小します。デフォルト値は 100 です。</string>
     <string name="theme_preset_primary_color">プライマリ</string>
     <string name="theme_preset_secondary_color">セカンダリ</string>
     <string name="theme_preset_tertiary_color">ターシャリ</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">編集を続ける</string>
     <string name="glass_alpha_effect">すりガラス</string>
     <string name="liquid_glass_effect">リキッドガラス</string>
+    <string name="theme_glass_card_shadow">カードのソフトシャドウ</string>
     <string name="mesh_gradient_background">グラデーション背景</string>
     <string name="gradient_style_classic">クラシック</string>
     <string name="gradient_style_aurora">オーロラ</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">ラベンダー畑</string>
     <string name="gradient_style_warm_glow">キャラメルの輝き</string>
     <string name="gradient_style_ethereal">シルクの霞</string>
+    <string name="gradient_style_morning_mist">朝霧</string>
     <string name="gradient_style_neon_cyber">サイバードリーム</string>
     <string name="gradient_style_prism_flow">プリズムフロー</string>
     <string name="theme_preview_banner">プレビュー中・未保存の変更</string>

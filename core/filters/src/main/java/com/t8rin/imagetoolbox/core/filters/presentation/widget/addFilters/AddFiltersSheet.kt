@@ -51,7 +51,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -110,6 +109,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalSheetDragHandle
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
@@ -127,6 +127,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtension
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun AddFiltersSheet(
@@ -245,7 +247,7 @@ fun AddFiltersSheet(
                                     ),
                                     width = Dp.Unspecified,
                                     height = 4.dp,
-                                    shape = RoundedCornerShape(
+                                    shape = ThemeCorners(
                                         topStart = 100f,
                                         topEnd = 100f
                                     )
@@ -261,7 +263,7 @@ fun AddFiltersSheet(
                                 )
                                 val interactionSource = remember { MutableInteractionSource() }
                                 val shape = shapeByInteraction(
-                                    shape = RoundedCornerShape(42.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     pressedShape = ShapeDefaults.default,
                                     interactionSource = interactionSource
                                 )

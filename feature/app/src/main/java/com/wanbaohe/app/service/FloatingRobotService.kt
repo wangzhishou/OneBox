@@ -62,7 +62,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -118,6 +117,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.logger.Logger.makeLog
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -128,6 +128,8 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private data class RadialQuickAction(
     val icon: ImageVector,
@@ -684,7 +686,7 @@ class FloatingRobotService : Service() {
             modifier = modifier
                 .scale(0.55f + 0.45f * progress)
                 .alpha(progress.coerceIn(0f, 1f))
-                .clip(RoundedCornerShape(14.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .clickable(onClick = action.onClick)
                 .padding(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -716,7 +718,7 @@ class FloatingRobotService : Service() {
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(bgColor)
                     .padding(horizontal = 5.dp, vertical = 1.dp),
             )

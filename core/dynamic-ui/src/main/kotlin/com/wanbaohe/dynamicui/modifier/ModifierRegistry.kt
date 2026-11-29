@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -44,6 +43,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -287,7 +287,7 @@ class ModifierRegistry @Inject constructor() {
                 s.equals("CircleShape", ignoreCase = true) -> CircleShape
                 s.startsWith("RoundedCornerShape", ignoreCase = true) -> {
                     val dp = parseDp(s.substringAfter('(').substringBefore(')')) ?: 0.dp
-                    RoundedCornerShape(dp)
+                    ThemeCorners(dp)
                 }
                 else -> null
             }

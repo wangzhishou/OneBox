@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,10 +61,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.aidetect.R
 import com.wanbaohe.aidetect.component.AiDetectComponent
 import com.wanbaohe.aidetect.service.AiDetectService
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 检测历史页(模块内页面):列表 + 清空全部 + 单条删除 + 点击看详情 */
 @Composable
@@ -143,7 +145,7 @@ private fun HistoryRecordItem(
                     contentDescription = null,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp)),
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                     contentScale = ContentScale.Crop,
                 )
             } else {
@@ -241,7 +243,7 @@ fun AiDetectHistoryDetailScreen(component: AiDetectComponent) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(ThemeCorners(16.dp)),
                     contentScale = ContentScale.Crop,
                 )
                 Spacer(modifier = Modifier.height(16.dp))

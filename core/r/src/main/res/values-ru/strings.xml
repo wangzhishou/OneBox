@@ -1133,6 +1133,7 @@
     <string name="gradient_style_lavender">Лавандовое поле</string>
     <string name="gradient_style_warm_glow">Карамельное сияние</string>
     <string name="gradient_style_ethereal">Шёлковый туман</string>
+    <string name="gradient_style_morning_mist">Утренний туман</string>
     <string name="gradient_style_neon_cyber">Кибер-мечта</string>
     <string name="custom_background">Пользовательский фон</string>
     <string name="custom_background_pick">Выбрать фоновое изображение</string>

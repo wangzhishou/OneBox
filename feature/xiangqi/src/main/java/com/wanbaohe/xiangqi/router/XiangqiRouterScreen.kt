@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
@@ -52,6 +51,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.xiangqi.screen.NewGameDropMenu
@@ -70,6 +70,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsEsports
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
@@ -247,7 +249,7 @@ private fun XiangqiTabEmptyState(
         GlassSurface(
             modifier = Modifier.fillMaxWidth(),
             style = GlassStyle.Medium,
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),

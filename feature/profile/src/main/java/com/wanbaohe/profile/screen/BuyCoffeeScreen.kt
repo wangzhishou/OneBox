@@ -42,7 +42,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -89,6 +88,7 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.profile.components.AnimatedViewPager
 import com.wanbaohe.profile.components.AppTextInfo
@@ -97,6 +97,8 @@ import com.wanbaohe.profile.viewmodel.PayComponent
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun BuyCoffeeScreen(
@@ -384,7 +386,7 @@ private fun FreePathCard(
         modifier = modifier
             .fillMaxHeight()
             .glassRegular(
-                shape = RoundedCornerShape(20.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .clickable(onClick = onClick)
@@ -442,7 +444,7 @@ fun PaymentOptionsSelector(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .selectable(
                         selected = selected,
                         onClick = {

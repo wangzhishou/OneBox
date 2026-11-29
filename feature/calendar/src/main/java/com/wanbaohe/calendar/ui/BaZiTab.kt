@@ -40,7 +40,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -80,11 +79,14 @@ import com.wanbaohe.calendar.data.DaYunItem
 import com.wanbaohe.calendar.data.LunarCalendarCalculator
 import com.wanbaohe.calendar.data.formatLunarMonthDay
 import com.wanbaohe.calendar.data.getChineseHourSlot
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 八字 Tab
@@ -174,7 +176,7 @@ fun BaZiTab(
                         modifier = Modifier
                             .height(52.dp)
                             .glassBackground(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = bgColor
                             )
                             .clickable { onSelectHour(option.hour) }
@@ -293,7 +295,7 @@ private fun NatalChartCard(
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // 标题行
@@ -410,7 +412,7 @@ private fun PillarBox(text: String, isHighlight: Boolean) {
         modifier = Modifier
             .size(60.dp)
             .glassBackground(
-                shape = RoundedCornerShape(8.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = if (isHighlight) MaterialTheme.colorScheme.onPrimaryContainer
                 else MaterialTheme.colorScheme.surfaceContainer
             )
@@ -418,7 +420,7 @@ private fun PillarBox(text: String, isHighlight: Boolean) {
                 if (!isHighlight) Modifier.border(
                     1.dp,
                     MaterialTheme.colorScheme.outlineVariant,
-                    RoundedCornerShape(8.dp)
+                    ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 ) else Modifier
             ),
         contentAlignment = Alignment.Center
@@ -440,7 +442,7 @@ private fun PillarBox(text: String, isHighlight: Boolean) {
 private fun DaYunCard(daYunList: List<DaYunItem>) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -520,7 +522,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                             .fillMaxWidth()
                             .glassBackground(
                                 style = GlassStyle.Medium,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = MaterialTheme.colorScheme.surfaceContainer
                             )
                             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -529,7 +531,7 @@ private fun DaYunCard(daYunList: List<DaYunItem>) {
                         Box(
                             modifier = Modifier
                                 .size(width = 3.dp, height = 28.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(ThemeCorners(2.dp))
                                 .background(MaterialTheme.colorScheme.onPrimaryContainer)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -559,7 +561,7 @@ private fun DaYunStep(
 ) {
     val gan = item.ganZhi.take(1)
     val zhi = item.ganZhi.drop(1).take(1)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val containerColor = if (item.isCurrent) MaterialTheme.colorScheme.primaryContainer
     else MaterialTheme.colorScheme.surfaceContainer
     val inkColor = if (item.isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
@@ -657,7 +659,7 @@ private fun DaYunStep(
 private fun WuXingCard(wuXingDist: Map<String, Float>) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -704,7 +706,7 @@ private fun WuXingCard(wuXingDist: Map<String, Float>) {
                         modifier = Modifier
                             .weight(1f)
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                            .clip(ThemeCorners(4.dp)),
                         color = color,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                     )
@@ -727,7 +729,7 @@ private fun WuXingCard(wuXingDist: Map<String, Float>) {
 private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // 标题行
@@ -746,7 +748,7 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(16.dp)
+                            ThemeCorners(16.dp)
                         )
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
@@ -766,7 +768,7 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
                 Box(
                     modifier = Modifier
                         .glassBackground(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         .padding(horizontal = 12.dp, vertical = 16.dp),
@@ -851,7 +853,7 @@ private fun FortuneCard(fortune: com.wanbaohe.calendar.data.FortuneData) {
 private fun FortuneTag(text: String, color: Color) {
     Box(
         modifier = Modifier
-            .border(1.dp, color, RoundedCornerShape(12.dp))
+            .border(1.dp, color, ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .padding(horizontal = 10.dp, vertical = 3.dp)
     ) {
         Text(
@@ -875,7 +877,7 @@ private fun MonthFortuneCard(
 
     GlassCard(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -904,7 +906,7 @@ private fun MonthFortuneCard(
 private fun WisdomCard() {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(
             modifier = Modifier
@@ -936,7 +938,7 @@ private fun AiBaZiCard(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
     ) {
         Row(
@@ -949,7 +951,7 @@ private fun AiBaZiCard(onClick: () -> Unit) {
                 modifier = Modifier
                     .size(48.dp)
                     .glassBackground(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     ),
                 contentAlignment = Alignment.Center

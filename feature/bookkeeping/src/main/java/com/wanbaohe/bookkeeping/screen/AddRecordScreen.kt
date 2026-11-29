@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
@@ -76,12 +75,15 @@ import com.wanbaohe.bookkeeping.component.BookkeepingComponent
 import com.wanbaohe.bookkeeping.model.BookkeepingRecordType
 import com.wanbaohe.bookkeeping.model.CategoriesGrouped
 import com.wanbaohe.bookkeeping.screen.sheet.CategoryPickerSheet
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun AddRecordScreen(component: BookkeepingComponent) {
@@ -144,7 +146,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                 color = AppTheme.colors.getPrimaryColor(),
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(ThemeCorners(50))
                     .clickable(onClick = submit)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             )
@@ -167,7 +169,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                             .fillMaxWidth()
                             .glassBackground(
                                 style = GlassStyle.Thin,
-                                shape = RoundedCornerShape(50),
+                                shape = ThemeCorners(50),
                                 color = MaterialTheme.colorScheme.surfaceContainer
                             )
                             .padding(4.dp),
@@ -208,7 +210,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                         )
                         GlassCard(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = ThemeCorners(16.dp),
                             borderWidth = 0.dp,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                         ) {
@@ -259,7 +261,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
 
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         borderWidth = 0.dp,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     ) {
@@ -310,8 +312,8 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                        .clip(ThemeCorners(topStart = 24.dp, topEnd = 24.dp)),
+                    shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp),
                     style = GlassStyle.None,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
@@ -390,7 +392,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(104.dp),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                         borderWidth = 0.dp,
                                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         onClick = { showDatePicker = true }
@@ -419,7 +421,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(132.dp),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                         borderWidth = 0.dp,
                                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         onClick = submit
@@ -530,7 +532,7 @@ private fun InfoPill(
     val baseModifier = modifier
         .glassBackground(
             style = GlassStyle.Regular,
-            shape = RoundedCornerShape(18.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = MaterialTheme.colorScheme.surfaceContainer
         )
     val finalModifier = if (onClick != null) {
@@ -567,7 +569,7 @@ private fun TypeButton(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(if (selected) selectedContainerColor else Color.Transparent)
             .clickable(onClick = onClick)
             .heightIn(min = 48.dp)
@@ -592,7 +594,7 @@ private fun KeypadButton(
 ) {
     GlassCard(
         modifier = modifier.height(56.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         onClick = onClick

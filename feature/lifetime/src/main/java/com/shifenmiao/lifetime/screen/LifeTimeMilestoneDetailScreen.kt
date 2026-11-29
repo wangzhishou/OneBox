@@ -66,6 +66,7 @@ import com.shifenmiao.lifetime.domain.PersonalMilestoneCalculator
 import com.shifenmiao.lifetime.ui.NoteSection
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import java.time.Instant
@@ -162,7 +163,7 @@ fun LifeTimeMilestoneDetailScreen(
                         IconAvatar(
                             iconName = milestone.iconKey,
                             size = 64.dp,
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+                            shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                             iconSizeRatio = 0.6f,
                         )
                         Text(

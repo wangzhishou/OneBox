@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,11 +63,14 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.householditems.R
 import com.wanbaohe.householditems.component.HouseholdItemsComponent
 import com.wanbaohe.householditems.model.LocationTreeNode
 import com.wanbaohe.householditems.model.flattenLocationTree
 import com.wanbaohe.householditems.model.locationIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 位置管理(位置 tab):缩进卡片树,父级行可折叠/展开子树
@@ -173,7 +175,7 @@ fun LocationManageTab(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineAddCircleOutline,
@@ -320,7 +322,7 @@ private fun LocationTreeRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = INDENT_PER_DEPTH * depth, top = 3.dp, bottom = 3.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Medium,
     ) {
         Row(

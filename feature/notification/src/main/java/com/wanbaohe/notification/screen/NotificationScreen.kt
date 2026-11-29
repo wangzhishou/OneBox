@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -84,9 +83,12 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.notification.R
 import com.wanbaohe.notification.component.NotificationComponent
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun NotificationScreen(component: NotificationComponent) {
@@ -355,7 +357,7 @@ private fun MessageCard(
     GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Row(
             modifier = Modifier
@@ -393,7 +395,7 @@ private fun MessageCard(
                             .fillMaxWidth()
                             .glassBackground(
                                 style = GlassStyle.Thick,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = MaterialTheme.colorScheme.surfaceContainer,
                             )
                             .padding(horizontal = 10.dp, vertical = 8.dp),

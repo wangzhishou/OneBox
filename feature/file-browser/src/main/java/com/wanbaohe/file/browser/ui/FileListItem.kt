@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,12 +51,14 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileItem
 import com.wanbaohe.file.browser.utils.FileIconProvider
 import com.wanbaohe.file.browser.utils.MediaExtensionUtils
 import java.text.SimpleDateFormat
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 private val FILE_DATE_FORMAT = ThreadLocal.withInitial {
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
@@ -82,7 +83,7 @@ fun FileListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glassRegular(RoundedCornerShape(8.dp), backgroundColor)
+            .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius), backgroundColor)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
@@ -145,7 +146,7 @@ private fun FileIcon(
         }
         Box(
             modifier = modifier
-                .clip(RoundedCornerShape(6.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center
         ) {

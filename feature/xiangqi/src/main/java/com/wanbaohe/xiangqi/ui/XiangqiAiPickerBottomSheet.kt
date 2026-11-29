@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -60,6 +59,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePsychology
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.R
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiSource
 import com.wanbaohe.xiangqi.data.local.XiangqiEngineWeights
@@ -330,7 +330,7 @@ private fun SourceTags(source: XiangqiAiSource) {
 @Composable
 private fun SourceTag(text: String, color: Color) {
     Surface(
-        shape = RoundedCornerShape(999.dp),
+        shape = ThemeCorners(999.dp),
         color = color.copy(alpha = 0.14f),
         shadowElevation = 0.dp,
     ) {

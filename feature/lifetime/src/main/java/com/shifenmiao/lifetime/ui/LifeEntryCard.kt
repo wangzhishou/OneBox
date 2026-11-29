@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +47,7 @@ import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.icon.IconAvatar
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.LocalDate
 import java.util.Locale
@@ -106,7 +106,7 @@ internal fun LifeEntryCard(
                     size = LifeCardIconSize.dp,
                     containerColor = iconContainer,
                     tint = accent,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     iconSizeRatio = 0.6f,
                 )
                 badge?.invoke()

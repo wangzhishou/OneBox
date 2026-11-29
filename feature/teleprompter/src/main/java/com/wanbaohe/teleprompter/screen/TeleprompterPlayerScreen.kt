@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.GuideLine
 import com.shifenmiao.common.ui.PlayerControlPanel
 import com.shifenmiao.common.ui.PlayerControlState
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.teleprompter.R
 import com.wanbaohe.teleprompter.component.TeleprompterComponent
 import com.wanbaohe.teleprompter.component.TeleprompterPlayerUiState
@@ -221,7 +221,7 @@ fun TeleprompterPlayerScreen(
                 modifier = Modifier
                     .background(
                         color = Color.White.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(50)
+                        shape = ThemeCorners(50)
                     )
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             )

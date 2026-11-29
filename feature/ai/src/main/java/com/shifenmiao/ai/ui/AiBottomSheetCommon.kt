@@ -22,7 +22,6 @@ package com.shifenmiao.ai.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,10 +34,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 internal object AiBottomSheetDefaults {
     val HorizontalPadding = 20.dp
-    val ChipShape = RoundedCornerShape(14.dp)
+    val ChipShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val ContentMinHeight = 420.dp
     val ContentMaxHeight = 720.dp
 }

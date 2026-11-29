@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,10 +74,13 @@ import com.wanbaohe.core.ui.widget.file.FileTypeBadge
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.t8rin.imagetoolbox.feature.zip.R
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipSourceFile
 import com.t8rin.imagetoolbox.feature.zip.presentation.rememberFormattedSize
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 制作压缩包页的空状态：虚线添加图标 + 说明 + 添加文件按钮。
@@ -121,7 +123,7 @@ internal fun ZipEmptyState(
         GlassOutlinedButton(
             onClick = onAddFiles,
             modifier = Modifier.height(48.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ) {
@@ -271,7 +273,7 @@ private fun ZipSourceFileRow(
         modifier = Modifier
             .fillMaxWidth()
             .glassRegular(
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer
             )
             .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -337,7 +339,7 @@ internal fun ZipBottomActionBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

@@ -189,6 +189,7 @@ fun BoxScope.BoardGameOverOverlay(
                     Button(
                         onClick = onRestart,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
                         colors = accentFilledButtonColors(),
                     ) {
                         Text(restartLabel)
@@ -196,6 +197,7 @@ fun BoxScope.BoardGameOverOverlay(
                     OutlinedButton(
                         onClick = onReview,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
                         colors = accentOutlinedButtonColors(),
                     ) {
                         Text(reviewLabel)

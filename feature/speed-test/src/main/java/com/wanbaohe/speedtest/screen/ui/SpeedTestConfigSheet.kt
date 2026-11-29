@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -59,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.speedtest.R
 import com.wanbaohe.speedtest.data.SpeedTestConfig
 
@@ -68,6 +68,8 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun SpeedTestConfigSheet(
@@ -165,12 +167,12 @@ private fun ConfigItem(
             .then(
                 if (isActive) {
                     Modifier.glassBackground(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = AppTheme.colors.getSecondaryContainerButtonColors().containerColor
                     )
                 } else {
                     Modifier
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .background(AppTheme.colors.getContainerSurfaceColor())
                 }
             )

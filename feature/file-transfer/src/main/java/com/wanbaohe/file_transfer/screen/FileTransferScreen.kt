@@ -48,7 +48,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -101,6 +100,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.file_transfer.R
@@ -123,6 +123,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrCode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSendToMobile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun FileTransferScreen(
@@ -415,7 +417,7 @@ fun RecentReceivedCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { onOpen(item) }
                         .padding(
                             horizontal = AppTheme.dimens.spaceSmall,
@@ -585,7 +587,7 @@ fun ServerStatusCard(
             Box(
                 modifier = Modifier
                     .size(12.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                     .background(
                         when (serverState) {
                             is ServerState.Running -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -751,7 +753,7 @@ fun QRCodeCard(qrCodeBitmap: Bitmap?) {
                     contentDescription = stringResource(R.string.file_transfer_cd_qr_code),
                     modifier = Modifier
                         .size(AppTheme.dimens.fileTransferQrCodeSize)
-                        .clip(RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal))
+                        .clip(ThemeCorners(AppTheme.dimens.cornerRadiusNormal))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(AppTheme.dimens.paddingExtraSmall)
                 )
@@ -759,7 +761,7 @@ fun QRCodeCard(qrCodeBitmap: Bitmap?) {
                 Box(
                     modifier = Modifier
                         .size(AppTheme.dimens.fileTransferQrCodeSize)
-                        .clip(RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal))
+                        .clip(ThemeCorners(AppTheme.dimens.cornerRadiusNormal))
                         .background(MaterialTheme.colorScheme.surfaceContainer),
                     contentAlignment = Alignment.Center
                 ) {

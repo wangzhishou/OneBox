@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -94,6 +93,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.AiImageOp
 import com.wanbaohe.markuplayers.presentation.recipe.RecipeBatchSheet
@@ -101,6 +101,8 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
 import java.text.DateFormat
 import java.util.Date
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** New images, durable editable projects, and recent image files are separate entry points. */
 @Composable
@@ -278,7 +280,7 @@ private fun ImportCard(
 ) {
     GlassCard(
         onClick = onImportClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

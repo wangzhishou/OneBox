@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodMoodSwings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodNausea
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.period.R
 import com.wanbaohe.period.model.PeriodColors
 import com.wanbaohe.period.model.PeriodFlow
@@ -77,6 +77,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 // ── 枚举 → 文案 / 图标 ─────────────────────────────
 
@@ -179,7 +181,7 @@ fun PeriodStatusBadge(status: PeriodStatus, colors: PeriodColors) {
         style = MaterialTheme.typography.labelSmall,
         color = if (isPeriod) colors.accent else colors.onSurfaceVariant,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(if (isPeriod) colors.accentSoft else colors.accentSoft.copy(alpha = 0.5f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
@@ -293,7 +295,7 @@ fun PeriodSymptomChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(if (selected) colors.accent else colors.accentSoft)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -380,7 +382,7 @@ fun PeriodInfoIcon(
         tint = colors.accent,
         modifier = modifier
             .size(36.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(ThemeCorners(50))
             .background(colors.accentSoft)
             .padding(8.dp),
     )

@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -63,6 +62,7 @@ import com.shifenmiao.model.theme.ThemeDefaults
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.blend
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 
 // ──────────────────────────────────────────────────────────────
 //  GlassOutlinedTextField — 毛玻璃风格 OutlinedTextField
@@ -83,7 +83,8 @@ import com.wanbaohe.core.ui.theme.blend
 private const val TEXT_FIELD_MIN_STROKE_VISIBILITY = 0.62f
 
 /** 与列表行同一档圆角, 单行和多行共用, 避免搜索框胶囊、表单框小圆角各写各的。 */
-internal val GlassTextFieldShape: Shape = RoundedCornerShape(16.dp)
+internal val GlassTextFieldShape: Shape
+    @Composable get() = AutoCornersShape(16.dp)
 
 private val GlassTextFieldHorizontalPadding = 16.dp
 private val GlassTextFieldSingleLineVerticalPadding = 14.dp

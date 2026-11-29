@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -82,12 +81,15 @@ import com.wanbaohe.bookkeeping.model.selectedPresetKey
 import com.wanbaohe.bookkeeping.screen.util.centsText
 import com.wanbaohe.bookkeeping.screen.util.centsValueText
 import com.wanbaohe.base.ui.picker.ChineseDateRangePickerDialog
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountWallet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePieChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingUp
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private enum class SummaryMetricTone {
     EXPENSE,
@@ -387,7 +389,7 @@ private fun SummaryMetricCard(
 
     GlassCard(
         modifier = modifier.height(if (compact) 108.dp else 132.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         style = GlassStyle.None,
@@ -450,7 +452,7 @@ private fun StatsSectionCard(
 ) {
     GlassCard(
         modifier  = Modifier.fillMaxWidth(),
-        shape     = RoundedCornerShape(24.dp),
+        shape     = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         style = GlassStyle.None,
@@ -571,14 +573,14 @@ private fun RankRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(5.dp)
-                .clip(RoundedCornerShape(99.dp))
+                .clip(ThemeCorners(99.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(animatedProgress)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(99.dp))
+                    .clip(ThemeCorners(99.dp))
                     .background(color),
             )
         }

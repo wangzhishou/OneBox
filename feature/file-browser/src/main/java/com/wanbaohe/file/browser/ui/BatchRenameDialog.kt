@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -58,6 +57,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileItem
 import com.wanbaohe.file.browser.rename.BatchRenamePlan
@@ -503,7 +504,7 @@ private fun BatchRenamePreviewList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .animateItem()
-                    .glassRegular(RoundedCornerShape(8.dp), containerColor)
+                    .glassRegular(ThemeCorners(OneBoxDesignSystem.mediumRadius), containerColor)
                     .clickable { onToggleInclude(item.id) }
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically

@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -72,6 +71,7 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ImmersiveModeState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.ui.XiangqiOpponentPicker
 import com.shifenmiao.common.utils.BaseUtils
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
@@ -124,6 +124,8 @@ import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 import com.wanbaohe.boardgame.ui.dangerTextButtonColors
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 fun XiangqiGameScreen(
@@ -555,7 +557,7 @@ private fun BoxScope.CenterResultNotice(
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            shape = RoundedCornerShape(999.dp),
+            shape = ThemeCorners(999.dp),
             color = accent.copy(alpha = 0.16f),
             contentColor = accent,
         ) {
@@ -989,7 +991,7 @@ private fun VerticalMarqueeText(
         }
     }
 
-    Box(modifier = modifier.clip(RoundedCornerShape(6.dp))) {
+    Box(modifier = modifier.clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))) {
         Column(
             modifier = Modifier.verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,9 +57,12 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.profile.ui.AboutGlassCard
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 data class VipLevelInfo(
     val level: Int,
@@ -297,7 +299,7 @@ private fun VipProgressCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp)),
+                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 strokeCap = StrokeCap.Round,
@@ -391,7 +393,7 @@ private fun VipLevelItem(
                             modifier = Modifier
                                 .background(
                                     MaterialTheme.colorScheme.primaryContainer,
-                                    RoundedCornerShape(4.dp)
+                                    ThemeCorners(4.dp)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         )

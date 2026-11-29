@@ -35,6 +35,8 @@
     <string name="theme_color_spec_2025_hint">Une fois activé, les couleurs sont plus saturées et plus vives (nouvelle palette de couleurs).</string>
     <string name="theme_expressive_motion">Animations dynamiques</string>
     <string name="theme_expressive_motion_hint">Les animations des boutons, fenêtres et transitions sont plus vives et plus élastiques.</string>
+    <string name="theme_corner_radius_label">Coins des composants</string>
+    <string name="theme_corner_radius_hint">Met à l’échelle simultanément les coins des cartes, boutons et champs de saisie. La valeur par défaut est 100.</string>
     <string name="theme_preset_primary_color">Couleur principale</string>
     <string name="theme_preset_secondary_color">Couleur secondaire</string>
     <string name="theme_preset_tertiary_color">Couleur tertiaire</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Continuer l\'édition</string>
     <string name="glass_alpha_effect">Verre transparent</string>
     <string name="liquid_glass_effect">Verre liquide</string>
+    <string name="theme_glass_card_shadow">Ombres douces des cartes</string>
     <string name="mesh_gradient_background">Fond dégradé</string>
     <string name="gradient_style_classic">Classique</string>
     <string name="gradient_style_aurora">Aurore</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Champ de lavande</string>
     <string name="gradient_style_warm_glow">Lueur caramélisée</string>
     <string name="gradient_style_ethereal">Brume soyeuse</string>
+    <string name="gradient_style_morning_mist">Brume matinale</string>
     <string name="gradient_style_neon_cyber">Rêve électronique</string>
     <string name="gradient_style_prism_flow">Éclat chatoyant</string>
     <string name="theme_preview_banner">Aperçu · modifications non enregistrées</string>

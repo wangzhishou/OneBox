@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.bookkeeping.R
 import com.wanbaohe.bookkeeping.model.CategoriesGrouped
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 分类筛选底部弹出表单。
@@ -225,7 +225,7 @@ private fun CategoryCell(
             .coloredGlass(
                 color = containerColor,
                 style = GlassStyle.Regular,
-                shape = RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),

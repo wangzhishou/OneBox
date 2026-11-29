@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Close
@@ -76,6 +75,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.modalsheet.FullscreenPopup
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
@@ -251,7 +251,7 @@ fun WebViewModalBottomSheet(
                                 modifier = Modifier
                                     .glassBackground(
                                         style = GlassStyle.Regular,
-                                        shape = RoundedCornerShape(
+                                        shape = ThemeCorners(
                                             topStart = 16.dp,
                                             topEnd = 16.dp
                                         ),

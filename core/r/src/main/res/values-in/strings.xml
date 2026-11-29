@@ -1133,6 +1133,7 @@
     <string name="gradient_style_lavender">Ladang Lavender</string>
     <string name="gradient_style_warm_glow">Cahaya Karamel</string>
     <string name="gradient_style_ethereal">Kabut Sutra</string>
+    <string name="gradient_style_morning_mist">Kabut Pagi</string>
     <string name="gradient_style_neon_cyber">Mimpi Cyber</string>
     <string name="custom_background">Latar Belakang Kustom</string>
     <string name="custom_background_pick">Pilih Gambar Latar Belakang</string>

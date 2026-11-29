@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,9 @@ import coil3.compose.SubcomposeAsyncImage
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.icons.Language
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private data class PresetSite(val title: String, val url: String, val faviconUrl: String)
 
@@ -74,7 +76,7 @@ fun BrowserHomePage(
     ) {
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             borderWidth = 0.5.dp
         ) {
             Column(
@@ -107,7 +109,7 @@ private fun PresetSiteItem(site: PresetSite, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onClick)
             .padding(8.dp)
     ) {

@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">Hace que todos los colores sean más intensos y saturados (nuevo esquema de color).</string>
     <string name="theme_expressive_motion">Animaciones vivas</string>
     <string name="theme_expressive_motion_hint">Los botones, paneles e interruptores se mueven con un efecto elástico y vivaz.</string>
+    <string name="theme_corner_radius_label">Esquinas de los componentes</string>
+    <string name="theme_corner_radius_hint">Escala a la vez las esquinas de tarjetas, botones y campos de entrada. El valor predeterminado es 100.</string>
     <string name="theme_preset_primary_color">Primario</string>
     <string name="theme_preset_secondary_color">Secundario</string>
     <string name="theme_preset_tertiary_color">Terciario</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">Seguir editando</string>
     <string name="glass_alpha_effect">Vidrio esmerilado</string>
     <string name="liquid_glass_effect">Vidrio líquido</string>
+    <string name="theme_glass_card_shadow">Sombras suaves de tarjetas</string>
     <string name="mesh_gradient_background">Fondo degradado</string>
     <string name="gradient_style_classic">Clásico</string>
     <string name="gradient_style_aurora">Aurora</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">Campo de Lavanda</string>
     <string name="gradient_style_warm_glow">Brillo de Caramelo</string>
     <string name="gradient_style_ethereal">Niebla de Seda</string>
+    <string name="gradient_style_morning_mist">Niebla Matinal</string>
     <string name="gradient_style_neon_cyber">Sueño Cibernético</string>
     <string name="gradient_style_prism_flow">Flujo Prisma</string>
     <string name="theme_preview_banner">Vista previa · Cambios sin guardar</string>

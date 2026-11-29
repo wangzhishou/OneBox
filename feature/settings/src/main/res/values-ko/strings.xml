@@ -37,6 +37,8 @@
     <string name="theme_color_spec_2025_hint">모든 색상을 더 진하고 선명하게 만듭니다(새 색상 사양).</string>
     <string name="theme_expressive_motion">생동감 있는 모션</string>
     <string name="theme_expressive_motion_hint">버튼, 시트, 스위치가 탄성 있게 움직입니다.</string>
+    <string name="theme_corner_radius_label">구성 요소 모서리</string>
+    <string name="theme_corner_radius_hint">카드, 버튼, 입력 필드의 모서리 둥글기를 함께 조절합니다. 기본값은 100입니다.</string>
     <string name="theme_preset_primary_color">기본</string>
     <string name="theme_preset_secondary_color">보조</string>
     <string name="theme_preset_tertiary_color">세 번째</string>
@@ -55,6 +57,7 @@
     <string name="theme_discard_dismiss">계속 편집</string>
     <string name="glass_alpha_effect">서리 낀 유리</string>
     <string name="liquid_glass_effect">액체 유리</string>
+    <string name="theme_glass_card_shadow">부드러운 카드 그림자</string>
     <string name="mesh_gradient_background">그라데이션 배경</string>
     <string name="gradient_style_classic">클래식</string>
     <string name="gradient_style_aurora">오로라</string>
@@ -66,6 +69,7 @@
     <string name="gradient_style_lavender">라벤더 필드</string>
     <string name="gradient_style_warm_glow">카라멜 글로우</string>
     <string name="gradient_style_ethereal">실크 미스트</string>
+    <string name="gradient_style_morning_mist">모닝 미스트</string>
     <string name="gradient_style_neon_cyber">사이버 드림</string>
     <string name="gradient_style_prism_flow">프리즘 플로우</string>
     <string name="theme_preview_banner">미리보기 · 저장되지 않은 변경 사항</string>

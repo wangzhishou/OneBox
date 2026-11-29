@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -74,6 +73,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventAvailable
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 择日 Tab
@@ -284,7 +286,7 @@ private fun HeaderCard(
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = tintedGlassCardColors(containerColor)
     ) {
         Row(
@@ -352,7 +354,7 @@ private fun ItemChip(
     Box(
         modifier = modifier
             .glassBackground(
-                shape = RoundedCornerShape(12.dp),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = bgColor
             )
             .clickable(onClick = onClick)
@@ -414,7 +416,7 @@ private fun AuspiciousDayCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
     ) {
         Column(
             modifier = Modifier
@@ -448,7 +450,7 @@ private fun AuspiciousDayCard(
                 Box(
                     modifier = Modifier
                         .glassBackground(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             color = MaterialTheme.colorScheme.primaryContainer
                         )
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -475,7 +477,7 @@ private fun AuspiciousDayCard(
                     Box(
                         modifier = Modifier
                             .glassBackground(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = MaterialTheme.colorScheme.tertiaryContainer
                             )
                             .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -518,7 +520,7 @@ private fun AuspiciousDayCard(
                         Box(
                             modifier = Modifier
                                 .glassBackground(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                     color = if (isMatched) MaterialTheme.colorScheme.primaryContainer
                                     else MaterialTheme.colorScheme.surface
                                 )
@@ -568,7 +570,7 @@ private fun AuspiciousDayCard(
                             Box(
                                 modifier = Modifier
                                     .glassBackground(
-                                        shape = RoundedCornerShape(6.dp),
+                                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                         color = if (isMatched) MaterialTheme.colorScheme.errorContainer
                                         else MaterialTheme.colorScheme.surface
                                     )

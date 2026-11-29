@@ -46,6 +46,7 @@ package com.t8rin.imagetoolbox.core.settings.domain.model
  * | Ethereal    | 丝雾——主题色上的薄雾，饱和度最低、网格最疏              |
  * | NeonCyber   | 电子梦境——电青 + 品红 + 紫罗兰 + 荧光绿，饱和度最高     |
  * | PrismFlow   | 流光溢彩——色环铺满，网格最密                            |
+ * | MorningMist | 极简晨雾——跟随当前主题色的 2×2 空气感雾面与右上柔光     |
  */
 enum class GradientBackgroundStyle(val ordinal2: Int) {
     Classic(0),
@@ -59,7 +60,8 @@ enum class GradientBackgroundStyle(val ordinal2: Int) {
     WarmGlow(8),
     Ethereal(9),
     NeonCyber(10),
-    PrismFlow(11);
+    PrismFlow(11),
+    MorningMist(12);
 
     companion object {
         val entries2: List<GradientBackgroundStyle> = values().toList()

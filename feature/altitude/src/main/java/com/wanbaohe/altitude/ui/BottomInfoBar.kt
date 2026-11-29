@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.weather.domain.model.WeatherInfo
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -136,7 +136,7 @@ internal fun ActionButtonsBar(
     ) {
         OutlinedButton(
             onClick = onShare,
-            shape = RoundedCornerShape(50)
+            shape = ThemeCorners(50)
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
@@ -153,7 +153,7 @@ internal fun ActionButtonsBar(
         }
         FilledTonalButton(
             onClick = onSaveRecord,
-            shape = RoundedCornerShape(50),
+            shape = ThemeCorners(50),
             colors = AppTheme.colors.filledTonalButtonColors()
         ) {
             Icon(

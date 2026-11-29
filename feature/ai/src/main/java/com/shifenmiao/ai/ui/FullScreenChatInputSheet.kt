@@ -85,6 +85,7 @@ import com.shifenmiao.model.ai.ChatInputEventHandler
 import com.shifenmiao.model.ai.ChatInputState
 import com.shifenmiao.model.state.ChatUIState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
@@ -143,7 +144,7 @@ fun FullScreenChatInputSheet(
         sheetState = sheetState,
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         dragHandle = null,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
+        shape = ThemeCorners(0.dp),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         FullScreenContent(

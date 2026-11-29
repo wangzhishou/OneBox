@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,8 +38,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.game2048.component.Direction
 import kotlin.math.abs
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /** 最小拖动距离，低于此阈值不触发移动 */
 private const val MIN_SWIPE_DISTANCE = 40f
@@ -103,7 +105,7 @@ fun GameBoard(
                 )
             },
         style = GlassStyle.Medium,
-        shape = RoundedCornerShape(20.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.dp,
     ) {
         // 4×4 网格

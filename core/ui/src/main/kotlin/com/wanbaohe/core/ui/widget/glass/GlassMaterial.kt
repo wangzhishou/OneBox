@@ -19,6 +19,7 @@
 
 package com.wanbaohe.core.ui.widget.glass
 
+import android.graphics.BlurMaskFilter
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -34,16 +35,25 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -109,7 +119,10 @@ internal data class GlassVeil(
     val frost: Color,
     val tint: Color,
     val rimWidth: Dp,
-    val rim: Color,
+    val rimTopLeft: Color,
+    val rimMid: Color,
+    val rimBottomRight: Color,
+    val ambientShadow: Color,
 )
 
 @Composable
@@ -128,8 +141,10 @@ internal fun glassVeil(
     val glassBaseAlpha = settings.glassBaseAlpha.coerceIn(0f, 1f)
     val hasWallpaper = settings.isMeshGradientBackgroundEnabled ||
         settings.customBackgroundImageUri != null
+    val drawCardShadows = settings.drawContainerShadows
     val borderSetting = settings.glassBorderAlpha.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.2f
     val surface = scheme.surface
+    val onSurface = scheme.onSurface
     val surfaceContainer = scheme.surfaceContainer
     val surfaceTint = scheme.surfaceTint
     val scrimColor = scheme.scrim
@@ -145,8 +160,10 @@ internal fun glassVeil(
         borderWidth,
         glassBaseAlpha,
         hasWallpaper,
+        drawCardShadows,
         borderSetting,
         surface,
+        onSurface,
         surfaceContainer,
         surfaceTint,
         scrimColor,
@@ -163,7 +180,7 @@ internal fun glassVeil(
         val coverage = (backgroundAlpha / style.backgroundAlpha.coerceAtLeast(0.04f)).coerceIn(0.65f, 1.35f)
         val weight = styleWeight(style) * glassBaseAlpha * coverage * (if (isControl) 1.05f else 1f) *
             (if (enabled) 1f else 0.65f)
-        val liquidScale = if (isLiquid) 0.82f else 1f
+        val liquidScale = if (isLiquid) 0.84f else 1f
         val plain = !hasWallpaper
         val base = if (color == Color.Unspecified) surfaceContainer else color
         val hueRoom = ((0.10f - base.chroma()) / 0.10f).coerceIn(0f, 1f)
@@ -174,24 +191,27 @@ internal fun glassVeil(
             (lift * if (isLight) 2.2f else 10f).coerceIn(0f, 1f)
         }
         val hueBase = when {
-            isControl -> if (hasWallpaper) 0.04f else 0.02f
+            isControl -> if (hasWallpaper) 0.05f else 0.03f
             isLight && hasWallpaper -> 0.12f
             isLight -> 0.05f
-            hasWallpaper -> 0.10f
-            else -> 0.04f
+            hasWallpaper -> 0.12f
+            else -> 0.06f
         }
         val hueMix = (hueRoom * hueBase * (1f + step * 0.35f)).coerceIn(0f, 0.16f)
         val hued = if (hueMix > 0.004f) lerp(base, surfaceTint, hueMix) else base
         val separated = when {
             step < 0.008f -> hued
             isLight -> lerp(hued, scrimColor, (step * 0.12f).coerceAtMost(0.02f))
-            else -> lerp(hued, primaryContainer, (step * 0.22f).coerceAtMost(0.06f))
+            else -> lerp(hued, primaryContainer, (step * 0.24f).coerceAtMost(0.08f))
         }
+        // 卡片继承调用方传入的 M3 容器色，白霜只保留轻微的玻璃质感，不替代主题色。
+        // 浅色中性控件不叠白霜，改用低透明 onSurface+surfaceTint 微沉底，避免与卡片顺色。
+        val isNeutralControl = isControl && hueRoom > 0.35f
         val frostStrength = when {
-            isControl && isLight && plain -> 0.22f
-            isControl && isLight -> 0.10f
-            isControl && plain -> 0.16f
-            isControl -> 0.10f
+            isNeutralControl && isLight -> 0f
+            isNeutralControl -> if (hasWallpaper) 0.11f else 0.09f
+            isControl && isLight -> 0.18f
+            isControl -> 0.04f
             isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.12f else 0.08f
             isLight && plain -> 0.16f
             hasWallpaper -> 0.14f
@@ -200,7 +220,10 @@ internal fun glassVeil(
         val frostAlpha = (frostStrength * weight * liquidScale).coerceIn(
             0f,
             when {
-                isControl && isLight -> 0.40f
+                isNeutralControl && isLight -> 0f
+                isNeutralControl -> 0.14f
+                isControl && isLight -> 0.22f
+                isControl -> 0.08f
                 isLight && hasWallpaper -> 0.18f
                 isLight -> 0.32f
                 hasWallpaper -> 0.26f
@@ -208,52 +231,96 @@ internal fun glassVeil(
             },
         )
         val tintStrength = when {
-            isControl && hueRoom > 0.35f && hasWallpaper -> 0.16f
-            isControl && hueRoom > 0.35f -> 0.08f
-            isControl && isLight && plain -> 0.42f
-            isControl && isLight -> 0.36f
-            isControl && plain -> 0.32f
-            isControl -> 0.28f
+            isNeutralControl && isLight && hasWallpaper -> 0.085f
+            isNeutralControl && isLight -> 0.065f
+            isNeutralControl && hasWallpaper -> 0.26f
+            isNeutralControl -> 0.24f
+            isControl && isLight && plain -> 0.58f
+            isControl && isLight -> 0.58f
+            isControl && plain -> 0.46f
+            isControl -> 0.48f
             isLight && hasWallpaper -> 0.40f
             isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
             hasWallpaper -> 0.40f
             else -> 0.36f
         }
-        val tintAlpha = chromaticContrastAlpha(
-            hueRoom = hueRoom,
-            colorLum = separated.luminance(),
-            tintAlpha = (tintStrength * weight * liquidScale).coerceIn(
-                0f,
-                when {
-                    isControl && isLight && plain -> 0.58f
-                    isControl && isLight -> 0.56f
-                    isControl -> 0.42f
-                    isLight && hasWallpaper -> 0.54f
-                    isLight -> 0.50f
-                    hasWallpaper -> 0.54f
-                    else -> 0.46f
-                },
-            ),
-            frostAlpha = frostAlpha,
-            isLight = isLight,
+        val tintColorBase = if (isNeutralControl && isLight) {
+            lerp(onSurface, surfaceTint, 0.28f)
+        } else {
+            separated
+        }
+        val rawTintAlpha = (tintStrength * weight * liquidScale).coerceIn(
+            if (isNeutralControl && isLight) 0.045f else 0f,
+            when {
+                isNeutralControl && isLight -> 0.11f
+                isNeutralControl -> 0.34f
+                isControl && isLight -> 0.70f
+                isControl -> 0.60f
+                isLight && hasWallpaper -> 0.54f
+                isLight -> 0.50f
+                hasWallpaper -> 0.54f
+                else -> 0.46f
+            },
         )
-        val rim = Color.White.copy(alpha = if (isLight) 0.42f else 0.10f)
-        val frost = (if (isLight) Color.White else Color.Black).copy(alpha = frostAlpha)
+        val tintAlpha = if (isNeutralControl && isLight) {
+            rawTintAlpha
+        } else {
+            chromaticContrastAlpha(
+                hueRoom = hueRoom,
+                colorLum = tintColorBase.luminance(),
+                tintAlpha = rawTintAlpha,
+                frostAlpha = frostAlpha,
+                isLight = isLight,
+            )
+        }
+        // 定向镜面高光：浅色微沉控件使用极克制轮廓避免边线发虚，深色卡片与控件保持清晰微光边。
+        val rimBase = when {
+            isNeutralControl && isLight -> lerp(onSurface, surfaceTint, 0.30f)
+            isLight -> lerp(Color.White, surfaceTint, 0.04f)
+            else -> lerp(Color.White, primaryContainer, 0.16f)
+        }
+        val controlRimScale = if (isNeutralControl && isLight) 0.18f else 1f
+        val rimTopLeft = rimBase.copy(
+            alpha = (if (isLight) 0.96f else 0.40f) * rimStrength * controlRimScale,
+        )
+        val rimMid = rimBase.copy(
+            alpha = (if (isLight) 0.32f else 0.12f) * rimStrength * controlRimScale,
+        )
+        val rimBottomRight = rimBase.copy(
+            alpha = (if (isLight) 0.56f else 0.20f) * rimStrength * controlRimScale,
+        )
+        // 极柔扩散环境浮起影：受 drawContainerShadows 全局开关控制，带微微主题色温，
+        // 仅绘于浅色独立卡片外侧，不改变卡片自身的主题配色。
+        val ambientShadow = if (drawCardShadows && isLight && hasWallpaper && contour && enabled && !isControl) {
+            lerp(scrimColor, surfaceTint, 0.24f).copy(alpha = 0.11f)
+        } else {
+            Color.Transparent
+        }
+        // 浅色用纯净白霜，深色改用融入主色调的微光白霜（不再盖黑膜）
+        val frostBase = if (isLight) {
+            Color.White
+        } else {
+            lerp(Color.White, primaryContainer, 0.16f)
+        }
+        val frost = frostBase.copy(alpha = frostAlpha)
         val scrimAlpha = when {
             !isLiquid -> 0f
-            !enabled -> 0.05f
-            isLight -> 0.08f
-            else -> 0.16f
+            !enabled -> 0.03f
+            isLight -> 0.04f
+            else -> 0.08f
         } * glassBaseAlpha
         GlassVeil(
             scrim = (if (isLight) Color.White else Color.Black).copy(alpha = scrimAlpha),
             frost = frost,
-            tint = if (tintAlpha > 0f) separated.copy(alpha = tintAlpha) else Color.Transparent,
+            tint = if (tintAlpha > 0f) tintColorBase.copy(alpha = tintAlpha) else Color.Transparent,
             rimWidth = when {
                 borderWidth <= 0.dp || rimStrength <= 0f -> 0.dp
-                else -> borderWidth.coerceAtLeast(1.dp).coerceAtMost(1.25.dp)
+                else -> borderWidth.coerceAtLeast(1.dp).coerceAtMost(1.35.dp)
             },
-            rim = rim,
+            rimTopLeft = rimTopLeft,
+            rimMid = rimMid,
+            rimBottomRight = rimBottomRight,
+            ambientShadow = ambientShadow,
         )
     }
 }
@@ -336,10 +403,11 @@ private fun Modifier.liquidGlassBackdrop(
         shape = { shape },
         effects = {
             if (size != Size.Unspecified && size.minDimension > 0f) {
+                // 液态玻璃光学：浅色微提亮+微提饱和让穿过镜片的光感更晶莹，避免发灰发闷
                 colorControls(
-                    brightness = if (isLight) 0.02f else -0.04f,
-                    contrast = 0.96f,
-                    saturation = if (isLight) 0.86f else 0.78f,
+                    brightness = if (isLight) 0.04f else -0.02f,
+                    contrast = 1.02f,
+                    saturation = if (isLight) 1.08f else 1.04f,
                 )
                 effect(
                     blurRadiusSpec.createRenderEffect(
@@ -370,29 +438,73 @@ private fun Modifier.veilGlass(
     shape: Shape,
     veil: GlassVeil,
     clipToShape: Boolean = true,
-): Modifier = (if (clipToShape) clip(shape) else this).drawWithCache {
-    val outline = shape.createOutline(size, layoutDirection, this)
-    onDrawWithContent {
-        if (veil.scrim.alpha > 0f) drawOutline(outline, veil.scrim)
-        if (veil.frost.alpha > 0f) drawOutline(outline, veil.frost)
-        if (veil.tint.alpha > 0f) drawOutline(outline, veil.tint)
-        drawContent()
-        drawGlassRim(shape, veil)
+): Modifier {
+    val withShadow = if (veil.ambientShadow.alpha > 0f) {
+        this.drawWithCache {
+            // 过滤卡片内部的小图标底框（如 40dp 图标井），只给真正的大卡片/容器绘制浮起柔影。
+            val shouldDrawShadow = size.minDimension >= 64.dp.toPx()
+            if (!shouldDrawShadow) {
+                return@drawWithCache onDrawBehind {}
+            }
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val cardPath = Path().apply { addOutline(outline) }
+            val blurRadiusPx = 10.dp.toPx()
+            val offsetYPx = 3.dp.toPx()
+            val shadowPaint = Paint().apply {
+                nativePaint.apply {
+                    isAntiAlias = true
+                    color = veil.ambientShadow.toArgb()
+                    maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
+                }
+            }
+            onDrawBehind {
+                drawIntoCanvas { canvas ->
+                    canvas.save()
+                    // 仅在卡片外侧绘制柔光投影，避免半透明玻璃内部发灰发脏。
+                    canvas.clipPath(cardPath, ClipOp.Difference)
+                    canvas.translate(0f, offsetYPx)
+                    canvas.drawPath(cardPath, shadowPaint)
+                    canvas.restore()
+                }
+            }
+        }
+    } else {
+        this
     }
+    return withShadow
+        .let { if (clipToShape) it.clip(shape) else it }
+        .drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            onDrawWithContent {
+                if (veil.scrim.alpha > 0f) drawOutline(outline, veil.scrim)
+                if (veil.frost.alpha > 0f) drawOutline(outline, veil.frost)
+                if (veil.tint.alpha > 0f) drawOutline(outline, veil.tint)
+                drawContent()
+                drawGlassRim(shape, veil)
+            }
+        }
 }
 
 private fun DrawScope.drawGlassRim(shape: Shape, veil: GlassVeil) {
-    if (veil.rimWidth <= 0.dp || veil.rim.alpha <= 0f) return
+    if (veil.rimWidth <= 0.dp || veil.rimTopLeft.alpha <= 0f) return
     // 描边往里收半个线宽，整条线都落在裁切里面，避免被切掉一半后发虚。
     val stroke = veil.rimWidth.toPx().coerceAtLeast(1f)
     val inset = stroke / 2f
     val width = (size.width - stroke).coerceAtLeast(1f)
     val height = (size.height - stroke).coerceAtLeast(1f)
     val outline = shape.createOutline(Size(width, height), layoutDirection, this)
+    val specularBrush = Brush.linearGradient(
+        0.0f to veil.rimTopLeft,
+        0.38f to veil.rimMid,
+        0.72f to veil.rimMid,
+        1.0f to veil.rimBottomRight,
+        start = Offset.Zero,
+        end = Offset(width, height),
+    )
     translate(inset, inset) {
         drawOutline(
             outline = outline,
-            color = veil.rim,
+            brush = specularBrush,
             style = Stroke(width = stroke),
         )
     }

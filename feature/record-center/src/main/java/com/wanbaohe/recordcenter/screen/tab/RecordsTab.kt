@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,10 +57,13 @@ import com.shifenmiao.database.recordcenter.entity.HealthRecordEntity
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
 import com.wanbaohe.recordcenter.screen.util.formatRecordValueParts
 import com.wanbaohe.recordcenter.screen.util.formatRelativeDate
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 记录 tab:每种记录类型一张彩色宫格卡片(配色循环复用 FeaturedGrid 的 SectionTheme),
@@ -125,7 +127,7 @@ private fun RecordTypeGridCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RECORD_CARD_HEIGHT),
-        shape = RoundedCornerShape(16.dp),
+        shape = ThemeCorners(16.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -139,7 +141,7 @@ private fun RecordTypeGridCard(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .background(iconBgColor),
                     contentAlignment = Alignment.Center,
                 ) {

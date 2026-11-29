@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +53,11 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.ToastDuration
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * AI 生成图片共享弹层(纯 UI 参数化,不依赖 core/base):
@@ -194,13 +196,13 @@ private fun AiEditHistoryThumb(
             showTransparencyChecker = false,
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                 .border(
                     width = if (highlighted) 2.dp else 1.dp,
                     color = if (highlighted) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 )
                 .clickable(onClick = onClick)
         )

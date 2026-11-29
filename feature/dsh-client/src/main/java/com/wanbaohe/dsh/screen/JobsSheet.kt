@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -51,12 +50,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.session.QueueStore
 import com.wanbaohe.dsh.session.formatJobDuration
 import com.wanbaohe.dsh.session.jobElapsedMs
 import com.wanbaohe.dsh.wire.model.TaskView
 import kotlinx.coroutines.delay
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * jobs 弹层(对齐 Flutter jobs_sheet.dart,DSH-PROTOCOL §4):
@@ -163,7 +165,7 @@ private fun JobStatusBadge(text: String, color: Color) {
         text = text,
         modifier = Modifier
             .widthIn(max = 160.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .background(color.copy(alpha = 0.14f))
             .padding(horizontal = 8.dp, vertical = 2.dp),
         fontSize = 11.sp,

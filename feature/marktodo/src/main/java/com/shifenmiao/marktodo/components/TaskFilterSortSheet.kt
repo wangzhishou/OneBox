@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -83,6 +82,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -374,7 +374,7 @@ private fun FilterSection(
     content: @Composable () -> Unit,
 ) {
     GlassCard(
-        shape = RoundedCornerShape(OneBoxDesignSystem.mediumRadius),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         style = GlassStyle.Regular,
         colors = tintedGlassCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -393,7 +393,7 @@ private fun FilterSection(
                         .size(36.dp)
                         .background(
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(OneBoxDesignSystem.smallRadius),
+                            shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {

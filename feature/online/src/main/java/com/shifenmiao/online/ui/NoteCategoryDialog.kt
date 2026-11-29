@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +55,9 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 /**
  * 笔记分类浮动弹窗：宫格选择分类 + 跳转分类管理页
@@ -93,7 +95,7 @@ fun NoteCategoryDialog(
                             onNavigator(Screen.Reorderable(type = createNoteComponent.reorderableType))
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         style = GlassStyle.Thin
                     ) {
                         Row(
@@ -137,7 +139,7 @@ fun NoteCategoryDialog(
                             createNoteComponent.saveCategories(updatedCategories.toList())
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {

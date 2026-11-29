@@ -93,7 +93,6 @@ fun MeshGradientBackground(
             val primaryContainer = scheme.primaryContainer
             val secondaryContainer = scheme.secondaryContainer
             val tertiaryContainer = scheme.tertiaryContainer
-            val surfaceContainer = scheme.surfaceContainer
             val schemePrimaryFixed = scheme.primaryFixed
             val schemePrimaryFixedDim = scheme.primaryFixedDim
             val schemeSecondaryFixed = scheme.secondaryFixed
@@ -113,6 +112,7 @@ fun MeshGradientBackground(
             val meshSpec = remember(
                 style,
                 isDark,
+                surfaceColor,
                 themePrimary,
                 themeSecondary,
                 themeTertiary,
@@ -120,7 +120,6 @@ fun MeshGradientBackground(
                 primaryContainer,
                 secondaryContainer,
                 tertiaryContainer,
-                surfaceContainer,
                 schemePrimaryFixed,
                 schemePrimaryFixedDim,
                 schemeSecondaryFixed,
@@ -132,8 +131,8 @@ fun MeshGradientBackground(
                 surfaceContainerHigh,
                 surfaceContainerLowest,
             ) {
-                if (style == GradientBackgroundStyle.Classic) {
-                    schemeMeshSpec(
+                when (style) {
+                    GradientBackgroundStyle.Classic -> schemeMeshSpec(
                         listOf(
                             listOf(
                                 themePrimary,
@@ -165,8 +164,14 @@ fun MeshGradientBackground(
                             ),
                         ),
                     )
-                } else {
-                    organicMeshSpec(
+                    GradientBackgroundStyle.MorningMist -> morningMistSpec(
+                        isDark = isDark,
+                        surface = surfaceColor,
+                        primary = themePrimary,
+                        secondary = themeSecondary,
+                        tertiary = themeTertiary,
+                    )
+                    else -> organicMeshSpec(
                         style = style,
                         isDark = isDark,
                         primary = themePrimary,
@@ -272,6 +277,77 @@ private fun organicMeshSpec(
  * 内部顶点给一对错开的控制点,让网格边界有点流动感;四边不给,保持平整。
  * 控制点只影响 patch 内部的弯曲,位置本身照旧走 [vertexPositions] 的抖动。
  */
+/**
+ * 极简晨雾画布：2×2 超疏柔和光场，直接从当前 ColorScheme 派生。
+ * 浅色下基底保持 ~93.5% 高明度冷暖柔雾，右上角给一抹主题色柔和日光晕，
+ * 为主题卡片提供柔和对比；深色下给深邃夜雾与克制的右上微光。
+ */
+private fun morningMistSpec(
+    isDark: Boolean,
+    surface: Color,
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+): MeshGradientSpec {
+    val primaryHue = primary.stableHue()
+    val secondaryHue = secondary.stableHue()
+    val tertiaryHue = tertiary.stableHue()
+    val colors = if (isDark) {
+        val baseMist = lerp(surface, airyColor(primaryHue, 0.16f, 0.09f, isDark = true, darkLuminanceCeiling = 0.13f), 0.40f)
+        val coolMist = airyColor(secondaryHue, 0.18f, 0.11f, isDark = true, darkLuminanceCeiling = 0.15f)
+        val topRightGlow = airyColor(tertiaryHue, 0.26f, 0.16f, isDark = true, darkLuminanceCeiling = 0.20f)
+        val midGlow = airyColor(primaryHue, 0.20f, 0.12f, isDark = true, darkLuminanceCeiling = 0.16f)
+        val deepMist = lerp(surface, Color.Black, 0.12f)
+        listOf(
+            coolMist, lerp(baseMist, topRightGlow, 0.36f), topRightGlow,
+            baseMist, midGlow, lerp(baseMist, topRightGlow, 0.46f),
+            deepMist, baseMist, lerp(deepMist, coolMist, 0.38f),
+        )
+    } else {
+        // 浅色极简晨雾：极低饱和的冷暖浅灰白基底（~91%–93% 明度），只在边角保留一抹轻盈光晕，
+        // 让背景退后一层不抢镜，卡片仍按各自的主题容器色呈现。
+        val calmMist = lerp(
+            surface,
+            airyColor(primaryHue, 0.07f, 0.91f, isDark = false),
+            0.68f,
+        )
+        val topRightBloom = lerp(
+            calmMist,
+            airyColor(tertiaryHue, 0.22f, 0.89f, isDark = false),
+            0.46f,
+        )
+        val rightMidGlow = lerp(
+            calmMist,
+            airyColor(primaryHue, 0.16f, 0.91f, isDark = false),
+            0.34f,
+        )
+        val bottomLeftBloom = lerp(
+            calmMist,
+            airyColor(secondaryHue, 0.18f, 0.90f, isDark = false),
+            0.38f,
+        )
+        val topLeftSoft = lerp(
+            calmMist,
+            airyColor(primaryHue, 0.12f, 0.92f, isDark = false),
+            0.32f,
+        )
+        val centerAiry = lerp(calmMist, airyColor(primaryHue, 0.06f, 0.93f, isDark = false), 0.45f)
+        listOf(
+            topLeftSoft, lerp(topLeftSoft, topRightBloom, 0.42f), topRightBloom,
+            lerp(topLeftSoft, bottomLeftBloom, 0.32f), centerAiry, rightMidGlow,
+            bottomLeftBloom, lerp(bottomLeftBloom, calmMist, 0.55f), calmMist,
+        )
+    }
+    return meshGradientSpec(
+        rows = 2,
+        columns = 2,
+        positions = vertexPositions(3, 3, salt = GradientBackgroundStyle.MorningMist.ordinal2),
+        colors = colors,
+        flow = 0.08f,
+        salt = GradientBackgroundStyle.MorningMist.ordinal2,
+    )
+}
+
 private fun meshGradientSpec(
     rows: Int,
     columns: Int,
@@ -284,14 +360,23 @@ private fun meshGradientSpec(
     val vertexColumns = columns + 1
     val rightTangents = MutableList(positions.size) { Offset.Unspecified }
     val bottomTangents = MutableList(positions.size) { Offset.Unspecified }
-    val dx = flow / columns
-    val dy = flow / rows
+    val maxBendX = (flow / columns).coerceAtMost(0.18f / columns)
+    val maxBendY = (flow / rows).coerceAtMost(0.18f / rows)
     for (row in 1 until vertexRows - 1) {
         for (column in 1 until vertexColumns - 1) {
             val index = row * vertexColumns + column
             val sign = if ((salt + row + column) % 2 == 0) 1f else -1f
-            rightTangents[index] = Offset(dx * sign, -dy * 0.35f * sign)
-            bottomTangents[index] = Offset(-dx * 0.3f * sign, dy * sign)
+            // 主轴切线恒指向邻居（约为边长 1/3），仅法向轻微弯曲，避免相邻 patch 自交折痕。
+            val rightEdge = positions[index + 1] - positions[index]
+            val bottomEdge = positions[index + vertexColumns] - positions[index]
+            rightTangents[index] = Offset(
+                x = rightEdge.x / 3f,
+                y = rightEdge.y / 3f - maxBendY * 0.45f * sign,
+            )
+            bottomTangents[index] = Offset(
+                x = bottomEdge.x / 3f - maxBendX * 0.45f * sign,
+                y = bottomEdge.y / 3f,
+            )
         }
     }
     return MeshGradientSpec(
@@ -454,7 +539,8 @@ private fun meshRecipe(
             jitter = 0.08f, flow = 0.30f,
         )
         GradientBackgroundStyle.Classic,
-        GradientBackgroundStyle.Ethereal -> error("Classic and silk mist are built elsewhere")
+        GradientBackgroundStyle.MorningMist,
+        GradientBackgroundStyle.Ethereal -> error("Classic, morning mist, and silk mist are built elsewhere")
     }
 }
 

@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ViewList
@@ -88,6 +87,7 @@ import com.shifenmiao.interfaces.singleton.AppContext
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
@@ -179,7 +179,7 @@ fun CloudStorageScreen(
             if (conn != null) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                         .clickable { showConnectionSwitcher = true }
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -294,7 +294,7 @@ fun CloudStorageScreen(
                             val canSwitchBucket = buckets.size > 1
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                     .clickable(
                                         enabled = currentPrefix.isNotBlank() || canSwitchBucket,
                                     ) {
@@ -347,7 +347,7 @@ fun CloudStorageScreen(
                                     },
                                     maxLines = 1,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
                                         .clickable(enabled = !isLast) { component.openPrefix(crumb) }
                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                 )
@@ -752,7 +752,7 @@ fun CloudStorageScreen(
     if (busy) {
         androidx.compose.ui.window.Dialog(onDismissRequest = {}) {
             androidx.compose.material3.Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                shape = ThemeCorners(16.dp),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.padding(24.dp)
             ) {
@@ -883,7 +883,7 @@ private fun CloudStatePlaceholder(
     ) {
         Surface(
             modifier = Modifier.size(80.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             color = MaterialTheme.colorScheme.primaryContainer
         ) {
             Box(contentAlignment = Alignment.Center) {

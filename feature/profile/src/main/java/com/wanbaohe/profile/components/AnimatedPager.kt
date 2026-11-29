@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -58,9 +57,12 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.pay.alipay.PayPrice
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.profile.components.modifier.pagerAnimation
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 @Composable
 internal fun AnimatedViewPager(
@@ -154,7 +156,7 @@ internal fun AnimatedViewPager(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
                     .glassRegular(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                         color = if (pagerState.currentPage == index) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {

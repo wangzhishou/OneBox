@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.file_transfer.R
 import com.shifenmiao.model.transfer.ChatMessage
 import com.shifenmiao.model.transfer.MessageType
@@ -138,7 +138,7 @@ fun ChatMessageItem(
         horizontalAlignment = if (isFromMobile) Alignment.End else Alignment.Start
     ) {
         Surface(
-            shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal),
+            shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal),
             color = Color.Transparent,
             contentColor = if (isFromMobile) {
                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -151,7 +151,7 @@ fun ChatMessageItem(
                 .padding(horizontal = AppTheme.dimens.paddingExtraSmall)
                 .glassBackground(
                     style = GlassStyle.Regular,
-                    shape = RoundedCornerShape(AppTheme.dimens.cornerRadiusNormal),
+                    shape = ThemeCorners(AppTheme.dimens.cornerRadiusNormal),
                     color = if (isFromMobile) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {

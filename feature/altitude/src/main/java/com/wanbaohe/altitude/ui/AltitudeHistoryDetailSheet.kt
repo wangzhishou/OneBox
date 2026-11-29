@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -58,6 +57,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.altitude.component.AltitudeUiState
 import com.wanbaohe.altitude.domain.AltitudeRecord
 import com.wanbaohe.altitude.domain.AltitudeUnit
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -87,7 +87,7 @@ fun AltitudeHistoryDetailSheet(
                         .padding(vertical = 10.dp)
                         .align(Alignment.CenterHorizontally)
                         .size(width = 32.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(ThemeCorners(2.dp))
                         .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
                 )
                 Text(
@@ -188,7 +188,7 @@ fun AltitudeHistoryDetailSheet(
                                 onShareBitmap(captureController.bitmap())
                             }
                         },
-                        shape = RoundedCornerShape(50)
+                        shape = ThemeCorners(50)
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,

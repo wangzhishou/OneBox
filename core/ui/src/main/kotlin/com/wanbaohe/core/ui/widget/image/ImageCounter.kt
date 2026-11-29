@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -52,6 +51,7 @@ import com.wanbaohe.core.ui.theme.outlineVariant
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeCircle
 
@@ -86,7 +86,7 @@ fun ImageCounter(
                             .tertiaryContainer
                             .copy(0.1f),
                     ),
-                    shape = RoundedCornerShape(
+                    shape = ThemeCorners(
                         topStart = CornerSize(50),
                         topEnd = CornerSize(4.dp),
                         bottomStart = CornerSize(50),
@@ -106,7 +106,7 @@ fun ImageCounter(
                     ),
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(0.3f),
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(0.9f),
-                    shape = RoundedCornerShape(
+                    shape = ThemeCorners(
                         topEnd = CornerSize(50),
                         topStart = CornerSize(4.dp),
                         bottomEnd = CornerSize(50),

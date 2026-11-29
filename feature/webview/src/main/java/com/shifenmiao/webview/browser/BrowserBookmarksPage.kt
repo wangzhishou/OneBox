@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -68,6 +67,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+
 
 private data class BookmarkFolderItem(
     val folder: BookmarkFolder
@@ -259,9 +261,9 @@ private fun BookmarkItemRow(
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         borderWidth = 0.5.dp
     ) {
         Row(
@@ -273,7 +275,7 @@ private fun BookmarkItemRow(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(50)),
+                    .clip(ThemeCorners(50)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -321,7 +323,7 @@ private fun HistoryItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -401,7 +403,7 @@ private fun SegmentedToggle(
 ) {
     GlassCard(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = ThemeCorners(50),
         borderWidth = 0.5.dp
     ) {
         Row(
@@ -414,11 +416,11 @@ private fun SegmentedToggle(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(50))
+                        .clip(ThemeCorners(50))
                         .then(
                             if (isSelected) Modifier.background(
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(50)
+                                shape = ThemeCorners(50)
                             ) else Modifier
                         )
                         .clickable { onSelect(index) }
