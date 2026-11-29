@@ -355,6 +355,19 @@
     <string name="agent_tool_browse_files_failed">文件浏览工具执行失败: %1$s</string>
 
     <string name="agent_tool_manage_files_title">管理文件</string>
+    <string name="agent_tool_batch_rename_title">批量重命名文件</string>
+    <string name="agent_tool_batch_rename_summary">按前缀/后缀、序号、正则/通配符或扩展名规则批量重命名文件，支持预览与撤销</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>批量重命名</item>
+        <item>批量改名</item>
+        <item>重命名</item>
+        <item>序号</item>
+        <item>扩展名</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>把下载目录里的图片批量重命名为 IMG_001、IMG_002</item>
+        <item>把当前文件夹所有 .JPG 后缀改成小写 .jpg</item>
+    </string-array>
     <string name="agent_tool_manage_files_summary">执行高风险文件写操作，如删除、重命名、复制、移动和创建</string>
     <string name="agent_tool_manage_files_param_action">操作类型。delete/rename/copy/move/create_file/create_folder 都会真实修改文件系统。</string>
     <string name="agent_tool_manage_files_param_source_uri">delete、rename、copy、move、write_file 模式下工作区内的源文件或源目录路径 / URI。</string>

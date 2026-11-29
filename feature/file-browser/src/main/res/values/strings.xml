@@ -136,4 +136,68 @@
 
     <string name="file_browser_restricted_files_hint">Android needs permission to open these documents. Grant this folder to read them.</string>
 
+    <!-- New Folder / Clipboard / Details / Hidden Files / Share -->
+    <string name="action_new_folder">New folder</string>
+    <string name="dialog_new_folder_title">New Folder</string>
+    <string name="dialog_new_folder_hint">Folder name</string>
+    <string name="action_paste">Paste here</string>
+    <string name="action_share">Share</string>
+    <string name="action_details">Details</string>
+    <string name="action_invert_selection">Invert</string>
+    <string name="action_show_hidden">Show hidden files</string>
+    <string name="clipboard_copy_status">Copied %d item(s)</string>
+    <string name="clipboard_move_status">Cut %d item(s)</string>
+    <string name="paste_success">Pasted %d item(s)</string>
+    <string name="file_details_title">Details</string>
+    <string name="file_details_name">Name</string>
+    <string name="file_details_path">Path</string>
+    <string name="file_details_size">Size</string>
+    <string name="file_details_mime">MIME</string>
+    <string name="file_details_modified">Modified</string>
+    <string name="file_details_created">Created</string>
+    <string name="copy_path">Copy path</string>
+    <string name="path_copied">Path copied</string>
+    <string name="selected_count_with_size">%1$d selected · %2$s</string>
+
+    <!-- Batch Rename -->
+    <string name="action_batch_rename">Batch rename</string>
+    <string name="batch_rename_title">Batch Rename</string>
+    <string name="batch_rename_summary_short">%1$d/%2$d changed</string>
+    <string name="batch_rename_tab_rules">Rules</string>
+    <string name="batch_rename_tab_preview_count">Preview (%d)</string>
+    <string name="batch_rename_prefix">Prefix</string>
+    <string name="batch_rename_suffix">Suffix</string>
+    <string name="batch_rename_find">Find</string>
+    <string name="batch_rename_replace">Replace</string>
+    <string name="batch_rename_mode_literal">Text</string>
+    <string name="batch_rename_mode_wildcard">Wildcard</string>
+    <string name="batch_rename_mode_regex">Regex</string>
+    <string name="batch_rename_sequence">Sequence number</string>
+    <string name="batch_rename_seq_suffix">After name</string>
+    <string name="batch_rename_seq_prefix">Before name</string>
+    <string name="batch_rename_seq_replace">Replace name</string>
+    <string name="batch_rename_seq_start">Start</string>
+    <string name="batch_rename_seq_step">Step</string>
+    <string name="batch_rename_seq_pad">Digits</string>
+    <string name="batch_rename_ext_keep">Keep ext</string>
+    <string name="batch_rename_ext_replace">Change ext</string>
+    <string name="batch_rename_ext_lower">.ext</string>
+    <string name="batch_rename_ext_upper">.EXT</string>
+    <string name="batch_rename_ext_input">New extension (e.g. jpg)</string>
+    <string name="batch_rename_conflict_block">Block conflict</string>
+    <string name="batch_rename_conflict_auto">Auto (1)</string>
+    <string name="batch_rename_conflict_skip">Skip conflict</string>
+    <string name="batch_rename_conflict_banner">%d conflict or invalid name(s)</string>
+    <string name="batch_rename_apply">Rename (%d)</string>
+    <string name="batch_rename_done_undo">Renamed %d item(s)</string>
+    <string name="batch_rename_undo">Undo</string>
+    <string name="batch_rename_undone">Restored %d item(s)</string>
+
+
+    <string name="batch_rename_pattern_error">Pattern error: %s</string>
+    <string name="batch_rename_reason_exists">Target already exists in folder</string>
+    <string name="batch_rename_reason_duplicate">Duplicate target name in batch</string>
+    <string name="batch_rename_reason_invalid">Invalid file name</string>
+    <string name="batch_rename_reason_skipped">Skipped due to name conflict</string>
+
 </resources>

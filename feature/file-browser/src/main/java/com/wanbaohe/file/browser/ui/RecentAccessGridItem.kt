@@ -20,11 +20,13 @@
 package com.wanbaohe.file.browser.ui
 
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,23 +38,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.SubcomposeAsyncImage
-import com.wanbaohe.core.ui.widget.glass.glassRegular
-import com.wanbaohe.file.browser.model.FileBrowserState
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.request.crossfade
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.file.browser.R
+import com.wanbaohe.file.browser.model.FileBrowserState
+import com.wanbaohe.file.browser.utils.MediaExtensionUtils
 
 /**
  * 最近访问网格项 — Grid 视图。
- *
- * 对齐 [FileGridItem] 的视觉风格：glassRegular 圆角卡片 + 居中大图标/缩略图 + 名称。
- * 图片文件显示 Coil 缩略图，文件夹/非图片文件显示图标。
  */
 @Composable
 fun RecentAccessGridItem(
@@ -61,9 +68,13 @@ fun RecentAccessGridItem(
     modifier: Modifier = Modifier
 ) {
     val isFolder = item.accessType == "folder"
-    val extension = item.uri.path?.substringAfterLast('.', "")?.lowercase().orEmpty()
-    val isImage = !isFolder && extension in IMAGE_EXTENSIONS
-    val isVideo = !isFolder && extension in VIDEO_EXTENSIONS
+    val extension = remember(item.uri) {
+        item.uri.path?.substringAfterLast('.', "")?.lowercase().orEmpty()
+    }
+    val isMedia = !isFolder && (
+        MediaExtensionUtils.isImageFile(null, extension) ||
+            MediaExtensionUtils.isVideoFile(null, extension)
+        )
 
     Column(
         modifier = modifier
@@ -77,8 +88,7 @@ fun RecentAccessGridItem(
         RecentAccessGridThumbnail(
             uri = item.uri,
             isFolder = isFolder,
-            isImage = isImage,
-            isVideo = isVideo,
+            isMedia = isMedia,
             modifier = Modifier.size(72.dp)
         )
 
@@ -94,47 +104,49 @@ fun RecentAccessGridItem(
     }
 }
 
-/**
- * 最近访问缩略图/图标 — Grid 视图尺寸。
- */
 @Composable
 private fun RecentAccessGridThumbnail(
     uri: Uri,
     isFolder: Boolean,
-    isImage: Boolean,
-    isVideo: Boolean,
+    isMedia: Boolean,
     modifier: Modifier = Modifier
 ) {
-    if (isImage || isVideo) {
+    if (isMedia) {
+        val context = LocalContext.current
+        val request = remember(context, uri) {
+            ImageRequest.Builder(context)
+                .data(uri)
+                .allowHardware(true)
+                .crossfade(true)
+                .size(216)
+                .build()
+        }
         Box(
             modifier = modifier
-                .clip(RoundedCornerShape(10.dp)),
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center
         ) {
-            SubcomposeAsyncImage(
-                model = uri,
-                contentDescription = null,
+            AsyncImage(
+                model = request,
+                contentDescription = stringResource(R.string.cd_file_icon),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
+                modifier = Modifier.fillMaxSize()
             )
         }
     } else {
-        val icon: ImageVector = if (isFolder) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder else Icons.AutoMirrored.Filled.InsertDriveFile
-        // 文件图标与文件夹同一强调色；surfaceContainer 在浅色卡片上几乎看不见
-        val tint = MaterialTheme.colorScheme.onPrimaryContainer
+        val icon: ImageVector = if (isFolder) {
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder
+        } else {
+            Icons.AutoMirrored.Filled.InsertDriveFile
+        }
         Icon(
             imageVector = icon,
-            contentDescription = if (isFolder) "文件夹" else "文件",
-            tint = tint,
+            contentDescription = stringResource(
+                if (isFolder) R.string.cd_folder_icon else R.string.cd_file_icon
+            ),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = modifier
         )
     }
 }
-
-private val IMAGE_EXTENSIONS = setOf(
-    "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif"
-)
-
-private val VIDEO_EXTENSIONS = setOf(
-    "mp4", "avi", "mkv", "mov", "wmv", "flv", "webm", "m4v", "3gp", "mpeg", "mpg"
-)

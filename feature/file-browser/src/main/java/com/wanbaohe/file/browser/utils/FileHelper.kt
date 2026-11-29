@@ -173,6 +173,37 @@ class FileHelper @Inject constructor(
     }
 
     /**
+     * Notifies Android MediaStore to re-index modified/renamed/deleted local file paths.
+     */
+    fun scanMediaPaths(paths: Collection<String>) {
+        val valid = paths.filter { it.isNotBlank() }.distinct()
+        if (valid.isEmpty()) return
+        runCatching {
+            android.media.MediaScannerConnection.scanFile(
+                context,
+                valid.toTypedArray(),
+                null,
+                null
+            )
+        }
+    }
+
+    /**
+     * Lazily queries file creation time only when requested (e.g., file details dialog).
+     */
+    suspend fun getCreatedAt(uri: Uri): Date? = withContext(Dispatchers.IO) {
+        if (uri.scheme != "file") return@withContext null
+        val path = uri.path ?: return@withContext null
+        runCatching {
+            val millis = java.nio.file.Files.readAttributes(
+                File(path).toPath(),
+                java.nio.file.attribute.BasicFileAttributes::class.java
+            ).creationTime().toMillis()
+            if (millis > 0L) Date(millis) else null
+        }.getOrNull()
+    }
+
+    /**
      * Deletes a document/file.
      */
     suspend fun delete(uri: Uri): Result<Unit> = withContext(Dispatchers.IO) {
@@ -185,11 +216,14 @@ class FileHelper @Inject constructor(
 
                 "file" -> {
                     val file = File(uri.path ?: error("Invalid file uri"))
-                    if (file.isDirectory) {
+                    val path = file.absolutePath
+                    val deleted = if (file.isDirectory) {
                         file.deleteRecursively()
                     } else {
                         file.delete()
                     }
+                    if (!deleted && file.exists()) error("delete failed")
+                    scanMediaPaths(listOf(path))
                 }
 
                 else -> error("Unsupported Uri scheme: ${uri.scheme}")
@@ -199,22 +233,85 @@ class FileHelper @Inject constructor(
     }
 
     /**
-     * Renames a document/file and returns the new Uri.
+     * Checks whether a sibling with [targetName] already exists in the parent directory of [uri]
+     * (excluding [uri] itself). Fail-closed: throws if SAF parent cannot be resolved or queried,
+     * so we never silently proceed with a potentially destructive overwrite.
      */
-    suspend fun rename(uri: Uri, newName: String): Result<Uri> = withContext(Dispatchers.IO) {
+    suspend fun assertNoSiblingConflict(uri: Uri, targetName: String) = withContext(Dispatchers.IO) {
+        when (uri.scheme) {
+            "file" -> {
+                val file = uri.path?.let(::File) ?: error("Invalid file uri")
+                val parent = file.parentFile ?: error("No parent directory")
+                val dest = File(parent, targetName)
+                if (dest.canonicalFile != file.canonicalFile && (
+                        dest.exists() || java.nio.file.Files.exists(
+                            dest.toPath(),
+                            java.nio.file.LinkOption.NOFOLLOW_LINKS
+                        )
+                        )
+                ) {
+                    error("Target already exists: $targetName")
+                }
+            }
+
+            "content" -> {
+                val parent = getParentUri(uri)
+                    ?: error("Unable to resolve parent directory to verify conflict for: $targetName")
+                val siblings = loadFromContentUri(parent).getOrElse { err ->
+                    error("Unable to verify sibling conflict in SAF directory: ${err.message ?: "query failed"}")
+                }
+                if (siblings.any { it.uri != uri && it.name.equals(targetName, ignoreCase = true) }) {
+                    error("Target already exists: $targetName")
+                }
+            }
+
+            else -> error("Unsupported Uri scheme: ${uri.scheme}")
+        }
+    }
+
+    /**
+     * Renames a document/file without overwriting an existing target and returns the new Uri.
+     */
+    suspend fun rename(
+        uri: Uri,
+        newName: String,
+        scanMedia: Boolean = true,
+        allowOverwrite: Boolean = false,
+    ): Result<Uri> = withContext(Dispatchers.IO) {
         runCatching {
             require(newName.isNotBlank()) { "newName is blank" }
+            require(newName != "." && newName != ".." && newName.none { it == '/' || it == '\\' }) {
+                "Invalid target name: $newName"
+            }
             when (uri.scheme) {
                 "content" -> {
+                    if (!allowOverwrite) {
+                        assertNoSiblingConflict(uri, newName)
+                    }
                     DocumentsContract.renameDocument(context.contentResolver, uri, newName)
                         ?: error("renameDocument returned null")
                 }
 
                 "file" -> {
                     val file = File(uri.path ?: error("Invalid file uri"))
+                    if (!file.exists()) error("Source does not exist: ${file.name}")
                     val parent = file.parentFile ?: error("No parent")
                     val dest = File(parent, newName)
-                    if (!file.renameTo(dest)) error("renameTo failed")
+                    val isSameEntry = file.canonicalFile == dest.canonicalFile
+                    val oldPath = file.absolutePath
+                    if (!allowOverwrite && !isSameEntry) {
+                        // Use NIO Files.move without REPLACE_EXISTING (throws FileAlreadyExistsException if dest exists)
+                        try {
+                            java.nio.file.Files.move(file.toPath(), dest.toPath())
+                        } catch (_: java.nio.file.FileAlreadyExistsException) {
+                            error("Target already exists: $newName")
+                        }
+                    } else {
+                        if (!file.renameTo(dest)) error("renameTo failed")
+                    }
+                    if (scanMedia) {
+                        scanMediaPaths(listOf(oldPath, dest.absolutePath))
+                    }
                     Uri.fromFile(dest)
                 }
 
@@ -225,16 +322,47 @@ class FileHelper @Inject constructor(
 
     /**
      * Copy a file into a destination directory Uri. Returns Uri of the new file.
-     * Notes:
-     * - For content:// destinations we use createDocument.
-     * - For file:// destinations we use java.io.File.
      */
     suspend fun copy(source: Uri, destDir: Uri, newName: String? = null): Result<Uri> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val actualName = newName ?: (source.lastPathSegment ?: "file")
+                val actualName = newName?.takeIf { it.isNotBlank() } ?: getDisplayName(source)
 
-                // Open source stream
+                if (source.scheme == "file" && destDir.scheme == "file") {
+                    val srcFile = File(source.path ?: error("Invalid source"))
+                    val dirFile = File(destDir.path ?: error("Invalid destDir"))
+                    if (srcFile.isDirectory && isSameOrDescendant(dirFile.canonicalFile, srcFile.canonicalFile)) {
+                        error("Cannot copy a directory into itself or its subdirectory")
+                    }
+                    if (!dirFile.exists()) dirFile.mkdirs()
+                    val outFile = uniqueTargetFile(dirFile, actualName)
+                    if (srcFile.isDirectory) {
+                        try {
+                            val copiedOk = srcFile.copyRecursively(outFile, overwrite = false)
+                            if (!copiedOk) {
+                                error("Directory copy incomplete: ${srcFile.name}")
+                            }
+                        } catch (e: Throwable) {
+                            runCatching { outFile.deleteRecursively() }
+                            throw e
+                        }
+                    } else {
+                        srcFile.inputStream().buffered().use { inStream ->
+                            FileOutputStream(outFile).buffered().use { out ->
+                                inStream.copyTo(out)
+                            }
+                        }
+                    }
+                    scanMediaPaths(listOf(outFile.absolutePath))
+                    return@runCatching Uri.fromFile(outFile)
+                }
+
+                if (source.scheme == "content" && destDir.scheme == "content" &&
+                    isSameOrDescendantContentUri(destDir, source)
+                ) {
+                    error("Cannot copy a directory into itself or its subdirectory")
+                }
+
                 val input: InputStream = context.contentResolver.openInputStream(source)
                     ?: error("Cannot open source input stream")
 
@@ -259,10 +387,11 @@ class FileHelper @Inject constructor(
                         "file" -> {
                             val dirFile = File(destDir.path ?: error("Invalid destDir"))
                             if (!dirFile.exists()) dirFile.mkdirs()
-                            val outFile = File(dirFile, actualName)
-                            FileOutputStream(outFile).use { out ->
+                            val outFile = uniqueTargetFile(dirFile, actualName)
+                            FileOutputStream(outFile).buffered().use { out ->
                                 inStream.copyTo(out)
                             }
+                            scanMediaPaths(listOf(outFile.absolutePath))
                             Uri.fromFile(outFile)
                         }
 
@@ -274,15 +403,16 @@ class FileHelper @Inject constructor(
 
     /**
      * Move a file into a destination directory Uri. Returns Uri of the new file.
-     * Implementation: try DocumentsContract.moveDocument for content://; otherwise copy+delete.
      */
     suspend fun move(source: Uri, destDir: Uri, newName: String? = null): Result<Uri> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val actualName = newName ?: (source.lastPathSegment ?: "file")
+                val actualName = newName?.takeIf { it.isNotBlank() } ?: getDisplayName(source)
 
                 if (source.scheme == "content" && destDir.scheme == "content") {
-                    // moveDocument requires both doc and parent doc uris.
+                    if (isSameOrDescendantContentUri(destDir, source)) {
+                        error("Cannot move a directory into itself or its subdirectory")
+                    }
                     val sourceParent = getParentUri(source) ?: error("No source parent")
                     DocumentsContract.moveDocument(
                         context.contentResolver,
@@ -293,14 +423,18 @@ class FileHelper @Inject constructor(
                 } else if (source.scheme == "file" && destDir.scheme == "file") {
                     val file = File(source.path ?: error("Invalid source"))
                     val dir = File(destDir.path ?: error("Invalid dest"))
+                    if (file.isDirectory && isSameOrDescendant(dir.canonicalFile, file.canonicalFile)) {
+                        error("Cannot move a directory into itself or its subdirectory")
+                    }
                     if (!dir.exists()) dir.mkdirs()
-                    val destFile = File(dir, actualName)
+                    val destFile = uniqueTargetFile(dir, actualName)
+                    val oldPath = file.absolutePath
                     if (!file.renameTo(destFile)) {
-                        // cross-device: fallback copy + delete
-                        val copied = copy(source, destDir, actualName).getOrThrow()
+                        val copied = copy(source, destDir, destFile.name).getOrThrow()
                         delete(source).getOrThrow()
                         copied
                     } else {
+                        scanMediaPaths(listOf(oldPath, destFile.absolutePath))
                         Uri.fromFile(destFile)
                     }
                 } else {
@@ -310,6 +444,52 @@ class FileHelper @Inject constructor(
                 }
             }
         }
+
+    private fun isSameOrDescendant(target: File, source: File): Boolean {
+        val sourcePath = source.absolutePath.trimEnd(File.separatorChar)
+        val targetPath = target.absolutePath.trimEnd(File.separatorChar)
+        return targetPath == sourcePath || targetPath.startsWith(sourcePath + File.separator)
+    }
+
+    /**
+     * Extracts the actual document ID for a SAF URI.
+     * Note: URIs built via [DocumentsContract.buildDocumentUriUsingTree] return true for BOTH
+     * [DocumentsContract.isTreeUri] and [DocumentsContract.isDocumentUri], so we must check
+     * [DocumentsContract.isDocumentUri] first and only fall back to [DocumentsContract.getTreeDocumentId]
+     * for pure tree root URIs.
+     */
+    private fun extractContentDocumentId(uri: Uri): String {
+        return if (DocumentsContract.isDocumentUri(context, uri)) {
+            DocumentsContract.getDocumentId(uri)
+        } else if (DocumentsContract.isTreeUri(uri)) {
+            DocumentsContract.getTreeDocumentId(uri)
+        } else {
+            DocumentsContract.getDocumentId(uri)
+        }
+    }
+
+    private fun isSameOrDescendantContentUri(destDir: Uri, source: Uri): Boolean {
+        if (destDir == source) return true
+        return runCatching {
+            val srcId = extractContentDocumentId(source)
+            val destId = extractContentDocumentId(destDir)
+            destId == srcId || destId.startsWith("$srcId/")
+        }.getOrDefault(false)
+    }
+
+    private fun uniqueTargetFile(dir: File, name: String): File {
+        var candidate = File(dir, name)
+        if (!candidate.exists()) return candidate
+        val dotIndex = name.lastIndexOf('.')
+        val stem = if (dotIndex > 0) name.substring(0, dotIndex) else name
+        val ext = if (dotIndex > 0) name.substring(dotIndex) else ""
+        var counter = 1
+        while (candidate.exists()) {
+            candidate = File(dir, "$stem ($counter)$ext")
+            counter++
+        }
+        return candidate
+    }
 
     /**
      * Writes text content to a file URI. Supports overwrite and append modes.
@@ -414,20 +594,16 @@ class FileHelper @Inject constructor(
     }
 
     /**
-     * Loads files from a content:// URI
+     * Loads files from a content:// URI.
+     * Fail-closed: returns Result.failure when ContentResolver.query returns null.
      */
     private fun loadFromContentUri(uri: Uri): Result<List<FileItem>> {
         return try {
             val fileItems = mutableListOf<FileItem>()
-            // tree URI 用 getTreeDocumentId，document URI 用 getDocumentId
-            val docId = if (DocumentsContract.isTreeUri(uri)) {
-                DocumentsContract.getTreeDocumentId(uri)
-            } else {
-                DocumentsContract.getDocumentId(uri)
-            }
+            val docId = extractContentDocumentId(uri)
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, docId)
 
-            context.contentResolver.query(
+            val cursor = context.contentResolver.query(
                 childrenUri,
                 arrayOf(
                     DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -439,26 +615,24 @@ class FileHelper @Inject constructor(
                 null,
                 null,
                 null
-            )?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                val nameColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                val sizeColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE)
-                val modifiedColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
-                val mimeTypeColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            ) ?: return Result.failure(IllegalStateException("ContentResolver.query returned null for $childrenUri"))
 
-                while (cursor.moveToNext()) {
-                    val documentId = cursor.getString(idColumn)
-                    val name = cursor.getString(nameColumn)
-                    val size = cursor.getLong(sizeColumn)
-                    val lastModified = cursor.getLong(modifiedColumn)
-                    val mimeType = cursor.getString(mimeTypeColumn)
+            cursor.use { c ->
+                val idColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val sizeColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE)
+                val modifiedColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                val mimeTypeColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+
+                while (c.moveToNext()) {
+                    val documentId = c.getString(idColumn)
+                    val name = c.getString(nameColumn)
+                    val size = c.getLong(sizeColumn)
+                    val lastModified = c.getLong(modifiedColumn)
+                    val mimeType = c.getString(mimeTypeColumn)
 
                     val itemUri = DocumentsContract.buildDocumentUriUsingTree(uri, documentId)
                     val isDirectory = mimeType == DocumentsContract.Document.MIME_TYPE_DIR
-
-                    // Creation time isn't consistently exposed by all providers.
-                    // If not available, keep it null and UI can fall back.
-                    val createdAt: Date? = null
 
                     fileItems.add(
                         FileItem(
@@ -467,7 +641,7 @@ class FileHelper @Inject constructor(
                             isDirectory = isDirectory,
                             size = if (isDirectory) 0 else size,
                             lastModified = Date(lastModified),
-                            createdAt = createdAt,
+                            createdAt = null,
                             mimeType = mimeType,
                             path = getDisplayPath(itemUri)
                         )
@@ -516,16 +690,6 @@ class FileHelper @Inject constructor(
                     if (isDirectory) 0L else childFile.length()
                 }.getOrDefault(-1L)
 
-                val createdAt = runCatching {
-                    val path = childFile.toPath()
-                    java.nio.file.Files.readAttributes(
-                        path,
-                        java.nio.file.attribute.BasicFileAttributes::class.java
-                    ).creationTime().toMillis().let { millis ->
-                        if (millis > 0) Date(millis) else null
-                    }
-                }.getOrNull()
-
                 FileItem(
                     uri = Uri.fromFile(childFile),
                     name = childFile.name,
@@ -534,7 +698,7 @@ class FileHelper @Inject constructor(
                     lastModified = Date(
                         runCatching { childFile.lastModified() }.getOrNull()?.takeIf { it > 0L } ?: 0L
                     ),
-                    createdAt = createdAt,
+                    createdAt = null,
                     mimeType = runCatching { getMimeType(childFile) }.getOrNull(),
                     path = childFile.absolutePath,
                     isAccessible = size >= 0L
@@ -718,22 +882,26 @@ class FileHelper @Inject constructor(
     }
 
     /**
-     * Gets the parent content URI
+     * Gets the parent content URI while preserving the granted SAF tree URI authority/root.
      */
     private fun getParentContentUri(uri: Uri): Uri? {
         return try {
-            val documentId = if (DocumentsContract.isTreeUri(uri)) {
-                DocumentsContract.getTreeDocumentId(uri)
-            } else {
-                DocumentsContract.getDocumentId(uri)
-            }
+            val documentId = extractContentDocumentId(uri)
             if (!documentId.contains('/')) {
-                // Already at root
                 return null
             }
 
             val parentId = documentId.substringBeforeLast('/')
-            DocumentsContract.buildTreeDocumentUri(uri.authority, parentId)
+            if (DocumentsContract.isTreeUri(uri)) {
+                val treeId = DocumentsContract.getTreeDocumentId(uri)
+                if (parentId == treeId || parentId.startsWith("$treeId/")) {
+                    DocumentsContract.buildDocumentUriUsingTree(uri, parentId)
+                } else {
+                    DocumentsContract.buildTreeDocumentUri(uri.authority, parentId)
+                }
+            } else {
+                DocumentsContract.buildTreeDocumentUri(uri.authority, parentId)
+            }
         } catch (_: Exception) {
             null
         }
@@ -758,12 +926,7 @@ class FileHelper @Inject constructor(
      */
     private fun getContentUriDisplayPath(uri: Uri): String {
         return try {
-            // Try to resolve the path from DocumentsContract
-            val documentId = if (DocumentsContract.isTreeUri(uri)) {
-                DocumentsContract.getTreeDocumentId(uri)
-            } else {
-                DocumentsContract.getDocumentId(uri)
-            }
+            val documentId = extractContentDocumentId(uri)
 
             // For common providers, extract readable path
             when {

@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">list sayfalama kayması; önceki sonucun next_offset\'u ile sayfalamaya devam edin.</string>
     <string name="agent_tool_manage_todo_param_query">İsteğe bağlı anahtar kelime, görev başlığı, notlar ve etiketlerde arama yapar.</string>
     <string name="agent_tool_unknown_action_with_options">Bilinmeyen işlem: %1$s, kullanılabilir: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Toplu Dosya Yeniden Adlandırma</string>
+    <string name="agent_tool_batch_rename_summary">Önek/sonek, sıra numarası, regex/joker veya uzantı kurallarıyla önizleme ve geri alma destekli toplu adlandırma</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>toplu yeniden adlandır</item>
+        <item>yeniden adlandır</item>
+        <item>sıra numarası</item>
+        <item>uzantı</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Download klasöründeki fotoğrafları IMG_001, IMG_002 olarak adlandır</item>
+        <item>Tüm .JPG uzantılarını .jpg yap</item>
+    </string-array>
+
 </resources>

@@ -1059,4 +1059,18 @@
     <string name="agent_tool_manage_todo_param_offset">Độ lệch phân trang của list; dùng next_offset của kết quả trước để tiếp tục chuyển trang.</string>
     <string name="agent_tool_manage_todo_param_query">Từ khóa tùy chọn, tìm kiếm tiêu đề, ghi chú và thẻ của nhiệm vụ.</string>
     <string name="agent_tool_unknown_action_with_options">Thao tác không xác định: %1$s, khả dụng: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Đổi tên tệp hàng loạt</string>
+    <string name="agent_tool_batch_rename_summary">Đổi tên tệp hàng loạt theo tiền tố/hậu tố, số thứ tự, regex/ký tự đại diện hoặc phần mở rộng có xem trước và hoàn tác</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>đổi tên hàng loạt</item>
+        <item>đổi tên</item>
+        <item>số thứ tự</item>
+        <item>phần mở rộng</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Đổi tên ảnh trong Download thành IMG_001, IMG_002</item>
+        <item>Đổi tất cả đuôi .JPG thành .jpg</item>
+    </string-array>
+
 </resources>

@@ -397,3 +397,62 @@ data class AgentUnzipFileData(
     val items: List<AgentUnzipFileItem>,
 )
 
+@Serializable
+data class AgentBatchRenameParams(
+    val action: String, // "preview", "execute", "undo"
+    val directoryUri: String? = null,
+    val fileUris: List<String>? = null,
+    val globPattern: String? = null,
+    val includeDirectories: Boolean = false,
+    val sortBy: String = "name", // "name", "date", "size"
+    val findPattern: String = "",
+    val replaceWith: String = "",
+    val matchMode: String = "literal", // "literal", "wildcard", "regex"
+    val caseSensitive: Boolean = false,
+    val prefix: String = "",
+    val suffix: String = "",
+    val useSequence: Boolean = false,
+    val sequenceStart: Int = 1,
+    val sequenceStep: Int = 1,
+    val sequencePadding: Int = 3,
+    val sequencePosition: String = "suffix", // "suffix", "prefix", "replace_name"
+    val sequenceSeparator: String = "_",
+    val template: String = "",
+    val extensionMode: String = "keep", // "keep", "replace", "lowercase", "uppercase"
+    val newExtension: String = "",
+    val caseTransform: String = "none", // "none", "lowercase", "uppercase", "title_case"
+    val conflictPolicy: String = "block", // "block", "auto_number", "skip"
+    val batchId: String? = null,
+)
+
+@Serializable
+data class AgentBatchRenameItemData(
+    val oldUri: String,
+    val newUri: String? = null,
+    val oldName: String,
+    val newName: String,
+    val status: String,
+    val conflictReason: String? = null,
+)
+
+@Serializable
+data class AgentBatchRenameData(
+    val action: String,
+    val success: Boolean = true,
+    val directoryUri: String?,
+    val displayPath: String?,
+    val batchId: String? = null,
+    val totalCount: Int,
+    val changedCount: Int,
+    val renamedCount: Int = 0,
+    val failedCount: Int = 0,
+    val unchangedCount: Int = 0,
+    val conflictCount: Int = 0,
+    val invalidCount: Int = 0,
+    val skippedCount: Int = 0,
+    val canExecute: Boolean = false,
+    val patternError: String? = null,
+    val items: List<AgentBatchRenameItemData> = emptyList(),
+    val errors: List<String> = emptyList(),
+)
+

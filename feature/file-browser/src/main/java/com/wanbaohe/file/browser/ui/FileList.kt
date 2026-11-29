@@ -24,26 +24,23 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.file.browser.model.FileItem
 import com.wanbaohe.file.browser.model.FileBrowserViewMode
+import com.wanbaohe.file.browser.model.FileItem
 
 /**
- * List of files with lazy loading and performance optimization
- *
- * @param files The list of files to display
- * @param onItemClick Callback when a file item is clicked
- * @param contentPadding Padding around the list
- * @param modifier Modifier for the composable
+ * List of files with lazy loading, scroll-position restoration per directory, and stable keys.
  */
 @Composable
 fun FileList(
@@ -52,18 +49,35 @@ fun FileList(
     onItemLongClick: ((FileItem) -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     modifier: Modifier = Modifier,
-    viewMode: FileBrowserViewMode = FileBrowserViewMode.LIST
+    viewMode: FileBrowserViewMode = FileBrowserViewMode.LIST,
+    directoryKey: String = "",
+    initialScrollPosition: Pair<Int, Int>? = null,
+    onSaveScrollPosition: ((String, Int, Int) -> Unit)? = null,
 ) {
-    val highlightedIndex = files.indexOfFirst { it.isHighlighted }
+    val highlightedIndex = remember(files) { files.indexOfFirst { it.isHighlighted } }
 
     when (viewMode) {
         FileBrowserViewMode.LIST -> {
-            val listState = rememberLazyListState()
+            val listState = rememberLazyListState(
+                initialFirstVisibleItemIndex = initialScrollPosition?.first ?: 0,
+                initialFirstVisibleItemScrollOffset = initialScrollPosition?.second ?: 0,
+            )
 
-            // Auto-scroll to highlighted item
-            LaunchedEffect(files) {
+            DisposableEffect(directoryKey) {
+                onDispose {
+                    onSaveScrollPosition?.invoke(
+                        directoryKey,
+                        listState.firstVisibleItemIndex,
+                        listState.firstVisibleItemScrollOffset
+                    )
+                }
+            }
+
+            LaunchedEffect(directoryKey, highlightedIndex) {
                 if (highlightedIndex != -1) {
                     listState.animateScrollToItem(highlightedIndex)
+                } else if (initialScrollPosition != null) {
+                    listState.scrollToItem(initialScrollPosition.first, initialScrollPosition.second)
                 }
             }
 
@@ -91,12 +105,26 @@ fun FileList(
         }
 
         FileBrowserViewMode.GRID -> {
-            val gridState = rememberLazyGridState()
+            val gridState = rememberLazyGridState(
+                initialFirstVisibleItemIndex = initialScrollPosition?.first ?: 0,
+                initialFirstVisibleItemScrollOffset = initialScrollPosition?.second ?: 0,
+            )
 
-            // Auto-scroll to highlighted item
-            LaunchedEffect(files) {
+            DisposableEffect(directoryKey) {
+                onDispose {
+                    onSaveScrollPosition?.invoke(
+                        directoryKey,
+                        gridState.firstVisibleItemIndex,
+                        gridState.firstVisibleItemScrollOffset
+                    )
+                }
+            }
+
+            LaunchedEffect(directoryKey, highlightedIndex) {
                 if (highlightedIndex != -1) {
                     gridState.animateScrollToItem(highlightedIndex)
+                } else if (initialScrollPosition != null) {
+                    gridState.scrollToItem(initialScrollPosition.first, initialScrollPosition.second)
                 }
             }
 

@@ -1063,4 +1063,19 @@
     <string name="agent_tool_manage_todo_param_offset">list 分頁偏移；用上一次結果的 next_offset 繼續翻頁。</string>
     <string name="agent_tool_manage_todo_param_query">可選關鍵字，搜尋任務標題、備註和標籤。</string>
     <string name="agent_tool_unknown_action_with_options">未知操作: %1$s，可用: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">批次重新命名檔案</string>
+    <string name="agent_tool_batch_rename_summary">依前綴/後綴、序號、正規表示式/萬用字元或副檔名規則批次重新命名檔案，支援預覽與復原</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>批次重新命名</item>
+        <item>批次改名</item>
+        <item>重新命名</item>
+        <item>序號</item>
+        <item>副檔名</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>把下載目錄裡的圖片批次重新命名為 IMG_001、IMG_002</item>
+        <item>把目前資料夾所有 .JPG 副檔名改成小寫 .jpg</item>
+    </string-array>
+
 </resources>

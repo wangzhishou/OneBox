@@ -25,13 +25,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,18 +45,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileItem
 import com.wanbaohe.file.browser.utils.FileIconProvider
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.wanbaohe.file.browser.utils.MediaExtensionUtils
 
 /**
  * Compact grid item for file/folder.
+ * Uses AsyncImage instead of SubcomposeAsyncImage to avoid subcomposition overhead while scrolling.
  */
 @Composable
 fun FileGridItem(
@@ -90,23 +91,13 @@ fun FileGridItem(
                 extension = item.extension,
                 mimeType = item.mimeType
             )
-
-            // 文件图标与文件夹同一强调色；surfaceContainer 在浅色卡片上几乎看不见
             val tint = MaterialTheme.colorScheme.onPrimaryContainer
+            val isMedia = !item.isDirectory && (
+                MediaExtensionUtils.isImageFile(item.mimeType, item.extension) ||
+                    MediaExtensionUtils.isVideoFile(item.mimeType, item.extension)
+                )
 
-            val isImage = !item.isDirectory && (
-                    item.mimeType?.startsWith("image/") == true || item.extension.lowercase() in setOf(
-                        "jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif", "avif"
-                    )
-                    )
-
-            val isVideo = !item.isDirectory && (
-                    item.mimeType?.startsWith("video/") == true || item.extension.lowercase() in setOf(
-                        "mp4", "mkv", "avi", "mov", "webm", "flv", "wmv", "3gp"
-                    )
-                    )
-
-            if (isImage || isVideo) {
+            if (isMedia) {
                 val context = LocalContext.current
                 val thumbnailRequest = remember(context, item.uri) {
                     ImageRequest.Builder(context)
@@ -116,7 +107,6 @@ fun FileGridItem(
                         .size(216)
                         .build()
                 }
-                // Thumbnail: keep it compact to match other grid cards visually.
                 Box(
                     modifier = Modifier
                         .size(72.dp)
@@ -124,27 +114,17 @@ fun FileGridItem(
                         .background(MaterialTheme.colorScheme.surfaceContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    SubcomposeAsyncImage(
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    AsyncImage(
                         model = thumbnailRequest,
                         contentDescription = stringResource(R.string.cd_file_icon),
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize(),
-                        loading = {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = tint,
-                                modifier = Modifier.size(32.dp)
-                            )
-                        },
-                        error = {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = tint,
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
             } else {

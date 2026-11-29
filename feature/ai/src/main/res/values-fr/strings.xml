@@ -1059,4 +1059,18 @@
     <string name="agent_tool_manage_todo_param_offset">Décalage de pagination pour list ; utilisez le next_offset du dernier résultat pour continuer.</string>
     <string name="agent_tool_manage_todo_param_query">Mot-clé facultatif, recherche dans les titres, notes et étiquettes des tâches.</string>
     <string name="agent_tool_unknown_action_with_options">Opération inconnue : %1$s, disponibles : %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Renommer des fichiers par lot</string>
+    <string name="agent_tool_batch_rename_summary">Renomme des fichiers par préfixe/suffixe, numérotation, regex/joker ou extension avec aperçu et annulation</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>renommage par lot</item>
+        <item>renommer</item>
+        <item>numérotation</item>
+        <item>extension</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Renommer les photos de Download en IMG_001, IMG_002</item>
+        <item>Passer toutes les extensions .JPG en .jpg</item>
+    </string-array>
+
 </resources>

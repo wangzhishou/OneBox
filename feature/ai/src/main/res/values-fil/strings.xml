@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">Offset ng pagination ng list; gamitin ang next_offset ng nakaraang resulta para magpatuloy sa pag-flip ng pahina.</string>
     <string name="agent_tool_manage_todo_param_query">Opsyonal na keyword, naghahanap sa pamagat, tala, at tag ng gawain.</string>
     <string name="agent_tool_unknown_action_with_options">Hindi kilalang operasyon: %1$s, magagamit: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Batch Rename ng mga File</string>
+    <string name="agent_tool_batch_rename_summary">Mag-batch rename ng mga file gamit ang prefix/suffix, sequence, regex/wildcard, o extension na may preview at undo</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>batch rename</item>
+        <item>palitan ng pangalan</item>
+        <item>sequence</item>
+        <item>extension</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Palitan ang mga larawan sa Download ng IMG_001, IMG_002</item>
+        <item>Gawing .jpg ang lahat ng .JPG</item>
+    </string-array>
+
 </resources>

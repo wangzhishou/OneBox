@@ -19,6 +19,8 @@
 
 package com.wanbaohe.file.browser.screen
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.BackHandler
@@ -44,30 +46,24 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -81,71 +77,83 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ConfirmContentDialog
-import com.wanbaohe.base.ui.card.AllFilesAccessPermissionCard
+import androidx.core.content.FileProvider
+import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.utils.content.FileAccessResolver
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFolderPicker
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.hasAllFilesAccess
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.isAllFilesAccessDeclared
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.takePersistablePermission
-import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
-import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
-import com.wanbaohe.file.browser.R
-import com.wanbaohe.file.browser.model.FileBrowserState
-import com.wanbaohe.file.browser.model.FileBrowserViewMode
-import com.wanbaohe.file.browser.model.SortConfig
-import com.wanbaohe.file.browser.model.SortOrder
-import com.wanbaohe.file.browser.model.SortType
-import com.wanbaohe.file.browser.screenLogic.FileBrowserComponent
-import com.wanbaohe.file.browser.ui.EmptyFolderState
-import com.wanbaohe.file.browser.ui.ErrorState
-import com.wanbaohe.file.browser.ui.FileList
-import com.wanbaohe.file.browser.ui.LoadingState
-import com.wanbaohe.file.browser.ui.NoPermissionState
-import com.wanbaohe.file.browser.ui.RecentAccessList
-import com.wanbaohe.file.browser.ui.SearchEmptyState
-import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
+import com.t8rin.imagetoolbox.core.resources.icons.Search
+import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolderCustom
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
-import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileTransfer
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolderCustom
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
+import com.wanbaohe.base.ui.ConfirmContentDialog
+import com.wanbaohe.base.ui.card.AllFilesAccessPermissionCard
+import com.wanbaohe.core.ui.utils.content.FileAccessResolver
+import com.wanbaohe.core.ui.utils.content_pickers.rememberFolderPicker
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.hasAllFilesAccess
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.isAllFilesAccessDeclared
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.takePersistablePermission
+import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
+import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.glass.glassDense
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.file.browser.R
+import com.wanbaohe.file.browser.model.FileBrowserState
+import com.wanbaohe.file.browser.model.FileBrowserViewMode
+import com.wanbaohe.file.browser.model.FileItem
+import com.wanbaohe.file.browser.model.SortConfig
+import com.wanbaohe.file.browser.model.SortOrder
+import com.wanbaohe.file.browser.model.SortType
+import com.wanbaohe.file.browser.screenLogic.FileBrowserComponent
+import com.wanbaohe.file.browser.ui.BatchRenameDialog
+import com.wanbaohe.file.browser.ui.EmptyFolderState
+import com.wanbaohe.file.browser.ui.ErrorState
+import com.wanbaohe.file.browser.ui.FileDetailsDialog
+import com.wanbaohe.file.browser.ui.FileList
+import com.wanbaohe.file.browser.ui.LoadingState
+import com.wanbaohe.file.browser.ui.NoPermissionState
+import com.wanbaohe.file.browser.ui.RecentAccessList
+import com.wanbaohe.file.browser.ui.SearchEmptyState
+import com.wanbaohe.file.browser.utils.MediaExtensionUtils
+import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * File browser main screen
- *
- * @param fileBrowserComponent The file browser component managing the state
- * @param onGoBack Callback to go back from the screen
  */
 @Composable
 fun FileBrowserScreen(
@@ -154,12 +162,17 @@ fun FileBrowserScreen(
 ) {
     val state by fileBrowserComponent.state.collectAsState()
     val sortConfig by fileBrowserComponent.sortConfig.collectAsState()
+    val showHiddenFiles by fileBrowserComponent.showHiddenFiles.collectAsState()
+    val breadcrumbs by fileBrowserComponent.breadcrumbs.collectAsState()
     val isPortrait by isPortraitOrientationAsState()
     val navDestination by fileBrowserComponent.navDestination.collectAsState()
     val currentUri by fileBrowserComponent.currentUri.collectAsState()
     val viewMode by fileBrowserComponent.viewMode.collectAsState()
     val selectionMode by fileBrowserComponent.selectionMode.collectAsState()
     val selectedUris by fileBrowserComponent.selectedUris.collectAsState()
+    val clipboard by fileBrowserComponent.clipboard.collectAsState()
+    val lastUndoBatchId by fileBrowserComponent.lastUndoBatchId.collectAsState()
+    val lastUndoCount by fileBrowserComponent.lastUndoCount.collectAsState()
 
     val context = LocalContext.current
     val isSearchMode = remember { mutableStateOf(false) }
@@ -173,11 +186,7 @@ fun FileBrowserScreen(
     )
     val coroutineScope = rememberCoroutineScope()
 
-    /*
-     * 分区存储下读不到的非媒体文件（列表里显示「—」的那几个）：点它先请用户授权
-     * 这个目录，拿到 SAF 的持久授权后浏览器整体切到该目录的 tree 视图，之后都能开。
-     */
-    val openItem: (com.wanbaohe.file.browser.model.FileItem) -> Unit = { item ->
+    val openItem: (FileItem) -> Unit = { item ->
         if (item.isAccessible) {
             fileBrowserComponent.onItemClick(item)
         } else {
@@ -185,53 +194,93 @@ fun FileBrowserScreen(
         }
     }
 
-    /*
-     * Google 渠道没有 MANAGE_EXTERNAL_STORAGE，分区存储会把文档/压缩包这类非媒体文件
-     * 从 File.listFiles() 里直接过滤掉，目录看起来是空的。这种情况不能只显示
-     * "空文件夹"，否则用户既没权限也没解释 —— 空态里要给 SAF 选目录的入口。
-     * 声明了权限但还没授权的渠道由顶部的授权卡片负责引导，这里不重复。
-     */
     val storageListingRestricted = remember(context, currentUri) {
-        // 根目录只列目录，不摆这条提示；进了具体文件夹才提醒
         currentUri != null &&
-                !context.isAllFilesAccessDeclared() &&
-                !context.hasAllFilesAccess() &&
-                (currentUri == null || currentUri?.scheme == "file") &&
-                // App 自己的目录（files / cache / Android/data/<pkg>）不受分区存储影响，别提示
-                !isAppOwnedPath(context, currentUri)
+            !context.isAllFilesAccessDeclared() &&
+            !context.hasAllFilesAccess() &&
+            currentUri?.scheme == "file" &&
+            !isAppOwnedPath(context, currentUri)
     }
 
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showClearRecentsDialog = remember { mutableStateOf(false) }
     val showRenameDialog = remember { mutableStateOf(false) }
+    val showNewFolderDialog = remember { mutableStateOf(false) }
+    val newFolderInput = remember { mutableStateOf("") }
     val renameInput = remember { mutableStateOf("") }
+    val batchRenameTargets = remember { mutableStateOf<List<FileItem>?>(null) }
+    val detailsTarget = remember { mutableStateOf<FileItem?>(null) }
     val errorMessage = remember { mutableStateOf<String?>(null) }
 
-    // Reset renameInput when selection changes (single selection rename default).
-    LaunchedEffect(selectedUris) {
-        if (selectedUris.size == 1) {
-            val single =
-                (state as? FileBrowserState.Success)?.files?.firstOrNull { it.uri in selectedUris }
-            renameInput.value = single?.name.orEmpty()
-        } else {
-            renameInput.value = ""
-        }
-    }
-
-    val deleteNamesText = remember(state, selectedUris) {
-        val names = (state as? FileBrowserState.Success)
+    val selectedItems = remember(state, selectedUris) {
+        (state as? FileBrowserState.Success)
             ?.files
             ?.filter { it.uri in selectedUris }
-            ?.map { it.name }
             .orEmpty()
-        names
+    }
+
+    val selectedTotalBytes = remember(selectedItems) {
+        selectedItems.filter { !it.isDirectory && it.size > 0L }.sumOf { it.size }
+    }
+
+    LaunchedEffect(selectedItems) {
+        renameInput.value = selectedItems.singleOrNull()?.name.orEmpty()
+    }
+
+    val deleteNamesText = remember(selectedItems) { selectedItems.map { it.name } }
+    val directoryKey = remember(currentUri, navDestination) {
+        "${navDestination.name}:${currentUri?.toString() ?: "root"}"
+    }
+
+    val renderSelectionBar: @Composable () -> Unit = {
+        val singleSelected = selectedItems.singleOrNull()
+        val canOpenWith = singleSelected != null && !singleSelected.isDirectory
+        val canShare = selectedItems.any { !it.isDirectory }
+        SelectionActionBar(
+            selectedCount = selectedUris.size,
+            canOpenWith = canOpenWith,
+            canShare = canShare,
+            canShowDetails = singleSelected != null,
+            onClearSelection = fileBrowserComponent::exitSelectionMode,
+            onInvertSelection = fileBrowserComponent::invertSelection,
+            onOpenWith = fileBrowserComponent::openSelectedWithSystemChooser,
+            onShare = { shareSelectedFiles(context, selectedItems) },
+            onCopy = {
+                val count = selectedUris.size
+                fileBrowserComponent.copySelectedToClipboard()
+                ActionUtils.showToast(context.getString(R.string.clipboard_copy_status, count))
+            },
+            onMove = {
+                val count = selectedUris.size
+                fileBrowserComponent.cutSelectedToClipboard()
+                ActionUtils.showToast(context.getString(R.string.clipboard_move_status, count))
+            },
+            onRename = {
+                if (selectedItems.size == 1) {
+                    showRenameDialog.value = true
+                } else if (selectedItems.size > 1) {
+                    batchRenameTargets.value = selectedItems
+                }
+            },
+            onDetails = { detailsTarget.value = singleSelected },
+            onDelete = { showDeleteDialog.value = true },
+        )
     }
 
     BaseScreen(
         title = {
             if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
+                val titleText = if (selectedTotalBytes > 0L) {
+                    stringResource(
+                        R.string.selected_count_with_size,
+                        selectedUris.size,
+                        MediaExtensionUtils.formatBytes(selectedTotalBytes)
+                    )
+                } else {
+                    stringResource(R.string.selected_count, selectedUris.size)
+                }
                 Text(
-                    text = stringResource(R.string.selected_count, selectedUris.size),
+                    text = titleText,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1
                 )
@@ -263,7 +312,6 @@ fun FileBrowserScreen(
             }
         },
         actions = {
-            // Selection mode: show select all and exit buttons in top bar
             if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
                 IconButton(onClick = fileBrowserComponent::selectAll) {
                     Icon(
@@ -290,14 +338,6 @@ fun FileBrowserScreen(
                 }
             }
 
-            IconButton(onClick = { folderPicker.pickFolder() }) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolderCustom,
-                    contentDescription = stringResource(R.string.open_folder),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
             IconButton(
                 onClick = {
                     if (isSearchMode.value) {
@@ -315,6 +355,67 @@ fun FileBrowserScreen(
                     )
                 )
             }
+
+            var showMoreMenu by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { showMoreMenu = true }) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                        contentDescription = stringResource(com.shifenmiao.core.R.string.open_menu),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                EnhancedDropdownMenu(
+                    expanded = showMoreMenu,
+                    onDismissRequest = { showMoreMenu = false }
+                ) {
+                    if (navDestination != FileBrowserComponent.NavDestination.RECENTS) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_new_folder)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.CreateNewFolder,
+                                    contentDescription = null
+                                )
+                            },
+                            onClick = {
+                                showMoreMenu = false
+                                newFolderInput.value = ""
+                                showNewFolderDialog.value = true
+                            }
+                        )
+                        val currentFiles = (state as? FileBrowserState.Success)?.files.orEmpty()
+                        if (currentFiles.isNotEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_batch_rename)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DriveFileRenameOutline,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    showMoreMenu = false
+                                    batchRenameTargets.value = currentFiles
+                                }
+                            )
+                        }
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.open_folder)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolderCustom,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            showMoreMenu = false
+                            folderPicker.pickFolder()
+                        }
+                    )
+                }
+            }
         },
         onGoBack = {
             if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
@@ -326,17 +427,20 @@ fun FileBrowserScreen(
         isBackHandler = false,
         showNavigationBarsPadding = false
     ) {
-        // Navigation toolbar with breadcrumb, view mode toggle, and sort options
-        if (selectionMode == FileBrowserComponent.SelectionMode.NONE) {
+        if (selectionMode == FileBrowserComponent.SelectionMode.NONE &&
+            navDestination != FileBrowserComponent.NavDestination.RECENTS
+        ) {
             NavigationToolbar(
-                breadcrumbs = fileBrowserComponent.getBreadcrumbs(),
+                breadcrumbs = breadcrumbs,
                 onBreadcrumbClick = fileBrowserComponent::navigateToUri,
                 canNavigateUp = currentUri != null,
                 onNavigateUp = fileBrowserComponent::navigateUp,
                 viewMode = viewMode,
                 onToggleViewMode = fileBrowserComponent::toggleViewMode,
                 sortConfig = sortConfig,
-                onSortTypeChange = fileBrowserComponent::changeSortType
+                onSortTypeChange = fileBrowserComponent::changeSortType,
+                showHiddenFiles = showHiddenFiles,
+                onToggleShowHiddenFiles = fileBrowserComponent::toggleShowHiddenFiles,
             )
             AllFilesAccessPermissionCard(
                 modifier = Modifier.padding(
@@ -346,7 +450,6 @@ fun FileBrowserScreen(
             )
         }
 
-        // Search input
         AnimatedVisibility(
             visible = isSearchMode.value,
             enter = expandVertically(),
@@ -374,7 +477,47 @@ fun FileBrowserScreen(
             )
         }
 
-        // Content + bottom bars.
+        val activeBanners: @Composable () -> Unit = {
+            val activeClip = clipboard
+            if (activeClip != null &&
+                selectionMode == FileBrowserComponent.SelectionMode.NONE &&
+                navDestination != FileBrowserComponent.NavDestination.RECENTS
+            ) {
+                ClipboardPasteBar(
+                    clipboard = activeClip,
+                    onPaste = {
+                        coroutineScope.launch {
+                            fileBrowserComponent.pasteClipboardToCurrentDir().fold(
+                                onSuccess = { count ->
+                                    ActionUtils.showToast(context.getString(R.string.paste_success, count))
+                                },
+                                onFailure = { errorMessage.value = it.message }
+                            )
+                        }
+                    },
+                    onCancel = fileBrowserComponent::clearClipboard,
+                )
+            }
+            if (lastUndoBatchId != null && lastUndoCount > 0) {
+                BatchRenameUndoBar(
+                    renamedCount = lastUndoCount,
+                    onUndo = {
+                        coroutineScope.launch {
+                            val res = fileBrowserComponent.undoLastBatchRename()
+                            if (res.failedCount == 0) {
+                                ActionUtils.showToast(
+                                    context.getString(R.string.batch_rename_undone, res.renamedCount)
+                                )
+                            } else {
+                                errorMessage.value = res.errors.firstOrNull()
+                            }
+                        }
+                    },
+                    onDismiss = fileBrowserComponent::dismissUndoBanner,
+                )
+            }
+        }
+
         if (isPortrait) {
             FileBrowserContent(
                 state = state,
@@ -386,41 +529,16 @@ fun FileBrowserScreen(
                 viewMode = viewMode,
                 searchQuery = if (isSearchMode.value) searchQuery.value else "",
                 storageListingRestricted = storageListingRestricted,
-                onPickFolder = { folderPicker.pickFolder(initialFolderUri(context, currentUri)) }
+                onPickFolder = { folderPicker.pickFolder(initialFolderUri(context, currentUri)) },
+                directoryKey = directoryKey,
+                initialScrollPosition = fileBrowserComponent.getScrollPosition(directoryKey),
+                onSaveScrollPosition = fileBrowserComponent::saveScrollPosition,
             )
 
+            activeBanners()
+
             if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
-                val canOpenWith = selectedUris.size == 1 &&
-                        (state as? FileBrowserState.Success)?.files?.firstOrNull { it.uri in selectedUris }?.isDirectory == false
-                SelectionActionBar(
-                    selectedCount = selectedUris.size,
-                    canRename = selectedUris.size == 1,
-                    canOpenWith = canOpenWith,
-                    onClearSelection = fileBrowserComponent::exitSelectionMode,
-                    onDelete = { showDeleteDialog.value = true },
-                    onRename = { showRenameDialog.value = true },
-                    onCopy = {
-                        val dest = fileBrowserComponent.getWorkspaceRootUriOrNull()
-                        if (dest != null) {
-                            coroutineScope.launch {
-                                fileBrowserComponent.copySelectedTo(dest).onFailure {
-                                    errorMessage.value = it.message
-                                }
-                            }
-                        }
-                    },
-                    onMove = {
-                        val dest = fileBrowserComponent.getWorkspaceRootUriOrNull()
-                        if (dest != null) {
-                            coroutineScope.launch {
-                                fileBrowserComponent.moveSelectedTo(dest).onFailure {
-                                    errorMessage.value = it.message
-                                }
-                            }
-                        }
-                    },
-                    onOpenWith = fileBrowserComponent::openSelectedWithSystemChooser
-                )
+                renderSelectionBar()
             } else {
                 FileBrowserBottomBar(
                     current = navDestination,
@@ -430,7 +548,6 @@ fun FileBrowserScreen(
                 )
             }
         } else {
-            // Landscape keeps rail, but still show fixed selection action bar at bottom of the right pane.
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -442,9 +559,7 @@ fun FileBrowserScreen(
                     onRecents = fileBrowserComponent::openRecents,
                     onWorkspace = fileBrowserComponent::openWorkspace
                 )
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                ) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     FileBrowserContent(
                         state = state,
                         onItemClick = openItem,
@@ -455,41 +570,16 @@ fun FileBrowserScreen(
                         viewMode = viewMode,
                         searchQuery = if (isSearchMode.value) searchQuery.value else "",
                         storageListingRestricted = storageListingRestricted,
-                        onPickFolder = { folderPicker.pickFolder(initialFolderUri(context, currentUri)) }
+                        onPickFolder = { folderPicker.pickFolder(initialFolderUri(context, currentUri)) },
+                        directoryKey = directoryKey,
+                        initialScrollPosition = fileBrowserComponent.getScrollPosition(directoryKey),
+                        onSaveScrollPosition = fileBrowserComponent::saveScrollPosition,
                     )
 
+                    activeBanners()
+
                     if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
-                        val canOpenWith = selectedUris.size == 1 &&
-                                (state as? FileBrowserState.Success)?.files?.firstOrNull { it.uri in selectedUris }?.isDirectory == false
-                        SelectionActionBar(
-                            selectedCount = selectedUris.size,
-                            canRename = selectedUris.size == 1,
-                            canOpenWith = canOpenWith,
-                            onClearSelection = fileBrowserComponent::exitSelectionMode,
-                            onDelete = { showDeleteDialog.value = true },
-                            onRename = { showRenameDialog.value = true },
-                            onCopy = {
-                                val dest = fileBrowserComponent.getWorkspaceRootUriOrNull()
-                                if (dest != null) {
-                                    coroutineScope.launch {
-                                        fileBrowserComponent.copySelectedTo(dest).onFailure {
-                                            errorMessage.value = it.message
-                                        }
-                                    }
-                                }
-                            },
-                            onMove = {
-                                val dest = fileBrowserComponent.getWorkspaceRootUriOrNull()
-                                if (dest != null) {
-                                    coroutineScope.launch {
-                                        fileBrowserComponent.moveSelectedTo(dest).onFailure {
-                                            errorMessage.value = it.message
-                                        }
-                                    }
-                                }
-                            },
-                            onOpenWith = fileBrowserComponent::openSelectedWithSystemChooser
-                        )
+                        renderSelectionBar()
                     }
                 }
             }
@@ -498,8 +588,6 @@ fun FileBrowserScreen(
 
     if (showDeleteDialog.value) {
         val expanded = remember { mutableStateOf(false) }
-
-        // Preview + full list text
         val previewNames = deleteNamesText.take(8)
         val showExpandToggle = deleteNamesText.size > previewNames.size
 
@@ -521,9 +609,7 @@ fun FileBrowserScreen(
                 }
                 showDeleteDialog.value = false
             },
-            onDismiss = {
-                showDeleteDialog.value = false
-            },
+            onDismiss = { showDeleteDialog.value = false },
             showDialog = showDeleteDialog.value
         ) {
             Column(
@@ -538,8 +624,6 @@ fun FileBrowserScreen(
 
                 if (deleteNamesText.isNotEmpty()) {
                     val namesToShow = if (expanded.value) deleteNamesText else previewNames
-
-                    // Scrollable name list when expanded; otherwise show compact list.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -564,7 +648,6 @@ fun FileBrowserScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-
                             if (!expanded.value && showExpandToggle) {
                                 item {
                                     Text(
@@ -578,20 +661,20 @@ fun FileBrowserScreen(
                     }
 
                     if (showExpandToggle) {
-                        TextButton(
-                            onClick = { expanded.value = !expanded.value }
-                        ) {
+                        TextButton(onClick = { expanded.value = !expanded.value }) {
                             Icon(
-                                imageVector = if (expanded.value) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
+                                imageVector = if (expanded.value) {
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess
+                                } else {
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore
+                                },
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (expanded.value) {
-                                    stringResource(R.string.collapse)
-                                } else {
-                                    stringResource(R.string.expand)
-                                }
+                                text = stringResource(
+                                    if (expanded.value) R.string.collapse else R.string.expand
+                                )
                             )
                         }
                     }
@@ -633,6 +716,71 @@ fun FileBrowserScreen(
                     Text(stringResource(R.string.dialog_cancel))
                 }
             }
+        )
+    }
+
+    if (showNewFolderDialog.value) {
+        EnhancedAlertDialog(
+            visible = true,
+            onDismissRequest = { showNewFolderDialog.value = false },
+            title = { Text(stringResource(R.string.dialog_new_folder_title)) },
+            text = {
+                GlassOutlinedTextField(
+                    value = newFolderInput.value,
+                    onValueChange = { newFolderInput.value = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.dialog_new_folder_hint)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newFolderInput.value.isNotBlank(),
+                    onClick = {
+                        showNewFolderDialog.value = false
+                        coroutineScope.launch {
+                            fileBrowserComponent.createFolder(newFolderInput.value)
+                                .onFailure { errorMessage.value = it.message }
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.dialog_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNewFolderDialog.value = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
+        )
+    }
+
+    val activeBatchTargets = batchRenameTargets.value
+    if (activeBatchTargets != null) {
+        BatchRenameDialog(
+            targetItems = activeBatchTargets,
+            buildPlan = { rule, excluded ->
+                fileBrowserComponent.buildBatchRenamePlan(activeBatchTargets, rule, excluded)
+            },
+            onConfirm = { plan ->
+                batchRenameTargets.value = null
+                coroutineScope.launch {
+                    val result = fileBrowserComponent.executeBatchRename(plan, activeBatchTargets)
+                    if (result.failedCount > 0) {
+                        errorMessage.value = result.errors.firstOrNull()
+                    }
+                }
+            },
+            onDismiss = { batchRenameTargets.value = null }
+        )
+    }
+
+    val activeDetails = detailsTarget.value
+    if (activeDetails != null) {
+        FileDetailsDialog(
+            item = activeDetails,
+            loadCreatedAt = { fileBrowserComponent.getCreatedAt(activeDetails.uri) },
+            onDismiss = { detailsTarget.value = null }
         )
     }
 
@@ -681,7 +829,6 @@ fun FileBrowserScreen(
             fileBrowserComponent.exitSelectionMode()
             return@BackHandler
         }
-        // 返回键触发时，如果在子目录中，先返回上一级目录
         if (currentUri != null) {
             fileBrowserComponent.navigateUp()
             return@BackHandler
@@ -690,29 +837,129 @@ fun FileBrowserScreen(
     }
 }
 
-/**
- * Navigation toolbar showing breadcrumb, view mode toggle, and sort options.
- * Placed below the title bar for a flat, modern UI experience.
- */
-/**
- * 深路径的面包屑只留尾部。
- *
- * 整条路径横向排列时会一直向右滚，左边被裁成 "wnload / …"，既看不出省略也没有
- * 可读的层级。这里压成 "… / 父目录 / 当前目录"：省略号可以点，跳回被折叠的上一层。
- */
+private fun shareSelectedFiles(context: Context, items: List<FileItem>) {
+    val files = items.filter { !it.isDirectory }
+    if (files.isEmpty()) return
+    val authority = "${context.packageName}.fileprovider"
+    val uris = ArrayList<Uri>(files.size)
+    for (item in files) {
+        val shareUri = if (item.uri.scheme == "file") {
+            val path = item.uri.path ?: continue
+            runCatching { FileProvider.getUriForFile(context, authority, File(path)) }.getOrNull()
+        } else {
+            item.uri
+        }
+        if (shareUri != null) uris += shareUri
+    }
+    if (uris.isEmpty()) return
+
+    val intent = if (uris.size == 1) {
+        Intent(Intent.ACTION_SEND).apply {
+            type = files.first().mimeType ?: "*/*"
+            putExtra(Intent.EXTRA_STREAM, uris.first())
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    } else {
+        Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "*/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.action_share)))
+    }
+}
+
+@Composable
+private fun ClipboardPasteBar(
+    clipboard: FileBrowserComponent.ClipboardState,
+    onPaste: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AppTheme.dimens.paddingNormal, vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(
+                    if (clipboard.action == FileBrowserComponent.ClipboardAction.COPY) {
+                        R.string.clipboard_copy_status
+                    } else {
+                        R.string.clipboard_move_status
+                    },
+                    clipboard.uris.size
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onCancel) {
+                Text(stringResource(R.string.dialog_cancel))
+            }
+            TextButton(onClick = onPaste) {
+                Text(stringResource(R.string.action_paste))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BatchRenameUndoBar(
+    renamedCount: Int,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AppTheme.dimens.paddingNormal, vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.batch_rename_done_undo, renamedCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onUndo) {
+                Text(stringResource(R.string.batch_rename_undo))
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.dialog_cancel),
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
 private fun shortenBreadcrumbs(
-    breadcrumbs: List<Pair<String, android.net.Uri?>>
-): List<Pair<String, android.net.Uri?>> {
+    breadcrumbs: List<Pair<String, Uri?>>
+): List<Pair<String, Uri?>> {
     if (breadcrumbs.size <= MAX_BREADCRUMB_SEGMENTS) {
         return breadcrumbs.map { (name, uri) -> name.truncateSegment() to uri }
     }
     val tail = breadcrumbs.takeLast(MAX_BREADCRUMB_SEGMENTS - 1)
     val hiddenParent = breadcrumbs[breadcrumbs.size - tail.size - 1]
     return listOf("…" to hiddenParent.second) +
-            tail.map { (name, uri) -> name.truncateSegment() to uri }
+        tail.map { (name, uri) -> name.truncateSegment() to uri }
 }
 
-/** 单个目录名过长时自己省掉结尾，保证三段以内一定能塞进一行 */
 private fun String.truncateSegment(maxLength: Int = 18): String =
     if (length <= maxLength) this else take(maxLength - 1) + "…"
 
@@ -720,14 +967,16 @@ private const val MAX_BREADCRUMB_SEGMENTS = 3
 
 @Composable
 private fun NavigationToolbar(
-    breadcrumbs: List<Pair<String, android.net.Uri?>>,
-    onBreadcrumbClick: (android.net.Uri?) -> Unit,
+    breadcrumbs: List<Pair<String, Uri?>>,
+    onBreadcrumbClick: (Uri?) -> Unit,
     canNavigateUp: Boolean,
     onNavigateUp: () -> Unit,
     viewMode: FileBrowserViewMode,
     onToggleViewMode: () -> Unit,
     sortConfig: SortConfig,
     onSortTypeChange: (SortType) -> Unit,
+    showHiddenFiles: Boolean,
+    onToggleShowHiddenFiles: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -735,7 +984,6 @@ private fun NavigationToolbar(
     val iconSize = 16.dp
     val visibleBreadcrumbs = remember(breadcrumbs) { shortenBreadcrumbs(breadcrumbs) }
 
-    // 面包屑保持单行横向滚动;路径超长时自动滚到末尾,保证当前目录始终可见
     LaunchedEffect(visibleBreadcrumbs) {
         withFrameNanos { }
         scrollState.scrollTo(scrollState.maxValue)
@@ -748,11 +996,8 @@ private fun NavigationToolbar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        // Up navigation button - only show when can navigate up
         if (canNavigateUp) {
-            IconButton(
-                onClick = onNavigateUp
-            ) {
+            IconButton(onClick = onNavigateUp) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward,
                     contentDescription = stringResource(R.string.cd_navigate_up),
@@ -761,10 +1006,7 @@ private fun NavigationToolbar(
                 )
             }
         } else {
-            IconButton(
-                onClick = { },
-                enabled = false
-            ) {
+            IconButton(onClick = { }, enabled = false) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApp,
                     contentDescription = stringResource(R.string.cd_navigate_up),
@@ -774,7 +1016,6 @@ private fun NavigationToolbar(
             }
         }
 
-        // Breadcrumb path (takes remaining space)
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -783,7 +1024,6 @@ private fun NavigationToolbar(
         ) {
             visibleBreadcrumbs.forEachIndexed { index, (name, uri) ->
                 val isLast = index == visibleBreadcrumbs.size - 1
-
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyMedium,
@@ -797,22 +1037,18 @@ private fun NavigationToolbar(
                         .clickable(enabled = !isLast) { onBreadcrumbClick(uri) }
                         .padding(horizontal = 2.dp, vertical = 4.dp)
                 )
-
                 if (!isLast) {
                     Text(
                         text = "/",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 2.dp)
                     )
                 }
             }
         }
 
-        // View mode toggle
-        IconButton(
-            onClick = onToggleViewMode,
-        ) {
+        IconButton(onClick = onToggleViewMode) {
             Icon(
                 imageVector = if (viewMode == FileBrowserViewMode.LIST) {
                     com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures
@@ -828,12 +1064,8 @@ private fun NavigationToolbar(
             )
         }
 
-        // Sort dropdown
         Box {
-            // Sort button with unified style
-            TextButton(
-                onClick = { sortMenuExpanded = true },
-            ) {
+            TextButton(onClick = { sortMenuExpanded = true }) {
                 Icon(
                     imageVector = if (sortConfig.order == SortOrder.ASCENDING) {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward
@@ -857,7 +1089,6 @@ private fun NavigationToolbar(
                 )
             }
 
-            // Dropdown menu
             EnhancedDropdownMenu(
                 expanded = sortMenuExpanded,
                 onDismissRequest = { sortMenuExpanded = false }
@@ -900,18 +1131,29 @@ private fun NavigationToolbar(
                         } else null
                     )
                 }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_show_hidden)) },
+                    onClick = {
+                        onToggleShowHiddenFiles()
+                        sortMenuExpanded = false
+                    },
+                    trailingIcon = if (showHiddenFiles) {
+                        {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    } else null
+                )
             }
         }
-
     }
 }
 
-
-/**
- * 这个目录是不是 App 自己的（files / cache / Android/data/<pkg>）。
- * 这些位置不受分区存储限制，一直能完整读，不需要提示授权。
- */
-private fun isAppOwnedPath(context: android.content.Context, uri: Uri?): Boolean {
+private fun isAppOwnedPath(context: Context, uri: Uri?): Boolean {
     val path = uri?.takeIf { it.scheme == "file" }?.path ?: return false
     val own = listOfNotNull(
         context.getExternalFilesDir(null)?.path,
@@ -921,27 +1163,17 @@ private fun isAppOwnedPath(context: android.content.Context, uri: Uri?): Boolean
     return own.any { path == it || path.startsWith("$it/") }
 }
 
-/**
- * SAF 目录选择器的初始定位：停在用户正在看的目录上。
- * file:// 目录委托公共的 [FileAccessResolver.initialFolderTreeUri]——它按"文件路径
- * 取父目录"定位，这里给当前目录补一个占位段，定位正好回落到当前目录本身；
- * SAF tree 视图把 tree 形态转成 document 形态（tree 形态会被 DocumentsUI 静默忽略）。
- * 翻不出来就给 null，选择器退回默认位置。
- */
-private fun initialFolderUri(context: android.content.Context, uri: Uri?): Uri? {
-    when {
-        uri == null -> return null
-        uri.scheme == "file" -> return FileAccessResolver(context).initialFolderTreeUri("$uri/.")
-        DocumentsContract.isTreeUri(uri) -> return runCatching {
+private fun initialFolderUri(context: Context, uri: Uri?): Uri? {
+    return when {
+        uri == null -> null
+        uri.scheme == "file" -> FileAccessResolver(context).initialFolderTreeUri("$uri/.")
+        DocumentsContract.isTreeUri(uri) -> runCatching {
             DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
         }.getOrNull()
-        else -> return uri
+        else -> uri
     }
 }
 
-/**
- * 列表顶上的提示条：这个目录里有读不到的文件（分区存储没授权），点按钮授权整个目录。
- */
 @Composable
 private fun RestrictedStorageHint(onPickFolder: () -> Unit) {
     GlassCard(
@@ -973,21 +1205,21 @@ private fun RestrictedStorageHint(onPickFolder: () -> Unit) {
     }
 }
 
-/**
- * File browser content area
- */
 @Composable
 private fun ColumnScope.FileBrowserContent(
     state: FileBrowserState,
-    onItemClick: (com.wanbaohe.file.browser.model.FileItem) -> Unit,
-    onItemLongClick: ((com.wanbaohe.file.browser.model.FileItem) -> Unit)? = null,
+    onItemClick: (FileItem) -> Unit,
+    onItemLongClick: ((FileItem) -> Unit)? = null,
     onRetry: () -> Unit,
     isPortrait: Boolean,
-    onRecentClick: ((android.net.Uri) -> Unit)? = null,
+    onRecentClick: ((Uri) -> Unit)? = null,
     viewMode: FileBrowserViewMode = FileBrowserViewMode.LIST,
     searchQuery: String = "",
     storageListingRestricted: Boolean = false,
     onPickFolder: (() -> Unit)? = null,
+    directoryKey: String = "",
+    initialScrollPosition: Pair<Int, Int>? = null,
+    onSaveScrollPosition: ((String, Int, Int) -> Unit)? = null,
 ) {
     val horizontalPadding = if (isPortrait) 16.dp else 8.dp
     val contentPadding = PaddingValues(
@@ -998,31 +1230,25 @@ private fun ColumnScope.FileBrowserContent(
     )
 
     when (state) {
-        is FileBrowserState.Idle -> {
-            LoadingState()
-        }
-
-        is FileBrowserState.Loading -> {
-            LoadingState()
-        }
+        is FileBrowserState.Idle, is FileBrowserState.Loading -> LoadingState()
 
         is FileBrowserState.Success -> {
-            val filteredFiles = if (searchQuery.isBlank()) {
-                state.files
-            } else {
-                val q = searchQuery.trim()
-                state.files.filter { it.name.contains(q, ignoreCase = true) }
+            val filteredFiles = remember(state.files, searchQuery) {
+                if (searchQuery.isBlank()) {
+                    state.files
+                } else {
+                    val q = searchQuery.trim()
+                    state.files.filter { it.name.contains(q, ignoreCase = true) }
+                }
             }
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                /*
-                 * 分区存储受限时，文档在 readdir 阶段就被系统藏掉了，列表里只剩图片，
-                 * 而且不会报错；有条目读不到元数据（stat 被拒）时也一样。两种情况都在
-                 * 列表顶上摆一条"授权这个文件夹"，点开就是 SAF 的目录选择器。
-                 */
-                val hiddenDocuments = storageListingRestricted && state.files.any { !it.isDirectory }
-                if ((hiddenDocuments || state.files.any { !it.isAccessible }) && onPickFolder != null) {
+            Column(modifier = Modifier.weight(1f)) {
+                val hiddenDocuments = remember(storageListingRestricted, state.files) {
+                    storageListingRestricted && state.files.any { !it.isDirectory }
+                }
+                val hasInaccessible = remember(state.files) {
+                    state.files.any { !it.isAccessible }
+                }
+                if ((hiddenDocuments || hasInaccessible) && onPickFolder != null) {
                     RestrictedStorageHint(onPickFolder = onPickFolder)
                 }
                 if (filteredFiles.isEmpty() && searchQuery.isNotBlank()) {
@@ -1033,7 +1259,10 @@ private fun ColumnScope.FileBrowserContent(
                         onItemClick = onItemClick,
                         onItemLongClick = onItemLongClick,
                         contentPadding = contentPadding,
-                        viewMode = viewMode
+                        viewMode = viewMode,
+                        directoryKey = directoryKey,
+                        initialScrollPosition = initialScrollPosition,
+                        onSaveScrollPosition = onSaveScrollPosition,
                     )
                 }
             }
@@ -1056,17 +1285,13 @@ private fun ColumnScope.FileBrowserContent(
         }
 
         is FileBrowserState.NoPermission -> {
-            NoPermissionState(
-                modifier = Modifier.weight(1f)
-            )
+            NoPermissionState(modifier = Modifier.weight(1f))
         }
 
         is FileBrowserState.Recents -> {
             RecentAccessList(
                 items = state.items,
-                onItemClick = { uri ->
-                    onRecentClick?.invoke(uri)
-                },
+                onItemClick = { uri -> onRecentClick?.invoke(uri) },
                 viewMode = viewMode,
                 contentPadding = contentPadding,
                 modifier = Modifier
@@ -1148,7 +1373,7 @@ private fun FileBrowserRail(
     onWorkspace: () -> Unit
 ) {
     NavigationRail(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = Color.Transparent,
         modifier = Modifier.glassBackground(
             GlassStyle.Medium,
             MaterialTheme.shapes.extraSmall,
@@ -1166,7 +1391,6 @@ private fun FileBrowserRail(
             },
             label = { Text(stringResource(R.string.nav_home)) }
         )
-
         NavigationRailItem(
             selected = current == FileBrowserComponent.NavDestination.RECENTS,
             onClick = onRecents,
@@ -1178,7 +1402,6 @@ private fun FileBrowserRail(
             },
             label = { Text(stringResource(R.string.nav_recents)) }
         )
-
         NavigationRailItem(
             selected = current == FileBrowserComponent.NavDestination.WORKSPACE,
             onClick = onWorkspace,
@@ -1196,111 +1419,134 @@ private fun FileBrowserRail(
 @Composable
 private fun SelectionActionBar(
     selectedCount: Int,
-    canRename: Boolean,
     canOpenWith: Boolean,
+    canShare: Boolean,
+    canShowDetails: Boolean,
     onClearSelection: () -> Unit,
-    onDelete: () -> Unit,
-    onRename: () -> Unit,
+    onInvertSelection: () -> Unit,
+    onOpenWith: () -> Unit,
+    onShare: () -> Unit,
     onCopy: () -> Unit,
     onMove: () -> Unit,
-    onOpenWith: () -> Unit,
+    onRename: () -> Unit,
+    onDetails: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    GlassSurface(
-        color = MaterialTheme.colorScheme.surface,
-        borderWidth = 0.dp,
+    Box(
         modifier = modifier
             .fillMaxWidth()
+            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
             .navigationBarsPadding()
             .imePadding()
-            .padding(bottom = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        LazyRow(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .horizontalScroll(rememberScrollState())
         ) {
-            item {
-                ActionChip(
-                    label = stringResource(R.string.cd_clear_selection),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule,
-                    enabled = true,
-                    onClick = onClearSelection
-                )
-            }
-            item {
-                ActionChip(
-                    label = stringResource(R.string.open_with),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
-                    enabled = canOpenWith,
-                    onClick = onOpenWith
-                )
-            }
-            item {
-                ActionChip(
-                    label = stringResource(R.string.action_move),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileTransfer,
-                    enabled = selectedCount > 0,
-                    onClick = onMove
-                )
-            }
-            item {
-                ActionChip(
-                    label = stringResource(R.string.action_delete),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                    enabled = selectedCount > 0,
-                    onClick = onDelete
-                )
-            }
-            item {
-                ActionChip(
-                    label = stringResource(R.string.action_rename),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                    enabled = canRename,
-                    onClick = onRename
-                )
-            }
-            item {
-                ActionChip(
-                    label = stringResource(R.string.action_copy),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                    enabled = selectedCount > 0,
-                    onClick = onCopy
-                )
-            }
+            SelectionToolItem(
+                label = stringResource(R.string.action_invert_selection),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.SelectAll,
+                enabled = true,
+                onClick = onInvertSelection
+            )
+            SelectionToolItem(
+                label = stringResource(
+                    if (selectedCount > 1) R.string.action_batch_rename else R.string.action_rename
+                ),
+                icon = if (selectedCount > 1) {
+                    Icons.Outlined.DriveFileRenameOutline
+                } else {
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit
+                },
+                enabled = selectedCount > 0,
+                onClick = onRename
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.action_copy),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                enabled = selectedCount > 0,
+                onClick = onCopy
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.action_move),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileTransfer,
+                enabled = selectedCount > 0,
+                onClick = onMove
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.action_share),
+                icon = Icons.Outlined.Share,
+                enabled = canShare,
+                onClick = onShare
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.open_with),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
+                enabled = canOpenWith,
+                onClick = onOpenWith
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.action_details),
+                icon = Icons.Outlined.Info,
+                enabled = canShowDetails,
+                onClick = onDetails
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.action_delete),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                enabled = selectedCount > 0,
+                destructive = true,
+                onClick = onDelete
+            )
+            SelectionToolItem(
+                label = stringResource(R.string.cd_clear_selection),
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule,
+                enabled = true,
+                onClick = onClearSelection
+            )
         }
     }
 }
 
 @Composable
-private fun ActionChip(
+private fun SelectionToolItem(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    destructive: Boolean = false,
 ) {
-    AssistChip(
-        onClick = onClick,
-        enabled = enabled,
-        label = {
-            Text(
-                text = label,
-                maxLines = 1,
-                style = MaterialTheme.typography.labelSmall
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp)
-            )
-        },
-        elevation = null,
-        border = null,
-        shape = AppTheme.shapes.getMediumShape(),
-        colors = AppTheme.colors.getSuggestionChipColors()
-    )
+    val contentColor = if (destructive) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .widthIn(min = 64.dp)
+            .height(56.dp)
+            .alpha(if (enabled) 1f else 0.38f)
+            .clip(ShapeDefaults.default)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = contentColor,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.height(2.dp))
+        EditorToolLabel(
+            text = label,
+            color = contentColor
+        )
+    }
 }

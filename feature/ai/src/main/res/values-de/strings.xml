@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">list-Seitenoffset; mit next_offset aus dem vorherigen Ergebnis weiterblättern.</string>
     <string name="agent_tool_manage_todo_param_query">Optionales Stichwort, durchsucht Aufgabentitel, Notizen und Tags.</string>
     <string name="agent_tool_unknown_action_with_options">Unbekannte Aktion: %1$s, verfügbar: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Dateien stapelweise umbenennen</string>
+    <string name="agent_tool_batch_rename_summary">Dateien per Präfix/Suffix, Nummerierung, Regex/Platzhalter oder Endung mit Vorschau und Rückgängig umbenennen</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>Massenumbenennung</item>
+        <item>Umbenennen</item>
+        <item>Nummerierung</item>
+        <item>Endung</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Alle Fotos in Download in IMG_001, IMG_002 umbenennen</item>
+        <item>Leerzeichen im Ordner durch Unterstriche ersetzen</item>
+    </string-array>
+
 </resources>

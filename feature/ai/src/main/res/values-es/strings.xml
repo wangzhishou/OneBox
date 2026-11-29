@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">Desplazamiento de paginación de list; usa next_offset del resultado anterior para seguir paginando.</string>
     <string name="agent_tool_manage_todo_param_query">Palabra clave opcional, busca en el título, las notas y las etiquetas de las tareas.</string>
     <string name="agent_tool_unknown_action_with_options">Operación desconocida: %1$s, disponibles: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">Renombrar archivos en lote</string>
+    <string name="agent_tool_batch_rename_summary">Renombra archivos por prefijo/sufijo, numeración, regex/comodines o extensión con vista previa y deshacer</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>renombrar en lote</item>
+        <item>renombrar</item>
+        <item>numeración</item>
+        <item>extensión</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Renombrar las fotos de Download a IMG_001, IMG_002</item>
+        <item>Cambiar todas las extensiones .JPG a .jpg</item>
+    </string-array>
+
 </resources>

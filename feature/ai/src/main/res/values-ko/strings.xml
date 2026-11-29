@@ -1062,4 +1062,18 @@
     <string name="agent_tool_manage_todo_param_offset">list 페이지네이션 오프셋; 이전 결과의 next_offset으로 계속 페이징하세요.</string>
     <string name="agent_tool_manage_todo_param_query">선택적 키워드, 작업 제목, 메모 및 태그를 검색합니다.</string>
     <string name="agent_tool_unknown_action_with_options">알 수 없는 작업: %1$s, 사용 가능: %2$s</string>
+
+    <string name="agent_tool_batch_rename_title">파일 일괄 이름 변경</string>
+    <string name="agent_tool_batch_rename_summary">접두사/접미사, 일련번호, 정규식/와일드카드, 확장자 규칙으로 미리보기 및 실행 취소를 지원하는 일괄 이름 변경</string>
+    <string-array name="agent_tool_batch_rename_keywords">
+        <item>일괄 이름 변경</item>
+        <item>이름 변경</item>
+        <item>일련번호</item>
+        <item>확장자</item>
+    </string-array>
+    <string-array name="agent_tool_batch_rename_examples">
+        <item>Download 폴더의 이미지를 IMG_001, IMG_002로 일괄 변경</item>
+        <item>현재 폴더의 .JPG 확장자를 소문자 .jpg로 변경</item>
+    </string-array>
+
 </resources>
