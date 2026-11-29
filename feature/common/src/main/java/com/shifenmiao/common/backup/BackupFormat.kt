@@ -22,6 +22,7 @@ package com.shifenmiao.common.backup
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.FeatureDatabase
 import com.shifenmiao.storage.MMKVName
+import com.wanbaohe.core.storage.StorageDirectory
 
 /**
  * 备份容器 v2 的固定约定。
@@ -78,16 +79,9 @@ object BackupFormat {
 
     /**
      * 存在应用私有目录里的用户文档（不是缓存、不是可重新下载的资源）。
-     * 这些目录不进备份的话，text-card / 图片工作室的项目换个手机就没了。
+     * 统一从 [StorageDirectory.userBackupRelativeDirs] 派生，避免新增业务目录漏备份。
      */
-    val USER_FILE_DIRS = listOf(
-        "text-card",
-        "image-studio",
-        "signatures",
-        "customFonts",
-        "ocr_history",
-        "editor-media",
-    )
+    val USER_FILE_DIRS: List<String> = StorageDirectory.userBackupRelativeDirs()
 
     fun dbFileNameOf(role: String): String = when (role) {
         ROLE_APP -> AppDatabase.dbNameForLocale()

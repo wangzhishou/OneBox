@@ -29,6 +29,8 @@ import com.shifenmiao.network.downloader.BackgroundDownloadService
 import com.shifenmiao.network.downloader.BackgroundDownloadState
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -43,9 +45,10 @@ class DefaultLocalModelRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val backgroundDownloadService: BackgroundDownloadService,
     private val dispatchersHolder: DispatchersHolder,
+    private val storageRegistry: AppStorageRegistry,
 ) : LocalModelRepository {
     private val capabilities = OnDeviceAiCapabilities.fromFlavor()
-    private val modelsDir: File get() = File(context.filesDir, MODELS_DIR_NAME)
+    private val modelsDir: File get() = storageRegistry.dir(StorageDirectory.LLM_MODELS)
 
     override val downloads: Flow<Map<String, LocalModelDownloadState>> =
         backgroundDownloadService.downloads.map { states ->
@@ -70,7 +73,8 @@ class DefaultLocalModelRepository @Inject constructor(
     override suspend fun listInstalledModels(): List<LocalModelFileInfo> =
         withContext(dispatchersHolder.ioDispatcher) {
             if (!capabilities.isLocalModelManagementSupported) return@withContext emptyList()
-            modelsDir.listFiles()
+            val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
+            dir.listFiles()
                 ?.filter { it.isFile && it.extension == MODEL_EXTENSION }
                 ?.sortedBy { it.name.lowercase() }
                 ?.mapNotNull { it.toFileInfo() }
@@ -80,7 +84,9 @@ class DefaultLocalModelRepository @Inject constructor(
     override fun findInstalledModel(modelName: String): LocalModelFileInfo? {
         if (!capabilities.isLocalModelManagementSupported) return null
         if (modelName.contains('/') || modelName.contains('\\')) return null
-        return File(modelsDir, "$modelName.$MODEL_EXTENSION").toFileInfo()
+        return storageRegistry
+            .resolveExistingFile(StorageDirectory.LLM_MODELS, "$modelName.$MODEL_EXTENSION")
+            ?.toFileInfo()
     }
 
     override fun startDownload(fileName: String, defaultUrl: String, title: String) {
@@ -105,13 +111,13 @@ class DefaultLocalModelRepository @Inject constructor(
                 return@withContext LocalModelImportResult.Failed
             }
             try {
+                val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
                 val fileName = resolveDisplayName(uri)
                     ?: return@withContext LocalModelImportResult.Failed
-                val destination = File(modelsDir, fileName)
+                val destination = File(dir, fileName)
                 if (destination.exists() && !overwrite) {
                     return@withContext LocalModelImportResult.AlreadyExists(fileName)
                 }
-                modelsDir.mkdirs()
                 val input = context.contentResolver.openInputStream(uri)
                     ?: return@withContext LocalModelImportResult.Failed
                 input.use { source ->
@@ -128,7 +134,8 @@ class DefaultLocalModelRepository @Inject constructor(
     override suspend fun deleteModel(fileName: String): Boolean =
         withContext(dispatchersHolder.ioDispatcher) {
             if (!capabilities.isLocalModelManagementSupported) return@withContext false
-            val deleted = File(modelsDir, fileName).delete()
+            val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
+            val deleted = File(dir, fileName).delete()
             if (deleted) clearInferenceCaches(fileName)
             deleted
         }
@@ -144,8 +151,11 @@ class DefaultLocalModelRepository @Inject constructor(
         return configuredUrl?.takeIf { it.isNotBlank() } ?: defaultUrl
     }
 
-    private fun clearInferenceCaches(fileName: String) {
-        val dirs = listOf(File(context.filesDir, INFERENCE_CACHE_DIR_NAME), context.cacheDir)
+    private suspend fun clearInferenceCaches(fileName: String) {
+        val dirs = listOf(
+            storageRegistry.prepare(StorageDirectory.LLM_INFERENCE_CACHE, createIfMissing = false),
+            context.cacheDir,
+        )
         dirs.forEach { dir ->
             dir.listFiles { file -> file.name.startsWith("${fileName}_") }
                 ?.forEach { file -> runCatching { file.delete() } }
@@ -181,8 +191,6 @@ class DefaultLocalModelRepository @Inject constructor(
 
     private companion object {
         const val MODEL_DOWNLOAD_PREFIX = "local-model:"
-        const val MODELS_DIR_NAME = "local_models"
         const val MODEL_EXTENSION = "litertlm"
-        const val INFERENCE_CACHE_DIR_NAME = "litertlm_cache"
     }
 }

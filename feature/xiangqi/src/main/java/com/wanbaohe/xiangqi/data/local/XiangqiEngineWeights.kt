@@ -19,11 +19,11 @@
 
 package com.wanbaohe.xiangqi.data.local
 
-import android.content.Context
 import android.util.Log
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -45,7 +45,7 @@ import javax.inject.Singleton
  * 端侧象棋引擎的 NNUE 权重安装器。
  *
  * 权重是**数据**不是代码,所以走普通下载即可(不涉及 Play 的动态代码政策),也不进 APK:
- * 首装体积只增加引擎本体(约 1.5MB),10.74MB 权重按需下载到 `filesDir/local_engines/`。
+ * 首装体积只增加引擎本体(约 1.5MB),10.74MB 权重按需下载到 `noBackupFilesDir/models/xiangqi/`（由 `AppStorageRegistry` 统一管理）。
  *
  * 权重来源为本仓库自己的 R2(`images.oneboxable.com`),与游戏音效、LiteRT-LM 模型同一公开域名
  * 和同一 `models/` 前缀。文件名内嵌 sha256 前 12 位,将来换权重可并存,不会打断旧客户端。
@@ -55,14 +55,16 @@ import javax.inject.Singleton
  */
 @Singleton
 class XiangqiEngineWeights @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
     dispatchersHolder: DispatchersHolder,
 ) : DispatchersHolder by dispatchersHolder {
 
     private val directory: File
-        get() = File(context.filesDir, DIRECTORY).apply { mkdirs() }
+        get() = storageRegistry.dir(StorageDirectory.XIANGQI_WEIGHTS)
 
-    fun installedFile(): File = File(directory, FILE_NAME)
+    fun installedFile(): File =
+        storageRegistry.resolveExistingFile(StorageDirectory.XIANGQI_WEIGHTS, FILE_NAME)
+            ?: File(directory, FILE_NAME)
 
     /**
      * 实际使用的下载地址:优先取 RemoteConfig 下发的值(见
@@ -97,8 +99,15 @@ class XiangqiEngineWeights @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private var downloadJob: Job? = null
 
-    private val _state = MutableStateFlow(refreshState())
+    private val _state = MutableStateFlow<InstallState>(InstallState.NotInstalled)
     val state: StateFlow<InstallState> = _state.asStateFlow()
+
+    init {
+        scope.launch {
+            storageRegistry.prepare(StorageDirectory.XIANGQI_WEIGHTS)
+            _state.value = refreshState()
+        }
+    }
 
     /** 开始下载;已在下载中或已安装返回 false(调用方可据此不做重复动作) */
     fun startDownload(): Boolean {
@@ -146,10 +155,11 @@ class XiangqiEngineWeights @Inject constructor(
     suspend fun ensureInstalled(
         onProgress: ((downloaded: Long, total: Long) -> Unit)? = null,
     ): File? = withContext(ioDispatcher) {
-        val target = installedFile()
-        if (isInstalled()) return@withContext target
+        val preparedDir = storageRegistry.prepare(StorageDirectory.XIANGQI_WEIGHTS)
+        val target = File(preparedDir, FILE_NAME)
+        if (target.isFile && target.length() == EXPECTED_BYTES) return@withContext target
 
-        val temp = File(directory, "$FILE_NAME.download")
+        val temp = File(preparedDir, "$FILE_NAME.download")
         try {
             val url = downloadUrl()
             Log.i(TAG, "开始下载象棋权重: $url")
@@ -237,7 +247,6 @@ class XiangqiEngineWeights @Inject constructor(
 
     companion object {
         private const val TAG = "XiangqiEngineWeights"
-        private const val DIRECTORY = "local_engines"
 
         /** 权重文件名内嵌 sha256 前 12 位,换权重时换文件名即可并存 */
         const val FILE_NAME = "xiangqi-83f16c17fe26.nnue"

@@ -282,7 +282,7 @@ key 名与序列化一致)。建议在 CMS 配一个值后用真机确认一次�
 |---|---|---|
 | 引擎源码 | vendor 到 `feature/xiangqi/third_party/fairy-stockfish/`(GPL-3.0,commit 固定) | GPL 要求分发二进制时能提供对应源码;F-Droid 也要求从仓库源码可复现构建 |
 | 引擎二进制 | 由 `feature/xiangqi/build.gradle.kts` 的 `buildFairyStockfish` 任务从源码编译到 `build/generated/fairyStockfish/<abi>/`(`.gitignore` 覆盖) | 不进仓库:预编译 `.so` 会同时破坏 GPL 合规与 F-Droid 校验 |
-| NNUE 权重 | 仍在 R2(10.74MB),运行时下载到 `filesDir/local_engines/` | 数据不是代码;既不进仓库也不进 APK,首装体积只增加约 1.5MB |
+| NNUE 权重 | 仍在 R2(10.74MB),运行时下载到 `noBackupFilesDir/models/xiangqi/`（由 `AppStorageRegistry` 统一管理） | 数据不是代码;既不进仓库也不进 APK,首装体积只增加约 1.5MB |
 
 构建任务要点(踩过的坑都在注释里):`largeboards=yes` 必须有(否则象棋变体被整个编译掉)、
 `KERNEL=Linux OS=Android` 必须显式给(macOS 上会被当成 Darwin)、`-static-libstdc++`

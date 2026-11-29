@@ -31,6 +31,7 @@ dependencies {
     api(projects.core.interfaces)
     api(projects.core.network)
     api(projects.core.database)
+    implementation(projects.core.domain)
 
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.json)

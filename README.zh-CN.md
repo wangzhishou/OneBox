@@ -430,13 +430,13 @@ GitHub Release 只挂海外包（google/foss 各 arm64），国内 6 渠道包�
 
 - `feature/ai/`：AI 对话、Agent Loop、工具调用执行、交互式工具桥接
 - `feature/ai/src/litertlm/`：端侧推理实现(LiteRT-LM，`LiteRtLmRuntime` / `LocalModelDirectoryRegistry`)——仅 Google Play / FOSS 渠道编入，国内渠道编译降级 stub
-- `feature/on-device-ocr/`：PP-OCRv6 走 ONNX Runtime + OpenCV(`PpOcrV6Engine`)；模型包下载到 `filesDir/ocr_models/` 并校验 SHA-256
+- `feature/on-device-ocr/`：PP-OCRv6 走 ONNX Runtime + OpenCV(`PpOcrV6Engine`)；模型包下载到 `noBackupFilesDir/models/ocr/`（由 `AppStorageRegistry` 统一管理）并校验 SHA-256
 - `feature/translator/`：`TranslationService` 有本地 / 快速 / 默认三种模式；本地模式用 LiteRT-LM 跑 Hy-MT2 1.8B，拍图复用端侧 OCR
 - `feature/common/`：AI 引擎目录、引擎同步、共享管理器
 - `feature/settings/`：AI 引擎与工作模型配置入口
 - `feature/settings/.../local/`：本地模型管理页——下载推荐模型、从存储导入 `.litertlm`、设为当前聊天模型;装好 Hy-MT2 后翻译页的“本地”模式自动可用
 
-本地模型文件放在 `filesDir/local_models/`；设为聊天模型后首次使用时加载，GPU 后端初始化失败会自动回退 CPU 后端。
+本地模型文件放在 `noBackupFilesDir/models/llm/`（由 `AppStorageRegistry` 统一管理）；设为聊天模型后首次使用时加载，GPU 后端初始化失败会自动回退 CPU 后端。
 
 其中工具调用链路基于：
 

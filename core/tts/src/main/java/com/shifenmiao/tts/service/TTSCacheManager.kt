@@ -24,8 +24,8 @@ import java.io.File
 /**
  * TTS 音频文件缓存管理器。
  *
- * 缓存目录位于 app filesDir/tts/，使用 filesDir 而非 cacheDir，
- * 确保系统不会自动清理用户生成的音频。
+ * 缓存目录统一通过 `AppStorageRegistry` 落在 `cacheDir/tts/`，
+ * 可由系统低空间自动回收，并在空间管理中一键清理。
  */
 interface TTSCacheManager {
 

@@ -24,21 +24,29 @@
   -->
 
 <!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+  Android 12+ (API 31+) 云备份与换机迁移规则。
+  - 仅通过系统云备份同步轻量偏好设置（datastore）；端侧模型、可重下资源已迁入 noBackupFilesDir（系统自动忽略）。
+  - 显式排除本地备份包、私密空间、以及尚在迁移过渡期的旧模型/缓存目录，避免超过 25MB 云备份上限或泄露加密隐私数据。
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!--
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="file" path="datastore/." />
+        <exclude domain="file" path="backup/." />
+        <exclude domain="file" path="user/vault/." />
+        <exclude domain="file" path="local_models/." />
+        <exclude domain="file" path="litertlm_cache/." />
+        <exclude domain="file" path="ocr_models/." />
+        <exclude domain="file" path="cutout_models/." />
+        <exclude domain="file" path="local_engines/." />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="file" path="datastore/." />
+        <exclude domain="file" path="backup/." />
+        <exclude domain="file" path="user/vault/." />
+        <exclude domain="file" path="local_models/." />
+        <exclude domain="file" path="litertlm_cache/." />
+        <exclude domain="file" path="ocr_models/." />
+        <exclude domain="file" path="cutout_models/." />
+        <exclude domain="file" path="local_engines/." />
     </device-transfer>
-    -->
 </data-extraction-rules>

@@ -26,6 +26,8 @@ import com.shifenmiao.model.tts.TTSProviderType
 import com.shifenmiao.model.tts.TTSSpeechRequest
 import com.shifenmiao.tts.repository.TTSAudioRepository
 import com.shifenmiao.tts.repository.TTSConfigRepository
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -40,6 +42,7 @@ class TTSServiceImpl @Inject constructor(
     private val audioRepository: TTSAudioRepository,
     private val cacheManager: TTSCacheManager,
     private val providerRegistry: TTSProviderRegistry,
+    private val storageRegistry: AppStorageRegistry,
 ) : TTSService {
 
     override suspend fun synthesize(
@@ -95,6 +98,7 @@ class TTSServiceImpl @Inject constructor(
         forceRefresh: Boolean,
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
+            storageRegistry.prepare(StorageDirectory.TTS_CACHE)
             val resolvedVoice = voice ?: config.defaultVoice
             val resolvedSpeed = speed ?: config.defaultSpeed
             val hash = computeHash(
@@ -161,11 +165,13 @@ class TTSServiceImpl @Inject constructor(
     }
 
     override suspend fun deleteAudio(id: String): Boolean {
+        storageRegistry.prepare(StorageDirectory.TTS_CACHE)
         cacheManager.deleteCache(id)
         return audioRepository.deleteAudio(id)
     }
 
     override suspend fun deleteAudiosByTag(tag: String): Int {
+        storageRegistry.prepare(StorageDirectory.TTS_CACHE)
         val audios = audioRepository.getAudiosByTagList(tag)
         audios.forEach { cacheManager.deleteCache(it.id) }
         return audioRepository.deleteAudiosByTag(tag)
@@ -180,11 +186,15 @@ class TTSServiceImpl @Inject constructor(
     override fun observeConfig(): Flow<TTSConfig> = configRepository.config
 
     override suspend fun clearAllCache() {
+        storageRegistry.prepare(StorageDirectory.TTS_CACHE)
         cacheManager.clearAllCache()
         audioRepository.deleteAllAudios()
     }
 
-    override suspend fun getCacheSize(): Long = cacheManager.getCacheSize()
+    override suspend fun getCacheSize(): Long {
+        storageRegistry.prepare(StorageDirectory.TTS_CACHE)
+        return cacheManager.getCacheSize()
+    }
 
     private fun computeHash(
         text: String,

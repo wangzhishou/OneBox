@@ -19,10 +19,10 @@
 
 package com.wanbaohe.ocr.data
 
-import android.content.Context
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.ocr.domain.PpOcrSpec
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -38,13 +38,10 @@ import kotlin.coroutines.coroutineContext
 
 @Singleton
 class OcrModelStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
 ) {
-    private val modelsParent = File(context.filesDir, "ocr_models")
-
-    init {
-        cleanupLegacyPacks(activePackId())
-    }
+    private val modelsParent: File
+        get() = storageRegistry.dir(StorageDirectory.OCR_MODELS)
 
     /**
      * 当前生效的 LiteRT OCR 模型包配置：优先读取 RemoteConfig.litertOcrModel 动态下发值，
@@ -64,14 +61,18 @@ class OcrModelStore @Inject constructor(
     private fun packRoot(packId: String = activePackId()): File = File(modelsParent, packId)
 
     fun isReady(): Boolean {
-        val root = packRoot()
+        val packId = activePackId()
         return PpOcrSpec.requiredFiles.all { name ->
-            val target = File(root, name)
-            target.isFile && target.length() > MIN_FILE_BYTES
+            val target = storageRegistry.resolveExistingFile(StorageDirectory.OCR_MODELS, "$packId/$name")
+            target != null && target.length() > MIN_FILE_BYTES
         }
     }
 
-    fun file(name: String): File = File(packRoot(), name)
+    fun file(name: String): File {
+        val packId = activePackId()
+        return storageRegistry.resolveExistingFile(StorageDirectory.OCR_MODELS, "$packId/$name")
+            ?: File(packRoot(packId), name)
+    }
 
     fun hasOptionalFile(name: String): Boolean {
         val target = file(name)
@@ -80,12 +81,14 @@ class OcrModelStore @Inject constructor(
 
     suspend fun ensureDownloaded(onProgress: (Float?) -> Unit) {
         val spec = resolveSpec()
-        val root = packRoot(spec.packId)
+        val preparedParent = storageRegistry.prepare(StorageDirectory.OCR_MODELS)
+        val root = File(preparedParent, spec.packId)
+        cleanupLegacyPacks(preparedParent, spec.packId)
         if (isReady()) {
             onProgress(1f)
             return
         }
-        val cacheZip = File(context.cacheDir, "${spec.packId}.zip")
+        val cacheZip = storageRegistry.file(StorageDirectory.TMP, "${spec.packId}.zip")
         withContext(Dispatchers.IO) {
             root.deleteRecursively()
             root.mkdirs()
@@ -96,7 +99,7 @@ class OcrModelStore @Inject constructor(
                 }
                 unzip(cacheZip, root)
                 check(isReady()) { "model pack is incomplete" }
-                cleanupLegacyPacks(spec.packId)
+                cleanupLegacyPacks(preparedParent, spec.packId)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 root.deleteRecursively()
                 throw cancelled
@@ -109,9 +112,9 @@ class OcrModelStore @Inject constructor(
         }
     }
 
-    private fun cleanupLegacyPacks(keepPackId: String) {
+    private fun cleanupLegacyPacks(parent: File, keepPackId: String) {
         runCatching {
-            modelsParent.listFiles()?.forEach { child ->
+            parent.listFiles()?.forEach { child ->
                 if (child.name != keepPackId) {
                     child.deleteRecursively()
                 }

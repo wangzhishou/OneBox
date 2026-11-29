@@ -19,14 +19,14 @@
 
 package com.wanbaohe.textcard.data.paper
 
-import android.content.Context
 import com.shifenmiao.network.NetworkBuilder
 import com.shifenmiao.network.api.ApiService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.textcard.domain.TextCardPaperRepository
 import com.wanbaohe.textcard.domain.model.RemotePaper
 import com.t8rin.logger.makeLog
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -38,7 +38,7 @@ import javax.inject.Singleton
 
 /**
  * TextCardPaperRepository 实现:ApiService 拉列表 → 图片下载到
- * filesDir/textcard/papers/(按 URL 哈希命名,已存在不重复下载)。
+ * [StorageDirectory.TEXT_CARD_PAPERS] (`noBackupFilesDir/resources/papers/`,按 URL 哈希命名,已存在不重复下载)。
  * 任一环节失败返回空表,由调用方静默降级。
  *
  * 下载用独立最小 OkHttpClient(与 FontDownloadStore 同理):
@@ -46,12 +46,13 @@ import javax.inject.Singleton
  */
 @Singleton
 internal class RemotePaperRepository @Inject constructor(
-    @ApplicationContext context: Context,
+    private val storageRegistry: AppStorageRegistry,
     private val apiService: ApiService,
     private val dispatchersHolder: DispatchersHolder,
 ) : TextCardPaperRepository {
 
-    private val papersDir = File(context.filesDir, "textcard/papers")
+    private val papersDir: File
+        get() = storageRegistry.dir(StorageDirectory.TEXT_CARD_PAPERS)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -60,6 +61,7 @@ internal class RemotePaperRepository @Inject constructor(
 
     override suspend fun loadLocalPapers(): List<RemotePaper> =
         withContext(dispatchersHolder.ioDispatcher) {
+            storageRegistry.prepare(StorageDirectory.TEXT_CARD_PAPERS)
             runCatching {
                 val response = apiService.fetchTextCardPapers()
                 if (!response.isSuccessful) return@runCatching emptyList()

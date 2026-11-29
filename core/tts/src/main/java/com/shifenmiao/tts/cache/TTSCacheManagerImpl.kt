@@ -19,36 +19,39 @@
 
 package com.shifenmiao.tts.cache
 
-import android.content.Context
 import com.shifenmiao.tts.service.TTSCacheManager
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class TTSCacheManagerImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
 ) : TTSCacheManager {
 
-    private val cacheDir: File by lazy {
-        File(context.filesDir, CACHE_DIR_NAME).also { it.mkdirs() }
-    }
+    private val cacheDir: File
+        get() = storageRegistry.dir(StorageDirectory.TTS_CACHE)
 
     override fun getCacheFile(hash: String): File? {
-        val file = File(cacheDir, "$hash.mp3")
+        val file = storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")
+            ?: return null
         return if (file.exists() && file.length() > 0) file else null
     }
 
     override fun saveToCache(hash: String, bytes: ByteArray): File {
-        cacheDir.mkdirs()
-        val file = File(cacheDir, "$hash.mp3")
+        val dir = cacheDir
+        val file = File(dir, "$hash.mp3")
         file.writeBytes(bytes)
         return file
     }
 
     override fun deleteCache(hash: String): Boolean {
-        return File(cacheDir, "$hash.mp3").delete()
+        val targetDeleted = File(cacheDir, "$hash.mp3").delete()
+        val legacyFile = storageRegistry.resolveExistingFile(StorageDirectory.TTS_CACHE, "$hash.mp3")
+        val legacyDeleted = if (legacyFile != null) legacyFile.delete() else false
+        return targetDeleted || legacyDeleted
     }
 
     override fun clearAllCache() {
@@ -57,9 +60,5 @@ class TTSCacheManagerImpl @Inject constructor(
 
     override fun getCacheSize(): Long {
         return cacheDir.listFiles()?.sumOf { it.length() } ?: 0L
-    }
-
-    companion object {
-        private const val CACHE_DIR_NAME = "tts"
     }
 }

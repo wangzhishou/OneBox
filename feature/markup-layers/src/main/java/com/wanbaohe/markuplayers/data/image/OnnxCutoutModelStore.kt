@@ -23,6 +23,8 @@ import android.content.Context
 import com.shifenmiao.network.downloader.DownloadState
 import com.shifenmiao.network.downloader.ResumableFileDownloader
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.markuplayers.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -59,8 +61,10 @@ sealed interface OnnxCutoutModelState {
 class OnnxCutoutModelStore @Inject constructor(
     @ApplicationContext private val context: Context,
     @Named("DefaultOkHttpClient") okHttpClient: OkHttpClient,
+    private val storageRegistry: AppStorageRegistry,
 ) {
-    private val rootDir = File(context.filesDir, "cutout_models")
+    private val rootDir: File
+        get() = storageRegistry.dir(StorageDirectory.CUTOUT_MODELS)
     private val downloader = ResumableFileDownloader(okHttpClient)
     private val downloadMutex = Mutex()
 
@@ -71,10 +75,6 @@ class OnnxCutoutModelStore @Inject constructor(
         if (isReady()) OnnxCutoutModelState.Ready else OnnxCutoutModelState.NotDownloaded
     )
     val state: StateFlow<OnnxCutoutModelState> = _state.asStateFlow()
-
-    init {
-        cleanupLegacyModels(activeFileName())
-    }
 
     private fun resolveSpec(): ResolvedCutoutSpec {
         val remote = RemoteConfigStorage.getRemoteConfig()
@@ -110,13 +110,19 @@ class OnnxCutoutModelStore @Inject constructor(
 
     private fun activeFileName(): String = resolveSpec().fileName
 
-    private fun activeModelFile(fileName: String = activeFileName()): File = File(rootDir, fileName)
+    private fun activeModelFile(fileName: String = activeFileName()): File =
+        storageRegistry.resolveExistingFile(StorageDirectory.CUTOUT_MODELS, fileName)
+            ?: File(rootDir, fileName)
 
     private fun sha256MarkerFile(fileName: String): File = File(rootDir, "$fileName$SHA256_MARKER_SUFFIX")
 
     private fun readVerifiedSha256(fileName: String): String? =
         runCatching {
-            sha256MarkerFile(fileName).takeIf { it.isFile }?.readText()?.trim()?.lowercase()
+            val marker = storageRegistry.resolveExistingFile(
+                StorageDirectory.CUTOUT_MODELS,
+                "$fileName$SHA256_MARKER_SUFFIX",
+            ) ?: sha256MarkerFile(fileName)
+            marker.takeIf { it.isFile }?.readText()?.trim()?.lowercase()
         }.getOrNull()
 
     private fun writeVerifiedSha256(fileName: String, digest: String) {
@@ -142,8 +148,10 @@ class OnnxCutoutModelStore @Inject constructor(
     suspend fun ensureDownloaded(
         urls: List<String>? = null,
     ): Result<File> = downloadMutex.withLock {
+        val preparedDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
         val spec = resolveSpec()
-        val targetFile = activeModelFile(spec.fileName)
+        cleanupLegacyModels(spec.fileName)
+        val targetFile = File(preparedDir, spec.fileName)
         if (targetFile.isFile && targetFile.length() >= spec.minBytes) {
             val expectedSha = spec.sha256
             if (expectedSha == null) {

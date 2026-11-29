@@ -59,7 +59,10 @@ internal class LogsWriter(
         val create = suspend {
             if (logsFile != null) throw IllegalStateException("LogWriter must be initialized only once")
 
-            logsFile = File(context.filesDir, logsFilename).apply {
+            val logsDir = File(context.cacheDir, "logs").apply { mkdirs() }
+            // 清理旧版遗留在 filesDir 根目录的日志文件
+            runCatching { File(context.filesDir, logsFilename).takeIf { it.isFile }?.delete() }
+            logsFile = File(logsDir, logsFilename).apply {
                 if (maxFileSize != null && length() > maxFileSize) {
                     var lineCount = 0
                     val lines = mutableListOf<String>()
