@@ -6,10 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -31,6 +27,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.utils.appContext
 
 /**
@@ -81,29 +78,50 @@ private fun isChargingIntent(intent: Intent?): Boolean {
 /**
  * 剪贴板按需感知助手：
  * 仅在用户主动双击机器人时读取一次剪贴板（绝不在启动或标题栏展开时静默读取，避免隐私弹窗打扰）。
+ * 点击气泡后直接将对应意图与剪贴板内容预填进 AI 对话，打通体验闭环。
  */
 object ClipboardAssistantInspector {
 
-    fun inspectOnDoubleTap(onOpenAiChat: () -> Unit): AssistantBubbleMessage? {
+    private const val MAX_CLIP_PROMPT_CHARS = 1500
+
+    fun inspectOnDoubleTap(
+        onOpenAiChat: () -> Unit,
+        onOpenAiChatWithPrompt: ((String) -> Unit)? = null,
+    ): AssistantBubbleMessage? {
         val clipText = readPrimaryClipText()?.trim().orEmpty()
         if (clipText.length < 6) return null
+
+        val clippedForPrompt = if (clipText.length > MAX_CLIP_PROMPT_CHARS) {
+            clipText.take(MAX_CLIP_PROMPT_CHARS)
+        } else {
+            clipText
+        }
 
         val isUrl = clipText.startsWith("http://", ignoreCase = true) ||
             clipText.startsWith("https://", ignoreCase = true)
         val latinLetters = clipText.count { it in 'A'..'Z' || it in 'a'..'z' }
         val isForeignSnippet = !isUrl && clipText.length >= 20 && latinLetters >= clipText.length / 2
 
-        val hint = when {
-            isUrl -> "发现剪贴板链接，点我帮你总结要点"
-            isForeignSnippet -> "发现外文片段，点我帮你快速翻译"
-            else -> "已读取剪贴板内容，点我交给 AI 处理"
+        val (hint, prompt) = when {
+            isUrl -> appContext.getString(CoreR.string.robot_clip_hint_url) to
+                appContext.getString(CoreR.string.robot_clip_prompt_url, clippedForPrompt)
+            isForeignSnippet -> appContext.getString(CoreR.string.robot_clip_hint_foreign) to
+                appContext.getString(CoreR.string.robot_clip_prompt_foreign, clippedForPrompt)
+            else -> appContext.getString(CoreR.string.robot_clip_hint_general) to
+                appContext.getString(CoreR.string.robot_clip_prompt_general, clippedForPrompt)
         }
 
         return AssistantBubbleMessage(
             text = hint,
             durationMillis = 4200L,
             motion = RobotMotion.HappyJump,
-            onClick = onOpenAiChat,
+            onClick = {
+                if (onOpenAiChatWithPrompt != null) {
+                    onOpenAiChatWithPrompt(prompt)
+                } else {
+                    onOpenAiChat()
+                }
+            },
         )
     }
 

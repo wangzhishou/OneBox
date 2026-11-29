@@ -652,8 +652,8 @@ class AppComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 甩动机器人飞出屏幕顶部时收起隐藏，并重置拖动标记以便下次展开标题栏时自然归位 */
-    fun dismissRobotByFling() {
+    /** 收起隐藏当前应用内悬浮机器人，并重置拖动标记以便下次展开标题栏时自然归位 */
+    fun dismissRobot() {
         _robotState.value = _robotState.value.copy(
             visible = false,
             isDragging = false,

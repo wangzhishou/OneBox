@@ -114,6 +114,10 @@ fun FloatingRobot(
     externalBurstToken: Int = 0,
     /** 长按快捷胶囊中的“每日物语”跳转回调 */
     onOpenDailyWhisper: (() -> Unit)? = null,
+    /** 双击剪贴板感知后携带预填提示词进入 AI 对话 */
+    onOpenAiChatWithPrompt: ((String) -> Unit)? = null,
+    /** 长按快捷胶囊中的“收起”回调 */
+    onHideRobot: (() -> Unit)? = null,
     /** 可热切换的角色皮肤渲染器，默认使用 [AssistantAvatarRegistry.activeRenderer] */
     avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
 ) {
@@ -264,7 +268,7 @@ fun FloatingRobot(
             }
         }
     }
-    val stableOnDoubleTap = remember(onRobotClick) {
+    val stableOnDoubleTap = remember(onRobotClick, onOpenAiChatWithPrompt) {
         {
             showQuickCapsule = false
             visualMode = RobotVisualMode.Normal
@@ -272,6 +276,7 @@ fun FloatingRobot(
             burstToken += 1
             val clipMsg = ClipboardAssistantInspector.inspectOnDoubleTap(
                 onOpenAiChat = onRobotClick,
+                onOpenAiChatWithPrompt = onOpenAiChatWithPrompt,
             )
             if (clipMsg != null) {
                 pendingDoubleTapBubble = clipMsg
@@ -326,14 +331,14 @@ fun FloatingRobot(
             verticalArrangement = Arrangement.Top,
         ) {
             if (showQuickCapsule && !isStreaming) {
-                // ── 长按快捷胶囊：一键换肤 / 进入每日物语 ───────────────────────
+                // ── 长按快捷胶囊：一键换肤 / 进入每日物语 / 收起 ──────────────────
                 BubbleContainer {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "换肤",
+                            text = stringResource(R.string.robot_quick_switch_skin),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier
@@ -348,7 +353,7 @@ fun FloatingRobot(
                         )
                         if (onOpenDailyWhisper != null) {
                             Text(
-                                text = "物语",
+                                text = stringResource(R.string.robot_quick_whisper_short),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -356,6 +361,20 @@ fun FloatingRobot(
                                     .clickable {
                                         showQuickCapsule = false
                                         onOpenDailyWhisper()
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            )
+                        }
+                        if (onHideRobot != null) {
+                            Text(
+                                text = stringResource(R.string.robot_quick_hide),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        showQuickCapsule = false
+                                        onHideRobot()
                                     }
                                     .padding(horizontal = 4.dp, vertical = 2.dp),
                             )

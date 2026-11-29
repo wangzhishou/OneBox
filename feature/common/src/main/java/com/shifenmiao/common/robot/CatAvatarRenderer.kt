@@ -47,7 +47,7 @@ import kotlin.math.sin
  */
 object CatAvatarRenderer : AssistantAvatarRenderer {
     override val id: String = "onebox_cat_star"
-    override val displayName: String = "星月小猫"
+    override val displayNameRes: Int = com.shifenmiao.core.R.string.avatar_name_cat
 
     @Composable
     override fun Render(

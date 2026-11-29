@@ -22,9 +22,14 @@ package com.wanbaohe.aiassistant.component
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
+import com.shifenmiao.common.robot.SystemFloatingRobotController
+import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.model.ai.AIConversationEntryType
+import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.storage.AIChatStorage
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.AIAssistantTab
 import com.wanbaohe.aiassistant.model.DailyWhisper
@@ -47,9 +52,8 @@ data class AIAssistantHubUiState(
     val history: List<DailyWhisper> = emptyList(),
     val showFavoritesOnly: Boolean = false,
     val isGenerating: Boolean = false,
-    val streamingText: String? = null,
     val errorMessage: String? = null,
-    val activeAvatarName: String = AssistantAvatarRegistry.activeRenderer.displayName,
+    val activeAvatarId: String = AssistantAvatarRegistry.activeRenderer.id,
 ) {
     val displayedHistory: List<DailyWhisper>
         get() = if (showFavoritesOnly) history.filter { it.isFavorite } else history
@@ -66,15 +70,25 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
     @Assisted initialTab: AIAssistantTab,
     private val repository: DailyWhisperRepository,
     private val service: DailyWhisperService,
+    private val systemFloatingRobotController: SystemFloatingRobotController,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _uiState = MutableStateFlow(AIAssistantHubUiState(selectedTab = initialTab))
     val uiState: StateFlow<AIAssistantHubUiState> = _uiState.asStateFlow()
 
+    /** 流式生成文本单独拆流，避免高频 token 刷新触发整页 LazyColumn 重组 */
+    private val _streamingText = MutableStateFlow<String?>(null)
+    val streamingText: StateFlow<String?> = _streamingText.asStateFlow()
+
     // ── 悬浮助手控制开关 ──────────────────────────────────────────────
     val isDisableRobot: StateFlow<Boolean> = AppSharedStorage.isDisableRobot
     val isShakeToWakeEnabled: StateFlow<Boolean> = AppSharedStorage.isEnableSensor
+    val isSystemFloatingRobotSupported: Boolean = systemFloatingRobotController.isSupported
+    val isSystemFloatingRobotRunning: StateFlow<Boolean> = systemFloatingRobotController.isRunning
+
+    private val _hasOverlayPermission = MutableStateFlow(systemFloatingRobotController.hasOverlayPermission())
+    val hasOverlayPermission: StateFlow<Boolean> = _hasOverlayPermission.asStateFlow()
 
     // ── AI 功能开关（从原 AIFeatureSettings 完整迁入） ──────────────────
     val isConversationTitleSummaryEnabled: StateFlow<Boolean> =
@@ -100,12 +114,35 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
         }
     }
 
+    /** 页面恢复可见时：刷新悬浮窗权限状态，并在刚完成授权返回时自动拉起跨 App 悬浮窗 */
+    fun onResume() {
+        if (!isSystemFloatingRobotSupported) return
+        _hasOverlayPermission.value = systemFloatingRobotController.hasOverlayPermission()
+        if (systemFloatingRobotController.resumePendingEnableIfGranted()) {
+            // 跨 App 悬浮窗开启时与 App 内悬浮助手互斥
+            appComponent.setDisableRobot(true)
+        }
+    }
+
     fun selectTab(tab: AIAssistantTab) {
         _uiState.update { it.copy(selectedTab = tab) }
     }
 
+    /** App 内与跨 App 悬浮助手互斥：开启 App 内助手时自动关闭跨 App 悬浮窗 */
     fun updateShowFloatingRobot(show: Boolean) {
+        if (show && isSystemFloatingRobotRunning.value) {
+            systemFloatingRobotController.setEnabled(false)
+        }
         appComponent.setDisableRobot(!show)
+    }
+
+    /** 开启跨 App 悬浮窗时自动关闭 App 内悬浮助手，保持互斥 */
+    fun updateSystemFloatingRobot(enabled: Boolean) {
+        val started = systemFloatingRobotController.setEnabled(enabled)
+        _hasOverlayPermission.value = systemFloatingRobotController.hasOverlayPermission()
+        if (started) {
+            appComponent.setDisableRobot(true)
+        }
     }
 
     fun updateShakeToWakeEnabled(enabled: Boolean) {
@@ -151,42 +188,49 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
 
     fun selectAvatarSkin(id: String) {
         if (AssistantAvatarRegistry.select(id)) {
-            _uiState.update {
-                it.copy(activeAvatarName = AssistantAvatarRegistry.activeRenderer.displayName)
-            }
+            _uiState.update { it.copy(activeAvatarId = id) }
         }
     }
 
     fun generateNewWhisper() {
         if (_uiState.value.isGenerating) return
+        // 统一走全局 AI 准入闸门：BYOK 直连直接执行，自有代理未登录时拉起全局登录，登录成功后自动继续生成
+        service.runWithAccessGate(source = LOGIN_SOURCE) {
+            executeGenerateWhisper()
+        }
+    }
+
+    private fun executeGenerateWhisper() {
+        if (_uiState.value.isGenerating) return
         val mood = _uiState.value.selectedMood
         componentScope.launch {
+            _streamingText.value = ""
             _uiState.update {
                 it.copy(
                     isGenerating = true,
-                    streamingText = "",
                     errorMessage = null,
                 )
             }
             service.generateWhisper(
                 mood = mood,
                 onDelta = { partial ->
-                    _uiState.update { it.copy(streamingText = partial) }
+                    _streamingText.value = partial
                 },
             ).onSuccess {
+                _streamingText.value = null
                 _uiState.update {
                     it.copy(
                         isGenerating = false,
-                        streamingText = null,
                         errorMessage = null,
                     )
                 }
             }.onFailure { err ->
+                _streamingText.value = null
                 _uiState.update {
                     it.copy(
                         isGenerating = false,
-                        streamingText = null,
-                        errorMessage = err.message ?: "生成失败，请稍后重试",
+                        errorMessage = err.message
+                            ?: appContext.getString(CoreR.string.ai_whisper_error_default),
                     )
                 }
             }
@@ -210,6 +254,19 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
         onNavigate(Screen.TextCard(initialText = text))
     }
 
+    fun chatAboutWhisper(whisper: DailyWhisper) {
+        val prompt = appContext.getString(CoreR.string.ai_whisper_chat_prompt, whisper.content)
+        onNavigate(
+            Screen.AITabChatScreen(
+                conversation = Conversation(
+                    title = whisper.content.take(24),
+                    template = prompt,
+                    entryType = AIConversationEntryType.ASSISTANT,
+                ),
+            ),
+        )
+    }
+
     @AssistedFactory
     interface Factory {
         operator fun invoke(
@@ -219,5 +276,9 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
             appComponent: AppComponent,
             initialTab: AIAssistantTab = AIAssistantTab.WHISPER,
         ): AIAssistantHubComponent
+    }
+
+    companion object {
+        private const val LOGIN_SOURCE = "daily_whisper"
     }
 }

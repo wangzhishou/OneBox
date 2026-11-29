@@ -19,9 +19,16 @@
 
 package com.wanbaohe.app.service
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
@@ -29,14 +36,15 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -82,6 +90,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -92,6 +103,9 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.shifenmiao.common.robot.ActiveAssistantAvatar
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
+import com.shifenmiao.common.robot.FloatingFlingStepResult
+import com.shifenmiao.common.robot.FloatingFlingStepper
+import com.shifenmiao.common.robot.FloatingPhysicsBounds
 import com.shifenmiao.common.robot.FloatingPhysicsConfig
 import com.shifenmiao.common.robot.RobotMotion
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -104,11 +118,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.logger.Logger.makeLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.shifenmiao.core.R as CoreR
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -121,12 +137,38 @@ private data class RadialQuickAction(
 )
 
 /**
- * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW）。
+ * 悬浮窗专用 LifecycleOwner + SavedStateRegistryOwner。
+ * 统一随 Service 生命周期推进并在 onDestroy 时切到 DESTROYED，避免 Compose 协程与 Recomposer 泄漏。
+ */
+private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry
+        get() = savedStateRegistryController.savedStateRegistry
+
+    fun onCreate() {
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    fun onDestroy() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+    }
+}
+
+/**
+ * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW + specialUse 前台保活）。
  *
- * 直接复用 [ActiveAssistantAvatar] 与 [FloatingPhysicsConfig]：
- * - 支持自由拖拽 + 真实甩动惯性 + 左/右/下边缘弹性反弹 + 向上甩出顶部收起关闭；
+ * 直接复用 [ActiveAssistantAvatar] 与 [FloatingFlingStepper]：
+ * - 通过 Choreographer 驱动物理惯性甩动与屏幕四边安全区（避开状态栏与导航栏）弹性反弹；
  * - 静止 5 秒自动贴边半隐藏“探头”偷看，点击或拖动立刻弹出完整形态；
- * - 单击直达 AI 对话，长按围绕机器人弹出径向快捷菜单（笔记、待办、扫一扫、提示词、翻译、AI 物语、换肤、收起）。
+ * - 单击直达 AI 对话，长按围绕机器人弹出径向快捷菜单（点外部自动收起）。
  */
 class FloatingRobotService : Service() {
     private lateinit var windowManager: WindowManager
@@ -135,6 +177,7 @@ class FloatingRobotService : Service() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val physicsConfig = FloatingPhysicsConfig()
+    private var overlayLifecycleOwner: OverlayLifecycleOwner? = null
 
     private var initialX = 0
     private var initialY = 0
@@ -153,7 +196,7 @@ class FloatingRobotService : Service() {
     private var collapsedOriginX: Int? = null
     private var collapsedOriginY: Int? = null
 
-    private var flingRunnable: Runnable? = null
+    private var flingFrameCallback: Choreographer.FrameCallback? = null
     private var longPressRunnable: Runnable? = null
     private var idlePeekRunnable: Runnable? = null
     private var burstResetRunnable: Runnable? = null
@@ -168,6 +211,10 @@ class FloatingRobotService : Service() {
         const val ACTION_TRANSLATE = "translate"
         const val ACTION_DAILY_WHISPER = "daily_whisper"
 
+        private const val ACTION_CLOSE_SERVICE = "com.wanbaohe.app.action.CLOSE_FLOATING_ROBOT"
+        private const val CHANNEL_ID = "floating_robot_channel"
+        private const val NOTIFICATION_ID = 2048
+
         private const val COLLAPSED_SIZE_DP = 104
         private const val EXPANDED_SIZE_DP = 276
         private const val RADIAL_RADIUS_DP = 96f
@@ -176,7 +223,27 @@ class FloatingRobotService : Service() {
         private const val LONG_PRESS_TIMEOUT_MS = 450L
         private const val MOVE_SLOP_PX = 12f
 
-        private var isShowing = false
+        private val _isRunning = MutableStateFlow(false)
+        val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
+
+        @Volatile
+        private var pendingEnableAfterPermission: Boolean = false
+
+        /** 运行时检测当前渠道是否保留了悬浮窗服务（Google Play 渠道经 Manifest 裁剪返回 false） */
+        fun isOverlaySupported(context: Context): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+            val serviceIntent = Intent(context, FloatingRobotService::class.java)
+            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.resolveService(
+                    serviceIntent,
+                    PackageManager.ResolveInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.resolveService(serviceIntent, 0)
+            }
+            return resolved != null
+        }
 
         fun hasOverlayPermission(context: Context): Boolean = Settings.canDrawOverlays(context)
 
@@ -188,25 +255,49 @@ class FloatingRobotService : Service() {
             ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(intent)
+            runCatching { context.startActivity(intent) }
         }
 
-        @RequiresApi(Build.VERSION_CODES.M)
-        fun toggleFloatingRobot(context: Context) {
-            makeLog { "Attempting to toggle floating robot, current state: $isShowing" }
+        fun setFloatingRobotEnabled(context: Context, enabled: Boolean): Boolean {
+            if (!isOverlaySupported(context)) return false
             val intent = Intent(context, FloatingRobotService::class.java)
-            if (isShowing) {
+            if (!enabled) {
+                pendingEnableAfterPermission = false
                 context.stopService(intent)
-                isShowing = false
-                return
+                _isRunning.value = false
+                return false
             }
             if (!hasOverlayPermission(context)) {
+                pendingEnableAfterPermission = true
                 makeLog { "Missing overlay permission, opening system settings" }
                 requestOverlayPermission(context)
-                return
+                return false
             }
-            context.startService(intent)
-            isShowing = true
+            pendingEnableAfterPermission = false
+            return startServiceSafely(context, intent)
+        }
+
+        /** 授权页返回 ON_RESUME 时调用：若已拿到悬浮窗权限则自动拉起服务 */
+        fun resumePendingEnableIfGranted(context: Context): Boolean {
+            if (!pendingEnableAfterPermission || !isOverlaySupported(context)) return false
+            if (!hasOverlayPermission(context)) return false
+            pendingEnableAfterPermission = false
+            return startServiceSafely(context, Intent(context, FloatingRobotService::class.java))
+        }
+
+        private fun startServiceSafely(context: Context, intent: Intent): Boolean {
+            return runCatching {
+                ContextCompat.startForegroundService(context, intent)
+                true
+            }.getOrElse {
+                makeLog { "Failed to start FloatingRobotService: ${it.message}" }
+                _isRunning.value = false
+                false
+            }
+        }
+
+        fun toggleFloatingRobot(context: Context) {
+            setFloatingRobotEnabled(context, !_isRunning.value)
         }
     }
 
@@ -215,50 +306,54 @@ class FloatingRobotService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        ensureNotificationChannel()
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         makeLog { "FloatingRobotService onStartCommand" }
-        if (intent == null) return START_NOT_STICKY
-        if (::robotView.isInitialized) return START_STICKY
+        if (intent?.action == ACTION_CLOSE_SERVICE) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
-        val screenWidth = resources.displayMetrics.widthPixels
+        startForegroundSafely()
+
+        if (!hasOverlayPermission(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        if (::robotView.isInitialized) {
+            _isRunning.value = true
+            return START_STICKY
+        }
+
+        val (usableWidth, _) = usableParentSizePx()
+        val bounds = currentPhysicsBounds()
         layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            } else {
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_PHONE
+            },
+            baseWindowFlags(),
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (screenWidth * 0.72f).roundToInt()
-            y = 220
+            x = (usableWidth * 0.72f).roundToInt().coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+            y = (48 * resources.displayMetrics.density).roundToInt()
+                .coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
         }
 
         val container = FrameLayout(this)
-
-        val lifecycleOwner = object : LifecycleOwner {
-            private val lifecycleRegistry = LifecycleRegistry(this)
-            init {
-                lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-            }
-            override val lifecycle: Lifecycle get() = lifecycleRegistry
-        }
-
-        val stateRegistryOwner = object : SavedStateRegistryOwner {
-            private val lifecycleRegistry = LifecycleRegistry(this)
-            private val controller = SavedStateRegistryController.create(this)
-            override val savedStateRegistry: SavedStateRegistry = controller.savedStateRegistry
-            override val lifecycle: Lifecycle = lifecycleRegistry
-            init {
-                controller.performRestore(null)
-                lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-            }
-        }
+        val lifecycleOwner = OverlayLifecycleOwner().also { it.onCreate() }
+        overlayLifecycleOwner = lifecycleOwner
 
         container.setViewTreeLifecycleOwner(lifecycleOwner)
-        container.setViewTreeSavedStateRegistryOwner(stateRegistryOwner)
+        container.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
         val composeView = ComposeView(this).apply {
             setContent {
@@ -296,11 +391,148 @@ class FloatingRobotService : Service() {
         container.setOnTouchListener(createTouchListener())
         robotView = container
 
-        windowManager.addView(robotView, layoutParams)
+        val added = runCatching {
+            windowManager.addView(robotView, layoutParams)
+        }.isSuccess
+        if (!added) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        _isRunning.value = true
         animateEntry()
         scheduleIdlePeek()
 
         return START_STICKY
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!::robotView.isInitialized) return
+        // 先取消进行中的惯性运动，防止旧边界 stepper 下一帧覆盖旋屏后的新坐标
+        cancelFling()
+        currentMotion = RobotMotion.Idle
+        if (showQuickMenu) {
+            setQuickMenuVisible(false)
+        }
+        clampPositionToScreen()
+        if (isPeekedAtEdge) {
+            applyEdgePeekPosition()
+        } else {
+            scheduleIdlePeek()
+        }
+    }
+
+    private fun baseWindowFlags(): Int =
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+
+    /**
+     * 计算 TYPE_APPLICATION_OVERLAY 父窗口的可用宽高（已扣除系统栏与刘海 inset）。
+     * 未设 FLAG_LAYOUT_IN_SCREEN 时，LayoutParams.x/y 以父窗口左上角 (safeLeft, safeTop) 为原点，
+     * 统一在父窗口坐标系内计算 [0, usableWidth - viewW] × [0, usableHeight - viewH] 即可严格贴合安全区。
+     */
+    private fun usableParentSizePx(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = windowManager.currentWindowMetrics
+            val bounds = metrics.bounds
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+            )
+            val usableW = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
+            val usableH = (bounds.height() - insets.top - insets.bottom).coerceAtLeast(1)
+            return usableW to usableH
+        }
+        val dm = resources.displayMetrics
+        val statusRes = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val navRes = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        val top = if (statusRes > 0) resources.getDimensionPixelSize(statusRes) else 0
+        val bottom = if (navRes > 0) resources.getDimensionPixelSize(navRes) else 0
+        val usableH = (dm.heightPixels - top - bottom).coerceAtLeast(1)
+        return dm.widthPixels to usableH
+    }
+
+    private fun currentPhysicsBounds(): FloatingPhysicsBounds {
+        val (usableW, usableH) = usableParentSizePx()
+        val density = resources.displayMetrics.density
+        val viewW = (COLLAPSED_SIZE_DP * density).roundToInt()
+        val viewH = (COLLAPSED_SIZE_DP * density).roundToInt()
+        return FloatingPhysicsBounds(
+            minX = 0f,
+            maxX = (usableW - viewW).toFloat().coerceAtLeast(0f),
+            minY = 0f,
+            maxY = (usableH - viewH).toFloat().coerceAtLeast(0f),
+        )
+    }
+
+    private fun ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java) ?: return
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                getString(CoreR.string.floating_robot_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun startForegroundSafely() {
+        val notification = buildForegroundNotification()
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0
+        }
+        runCatching {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType)
+        }.onFailure {
+            makeLog { "FloatingRobotService startForeground failed: ${it.message}" }
+        }
+    }
+
+    private fun buildForegroundNotification(): Notification {
+        val openPendingIntent = packageManager
+            .getLaunchIntentForPackage(packageName)
+            ?.apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            ?.let { launchIntent ->
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+
+        val closeIntent = Intent(this, FloatingRobotService::class.java).apply {
+            action = ACTION_CLOSE_SERVICE
+        }
+        val closePendingIntent = PendingIntent.getService(
+            this,
+            1,
+            closeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(CoreR.drawable.ic_launcher_foreground)
+            .setContentTitle(getString(CoreR.string.floating_robot_notification_title))
+            .setContentText(getString(CoreR.string.floating_robot_notification_text))
+            .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setContentIntent(openPendingIntent)
+            .addAction(
+                0,
+                getString(CoreR.string.floating_robot_notification_close),
+                closePendingIntent,
+            )
+            .build()
     }
 
     @Composable
@@ -317,8 +549,20 @@ class FloatingRobotService : Service() {
         val scanLabel = stringResource(CoreR.string.nav_new_qr_code)
         val promptLabel = stringResource(CoreR.string.prompt_create)
         val translateLabel = stringResource(CoreR.string.translator)
+        val whisperLabel = stringResource(CoreR.string.robot_quick_daily_whisper)
+        val switchSkinLabel = stringResource(CoreR.string.robot_quick_switch_skin)
+        val hideLabel = stringResource(CoreR.string.robot_quick_hide)
 
-        val actions = remember(noteLabel, todoLabel, scanLabel, promptLabel, translateLabel) {
+        val actions = remember(
+            noteLabel,
+            todoLabel,
+            scanLabel,
+            promptLabel,
+            translateLabel,
+            whisperLabel,
+            switchSkinLabel,
+            hideLabel,
+        ) {
             listOf(
                 RadialQuickAction(
                     icon = Icons.Outlined.LineNote,
@@ -347,17 +591,17 @@ class FloatingRobotService : Service() {
                 ),
                 RadialQuickAction(
                     icon = Icons.Outlined.LineMagic,
-                    label = "AI物语",
+                    label = whisperLabel,
                     onClick = { onQuickAction(ACTION_DAILY_WHISPER) },
                 ),
                 RadialQuickAction(
                     icon = Icons.Outlined.LineTheme,
-                    label = "换肤",
+                    label = switchSkinLabel,
                     onClick = onSwitchSkin,
                 ),
                 RadialQuickAction(
                     icon = Icons.Rounded.Close,
-                    label = "收起",
+                    label = hideLabel,
                     isDestructive = true,
                     onClick = onCloseOverlay,
                 ),
@@ -386,7 +630,6 @@ class FloatingRobotService : Service() {
             contentAlignment = Alignment.Center,
         ) {
             if (menuExpanded) {
-                // 点击菜单空白处即可收起径向菜单
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -398,7 +641,6 @@ class FloatingRobotService : Service() {
                 )
             }
 
-            // 围绕机器人 360° 均匀分布的 8 个径向快捷气泡
             if (expandProgress > 0.02f) {
                 val count = actions.size
                 actions.forEachIndexed { index, item ->
@@ -413,7 +655,6 @@ class FloatingRobotService : Service() {
                 }
             }
 
-            // 中心机器人本体
             ActiveAssistantAvatar(
                 motion = motion,
                 modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
@@ -428,16 +669,16 @@ class FloatingRobotService : Service() {
         modifier: Modifier = Modifier,
     ) {
         val bgColor: Color = if (action.isDestructive) {
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f)
+            MaterialTheme.colorScheme.errorContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+            MaterialTheme.colorScheme.surfaceContainerHigh
         }
         val contentColor: Color = if (action.isDestructive) {
             MaterialTheme.colorScheme.onErrorContainer
         } else {
             MaterialTheme.colorScheme.onSurface
         }
-        val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        val borderColor = MaterialTheme.colorScheme.outlineVariant
 
         Column(
             modifier = modifier
@@ -476,23 +717,23 @@ class FloatingRobotService : Service() {
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(bgColor.copy(alpha = 0.88f))
+                    .background(bgColor)
                     .padding(horizontal = 5.dp, vertical = 1.dp),
             )
         }
     }
 
     /**
-     * 切换径向菜单显隐时，同步调整悬浮窗坐标以保持机器人居中且不让 8 个快捷气泡超出屏幕边缘。
+     * 切换径向菜单显隐时，同步调整悬浮窗坐标与外部点击监听，保证菜单完全落在系统栏安全区内。
      */
     private fun setQuickMenuVisible(visible: Boolean) {
         if (showQuickMenu == visible) return
-        val dm = resources.displayMetrics
-        val collapsedPx = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
-        val expandedPx = (EXPANDED_SIZE_DP * dm.density).roundToInt()
+        val (usableW, usableH) = usableParentSizePx()
+        val density = resources.displayMetrics.density
+        val collapsedPx = (COLLAPSED_SIZE_DP * density).roundToInt()
+        val expandedPx = (EXPANDED_SIZE_DP * density).roundToInt()
         val halfDelta = (expandedPx - collapsedPx) / 2
-        val marginPx = (8 * dm.density).roundToInt()
-        val topMarginPx = (36 * dm.density).roundToInt()
+        val marginPx = (8 * density).roundToInt()
 
         if (visible) {
             if (isPeekedAtEdge) {
@@ -500,27 +741,41 @@ class FloatingRobotService : Service() {
             }
             collapsedOriginX = layoutParams.x
             collapsedOriginY = layoutParams.y
-            val maxX = (dm.widthPixels - expandedPx - marginPx).coerceAtLeast(marginPx)
-            val maxY = (dm.heightPixels - expandedPx - marginPx).coerceAtLeast(topMarginPx)
+            val maxX = (usableW - expandedPx - marginPx).coerceAtLeast(marginPx)
+            val maxY = (usableH - expandedPx - marginPx).coerceAtLeast(marginPx)
             layoutParams.x = (layoutParams.x - halfDelta).coerceIn(marginPx, maxX)
-            layoutParams.y = (layoutParams.y - halfDelta).coerceIn(topMarginPx, maxY)
+            layoutParams.y = (layoutParams.y - halfDelta).coerceIn(marginPx, maxY)
+            layoutParams.flags = baseWindowFlags() or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
             showQuickMenu = true
             safeUpdateWindowLayout()
         } else {
+            val bounds = currentPhysicsBounds()
             val targetX = collapsedOriginX ?: (layoutParams.x + halfDelta)
             val targetY = collapsedOriginY ?: (layoutParams.y + halfDelta)
             collapsedOriginX = null
             collapsedOriginY = null
-            val maxX = (dm.widthPixels - collapsedPx).coerceAtLeast(0)
-            val maxY = (dm.heightPixels - collapsedPx).coerceAtLeast(0)
-            layoutParams.x = targetX.coerceIn(0, maxX)
-            layoutParams.y = targetY.coerceIn(0, maxY)
+            layoutParams.x = targetX.coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+            layoutParams.y = targetY.coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
+            layoutParams.flags = baseWindowFlags()
             showQuickMenu = false
             safeUpdateWindowLayout()
         }
     }
 
     private fun createTouchListener(): View.OnTouchListener = View.OnTouchListener { _, event ->
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            if (showQuickMenu) {
+                setQuickMenuVisible(false)
+                scheduleIdlePeek()
+            }
+            return@OnTouchListener false
+        }
+
+        if (showQuickMenu && event.actionMasked == MotionEvent.ACTION_DOWN) {
+            cancelIdlePeek()
+            return@OnTouchListener false
+        }
+
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelFling()
@@ -569,8 +824,11 @@ class FloatingRobotService : Service() {
                 }
 
                 if (isMoving) {
-                    layoutParams.x = initialX + (event.rawX - initialTouchX).roundToInt()
-                    layoutParams.y = initialY + (event.rawY - initialTouchY).roundToInt()
+                    val bounds = currentPhysicsBounds()
+                    layoutParams.x = (initialX + (event.rawX - initialTouchX).roundToInt())
+                        .coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+                    layoutParams.y = (initialY + (event.rawY - initialTouchY).roundToInt())
+                        .coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
                     safeUpdateWindowLayout()
                     currentMotion = RobotMotion.Walking(
                         direction = ((event.rawX - initialTouchX) / 60f).coerceIn(-1f, 1f),
@@ -592,17 +850,14 @@ class FloatingRobotService : Service() {
                 if (isMoving) {
                     startWindowFling(vx, vy)
                 } else if (longPressTriggered) {
-                    // 刚刚通过本次长按切换了径向菜单状态，抬手时不重复触发收起或单击
                     if (!showQuickMenu) {
                         scheduleIdlePeek()
                     }
                 } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                     if (showQuickMenu) {
-                        // 菜单展开时点击中心机器人直接收起菜单
                         setQuickMenuVisible(false)
                         scheduleIdlePeek()
                     } else {
-                        // 单击：招手并直达万宝盒 AI 对话
                         triggerBurstMotion(RobotMotion.Waving, 700L)
                         launchOneBoxAction(ACTION_AI_CHAT)
                         scheduleIdlePeek()
@@ -616,99 +871,75 @@ class FloatingRobotService : Service() {
     }
 
     private fun startWindowFling(initialVx: Float, initialVy: Float) {
-        val dm = resources.displayMetrics
-        val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
-        val viewH = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
-        val minX = 0f
-        val maxX = (dm.widthPixels - viewW).toFloat().coerceAtLeast(0f)
-        val maxY = (dm.heightPixels - viewH).toFloat().coerceAtLeast(0f)
-        val topDismissY = -viewH * physicsConfig.topDismissThresholdRatio
+        cancelFling()
+        val bounds = currentPhysicsBounds()
 
-        var x = layoutParams.x.toFloat()
-        var y = layoutParams.y.toFloat()
-        var vx = initialVx
-        var vy = initialVy
+        val stepper = FloatingFlingStepper(
+            startX = layoutParams.x.toFloat(),
+            startY = layoutParams.y.toFloat(),
+            initialVx = initialVx,
+            initialVy = initialVy,
+            bounds = bounds,
+            config = physicsConfig,
+        )
 
-        if (y <= topDismissY && vy <= 180f) {
-            stopSelf()
-            return
-        }
-
-        if (hypot(vx, vy) < physicsConfig.minFlingSpeedPx) {
-            layoutParams.x = x.coerceIn(minX, maxX).roundToInt()
-            layoutParams.y = y.coerceIn(0f, maxY).roundToInt()
-            safeUpdateWindowLayout()
-            currentMotion = RobotMotion.Idle
-            scheduleIdlePeek()
-            return
-        }
-
-        var lastTimeNs = System.nanoTime()
-        val stepper = object : Runnable {
-            override fun run() {
-                val now = System.nanoTime()
-                val dt = ((now - lastTimeNs) / 1_000_000_000f).coerceIn(0.004f, 0.033f)
-                lastTimeNs = now
-
-                x += vx * dt
-                y += vy * dt
-                val decay = exp(-physicsConfig.linearDamping * dt)
-                vx *= decay
-                vy *= decay
-
-                // 甩出顶部屏幕外 -> 自动收起关闭悬浮窗
-                if (y <= topDismissY && vy < 0f) {
-                    stopSelf()
-                    return
-                }
-
-                var bounceX = 0f
-                var bounceY = 0f
-                if (x < minX) {
-                    x = minX
-                    if (vx < 0f) {
-                        vx = -vx * physicsConfig.bounceRestitution
-                        bounceX = -1f
-                    }
-                } else if (x > maxX) {
-                    x = maxX
-                    if (vx > 0f) {
-                        vx = -vx * physicsConfig.bounceRestitution
-                        bounceX = 1f
-                    }
-                }
-                if (y > maxY) {
-                    y = maxY
-                    if (vy > 0f) {
-                        vy = -vy * physicsConfig.bounceRestitution
-                        bounceY = 1f
-                    }
-                }
-
-                layoutParams.x = x.roundToInt()
-                layoutParams.y = y.roundToInt()
+        when (val immediate = stepper.checkImmediateOutcome()) {
+            is FloatingFlingStepResult.Settled -> {
+                layoutParams.x = immediate.finalX.roundToInt()
+                layoutParams.y = immediate.finalY.roundToInt()
                 safeUpdateWindowLayout()
+                currentMotion = RobotMotion.Idle
+                scheduleIdlePeek()
+                return
+            }
+            else -> Unit
+        }
 
-                if (bounceX != 0f || bounceY != 0f) {
-                    triggerBurstMotion(RobotMotion.Bounced(bounceX, bounceY), 320L)
-                } else {
-                    currentMotion = RobotMotion.Walking(
-                        direction = (vx / 900f).coerceIn(-1f, 1f),
-                        speed = (1.0f + hypot(vx, vy) / 1400f).coerceIn(0.95f, 2.2f),
-                        lookY = (vy / 900f).coerceIn(-1f, 1f),
-                    )
-                }
-
-                if (hypot(vx, vy) < physicsConfig.stopSpeedPx) {
-                    currentMotion = RobotMotion.Idle
-                    scheduleIdlePeek()
+        var lastFrameNanos = 0L
+        val callback = object : Choreographer.FrameCallback {
+            override fun doFrame(frameTimeNanos: Long) {
+                if (flingFrameCallback !== this) return
+                if (lastFrameNanos == 0L) {
+                    lastFrameNanos = frameTimeNanos
+                    Choreographer.getInstance().postFrameCallback(this)
                     return
                 }
-                mainHandler.postDelayed(this, 16L)
+                val dt = (frameTimeNanos - lastFrameNanos) / 1_000_000_000f
+                lastFrameNanos = frameTimeNanos
+
+                when (val result = stepper.step(dt)) {
+                    is FloatingFlingStepResult.Settled -> {
+                        flingFrameCallback = null
+                        layoutParams.x = result.finalX.roundToInt()
+                        layoutParams.y = result.finalY.roundToInt()
+                        safeUpdateWindowLayout()
+                        currentMotion = RobotMotion.Idle
+                        scheduleIdlePeek()
+                    }
+                    is FloatingFlingStepResult.Running -> {
+                        layoutParams.x = result.x.roundToInt()
+                        layoutParams.y = result.y.roundToInt()
+                        safeUpdateWindowLayout()
+
+                        if (result.bounceDirX != 0f || result.bounceDirY != 0f) {
+                            triggerBurstMotion(
+                                RobotMotion.Bounced(result.bounceDirX, result.bounceDirY),
+                                320L,
+                            )
+                        } else {
+                            currentMotion = RobotMotion.Walking(
+                                direction = (result.vx / 900f).coerceIn(-1f, 1f),
+                                speed = (1.0f + hypot(result.vx, result.vy) / 1400f).coerceIn(0.95f, 2.2f),
+                                lookY = (result.vy / 900f).coerceIn(-1f, 1f),
+                            )
+                        }
+                        Choreographer.getInstance().postFrameCallback(this)
+                    }
+                }
             }
         }
-        flingRunnable = stepper
-        mainHandler.post(stepper)
+        flingFrameCallback = callback
+        Choreographer.getInstance().postFrameCallback(callback)
     }
 
     /** 静止 5 秒后自动贴近左右边缘并半隐藏“探头”偷看，不遮挡其他 App 内容 */
@@ -716,19 +947,12 @@ class FloatingRobotService : Service() {
         cancelIdlePeek()
         idlePeekRunnable = Runnable {
             if (!::robotView.isInitialized || showQuickMenu) return@Runnable
-            val dm = resources.displayMetrics
-            val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
+            val (usableW, _) = usableParentSizePx()
+            val viewW = (COLLAPSED_SIZE_DP * resources.displayMetrics.density).roundToInt()
             val centerX = layoutParams.x + viewW / 2f
-            peekOnRightEdge = centerX >= dm.widthPixels / 2f
-            val targetX = if (peekOnRightEdge) {
-                (dm.widthPixels - viewW * 0.48f).roundToInt()
-            } else {
-                (-viewW * 0.52f).roundToInt()
-            }
-            layoutParams.x = targetX
-            safeUpdateWindowLayout()
+            peekOnRightEdge = centerX >= usableW / 2f
+            applyEdgePeekPosition()
             isPeekedAtEdge = true
-            // 贴边探头时眼睛朝向屏幕中央偷看
             currentMotion = RobotMotion.Walking(
                 direction = if (peekOnRightEdge) -0.7f else 0.7f,
                 speed = 0.01f,
@@ -740,13 +964,30 @@ class FloatingRobotService : Service() {
         mainHandler.postDelayed(idlePeekRunnable!!, IDLE_PEEK_DELAY_MS)
     }
 
-    private fun unpeekFromEdge() {
-        val dm = resources.displayMetrics
-        val viewW = (COLLAPSED_SIZE_DP * dm.density).roundToInt()
+    private fun applyEdgePeekPosition() {
+        val (usableW, _) = usableParentSizePx()
+        val viewW = (COLLAPSED_SIZE_DP * resources.displayMetrics.density).roundToInt()
         layoutParams.x = if (peekOnRightEdge) {
-            (dm.widthPixels - viewW).coerceAtLeast(0)
+            (usableW - viewW * 0.48f).roundToInt()
         } else {
-            0
+            (-viewW * 0.52f).roundToInt()
+        }
+        safeUpdateWindowLayout()
+    }
+
+    private fun clampPositionToScreen() {
+        val bounds = currentPhysicsBounds()
+        layoutParams.x = layoutParams.x.coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+        layoutParams.y = layoutParams.y.coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
+        safeUpdateWindowLayout()
+    }
+
+    private fun unpeekFromEdge() {
+        val bounds = currentPhysicsBounds()
+        layoutParams.x = if (peekOnRightEdge) {
+            bounds.maxX.roundToInt()
+        } else {
+            bounds.minX.roundToInt()
         }
         isPeekedAtEdge = false
         safeUpdateWindowLayout()
@@ -778,8 +1019,8 @@ class FloatingRobotService : Service() {
     }
 
     private fun cancelFling() {
-        flingRunnable?.let { mainHandler.removeCallbacks(it) }
-        flingRunnable = null
+        flingFrameCallback?.let { Choreographer.getInstance().removeFrameCallback(it) }
+        flingFrameCallback = null
     }
 
     private fun cancelLongPress() {
@@ -812,9 +1053,14 @@ class FloatingRobotService : Service() {
         burstResetRunnable?.let { mainHandler.removeCallbacks(it) }
         velocityTracker?.recycle()
         velocityTracker = null
-        isShowing = false
+        _isRunning.value = false
+        overlayLifecycleOwner?.onDestroy()
+        overlayLifecycleOwner = null
         if (::robotView.isInitialized && robotView.isAttachedToWindow) {
-            windowManager.removeView(robotView)
+            runCatching { windowManager.removeView(robotView) }
+        }
+        runCatching {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         }
         super.onDestroy()
     }

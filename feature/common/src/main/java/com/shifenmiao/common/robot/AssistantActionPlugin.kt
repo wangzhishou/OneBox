@@ -19,6 +19,7 @@
 
 package com.shifenmiao.common.robot
 
+import android.os.SystemClock
 import androidx.compose.runtime.Immutable
 
 /**
@@ -50,9 +51,12 @@ interface AssistantTipProvider {
     suspend fun produce(context: AssistantTipContext): AssistantBubbleMessage?
 }
 
-/** 全局助手自定义提示词/动作插件注册表 */
+/** 全局助手自定义提示词/动作插件注册表（内置全局冷却时间，防止拖拽松手后频繁弹气泡） */
 object AssistantTipRegistry {
+    private const val DEFAULT_COOLDOWN_MS = 30_000L
+
     private val providers = LinkedHashMap<String, AssistantTipProvider>()
+    private var lastDeliveredElapsedMs: Long = 0L
 
     fun register(provider: AssistantTipProvider) {
         providers[provider.id] = provider
@@ -63,11 +67,20 @@ object AssistantTipRegistry {
     }
 
     /** 按优先级依次尝试获取一条可展示的自定义气泡消息 */
-    suspend fun nextMessage(context: AssistantTipContext): AssistantBubbleMessage? {
+    suspend fun nextMessage(
+        context: AssistantTipContext,
+        minIntervalMillis: Long = DEFAULT_COOLDOWN_MS,
+    ): AssistantBubbleMessage? {
+        val now = SystemClock.elapsedRealtime()
+        if (lastDeliveredElapsedMs > 0L && now - lastDeliveredElapsedMs < minIntervalMillis) {
+            return null
+        }
+
         val sorted = providers.values.sortedByDescending { it.priority }
         for (provider in sorted) {
             val msg = runCatching { provider.produce(context) }.getOrNull()
             if (msg != null && msg.text.isNotBlank()) {
+                lastDeliveredElapsedMs = now
                 return msg
             }
         }

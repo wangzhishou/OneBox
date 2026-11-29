@@ -199,28 +199,28 @@ private fun AppShellContent(
     aiChatComponent: AIChatComponent?,
     robotState: com.shifenmiao.model.state.RobotState,
 ) {
-    // ── PiP 模式：只显示机器人，跳过所有导航 UI ───────────────────────
+    val isSystemFloatingRobotRunning by com.wanbaohe.app.service.FloatingRobotService.isRunning.collectAsState()
+
+    // ── PiP 模式：只显示机器人，跳过所有导航 UI（若跨 App 悬浮窗已运行则保持互斥不重复渲染） ──
     if (isInPipMode) {
-        // PiP 窗口比全屏小得多，保存的 percent 值是按全屏容器计算的，直接用会越界。
-        // 重置到安全的居中位置：percentX=0.5（水平居中）percentY=0.3（偏上）。
-        // hasBeenDragged=false 确保 DragController 不走拖拽偏移逻辑。
-        // scale=1.0 避免标题栏收缩时记录的 0.6 倍缩放在小窗里让机器人过小。
-        val pipRobotState = robotState.copy(
-            visible = true,
-            isInitialized = true,
-            hasComputedInitialPosition = true,
-            hasBeenDragged = false,
-            offsetXPercent = 0.5f,
-            offsetYPercent = 0.7f,
-            scale = 1.0f,
-            isDragging = false
-        )
-        StreamingRobotController(
-            appComponent = appComponent,
-            robotState = pipRobotState,
-            aiChatComponent = aiChatComponent,
-            isViewingAIChat = false
-        )
+        if (!isSystemFloatingRobotRunning) {
+            val pipRobotState = robotState.copy(
+                visible = true,
+                isInitialized = true,
+                hasComputedInitialPosition = true,
+                hasBeenDragged = false,
+                offsetXPercent = 0.5f,
+                offsetYPercent = 0.7f,
+                scale = 1.0f,
+                isDragging = false
+            )
+            StreamingRobotController(
+                appComponent = appComponent,
+                robotState = pipRobotState,
+                aiChatComponent = aiChatComponent,
+                isViewingAIChat = false
+            )
+        }
         return
     }
 
@@ -241,10 +241,8 @@ private fun AppShellContent(
             )
         }
 
-        // 唯一的机器人实例：只有 enabled 时才入组合树，流式状态在内部按需订阅
-        // isViewingAIChat：用户正在查看聊天界面时不应把机器人叠加其上，
-        // 包括聊天浮层已展开（showAIChatOverlay）和 AITabChatScreen 全屏展示两种情况。
-        if (!robotState.disabled) {
+        // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）
+        if (!robotState.disabled && !isSystemFloatingRobotRunning) {
             StreamingRobotController(
                 appComponent = appComponent,
                 robotState = robotState,

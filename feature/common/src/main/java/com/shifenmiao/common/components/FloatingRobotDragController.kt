@@ -30,8 +30,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -49,6 +53,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -76,9 +81,15 @@ fun FloatingRobotDragController(
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val safeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val safeTopPx = safeInsets.getTop(density).toFloat()
+    val safeBottomPx = safeInsets.getBottom(density).toFloat()
 
     val dragState = rememberRobotDragState(
         robotState = robotState,
+        safeTopPx = safeTopPx,
+        safeBottomPx = safeBottomPx,
         scope = scope,
         onDragStart = {
             appComponent.setRobotIsDragging(true)
@@ -87,9 +98,6 @@ fun FloatingRobotDragController(
             appComponent.setRobotOffsetPercent(percentX, percentY)
             appComponent.setRobotIsDragging(false)
             appComponent.setRobotHasBeenDragged(true)
-        },
-        onDismissToTop = {
-            appComponent.dismissRobotByFling()
         },
         onDragCancel = {
             appComponent.setRobotIsDragging(false)
@@ -119,7 +127,6 @@ fun FloatingRobotDragController(
             if (robotState.isInitialized && robotState.hasComputedInitialPosition) {
                 val animatedOffset = dragState.animatedOffset(disableAnimation = false)
 
-                // 原生机器人始终按实际尺寸渲染，不再随拖动或折叠缩小
                 FloatingRobot(
                     robotState = robotState,
                     isOutsideChatView = isOutsideChatView,
@@ -132,6 +139,21 @@ fun FloatingRobotDragController(
                     externalBurstToken = dragState.bounceToken,
                     onOpenDailyWhisper = {
                         appComponent.onNavigate(Screen.DailyWhisper)
+                    },
+                    onOpenAiChatWithPrompt = { prompt ->
+                        appComponent.onNavigate(
+                            Screen.AITabChatScreen(
+                                conversation = com.shifenmiao.model.ai.Conversation(
+                                    title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
+                                    template = prompt,
+                                    entryType = com.shifenmiao.model.ai.AIConversationEntryType.ASSISTANT,
+                                ),
+                            ),
+                        )
+                        AppSharedStorage.saveRobotClick()
+                    },
+                    onHideRobot = {
+                        appComponent.dismissRobot()
                     },
                     onRobotClick = {
                         appComponent.showAIChat()
@@ -177,10 +199,11 @@ fun FloatingRobotDragController(
 @Composable
 private fun rememberRobotDragState(
     robotState: RobotState,
+    safeTopPx: Float,
+    safeBottomPx: Float,
     scope: CoroutineScope,
     onDragStart: () -> Unit,
     onSettlePosition: (Float, Float) -> Unit,
-    onDismissToTop: () -> Unit,
     onDragCancel: () -> Unit,
     haptic: HapticFeedback,
 ) = remember(scope) {
@@ -188,7 +211,6 @@ private fun rememberRobotDragState(
         scope = scope,
         onDragStart = onDragStart,
         onSettlePosition = onSettlePosition,
-        onDismissToTop = onDismissToTop,
         onDragCancel = onDragCancel,
         haptic = haptic,
     )
@@ -196,13 +218,15 @@ private fun rememberRobotDragState(
     LaunchedEffect(robotState) {
         updateRobotState(robotState)
     }
+    LaunchedEffect(safeTopPx, safeBottomPx) {
+        updateSafeInsets(safeTopPx, safeBottomPx)
+    }
 }
 
 private class RobotDragState(
     private val scope: CoroutineScope,
     private val onDragStart: () -> Unit,
     private val onSettlePosition: (Float, Float) -> Unit,
-    private val onDismissToTop: () -> Unit,
     private val onDragCancel: () -> Unit,
     private val haptic: HapticFeedback,
 ) {
@@ -216,6 +240,9 @@ private class RobotDragState(
 
     var robotSize by mutableStateOf(IntSize.Zero)
         private set
+
+    private var safeTopPx by mutableFloatStateOf(0f)
+    private var safeBottomPx by mutableFloatStateOf(0f)
 
     private var dragOffsetX by mutableFloatStateOf(0f)
     private var dragOffsetY by mutableFloatStateOf(0f)
@@ -238,7 +265,7 @@ private class RobotDragState(
     var dragSpeed by mutableFloatStateOf(1f)
         private set
 
-    /** 撞击左/右/下边缘反弹时向机器人派发受惊回弹动作 */
+    /** 撞击四边安全区反弹时向机器人派发受惊回弹动作 */
     var bounceMotion by mutableStateOf<RobotMotion?>(null)
         private set
     var bounceToken by mutableIntStateOf(0)
@@ -252,12 +279,29 @@ private class RobotDragState(
         currentRobotState.isDragging || isFlinging || pendingDragEnd
     }
 
+    private fun dragSafeBounds(): FloatingPhysicsBounds {
+        val maxX = (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f)
+        val minY = safeTopPx
+        val maxY = (containerSize.height - safeBottomPx - robotSize.height).toFloat().coerceAtLeast(minY)
+        return FloatingPhysicsBounds(
+            minX = 0f,
+            maxX = maxX,
+            minY = minY,
+            maxY = maxY,
+        )
+    }
+
     private val offsetX by derivedStateOf {
         if (containerSize.width > 0 && robotSize.width > 0) {
             val minX = -robotSize.width / 2f
             val maxX = containerSize.width - robotSize.width / 2f
             val range = maxX - minX
-            (minX + range * currentRobotState.offsetXPercent).coerceIn(minX, maxX)
+            val raw = (minX + range * currentRobotState.offsetXPercent).coerceIn(minX, maxX)
+            if (currentRobotState.hasBeenDragged) {
+                raw.coerceIn(0f, (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f))
+            } else {
+                raw
+            }
         } else 0f
     }
 
@@ -266,7 +310,13 @@ private class RobotDragState(
             val minY = -robotSize.height / 2f
             val maxY = containerSize.height - robotSize.height / 2f
             val range = maxY - minY
-            (minY + range * currentRobotState.offsetYPercent).coerceIn(minY, maxY)
+            val raw = (minY + range * currentRobotState.offsetYPercent).coerceIn(minY, maxY)
+            if (currentRobotState.hasBeenDragged) {
+                val bounds = dragSafeBounds()
+                raw.coerceIn(bounds.minY, bounds.maxY)
+            } else {
+                raw
+            }
         } else 0f
     }
 
@@ -276,16 +326,23 @@ private class RobotDragState(
             return IntOffset(physicsX.roundToInt(), physicsY.roundToInt())
         }
         if (isDirectPositioning) {
-            return IntOffset(
-                (offsetX + dragOffsetX).roundToInt(),
-                (offsetY + dragOffsetY).roundToInt(),
-            )
+            val bounds = dragSafeBounds()
+            val clampedX = if (containerSize.width > 0 && robotSize.width > 0) {
+                (offsetX + dragOffsetX).coerceIn(bounds.minX, bounds.maxX)
+            } else {
+                offsetX + dragOffsetX
+            }
+            val clampedY = if (containerSize.height > 0 && robotSize.height > 0) {
+                (offsetY + dragOffsetY).coerceIn(bounds.minY, bounds.maxY)
+            } else {
+                offsetY + dragOffsetY
+            }
+            return IntOffset(clampedX.roundToInt(), clampedY.roundToInt())
         }
         if (disableAnimation) {
             return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
         }
 
-        // 未被拖动（跟随标题栏默认位置或刚从顶部收起后归位）直接贴合目标坐标，避免弹簧插值造成二次抖动
         if (!currentRobotState.hasBeenDragged) {
             return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
         }
@@ -316,6 +373,11 @@ private class RobotDragState(
         robotSize = size
     }
 
+    fun updateSafeInsets(topPx: Float, bottomPx: Float) {
+        safeTopPx = topPx
+        safeBottomPx = bottomPx
+    }
+
     fun updateRobotState(state: RobotState) {
         currentRobotState = state
 
@@ -333,7 +395,6 @@ private class RobotDragState(
     }
 
     fun onDragStart() {
-        // 如果正在惯性滑行中被再次抓住，从当前物理坐标无缝衔接拖动
         if (isFlinging) {
             flingJob?.cancel()
             isFlinging = false
@@ -367,15 +428,9 @@ private class RobotDragState(
             return
         }
 
-        val startX = offsetX + dragOffsetX
-        val startY = offsetY + dragOffsetY
-        val bounds = FloatingPhysicsBounds(
-            minX = 0f,
-            maxX = (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f),
-            maxY = (containerSize.height - robotSize.height).toFloat().coerceAtLeast(0f),
-            topDismissY = -robotSize.height * physicsConfig.topDismissThresholdRatio,
-            topExitY = -robotSize.height * 1.15f,
-        )
+        val bounds = dragSafeBounds()
+        val startX = (offsetX + dragOffsetX).coerceIn(bounds.minX, bounds.maxX)
+        val startY = (offsetY + dragOffsetY).coerceIn(bounds.minY, bounds.maxY)
 
         physicsX = startX
         physicsY = startY
@@ -404,15 +459,6 @@ private class RobotDragState(
                         impactDirectionY = impactDirY,
                     )
                     bounceToken += 1
-                },
-                onDismissToTop = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    isFlinging = false
-                    pendingDragEnd = false
-                    dragOffsetX = 0f
-                    dragOffsetY = 0f
-                    resetDragMotion()
-                    onDismissToTop.invoke()
                 },
                 onSettle = { finalX, finalY ->
                     val minX = -robotSize.width / 2f

@@ -27,6 +27,8 @@ import com.shifenmiao.common.robot.AssistantTipContext
 import com.shifenmiao.common.robot.AssistantTipProvider
 import com.shifenmiao.common.robot.AssistantTipRegistry
 import com.shifenmiao.common.robot.RobotMotion
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.DailyWhisper
 import com.wanbaohe.aiassistant.model.WhisperMood
@@ -46,8 +48,6 @@ class DailyWhisperService @Inject constructor(
     private val aiExecutor: AIPromptExecutor,
     private val repository: DailyWhisperRepository,
 ) {
-    private var lastTipShownDateKey: String? = null
-
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
      * 只要机器人显示在屏幕上且未处于拖动/流式状态，均可自动说出今日最新物语或时段问候，点击气泡直达 AI 助手中心。
@@ -59,9 +59,8 @@ class DailyWhisperService @Inject constructor(
                 override val priority: Int = 20
 
                 override suspend fun produce(context: AssistantTipContext): AssistantBubbleMessage? {
-                    val todayKey = repository.todayDateKey()
-                    if (lastTipShownDateKey == todayKey) return null
-                    lastTipShownDateKey = todayKey
+                    if (repository.hasShownTipToday()) return null
+                    repository.markTipShownToday()
 
                     val todayWhisper = repository.latestToday()
                     val text = todayWhisper?.content ?: defaultTimeGreeting()
@@ -76,6 +75,14 @@ class DailyWhisperService @Inject constructor(
         )
     }
 
+    /** 复用全局 AI 准入闸门：BYOK 直连直接放行，自有代理未登录时自动引导登录 */
+    fun runWithAccessGate(
+        source: String,
+        onAllowed: () -> Unit,
+    ) {
+        aiExecutor.runWithAccessGate(source = source, onAllowed = onAllowed)
+    }
+
     suspend fun generateWhisper(
         mood: WhisperMood,
         onDelta: (String) -> Unit = {},
@@ -83,7 +90,7 @@ class DailyWhisperService @Inject constructor(
         val recent = repository.recentContents(limit = 6)
         val input = buildString {
             append("Time of day: ").append(currentTimePeriodLabel()).append('\n')
-            append("Mood style: ").append(mood.label).append('\n')
+            append("Mood style: ").append(mood.promptStyleName).append('\n')
             append("Task: Say the one sentence you most want to share with the user right now.")
             if (recent.isNotEmpty()) {
                 append("\nAvoid repeating or paraphrasing these recent lines:\n")
@@ -102,20 +109,29 @@ class DailyWhisperService @Inject constructor(
             input = input,
             systemPrompt = systemPrompt,
             onDelta = onDelta,
+            billingDesc = "daily_whisper",
         )
         if (!result.isSuccess) {
-            return Result.failure(IllegalStateException(result.errorMessage.orEmpty().ifBlank { "AI 生成失败，请检查模型配置" }))
+            return Result.failure(
+                IllegalStateException(
+                    result.errorMessage.orEmpty().ifBlank {
+                        appContext.getString(CoreR.string.ai_whisper_error_config)
+                    }
+                )
+            )
         }
         val cleanText = result.content.trim().trim('"', '“', '”', '「', '」')
         if (cleanText.isBlank()) {
-            return Result.failure(IllegalStateException("AI 未返回有效内容"))
+            return Result.failure(
+                IllegalStateException(appContext.getString(CoreR.string.ai_whisper_error_empty))
+            )
         }
 
         val whisper = DailyWhisper(
             id = UUID.randomUUID().toString(),
             dateKey = repository.todayDateKey(),
             timestamp = System.currentTimeMillis(),
-            moodTag = mood.label,
+            moodTag = mood.name,
             content = cleanText,
             avatarId = AssistantAvatarRegistry.activeRenderer.id,
         )
@@ -136,12 +152,13 @@ class DailyWhisperService @Inject constructor(
 
     private fun defaultTimeGreeting(): String {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return when (hour) {
-            in 5..10 -> "早安！今天想听我说句什么呢？"
-            in 11..13 -> "午安，记得起身活动一下喝口水呀"
-            in 14..17 -> "下午好，点我看看今天的 AI 物语 ✨"
-            in 18..22 -> "忙完一天辛苦啦，来听句轻松的话吧"
-            else -> "夜深了，早点休息，明天继续陪你 🌙"
+        val resId = when (hour) {
+            in 5..10 -> CoreR.string.ai_whisper_greeting_morning
+            in 11..13 -> CoreR.string.ai_whisper_greeting_noon
+            in 14..17 -> CoreR.string.ai_whisper_greeting_afternoon
+            in 18..22 -> CoreR.string.ai_whisper_greeting_evening
+            else -> CoreR.string.ai_whisper_greeting_night
         }
+        return appContext.getString(resId)
     }
 }

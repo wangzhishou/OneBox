@@ -31,7 +31,7 @@ import kotlin.math.hypot
 data class FloatingPhysicsConfig(
     /** 空气阻力系数（越大停得越快） */
     val linearDamping: Float = 2.6f,
-    /** 撞击左/右/下边缘时的弹性恢复系数（0..1） */
+    /** 撞击屏幕四边安全区时的弹性恢复系数（0..1） */
     val bounceRestitution: Float = 0.68f,
     /** 启动惯性甩动的最低合速度（px/s） */
     val minFlingSpeedPx: Float = 220f,
@@ -39,99 +39,88 @@ data class FloatingPhysicsConfig(
     val stopSpeedPx: Float = 45f,
     /** 最大初速度上限，防止极端快速滑动穿透（px/s） */
     val maxSpeedPx: Float = 4800f,
-    /** 顶部收起触发阈值：Y 小于 `-robotHeight * topDismissThresholdRatio` 时视为甩出顶部收起 */
-    val topDismissThresholdRatio: Float = 0.36f,
 )
 
-/** 物理边界矩形（左上角坐标范围） */
+/** 物理边界矩形（左上角坐标安全范围，避开系统状态栏与导航栏） */
 data class FloatingPhysicsBounds(
     val minX: Float,
     val maxX: Float,
+    val minY: Float,
     val maxY: Float,
-    val topDismissY: Float,
-    val topExitY: Float,
 )
 
+/** 单帧物理步进结果，供 Compose `withFrameNanos` 与 Service `Choreographer` 共用 */
+sealed interface FloatingFlingStepResult {
+    data class Running(
+        val x: Float,
+        val y: Float,
+        val vx: Float,
+        val vy: Float,
+        val bounceDirX: Float,
+        val bounceDirY: Float,
+    ) : FloatingFlingStepResult
+
+    data class Settled(
+        val finalX: Float,
+        val finalY: Float,
+    ) : FloatingFlingStepResult
+}
+
 /**
- * 执行一轮基于帧时间步长的 2D 惯性甩动模拟：
- * - 撞到左/右/下边缘时弹性反弹，并通过 [onBounce] 通知外层触发震动与受惊/回弹表情；
- * - 飞出顶部 [FloatingPhysicsBounds.topDismissY] 时平滑滑出屏幕并回调 [onDismissToTop] 收起助手；
- * - 速度衰减至静止后回调 [onSettle] 落定最终坐标。
+ * 帧无关的 2D 惯性甩动与四边安全区弹性碰撞步进器。
+ * App 内 Compose 与跨 App `FloatingRobotService` 共用同一套物理状态机，避免双份实现与手感漂移。
  */
-suspend fun runFloatingFlingPhysics(
+class FloatingFlingStepper(
     startX: Float,
     startY: Float,
     initialVx: Float,
     initialVy: Float,
-    bounds: FloatingPhysicsBounds,
-    config: FloatingPhysicsConfig = FloatingPhysicsConfig(),
-    onStep: (x: Float, y: Float, vx: Float, vy: Float) -> Unit,
-    onBounce: (impactDirX: Float, impactDirY: Float) -> Unit,
-    onDismissToTop: () -> Unit,
-    onSettle: (finalX: Float, finalY: Float) -> Unit,
+    private val bounds: FloatingPhysicsBounds,
+    private val config: FloatingPhysicsConfig = FloatingPhysicsConfig(),
 ) {
-    var x = startX
-    var y = startY
+    var x: Float = startX
+        private set
+    var y: Float = startY
+        private set
+    var vx: Float
+        private set
+    var vy: Float
+        private set
 
-    // 限制极端初速度
-    val rawSpeed = hypot(initialVx, initialVy)
-    val speedScale = if (rawSpeed > config.maxSpeedPx && rawSpeed > 0f) {
-        config.maxSpeedPx / rawSpeed
-    } else {
-        1f
-    }
-    var vx = initialVx * speedScale
-    var vy = initialVy * speedScale
-
-    // 松手瞬间已位于顶部收起区且没有明显向下拉回，直接收起
-    if (y <= bounds.topDismissY && vy <= 180f) {
-        onDismissToTop()
-        return
-    }
-
-    // 速度不足甩动阈值，直接落定在左/右/下边界内
-    if (hypot(vx, vy) < config.minFlingSpeedPx) {
-        val clampedX = x.coerceIn(bounds.minX, bounds.maxX)
-        val clampedY = y.coerceAtMost(bounds.maxY)
-        onStep(clampedX, clampedY, 0f, 0f)
-        onSettle(clampedX, clampedY)
-        return
-    }
-
-    var lastFrameNanos = 0L
-    while (true) {
-        val frameNanos = withFrameNanos { it }
-        if (lastFrameNanos == 0L) {
-            lastFrameNanos = frameNanos
-            continue
+    init {
+        val rawSpeed = hypot(initialVx, initialVy)
+        val speedScale = if (rawSpeed > config.maxSpeedPx && rawSpeed > 0f) {
+            config.maxSpeedPx / rawSpeed
+        } else {
+            1f
         }
-        val dt = ((frameNanos - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.033f)
-        lastFrameNanos = frameNanos
+        vx = initialVx * speedScale
+        vy = initialVy * speedScale
+    }
+
+    /** 校验初始状态是否无需进入帧循环（速度低于阈值直接夹紧落定） */
+    fun checkImmediateOutcome(): FloatingFlingStepResult? {
+        if (hypot(vx, vy) < config.minFlingSpeedPx) {
+            x = x.coerceIn(bounds.minX, bounds.maxX)
+            y = y.coerceIn(bounds.minY, bounds.maxY)
+            vx = 0f
+            vy = 0f
+            return FloatingFlingStepResult.Settled(x, y)
+        }
+        return null
+    }
+
+    /** 按帧间隔 [dtSeconds] 推进一步物理模拟 */
+    fun step(dtSeconds: Float): FloatingFlingStepResult {
+        val dt = dtSeconds.coerceIn(0.001f, 0.033f)
 
         x += vx * dt
         y += vy * dt
 
-        // 指数阻尼减速
         val decay = exp(-config.linearDamping * dt)
         vx *= decay
         vy *= decay
 
-        // 1. 顶部越界检测：甩到屏幕上方直接飞出并收起隐藏
-        if (y <= bounds.topDismissY && vy < 0f) {
-            // 补一小段滑出动画让收起更丝滑
-            while (y > bounds.topExitY) {
-                val exitNanos = withFrameNanos { it }
-                val exitDt = ((exitNanos - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.033f)
-                lastFrameNanos = exitNanos
-                val exitVy = vy.coerceAtMost(-1200f)
-                y += exitVy * exitDt
-                onStep(x.coerceIn(bounds.minX, bounds.maxX), y, 0f, exitVy)
-            }
-            onDismissToTop()
-            return
-        }
-
-        // 2. 左/右/下边缘碰撞弹性反弹
         var bounceDirX = 0f
         var bounceDirY = 0f
 
@@ -149,7 +138,13 @@ suspend fun runFloatingFlingPhysics(
             }
         }
 
-        if (y > bounds.maxY) {
+        if (y < bounds.minY) {
+            y = bounds.minY
+            if (vy < 0f) {
+                vy = -vy * config.bounceRestitution
+                bounceDirY = -1f
+            }
+        } else if (y > bounds.maxY) {
             y = bounds.maxY
             if (vy > 0f) {
                 vy = -vy * config.bounceRestitution
@@ -157,15 +152,79 @@ suspend fun runFloatingFlingPhysics(
             }
         }
 
-        if (bounceDirX != 0f || bounceDirY != 0f) {
-            onBounce(bounceDirX, bounceDirY)
+        if (hypot(vx, vy) < config.stopSpeedPx && abs(vx) < config.stopSpeedPx && abs(vy) < config.stopSpeedPx) {
+            x = x.coerceIn(bounds.minX, bounds.maxX)
+            y = y.coerceIn(bounds.minY, bounds.maxY)
+            return FloatingFlingStepResult.Settled(x, y)
         }
 
-        onStep(x, y, vx, vy)
+        return FloatingFlingStepResult.Running(
+            x = x,
+            y = y,
+            vx = vx,
+            vy = vy,
+            bounceDirX = bounceDirX,
+            bounceDirY = bounceDirY,
+        )
+    }
+}
 
-        if (hypot(vx, vy) < config.stopSpeedPx && abs(vx) < config.stopSpeedPx) {
-            onSettle(x.coerceIn(bounds.minX, bounds.maxX), y.coerceAtMost(bounds.maxY))
+/**
+ * 执行一轮基于帧时间步长的 2D 惯性甩动模拟：
+ * - 撞到上/下/左/右安全区边缘时弹性反弹，并通过 [onBounce] 通知外层触发震动与受惊/回弹表情；
+ * - 速度衰减至静止后回调 [onSettle] 落定最终坐标。
+ */
+suspend fun runFloatingFlingPhysics(
+    startX: Float,
+    startY: Float,
+    initialVx: Float,
+    initialVy: Float,
+    bounds: FloatingPhysicsBounds,
+    config: FloatingPhysicsConfig = FloatingPhysicsConfig(),
+    onStep: (x: Float, y: Float, vx: Float, vy: Float) -> Unit,
+    onBounce: (impactDirX: Float, impactDirY: Float) -> Unit,
+    onSettle: (finalX: Float, finalY: Float) -> Unit,
+) {
+    val stepper = FloatingFlingStepper(
+        startX = startX,
+        startY = startY,
+        initialVx = initialVx,
+        initialVy = initialVy,
+        bounds = bounds,
+        config = config,
+    )
+
+    when (val immediate = stepper.checkImmediateOutcome()) {
+        is FloatingFlingStepResult.Settled -> {
+            onStep(immediate.finalX, immediate.finalY, 0f, 0f)
+            onSettle(immediate.finalX, immediate.finalY)
             return
+        }
+        else -> Unit
+    }
+
+    var lastFrameNanos = 0L
+    while (true) {
+        val frameNanos = withFrameNanos { it }
+        if (lastFrameNanos == 0L) {
+            lastFrameNanos = frameNanos
+            continue
+        }
+        val dt = (frameNanos - lastFrameNanos) / 1_000_000_000f
+        lastFrameNanos = frameNanos
+
+        when (val result = stepper.step(dt)) {
+            is FloatingFlingStepResult.Settled -> {
+                onStep(result.finalX, result.finalY, 0f, 0f)
+                onSettle(result.finalX, result.finalY)
+                return
+            }
+            is FloatingFlingStepResult.Running -> {
+                if (result.bounceDirX != 0f || result.bounceDirY != 0f) {
+                    onBounce(result.bounceDirX, result.bounceDirY)
+                }
+                onStep(result.x, result.y, result.vx, result.vy)
+            }
         }
     }
 }

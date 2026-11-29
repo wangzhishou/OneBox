@@ -19,6 +19,7 @@
 
 package com.shifenmiao.common.robot
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.utils.appContext
 import com.tencent.mmkv.MMKV
 
 /**
@@ -41,8 +44,13 @@ interface AssistantAvatarRenderer {
     /** 角色唯一标识（用于持久化用户选择的皮肤） */
     val id: String
 
-    /** 角色展示名称 */
+    /** 角色展示名称多语言资源 ID */
+    @get:StringRes
+    val displayNameRes: Int
+
+    /** 角色当前语言展示名称 */
     val displayName: String
+        get() = appContext.getString(displayNameRes)
 
     /** 渲染角色本体（需响应 [motion] 驱动的待机、行走、招手、跳跃、撞边反弹、充电等状态） */
     @Composable
@@ -57,7 +65,7 @@ interface AssistantAvatarRenderer {
 /** 默认万宝盒小机器人形象实现 */
 object DefaultRobotAvatarRenderer : AssistantAvatarRenderer {
     override val id: String = "onebox_robot_default"
-    override val displayName: String = "OneBox Robot"
+    override val displayNameRes: Int = CoreR.string.avatar_name_robot
 
     @Composable
     override fun Render(

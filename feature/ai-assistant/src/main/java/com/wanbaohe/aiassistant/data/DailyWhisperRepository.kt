@@ -21,20 +21,23 @@ package com.wanbaohe.aiassistant.data
 
 import com.tencent.mmkv.MMKV
 import com.wanbaohe.aiassistant.model.DailyWhisper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * AI 每日物语本地历史仓库（MMKV + Kotlinx Serialization）。
- * 沿用原有 MMKV ID 保证历史数据平滑无损迁移，供 AI 助手中心与悬浮助手气泡共同读取。
+ * 沿用原有 MMKV ID 保证历史数据平滑无损迁移；序列化与持久化统一在 IO 线程异步执行，避免阻塞主线程。
  */
 @Singleton
 class DailyWhisperRepository @Inject constructor() {
@@ -44,6 +47,10 @@ class DailyWhisperRepository @Inject constructor() {
         encodeDefaults = true
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val persistDispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val ioScope = CoroutineScope(SupervisorJob() + persistDispatcher)
+
     private val mmkv: MMKV by lazy {
         MMKV.mmkvWithID(MMKV_ID)
     }
@@ -51,8 +58,28 @@ class DailyWhisperRepository @Inject constructor() {
     private val _history = MutableStateFlow(loadAllInternal())
     val history: StateFlow<List<DailyWhisper>> = _history.asStateFlow()
 
+    /** 避免高频创建 SimpleDateFormat，直接用 Calendar 格式化 yyyy-MM-dd */
     fun todayDateKey(): String {
-        return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val cal = Calendar.getInstance()
+        return String.format(
+            Locale.US,
+            "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
+        )
+    }
+
+    fun hasShownTipToday(): Boolean {
+        val today = todayDateKey()
+        return runCatching { mmkv.decodeString(KEY_LAST_TIP_DATE) }.getOrNull() == today
+    }
+
+    fun markTipShownToday() {
+        val today = todayDateKey()
+        ioScope.launch {
+            runCatching { mmkv.encode(KEY_LAST_TIP_DATE, today) }
+        }
     }
 
     fun latestToday(): DailyWhisper? {
@@ -95,8 +122,10 @@ class DailyWhisperRepository @Inject constructor() {
 
     private fun persist(list: List<DailyWhisper>) {
         _history.value = list
-        runCatching {
-            mmkv.encode(KEY_HISTORY_LIST, json.encodeToString(list))
+        ioScope.launch {
+            runCatching {
+                mmkv.encode(KEY_HISTORY_LIST, json.encodeToString(list))
+            }
         }
     }
 
@@ -114,6 +143,7 @@ class DailyWhisperRepository @Inject constructor() {
     companion object {
         private const val MMKV_ID = "onebox_daily_whisper"
         private const val KEY_HISTORY_LIST = "whisper_history_v1"
+        private const val KEY_LAST_TIP_DATE = "last_tip_shown_date_v1"
         private const val MAX_HISTORY_COUNT = 300
     }
 }

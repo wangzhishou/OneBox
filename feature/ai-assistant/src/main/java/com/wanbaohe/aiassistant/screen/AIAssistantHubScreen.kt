@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -53,19 +54,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,8 +79,10 @@ import com.shifenmiao.common.robot.ActiveAssistantAvatar
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
 import com.shifenmiao.common.robot.RobotMotion
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
@@ -100,7 +98,13 @@ import com.wanbaohe.aiassistant.component.AIAssistantHubUiState
 import com.wanbaohe.aiassistant.model.AIAssistantTab
 import com.wanbaohe.aiassistant.model.DailyWhisper
 import com.wanbaohe.aiassistant.model.WhisperMood
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -109,10 +113,24 @@ import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.core.ui.widget.system.OneBoxNumberStepperField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
     val uiState by component.uiState.collectAsState()
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, component) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                component.onResume()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     BaseScreen(
         title = stringResource(R.string.ai_assistant_hub_title),
@@ -144,6 +162,7 @@ fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
                     when (tab) {
                         AIAssistantTab.WHISPER -> AssistantWhisperTab(
                             uiState = uiState,
+                            streamingTextFlow = component.streamingText,
                             component = component,
                         )
 
@@ -205,109 +224,130 @@ private fun AIAssistantBottomBar(
 @Composable
 private fun AssistantWhisperTab(
     uiState: AIAssistantHubUiState,
+    streamingTextFlow: StateFlow<String?>,
     component: AIAssistantHubComponent,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            horizontal = AppTheme.dimens.pageHorizontal,
-            vertical = 12.dp,
-        ),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item(key = "hero_stage") {
-            WhisperHeroCard(
-                latestWhisper = uiState.latestWhisper,
-                streamingText = uiState.streamingText,
-                isGenerating = uiState.isGenerating,
-                errorMessage = uiState.errorMessage,
-                onSelectAvatarSkin = component::selectAvatarSkin,
-                onGenerate = component::generateNewWhisper,
-                onShareCard = { whisper -> component.openTextCard(whisper) },
-            )
-        }
+    val listState = rememberLazyListState()
 
-        item(key = "mood_chips") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                WhisperMood.entries.forEach { mood ->
-                    FilterChip(
-                        selected = uiState.selectedMood == mood,
-                        onClick = { component.selectMood(mood) },
-                        label = { Text(text = mood.label) },
-                    )
+    GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = AppTheme.dimens.pageHorizontal,
+                vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item(key = "hero_stage", contentType = "hero") {
+                WhisperHeroCard(
+                    latestWhisper = uiState.latestWhisper,
+                    streamingTextFlow = streamingTextFlow,
+                    isGenerating = uiState.isGenerating,
+                    errorMessage = uiState.errorMessage,
+                    onSelectAvatarSkin = component::selectAvatarSkin,
+                    onGenerate = component::generateNewWhisper,
+                    onShareCard = component::openTextCard,
+                    onChatAbout = component::chatAboutWhisper,
+                )
+            }
+
+            item(key = "mood_chips", contentType = "mood_chips") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WhisperMood.entries.forEach { mood ->
+                        GlassFilterChip(
+                            selected = uiState.selectedMood == mood,
+                            onClick = { component.selectMood(mood) },
+                            label = { Text(text = stringResource(mood.labelRes)) },
+                            style = GlassStyle.Regular,
+                        )
+                    }
                 }
             }
-        }
 
-        item(key = "history_header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "历史物语（${uiState.displayedHistory.size}）",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FilterChip(
-                        selected = uiState.showFavoritesOnly,
-                        onClick = component::toggleFavoritesFilter,
-                        label = { Text("仅看收藏") },
+            item(key = "history_header", contentType = "history_header") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            CoreR.string.ai_whisper_history_title,
+                            uiState.displayedHistory.size,
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                     )
-                    if (uiState.history.any { !it.isFavorite }) {
-                        TextButton(onClick = component::clearNonFavoriteHistory) {
-                            Text("清理非收藏")
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlassFilterChip(
+                            selected = uiState.showFavoritesOnly,
+                            onClick = component::toggleFavoritesFilter,
+                            label = { Text(stringResource(CoreR.string.ai_whisper_filter_favorites)) },
+                            style = GlassStyle.Regular,
+                        )
+                        if (uiState.history.any { !it.isFavorite }) {
+                            GlassTextButton(onClick = component::clearNonFavoriteHistory) {
+                                Text(stringResource(CoreR.string.ai_whisper_clear_non_favorites))
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (uiState.displayedHistory.isEmpty()) {
-            item(key = "history_empty") {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (uiState.showFavoritesOnly) "还没有收藏的物语" else "点击上方按钮，听听 AI 今天最想对你说的话 ✨",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+            if (uiState.displayedHistory.isEmpty()) {
+                item(key = "history_empty", contentType = "empty") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (uiState.showFavoritesOnly) {
+                                stringResource(CoreR.string.ai_whisper_empty_favorites)
+                            } else {
+                                stringResource(CoreR.string.ai_whisper_empty_all)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            } else {
+                items(
+                    items = uiState.displayedHistory,
+                    key = { it.id },
+                    contentType = { "whisper_history_item" },
+                ) { item ->
+                    WhisperHistoryCard(
+                        item = item,
+                        onToggleFavorite = { component.toggleFavorite(item.id) },
+                        onChatAbout = { component.chatAboutWhisper(item) },
+                        onShareCard = { component.openTextCard(item) },
+                        onDelete = { component.deleteWhisper(item.id) },
                     )
                 }
             }
-        } else {
-            items(
-                items = uiState.displayedHistory,
-                key = { it.id },
-            ) { item ->
-                WhisperHistoryCard(
-                    item = item,
-                    onToggleFavorite = { component.toggleFavorite(item.id) },
-                    onShareCard = { component.openTextCard(item) },
-                    onDelete = { component.deleteWhisper(item.id) },
-                )
-            }
-        }
 
-        item(key = "bottom_spacer") {
-            Spacer(modifier = Modifier.height(16.dp))
+            item(key = "bottom_spacer", contentType = "spacer") {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tab 2：设置（悬浮助手显示/摇一摇 + 原 AI 功能开关全部配置）
+// Tab 2：设置（悬浮助手显示/跨 App 悬浮窗/摇一摇 + 原 AI 功能开关全部配置）
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
@@ -315,6 +355,8 @@ private fun AssistantSettingsTab(
     component: AIAssistantHubComponent,
 ) {
     val isDisableRobot by component.isDisableRobot.collectAsState()
+    val isSystemRobotRunning by component.isSystemFloatingRobotRunning.collectAsState()
+    val hasOverlayPermission by component.hasOverlayPermission.collectAsState()
     val isShakeToWakeEnabled by component.isShakeToWakeEnabled.collectAsState()
     val isConversationTitleSummaryEnabled by component.isConversationTitleSummaryEnabled.collectAsState()
     val isExpandedReasoningChat by component.isExpandedReasoningChat.collectAsState()
@@ -322,113 +364,130 @@ private fun AssistantSettingsTab(
     val isExpandedToolCall by component.isExpandedToolCall.collectAsState()
     val maxAgentIterations by component.maxAgentIterations.collectAsState()
     val isContextCompactionEnabled by component.isContextCompactionEnabled.collectAsState()
+    val scrollState = rememberScrollState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = OneBoxDesignSystem.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
-    ) {
-        Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
+    GlassScrollEffectScope(isScrolling = scrollState.isScrollInProgress) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
+        ) {
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
-        // 1. 悬浮助手控制：AI 助手显示开关 + 摇一摇显示 AI 助手开关
-        OneBoxSectionCard {
-            OneBoxSectionHeader(
-                title = stringResource(R.string.ai_assistant_robot_section_title),
-                supporting = stringResource(R.string.ai_assistant_robot_section_desc),
-            )
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
-                title = stringResource(R.string.ai_assistant_show_robot_title),
-                description = stringResource(R.string.ai_assistant_show_robot_desc),
-                checked = !isDisableRobot,
-                onCheckedChange = component::updateShowFloatingRobot,
-            )
-            OneBoxGroupDivider()
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                title = stringResource(R.string.ai_assistant_shake_wake_title),
-                description = stringResource(R.string.ai_assistant_shake_wake_desc),
-                checked = isShakeToWakeEnabled,
-                onCheckedChange = component::updateShakeToWakeEnabled,
-            )
+            // 1. 悬浮助手控制：App 内显示 / 跨 App 悬浮窗（互斥） / 摇一摇
+            OneBoxSectionCard {
+                OneBoxSectionHeader(
+                    title = stringResource(R.string.ai_assistant_robot_section_title),
+                    supporting = stringResource(R.string.ai_assistant_robot_section_desc),
+                )
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
+                    title = stringResource(R.string.ai_assistant_show_robot_title),
+                    description = stringResource(R.string.ai_assistant_show_robot_desc),
+                    checked = !isDisableRobot && !isSystemRobotRunning,
+                    onCheckedChange = component::updateShowFloatingRobot,
+                )
+                if (component.isSystemFloatingRobotSupported) {
+                    OneBoxGroupDivider()
+                    AssistantToggleRow(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+                        title = stringResource(CoreR.string.ai_assistant_system_robot_title),
+                        description = if (hasOverlayPermission) {
+                            stringResource(CoreR.string.ai_assistant_system_robot_desc)
+                        } else {
+                            stringResource(CoreR.string.ai_assistant_system_robot_need_permission)
+                        },
+                        checked = isSystemRobotRunning,
+                        onCheckedChange = component::updateSystemFloatingRobot,
+                    )
+                }
+                OneBoxGroupDivider()
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
+                    title = stringResource(R.string.ai_assistant_shake_wake_title),
+                    description = stringResource(R.string.ai_assistant_shake_wake_desc),
+                    checked = isShakeToWakeEnabled,
+                    onCheckedChange = component::updateShakeToWakeEnabled,
+                )
+            }
+
+            // 2. 对话偏好开关（原 AI 功能开关）
+            OneBoxSectionCard {
+                OneBoxSectionHeader(
+                    title = stringResource(R.string.ai_assistant_toggle_section_title),
+                    supporting = stringResource(R.string.ai_assistant_toggle_section_desc),
+                )
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
+                    title = stringResource(R.string.ai_assistant_title_summary_toggle_title),
+                    description = stringResource(R.string.ai_assistant_title_summary_toggle_desc),
+                    checked = isConversationTitleSummaryEnabled,
+                    onCheckedChange = component::updateConversationTitleSummaryEnabled,
+                )
+                OneBoxGroupDivider()
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
+                    title = stringResource(R.string.ai_assistant_reasoning_expand_toggle_title),
+                    description = stringResource(R.string.ai_assistant_reasoning_expand_toggle_desc),
+                    checked = isExpandedReasoningChat,
+                    onCheckedChange = component::updateExpandedReasoningChat,
+                )
+                OneBoxGroupDivider()
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMessage,
+                    title = stringResource(R.string.ai_assistant_prompt_expand_toggle_title),
+                    description = stringResource(R.string.ai_assistant_prompt_expand_toggle_desc),
+                    checked = isExpandedPrompt,
+                    onCheckedChange = component::updateExpandedPrompt,
+                )
+                OneBoxGroupDivider()
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBuild,
+                    title = stringResource(R.string.ai_assistant_tool_call_expand_toggle_title),
+                    description = stringResource(R.string.ai_assistant_tool_call_expand_toggle_desc),
+                    checked = isExpandedToolCall,
+                    onCheckedChange = component::updateExpandedToolCall,
+                )
+            }
+
+            // 3. Agent 执行配置
+            OneBoxSectionCard {
+                OneBoxSectionHeader(
+                    title = stringResource(R.string.ai_assistant_agent_section_title),
+                    supporting = stringResource(R.string.ai_assistant_agent_section_desc),
+                )
+                AssistantStepperRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest,
+                    title = stringResource(R.string.ai_assistant_max_iterations_title),
+                    description = stringResource(
+                        R.string.ai_assistant_max_iterations_desc,
+                        component.maxAgentIterationsRange.first,
+                        component.maxAgentIterationsRange.last,
+                    ),
+                    value = maxAgentIterations,
+                    valueRange = component.maxAgentIterationsRange,
+                    onValueChange = component::updateMaxAgentIterations,
+                    decrementContentDescription = stringResource(
+                        R.string.ai_assistant_max_iterations_decrement
+                    ),
+                    incrementContentDescription = stringResource(
+                        R.string.ai_assistant_max_iterations_increment
+                    ),
+                )
+                OneBoxGroupDivider()
+                AssistantToggleRow(
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompress,
+                    title = stringResource(R.string.ai_assistant_context_compaction_toggle_title),
+                    description = stringResource(R.string.ai_assistant_context_compaction_toggle_desc),
+                    checked = isContextCompactionEnabled,
+                    onCheckedChange = component::updateContextCompactionEnabled,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
         }
-
-        // 2. 对话偏好开关（原 AI 功能开关）
-        OneBoxSectionCard {
-            OneBoxSectionHeader(
-                title = stringResource(R.string.ai_assistant_toggle_section_title),
-                supporting = stringResource(R.string.ai_assistant_toggle_section_desc),
-            )
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
-                title = stringResource(R.string.ai_assistant_title_summary_toggle_title),
-                description = stringResource(R.string.ai_assistant_title_summary_toggle_desc),
-                checked = isConversationTitleSummaryEnabled,
-                onCheckedChange = component::updateConversationTitleSummaryEnabled,
-            )
-            OneBoxGroupDivider()
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
-                title = stringResource(R.string.ai_assistant_reasoning_expand_toggle_title),
-                description = stringResource(R.string.ai_assistant_reasoning_expand_toggle_desc),
-                checked = isExpandedReasoningChat,
-                onCheckedChange = component::updateExpandedReasoningChat,
-            )
-            OneBoxGroupDivider()
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMessage,
-                title = stringResource(R.string.ai_assistant_prompt_expand_toggle_title),
-                description = stringResource(R.string.ai_assistant_prompt_expand_toggle_desc),
-                checked = isExpandedPrompt,
-                onCheckedChange = component::updateExpandedPrompt,
-            )
-            OneBoxGroupDivider()
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBuild,
-                title = stringResource(R.string.ai_assistant_tool_call_expand_toggle_title),
-                description = stringResource(R.string.ai_assistant_tool_call_expand_toggle_desc),
-                checked = isExpandedToolCall,
-                onCheckedChange = component::updateExpandedToolCall,
-            )
-        }
-
-        // 3. Agent 执行配置
-        OneBoxSectionCard {
-            OneBoxSectionHeader(
-                title = stringResource(R.string.ai_assistant_agent_section_title),
-                supporting = stringResource(R.string.ai_assistant_agent_section_desc),
-            )
-            AssistantStepperRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest,
-                title = stringResource(R.string.ai_assistant_max_iterations_title),
-                description = stringResource(
-                    R.string.ai_assistant_max_iterations_desc,
-                    component.maxAgentIterationsRange.first,
-                    component.maxAgentIterationsRange.last,
-                ),
-                value = maxAgentIterations,
-                valueRange = component.maxAgentIterationsRange,
-                onValueChange = component::updateMaxAgentIterations,
-                decrementContentDescription = stringResource(
-                    R.string.ai_assistant_max_iterations_decrement
-                ),
-                incrementContentDescription = stringResource(
-                    R.string.ai_assistant_max_iterations_increment
-                ),
-            )
-            OneBoxGroupDivider()
-            AssistantToggleRow(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompress,
-                title = stringResource(R.string.ai_assistant_context_compaction_toggle_title),
-                description = stringResource(R.string.ai_assistant_context_compaction_toggle_desc),
-                checked = isContextCompactionEnabled,
-                onCheckedChange = component::updateContextCompactionEnabled,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
     }
 }
 
@@ -523,12 +582,13 @@ private fun AssistantStepperRow(
 @Composable
 private fun WhisperHeroCard(
     latestWhisper: DailyWhisper?,
-    streamingText: String?,
+    streamingTextFlow: StateFlow<String?>,
     isGenerating: Boolean,
     errorMessage: String?,
     onSelectAvatarSkin: (String) -> Unit,
     onGenerate: () -> Unit,
     onShareCard: (DailyWhisper) -> Unit,
+    onChatAbout: (DailyWhisper) -> Unit,
 ) {
     val avatars = remember { AssistantAvatarRegistry.all() }
     val initialIndex = remember(avatars) {
@@ -555,12 +615,10 @@ private fun WhisperHeroCard(
         else -> RobotMotion.Idle
     }
 
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        style = GlassStyle.Regular,
     ) {
         Column(
             modifier = Modifier
@@ -611,27 +669,19 @@ private fun WhisperHeroCard(
                         )
                     }
                 }
-                Text(
-                    text = "${activeAvatar?.displayName.orEmpty()} · 左右滑动切换形象",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (activeAvatar != null) {
+                    Text(
+                        text = stringResource(activeAvatar.displayNameRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
-            val displayText = when {
-                !streamingText.isNullOrBlank() -> streamingText
-                isGenerating -> "正在酝酿今天最想说的话…"
-                latestWhisper != null -> latestWhisper.content
-                else -> "嗨！点下面按钮，让我对你说一句今天专属的话吧。"
-            }
-
-            Text(
-                text = displayText,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            WhisperHeroMessageText(
+                streamingTextFlow = streamingTextFlow,
+                isGenerating = isGenerating,
+                latestWhisper = latestWhisper,
             )
 
             if (!errorMessage.isNullOrBlank()) {
@@ -644,17 +694,16 @@ private fun WhisperHeroCard(
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                GlassTonalButton(
                     onClick = onGenerate,
                     enabled = !isGenerating,
                     shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = GlassStyle.Medium,
                 ) {
                     if (isGenerating) {
                         CircularProgressIndicator(
@@ -664,14 +713,26 @@ private fun WhisperHeroCard(
                             strokeWidth = 2.dp,
                         )
                     }
-                    Text(text = if (latestWhisper == null) "听听今天的话" else "再说一句")
+                    Text(
+                        text = if (latestWhisper == null) {
+                            stringResource(CoreR.string.ai_whisper_action_first)
+                        } else {
+                            stringResource(CoreR.string.ai_whisper_action_more)
+                        },
+                    )
                 }
 
                 if (latestWhisper != null && !isGenerating) {
+                    IconButton(onClick = { onChatAbout(latestWhisper) }) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_chat),
+                        )
+                    }
                     IconButton(onClick = { onShareCard(latestWhisper) }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
-                            contentDescription = "制作图文卡片",
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_share_card),
                         )
                     }
                 }
@@ -680,19 +741,46 @@ private fun WhisperHeroCard(
     }
 }
 
+/** 局部订阅流式文本，将 token 高频重组限制在这一段文字内部 */
+@Composable
+private fun WhisperHeroMessageText(
+    streamingTextFlow: StateFlow<String?>,
+    isGenerating: Boolean,
+    latestWhisper: DailyWhisper?,
+) {
+    val streamingText by streamingTextFlow.collectAsState()
+    val displayText = when {
+        !streamingText.isNullOrBlank() -> streamingText.orEmpty()
+        isGenerating -> stringResource(CoreR.string.ai_whisper_generating)
+        latestWhisper != null -> latestWhisper.content
+        else -> stringResource(CoreR.string.ai_whisper_placeholder)
+    }
+
+    Text(
+        text = displayText,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
 @Composable
 private fun WhisperHistoryCard(
     item: DailyWhisper,
     onToggleFavorite: () -> Unit,
+    onChatAbout: () -> Unit,
     onShareCard: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(
+    val resolvedMood = remember(item.moodTag) { WhisperMood.fromStoredTag(item.moodTag) }
+    val moodDisplayLabel = resolvedMood?.let { stringResource(it.labelRes) } ?: item.moodTag
+
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
+        style = GlassStyle.Thin,
     ) {
         Column(
             modifier = Modifier
@@ -716,7 +804,7 @@ private fun WhisperHistoryCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = item.moodTag,
+                        text = moodDisplayLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier
@@ -735,15 +823,23 @@ private fun WhisperHistoryCard(
                     IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "收藏",
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_favorite),
                             tint = if (item.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(onClick = onChatAbout, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_chat),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }
                     IconButton(onClick = onShareCard, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
-                            contentDescription = "生成卡片",
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_share_card),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -751,7 +847,7 @@ private fun WhisperHistoryCard(
                     IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "删除",
+                            contentDescription = stringResource(CoreR.string.ai_whisper_action_delete),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
