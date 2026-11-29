@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic
+package com.shifenmiao.common.image
 
 import android.graphics.Bitmap
 import org.opencv.android.Utils
@@ -37,41 +37,74 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * OpenCV 5.1 ORB + RANSAC homography aligner for handheld photo comparison.
- * Warps [target] into [reference]'s pixel coordinate frame.
+ * 公共 OpenCV 5.1 ORB + RANSAC 单应矩阵图像对齐器，供 image-stacking 与 compare 复用。
+ *
+ * 所有 native Mat 构造均置于 try 块内并在 finally 中安全释放，防止 Release 下
+ * native 初始化失败直接抛未捕获 UnsatisfiedLinkError 或造成 native 内存泄漏。
  */
-internal object ImageAutoAligner {
+object OpenCvImageAligner {
 
-    private const val MAX_DETECT_DIM = 960
     private const val MIN_GOOD_MATCHES = 10
     private const val MIN_INLIER_RATIO = 0.25
 
-    fun alignToReference(reference: Bitmap, target: Bitmap): Bitmap? {
+    /**
+     * 将 [target] 透视对齐到 [reference] 的像素坐标系下；失败返回 null。
+     *
+     * @param maxDetectDim 特征提取时的最大缩放边长（默认 800）
+     * @param borderReplicate true 时边缘采用 [Core.BORDER_REPLICATE]（适合堆栈合成），
+     *                        false 时采用透明填充 [Core.BORDER_CONSTANT]（适合双图对比）
+     */
+    fun alignToReference(
+        reference: Bitmap,
+        target: Bitmap,
+        maxDetectDim: Int = 800,
+        borderReplicate: Boolean = true,
+    ): Bitmap? {
         if (reference.width <= 0 || reference.height <= 0 || target.width <= 0 || target.height <= 0) {
             return null
         }
 
-        val refScale = min(1.0, MAX_DETECT_DIM.toDouble() / max(reference.width, reference.height))
-        val tgtScale = min(1.0, MAX_DETECT_DIM.toDouble() / max(target.width, target.height))
+        val refScale = min(1.0, maxDetectDim.toDouble() / max(reference.width, reference.height))
+        val tgtScale = min(1.0, maxDetectDim.toDouble() / max(target.width, target.height))
 
-        val refRgba = Mat()
-        val tgtRgba = Mat()
-        val refGray = Mat()
-        val tgtGray = Mat()
-        val refSmall = Mat()
-        val tgtSmall = Mat()
-        val kpRef = MatOfKeyPoint()
-        val kpTgt = MatOfKeyPoint()
-        val descRef = Mat()
-        val descTgt = Mat()
-        val matches = MatOfDMatch()
-        val srcPts = MatOfPoint2f()
-        val dstPts = MatOfPoint2f()
-        val homography = Mat()
-        val mask = Mat()
-        val warped = Mat()
+        var refRgba: Mat? = null
+        var tgtRgba: Mat? = null
+        var refGray: Mat? = null
+        var tgtGray: Mat? = null
+        var refSmall: Mat? = null
+        var tgtSmall: Mat? = null
+        var emptyMask: Mat? = null
+        var kpRef: MatOfKeyPoint? = null
+        var kpTgt: MatOfKeyPoint? = null
+        var descRef: Mat? = null
+        var descTgt: Mat? = null
+        var matches: MatOfDMatch? = null
+        var srcPts: MatOfPoint2f? = null
+        var dstPts: MatOfPoint2f? = null
+        var homography: Mat? = null
+        var rawHomography: Mat? = null
+        var mask: Mat? = null
+        var warped: Mat? = null
 
         try {
+            refRgba = Mat()
+            tgtRgba = Mat()
+            refGray = Mat()
+            tgtGray = Mat()
+            refSmall = Mat()
+            tgtSmall = Mat()
+            emptyMask = Mat()
+            kpRef = MatOfKeyPoint()
+            kpTgt = MatOfKeyPoint()
+            descRef = Mat()
+            descTgt = Mat()
+            matches = MatOfDMatch()
+            srcPts = MatOfPoint2f()
+            dstPts = MatOfPoint2f()
+            homography = Mat()
+            mask = Mat()
+            warped = Mat()
+
             Utils.bitmapToMat(reference, refRgba)
             Utils.bitmapToMat(target, tgtRgba)
 
@@ -87,8 +120,8 @@ internal object ImageAutoAligner {
             Imgproc.resize(tgtGray, tgtSmall, Size(tgtW.toDouble(), tgtH.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
 
             val orb = ORB.create(1200)
-            orb.detectAndCompute(refSmall, Mat(), kpRef, descRef)
-            orb.detectAndCompute(tgtSmall, Mat(), kpTgt, descTgt)
+            orb.detectAndCompute(refSmall, emptyMask, kpRef, descRef)
+            orb.detectAndCompute(tgtSmall, emptyMask, kpTgt, descTgt)
 
             if (descRef.empty() || descTgt.empty() || kpRef.rows() < MIN_GOOD_MATCHES || kpTgt.rows() < MIN_GOOD_MATCHES) {
                 return null
@@ -110,28 +143,32 @@ internal object ImageAutoAligner {
             val srcList = ArrayList<Point>(good.size)
             val dstList = ArrayList<Point>(good.size)
             for (m in good) {
+                if (m.queryIdx !in kpTgtArr.indices || m.trainIdx !in kpRefArr.indices) continue
                 val pTgt = kpTgtArr[m.queryIdx].pt
                 val pRef = kpRefArr[m.trainIdx].pt
                 srcList.add(Point(pTgt.x / tgtScale, pTgt.y / tgtScale))
                 dstList.add(Point(pRef.x / refScale, pRef.y / refScale))
             }
+            if (srcList.size < MIN_GOOD_MATCHES) return null
+
             srcPts.fromList(srcList)
             dstPts.fromList(dstList)
 
-            val h = Geometry.findHomography(srcPts, dstPts, Geometry.RANSAC, 5.0, mask)
-            if (h.empty()) {
-                h.release()
+            rawHomography = Geometry.findHomography(srcPts, dstPts, Geometry.RANSAC, 5.0, mask)
+            if (rawHomography.empty()) {
                 return null
             }
-            h.copyTo(homography)
-            h.release()
+            rawHomography.copyTo(homography)
 
             val inliers = Core.countNonZero(mask)
-            if (inliers < 8 || inliers.toDouble() / good.size < MIN_INLIER_RATIO) return null
+            if (inliers < 8 || inliers.toDouble() / srcList.size < MIN_INLIER_RATIO) return null
 
             if (!isValidHomography(homography, target.width, target.height, reference.width, reference.height)) {
                 return null
             }
+
+            val borderMode = if (borderReplicate) Core.BORDER_REPLICATE else Core.BORDER_CONSTANT
+            val borderValue = if (borderReplicate) Scalar(0.0, 0.0, 0.0, 255.0) else Scalar(0.0, 0.0, 0.0, 0.0)
 
             Imgproc.warpPerspective(
                 tgtRgba,
@@ -139,8 +176,8 @@ internal object ImageAutoAligner {
                 homography,
                 Size(reference.width.toDouble(), reference.height.toDouble()),
                 Imgproc.INTER_LINEAR,
-                Core.BORDER_CONSTANT,
-                Scalar(0.0, 0.0, 0.0, 0.0)
+                borderMode,
+                borderValue,
             )
 
             val out = Bitmap.createBitmap(reference.width, reference.height, Bitmap.Config.ARGB_8888)
@@ -149,22 +186,24 @@ internal object ImageAutoAligner {
         } catch (_: Throwable) {
             return null
         } finally {
-            refRgba.release()
-            tgtRgba.release()
-            refGray.release()
-            tgtGray.release()
-            refSmall.release()
-            tgtSmall.release()
-            kpRef.release()
-            kpTgt.release()
-            descRef.release()
-            descTgt.release()
-            matches.release()
-            srcPts.release()
-            dstPts.release()
-            homography.release()
-            mask.release()
-            warped.release()
+            rawHomography?.release()
+            refRgba?.release()
+            tgtRgba?.release()
+            refGray?.release()
+            tgtGray?.release()
+            refSmall?.release()
+            tgtSmall?.release()
+            emptyMask?.release()
+            kpRef?.release()
+            kpTgt?.release()
+            descRef?.release()
+            descTgt?.release()
+            matches?.release()
+            srcPts?.release()
+            dstPts?.release()
+            homography?.release()
+            mask?.release()
+            warped?.release()
         }
     }
 
@@ -187,7 +226,6 @@ internal object ImageAutoAligner {
         if (det < 0.15 || det > 6.5) return false
         if (abs(m[6]) > 0.005 || abs(m[7]) > 0.005) return false
 
-        // Project source corners and verify positive orientation & reasonable overlap with target frame
         val corners = arrayOf(
             0.0 to 0.0,
             srcW.toDouble() to 0.0,
@@ -199,7 +237,6 @@ internal object ImageAutoAligner {
             ((m[0] * x + m[1] * y + m[2]) / w) to ((m[3] * x + m[4] * y + m[5]) / w)
         }
 
-        // Shoelace signed area must be positive (no flip/self-intersection)
         var area2 = 0.0
         for (i in 0 until 4) {
             val (x1, y1) = corners[i]

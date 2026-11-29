@@ -32,6 +32,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,10 +41,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -64,7 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -102,7 +100,8 @@ import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
-import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
+import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
+import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -111,7 +110,6 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import kotlinx.coroutines.delay
 import net.engawapg.lib.zoomable.ZoomableDefaults.defaultZoomOnDoubleTap
@@ -170,6 +168,7 @@ fun CompareContent(
     }
 
     var isLabelsEnabled by rememberSaveable { mutableStateOf(true) }
+    var isPanelExpanded by rememberSaveable { mutableStateOf(true) }
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showDiffTuneSheet by rememberSaveable { mutableStateOf(false) }
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -182,6 +181,29 @@ fun CompareContent(
 
     val bitmapPair = component.bitmapData
     val showStartScreen = bitmapPair == null
+
+    // 异步准备导出预览图，避免在 Compose 组合主线程同步缩放/合成大图
+    LaunchedEffect(
+        showExportSheet,
+        bitmapPair,
+        component.compareType,
+        component.compareProgress,
+        component.tapShowSecond,
+    ) {
+        if (showExportSheet) {
+            component.prepareExportPreview()
+        } else {
+            component.clearExportPreview()
+        }
+    }
+
+    val bottomTabs = CompareType.entries.map { type ->
+        GlassEditorTab(
+            id = type.id,
+            label = stringResource(type.shortLabelRes()),
+            icon = type.icon,
+        )
+    }
 
     BaseScreen(
         title = {
@@ -275,7 +297,6 @@ fun CompareContent(
                         .weight(1f)
                         .fillMaxWidth()
                 ) {
-                    // Main preview canvas
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -302,7 +323,19 @@ fun CompareContent(
                             )
                         }
 
-                        // Subtle hint for Tap mode
+                        // 沉浸模式下单击画布退出沉浸（与图片创作一致），避免被困全屏
+                        if (immersiveModeState.isImmersive) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { immersiveModeState.exitImmersive() },
+                                    )
+                            )
+                        }
+
                         if (component.compareType == CompareType.Tap && immersiveModeState.isUiVisible) {
                             GlassSurface(
                                 style = GlassStyle.Thin,
@@ -321,33 +354,48 @@ fun CompareContent(
                         }
                     }
 
-                    // Context Parameter Capsule + Fixed Glass Bottom Bar (never jumps!)
+                    // 统一通栏 Glass 操作区（无左右留白；点击其他模式切换并展开，再点当前 Tab 收起/展开参数区）
                     AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            CompareContextCapsule(
-                                compareType = component.compareType,
-                                compareProgress = component.compareProgress,
-                                onProgressChange = component::setCompareProgress,
-                                autoAlignEnabled = component.autoAlignEnabled,
-                                alignStatus = component.alignStatus,
-                                onToggleAutoAlign = component::toggleAutoAlign,
-                                onReplaceA = singlePickerA::pickImage,
-                                onReplaceB = singlePickerB::pickImage,
-                                onOpenDiffTune = { showDiffTuneSheet = true },
-                            )
-                            CompareFixedBottomBar(
-                                selectedType = component.compareType,
-                                onSelectType = component::setCompareType,
-                                onExportClick = { showExportSheet = true },
-                            )
-                        }
+                        GlassEditorBottomChrome(
+                            tabs = bottomTabs,
+                            activeTabId = if (isPanelExpanded) component.compareType.id else null,
+                            onTabClick = { tabId ->
+                                val clickedType = CompareType.fromId(tabId)
+                                    ?: return@GlassEditorBottomChrome
+                                if (clickedType == component.compareType) {
+                                    isPanelExpanded = !isPanelExpanded
+                                } else {
+                                    component.setCompareType(clickedType)
+                                    isPanelExpanded = true
+                                }
+                            },
+                            maxPanelHeight = 160.dp,
+                            trailingAction = {
+                                ConfirmButton(
+                                    text = stringResource(R.string.export),
+                                    onClick = { showExportSheet = true },
+                                )
+                            },
+                            panelContent = {
+                                CompareParamsPanel(
+                                    compareType = component.compareType,
+                                    compareProgress = component.compareProgress,
+                                    onProgressChange = component::setCompareProgress,
+                                    autoAlignEnabled = component.autoAlignEnabled,
+                                    alignStatus = component.alignStatus,
+                                    onToggleAutoAlign = component::toggleAutoAlign,
+                                    onReplaceA = singlePickerA::pickImage,
+                                    onReplaceB = singlePickerB::pickImage,
+                                    onOpenDiffTune = { showDiffTuneSheet = true },
+                                )
+                            },
+                        )
                     }
                 }
             }
         }
     )
 
-    // Diff tune sheet (color & comparison algorithm)
     EnhancedModalBottomSheet(
         visible = showDiffTuneSheet,
         onDismiss = { showDiffTuneSheet = it },
@@ -392,16 +440,6 @@ fun CompareContent(
         }
     }
 
-    // Unified ImageExportSheet replacing CompareShareSheet
-    val previewForExport = remember(
-        bitmapPair,
-        showExportSheet,
-        component.compareType,
-        component.compareProgress,
-        component.tapShowSecond,
-    ) {
-        if (showExportSheet) component.getImagePreview() else null
-    }
     val exportDims = remember(bitmapPair, component.compareType, component.tapShowSecond) {
         component.getExportDimensions()
     }
@@ -420,7 +458,7 @@ fun CompareContent(
             width = exportDims?.first,
             height = exportDims?.second,
         ),
-        estimateBitmap = previewForExport,
+        estimateBitmap = component.exportPreviewBitmap,
         saveLocation = saveLocationUri?.let {
             Uri.parse(it).lastPathSegment?.substringAfterLast(':')
         },
@@ -453,7 +491,7 @@ fun CompareContent(
 }
 
 @Composable
-private fun CompareContextCapsule(
+private fun CompareParamsPanel(
     compareType: CompareType,
     compareProgress: Float,
     onProgressChange: (Float) -> Unit,
@@ -468,211 +506,134 @@ private fun CompareContextCapsule(
         compareType == CompareType.Transparency ||
         compareType == CompareType.PixelByPixel
 
-    GlassSurface(
-        style = GlassStyle.Medium,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Top action chips: Auto-align + Replace A + Replace B (+ Diff settings)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            EnhancedChip(
+                selected = autoAlignEnabled,
+                onClick = { onToggleAutoAlign(!autoAlignEnabled) },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (alignStatus == CompareAlignStatus.Aligning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.AutoFixHigh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Text(
+                            text = when (alignStatus) {
+                                CompareAlignStatus.Aligning -> stringResource(CompareR.string.compare_aligning)
+                                CompareAlignStatus.Aligned -> if (autoAlignEnabled) {
+                                    stringResource(CompareR.string.compare_aligned)
+                                } else {
+                                    stringResource(CompareR.string.compare_auto_align)
+                                }
+                                else -> stringResource(CompareR.string.compare_auto_align)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            )
+            EnhancedChip(
+                selected = false,
+                onClick = onReplaceA,
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = {
+                    Text(
+                        text = stringResource(CompareR.string.compare_replace_a),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            )
+            EnhancedChip(
+                selected = false,
+                onClick = onReplaceB,
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = {
+                    Text(
+                        text = stringResource(CompareR.string.compare_replace_b),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            )
+            if (compareType == CompareType.PixelByPixel) {
                 EnhancedChip(
-                    selected = autoAlignEnabled,
-                    onClick = { onToggleAutoAlign(!autoAlignEnabled) },
+                    selected = false,
+                    onClick = onOpenDiffTune,
                     selectedColor = MaterialTheme.colorScheme.primaryContainer,
                     label = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            if (alignStatus == CompareAlignStatus.Aligning) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(14.dp),
-                                    strokeWidth = 2.dp,
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Outlined.AutoFixHigh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Outlined.Tune,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
                             Text(
-                                text = when (alignStatus) {
-                                    CompareAlignStatus.Aligning -> stringResource(CompareR.string.compare_aligning)
-                                    CompareAlignStatus.Aligned -> if (autoAlignEnabled) {
-                                        stringResource(CompareR.string.compare_aligned)
-                                    } else {
-                                        stringResource(CompareR.string.compare_auto_align)
-                                    }
-                                    else -> stringResource(CompareR.string.compare_auto_align)
-                                },
+                                text = stringResource(R.string.settings),
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
                     }
                 )
-                EnhancedChip(
-                    selected = false,
-                    onClick = onReplaceA,
-                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                    label = {
-                        Text(
-                            text = stringResource(CompareR.string.compare_replace_a),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                )
-                EnhancedChip(
-                    selected = false,
-                    onClick = onReplaceB,
-                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                    label = {
-                        Text(
-                            text = stringResource(CompareR.string.compare_replace_b),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                )
-                if (compareType == CompareType.PixelByPixel) {
-                    EnhancedChip(
-                        selected = false,
-                        onClick = onOpenDiffTune,
-                        selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                        label = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Tune,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Text(
-                                    text = stringResource(R.string.settings),
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            }
-                        }
-                    )
-                }
-            }
-
-            // Labeled contextual slider
-            if (hasSlider) {
-                val labelText = when (compareType) {
-                    CompareType.Slide -> stringResource(
-                        CompareR.string.compare_param_position,
-                        compareProgress.roundToInt(),
-                    )
-                    CompareType.Transparency -> stringResource(
-                        CompareR.string.compare_param_opacity,
-                        compareProgress.roundToInt(),
-                    )
-                    CompareType.PixelByPixel -> stringResource(
-                        CompareR.string.compare_param_sensitivity,
-                        compareProgress.roundToInt(),
-                    )
-                    else -> ""
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = labelText,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    EnhancedSlider(
-                        value = compareProgress,
-                        onValueChange = onProgressChange,
-                        valueRange = 0f..100f,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
             }
         }
-    }
-}
 
-@Composable
-private fun CompareFixedBottomBar(
-    selectedType: CompareType,
-    onSelectType: (CompareType) -> Unit,
-    onExportClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassDense(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            CompareType.entries.forEach { type ->
-                val selected = type == selectedType
-                val label = stringResource(type.shortLabelRes())
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .size(width = 52.dp, height = 52.dp)
-                        .clip(ShapeDefaults.default)
-                        .background(
-                            if (selected) MaterialTheme.colorScheme.primaryContainer
-                            else Color.Transparent
-                        )
-                        .clickable { onSelectType(type) }
-                        .padding(2.dp),
-                ) {
-                    Icon(
-                        imageVector = type.icon,
-                        contentDescription = label,
-                        tint = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(20.dp),
-                    )
-                    EditorToolLabel(
-                        text = label,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+        if (hasSlider) {
+            val labelText = when (compareType) {
+                CompareType.Slide -> stringResource(
+                    CompareR.string.compare_param_position,
+                    compareProgress.roundToInt(),
+                )
+                CompareType.Transparency -> stringResource(
+                    CompareR.string.compare_param_opacity,
+                    compareProgress.roundToInt(),
+                )
+                CompareType.PixelByPixel -> stringResource(
+                    CompareR.string.compare_param_sensitivity,
+                    compareProgress.roundToInt(),
+                )
+                else -> ""
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = labelText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                EnhancedSlider(
+                    value = compareProgress,
+                    onValueChange = onProgressChange,
+                    valueRange = 0f..100f,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
-        Spacer(Modifier.width(4.dp))
-        ConfirmButton(
-            text = stringResource(R.string.export),
-            onClick = onExportClick,
-        )
     }
 }
 

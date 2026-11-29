@@ -26,40 +26,45 @@
 package com.t8rin.imagetoolbox.feature.compare.presentation.components
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Cube
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 
 sealed class CompareType(
+    val id: String,
     val icon: ImageVector,
     @StringRes val title: Int
 ) {
     data object Slide : CompareType(
+        id = "slide",
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompare,
         title = R.string.slide
     )
 
     data object SideBySide : CompareType(
+        id = "side_by_side",
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineZoomIn,
         title = R.string.side_by_side
     )
 
     data object Tap : CompareType(
+        id = "tap",
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp,
         title = R.string.toggle_tap
     )
 
     data object Transparency : CompareType(
+        id = "transparency",
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Filled.Transparency,
         title = R.string.transparency
     )
 
     data object PixelByPixel : CompareType(
+        id = "pixel_by_pixel",
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Cube,
         title = R.string.pixel_by_pixel
     )
@@ -68,5 +73,7 @@ sealed class CompareType(
         val entries by lazy {
             listOf(Slide, SideBySide, Tap, Transparency, PixelByPixel)
         }
+
+        fun fromId(id: String): CompareType? = entries.firstOrNull { it.id == id }
     }
 }

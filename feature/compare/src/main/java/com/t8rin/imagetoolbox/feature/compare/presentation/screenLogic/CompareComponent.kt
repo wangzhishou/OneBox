@@ -36,6 +36,7 @@ import androidx.core.net.toUri
 import coil3.transform.Transformation
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.common.di.OpenCVInitializer
+import com.shifenmiao.common.image.OpenCvImageAligner
 import com.t8rin.imagetoolbox.core.data.image.utils.drawBitmap
 import com.t8rin.imagetoolbox.core.data.utils.asDomain
 import com.t8rin.imagetoolbox.core.data.utils.safeConfig
@@ -207,8 +208,13 @@ class CompareComponent @AssistedInject internal constructor(
         alignJob = componentScope.launch {
             _alignStatus.value = CompareAlignStatus.Aligning
             val aligned = withContext(defaultDispatcher) {
-                openCVInitializer.hashCode()
-                ImageAutoAligner.alignToReference(reference = first, target = second)
+                if (!openCVInitializer.ensureInitialized()) return@withContext null
+                OpenCvImageAligner.alignToReference(
+                    reference = first,
+                    target = second,
+                    maxDetectDim = 960,
+                    borderReplicate = false,
+                )
             }
             if (aligned != null) {
                 _alignedSecondBitmap.value = aligned
@@ -426,14 +432,14 @@ class CompareComponent @AssistedInject internal constructor(
 
     private fun getSideBySideImage(): Bitmap? {
         return bitmapData?.ifNotEmpty { before, after ->
-            val targetH = maxOf(before.image.height, after.image.height)
-            val leftScaled = if (before.image.height != targetH) {
+            val targetH = maxOf(before.image.height, after.image.height).coerceAtLeast(1)
+            val leftScaled = if (before.image.height != targetH && before.image.height > 0) {
                 val w = (before.image.width.toFloat() * targetH / before.image.height).roundToInt().coerceAtLeast(1)
                 before.image.createScaledBitmap(width = w, height = targetH)
             } else {
                 before.image
             }
-            val rightScaled = if (after.image.height != targetH) {
+            val rightScaled = if (after.image.height != targetH && after.image.height > 0) {
                 val w = (after.image.width.toFloat() * targetH / after.image.height).roundToInt().coerceAtLeast(1)
                 after.image.createScaledBitmap(width = w, height = targetH)
             } else {
@@ -477,9 +483,11 @@ class CompareComponent @AssistedInject internal constructor(
         return bitmapData?.ifNotEmpty { before, after ->
             when (compareType) {
                 CompareType.SideBySide -> {
-                    val targetH = maxOf(before.image.height, after.image.height)
-                    val leftW = (before.image.width.toFloat() * targetH / before.image.height).roundToInt().coerceAtLeast(1)
-                    val rightW = (after.image.width.toFloat() * targetH / after.image.height).roundToInt().coerceAtLeast(1)
+                    val targetH = maxOf(before.image.height, after.image.height).coerceAtLeast(1)
+                    val leftH = before.image.height.coerceAtLeast(1)
+                    val rightH = after.image.height.coerceAtLeast(1)
+                    val leftW = (before.image.width.toFloat() * targetH / leftH).roundToInt().coerceAtLeast(1)
+                    val rightW = (after.image.width.toFloat() * targetH / rightH).roundToInt().coerceAtLeast(1)
                     (leftW + rightW) to targetH
                 }
                 CompareType.Tap -> {
@@ -505,12 +513,28 @@ class CompareComponent @AssistedInject internal constructor(
         }
     }
 
-    fun getImagePreview(): Bitmap? = when (compareType) {
-        CompareType.PixelByPixel -> bitmapData?.first?.image
-        CompareType.Slide -> getOverlappedImage()
-        CompareType.SideBySide -> getSideBySideImage()
-        CompareType.Transparency -> getTransparencyImage()
-        CompareType.Tap -> getTapImage()
+    private val _exportPreviewBitmap: MutableState<Bitmap?> = mutableStateOf(null)
+    val exportPreviewBitmap: Bitmap? by _exportPreviewBitmap
+
+    private var previewJob: Job? by smartJob {}
+
+    fun prepareExportPreview() {
+        previewJob = componentScope.launch {
+            _exportPreviewBitmap.value = withContext(defaultDispatcher) {
+                when (compareType) {
+                    CompareType.PixelByPixel -> bitmapData?.first?.image
+                    CompareType.Slide -> getOverlappedImage()
+                    CompareType.SideBySide -> getSideBySideImage()
+                    CompareType.Transparency -> getTransparencyImage()
+                    CompareType.Tap -> getTapImage()
+                }
+            }
+        }
+    }
+
+    fun clearExportPreview() {
+        previewJob?.cancel()
+        _exportPreviewBitmap.value = null
     }
 
     fun cancelSaving() {
@@ -553,11 +577,20 @@ class CompareComponent @AssistedInject internal constructor(
 
     fun createPixelByPixelTransformation(): Transformation =
         GenericTransformation<Bitmap> { first ->
+            if (!openCVInitializer.ensureInitialized()) return@GenericTransformation first
+            val mappedType = when (pixelByPixelCompareState.comparisonType) {
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.SSIM -> ComparisonType.SSIM
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.AE -> ComparisonType.AE
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.MAE -> ComparisonType.MAE
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.NCC -> ComparisonType.NCC
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.PSNR -> ComparisonType.PSNR
+                com.t8rin.imagetoolbox.feature.compare.presentation.components.ComparisonType.RMSE -> ComparisonType.RMSE
+            }
             ImageDiffTool.highlightDifferences(
                 input = first,
                 other = bitmapData?.second?.image
                     ?: return@GenericTransformation first,
-                comparisonType = ComparisonType.valueOf(pixelByPixelCompareState.comparisonType.name),
+                comparisonType = mappedType,
                 highlightColor = pixelByPixelCompareState.highlightColor.toArgb(),
                 threshold = compareProgress
             )

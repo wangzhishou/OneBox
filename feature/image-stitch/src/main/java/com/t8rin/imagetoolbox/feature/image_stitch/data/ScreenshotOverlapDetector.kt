@@ -67,15 +67,27 @@ internal object ScreenshotOverlapDetector {
         val botW = topW
         val botH = (bottomBmp.height * botScale).roundToInt().coerceAtLeast(32)
 
-        val topRgba = Mat()
-        val botRgba = Mat()
-        val topGray = Mat()
-        val botGray = Mat()
-        val topSmall = Mat()
-        val botSmall = Mat()
-        val result = Mat()
+        var topRgba: Mat? = null
+        var botRgba: Mat? = null
+        var topGray: Mat? = null
+        var botGray: Mat? = null
+        var topSmall: Mat? = null
+        var botSmall: Mat? = null
+        var result: Mat? = null
+        var templateMat: Mat? = null
+        var searchMat: Mat? = null
+        var mean: MatOfDouble? = null
+        var stddev: MatOfDouble? = null
 
         try {
+            topRgba = Mat()
+            botRgba = Mat()
+            topGray = Mat()
+            botGray = Mat()
+            topSmall = Mat()
+            botSmall = Mat()
+            result = Mat()
+
             Utils.bitmapToMat(topBmp, topRgba)
             Utils.bitmapToMat(bottomBmp, botRgba)
 
@@ -109,57 +121,54 @@ internal object ScreenshotOverlapDetector {
             val templateRect = Rect(xMargin, headerSkip, roiW, templateH)
             val searchRect = Rect(xMargin, searchTop, roiW, searchH)
 
-            val templateMat = Mat(botSmall, templateRect)
-            val searchMat = Mat(topSmall, searchRect)
-            val mean = MatOfDouble()
-            val stddev = MatOfDouble()
+            templateMat = Mat(botSmall, templateRect)
+            searchMat = Mat(topSmall, searchRect)
+            mean = MatOfDouble()
+            stddev = MatOfDouble()
 
-            try {
-                // Reject nearly blank/solid-color template strips to avoid false matches
-                Core.meanStdDev(templateMat, mean, stddev)
-                val sd = stddev.toArray().firstOrNull() ?: 0.0
-                if (sd < MIN_TEMPLATE_STDDEV) {
-                    return SeamMatch(0, 0, 0.0)
-                }
-
-                Imgproc.matchTemplate(searchMat, templateMat, result, Imgproc.TM_CCOEFF_NORMED)
-                val mmr = Core.minMaxLoc(result)
-                val confidence = mmr.maxVal
-
-                if (confidence < MIN_CONFIDENCE) {
-                    return SeamMatch(0, 0, confidence)
-                }
-
-                val matchedTopY = searchTop + mmr.maxLoc.y
-                // Convert each image's row offset using its own scale factor
-                val topRemainingOrig = ((topH - matchedTopY) / topScale).roundToInt()
-                val botHeaderOrig = (headerSkip / botScale).roundToInt()
-                val overlapOrig = (topRemainingOrig + botHeaderOrig)
-                    .coerceIn(0, (min(topBmp.height, bottomBmp.height) * 0.85).roundToInt())
-
-                val topCropOrig = botHeaderOrig.coerceIn(0, overlapOrig)
-
-                return SeamMatch(
-                    overlapPx = overlapOrig,
-                    topCropPx = topCropOrig,
-                    confidence = confidence,
-                )
-            } finally {
-                templateMat.release()
-                searchMat.release()
-                mean.release()
-                stddev.release()
+            // Reject nearly blank/solid-color template strips to avoid false matches
+            Core.meanStdDev(templateMat, mean, stddev)
+            val sd = stddev.toArray().firstOrNull() ?: 0.0
+            if (sd < MIN_TEMPLATE_STDDEV) {
+                return SeamMatch(0, 0, 0.0)
             }
+
+            Imgproc.matchTemplate(searchMat, templateMat, result, Imgproc.TM_CCOEFF_NORMED)
+            val mmr = Core.minMaxLoc(result)
+            val confidence = mmr.maxVal
+
+            if (confidence < MIN_CONFIDENCE) {
+                return SeamMatch(0, 0, confidence)
+            }
+
+            val matchedTopY = searchTop + mmr.maxLoc.y
+            // Convert each image's row offset using its own scale factor
+            val topRemainingOrig = ((topH - matchedTopY) / topScale).roundToInt()
+            val botHeaderOrig = (headerSkip / botScale).roundToInt()
+            val overlapOrig = (topRemainingOrig + botHeaderOrig)
+                .coerceIn(0, (min(topBmp.height, bottomBmp.height) * 0.85).roundToInt())
+
+            val topCropOrig = botHeaderOrig.coerceIn(0, overlapOrig)
+
+            return SeamMatch(
+                overlapPx = overlapOrig,
+                topCropPx = topCropOrig,
+                confidence = confidence,
+            )
         } catch (_: Throwable) {
             return SeamMatch(0, 0, 0.0)
         } finally {
-            topRgba.release()
-            botRgba.release()
-            topGray.release()
-            botGray.release()
-            topSmall.release()
-            botSmall.release()
-            result.release()
+            templateMat?.release()
+            searchMat?.release()
+            mean?.release()
+            stddev?.release()
+            topRgba?.release()
+            botRgba?.release()
+            topGray?.release()
+            botGray?.release()
+            topSmall?.release()
+            botSmall?.release()
+            result?.release()
         }
     }
 }

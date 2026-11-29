@@ -1,0 +1,201 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wanbaohe.core.ui.widget.editor
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.glass.glassDense
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+
+/**
+ * 图像编辑器底部通栏 Tab 描述项，与「图片创作」EditorBottomBar 保持一致。
+ */
+@Immutable
+data class GlassEditorTab(
+    val id: String,
+    val label: String,
+    val icon: ImageVector,
+)
+
+private val EDITOR_TAB_MIN_WIDTH = 64.dp
+private val EDITOR_BOTTOM_BAR_SHAPE = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+
+/**
+ * 通栏无左右留白的 Glass 编辑器底栏与面板组合（对齐「图片创作」交互规范）：
+ * - 整个底部区域通栏铺满（无左右外边距），使用公共 [glassDense] 玻璃容器；
+ * - 无折叠/展开箭头：点击未激活 Tab 展开对应面板，再点当前 Tab 收起面板；
+ * - 底部单行承载：左侧 Tab 区（宽屏均分、窄屏横滑）+ 右侧固定主操作按钮（保存/导出）。
+ */
+@Composable
+fun GlassEditorBottomChrome(
+    tabs: List<GlassEditorTab>,
+    activeTabId: String?,
+    onTabClick: (String) -> Unit,
+    trailingAction: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    maxPanelHeight: Dp = 240.dp,
+    panelContent: (@Composable (tabId: String) -> Unit)? = null,
+) {
+    val showPanel = activeTabId != null && panelContent != null
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .glassDense(shape = EDITOR_BOTTOM_BAR_SHAPE)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { /* 消费点击，防止穿透到画布 */ },
+            )
+            .navigationBarsPadding(),
+    ) {
+        if (panelContent != null) {
+            AnimatedVisibility(
+                visible = showPanel,
+                enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
+                exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut(),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Crossfade(
+                        targetState = activeTabId,
+                        label = "glassEditorPanelCrossfade",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .heightIn(max = maxPanelHeight),
+                    ) { currentId ->
+                        if (currentId != null) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                            ) {
+                                panelContent(currentId)
+                            }
+                        }
+                    }
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                val count = tabs.size.coerceAtLeast(1)
+                val itemWidth = maxOf(EDITOR_TAB_MIN_WIDTH, maxWidth / count)
+                Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    tabs.forEach { tab ->
+                        GlassEditorTabItem(
+                            tab = tab,
+                            isActive = activeTabId == tab.id,
+                            onClick = { onTabClick(tab.id) },
+                            modifier = Modifier.width(itemWidth),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            trailingAction()
+        }
+    }
+}
+
+@Composable
+private fun GlassEditorTabItem(
+    tab: GlassEditorTab,
+    isActive: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val contentColor = if (isActive) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .size(width = EDITOR_TAB_MIN_WIDTH, height = 56.dp)
+            .clip(ShapeDefaults.default)
+            .background(
+                if (isActive) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    Color.Transparent
+                }
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = tab.label,
+            tint = contentColor,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.height(2.dp))
+        EditorToolLabel(
+            text = tab.label,
+            color = contentColor,
+        )
+    }
+}

@@ -128,9 +128,7 @@ internal class AndroidImageStacker @Inject constructor(
 
         if (stackImages.size == 1) return baseFrame
 
-        if (stackingParams.autoAlign) {
-            openCVInitializer.hashCode()
-        }
+        val canAutoAlign = stackingParams.autoAlign && openCVInitializer.ensureInitialized()
 
         // Stream Mean / Max / Min frame-by-frame to keep peak memory at ~2 frames
         if (stackingParams.mode != StackingMode.REMOVE_PASSERSBY) {
@@ -159,7 +157,7 @@ internal class AndroidImageStacker @Inject constructor(
                     } else {
                         raw
                     }
-                    val frame = if (stackingParams.autoAlign) {
+                    val frame = if (canAutoAlign) {
                         OpenCvFrameStacker.alignToReference(reference = baseFrame, target = normalized)
                     } else {
                         normalized
@@ -200,7 +198,7 @@ internal class AndroidImageStacker @Inject constructor(
                 } else {
                     raw
                 }
-                val frame = if (stackingParams.autoAlign) {
+                val frame = if (canAutoAlign) {
                     OpenCvFrameStacker.alignToReference(reference = baseFrame, target = normalized)
                 } else {
                     normalized
@@ -211,6 +209,95 @@ internal class AndroidImageStacker @Inject constructor(
         }
 
         return OpenCvFrameStacker.stackMedianFrames(alignedFrames)
+    }
+
+    private suspend fun stackCustomLayers(
+        stackImages: List<StackImage>,
+        stackingParams: StackingParams,
+        maxDimension: Int?,
+        onFailure: (Throwable) -> Unit,
+        onProgress: (Int) -> Unit,
+    ): Bitmap? {
+        val rawSize = stackingParams.size
+            ?: stackImages.firstOrNull()?.uri?.let { uri ->
+                if (maxDimension != null) {
+                    imageGetter.getImage(data = uri, size = maxDimension)
+                } else {
+                    imageGetter.getImage(data = uri, originalSize = true)
+                }
+            }?.let {
+                IntegerSize(it.width, it.height)
+            } ?: IntegerSize(0, 0)
+
+        val resultSize = if (maxDimension != null && max(rawSize.width, rawSize.height) > maxDimension) {
+            val ratio = maxDimension.toFloat() / max(rawSize.width, rawSize.height).toFloat()
+            IntegerSize(
+                width = (rawSize.width * ratio).roundToInt().coerceAtLeast(1),
+                height = (rawSize.height * ratio).roundToInt().coerceAtLeast(1),
+            )
+        } else {
+            rawSize
+        }
+
+        if (resultSize.width <= 0 || resultSize.height <= 0) {
+            onFailure(IllegalArgumentException("Width and height must be > 0"))
+            return null
+        }
+
+        return createBitmap(
+            width = resultSize.width,
+            height = resultSize.height,
+            config = getSuitableConfig()
+        ).applyCanvas {
+            val paint = Paint()
+
+            stackImages.forEachIndexed { index, stackImage ->
+                currentCoroutineContext().ensureActive()
+                val decoded = if (maxDimension != null) {
+                    imageGetter.getImage(data = stackImage.uri, size = maxDimension)
+                } else {
+                    imageGetter.getImage(data = stackImage.uri, originalSize = true)
+                }
+                val bitmap = decoded?.let { raw ->
+                    val mutableBmp = if (!raw.isMutable || raw.config != Bitmap.Config.ARGB_8888) {
+                        raw.copy(Bitmap.Config.ARGB_8888, true)
+                    } else {
+                        raw
+                    }
+                    mutableBmp.setHasAlpha(true)
+
+                    val resizeType = when (stackImage.scale) {
+                        StackImage.Scale.None -> null
+                        StackImage.Scale.Fill -> ResizeType.Explicit
+                        StackImage.Scale.Fit -> ResizeType.Flexible(ResizeAnchor.Min)
+                        StackImage.Scale.FitWidth -> ResizeType.Flexible(ResizeAnchor.Width)
+                        StackImage.Scale.FitHeight -> ResizeType.Flexible(ResizeAnchor.Height)
+                        StackImage.Scale.Crop -> ResizeType.CenterCrop(0x00000000)
+                    }
+
+                    resizeType?.let {
+                        imageScaler.scaleImage(
+                            image = mutableBmp,
+                            width = resultSize.width,
+                            height = resultSize.height,
+                            resizeType = resizeType
+                        )
+                    } ?: mutableBmp
+                }
+                paint.alpha = (stackImage.alpha * 255).toInt()
+                paint.xfermode = PorterDuffXfermode(stackImage.blendingMode.toPorterDuffMode())
+
+                bitmap?.let {
+                    drawBitmap(
+                        bitmap = it,
+                        position = stackImage.position,
+                        paint = paint
+                    )
+                }
+
+                onProgress(index + 1)
+            }
+        }
     }
 
     override suspend fun stackImages(
@@ -229,65 +316,13 @@ internal class AndroidImageStacker @Inject constructor(
             )
         }
 
-        val resultSize = stackingParams.size
-            ?: imageGetter.getImage(
-                data = stackImages.firstOrNull()?.uri ?: "",
-                originalSize = true
-            )?.let {
-                IntegerSize(it.width, it.height)
-            } ?: IntegerSize(0, 0)
-
-        if (resultSize.width <= 0 || resultSize.height <= 0) {
-            onFailure(IllegalArgumentException("Width and height must be > 0"))
-            return@withContext null
-        }
-
-        createBitmap(
-            width = resultSize.width,
-            height = resultSize.height,
-            config = getSuitableConfig()
-        ).applyCanvas {
-            val paint = Paint()
-
-            stackImages.forEachIndexed { index, stackImage ->
-                currentCoroutineContext().ensureActive()
-                val bitmap = imageGetter.getImage(
-                    data = stackImage.uri
-                )?.let { bitmap ->
-                    bitmap.setHasAlpha(true)
-
-                    val resizeType = when (stackImage.scale) {
-                        StackImage.Scale.None -> null
-                        StackImage.Scale.Fill -> ResizeType.Explicit
-                        StackImage.Scale.Fit -> ResizeType.Flexible(ResizeAnchor.Min)
-                        StackImage.Scale.FitWidth -> ResizeType.Flexible(ResizeAnchor.Width)
-                        StackImage.Scale.FitHeight -> ResizeType.Flexible(ResizeAnchor.Height)
-                        StackImage.Scale.Crop -> ResizeType.CenterCrop(0x00000000)
-                    }
-
-                    resizeType?.let {
-                        imageScaler.scaleImage(
-                            image = bitmap,
-                            width = resultSize.width,
-                            height = resultSize.height,
-                            resizeType = resizeType
-                        )
-                    } ?: bitmap
-                }
-                paint.alpha = (stackImage.alpha * 255).toInt()
-                paint.xfermode = PorterDuffXfermode(stackImage.blendingMode.toPorterDuffMode())
-
-                bitmap?.let {
-                    drawBitmap(
-                        bitmap = it,
-                        position = stackImage.position,
-                        paint = paint
-                    )
-                }
-
-                onProgress(index + 1)
-            }
-        }
+        stackCustomLayers(
+            stackImages = stackImages,
+            stackingParams = stackingParams,
+            maxDimension = null,
+            onFailure = onFailure,
+            onProgress = onProgress,
+        )
     }
 
     override suspend fun stackImagesPreview(
@@ -306,11 +341,12 @@ internal class AndroidImageStacker @Inject constructor(
                 onProgress = {},
             )
         } else {
-            stackImages(
+            stackCustomLayers(
                 stackImages = stackImages,
                 stackingParams = stackingParams,
+                maxDimension = 1280,
+                onFailure = {},
                 onProgress = {},
-                onFailure = {}
             )
         }
 

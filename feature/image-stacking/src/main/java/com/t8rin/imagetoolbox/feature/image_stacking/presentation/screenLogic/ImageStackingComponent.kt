@@ -22,8 +22,13 @@
 
 package com.t8rin.imagetoolbox.feature.image_stacking.presentation.screenLogic
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import com.shifenmiao.common.image.ImageBoundsReader
+import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,6 +67,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
     @Assisted val initialUris: List<Uri>?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
+    @ApplicationContext private val context: Context,
     private val shareProvider: ImageShareProvider<Bitmap>,
     private val imageStacker: ImageStacker<Bitmap>,
     private val imageGetter: ImageGetter<Bitmap>,
@@ -87,6 +93,9 @@ class ImageStackingComponent @AssistedInject internal constructor(
 
     private val _originalBaseBitmap: MutableState<Bitmap?> = mutableStateOf(null)
     val originalBaseBitmap: Bitmap? by _originalBaseBitmap
+
+    private val _baseOriginalSize: MutableState<IntegerSize?> = mutableStateOf(null)
+    val baseOriginalSize: IntegerSize? by _baseOriginalSize
 
     private val _stackingParams: MutableState<StackingParams> =
         mutableStateOf(StackingParams.Default)
@@ -148,6 +157,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
             calculatePreview()
         } else {
             _originalBaseBitmap.value = null
+            _baseOriginalSize.value = null
             _previewBitmap.value = null
         }
     }
@@ -156,6 +166,9 @@ class ImageStackingComponent @AssistedInject internal constructor(
 
     private fun loadOriginalBase(uri: Uri) {
         originalBaseJob = componentScope.launch {
+            _baseOriginalSize.value = withContext(ioDispatcher) {
+                ImageBoundsReader.readOriginalSize(context, uri.toString())
+            }
             _originalBaseBitmap.value = imageGetter.getImage(
                 data = uri.toString(),
                 size = 1280
@@ -336,6 +349,7 @@ class ImageStackingComponent @AssistedInject internal constructor(
         if (list.isEmpty()) {
             _previewBitmap.value = null
             _originalBaseBitmap.value = null
+            _baseOriginalSize.value = null
         } else {
             loadOriginalBase(list.first().uri.toUri())
             calculatePreview()

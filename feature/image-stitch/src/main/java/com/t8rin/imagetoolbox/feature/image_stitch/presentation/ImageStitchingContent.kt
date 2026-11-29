@@ -34,7 +34,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +45,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,7 +59,6 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,10 +76,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ImagePreviewBox
-import com.shifenmiao.common.ui.ImageWorkspace
-import com.shifenmiao.common.ui.ImageWorkspaceTab
-import com.shifenmiao.common.ui.rememberImageWorkspaceState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
@@ -88,15 +86,14 @@ import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.feature.image_stitch.R as StitchR
+import com.t8rin.imagetoolbox.feature.image_stitch.domain.StitchAlignment
 import com.t8rin.imagetoolbox.feature.image_stitch.domain.StitchMode
 import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.ImageFadingEdgesSelector
 import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.ImageScaleSelector
-import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.SpacingSelector
-import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.StitchAlignmentSelector
-import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.StitchModeSelector
 import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.StitchStartPreset
 import com.t8rin.imagetoolbox.feature.image_stitch.presentation.components.StitchStartScreen
 import com.t8rin.imagetoolbox.feature.image_stitch.presentation.screenLogic.ImageStitchingComponent
+import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -104,9 +101,13 @@ import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.buttons.ZoomButton
 import com.wanbaohe.core.ui.widget.controls.ImageReorderCarousel
-import com.wanbaohe.core.ui.widget.controls.ScaleSmallImagesToLargeToggle
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
+import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
+import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
+import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
+import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
@@ -115,11 +116,14 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import kotlin.math.roundToInt
+
+private const val TAB_LAYOUT = "layout"
+private const val TAB_STYLE = "style"
+private const val TAB_IMAGES = "images"
 
 @Composable
 fun ImageStitchingContent(
@@ -129,15 +133,16 @@ fun ImageStitchingContent(
 
     AutoContentBasedColors(component.previewBitmap)
 
-    val workspaceState = rememberImageWorkspaceState(isPanelExpandedInitial = true)
     val immersiveModeState = rememberImmersiveModeState()
 
-    val imagePicker = rememberImagePicker(onSuccess = component::updateUris)
-    val addImagesImagePicker = rememberImagePicker(onSuccess = component::addUrisToEnd)
+    val imagePicker = rememberImagePicker(picker = Picker.Multiple, onSuccess = component::updateUris)
+    val addImagesImagePicker = rememberImagePicker(picker = Picker.Multiple, onSuccess = component::addUrisToEnd)
 
     var selectedStartPreset by rememberSaveable { mutableStateOf(StitchStartPreset.LONG_SCREENSHOT) }
+    var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_LAYOUT) }
     var showZoomSheet by rememberSaveable { mutableStateOf(false) }
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
     var editSheetData by remember { mutableStateOf(listOf<Uri>()) }
 
@@ -149,8 +154,28 @@ fun ImageStitchingContent(
 
     val uris = component.uris.orEmpty()
     val hasSelectedImages = uris.isNotEmpty()
-    // Do not require previewBitmap != null so export still works when previews are disabled
     val canExport = uris.size >= 2 && !component.isSaving
+
+    val onBack: () -> Unit = {
+        if (hasSelectedImages && component.haveChanges) {
+            showExitDialog = true
+        } else {
+            component.onGoBack()
+        }
+    }
+
+    ExitWithoutSavingDialog(
+        onExit = component.onGoBack,
+        onDismiss = { showExitDialog = false },
+        visible = showExitDialog,
+    )
+
+    LoadingDialog(
+        visible = component.isSaving,
+        done = component.done,
+        left = uris.size,
+        onCancelLoading = component::cancelSaving,
+    )
 
     ZoomModalSheet(
         data = component.previewBitmap,
@@ -216,35 +241,34 @@ fun ImageStitchingContent(
         },
     )
 
-    ImageWorkspace(
-        title = stringResource(R.string.image_stitching),
-        onGoBack = component.onGoBack,
-        state = workspaceState,
-        immersiveModeState = immersiveModeState,
-        hasSelectedImages = hasSelectedImages,
-        haveChanges = component.haveChanges,
-        isSaving = component.isSaving,
-        isImageLoading = false,
-        done = component.done,
-        left = uris.size,
-        imageFormat = component.imageInfo.imageFormat,
-        picker = Picker.Multiple,
-        panelTabHeight = 230.dp,
-        onPickImages = component::updateUris,
-        onSave = { uri ->
-            if (uris.size < 2) {
-                AppToastHost.showToast(StitchR.string.stitch_need_more_images)
-            } else if (uri != null) {
-                component.saveBitmaps(
-                    oneTimeSaveLocationUri = uri,
-                    onComplete = component::parseSaveResult,
-                )
-            } else {
-                showExportSheet = true
-            }
+    val bottomTabs = listOf(
+        GlassEditorTab(
+            id = TAB_LAYOUT,
+            label = stringResource(StitchR.string.stitch_tab_layout),
+            icon = Icons.Outlined.GridView,
+        ),
+        GlassEditorTab(
+            id = TAB_STYLE,
+            label = stringResource(StitchR.string.stitch_tab_style),
+            icon = Icons.Outlined.Palette,
+        ),
+        GlassEditorTab(
+            id = TAB_IMAGES,
+            label = stringResource(StitchR.string.stitch_tab_images, uris.size),
+            icon = Icons.Outlined.Collections,
+        ),
+    )
+
+    BaseScreen(
+        title = { Text(stringResource(R.string.image_stitching)) },
+        onGoBack = onBack,
+        backgroundImage = {
+            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
         },
-        onCancelSaving = component::cancelSaving,
-        topBarActions = if (!hasSelectedImages) {
+        supportGlassEffect = false,
+        showNavigationBarsPadding = false,
+        immersiveModeState = immersiveModeState,
+        actions = if (!hasSelectedImages) {
             null
         } else {
             {
@@ -260,254 +284,402 @@ fun ImageStitchingContent(
                 )
             }
         },
-        emptyPlaceholder = {
-            StitchStartScreen(
-                selectedPreset = selectedStartPreset,
-                onSelect = { selectedStartPreset = it },
-                onStart = { preset ->
-                    component.applyStartPreset(preset.mode, preset.autoDedup)
-                    imagePicker.pickImage()
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 80.dp),
-            )
-        },
-        canvas = { contentPadding ->
-            val safeBitmap = rememberSafeImageBitmap(component.previewBitmap)
-            val isLongVertical = component.combiningParams.stitchMode == StitchMode.Vertical &&
-                safeBitmap != null &&
-                safeBitmap.height > safeBitmap.width * 1.4f
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isLongVertical && safeBitmap != null) {
-                    // Long screenshots scroll naturally inside the canvas so users can inspect every seam
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = { immersiveModeState.toggle() },
-                            )
-                            .padding(horizontal = 20.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Image(
-                            bitmap = safeBitmap,
-                            contentDescription = null,
-                            contentScale = ContentScale.FillWidth,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp)),
-                        )
-                    }
-                } else {
-                    ImagePreviewBox(
-                        imageBitmap = safeBitmap,
-                        isLoading = false,
-                        onClick = { immersiveModeState.toggle() },
+        content = {
+            if (!hasSelectedImages) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                ) {
+                    StitchStartScreen(
+                        selectedPreset = selectedStartPreset,
+                        onSelect = { selectedStartPreset = it },
+                        onStart = { preset ->
+                            component.applyStartPreset(preset.mode, preset.autoDedup)
+                            imagePicker.pickImage()
+                        },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-
-                if (component.isImageLoading) {
-                    EnhancedLoadingIndicator()
-                }
-
-                // Smart suggestion banner when same-width screenshots are detected
+            } else {
+                val safeBitmap = rememberSafeImageBitmap(component.previewBitmap)
+                val isLongVertical = component.combiningParams.stitchMode == StitchMode.Vertical &&
+                    safeBitmap != null &&
+                    safeBitmap.height > safeBitmap.width * 1.4f
                 val showDedupBanner = component.hasMatchingWidths &&
                     !component.combiningParams.autoDedupOverlap &&
                     !component.dismissedDedupBanner &&
                     uris.size >= 2
 
-                AnimatedVisibility(
-                    visible = showDedupBanner || uris.size == 1,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .weight(1f)
+                        .fillMaxWidth(),
                 ) {
-                    GlassSurface(
-                        style = GlassStyle.Medium,
-                        shape = RoundedCornerShape(16.dp),
+                    // 非遮挡式顶部提示条，不再浮盖在拼接图上方
+                    AnimatedVisibility(
+                        visible = (showDedupBanner || uris.size == 1) && immersiveModeState.isUiVisible,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
                     ) {
-                        if (uris.size == 1) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(StitchR.string.stitch_need_more_images),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                EnhancedChip(
-                                    selected = true,
-                                    onClick = addImagesImagePicker::pickImage,
-                                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                                    label = { Text(stringResource(R.string.add_image)) },
-                                )
-                            }
-                        } else {
-                            Row(
-                                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Text(
-                                    text = stringResource(StitchR.string.stitch_dedup_banner),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                EnhancedChip(
-                                    selected = true,
-                                    onClick = { component.toggleAutoDedupOverlap(true) },
-                                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                                    label = { Text(stringResource(StitchR.string.stitch_dedup_banner_action)) },
-                                )
-                                IconButton(
-                                    onClick = component::dismissDedupBanner,
+                        GlassSurface(
+                            style = GlassStyle.Medium,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                        ) {
+                            if (uris.size == 1) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(StitchR.string.stitch_need_more_images),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    EnhancedChip(
+                                        selected = true,
+                                        onClick = addImagesImagePicker::pickImage,
+                                        selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                                        label = { Text(stringResource(R.string.add_image)) },
+                                    )
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.Close,
-                                        contentDescription = stringResource(R.string.close),
+                                        imageVector = Icons.Outlined.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp),
                                     )
+                                    Text(
+                                        text = stringResource(StitchR.string.stitch_dedup_banner),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    EnhancedChip(
+                                        selected = true,
+                                        onClick = { component.toggleAutoDedupOverlap(true) },
+                                        selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                                        label = { Text(stringResource(StitchR.string.stitch_dedup_banner_action)) },
+                                    )
+                                    EnhancedIconButton(onClick = component::dismissDedupBanner) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Close,
+                                            contentDescription = stringResource(R.string.close),
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+
+                    // 预览画布
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isLongVertical && safeBitmap != null) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { immersiveModeState.toggle() },
+                                    )
+                                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Image(
+                                    bitmap = safeBitmap,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillWidth,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp)),
+                                )
+                            }
+                        } else {
+                            ImagePreviewBox(
+                                imageBitmap = safeBitmap,
+                                isLoading = false,
+                                onClick = { immersiveModeState.toggle() },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+
+                        if (component.isImageLoading) {
+                            EnhancedLoadingIndicator()
+                        }
+                    }
+
+                    // 底部通栏 Glass 操作区（无左右留白、无折叠箭头，点击 Tab 互斥显隐面板）
+                    AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+                        GlassEditorBottomChrome(
+                            tabs = bottomTabs,
+                            activeTabId = activeBottomTab,
+                            onTabClick = { tabId ->
+                                activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                            },
+                            maxPanelHeight = 176.dp,
+                            trailingAction = {
+                                ConfirmButton(
+                                    text = stringResource(R.string.save),
+                                    enabled = !component.isSaving,
+                                    onClick = {
+                                        if (uris.size < 2) {
+                                            AppToastHost.showToast(StitchR.string.stitch_need_more_images)
+                                        } else {
+                                            showExportSheet = true
+                                        }
+                                    },
+                                )
+                            },
+                            panelContent = { tabId ->
+                                when (tabId) {
+                                    TAB_LAYOUT -> StitchLayoutPanel(component = component, uris = uris)
+                                    TAB_STYLE -> StitchStylePanel(component = component)
+                                    TAB_IMAGES -> Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .verticalScroll(rememberScrollState()),
+                                    ) {
+                                        ImageReorderCarousel(
+                                            images = component.uris,
+                                            onReorder = component::updateUris,
+                                            onNeedToAddImage = addImagesImagePicker::pickImage,
+                                            onNeedToRemoveImageAt = component::removeImageAt,
+                                            onNavigate = component.onNavigate,
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         },
-        operationTabs = listOf(
-            ImageWorkspaceTab(
-                title = stringResource(StitchR.string.stitch_tab_layout),
-                icon = Icons.Outlined.GridView,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    StitchModeSelector(
-                        value = component.combiningParams.stitchMode,
-                        onValueChange = component::setStitchMode,
-                    )
-                    AnimatedVisibility(
-                        visible = component.combiningParams.stitchMode == StitchMode.Vertical && uris.size >= 2,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PreferenceRowSwitch(
-                                title = stringResource(StitchR.string.stitch_auto_dedup),
-                                subtitle = stringResource(StitchR.string.stitch_auto_dedup_sub),
-                                checked = component.combiningParams.autoDedupOverlap,
-                                onClick = component::toggleAutoDedupOverlap,
-                                startIcon = Icons.Outlined.AutoAwesome,
-                                modifier = Modifier.fillMaxWidth(),
-                                containerColor = Color.Unspecified,
-                                shape = ShapeDefaults.extraLarge,
-                            )
-                            AnimatedVisibility(
-                                visible = component.combiningParams.autoDedupOverlap && uris.size >= 2,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                SeamAdjustmentsCard(
-                                    seamCount = uris.size - 1,
-                                    adjustments = component.combiningParams.seamAdjustments,
-                                    onAdjust = component::updateSeamAdjustment,
-                                    onReset = component::resetSeamAdjustments,
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            ImageWorkspaceTab(
-                title = stringResource(StitchR.string.stitch_tab_style),
-                icon = Icons.Outlined.Palette,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (!component.combiningParams.autoDedupOverlap) {
-                        SpacingSelector(
-                            value = component.combiningParams.spacing,
-                            onValueChange = component::updateImageSpacing,
-                        )
-                        AnimatedVisibility(
-                            visible = component.combiningParams.spacing < 0,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            ImageFadingEdgesSelector(
-                                value = component.combiningParams.fadingEdgesMode,
-                                onValueChange = component::setFadingEdgesMode,
-                            )
-                        }
-                    }
-                    ScaleSmallImagesToLargeToggle(
-                        checked = component.combiningParams.scaleSmallImagesToLarge,
-                        onCheckedChange = component::toggleScaleSmallImagesToLarge,
-                    )
-                    AnimatedVisibility(
-                        visible = !component.combiningParams.scaleSmallImagesToLarge,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
-                    ) {
-                        StitchAlignmentSelector(
-                            value = component.combiningParams.alignment,
-                            onValueChange = component::setStitchAlignment,
-                        )
-                    }
-                    ColorRowSelector(
-                        value = Color(component.combiningParams.backgroundColor),
-                        onValueChange = { component.updateBackgroundSelector(it.toArgb()) },
-                    )
-                }
-            },
-            ImageWorkspaceTab(
-                title = stringResource(StitchR.string.stitch_tab_images, uris.size),
-                icon = Icons.Outlined.Collections,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    ImageReorderCarousel(
-                        images = component.uris,
-                        onReorder = component::updateUris,
-                        onNeedToAddImage = addImagesImagePicker::pickImage,
-                        onNeedToRemoveImageAt = component::removeImageAt,
-                        onNavigate = component.onNavigate,
-                    )
-                }
-            },
-        ),
     )
+}
+
+@Composable
+private fun StitchLayoutPanel(
+    component: ImageStitchingComponent,
+    uris: List<Uri>,
+) {
+    val mode = component.combiningParams.stitchMode
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // 横向滚动拼接模式 + 智能去重开关，大幅压缩面板高度、留出更多实时预览画布
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EnhancedChip(
+                selected = mode == StitchMode.Vertical,
+                onClick = { component.setStitchMode(StitchMode.Vertical) },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = { Text(stringResource(R.string.vertical)) },
+            )
+            EnhancedChip(
+                selected = mode == StitchMode.Horizontal,
+                onClick = { component.setStitchMode(StitchMode.Horizontal) },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = { Text(stringResource(R.string.horizontal)) },
+            )
+            EnhancedChip(
+                selected = mode is StitchMode.Grid.Vertical,
+                onClick = { component.setStitchMode(StitchMode.Grid.Vertical()) },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = { Text(stringResource(R.string.vertical_grid)) },
+            )
+            EnhancedChip(
+                selected = mode is StitchMode.Grid.Horizontal,
+                onClick = { component.setStitchMode(StitchMode.Grid.Horizontal()) },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = { Text(stringResource(R.string.horizontal_grid)) },
+            )
+            if (mode == StitchMode.Vertical && uris.size >= 2) {
+                EnhancedChip(
+                    selected = component.combiningParams.autoDedupOverlap,
+                    onClick = { component.toggleAutoDedupOverlap(!component.combiningParams.autoDedupOverlap) },
+                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                    label = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(stringResource(StitchR.string.stitch_auto_dedup))
+                        }
+                    },
+                )
+            }
+        }
+
+        // 网格行列数：紧凑横向数字 Chip 条
+        AnimatedVisibility(
+            visible = mode is StitchMode.Grid.Horizontal || mode is StitchMode.Grid.Vertical,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            val currentCount = mode.gridCellsCount()
+            val countLabel = if (mode is StitchMode.Grid.Horizontal) {
+                stringResource(R.string.rows_count)
+            } else {
+                stringResource(R.string.columns_count)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = countLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                (2..6).forEach { count ->
+                    EnhancedChip(
+                        selected = currentCount == count,
+                        onClick = {
+                            val updated = if (mode is StitchMode.Grid.Horizontal) {
+                                StitchMode.Grid.Horizontal(count)
+                            } else {
+                                StitchMode.Grid.Vertical(count)
+                            }
+                            component.setStitchMode(updated)
+                        },
+                        selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                        label = { Text(count.toString()) },
+                    )
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = mode == StitchMode.Vertical && component.combiningParams.autoDedupOverlap && uris.size >= 2,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            SeamAdjustmentsCard(
+                seamCount = uris.size - 1,
+                adjustments = component.combiningParams.seamAdjustments,
+                onAdjust = component::updateSeamAdjustment,
+                onReset = component::resetSeamAdjustments,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StitchStylePanel(
+    component: ImageStitchingComponent,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // 横向滚动快捷开关与对齐方式，减少纵向堆叠卡片
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EnhancedChip(
+                selected = component.combiningParams.scaleSmallImagesToLarge,
+                onClick = {
+                    component.toggleScaleSmallImagesToLarge(!component.combiningParams.scaleSmallImagesToLarge)
+                },
+                selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                label = { Text(stringResource(R.string.scale_small_images_to_large)) },
+            )
+            if (!component.combiningParams.scaleSmallImagesToLarge) {
+                StitchAlignment.entries.forEach { align ->
+                    val alignRes = when (align) {
+                        StitchAlignment.Start -> R.string.start
+                        StitchAlignment.Center -> R.string.center
+                        StitchAlignment.End -> R.string.end
+                    }
+                    EnhancedChip(
+                        selected = component.combiningParams.alignment == align,
+                        onClick = { component.setStitchAlignment(align) },
+                        selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                        label = { Text(stringResource(alignRes)) },
+                    )
+                }
+            }
+        }
+
+        if (!component.combiningParams.autoDedupOverlap) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.spacing),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                EnhancedSlider(
+                    value = component.combiningParams.spacing.toFloat(),
+                    onValueChange = { component.updateImageSpacing(it.roundToInt()) },
+                    valueRange = -256f..256f,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "${component.combiningParams.spacing}px",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            AnimatedVisibility(
+                visible = component.combiningParams.spacing < 0,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                ImageFadingEdgesSelector(
+                    value = component.combiningParams.fadingEdgesMode,
+                    onValueChange = component::setFadingEdgesMode,
+                )
+            }
+        }
+
+        ColorRowSelector(
+            value = Color(component.combiningParams.backgroundColor),
+            onValueChange = { component.updateBackgroundSelector(it.toArgb()) },
+        )
+    }
 }
 
 @Composable

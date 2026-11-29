@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.feature.image_stitch.data
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.PorterDuff
 import android.graphics.Rect
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import com.shifenmiao.common.di.OpenCVInitializer
+import com.shifenmiao.common.image.ImageBoundsReader
 import com.t8rin.imagetoolbox.core.data.image.utils.drawBitmap
 import com.t8rin.imagetoolbox.core.data.utils.aspectRatio
 import com.t8rin.imagetoolbox.core.data.utils.getSuitableConfig
@@ -58,13 +60,16 @@ import com.t8rin.imagetoolbox.feature.image_stitch.domain.CombiningParams
 import com.t8rin.imagetoolbox.feature.image_stitch.domain.ImageCombiner
 import com.t8rin.imagetoolbox.feature.image_stitch.domain.StitchAlignment
 import com.t8rin.imagetoolbox.feature.image_stitch.domain.StitchMode
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 internal class AndroidImageCombiner @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val openCVInitializer: OpenCVInitializer,
     private val imageScaler: ImageScaler<Bitmap>,
     private val imageGetter: ImageGetter<Bitmap>,
@@ -116,11 +121,44 @@ internal class AndroidImageCombiner @Inject constructor(
         )
     }
 
+    private suspend fun decodeImage(uri: String, maxInputDim: Int?): Bitmap? {
+        return if (maxInputDim != null) {
+            imageGetter.getImage(data = uri, size = maxInputDim)
+        } else {
+            imageGetter.getImage(data = uri, originalSize = true)
+        }
+    }
+
     override suspend fun combineImages(
         imageUris: List<String>,
         combiningParams: CombiningParams,
         imageScale: Float,
         onProgress: (Int) -> Unit
+    ): Pair<Bitmap, ImageInfo> = combineImagesInternal(
+        imageUris = imageUris,
+        combiningParams = combiningParams,
+        imageScale = imageScale,
+        maxInputDim = null,
+        maxCanvasDim = null,
+        onProgress = onProgress,
+    )
+
+    /**
+     * 统一拼接实现：
+     * - 导出模式（[maxInputDim] = null, [maxCanvasDim] = null）：全尺寸原图拼接，
+     *   返回的 [ImageInfo] 严格使用实际渲染的 `canvasW`/`canvasH`，防止压缩器重新放大；
+     * - 预览模式（传入 [maxInputDim] 与 [maxCanvasDim]）：单遍限尺寸解码、单遍 OpenCV 去重，
+     *   并在创建画布前按 [maxCanvasDim] 缩放画布尺寸，不先分配全尺寸大图；同时通过
+     *   [onEstimatedExportSize] 回调真实 100% 导出尺寸（基于原始文件头分辨率推算）。
+     */
+    private suspend fun combineImagesInternal(
+        imageUris: List<String>,
+        combiningParams: CombiningParams,
+        imageScale: Float,
+        maxInputDim: Int?,
+        maxCanvasDim: Int?,
+        onEstimatedExportSize: ((IntegerSize) -> Unit)? = null,
+        onProgress: (Int) -> Unit,
     ): Pair<Bitmap, ImageInfo> = withContext(defaultDispatcher) {
         suspend fun getImageData(
             imagesUris: List<String>,
@@ -131,12 +169,11 @@ internal class AndroidImageCombiner @Inject constructor(
                 combiningParams.autoDedupOverlap &&
                 imagesUris.size >= 2
 
-            if (useDedup) {
-                // Ensure OpenCV is initialized via injected OpenCVInitializer
-                openCVInitializer.hashCode()
-                val loaded = imagesUris.mapNotNull { uri ->
-                    imageGetter.getImage(data = uri, originalSize = true)
+            if (useDedup && openCVInitializer.ensureInitialized()) {
+                val loadedPairs = imagesUris.mapNotNull { uri ->
+                    decodeImage(uri = uri, maxInputDim = maxInputDim)?.let { bmp -> uri to bmp }
                 }
+                val loaded = loadedPairs.map { it.second }
                 val maxWidth = loaded.maxOfOrNull { it.width } ?: 1
                 val scaledBitmaps = loaded.map { image ->
                     if (combiningParams.scaleSmallImagesToLarge && image.width != maxWidth) {
@@ -146,20 +183,58 @@ internal class AndroidImageCombiner @Inject constructor(
                     }
                 }
                 val plan = buildDedupPlan(scaledBitmaps, combiningParams)
+                val rawW = plan.totalSize.width.coerceAtLeast(1)
+                val rawH = plan.totalSize.height.coerceAtLeast(1)
+
+                if (onEstimatedExportSize != null && loadedPairs.isNotEmpty()) {
+                    val origBounds = loadedPairs.map { (uri, bmp) ->
+                        ImageBoundsReader.readOriginalSize(context, uri) ?: IntegerSize(bmp.width, bmp.height)
+                    }
+                    val origMaxW = origBounds.maxOf { it.width }.coerceAtLeast(1)
+                    val normalizedOrigHeights = origBounds.map { b ->
+                        if (combiningParams.scaleSmallImagesToLarge && b.width != origMaxW && b.width > 0) {
+                            (b.height.toFloat() * origMaxW / b.width.toFloat()).roundToInt().coerceAtLeast(1)
+                        } else {
+                            b.height.coerceAtLeast(1)
+                        }
+                    }
+                    var estH = normalizedOrigHeights.first()
+                    for (i in 0 until normalizedOrigHeights.lastIndex) {
+                        val previewNextH = plan.bitmaps.getOrNull(i + 1)?.height?.coerceAtLeast(1) ?: 1
+                        val overlapRatio = (plan.seams.getOrNull(i)?.overlapPx ?: 0).toFloat() / previewNextH.toFloat()
+                        val estOverlap = (normalizedOrigHeights[i + 1] * overlapRatio).roundToInt()
+                            .coerceIn(0, (normalizedOrigHeights[i + 1] * 0.85f).toInt())
+                        estH += (normalizedOrigHeights[i + 1] - estOverlap).coerceAtLeast(1)
+                    }
+                    onEstimatedExportSize(IntegerSize(origMaxW, estH.coerceAtLeast(1)))
+                }
+
+                val effectiveScale = computeEffectiveCanvasScale(
+                    rawW = rawW,
+                    rawH = rawH,
+                    imageScale = imageScale,
+                    maxCanvasDim = maxCanvasDim,
+                )
+                val canvasW = (rawW * effectiveScale).toInt().coerceAtLeast(1)
+                val canvasH = (rawH * effectiveScale).toInt().coerceAtLeast(1)
+
                 val bitmap = createBitmap(
-                    width = plan.totalSize.width,
-                    height = plan.totalSize.height,
+                    width = canvasW,
+                    height = canvasH,
                     config = getSuitableConfig()
                 ).applyCanvas {
                     drawColor(Color.Transparent.toArgb(), PorterDuff.Mode.CLEAR)
                     drawColor(combiningParams.backgroundColor)
+                    if (effectiveScale < 0.999f) {
+                        scale(effectiveScale, effectiveScale)
+                    }
 
                     var currentBottom = 0
                     plan.bitmaps.forEachIndexed { i, bmp ->
                         val left = when (combiningParams.alignment) {
                             StitchAlignment.Start -> 0
-                            StitchAlignment.Center -> (width - bmp.width) / 2
-                            StitchAlignment.End -> width - bmp.width
+                            StitchAlignment.Center -> (rawW - bmp.width) / 2
+                            StitchAlignment.End -> rawW - bmp.width
                         }
                         if (i == 0) {
                             drawBitmap(bmp, left.toFloat(), 0f)
@@ -177,12 +252,10 @@ internal class AndroidImageCombiner @Inject constructor(
                         onProgress(i + 1)
                     }
                 }
-                val outW = (plan.totalSize.width * imageScale).toInt().coerceAtLeast(1)
-                val outH = (plan.totalSize.height * imageScale).toInt().coerceAtLeast(1)
-                val finalBmp = if (imageScale >= 0.999f) bitmap else bitmap.createScaledBitmap(outW, outH)
-                return finalBmp to ImageInfo(
-                    width = outW,
-                    height = outH,
+                // ImageInfo 必须返回实际 bitmap 尺寸(canvasW/canvasH)，避免压缩器按 rawW/rawH 重新放大
+                return bitmap to ImageInfo(
+                    width = canvasW,
+                    height = canvasH,
                     imageFormat = ImageFormat.Png.Lossless
                 )
             }
@@ -191,7 +264,8 @@ internal class AndroidImageCombiner @Inject constructor(
                 imageUris = imagesUris,
                 isHorizontal = isHorizontal,
                 scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                imageSpacing = combiningParams.spacing
+                imageSpacing = combiningParams.spacing,
+                maxInputDim = maxInputDim,
             )
 
             val bitmaps = images.map { image ->
@@ -205,13 +279,27 @@ internal class AndroidImageCombiner @Inject constructor(
                 } else image
             }
 
+            val rawW = size.width.coerceAtLeast(1)
+            val rawH = size.height.coerceAtLeast(1)
+            val effectiveScale = computeEffectiveCanvasScale(
+                rawW = rawW,
+                rawH = rawH,
+                imageScale = imageScale,
+                maxCanvasDim = maxCanvasDim,
+            )
+            val canvasW = (rawW * effectiveScale).toInt().coerceAtLeast(1)
+            val canvasH = (rawH * effectiveScale).toInt().coerceAtLeast(1)
+
             val bitmap = createBitmap(
-                width = size.width,
-                height = size.height,
+                width = canvasW,
+                height = canvasH,
                 config = getSuitableConfig()
             ).applyCanvas {
                 drawColor(Color.Transparent.toArgb(), PorterDuff.Mode.CLEAR)
                 drawColor(combiningParams.backgroundColor)
+                if (effectiveScale < 0.999f) {
+                    scale(effectiveScale, effectiveScale)
+                }
 
                 var pos = 0
                 for (i in bitmaps.indices) {
@@ -260,8 +348,8 @@ internal class AndroidImageCombiner @Inject constructor(
                             left = pos.toFloat(),
                             top = when (combiningParams.alignment) {
                                 StitchAlignment.Start -> 0f
-                                StitchAlignment.Center -> (height - bmp.height) / 2f
-                                StitchAlignment.End -> (height - bmp.height).toFloat()
+                                StitchAlignment.Center -> (rawH - bmp.height) / 2f
+                                StitchAlignment.End -> (rawH - bmp.height).toFloat()
                             }
                         )
                     } else {
@@ -269,8 +357,8 @@ internal class AndroidImageCombiner @Inject constructor(
                             bitmap = bmp,
                             left = when (combiningParams.alignment) {
                                 StitchAlignment.Start -> 0f
-                                StitchAlignment.Center -> (width - bmp.width) / 2f
-                                StitchAlignment.End -> (width - bmp.width).toFloat()
+                                StitchAlignment.Center -> (rawW - bmp.width) / 2f
+                                StitchAlignment.End -> (rawW - bmp.width).toFloat()
                             },
                             top = pos.toFloat()
                         )
@@ -283,18 +371,15 @@ internal class AndroidImageCombiner @Inject constructor(
                 }
             }
 
-            val outW = (size.width * imageScale).toInt().coerceAtLeast(1)
-            val outH = (size.height * imageScale).toInt().coerceAtLeast(1)
-            val finalBmp = if (imageScale >= 0.999f) bitmap else bitmap.createScaledBitmap(outW, outH)
-            return finalBmp to ImageInfo(
-                width = outW,
-                height = outH,
+            return bitmap to ImageInfo(
+                width = canvasW,
+                height = canvasH,
                 imageFormat = ImageFormat.Png.Lossless
             )
         }
 
         if (combiningParams.stitchMode.gridCellsCount().let { !(it == 0 || it > imageUris.size) }) {
-            combineImages(
+            combineImagesInternal(
                 imageUris = distributeImages(
                     images = imageUris,
                     cellCount = combiningParams.stitchMode.gridCellsCount()
@@ -316,7 +401,9 @@ internal class AndroidImageCombiner @Inject constructor(
                     autoDedupOverlap = false,
                 ),
                 imageScale = imageScale,
-                onProgress = onProgress
+                maxInputDim = maxInputDim,
+                maxCanvasDim = maxCanvasDim,
+                onProgress = onProgress,
             )
         } else {
             getImageData(
@@ -326,13 +413,98 @@ internal class AndroidImageCombiner @Inject constructor(
         }
     }
 
+    private fun computeEffectiveCanvasScale(
+        rawW: Int,
+        rawH: Int,
+        imageScale: Float,
+        maxCanvasDim: Int?,
+    ): Float {
+        val base = imageScale.coerceIn(0.05f, 1f)
+        if (maxCanvasDim == null) return base
+        val maxSide = max(rawW, rawH).coerceAtLeast(1).toFloat()
+        val capScale = min(1f, maxCanvasDim.toFloat() / maxSide)
+        return min(base, capScale)
+    }
+
+    /**
+     * 仅基于文件头尺寸（零像素内存分配）计算非去重模式下的真实 100% 导出尺寸。
+     */
+    private fun calculateBoundsOnlyDimensions(
+        imageUris: List<String>,
+        combiningParams: CombiningParams,
+    ): IntegerSize? {
+        val allBounds = imageUris.map { uri ->
+            ImageBoundsReader.readOriginalSize(context, uri) ?: return null
+        }
+        if (allBounds.isEmpty()) return IntegerSize(1, 1)
+
+        fun calcStrip(
+            bounds: List<IntegerSize>,
+            isHorizontal: Boolean,
+        ): IntegerSize {
+            var w = 0
+            var h = 0
+            val maxW = bounds.maxOf { it.width }.coerceAtLeast(1)
+            val maxH = bounds.maxOf { it.height }.coerceAtLeast(1)
+            bounds.forEachIndexed { index, b ->
+                val spacing = if (index != bounds.lastIndex) combiningParams.spacing else 0
+                val aspect = b.width.toFloat() / b.height.coerceAtLeast(1).toFloat()
+                val needsUpscale = combiningParams.scaleSmallImagesToLarge &&
+                    if (isHorizontal) b.height != maxH else b.width != maxW
+                if (needsUpscale) {
+                    if (isHorizontal) {
+                        w += ((maxH * aspect).toInt() + spacing).coerceAtLeast(1)
+                    } else {
+                        h += ((maxW / aspect.coerceAtLeast(0.001f)).toInt() + spacing).coerceAtLeast(1)
+                    }
+                } else {
+                    if (isHorizontal) {
+                        w += (b.width + spacing).coerceAtLeast(1)
+                    } else {
+                        h += (b.height + spacing).coerceAtLeast(1)
+                    }
+                }
+            }
+            return if (isHorizontal) {
+                IntegerSize(w.coerceAtLeast(1), maxH)
+            } else {
+                IntegerSize(maxW, h.coerceAtLeast(1))
+            }
+        }
+
+        val gridCells = combiningParams.stitchMode.gridCellsCount()
+        if (gridCells == 0 || gridCells > allBounds.size) {
+            return calcStrip(allBounds, combiningParams.stitchMode.isHorizontal())
+        }
+        val isHorizontalGrid = combiningParams.stitchMode.isHorizontal()
+        val cellBounds = distributeBounds(allBounds, gridCells).map { group ->
+            calcStrip(group, isHorizontalGrid)
+        }
+        return calcStrip(cellBounds, !isHorizontalGrid)
+    }
+
+    private fun distributeBounds(
+        items: List<IntegerSize>,
+        cellCount: Int,
+    ): List<List<IntegerSize>> {
+        val perCell = items.size / cellCount
+        val rem = items.size % cellCount
+        val counts = MutableList(cellCount) { perCell }
+        for (i in 0 until rem) counts[i] += 1
+        var offset = 0
+        return counts.map { count ->
+            items.subList(offset, offset + count).also { offset += count }
+        }
+    }
+
     override suspend fun calculateCombinedImageDimensions(
         imageUris: List<String>,
         combiningParams: CombiningParams
     ): IntegerSize {
         if (combiningParams.stitchMode == StitchMode.Vertical &&
             combiningParams.autoDedupOverlap &&
-            imageUris.size >= 2
+            imageUris.size >= 2 &&
+            openCVInitializer.ensureInitialized()
         ) {
             val loaded = imageUris.mapNotNull { uri ->
                 imageGetter.getImage(data = uri, originalSize = true)
@@ -348,6 +520,8 @@ internal class AndroidImageCombiner @Inject constructor(
             return buildDedupPlan(scaledBitmaps, combiningParams).totalSize
         }
 
+        calculateBoundsOnlyDimensions(imageUris, combiningParams)?.let { return it }
+
         return if (combiningParams.stitchMode.gridCellsCount()
                 .let { it == 0 || it > imageUris.size }
         ) {
@@ -355,7 +529,8 @@ internal class AndroidImageCombiner @Inject constructor(
                 imageUris = imageUris,
                 isHorizontal = combiningParams.stitchMode.isHorizontal(),
                 scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                imageSpacing = combiningParams.spacing
+                imageSpacing = combiningParams.spacing,
+                maxInputDim = null,
             ).first
         } else {
             val isHorizontalGrid = combiningParams.stitchMode.isHorizontal()
@@ -368,7 +543,8 @@ internal class AndroidImageCombiner @Inject constructor(
                     imageUris = images,
                     isHorizontal = !isHorizontalGrid,
                     scaleSmallImagesToLarge = combiningParams.scaleSmallImagesToLarge,
-                    imageSpacing = combiningParams.spacing
+                    imageSpacing = combiningParams.spacing,
+                    maxInputDim = null,
                 ).first.let { newSize ->
                     size = if (isHorizontalGrid) {
                         size.copy(
@@ -395,15 +571,16 @@ internal class AndroidImageCombiner @Inject constructor(
         isHorizontal: Boolean,
         scaleSmallImagesToLarge: Boolean,
         imageSpacing: Int,
+        maxInputDim: Int?,
     ): Pair<IntegerSize, List<Bitmap>> = withContext(defaultDispatcher) {
         var w = 0
         var h = 0
         var maxHeight = 0
         var maxWidth = 0
         val drawables = imageUris.mapNotNull { uri ->
-            imageGetter.getImage(
-                data = uri,
-                originalSize = true
+            decodeImage(
+                uri = uri,
+                maxInputDim = maxInputDim,
             )?.apply {
                 maxWidth = max(maxWidth, width)
                 maxHeight = max(maxHeight, height)
@@ -497,22 +674,31 @@ internal class AndroidImageCombiner @Inject constructor(
             return@withContext null withSize imageSize
         }
 
-        combineImages(
+        var dedupExportSize: IntegerSize? = null
+        // 单遍限尺寸解码 + 直接按 <=3600px 画布分配；真实导出尺寸通过文件头尺寸单独计算，与预览图完全解耦
+        combineImagesInternal(
             imageUris = imageUris,
             combiningParams = combiningParams,
             imageScale = 1f,
-            onProgress = {}
+            maxInputDim = 1280,
+            maxCanvasDim = 3600,
+            onEstimatedExportSize = { dedupExportSize = it },
+            onProgress = {},
         ).let { (image, imageInfo) ->
-            val actualSize = IntegerSize(image.width, image.height)
+            val realExportSize = dedupExportSize
+                ?: calculateBoundsOnlyDimensions(imageUris, combiningParams)
+                ?: IntegerSize(imageInfo.width, imageInfo.height)
             return@let imagePreviewCreator.createPreview(
                 image = image,
                 imageInfo = imageInfo.copy(
+                    width = image.width,
+                    height = image.height,
                     imageFormat = imageFormat,
-                    quality = quality
+                    quality = quality,
                 ),
                 transformations = emptyList(),
                 onGetByteCount = onGetByteCount
-            ) withSize actualSize
+            ) withSize realExportSize
         }
     }
 

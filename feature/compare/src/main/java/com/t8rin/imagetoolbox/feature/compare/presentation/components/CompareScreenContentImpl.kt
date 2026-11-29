@@ -27,7 +27,6 @@ package com.t8rin.imagetoolbox.feature.compare.presentation.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -102,7 +101,7 @@ internal fun CompareScreenContentImpl(
                         BeforeAfterImage(
                             enableZoom = false,
                             modifier = modifier,
-                            progress = animateFloatAsState(targetValue = compareProgress).value,
+                            progress = compareProgress,
                             onProgressChange = onCompareProgressChange,
                             beforeImage = before,
                             afterImage = after,

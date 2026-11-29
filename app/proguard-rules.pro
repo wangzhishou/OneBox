@@ -278,7 +278,12 @@
 -dontwarn org.ietf.jgss.GSSName
 -dontwarn org.ietf.jgss.Oid
 
+# OpenCV 5.1 与 opencv-tools: JNI 层按类名/方法签名回调 Java 封装类(Mat、ORB、
+# BFMatcher、Geometry、Imgproc、Utils 等)及枚举常量，R8 full mode 混淆/裁剪后
+# release 下图像对齐、长图去重、堆栈合成、像素差异对比会直接 UnsatisfiedLinkError / abort。
 -dontwarn org.opencv.geometry.Geometry
+-keep class org.opencv.** { *; }
+-keep class com.t8rin.opencv_tools.** { *; }
 
 # LiteRT-LM 的 JNI 层按类名和方法名回查 SamplerConfig 等对象;AAR 未携带
 # consumer rules,R8 混淆后 nativeCreateConversation 会因找不到方法而直接 abort。
