@@ -477,4 +477,10 @@
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Tencent の 33 言語対応オープン翻訳モデル。ダウンロード後、翻訳機能でオフライン利用できます。</string>
     <string name="ai_engine_protocol_badge_openai">互換</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">デフォルト</string>
+    <string name="tts_voice_trait_zh_female">中国語・女性</string>
+    <string name="tts_voice_trait_zh_male">中国語・男性</string>
+    <string name="tts_voice_trait_en_female">英語・女性</string>
+    <string name="tts_voice_trait_en_male">英語・男性</string>
 </resources>

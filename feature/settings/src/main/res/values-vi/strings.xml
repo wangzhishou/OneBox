@@ -474,4 +474,10 @@
     <string name="ai_engine_import_success_renamed">Mã định danh dịch vụ đã được sử dụng, đã tự động đổi thành \"%1$s\", vui lòng kiểm tra rồi lưu</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Mô hình dịch mở của Tencent cho 33 ngôn ngữ. Sau khi tải, có thể dùng ngoại tuyến trong trình dịch.</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">Mặc định</string>
+    <string name="tts_voice_trait_zh_female">Tiếng Trung, nữ</string>
+    <string name="tts_voice_trait_zh_male">Tiếng Trung, nam</string>
+    <string name="tts_voice_trait_en_female">Tiếng Anh, nữ</string>
+    <string name="tts_voice_trait_en_male">Tiếng Anh, nam</string>
 </resources>

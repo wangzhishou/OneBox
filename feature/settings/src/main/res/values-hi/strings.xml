@@ -476,4 +476,10 @@
     <string name="ai_engine_import_success_renamed">सेवा पहचानकर्ता पहले से उपयोग में है, इसे स्वचालित रूप से 「%1$s」 में बदल दिया गया है, कृपया जाँच कर सहेजें</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">33 भाषाओं के लिए Tencent का ओपन अनुवाद मॉडल। डाउनलोड के बाद अनुवादक में ऑफ़लाइन काम करता है।</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">डिफ़ॉल्ट</string>
+    <string name="tts_voice_trait_zh_female">चीनी, महिला</string>
+    <string name="tts_voice_trait_zh_male">चीनी, पुरुष</string>
+    <string name="tts_voice_trait_en_female">अंग्रेज़ी, महिला</string>
+    <string name="tts_voice_trait_en_male">अंग्रेज़ी, पुरुष</string>
 </resources>

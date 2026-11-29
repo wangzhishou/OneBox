@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -523,17 +524,34 @@ private fun PreviewActionButton(
     }
 }
 
-private val VOICE_LABELS = mapOf(
-    "mimo_default" to "MiMo-默认",
-    "冰糖" to "冰糖 · 中文女",
-    "茉莉" to "茉莉 · 中文女",
-    "苏打" to "苏打 · 中文男",
-    "白桦" to "白桦 · 中文男",
-    "Mia" to "Mia · 英文女",
-    "Chloe" to "Chloe · 英文女",
-    "Milo" to "Milo · 英文男",
-    "Dean" to "Dean · 英文男",
+// 音色专名（冰糖、Mia 等）是接口音色 ID 对应的产品名，不翻译。
+// 只把「默认 / 中文女」这类语言和性别说明走字符串资源。
+private data class VoicePreset(
+    val name: String,
+    @StringRes val traitRes: Int,
 )
+
+private val VOICE_PRESETS = mapOf(
+    "mimo_default" to VoicePreset("MiMo", R.string.tts_voice_trait_default),
+    "冰糖" to VoicePreset("冰糖", R.string.tts_voice_trait_zh_female),
+    "茉莉" to VoicePreset("茉莉", R.string.tts_voice_trait_zh_female),
+    "苏打" to VoicePreset("苏打", R.string.tts_voice_trait_zh_male),
+    "白桦" to VoicePreset("白桦", R.string.tts_voice_trait_zh_male),
+    "Mia" to VoicePreset("Mia", R.string.tts_voice_trait_en_female),
+    "Chloe" to VoicePreset("Chloe", R.string.tts_voice_trait_en_female),
+    "Milo" to VoicePreset("Milo", R.string.tts_voice_trait_en_male),
+    "Dean" to VoicePreset("Dean", R.string.tts_voice_trait_en_male),
+)
+
+@Composable
+private fun voicePresetLabel(id: String): String {
+    val preset = VOICE_PRESETS[id] ?: return id
+    return stringResource(
+        R.string.tts_voice_preset_format,
+        preset.name,
+        stringResource(preset.traitRes),
+    )
+}
 
 @Composable
 private fun VoicePresetPicker(
@@ -569,7 +587,7 @@ private fun VoicePresetPicker(
                     onClick = { onSelect(id) },
                     label = {
                         Text(
-                            text = VOICE_LABELS[id] ?: id,
+                            text = voicePresetLabel(id),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         )

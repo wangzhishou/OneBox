@@ -483,4 +483,10 @@
     <string name="ai_engine_import_success_renamed">El identificador del servicio ya está en uso; se cambió automáticamente a «%1$s»; revísalo y guarda</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Modelo de traducción abierto de Tencent para 33 idiomas. Funciona sin conexión en el traductor tras descargarlo.</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">Por defecto</string>
+    <string name="tts_voice_trait_zh_female">Chino, mujer</string>
+    <string name="tts_voice_trait_zh_male">Chino, hombre</string>
+    <string name="tts_voice_trait_en_female">Inglés, mujer</string>
+    <string name="tts_voice_trait_en_male">Inglés, hombre</string>
 </resources>

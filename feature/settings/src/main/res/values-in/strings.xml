@@ -476,4 +476,10 @@
     <string name="ai_engine_import_success_renamed">ID layanan sudah digunakan, otomatis diubah menjadi \"%1$s\", periksa lalu simpan</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Model terjemahan terbuka Tencent untuk 33 bahasa. Bekerja offline di penerjemah setelah diunduh.</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">Bawaan</string>
+    <string name="tts_voice_trait_zh_female">Mandarin, wanita</string>
+    <string name="tts_voice_trait_zh_male">Mandarin, pria</string>
+    <string name="tts_voice_trait_en_female">Inggris, wanita</string>
+    <string name="tts_voice_trait_en_male">Inggris, pria</string>
 </resources>

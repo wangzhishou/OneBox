@@ -476,4 +476,10 @@
     <string name="ai_engine_import_success_renamed">Ginagamit na ang service identifier, awtomatikong pinalitan ng 「%1$s」, paki-check bago i-save</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Open translation model ng Tencent para sa 33 wika. Gumagana offline sa translator pagkatapos i-download.</string>
+    <string name="tts_voice_preset_format">%1$s · %2$s</string>
+    <string name="tts_voice_trait_default">Paunang-set</string>
+    <string name="tts_voice_trait_zh_female">Tsino, babae</string>
+    <string name="tts_voice_trait_zh_male">Tsino, lalaki</string>
+    <string name="tts_voice_trait_en_female">Ingles, babae</string>
+    <string name="tts_voice_trait_en_male">Ingles, lalaki</string>
 </resources>

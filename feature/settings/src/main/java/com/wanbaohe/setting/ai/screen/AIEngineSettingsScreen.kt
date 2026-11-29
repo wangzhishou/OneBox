@@ -37,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.icon.IconRegistry
@@ -154,10 +156,15 @@ fun AIEngineSettingsContent(
         component.ensureCatalogRefreshed()
     }
 
-    Box(modifier = modifier) {
-        val visibleEngines = allEngines.filter(engineFilter)
+    val visibleEngines = allEngines.filter(engineFilter)
+    Column(modifier = modifier.fillMaxWidth()) {
+        // 目录同步状态钉在标题正下方，不跟列表滚走，也不盖住最后一张卡片
+        AnimatedVisibility(visible = isRefreshing || !lastRefreshError.isNullOrBlank()) {
+            RefreshStatusLine(isRefreshing = isRefreshing, error = lastRefreshError)
+        }
         Column(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = OneBoxDesignSystem.screenPadding),
@@ -208,16 +215,6 @@ fun AIEngineSettingsContent(
                     )
                 }
             }
-        }
-
-        // 目录刷新状态悬浮底部轻提示(刷新中/失败), 不占列表位
-        AnimatedVisibility(
-            visible = isRefreshing || !lastRefreshError.isNullOrBlank(),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp),
-        ) {
-            RefreshStatusPill(isRefreshing = isRefreshing, error = lastRefreshError)
         }
     }
 
@@ -494,39 +491,42 @@ private fun EngineBadge(
     }
 }
 
-// 目录刷新状态: 悬浮底部 pill(刷新中带小圈, 失败红字)
+// 目录刷新状态：贴在大标题下方的一行字。失败用 error 色，刷新中带小圈。
 @Composable
-private fun RefreshStatusPill(
+private fun RefreshStatusLine(
     isRefreshing: Boolean,
     error: String?,
 ) {
-    Row(
+    Box(
         modifier = Modifier
-            .glassBackground(
-                style = GlassStyle.Thin,
-                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
-                shape = RoundedCornerShape(50),
-                borderWidth = 0.dp,
-            )
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .fillMaxWidth()
+            .padding(horizontal = OneBoxDesignSystem.screenPadding)
+            .padding(top = 2.dp, bottom = 4.dp),
+        contentAlignment = Alignment.Center,
     ) {
         if (isRefreshing) {
-            androidx.compose.material3.CircularProgressIndicator(
-                modifier = Modifier.size(14.dp),
-                strokeWidth = 2.dp,
-            )
-            Text(
-                text = stringResource(R.string.ai_engine_auto_refreshing),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.ai_engine_auto_refreshing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else if (!error.isNullOrBlank()) {
             Text(
                 text = stringResource(R.string.ai_engine_refresh_failed, error),
+                modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
             )
         }
     }
