@@ -106,14 +106,14 @@ fun SearchMessageCard(
                 onClick = { onClick?.invoke() }
             )
             .fillMaxWidth()
-            .padding(AppTheme.dimens.paddingNormal)
+            .padding(AppTheme.dimens.cardContentPadding)
     ) {
         // Rest of the component remains unchanged
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    bottom = AppTheme.dimens.spaceLarge,
+                    bottom = 14.dp,
                     top = 0.dp
                 ),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -132,22 +132,27 @@ fun SearchMessageCard(
         // Remaining component content...
         Text(
             text = highlightedTitle,
-            maxLines = 1,
-            style = MaterialTheme.typography.titleMedium,
+            minLines = 2,
+            maxLines = 2,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 15.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                lineHeight = 20.sp,
+            ),
             overflow = TextOverflow.Ellipsis,
             color = textColor,
         )
-        Spacer(modifier = Modifier.height(AppTheme.dimens.spaceNormal))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = highlightedDescription,
             textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.labelSmall,
-            color = textColor,
+            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
+            color = textColor.copy(alpha = 0.78f),
             maxLines = 3,
             minLines = 3,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(AppTheme.dimens.spaceLarge))
+        Spacer(modifier = Modifier.height(10.dp))
         TagLabel(
             text = tag,
             containerColor = tagContainerColor

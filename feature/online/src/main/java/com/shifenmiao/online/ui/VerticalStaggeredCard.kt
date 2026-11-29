@@ -75,7 +75,7 @@ fun VerticalStaggeredCard(
     onCategoryClick: ((categoryId: Int?) -> Unit)? = null,
     shape: Shape = MaterialTheme.shapes.large,
     index: Int = 0,
-    maxTitleLines: Int = 1,
+    maxTitleLines: Int = 2,
     commentCount: Int? = null,
     onCommentClick: (() -> Unit)? = null,
     // 搜索结果场景传入搜索词, 对标题/描述做高亮; 默认 null 时渲染与列表页完全一致

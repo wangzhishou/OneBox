@@ -75,9 +75,9 @@ val normalDimensions: Dimensions = object : Dimensions {
     override val pageHorizontal: Dp
         get() = 16.dp
     override val contentGap: Dp
-        get() = 16.dp
+        get() = 12.dp
     override val cardContentPadding: Dp
-        get() = 16.dp
+        get() = 14.dp
     override val contentMaxWidth: Dp
         get() = 840.dp
 

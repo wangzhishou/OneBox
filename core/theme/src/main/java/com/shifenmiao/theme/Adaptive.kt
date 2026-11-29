@@ -34,6 +34,11 @@ enum class AppWidthMode {
     Expanded,
 }
 
+enum class AppHeightMode {
+    Compact,
+    Standard,
+}
+
 enum class AppFontMode {
     Regular,
     Large,
@@ -43,11 +48,13 @@ enum class AppFontMode {
 data class AppUiProfile(
     val widthMode: AppWidthMode,
     val fontMode: AppFontMode,
+    val heightMode: AppHeightMode = AppHeightMode.Standard,
 ) {
     companion object {
         val Default = AppUiProfile(
             widthMode = AppWidthMode.Standard,
             fontMode = AppFontMode.Regular,
+            heightMode = AppHeightMode.Standard,
         )
     }
 }
@@ -57,13 +64,18 @@ fun AppAdaptiveProvider(
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    val windowWidth = with(density) {
-        LocalWindowInfo.current.containerSize.width.toDp()
-    }
+    val containerSize = LocalWindowInfo.current.containerSize
+    val windowWidth = with(density) { containerSize.width.toDp() }
+    val windowHeight = with(density) { containerSize.height.toDp() }
     val widthMode = windowWidth.toWidthMode()
+    val heightMode = windowHeight.toHeightMode()
     val fontMode = density.fontScale.toFontMode()
-    val profile = remember(widthMode, fontMode) {
-        AppUiProfile(widthMode = widthMode, fontMode = fontMode)
+    val profile = remember(widthMode, fontMode, heightMode) {
+        AppUiProfile(
+            widthMode = widthMode,
+            fontMode = fontMode,
+            heightMode = heightMode,
+        )
     }
     val dimensions = remember(widthMode) {
         dimensionsFor(widthMode)
@@ -84,6 +96,11 @@ private fun Dp.toWidthMode(): AppWidthMode = when {
     else -> AppWidthMode.Expanded
 }
 
+private fun Dp.toHeightMode(): AppHeightMode = when {
+    this > 0.dp && this < 860.dp -> AppHeightMode.Compact
+    else -> AppHeightMode.Standard
+}
+
 private fun Float.toFontMode(): AppFontMode = when {
     this >= 1.3f -> AppFontMode.ExtraLarge
     this >= 1.15f -> AppFontMode.Large
@@ -94,7 +111,7 @@ private val narrowDimensions = object : Dimensions by normalDimensions {
     override val pageHorizontal: Dp
         get() = 12.dp
     override val contentGap: Dp
-        get() = 12.dp
+        get() = 10.dp
     override val cardContentPadding: Dp
         get() = 12.dp
 }
@@ -103,14 +120,14 @@ private val mediumDimensions = object : Dimensions by normalDimensions {
     override val pageHorizontal: Dp
         get() = 24.dp
     override val contentGap: Dp
-        get() = 20.dp
+        get() = 16.dp
     override val cardContentPadding: Dp
-        get() = 20.dp
+        get() = 16.dp
 }
 
 private val expandedDimensions = object : Dimensions by mediumDimensions {
     override val contentGap: Dp
-        get() = 24.dp
+        get() = 20.dp
 }
 
 private fun dimensionsFor(widthMode: AppWidthMode): Dimensions = when (widthMode) {

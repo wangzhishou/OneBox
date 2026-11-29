@@ -96,25 +96,28 @@ data class FeaturedCardLayout(
         @Composable
         fun standard(): FeaturedCardLayout {
             val padding = TonalCardPaletteDefaults.contentPadding
-            val spacing = TonalCardPaletteDefaults.contentSpacing
             return FeaturedCardLayout(
                 horizontalPadding = padding,
                 verticalPadding = padding,
-                iconTitleGap = spacing,
-                titleDescriptionGap = spacing,
-                descriptionLabelGap = spacing,
+                iconTitleGap = 14.dp,
+                titleDescriptionGap = 4.dp,
+                descriptionLabelGap = 8.dp,
+                titleLineHeight = 20.sp,
             )
         }
 
         @Composable
-        fun spacious(): FeaturedCardLayout = FeaturedCardLayout(
-            horizontalPadding = minOf(AppTheme.dimens.cardContentPadding, 16.dp),
-            verticalPadding = 16.dp,
-            iconTitleGap = 20.dp,
-            titleDescriptionGap = 20.dp,
-            descriptionLabelGap = 16.dp,
-            titleLineHeight = 24.sp,
-        )
+        fun spacious(): FeaturedCardLayout {
+            val padding = AppTheme.dimens.cardContentPadding
+            return FeaturedCardLayout(
+                horizontalPadding = padding,
+                verticalPadding = padding,
+                iconTitleGap = 16.dp,
+                titleDescriptionGap = 6.dp,
+                descriptionLabelGap = 10.dp,
+                titleLineHeight = 20.sp,
+            )
+        }
     }
 }
 
@@ -169,7 +172,11 @@ private fun FeaturedCard(
     onClick: () -> Unit
 ) {
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
-    val titleStyle = MaterialTheme.typography.titleMedium
+    val titleStyle = MaterialTheme.typography.titleMedium.copy(
+        fontSize = 15.sp,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        lineHeight = layout.titleLineHeight ?: 20.sp,
+    )
     val infoText = when (clickInfo) {
         ClickInfoType.TIME -> {
             val time = item.clickTime
@@ -212,7 +219,7 @@ private fun FeaturedCard(
             Spacer(modifier = Modifier.height(layout.iconTitleGap))
             Text(
                 text = item.item.title.orEmpty(),
-                style = layout.titleLineHeight?.let { titleStyle.copy(lineHeight = it) } ?: titleStyle,
+                style = titleStyle,
                 color = palette.titleColor,
                 minLines = titleLines,
                 maxLines = titleLines,
@@ -221,10 +228,10 @@ private fun FeaturedCard(
             Spacer(modifier = Modifier.height(layout.titleDescriptionGap))
             Text(
                 text = item.item.description.orEmpty(),
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.descriptionColor,
-                minLines = 2,
-                maxLines = 2,
+                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
+                color = palette.descriptionColor.copy(alpha = 0.78f),
+                minLines = 3,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
             if (infoText != null) {

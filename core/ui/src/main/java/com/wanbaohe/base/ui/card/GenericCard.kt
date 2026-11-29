@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.shifenmiao.theme.AppFontMode
+import com.shifenmiao.theme.AppHeightMode
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.theme.AppWidthMode
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -261,7 +262,8 @@ private data class GenericTonalCardSpec(
     val height: Dp,
     val iconAreaHeight: Dp,
     val iconTitleGap: Dp,
-    val contentSpacing: Dp,
+    val titleDescriptionGap: Dp,
+    val descriptionBottomGap: Dp,
     val descriptionLines: Int,
     val isHeightAdaptive: Boolean,
 )
@@ -272,22 +274,23 @@ private fun genericTonalCardSpec(maxTitleLines: Int): GenericTonalCardSpec {
     val contentPadding = TonalCardPaletteDefaults.contentPadding
 
     return remember(profile, contentPadding, maxTitleLines) {
-        val narrow = profile.widthMode == AppWidthMode.Narrow
-        val baseHeight = when (profile.widthMode) {
-            AppWidthMode.Narrow -> if (maxTitleLines > 1) 188.dp else 172.dp
-            AppWidthMode.Standard -> 188.dp
+        val compactHeight = profile.heightMode == AppHeightMode.Compact
+        // 整卡总高度(含上下 contentPadding), 预留 2 行标题 + 3 行简介 + 底部状态栏,
+        // 保证同行所有卡片图标/标题/简介/底部标签整体对齐且不裁切。
+        val totalHeight = when (profile.widthMode) {
+            AppWidthMode.Narrow -> if (maxTitleLines > 1) 200.dp else 180.dp
+            AppWidthMode.Standard -> if (compactHeight) 204.dp else 210.dp
             AppWidthMode.Medium,
-            AppWidthMode.Expanded -> 200.dp
+            AppWidthMode.Expanded -> 214.dp
         }
-        val iconTitleGap = 20.dp
-        val descriptionBottomTrim = 8.dp
         GenericTonalCardSpec(
             contentPadding = contentPadding,
-            height = baseHeight + iconTitleGap - descriptionBottomTrim,
-            iconAreaHeight = 48.dp,
-            iconTitleGap = iconTitleGap,
-            contentSpacing = TonalCardPaletteDefaults.contentSpacing,
-            descriptionLines = if (narrow) 2 else 3,
+            height = totalHeight,
+            iconAreaHeight = 40.dp,
+            iconTitleGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 14.dp else 16.dp,
+            titleDescriptionGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 4.dp else 6.dp,
+            descriptionBottomGap = if (compactHeight || profile.widthMode == AppWidthMode.Narrow) 6.dp else 8.dp,
+            descriptionLines = 3,
             isHeightAdaptive = profile.fontMode != AppFontMode.Regular,
         )
     }
@@ -306,7 +309,7 @@ fun GenericTonalCard(
     modifier: Modifier = Modifier,
     shape: Shape = TonalCardPaletteDefaults.shape,
     iconName: String? = null,
-    maxTitleLines: Int = 1,
+    maxTitleLines: Int = 2,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     actions: List<CardAction> = emptyList(),
@@ -380,64 +383,16 @@ fun GenericTonalCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(spec.contentPadding)
                 .then(
                     if (spec.isHeightAdaptive) {
                         Modifier.heightIn(min = spec.height)
                     } else {
                         Modifier.height(spec.height)
                     }
-                ),
+                )
+                .padding(spec.contentPadding),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // 左上角功能图标, 右上角「更多」打开整卡操作面板。
-            // 不用外链箭头: 这些入口都在应用内打开, ↗ 会被读成「离开本应用」。
-            Box(
-                modifier = Modifier.fillMaxWidth().height(spec.iconAreaHeight),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                if (iconName != null) {
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = !showActions,
-                        enter = fadeIn(animationSpec = tween(200)),
-                        exit = fadeOut(animationSpec = tween(200))
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            TonalCardIcon(resolvedPalette) { iconModifier, tint ->
-                                BuildCustomIcon(iconName = iconName, modifier = iconModifier, tint = tint)
-                            }
-
-                            // 「更多」按钮做小一号:三圈比原来的实心三点视觉重量大,
-                            // 40dp/24dp 顶到标题,收到 32dp/16dp 当卡片右上角的轻量装饰。
-                            IconButton(
-                                onClick = { showActions = true },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    modifier = Modifier.size(16.dp),
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                                    contentDescription = stringResource(
-                                        com.shifenmiao.core.R.string.card_more_actions
-                                    ),
-                                    // 不能用 iconContentColor: 那是给图标底座(浅色玻璃片)上的
-                                    // 图标用的, 深色主题下它和卡片底色几乎同色, 半透明后直接看不见。
-                                    // 跟下面的评论气泡一样用 supportingContentColor(onSurfaceVariant),
-                                    // 深浅色主题都能保证卡片底色上的对比度。
-                                    tint = resolvedPalette.supportingContentColor.copy(
-                                        alpha = CARD_CHROME_ICON_ALPHA
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(spec.iconTitleGap))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -451,11 +406,62 @@ fun GenericTonalCard(
                         }
                     )
             ) {
+                // 左上角功能图标, 右上角「更多」打开整卡操作面板。
+                // 不用外链箭头: 这些入口都在应用内打开, ↗ 会被读成「离开本应用」。
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(spec.iconAreaHeight),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (iconName != null) {
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = !showActions,
+                            enter = fadeIn(animationSpec = tween(200)),
+                            exit = fadeOut(animationSpec = tween(200))
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                TonalCardIcon(resolvedPalette) { iconModifier, tint ->
+                                    BuildCustomIcon(iconName = iconName, modifier = iconModifier, tint = tint)
+                                }
+
+                                // 「更多」按钮做小一号:三圈比原来的实心三点视觉重量大,
+                                // 40dp/24dp 顶到标题,收到 32dp/16dp 当卡片右上角的轻量装饰。
+                                IconButton(
+                                    onClick = { showActions = true },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(16.dp),
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                                        contentDescription = stringResource(
+                                            com.shifenmiao.core.R.string.card_more_actions
+                                        ),
+                                        // 不能用 iconContentColor: 那是给图标底座(浅色玻璃片)上的
+                                        // 图标用的, 深色主题下它和卡片底色几乎同色, 半透明后直接看不见。
+                                        // 跟下面的评论气泡一样用 supportingContentColor(onSurfaceVariant),
+                                        // 深浅色主题都能保证卡片底色上的对比度。
+                                        tint = resolvedPalette.supportingContentColor.copy(
+                                            alpha = CARD_CHROME_ICON_ALPHA
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(spec.iconTitleGap))
+
                 val titleText = highlightedTitle ?: AnnotatedString(title)
                 if (maxTitleLines == 1) {
                     val titleStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Medium,
-                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 22.sp,
                     )
                     Text(
                         // fillMaxWidth 先把宽度钉在卡片内;超长标题自动降字号,仍放不下才省略号,
@@ -476,31 +482,31 @@ fun GenericTonalCard(
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = titleText,
-                        maxLines = maxTitleLines,
                         minLines = maxTitleLines,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Medium,
+                        maxLines = maxTitleLines,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
                             lineHeight = 20.sp,
                         ),
                         overflow = TextOverflow.Ellipsis,
                         color = resolvedPalette.titleColor,
                     )
                 }
-                Spacer(modifier = Modifier.height(spec.contentSpacing))
+                Spacer(modifier = Modifier.height(spec.titleDescriptionGap))
                 CardDescription(
                     text = highlightedDescription ?: AnnotatedString(description),
-                    color = resolvedPalette.descriptionColor,
+                    color = resolvedPalette.descriptionColor.copy(alpha = 0.78f),
                     maxLines = spec.descriptionLines,
                     fadeOverflow = !spec.isHeightAdaptive,
                 )
-                Spacer(modifier = Modifier.height(spec.contentSpacing))
             }
+
+            Spacer(modifier = Modifier.height(spec.descriptionBottomGap))
 
             // Bottom section: stateBar
             if (stateBar != null) {
                 stateBar(showActions) { showActions = !showActions }
-            } else {
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
@@ -580,7 +586,7 @@ fun PlaceholderCard(
         modifier = Modifier
             .fillMaxSize()
             .clip(shape)
-            .heightIn(216.dp)
+            .heightIn(204.dp)
             .glassThin(
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainer,

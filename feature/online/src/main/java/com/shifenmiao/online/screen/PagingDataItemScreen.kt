@@ -524,7 +524,7 @@ private fun SkeletonItemGrid(isGrid: Boolean) {
 
 @Composable
 private fun SkeletonCard(seed: Int) {
-    val heights = listOf(140.dp, 200.dp, 168.dp, 220.dp, 152.dp, 188.dp)
+    val heights = listOf(200.dp, 204.dp, 204.dp, 208.dp, 200.dp, 204.dp)
     val shape = MaterialTheme.shapes.medium
     Box(
         modifier = Modifier
