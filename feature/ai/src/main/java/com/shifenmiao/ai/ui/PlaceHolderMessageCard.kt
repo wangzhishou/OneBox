@@ -206,10 +206,11 @@ fun PlaceHolderMessageCard(
 
         else -> {
             // 外层 LazyColumn 的 contentPadding 已提供 pageHorizontal 水平边距(与标题栏/输入框一致),
-            // 这里只保留垂直 padding,水平不再叠加,避免卡片比消息流内缩一档
+            // 这里只保留垂直 padding,水平不再叠加,避免卡片比消息流内缩一档。
+            // 欢迎卡、模式选择、快捷开始是同级内容块,间距只由这一层的 contentGap 负责。
             Column(
                 modifier = Modifier.padding(vertical = AppTheme.dimens.paddingNormal),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceSmall)
+                verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap)
             ) {
                 // 欢迎语保留中性底，与下方轮换配色的快捷卡片区分。
                 val greetingTint = sectionGradient(SectionTheme.SURFACE)
@@ -487,9 +488,7 @@ fun ChatQuickStartSection(
     val minCardWidth = QuickStartCardMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = TonalCardPaletteDefaults.contentSpacing),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(TonalCardPaletteDefaults.contentSpacing)
     ) {
         Row(
