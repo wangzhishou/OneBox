@@ -39,10 +39,8 @@ import javax.inject.Inject
  * AI Agent 工具:`submit_feedback` — 向开发团队提交用户反馈(建议/问题/功能请求)。
  *
  * 登录态说明:反馈提交接口(POST api/blogs/feedback)走 AnyAuth 鉴权,
- * 游客 token 即可调用,服务端对未登录请求有默认用户兜底,
- * 因此本工具不声明 requiresLogin;也正因如此,下面声明的
- * [RetryPolicy.API_DEFAULT] 重试策略会真实生效(框架只对
- * requiresLogin / 需确认 / 交互式 / 带权限的工具强制跳过重试)。
+ * 登录用户关联本人;游客也可提交,由服务端使用配置的默认作者。
+ * 游客可直接调用,因此不声明 requiresLogin,下面的 API 重试策略会真实生效。
  *
  * 数据层(FeedbackRequest)没有独立的联系方式与分类字段:
  * contact 由工具拼接进正文末尾;分类(标签)不暴露给 LLM,按反馈页默认行为提交。
