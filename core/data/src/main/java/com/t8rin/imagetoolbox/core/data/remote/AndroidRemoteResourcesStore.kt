@@ -25,7 +25,6 @@
 
 package com.t8rin.imagetoolbox.core.data.remote
 
-import android.content.Context
 import androidx.core.net.toUri
 import com.t8rin.imagetoolbox.core.data.utils.decodeEscaped
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -35,7 +34,8 @@ import com.t8rin.imagetoolbox.core.domain.remote.RemoteResourcesDownloadProgress
 import com.t8rin.imagetoolbox.core.domain.remote.RemoteResourcesStore
 import com.t8rin.imagetoolbox.core.domain.utils.runSuspendCatching
 import com.t8rin.logger.makeLog
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.minutes
 
 
 internal class AndroidRemoteResourcesStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
     dispatchersHolder: DispatchersHolder
 ) : RemoteResourcesStore, DispatchersHolder by dispatchersHolder {
 
@@ -58,6 +58,7 @@ internal class AndroidRemoteResourcesStore @Inject constructor(
         forceUpdate: Boolean,
         onDownloadRequest: suspend (name: String) -> RemoteResources?
     ): RemoteResources? = withContext(ioDispatcher) {
+        storageRegistry.prepare(StorageDirectory.REMOTE_RESOURCES)
         val availableFiles = getSavingDir(name).listFiles()
         val shouldDownload = forceUpdate || availableFiles.isNullOrEmpty()
 
@@ -112,6 +113,7 @@ internal class AndroidRemoteResourcesStore @Inject constructor(
 
                 var items = JSONArray(result.toString())
 
+                storageRegistry.prepare(StorageDirectory.REMOTE_RESOURCES)
                 val savingDir = getSavingDir(name)
 
                 if (downloadOnlyNewData) {
@@ -295,7 +297,8 @@ internal class AndroidRemoteResourcesStore @Inject constructor(
         dirName: String
     ): File = File(rootDir, dirName).apply(File::mkdirs)
 
-    private val rootDir = File(context.filesDir, "remoteResources").apply(File::mkdirs)
+    private val rootDir: File
+        get() = storageRegistry.dir(StorageDirectory.REMOTE_RESOURCES)
 
 }
 

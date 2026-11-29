@@ -19,7 +19,6 @@
 
 package com.shifenmiao.ai.request
 
-import android.content.Context
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Conversation
@@ -29,8 +28,9 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
-import dagger.hilt.android.qualifiers.ApplicationContext
 import com.t8rin.logger.makeLog
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -71,7 +71,7 @@ import kotlinx.coroutines.withContext
  */
 @Singleton
 class LiteRtLmRuntime @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
 ) : LocalLlmRuntime {
 
     private val mutex = Mutex()
@@ -307,9 +307,9 @@ class LiteRtLmRuntime @Inject constructor(
                     modelPath = model.modelPath,
                     backend = backend,
                     maxNumTokens = model.contextWindowTokens,
-                    // 推理编译/权重缓存(GPU mldrift + XNNPack,单模型可达 ~1.2GB)必须放 filesDir:
-                    // cacheDir 会被 installd 按配额随时清空(实测 S23 Ultra 上写入 45s 后即被 purge),
-                    // 一旦缓存丢失,每次模型加载都要全量重建,冷启动后首次推理慢一个数量级
+                    // 推理编译/权重缓存(GPU mldrift + XNNPack,单模型可达 ~1.2GB)落 noBackupFilesDir:
+                    // 既避免被 installd 按 cacheDir 配额随时清空(S23 Ultra 实测 45s 即 purge)，
+                    // 又自动排除出 Android 云备份，且可由 AppStorageRegistry 统一统计与清理
                     cacheDir = inferenceCacheDir().absolutePath,
                 )
             )
@@ -326,8 +326,8 @@ class LiteRtLmRuntime @Inject constructor(
             }
         }
 
-    private fun inferenceCacheDir(): File =
-        File(context.filesDir, INFERENCE_CACHE_DIR_NAME).apply { mkdirs() }
+    private suspend fun inferenceCacheDir(): File =
+        storageRegistry.prepare(StorageDirectory.LLM_INFERENCE_CACHE)
 
     /** 释放权重耗时,切到 Default 且不可取消;调用方不得持有 [mutex]。 */
     private suspend fun closeEngine(target: Engine) {
@@ -349,6 +349,5 @@ class LiteRtLmRuntime @Inject constructor(
 
     private companion object {
         const val DEFAULT_TOP_K = 40
-        const val INFERENCE_CACHE_DIR_NAME = "litertlm_cache"
     }
 }

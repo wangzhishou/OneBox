@@ -415,13 +415,13 @@ AI features are composed from several modules:
 
 - `feature/ai/`: AI chat, agent loop, tool-call execution, interactive tool bridging
 - `feature/ai/src/litertlm/`: on-device inference through LiteRT-LM (`LiteRtLmRuntime`, `LocalModelDirectoryRegistry`) — Google Play / FOSS builds, other channels compile a stub runtime
-- `feature/on-device-ocr/`: PP-OCRv6 on ONNX Runtime + OpenCV (`PpOcrV6Engine`); model pack in `filesDir/ocr_models/`, SHA-256 verified
+- `feature/on-device-ocr/`: PP-OCRv6 on ONNX Runtime + OpenCV (`PpOcrV6Engine`); model pack in `noBackupFilesDir/models/ocr/` (via `AppStorageRegistry`), SHA-256 verified
 - `feature/translator/`: `TranslationService` with Local / Fast / Default modes; Local runs Hy-MT2 1.8B on LiteRT-LM and reuses the on-device OCR for camera input
 - `feature/common/`: AI engine catalog, engine sync, shared managers
 - `feature/settings/`: AI engine, model and working-mode configuration UI
 - `feature/settings/.../local/`: local model management — download recommended models, import a `.litertlm` file, set one as the chat model; an installed Hy-MT2 shows up in the translator's Local mode
 
-Local model files live in `filesDir/local_models/`; the one set as the chat model is loaded on first use, and inference falls back to the CPU backend when the GPU backend fails to initialize.
+Local model files live in `noBackupFilesDir/models/llm/` (managed by `AppStorageRegistry`); the one set as the chat model is loaded on first use, and inference falls back to the CPU backend when the GPU backend fails to initialize.
 
 The tool-calling chain is built on `ToolCallTaskManager`, `AgentLoopExecutor` and `AppDatabase`.
 
