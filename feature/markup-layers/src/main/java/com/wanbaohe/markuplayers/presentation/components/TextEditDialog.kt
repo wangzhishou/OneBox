@@ -118,7 +118,12 @@ internal fun TextStylePanel(
     val layerId = component.editSessionLayerId
     val layer = layerId?.let { id -> component.layers.firstOrNull { it.id == id } }
     val text = layer?.type as? LayerType.Text
-    if (layerId == null || text == null) {
+    if (layerId == null) {
+        // 会话已正常提交或结束（例如 Crossfade 切到其他 Tab 的退场帧），直接返回，避免误触发 onCancel 清空新 Tab
+        return
+    }
+    if (text == null) {
+        // 防御:会话仍打开但目标图层被外部操作移除，兜底取消会话
         LaunchedEffect(layerId) { onCancel() }
         return
     }

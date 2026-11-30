@@ -497,13 +497,17 @@ fun EditorScaffold(
                                             component.commitLayerEditSession()
                                             component.setActiveTool(null)
                                             showTextStyleSheet = false
-                                            activeBottomTab = null
+                                            if (activeBottomTab == EditorTools.ID_TEXT_STYLE) {
+                                                activeBottomTab = null
+                                            }
                                         },
                                         onCancel = {
                                             component.cancelLayerEditSession()
                                             component.setActiveTool(null)
                                             showTextStyleSheet = false
-                                            activeBottomTab = null
+                                            if (activeBottomTab == EditorTools.ID_TEXT_STYLE) {
+                                                activeBottomTab = null
+                                            }
                                         },
                                     )
 
