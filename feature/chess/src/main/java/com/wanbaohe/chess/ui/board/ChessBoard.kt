@@ -21,6 +21,7 @@ package com.wanbaohe.chess.ui.board
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -68,14 +69,14 @@ import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.roundToInt
 
-// 白方用空心字形、黑方用实心字形,统一深色字色,视觉上是同一套深色轮廓棋子
+// 白方用空心字形、黑方用实心字形,统一深色字色;附 \uFE0E 防止部分 ROM 将 ♟ 等渲染成彩色 Emoji
 internal fun Piece.glyph(): String = when (type) {
-    PieceType.KING -> if (side == Side.WHITE) "♔" else "♚"
-    PieceType.QUEEN -> if (side == Side.WHITE) "♕" else "♛"
-    PieceType.ROOK -> if (side == Side.WHITE) "♖" else "♜"
-    PieceType.BISHOP -> if (side == Side.WHITE) "♗" else "♝"
-    PieceType.KNIGHT -> if (side == Side.WHITE) "♘" else "♞"
-    PieceType.PAWN -> if (side == Side.WHITE) "♙" else "♟"
+    PieceType.KING -> if (side == Side.WHITE) "♔\uFE0E" else "♚\uFE0E"
+    PieceType.QUEEN -> if (side == Side.WHITE) "♕\uFE0E" else "♛\uFE0E"
+    PieceType.ROOK -> if (side == Side.WHITE) "♖\uFE0E" else "♜\uFE0E"
+    PieceType.BISHOP -> if (side == Side.WHITE) "♗\uFE0E" else "♝\uFE0E"
+    PieceType.KNIGHT -> if (side == Side.WHITE) "♘\uFE0E" else "♞\uFE0E"
+    PieceType.PAWN -> if (side == Side.WHITE) "♙\uFE0E" else "♟\uFE0E"
 }
 
 /** 格子底色:米白/灰蓝交替 */
@@ -155,22 +156,24 @@ fun ChessBoard(
                             topLeft = Offset(x, y),
                             size = androidx.compose.ui.geometry.Size(cellPx, cellPx),
                         )
-                        // 高亮层:上一步 > 将军 > 选中。对局时上一步和候选点改由上层动画画。
-                        when (point) {
-                            lastMove?.first, lastMove?.second -> if (forExport) {
-                                drawRect(
-                                    color = lastMoveColor.copy(alpha = 0.35f),
-                                    topLeft = Offset(x, y),
-                                    size = Size(cellPx, cellPx),
-                                )
-                            }
-                            inCheckPoint -> drawRect(
-                                color = checkColor.copy(alpha = 0.4f),
+                        // 高亮层独立叠加，避免 lastMove 分支短路吞掉被将军王格高亮
+                        if (forExport && (point == lastMove?.first || point == lastMove?.second)) {
+                            drawRect(
+                                color = lastMoveColor.copy(alpha = 0.35f),
                                 topLeft = Offset(x, y),
                                 size = Size(cellPx, cellPx),
                             )
-                            selectedPoint -> drawRect(
+                        }
+                        if (point == selectedPoint) {
+                            drawRect(
                                 color = selectedColor.copy(alpha = 0.4f),
+                                topLeft = Offset(x, y),
+                                size = Size(cellPx, cellPx),
+                            )
+                        }
+                        if (point == inCheckPoint) {
+                            drawRect(
+                                color = checkColor.copy(alpha = 0.48f),
                                 topLeft = Offset(x, y),
                                 size = Size(cellPx, cellPx),
                             )
@@ -193,11 +196,12 @@ fun ChessBoard(
                     }
                 }
             }
-            if (!forExport && (candidateTargets.isNotEmpty() || lastMove != null)) {
+            if (!forExport && (candidateTargets.isNotEmpty() || lastMove != null || (inCheckPoint != null && checkNotice.isNotBlank()))) {
                 ChessCueLayer(
                     boardState = boardState,
                     candidateTargets = candidateTargets,
                     lastMove = lastMove,
+                    inCheckPoint = inCheckPoint.takeIf { checkNotice.isNotBlank() },
                     bottomSide = bottomSide,
                     paddingPx = paddingPx,
                     cellPx = cellPx,
@@ -308,19 +312,27 @@ fun ChessBoard(
                     }
                 }
                 if (checkNotice.isNotBlank()) {
+                    // 嵌入棋盘顶边留白带（0..padding），不遮挡顶行棋子与王
                     Box(
                         modifier = Modifier
-                            .align(Alignment.Center)
+                            .align(Alignment.TopCenter)
+                            .padding(top = 1.dp)
                             .clip(ThemeCorners(999.dp))
-                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f))
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f))
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.65f),
+                                shape = ThemeCorners(999.dp),
+                            )
+                            .padding(horizontal = 10.dp, vertical = 1.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = checkNotice,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
                         )
                     }
                 }
@@ -334,6 +346,7 @@ private fun ChessCueLayer(
     boardState: BoardState,
     candidateTargets: Set<BoardPoint>,
     lastMove: Pair<BoardPoint, BoardPoint>?,
+    inCheckPoint: BoardPoint?,
     bottomSide: Side,
     paddingPx: Float,
     cellPx: Float,
@@ -342,6 +355,19 @@ private fun ChessCueLayer(
     val dotColor = MaterialTheme.colorScheme.tertiaryContainer
     val dotEdge = MaterialTheme.colorScheme.onTertiaryContainer
     Canvas(Modifier.fillMaxSize()) {
+        if (inCheckPoint != null) {
+            val displayFile = if (bottomSide == Side.WHITE) inCheckPoint.file else BoardPoint.FILE_COUNT - 1 - inCheckPoint.file
+            val displayRank = if (bottomSide == Side.WHITE) BoardPoint.RANK_COUNT - 1 - inCheckPoint.rank else inCheckPoint.rank
+            val stroke = 2.4.dp.toPx()
+            val inset = stroke / 2f
+            val pulse = motion.glow.coerceIn(0f, 1f)
+            drawRect(
+                color = CHECK_TINT.copy(alpha = 0.55f + 0.4f * pulse),
+                topLeft = Offset(paddingPx + displayFile * cellPx + inset, paddingPx + displayRank * cellPx + inset),
+                size = Size(cellPx - inset * 2f, cellPx - inset * 2f),
+                style = Stroke(width = stroke),
+            )
+        }
         val move = lastMove
         if (move != null) {
             val glow = motion.glow

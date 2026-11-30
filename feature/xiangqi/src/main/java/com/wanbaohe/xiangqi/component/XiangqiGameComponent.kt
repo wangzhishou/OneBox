@@ -333,11 +333,7 @@ class XiangqiGameComponent @AssistedInject constructor(
     }
 
     fun onCellTap(file: Int, rank: Int) {
-        if (!isVisible || isNavigatingAway) return
-        if (!uiState.isLoaded || uiState.isAiThinking || uiState.isUpdating || setupDraft != null) return
-        if (!uiState.status.isPlayable()) return
-        if (!isLocalOnlineTurn()) return
-        if (!isHumanTurn()) return
+        if (!canPlayHumanMove()) return
 
         val boardBefore = uiState.boardState
         val next = GameReducer.reduce(
@@ -348,31 +344,45 @@ class XiangqiGameComponent @AssistedInject constructor(
         )
         uiState = uiState.copy(interaction = next)
 
-        next.pendingMove?.let { pending ->
-            uiState = uiState.copy(isUpdating = true)
-            val commit = componentScope.async(start = CoroutineStart.LAZY) {
-                playMove.commit(gameId, pending)
+        next.pendingMove?.let { commitHumanMove(boardBefore, it) }
+    }
+
+    fun onPieceDrop(from: BoardPoint, to: BoardPoint) {
+        if (from == to || !canPlayHumanMove()) return
+        val boardBefore = uiState.boardState
+        val move = uiState.legalMoves.firstOrNull { it.from == from && it.to == to } ?: return
+        commitHumanMove(boardBefore, move)
+    }
+
+    private fun canPlayHumanMove(): Boolean =
+        isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isAiThinking &&
+            !uiState.isUpdating && setupDraft == null && uiState.status.isPlayable() &&
+            isLocalOnlineTurn() && isHumanTurn()
+
+    private fun commitHumanMove(boardBefore: BoardState, pending: XiangqiMove) {
+        uiState = uiState.copy(isUpdating = true)
+        val commit = componentScope.async(start = CoroutineStart.LAZY) {
+            playMove.commit(gameId, pending)
+        }
+        moveCommitJob = commit
+        componentScope.launch {
+            val result = try {
+                commit.await()
+            } finally {
+                if (moveCommitJob === commit) moveCommitJob = null
             }
-            moveCommitJob = commit
-            componentScope.launch {
-                val result = try {
-                    commit.await()
-                } finally {
-                    if (moveCommitJob === commit) moveCommitJob = null
+            when (result) {
+                is PlayMoveUseCase.Result.Success -> {
+                    applyPosition(result.detail)
+                    if (isVisible && !isNavigatingAway) playSound(boardBefore, pending)
+                    if (uiState.mode == GameMode.ONLINE_PVP) {
+                        onlinePlay.sendMove(pending)
+                    }
+                    uiState = uiState.copy(interaction = InteractionState(), isUpdating = false)
+                    requestAiMove()
                 }
-                when (result) {
-                    is PlayMoveUseCase.Result.Success -> {
-                        applyPosition(result.detail)
-                        if (isVisible && !isNavigatingAway) playSound(boardBefore, pending)
-                        if (uiState.mode == GameMode.ONLINE_PVP) {
-                            onlinePlay.sendMove(pending)
-                        }
-                        uiState = uiState.copy(interaction = InteractionState(), isUpdating = false)
-                        requestAiMove()
-                    }
-                    is PlayMoveUseCase.Result.Rejected -> {
-                        uiState = uiState.copy(interaction = InteractionState(), isUpdating = false)
-                    }
+                is PlayMoveUseCase.Result.Rejected -> {
+                    uiState = uiState.copy(interaction = InteractionState(), isUpdating = false)
                 }
             }
         }
@@ -785,11 +795,23 @@ class XiangqiGameComponent @AssistedInject constructor(
     private fun observeOpponentMoves() {
         componentScope.launch {
             onlinePlay.opponentMoves.collect { (from, to) ->
-                if (uiState.mode != GameMode.ONLINE_PVP) return@collect
+                awaitPendingMoves()
+                if (uiState.mode != GameMode.ONLINE_PVP || !uiState.status.isPlayable()) return@collect
                 if (uiState.boardState.sideToMove == uiState.onlineMySide) return@collect
-                val move = uiState.legalMoves.find { it.from == from && it.to == to }
-                if (move != null) {
-                    playMove.commit(gameId, move)
+                val move = GameArbiter.legalMoves(uiState.boardState).find { it.from == from && it.to == to }
+                    ?: return@collect
+                uiState = uiState.copy(isUpdating = true)
+                try {
+                    val result = playMove.commit(gameId, move)
+                    if (result is PlayMoveUseCase.Result.Success) {
+                        applyPosition(result.detail)
+                    }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // 兜住单次落库异常，避免终止对手着法收集器
+                } finally {
+                    uiState = uiState.copy(isUpdating = false)
                 }
             }
         }

@@ -162,7 +162,11 @@ private fun PlayerBarItem(
                 Text(
                     text = data.subtitle.ifBlank { if (data.isActiveTurn) turnLabel else "" },
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (data.subtitleColor != androidx.compose.ui.graphics.Color.Unspecified) {
+                        data.subtitleColor
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -225,3 +225,34 @@ fun BoxScope.BoardGameOverOverlay(
         }
     }
 }
+
+/**
+ * 终局浮层收起后浮在棋盘顶部的紧凑结果胶囊：不占用外部 Column 高度（零布局抖动），
+ * 点按即可重新展开终局结果浮层。
+ */
+@Composable
+fun BoxScope.BoardResultBadge(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accentColor: Color = Color.Unspecified,
+) {
+    val contentColor = if (accentColor != Color.Unspecified) accentColor else MaterialTheme.colorScheme.onPrimaryContainer
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .align(Alignment.TopCenter)
+            .padding(top = 8.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f),
+        contentColor = contentColor,
+        shadowElevation = 4.dp,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = contentColor,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+        )
+    }
+}

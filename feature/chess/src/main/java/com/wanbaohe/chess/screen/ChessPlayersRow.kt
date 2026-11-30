@@ -48,7 +48,9 @@ internal fun ChessPlayersRow(
             PlayerType.REMOTE -> state.onlineOpponentName.ifBlank { stringResource(R.string.chess_player_remote) }
             PlayerType.HUMAN -> if (state.mode == GameMode.LOCAL_PVP) sideLabel else humanName
         }
+        val isChecked = state.status == GameStatus.CHECK && state.boardState.sideToMove == side
         val detail = when {
+            isChecked -> stringResource(R.string.chess_check)
             active && type == PlayerType.LLM && state.isAiThinking -> stringResource(R.string.chess_player_thinking)
             active && type == PlayerType.HUMAN -> stringResource(R.string.chess_player_your_turn)
             type == PlayerType.LLM -> model
@@ -69,6 +71,7 @@ internal fun ChessPlayersRow(
             onClick = if (type == PlayerType.LLM && state.isLoaded && !state.isUpdating) ({ onPickAiFor(side) }) else null,
             actionLabel = if (type == PlayerType.LLM) stringResource(R.string.chess_player_change) else "",
             avatarIsLoggedIn = type != PlayerType.HUMAN || state.mode == GameMode.LOCAL_PVP || login.isLogin,
+            subtitleColor = if (isChecked) MaterialTheme.colorScheme.error else Color.Unspecified,
         )
     }
 

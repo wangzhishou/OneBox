@@ -88,6 +88,48 @@ object GameArbiter {
                 countStones(boardState, point, -df, -dr, side) >= 5
         }
 
+    /** 找出致胜连珠的所有棋子坐标（按连线顺序排列）；若传 [lastMoveAt] 则优先返回包含最后一手的连线 */
+    fun findWinningLine(boardState: BoardState, lastMoveAt: BoardPoint? = null): List<BoardPoint> {
+        if (lastMoveAt != null) {
+            val side = boardState.stoneAt(lastMoveAt)
+            if (side != null) {
+                for ((df, dr) in FIVE_DIRECTIONS) {
+                    var start: BoardPoint = lastMoveAt
+                    while (true) {
+                        val prev = start.offset(-df, -dr)
+                        if (!prev.isInside() || boardState.stoneAt(prev) != side) break
+                        start = prev
+                    }
+                    val line = mutableListOf(start)
+                    var pos = start.offset(df, dr)
+                    while (pos.isInside() && boardState.stoneAt(pos) == side) {
+                        line.add(pos)
+                        pos = pos.offset(df, dr)
+                    }
+                    if (line.size >= 5) return line
+                }
+            }
+        }
+        for (rank in 0 until BoardPoint.RANK_COUNT) {
+            for (file in 0 until BoardPoint.FILE_COUNT) {
+                val start = BoardPoint(file, rank)
+                val side = boardState.stoneAt(start) ?: continue
+                for ((df, dr) in FIVE_DIRECTIONS) {
+                    val prev = start.offset(-df, -dr)
+                    if (prev.isInside() && boardState.stoneAt(prev) == side) continue
+                    val line = mutableListOf(start)
+                    var pos = start.offset(df, dr)
+                    while (pos.isInside() && boardState.stoneAt(pos) == side) {
+                        line.add(pos)
+                        pos = pos.offset(df, dr)
+                    }
+                    if (line.size >= 5) return line
+                }
+            }
+        }
+        return emptyList()
+    }
+
     private fun countStones(
         boardState: BoardState,
         from: BoardPoint,

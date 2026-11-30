@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,12 +65,15 @@ import com.wanbaohe.core.ui.utils.provider.LocalImageShareProvider
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.R as BoardGameR
 import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.ActionBar
 import com.wanbaohe.boardgame.ui.BoardGameOverOverlay
 import com.wanbaohe.boardgame.ui.BoardGameToolButton
+import com.wanbaohe.boardgame.ui.BoardResultBadge
 import com.wanbaohe.boardgame.ui.BoardStartOverlay
 import com.wanbaohe.boardgame.ui.LocalBoardGameImmersiveModeState
 import com.wanbaohe.boardgame.ui.PlayersBar
@@ -242,6 +246,7 @@ private fun GameContent(
                 Box(contentAlignment = Alignment.Center) {
                     GomokuBoard(state.boardState, state.interaction.selectedPoint, state.interaction.candidateTargets,
                         component::onCellTap, bottomSide = state.humanOrBottomSide(), lastMove = lastMove)
+                    if (!state.isLoaded) CircularProgressIndicator()
                     if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
                         BoardStartOverlay(
                             stringResource(if (state.isUpdating) R.string.gomoku_starting
@@ -254,58 +259,71 @@ private fun GameContent(
                             resultTitle = resultText,
                             restartLabel = stringResource(R.string.gomoku_same_position),
                             reviewLabel = stringResource(R.string.gomoku_game_over_review),
+                            backLabel = stringResource(R.string.gomoku_game_over_back),
                             onRestart = component::restart,
                             onReview = component::openAnalysis,
+                            onBack = component.onGoBack,
                             emphasizeResult = state.status != GameStatus.DRAW,
                             resultColor = gameOverTitleColor(state.status, state.winnerSide),
                             dismissLabel = stringResource(R.string.gomoku_close),
                             onDismiss = { component.showGameOverOverlay = false },
                         )
                     }
-                }
-            }
-        }
-        if (resultText.isNotBlank()) {
-            TextButton(onClick = { component.showGameOverOverlay = !component.showGameOverOverlay }, colors = accentTextButtonColors()) {
-                Text(resultText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (state.errorMessage.isNotBlank() || fallback != null || disconnected) {
-            Column(Modifier.fillMaxWidth().heightIn(max = 100.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
-                if (state.errorMessage.isNotBlank()) {
-                    Text(
-                        stringResource(when (state.errorMessage) {
-                            "AI_OPPONENT_UNAVAILABLE" -> R.string.gomoku_ai_opponent_unavailable
-                            "GAME_MISSING" -> R.string.gomoku_game_missing
-                            else -> R.string.gomoku_ai_failed
-                        }),
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall,
-                    )
-                    Row(Modifier.fillMaxWidth()) {
-                        TextButton(onClick = component::retryAiMove, modifier = Modifier.weight(1f),
-                            enabled = state.status == GameStatus.PLAYING && !state.isUpdating,
-                            colors = accentTextButtonColors(),
-                        ) {
-                            Text(stringResource(R.string.gomoku_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        if (state.playerTypeFor(state.boardState.sideToMove) == PlayerType.LLM) {
-                            TextButton(onClick = { onPickAi(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                Text(stringResource(R.string.gomoku_change_opponent), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                            Text(stringResource(R.string.gomoku_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                    if (resultText.isNotBlank() && !component.showGameOverOverlay) {
+                        BoardResultBadge(
+                            label = resultText,
+                            onClick = { component.showGameOverOverlay = true },
+                            accentColor = gameOverTitleColor(state.status, state.winnerSide),
+                        )
                     }
                 }
-                if (fallback != null) {
-                    Text(stringResource(R.string.gomoku_ai_local_fallback_title), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (disconnected) {
-                    Text(stringResource(R.string.gomoku_signaling_disconnected), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                if (state.errorMessage.isNotBlank() || fallback != null || disconnected) {
+                    GlassSurface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .heightIn(max = 110.dp),
+                        style = GlassStyle.Dense,
+                    ) {
+                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                            if (state.errorMessage.isNotBlank()) {
+                                Text(
+                                    stringResource(when (state.errorMessage) {
+                                        "AI_OPPONENT_UNAVAILABLE" -> R.string.gomoku_ai_opponent_unavailable
+                                        "GAME_MISSING" -> R.string.gomoku_game_missing
+                                        else -> R.string.gomoku_ai_failed
+                                    }),
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodySmall,
+                                )
+                                Row(Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = component::retryAiMove, modifier = Modifier.weight(1f),
+                                        enabled = state.status == GameStatus.PLAYING && !state.isUpdating,
+                                        colors = accentTextButtonColors(),
+                                    ) {
+                                        Text(stringResource(R.string.gomoku_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    if (state.playerTypeFor(state.boardState.sideToMove) == PlayerType.LLM) {
+                                        TextButton(onClick = { onPickAi(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                            Text(stringResource(R.string.gomoku_change_opponent), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    }
+                                    TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                        Text(stringResource(R.string.gomoku_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
+                            if (fallback != null) {
+                                Text(stringResource(R.string.gomoku_ai_local_fallback_title), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (disconnected) {
+                                Text(stringResource(R.string.gomoku_signaling_disconnected), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                        }
+                    }
                 }
             }
         }

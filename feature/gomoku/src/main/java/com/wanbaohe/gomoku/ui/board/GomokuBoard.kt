@@ -42,6 +42,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -51,6 +53,7 @@ import com.wanbaohe.boardgame.ui.boardPaddingForPieces
 import com.wanbaohe.boardgame.ui.drawMoveHalo
 import com.wanbaohe.boardgame.ui.drawPulsingDot
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
+import com.wanbaohe.gomoku.domain.GameArbiter
 import com.wanbaohe.gomoku.domain.model.BoardPoint
 import com.wanbaohe.gomoku.domain.model.BoardState
 import com.wanbaohe.gomoku.domain.model.Side
@@ -82,6 +85,7 @@ fun GomokuBoard(
     forExport: Boolean = false,
 ) {
     val motion = rememberBoardCueMotion()
+    val winningLine = remember(boardState, lastMove) { GameArbiter.findWinningLine(boardState, lastMove) }
     BoxWithConstraints(
         modifier = modifier.aspectRatio(1f)
     ) {
@@ -230,6 +234,33 @@ fun GomokuBoard(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+                if (winningLine.size >= 5) {
+                    val winColor = MaterialTheme.colorScheme.error
+                    Canvas(Modifier.fillMaxSize()) {
+                        fun centerOf(point: BoardPoint): Offset {
+                            val display = boardPointToDisplay(point, bottomSide)
+                            return Offset(paddingPx + display.first * gapPx, paddingPx + display.second * gapPx)
+                        }
+                        val start = centerOf(winningLine.first())
+                        val end = centerOf(winningLine.last())
+                        drawLine(
+                            color = winColor.copy(alpha = 0.82f),
+                            start = start,
+                            end = end,
+                            strokeWidth = 3.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                        val ringRadius = gapPx * STONE_TO_GAP_RATIO * 0.52f
+                        winningLine.forEach { pt ->
+                            drawCircle(
+                                color = winColor.copy(alpha = 0.85f),
+                                radius = ringRadius,
+                                center = centerOf(pt),
+                                style = Stroke(width = 2.dp.toPx()),
+                            )
                         }
                     }
                 }

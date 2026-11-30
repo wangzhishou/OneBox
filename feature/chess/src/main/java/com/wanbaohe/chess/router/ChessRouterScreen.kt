@@ -102,15 +102,14 @@ fun ChessRouterScreen(component: ChessRouterComponent) {
                 ?.let(component::selectTab)
         },
         onGoBack = {
-            if (isSettingUp) cancelSetup() else component.navigateBack()
-        },
-        onBack = {
             when {
                 isSettingUp -> cancelSetup()
-                component.canPop(activeRoute) -> component.navigateBackFrom(activeRoute)
-                activeTab != ChessRouterComponent.Tab.Play -> component.selectTab(ChessRouterComponent.Tab.Play)
-                else -> component.navigateBack()
+                component.canPop() -> component.navigateBack()
+                else -> component.exitModule()
             }
+        },
+        onBack = {
+            if (isSettingUp) cancelSetup() else component.navigateBack()
         },
         showTabs = !isSettingUp,
         headerActions = if (

@@ -31,7 +31,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.pushToFront
+import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.Value
 import androidx.compose.runtime.getValue
@@ -89,6 +89,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -205,6 +206,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
     var isRestoringRecentGame by mutableStateOf(type == null)
         private set
     private var preparationTouched = false
+    private var preparationStartAttempt = 0L
 
     fun prepareGame(game: GamePreparation) {
         preparationTouched = true
@@ -212,7 +214,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
             preparation = game
             preparationSetupDraft = null
             selectedGameId = null
-            navigation.pushToFront(Route.PlayHome)
+            navigation.replaceAll(Route.PlayHome)
         }
     }
 
@@ -301,7 +303,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
     }
 
     fun startPreparation() {
-        if (isStartingPreparation || isRestoringRecentGame) return
+        if (isStartingPreparation || isRestoringRecentGame || preparationSetupDraft != null) return
         val draft = preparation
         if (SetupPositionValidator.validate(FenCodec.parse(draft.initialFen)) != null) {
             ActionUtils.showToast(R.string.xiangqi_setup_invalid)
@@ -309,51 +311,80 @@ class XiangqiRouterComponent @AssistedInject constructor(
         }
         preparationTouched = true
         isStartingPreparation = true
+        val attempt = ++preparationStartAttempt
         componentScope.launch {
-            val resolved = createGame.resolvePreparation(draft)
-            val configs = listOfNotNull(resolved.redAiConfig, resolved.blackAiConfig)
-            if (configs.any { it.source == XiangqiAiSource.LocalEngine } &&
-                (!isLocalEnginePackaged || localEngineInstallState.value !is XiangqiEngineWeights.InstallState.Installed)
-            ) {
-                isStartingPreparation = false
-                ActionUtils.showToast(R.string.xiangqi_setup_local_engine_required)
-                return@launch
-            }
-            val start = {
-                componentScope.launch {
-                    if (preparation == draft && childStack.value.active.configuration == Route.PlayHome) {
-                        val title = resolved.title.ifBlank {
-                            AppContext.getString(
-                                when {
-                                    resolved.origin != null -> R.string.xiangqi_setup_practice
-                                    resolved.setup.mode == GameMode.LOCAL_PVP -> R.string.xiangqi_mode_local
-                                    resolved.setup.mode == GameMode.LLM_VS_LLM -> R.string.xiangqi_mode_ai_vs_ai
-                                    else -> R.string.xiangqi_mode_ai
-                                },
-                            )
-                        }
-                        val gameId = createGame.createPrepared(resolved.copy(title = title))
-                        openGame(gameId, startImmediately = true)
-                    }
-                    isStartingPreparation = false
+            try {
+                val resolved = createGame.resolvePreparation(draft)
+                val configs = listOfNotNull(resolved.redAiConfig, resolved.blackAiConfig)
+                if (configs.any { it.source == XiangqiAiSource.LocalEngine } &&
+                    (!isLocalEnginePackaged || localEngineInstallState.value !is XiangqiEngineWeights.InstallState.Installed)
+                ) {
+                    finishPreparationStart(attempt)
+                    ActionUtils.showToast(R.string.xiangqi_setup_local_engine_required)
+                    return@launch
                 }
-                Unit
-            }
-            if (configs.any { it.source.requiresLogin }) {
-                ActionUtils.ensureLoginAndCheckPoints(
-                    source = "xiangqi_preparation",
-                    point = configs.maxOf { it.source.startPoints },
-                    onLoginFailure = {
-                        isStartingPreparation = false
-                        ActionUtils.showToast(com.shifenmiao.core.R.string.login_failed)
-                    },
-                    onPointsFailure = { isStartingPreparation = false },
-                    onSuccess = start,
-                )
-            } else {
-                start()
+                val start = {
+                    componentScope.launch {
+                        try {
+                            if (isCurrentPreparationStart(attempt, draft)) {
+                                val title = resolved.title.ifBlank {
+                                    AppContext.getString(
+                                        when {
+                                            resolved.origin != null -> R.string.xiangqi_setup_practice
+                                            resolved.setup.mode == GameMode.LOCAL_PVP -> R.string.xiangqi_mode_local
+                                            resolved.setup.mode == GameMode.LLM_VS_LLM -> R.string.xiangqi_mode_ai_vs_ai
+                                            else -> R.string.xiangqi_mode_ai
+                                        },
+                                    )
+                                }
+                                val gameId = createGame.createPrepared(resolved.copy(title = title))
+                                if (isCurrentPreparationStart(attempt, draft)) openGame(gameId, startImmediately = true)
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            if (attempt == preparationStartAttempt) ActionUtils.showToast(R.string.xiangqi_game_not_found)
+                        } finally {
+                            finishPreparationStart(attempt)
+                        }
+                    }
+                    Unit
+                }
+                if (configs.any { it.source.requiresLogin }) {
+                    ActionUtils.ensureLoginAndCheckPoints(
+                        source = "xiangqi_preparation",
+                        point = configs.maxOf { it.source.startPoints },
+                        onLoginFailure = {
+                            finishPreparationStart(attempt)
+                            ActionUtils.showToast(com.shifenmiao.core.R.string.login_failed)
+                        },
+                        onPointsFailure = { finishPreparationStart(attempt) },
+                        onSuccess = start,
+                    )
+                } else {
+                    start()
+                }
+            } catch (cancelled: CancellationException) {
+                finishPreparationStart(attempt)
+                throw cancelled
+            } catch (_: Exception) {
+                if (attempt == preparationStartAttempt) ActionUtils.showToast(R.string.xiangqi_game_not_found)
+                finishPreparationStart(attempt)
             }
         }
+    }
+
+    private fun isCurrentPreparationStart(attempt: Long, draft: GamePreparation): Boolean =
+        attempt == preparationStartAttempt && isStartingPreparation && preparation == draft &&
+            lifecycle.state >= Lifecycle.State.STARTED && childStack.value.active.configuration == Route.PlayHome
+
+    private fun finishPreparationStart(attempt: Long) {
+        if (attempt == preparationStartAttempt) isStartingPreparation = false
+    }
+
+    private fun cancelPreparationStart() {
+        preparationStartAttempt++
+        isStartingPreparation = false
     }
 
     val libraryComponent: XiangqiLibraryComponent = libraryFactory(
@@ -388,11 +419,15 @@ class XiangqiRouterComponent @AssistedInject constructor(
     private var backgroundPreviewActive = false
 
     init {
+        lifecycle.doOnStop {
+            cancelPreparationStart()
+            gamesToStart.clear()
+            stopSettingsPreview()
+        }
         maybeOpenRecentGame()
         lifecycle.doOnStart {
             if (childStack.value.active.configuration == Route.AnalysisHome) openRecentAnalysis()
         }
-        lifecycle.doOnStop { stopSettingsPreview() }
         lifecycle.doOnDestroy {
             soundPlayer.stopBackground()
             soundPlayer.stopEffect()
@@ -405,41 +440,52 @@ class XiangqiRouterComponent @AssistedInject constructor(
             Tab.Play -> openPlayTab()
             Tab.Analyze -> openAnalyzeTab()
             Tab.Library -> openLibrary()
-            Tab.Settings -> pauseBeforeLeavingGame { navigation.pushToFront(Route.Settings) }
+            Tab.Settings -> pauseBeforeLeavingGame { navigation.replaceAll(Route.Settings) }
         }
     }
 
     fun openLibrary() {
         stopSettingsPreview()
-        pauseBeforeLeavingGame { navigation.pushToFront(Route.Library) }
+        pauseBeforeLeavingGame { navigation.replaceAll(Route.Library) }
     }
     fun openGame(gameId: String, startImmediately: Boolean = false) {
         stopSettingsPreview()
         selectedGameId = gameId
-        if (startImmediately) gamesToStart.add(gameId)
         val route = Route.Game(gameId)
         if (childStack.value.active.configuration == route) return
+        if (startImmediately) gamesToStart.add(gameId)
+        val current = childStack.value.active.configuration
         pauseBeforeLeavingGame {
-            if (childStack.value.active.configuration is Route.Game &&
-                childStack.value.items.none { it.configuration == route }
-            ) {
-                navigation.replaceCurrent(route)
-            } else {
-                navigation.pushToFront(route)
-            }
+            if (current == Route.Library) navigation.replaceAll(Route.Library, route)
+            else navigation.replaceAll(route)
         }
     }
-    fun openAnalysis(gameId: String, initialPly: Int = -1) {
+    fun openAnalysis(gameId: String, initialPly: Int = -1, fromTab: Boolean = false) {
         stopSettingsPreview()
         if (gameId.isBlank()) {
-            openRecentAnalysis()
+            openRecentAnalysis(fromTab = fromTab)
             return
         }
         selectedGameId = gameId
-        pauseBeforeLeavingGame { navigation.pushToFront(Route.Analysis(gameId, initialPly)) }
+        val route = Route.Analysis(gameId, initialPly)
+        if (childStack.value.active.configuration == route) return
+        val current = childStack.value.active.configuration
+        pauseBeforeLeavingGame {
+            if (!fromTab && (current == Route.Library || current is Route.Game)) {
+                navigation.replaceAll(current, route)
+            } else {
+                navigation.replaceAll(route)
+            }
+        }
     }
-    fun joinOnlineRoom(roomId: String) { pendingJoinRoomId = roomId.trim() }
+    fun joinOnlineRoom(roomId: String) {
+        pauseBeforeLeavingGame { pendingJoinRoomId = roomId.trim() }
+    }
     fun clearPendingJoinRoom() { pendingJoinRoomId = "" }
+    fun exitModule() {
+        stopSettingsPreview()
+        pauseBeforeLeavingGame(onGoBack)
+    }
     fun navigateBack() {
         stopSettingsPreview()
         val child = childStack.value.active.instance
@@ -452,12 +498,18 @@ class XiangqiRouterComponent @AssistedInject constructor(
             return
         }
         pauseBeforeLeavingGame {
-            if (childStack.value.items.size > 1) navigation.pop() else onGoBack()
+            val active = childStack.value.active.configuration
+            when {
+                childStack.value.items.size > 1 -> navigation.pop()
+                tabOf(active) != Tab.Play -> navigation.replaceAll(playTabRoute())
+                else -> onGoBack()
+            }
         }
     }
 
     private fun pauseBeforeLeavingGame(onPaused: () -> Unit) {
         val child = childStack.value.active.instance
+        if (child == Child.PlayHome && isStartingPreparation) cancelPreparationStart()
         if (child is Child.Game) child.component.pauseBeforeNavigating(onPaused) else onPaused()
     }
 
@@ -468,7 +520,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
         Route.Settings -> Tab.Settings
     }
 
-    fun canPop(route: Route): Boolean = childStack.value.items.size > 1
+    fun canPop(): Boolean = childStack.value.items.size > 1
 
     fun updateMoveSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateMoveSoundUrl(url) } }
     fun updateBackgroundMusicUrl(url: String) { componentScope.launch { settingsUseCase.updateBackgroundMusicUrl(url) } }
@@ -506,20 +558,20 @@ class XiangqiRouterComponent @AssistedInject constructor(
 
     fun openAiModelSettings() {
         stopSettingsPreview()
-        onNavigate(Screen.AISettings(Screen.AISettings.Type.WorkingModel))
+        pauseBeforeLeavingGame { onNavigate(Screen.AISettings(Screen.AISettings.Type.WorkingModel)) }
     }
     fun openXiangqiPromptSettings() {
         componentScope.launch {
             val prompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_XIANGQI_MOVE)
             if (prompt != null) {
                 stopSettingsPreview()
-                onNavigate(Screen.SystemPromptDetail(promptId = prompt.id))
+                pauseBeforeLeavingGame { onNavigate(Screen.SystemPromptDetail(promptId = prompt.id)) }
             }
         }
     }
     fun openTTSConfigSettings() {
         stopSettingsPreview()
-        onNavigate(Screen.TTSSettings)
+        pauseBeforeLeavingGame { onNavigate(Screen.TTSSettings) }
     }
 
     fun showTTSLoginIfNeeded(source: String, onSuccess: () -> Unit) {
@@ -643,12 +695,13 @@ class XiangqiRouterComponent @AssistedInject constructor(
         ))
     }
 
+    private fun playTabRoute(): Route = selectedGameId?.let(Route::Game) ?: Route.PlayHome
+
     private fun openPlayTab(clearSelectedGame: Boolean = false) {
         if (clearSelectedGame) selectedGameId = null
-        val gameId = selectedGameId
-        val route = if (gameId == null) Route.PlayHome else Route.Game(gameId)
+        val route = playTabRoute()
         if (childStack.value.active.configuration == route) return
-        pauseBeforeLeavingGame { navigation.pushToFront(route) }
+        pauseBeforeLeavingGame { navigation.replaceAll(route) }
     }
 
     private fun maybeOpenRecentGame() {
@@ -667,13 +720,14 @@ class XiangqiRouterComponent @AssistedInject constructor(
         val gameId = selectedGameId
         val child = childStack.value.active.instance
         when {
-            child is Child.Game && child.component.gameId == gameId -> child.component.openAnalysis()
-            gameId.isNullOrBlank() -> openRecentAnalysis()
-            else -> openAnalysis(gameId)
+            child is Child.Game && child.component.gameId == gameId ->
+                openAnalysis(gameId, child.component.uiState.currentPly, fromTab = true)
+            gameId.isNullOrBlank() -> openRecentAnalysis(fromTab = true)
+            else -> openAnalysis(gameId, fromTab = true)
         }
     }
 
-    private fun openRecentAnalysis() {
+    private fun openRecentAnalysis(fromTab: Boolean = true) {
         preparationTouched = true
         val sourceRoute = childStack.value.active.configuration
         val sourceGameId = selectedGameId
@@ -682,8 +736,8 @@ class XiangqiRouterComponent @AssistedInject constructor(
             if (lifecycle.state < Lifecycle.State.STARTED ||
                 childStack.value.active.configuration != sourceRoute || selectedGameId != sourceGameId
             ) return@launch
-            if (recent != null) openAnalysis(recent.id)
-            else pauseBeforeLeavingGame { navigation.pushToFront(Route.AnalysisHome) }
+            if (recent != null) openAnalysis(recent.id, fromTab = fromTab)
+            else pauseBeforeLeavingGame { navigation.replaceAll(Route.AnalysisHome) }
         }
     }
 
@@ -696,7 +750,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
                 is Screen.XiangqiRouter.Type.Analysis -> openAnalysis(target.gameId, target.initialPly)
                 is Screen.XiangqiRouter.Type.JoinOnlineRoom -> joinOnlineRoom(target.roomId)
             }
-            else -> onNavigate(screen)
+            else -> pauseBeforeLeavingGame { onNavigate(screen) }
         }
     }
 

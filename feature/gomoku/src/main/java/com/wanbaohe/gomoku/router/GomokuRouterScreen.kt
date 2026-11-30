@@ -103,15 +103,14 @@ fun GomokuRouterScreen(component: GomokuRouterComponent) {
                 ?.let(component::selectTab)
         },
         onGoBack = {
-            if (cancelSetup != null) cancelSetup() else component.navigateBack()
-        },
-        onBack = {
             when {
                 cancelSetup != null -> cancelSetup()
-                component.canPop(activeRoute) -> component.navigateBackFrom(activeRoute)
-                activeTab != GomokuRouterComponent.Tab.Play -> component.selectTab(GomokuRouterComponent.Tab.Play)
-                else -> component.navigateBack()
+                component.canPop() -> component.navigateBack()
+                else -> component.exitModule()
             }
+        },
+        onBack = {
+            if (cancelSetup != null) cancelSetup() else component.navigateBack()
         },
         headerActions = if (
             activeRoute is GomokuRouterComponent.Route.Game ||

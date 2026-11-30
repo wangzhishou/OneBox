@@ -365,6 +365,21 @@ class ChessGameComponent @AssistedInject constructor(
         next.pendingMove?.let(::commitHumanMove)
     }
 
+    fun onPieceDrop(from: BoardPoint, to: BoardPoint) {
+        if (from == to || !canPlayHumanMove()) return
+        val matches = uiState.legalMoves.filter { it.from == from && it.to == to }
+        when {
+            matches.isEmpty() -> uiState = uiState.copy(interaction = InteractionState())
+            matches.size == 1 -> commitHumanMove(matches.first())
+            else -> uiState = uiState.copy(
+                interaction = InteractionState(
+                    selectedPoint = from,
+                    pendingPromotionMoves = matches,
+                ),
+            )
+        }
+    }
+
     private fun canPlayHumanMove(): Boolean =
         isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isAiThinking &&
             (!suppressAiRequests || uiState.mode == GameMode.ONLINE_PVP) &&

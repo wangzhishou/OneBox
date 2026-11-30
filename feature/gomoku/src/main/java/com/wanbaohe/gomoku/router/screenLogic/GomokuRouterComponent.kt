@@ -29,7 +29,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.pushToFront
+import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.Value
 import androidx.compose.runtime.getValue
@@ -184,7 +184,7 @@ class GomokuRouterComponent @AssistedInject constructor(
             preparation = game
             preparationSetupDraft = null
             selectedGameId = null
-            navigation.pushToFront(Route.PlayHome)
+            navigation.replaceAll(Route.PlayHome)
         }
     }
 
@@ -379,13 +379,13 @@ class GomokuRouterComponent @AssistedInject constructor(
             Tab.Play -> openPlayTab()
             Tab.Analyze -> openAnalyzeTab()
             Tab.Library -> openLibrary()
-            Tab.Settings -> pauseBeforeLeavingGame { navigation.pushToFront(Route.Settings) }
+            Tab.Settings -> pauseBeforeLeavingGame { navigation.replaceAll(Route.Settings) }
         }
     }
 
     fun openLibrary() {
         stopSettingsPreview()
-        pauseBeforeLeavingGame { navigation.pushToFront(Route.Library) }
+        pauseBeforeLeavingGame { navigation.replaceAll(Route.Library) }
     }
     fun openGame(gameId: String, startImmediately: Boolean = false) {
         stopSettingsPreview()
@@ -393,22 +393,33 @@ class GomokuRouterComponent @AssistedInject constructor(
         val route = Route.Game(gameId)
         if (childStack.value.active.configuration == route) return
         if (startImmediately) gamesToStart.add(gameId)
+        val current = childStack.value.active.configuration
         pauseBeforeLeavingGame {
-            if (childStack.value.active.configuration is Route.Game &&
-                childStack.value.items.none { it.configuration == route }
-            ) navigation.replaceCurrent(route) else navigation.pushToFront(route)
+            if (current == Route.Library) navigation.replaceAll(Route.Library, route)
+            else navigation.replaceAll(route)
         }
     }
-    fun openAnalysis(gameId: String, initialPly: Int = -1) {
+    fun openAnalysis(gameId: String, initialPly: Int = -1, fromTab: Boolean = false) {
         stopSettingsPreview()
         if (gameId.isBlank()) {
-            openRecentAnalysis()
+            openRecentAnalysis(fromTab = fromTab)
             return
         }
         selectedGameId = gameId
-        pauseBeforeLeavingGame { navigation.pushToFront(Route.Analysis(gameId, initialPly)) }
+        val route = Route.Analysis(gameId, initialPly)
+        if (childStack.value.active.configuration == route) return
+        val current = childStack.value.active.configuration
+        pauseBeforeLeavingGame {
+            if (!fromTab && (current == Route.Library || current is Route.Game)) {
+                navigation.replaceAll(current, route)
+            } else {
+                navigation.replaceAll(route)
+            }
+        }
     }
-    fun joinOnlineRoom(roomId: String) { pendingJoinRoomId = roomId.trim() }
+    fun joinOnlineRoom(roomId: String) {
+        pauseBeforeLeavingGame { pendingJoinRoomId = roomId.trim() }
+    }
     fun clearPendingJoinRoom() { pendingJoinRoomId = "" }
     fun navigateBack() {
         stopSettingsPreview()
@@ -422,15 +433,20 @@ class GomokuRouterComponent @AssistedInject constructor(
             return
         }
         pauseBeforeLeavingGame {
-            if (childStack.value.items.size > 1) navigation.pop() else onGoBack()
+            val active = childStack.value.active.configuration
+            when {
+                childStack.value.items.size > 1 -> navigation.pop()
+                tabOf(active) != Tab.Play -> navigation.replaceAll(playTabRoute())
+                else -> onGoBack()
+            }
         }
     }
 
-    fun navigateBackFrom(route: Route) {
-        navigateBack()
-    }
 
-    fun exitModule() { pauseBeforeLeavingGame(onGoBack) }
+    fun exitModule() {
+        stopSettingsPreview()
+        pauseBeforeLeavingGame(onGoBack)
+    }
 
     private fun pauseBeforeLeavingGame(action: () -> Unit) {
         when (val child = childStack.value.active.instance) {
@@ -447,7 +463,7 @@ class GomokuRouterComponent @AssistedInject constructor(
         Route.Settings -> Tab.Settings
     }
 
-    fun canPop(route: Route): Boolean = childStack.value.items.size > 1
+    fun canPop(): Boolean = childStack.value.items.size > 1
 
     fun updateMoveSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateMoveSoundUrl(url) } }
     fun updateBackgroundMusicUrl(url: String) { componentScope.launch { settingsUseCase.updateBackgroundMusicUrl(url) } }
@@ -621,12 +637,13 @@ class GomokuRouterComponent @AssistedInject constructor(
         ))
     }
 
+    private fun playTabRoute(): Route = selectedGameId?.let(Route::Game) ?: Route.PlayHome
+
     private fun openPlayTab(clearSelectedGame: Boolean = false) {
         if (clearSelectedGame) selectedGameId = null
-        val gameId = selectedGameId
-        val route = if (gameId == null) Route.PlayHome else Route.Game(gameId)
+        val route = playTabRoute()
         if (childStack.value.active.configuration == route) return
-        pauseBeforeLeavingGame { navigation.pushToFront(route) }
+        pauseBeforeLeavingGame { navigation.replaceAll(route) }
     }
 
     private fun maybeOpenRecentGame() {
@@ -652,13 +669,14 @@ class GomokuRouterComponent @AssistedInject constructor(
             else -> selectedGameId
         }
         when {
-            child is Child.Game && child.component.gameId == gameId -> child.component.openAnalysis()
-            gameId.isNullOrBlank() -> openRecentAnalysis()
-            else -> openAnalysis(gameId)
+            child is Child.Game && child.component.gameId == gameId ->
+                openAnalysis(gameId, child.component.uiState.currentPly, fromTab = true)
+            gameId.isNullOrBlank() -> openRecentAnalysis(fromTab = true)
+            else -> openAnalysis(gameId, fromTab = true)
         }
     }
 
-    private fun openRecentAnalysis() {
+    private fun openRecentAnalysis(fromTab: Boolean = true) {
         preparationTouched = true
         val sourceRoute = childStack.value.active.configuration
         val sourceGameId = selectedGameId
@@ -667,8 +685,8 @@ class GomokuRouterComponent @AssistedInject constructor(
             if (lifecycle.state < Lifecycle.State.STARTED ||
                 childStack.value.active.configuration != sourceRoute || selectedGameId != sourceGameId
             ) return@launch
-            if (recent != null) openAnalysis(recent.id)
-            else pauseBeforeLeavingGame { navigation.pushToFront(Route.AnalysisHome) }
+            if (recent != null) openAnalysis(recent.id, fromTab = fromTab)
+            else pauseBeforeLeavingGame { navigation.replaceAll(Route.AnalysisHome) }
         }
     }
 

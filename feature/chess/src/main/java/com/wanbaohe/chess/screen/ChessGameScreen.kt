@@ -72,6 +72,7 @@ import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.ui.ActionBar
 import com.wanbaohe.boardgame.ui.BoardGameToolButton
 import com.wanbaohe.boardgame.ui.BoardGameOverOverlay
+import com.wanbaohe.boardgame.ui.BoardResultBadge
 import com.wanbaohe.boardgame.ui.BoardStartOverlay
 import com.wanbaohe.boardgame.ui.LocalBoardGameImmersiveModeState
 import com.wanbaohe.boardgame.R as BoardGameR
@@ -194,14 +195,27 @@ fun ChessGameScreen(component: ChessGameComponent, modifier: Modifier = Modifier
         )
     }
     val promotions = state.interaction.pendingPromotionMoves
-    if (promotions.isNotEmpty()) AlertDialog(
+    if (promotions.isNotEmpty()) EnhancedAlertDialog(
+        visible = true,
         onDismissRequest = component::cancelPromotion,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         title = { Text(stringResource(R.string.chess_promotion_title)) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 promotions.forEach { move ->
-                    TextButton(onClick = { component.commitPromotion(move) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                        Text(Piece(move.piece.side, requireNotNull(move.promotion)).glyph(), fontSize = 28.sp)
+                    val promoType = requireNotNull(move.promotion)
+                    TextButton(
+                        onClick = { component.commitPromotion(move) },
+                        modifier = Modifier.weight(1f),
+                        colors = accentTextButtonColors(),
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(Piece(move.piece.side, promoType).glyph(), fontSize = 30.sp)
+                            Text(
+                                text = promoType.name.take(1),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
                     }
                 }
             }
@@ -284,8 +298,14 @@ private fun ChessGameContent(
                 Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Box(contentAlignment = Alignment.Center) {
                         ChessBoard(
-                            state.boardState, state.interaction.selectedPoint, state.interaction.candidateTargets,
-                            component::onCellTap, bottomSide = state.bottomSide(), lastMove = lastMove,
+                            boardState = state.boardState,
+                            selectedPoint = state.interaction.selectedPoint,
+                            candidateTargets = state.interaction.candidateTargets,
+                            onCellTap = component::onCellTap,
+                            bottomSide = state.bottomSide(),
+                            checkNotice = if (state.status == GameStatus.CHECK) stringResource(R.string.chess_check) else "",
+                            lastMove = lastMove,
+                            onPieceDrop = component::onPieceDrop,
                         )
                         if (!state.isLoaded) CircularProgressIndicator()
                         if (state.isLoaded && !state.isUpdating &&
@@ -318,63 +338,64 @@ private fun ChessGameContent(
                             dismissLabel = stringResource(R.string.chess_setup_return),
                             onDismiss = component::dismissGameOverOverlay,
                         )
+                        if (state.status.isFinished() && !component.showGameOverOverlay) {
+                            BoardResultBadge(
+                                label = localizedGameResultText(state.status),
+                                onClick = component::reopenGameOverOverlay,
+                                accentColor = gameOverTitleColor(state.status, state.winnerSide),
+                            )
+                        }
+                    }
+                    if (error || fallback != null || disconnected) {
+                        GlassSurface(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                                .heightIn(max = statusMax),
+                            style = GlassStyle.Dense,
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                if (error) {
+                                    Text(
+                                        state.errorMessage.takeUnless { it == "AI_ERROR" } ?: stringResource(R.string.chess_ai_error),
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        if (state.mode == GameMode.HUMAN_VS_LLM || state.mode == GameMode.LLM_VS_LLM) {
+                                            TextButton(onClick = component::retryAiMove, enabled = !state.isUpdating, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                                Text(stringResource(R.string.chess_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            }
+                                            TextButton(onClick = { onPickAiFor(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                                Text(stringResource(R.string.chess_player_change), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            }
+                                        }
+                                        TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
+                                            Text(stringResource(R.string.chess_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    }
+                                }
+                                if (fallback != null) {
+                                    Text(stringResource(R.string.chess_ai_local_fallback_title), style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        stringResource(R.string.chess_ai_local_fallback_message,
+                                            fallback.aiReason.removePrefix(MoveDecision.LOCAL_FALLBACK_MARKER)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                if (disconnected) Text(
+                                    stringResource(R.string.chess_signaling_disconnected),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
                     }
                 }
             }
             GameActions(component, onExport)
-            if (state.status == GameStatus.CHECK || state.status.isFinished()) TextButton(
-                onClick = { if (state.status.isFinished()) component.reopenGameOverOverlay() },
-                modifier = Modifier.heightIn(max = 32.dp),
-                colors = accentTextButtonColors(),
-            ) {
-                Text(
-                    if (state.status == GameStatus.CHECK) stringResource(R.string.chess_check) else localizedGameResultText(state.status),
-                    style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (error || fallback != null || disconnected) {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(max = statusMax),
-                    style = GlassStyle.Medium,
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        if (error) {
-                            Text(
-                                state.errorMessage.takeUnless { it == "AI_ERROR" } ?: stringResource(R.string.chess_ai_error),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (state.mode == GameMode.HUMAN_VS_LLM || state.mode == GameMode.LLM_VS_LLM) {
-                                    TextButton(onClick = component::retryAiMove, enabled = !state.isUpdating, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                        Text(stringResource(R.string.chess_retry_ai), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                    TextButton(onClick = { onPickAiFor(state.boardState.sideToMove) }, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                        Text(stringResource(R.string.chess_player_change), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                                TextButton(onClick = component::dismissError, modifier = Modifier.weight(1f), colors = accentTextButtonColors()) {
-                                    Text(stringResource(R.string.chess_close), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                        }
-                        if (fallback != null) {
-                            Text(stringResource(R.string.chess_ai_local_fallback_title), style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                stringResource(R.string.chess_ai_local_fallback_message,
-                                    fallback.aiReason.removePrefix(MoveDecision.LOCAL_FALLBACK_MARKER)),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        if (disconnected) Text(
-                            stringResource(R.string.chess_signaling_disconnected),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
-                }
-            }
         }
     }
 }

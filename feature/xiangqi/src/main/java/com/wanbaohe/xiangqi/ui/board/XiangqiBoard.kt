@@ -49,6 +49,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -217,6 +219,46 @@ fun XiangqiBoard(
                     end = Offset(paddingPx + 3 * verticalGap, paddingPx + 9 * horizontalGap),
                     strokeWidth = strokeWidth,
                 )
+
+                // 炮位与兵卒位传统十字星花标记
+                val markGap = minOf(verticalGap, horizontalGap) * 0.10f
+                val markLen = minOf(verticalGap, horizontalGap) * 0.18f
+                val starIntersections = listOf(
+                    1 to 2, 7 to 2, 1 to 7, 7 to 7,
+                    0 to 3, 2 to 3, 4 to 3, 6 to 3, 8 to 3,
+                    0 to 6, 2 to 6, 4 to 6, 6 to 6, 8 to 6,
+                )
+                starIntersections.forEach { (f, r) ->
+                    val cx = paddingPx + f * verticalGap
+                    val cy = paddingPx + r * horizontalGap
+                    val sides = buildList {
+                        if (f > 0) add(-1)
+                        if (f < 8) add(1)
+                    }
+                    sides.forEach { dx ->
+                        listOf(-1, 1).forEach { dy ->
+                            val sx = cx + dx * markGap
+                            val sy = cy + dy * markGap
+                            drawLine(lineColor, Offset(sx, sy), Offset(sx + dx * markLen, sy), strokeWidth)
+                            drawLine(lineColor, Offset(sx, sy), Offset(sx, sy + dy * markLen), strokeWidth)
+                        }
+                    }
+                }
+
+                // 楚河汉界（河界居中低对比度水印，避免干扰棋子识别）
+                val riverCenterY = paddingPx + 4.5f * horizontalGap
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = lineColor.copy(alpha = if (forExport) 0.72f else 0.42f).toArgb()
+                    textSize = minOf(horizontalGap * 0.56f, verticalGap * 0.65f)
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    typeface = android.graphics.Typeface.SERIF
+                }
+                val fm = paint.fontMetrics
+                val baseline = riverCenterY - (fm.ascent + fm.descent) / 2f
+                val leftText = if (bottomSide == Side.RED) "楚 河" else "汉 界"
+                val rightText = if (bottomSide == Side.RED) "汉 界" else "楚 河"
+                drawContext.canvas.nativeCanvas.drawText(leftText, paddingPx + 2f * verticalGap, baseline, paint)
+                drawContext.canvas.nativeCanvas.drawText(rightText, paddingPx + 6f * verticalGap, baseline, paint)
             }
             
             // Draw Pieces and interaction overlays

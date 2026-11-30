@@ -119,6 +119,9 @@ import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.ActionBar as BoardGameActionBar
 import com.wanbaohe.boardgame.ui.PlayersBar as BoardGamePlayersBar
 import com.wanbaohe.boardgame.ui.BoardGameToolButton
+import com.wanbaohe.boardgame.ui.FallbackCardHeight
+import com.wanbaohe.boardgame.ui.StatusCard
+import com.wanbaohe.boardgame.ui.StatusCardHeight
 import com.wanbaohe.boardgame.R as BoardGameR
 import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
@@ -391,49 +394,53 @@ private fun XiangqiGameContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                modifier = Modifier.weight(1f).capturable(captureController),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                XiangqiPlayersRow(
-                    state = state,
-                    onPickAiFor = onPickAiFor,
-                    onShowOrigin = onShowOrigin,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                )
-                GameBoardArea(
-                    component = component,
-                    state = state,
-                    bottomSide = bottomSide,
-                    lastMove = lastMove,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp),
-                )
-            }
-            GameActionBar(component, state, immersiveState, onExport, playable, onShowOrigin)
-            if (showErrorCard || showDebugPanel || localSwapPly != null || fallbackPly != null) {
-                // Status details can scroll; board controls and the outer tabs stay visible.
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = statusDetailsHeight)
-                        .verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxSize().capturable(captureController),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (showErrorCard) ErrorStatusCard(component, state, onPickAiFor)
-                    if (showDebugPanel) OnlineDebugPanel(state = state)
-                    if (localSwapPly != null) {
-                        LocalEngineSwapCard(
-                            state = state,
-                            swapPly = localSwapPly,
-                            onDismiss = component::dismissLocalSwapNotice,
-                            onPickAiFor = onPickAiFor,
-                        )
-                    } else if (fallbackPly != null) {
-                        FallbackStatusCard(state, fallbackPly, onPickAiFor)
+                    XiangqiPlayersRow(
+                        state = state,
+                        onPickAiFor = onPickAiFor,
+                        onShowOrigin = onShowOrigin,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    )
+                    GameBoardArea(
+                        component = component,
+                        state = state,
+                        bottomSide = bottomSide,
+                        lastMove = lastMove,
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp),
+                    )
+                }
+                if (showErrorCard || showDebugPanel || localSwapPly != null || fallbackPly != null) {
+                    // 浮层锚定在棋盘区底部，避免出现/关闭状态卡时挤压棋盘造成抖动
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .heightIn(max = statusDetailsHeight)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (showErrorCard) ErrorStatusCard(component, state, onPickAiFor)
+                        if (showDebugPanel) OnlineDebugPanel(state = state)
+                        if (localSwapPly != null) {
+                            LocalEngineSwapCard(
+                                state = state,
+                                swapPly = localSwapPly,
+                                onDismiss = component::dismissLocalSwapNotice,
+                                onPickAiFor = onPickAiFor,
+                            )
+                        } else if (fallbackPly != null) {
+                            FallbackStatusCard(state, fallbackPly, onPickAiFor)
+                        }
                     }
                 }
             }
+            GameActionBar(component, state, immersiveState, onExport, playable, onShowOrigin)
         }
     }
 }
@@ -458,8 +465,10 @@ private fun GameBoardArea(
                 bottomSide = bottomSide,
                 riverNotice = if (state.status == GameStatus.CHECK) stringResource(R.string.xiangqi_check) else "",
                 lastMove = lastMove,
+                onPieceDrop = component::onPieceDrop,
                 boardAspectRatio = boardAspectRatio,
             )
+            if (!state.isLoaded) CircularProgressIndicator()
             if (state.isLoaded && (state.status == GameStatus.NOT_STARTED || state.status == GameStatus.PAUSED)) {
                 BoardStartOverlay(
                     startLabel = stringResource(
@@ -829,16 +838,21 @@ internal fun XiangqiPlayersRow(
             aiServiceForSide(side, state.redAiServiceName, state.blackAiServiceName)
                 .ifBlank { stringResource(R.string.xiangqi_player_ai) },
         )
-        val subtitle = if (active) stringResource(
-            when {
-                type == PlayerType.LLM && state.isAiThinking -> R.string.xiangqi_ai_thinking
-                type == PlayerType.HUMAN && state.mode == GameMode.HUMAN_VS_LLM -> R.string.xiangqi_your_turn
-                side == Side.RED -> R.string.xiangqi_turn_red
-                else -> R.string.xiangqi_turn_black
-            },
-        ) else resolvePlayerSubtitle(
-            side, type, state.mode, aiModelForSide(side, state.redAiModelName, state.blackAiModelName),
-        )
+        val isChecked = state.status == GameStatus.CHECK && state.boardState.sideToMove == side
+        val subtitle = when {
+            isChecked -> stringResource(R.string.xiangqi_check)
+            active -> stringResource(
+                when {
+                    type == PlayerType.LLM && state.isAiThinking -> R.string.xiangqi_ai_thinking
+                    type == PlayerType.HUMAN && state.mode == GameMode.HUMAN_VS_LLM -> R.string.xiangqi_your_turn
+                    side == Side.RED -> R.string.xiangqi_turn_red
+                    else -> R.string.xiangqi_turn_black
+                },
+            )
+            else -> resolvePlayerSubtitle(
+                side, type, state.mode, aiModelForSide(side, state.redAiModelName, state.blackAiModelName),
+            )
+        }
         return PlayerBarData(
             name = name,
             subtitle = subtitle,
@@ -848,6 +862,7 @@ internal fun XiangqiPlayersRow(
             onClick = if (type == PlayerType.LLM && state.isLoaded && !state.isUpdating) ({ onPickAiFor(side) }) else null,
             actionLabel = stringResource(R.string.xiangqi_change_opponent),
             avatarIsLoggedIn = type != PlayerType.HUMAN || state.mode == GameMode.LOCAL_PVP || login.isLogin,
+            subtitleColor = if (isChecked) MaterialTheme.colorScheme.error else Color.Unspecified,
         )
     }
     BoardGamePlayersBar(
@@ -923,97 +938,7 @@ private fun aiServiceForSide(side: Side, redAiService: String, blackAiService: S
 private fun aiModelForSide(side: Side, redAiModel: String, blackAiModel: String): String =
     if (side == Side.RED) redAiModel else blackAiModel
 
-private val StatusCardHeight = 140.dp
-private val FallbackCardHeight = 92.dp
 
-@Composable
-private fun StatusCard(
-    title: String,
-    subtitle: String,
-    height: Dp = StatusCardHeight,
-    titleColor: Color = MaterialTheme.colorScheme.onErrorContainer,
-    titleTrailing: (@Composable () -> Unit)? = null,
-    actions: (@Composable () -> Unit)? = null,
-) {
-    GlassSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height)
-            .padding(horizontal = 12.dp),
-        style = GlassStyle.Medium,
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = titleColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                titleTrailing?.invoke()
-            }
-            VerticalMarqueeText(
-                text = subtitle,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            )
-            actions?.invoke()
-        }
-    }
-}
-
-/** 固定高度内自下而上循环滚动的纵向走马灯;文字放得下时静止 */
-@Composable
-private fun VerticalMarqueeText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodySmall,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    val scrollState = rememberScrollState()
-    var textHeightPx by remember { mutableIntStateOf(0) }
-    val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
-    val overflowing = scrollState.maxValue > 0
-
-    LaunchedEffect(text, overflowing) {
-        if (!overflowing) return@LaunchedEffect
-        while (true) {
-            scrollState.scrollTo(0)
-            delay(1200)
-            scrollState.animateScrollTo(textHeightPx + gapPx, tween(2500, easing = LinearEasing))
-            delay(1200)
-        }
-    }
-
-    Box(modifier = modifier.clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))) {
-        Column(
-            modifier = Modifier.verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = text,
-                style = style,
-                color = color,
-                maxLines = Int.MAX_VALUE,
-                onTextLayout = { textHeightPx = it.size.height },
-            )
-            if (overflowing) {
-                Text(
-                    text = text,
-                    style = style,
-                    color = color,
-                    maxLines = Int.MAX_VALUE,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun ActionBar(

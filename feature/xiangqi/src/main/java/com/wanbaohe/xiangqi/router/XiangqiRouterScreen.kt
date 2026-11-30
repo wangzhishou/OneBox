@@ -19,58 +19,44 @@
 
 package com.wanbaohe.xiangqi.router
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsEsports
 import com.wanbaohe.boardgame.model.BoardGameTab
 import com.wanbaohe.boardgame.ui.BoardGameTabScaffold
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.xiangqi.R
+import com.wanbaohe.xiangqi.di.XiangqiOnlineEntryPoint
 import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.xiangqi.screen.NewGameDropMenu
+import com.wanbaohe.xiangqi.screen.OnlineMatchScreen
 import com.wanbaohe.xiangqi.screen.XiangqiAnalysisScreen
 import com.wanbaohe.xiangqi.screen.XiangqiEmptyQuickPanel
 import com.wanbaohe.xiangqi.screen.XiangqiGameScreen
-import com.wanbaohe.xiangqi.screen.XiangqiPlayHomeScreen
 import com.wanbaohe.xiangqi.screen.XiangqiLibraryScreen
+import com.wanbaohe.xiangqi.screen.XiangqiPlayHomeScreen
 import com.wanbaohe.xiangqi.screen.XiangqiSettingsScreen
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import com.wanbaohe.xiangqi.di.XiangqiOnlineEntryPoint
-import com.wanbaohe.xiangqi.screen.OnlineMatchScreen
 import dagger.hilt.android.EntryPointAccessors
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsEsports
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 @Composable
@@ -120,15 +106,14 @@ fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
                 XiangqiRouterComponent.Tab.entries.firstOrNull { it.name == tab.id }?.let(component::selectTab)
             },
             onGoBack = {
-                if (isSettingUp) cancelSetup() else component.navigateBack()
-            },
-            onBack = {
                 when {
                     isSettingUp -> cancelSetup()
-                    component.canPop(activeRoute) -> component.navigateBack()
-                    activeTab != XiangqiRouterComponent.Tab.Play -> component.selectTab(XiangqiRouterComponent.Tab.Play)
-                    else -> component.navigateBack()
+                    component.canPop() -> component.navigateBack()
+                    else -> component.exitModule()
                 }
+            },
+            onBack = {
+                if (isSettingUp) cancelSetup() else component.navigateBack()
             },
             immersiveState = immersiveState,
             showTabs = !isSettingUp,
@@ -230,46 +215,6 @@ fun XiangqiRouterScreen(component: XiangqiRouterComponent) {
                 },
                 initialRoomId = pendingJoinRoomId,
             )
-        }
-    }
-}
-
-@Composable
-private fun XiangqiTabEmptyState(
-    title: String,
-    message: String,
-    actionText: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.padding(16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        GlassSurface(
-            modifier = Modifier.fillMaxWidth(),
-            style = GlassStyle.Medium,
-            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                GlassTonalButton(onClick = onAction) {
-                    Text(actionText)
-                }
-            }
         }
     }
 }
