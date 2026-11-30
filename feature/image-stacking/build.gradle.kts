@@ -27,7 +27,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.image_stacking"
+android.namespace = "com.wanbaohe.imagestacking"
 
 dependencies {
     implementation(projects.feature.common)
