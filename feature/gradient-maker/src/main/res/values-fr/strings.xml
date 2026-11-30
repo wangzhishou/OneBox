@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Style</string>
+    <string name="gm_tab_colors">Couleurs</string>
+    <string name="gm_tab_canvas">Canevas</string>
+    <string name="gm_export_action">Exporter</string>
+    <string name="gm_more_options">Plus d\'options</string>
+    <string name="gm_expand_toolbar">Déplier la barre</string>
+    <string name="gm_collapse_toolbar">Replier la barre</string>
+    <string name="gm_switch_to_mesh">Passer en maillage</string>
+    <string name="gm_switch_to_standard">Passer en standard</string>
+    <string name="gm_subtab_direction">Direction</string>
+    <string name="gm_subtab_tile">Répétition</string>
+    <string name="gm_subtab_grid">Grille</string>
+    <string name="gm_subtab_nodes">Nœuds</string>
+    <string name="gm_subtab_color_stops">Arrêts</string>
+    <string name="gm_subtab_node_color">Couleur du nœud</string>
+    <string name="gm_subtab_presets">Préréglages</string>
+    <string name="gm_subtab_size">Taille</string>
+    <string name="gm_subtab_overlay">Superposer</string>
+    <string name="gm_reset_grid">Réinitialiser</string>
+    <string name="gm_randomize_nodes">Mélanger nœuds</string>
+    <string name="gm_hide_handles">Masquer poignées</string>
+    <string name="gm_show_handles">Afficher poignées</string>
+    <string name="gm_stop_position">Position</string>
+    <string name="gm_selected_node">Nœud (%1$d, %2$d)</string>
+    <string name="gm_randomize">Aléatoire</string>
+    <string name="gm_online_collection">Collection en ligne</string>
+    <string name="gm_pick_overlay_image">Choisir une image</string>
+    <string name="gm_replace_image">Remplacer</string>
+    <string name="gm_remove_overlay">Retirer l\'image</string>
+    <string name="gm_quick_actions">Actions rapides</string>
+    <string name="gm_send_to_other_tool">Continuer l\'édition</string>
+</resources>

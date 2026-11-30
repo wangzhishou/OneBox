@@ -30,8 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.gradient_maker"
+android.namespace = "com.wanbaohe.gradientmaker"
 
 dependencies {
     implementation(projects.feature.compare)
+    implementation(projects.feature.common)
 }

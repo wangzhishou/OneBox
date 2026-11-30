@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Stil</string>
+    <string name="gm_tab_colors">Farben</string>
+    <string name="gm_tab_canvas">Leinwand</string>
+    <string name="gm_export_action">Export</string>
+    <string name="gm_more_options">Weitere Optionen</string>
+    <string name="gm_expand_toolbar">Werkzeugleiste erweitern</string>
+    <string name="gm_collapse_toolbar">Werkzeugleiste einklappen</string>
+    <string name="gm_switch_to_mesh">Zu Mesh-Verlauf wechseln</string>
+    <string name="gm_switch_to_standard">Zu Standardverlauf wechseln</string>
+    <string name="gm_subtab_direction">Richtung</string>
+    <string name="gm_subtab_tile">Kachel</string>
+    <string name="gm_subtab_grid">Raster</string>
+    <string name="gm_subtab_nodes">Punkte</string>
+    <string name="gm_subtab_color_stops">Farbstopps</string>
+    <string name="gm_subtab_node_color">Punktfarbe</string>
+    <string name="gm_subtab_presets">Vorlagen</string>
+    <string name="gm_subtab_size">Größe</string>
+    <string name="gm_subtab_overlay">Überlagerung</string>
+    <string name="gm_reset_grid">Raster zurücksetzen</string>
+    <string name="gm_randomize_nodes">Punkte mischen</string>
+    <string name="gm_hide_handles">Griffe ausblenden</string>
+    <string name="gm_show_handles">Griffe anzeigen</string>
+    <string name="gm_stop_position">Position</string>
+    <string name="gm_selected_node">Punkt (%1$d, %2$d)</string>
+    <string name="gm_randomize">Zufällig</string>
+    <string name="gm_online_collection">Online-Sammlung</string>
+    <string name="gm_pick_overlay_image">Bild auswählen</string>
+    <string name="gm_replace_image">Ersetzen</string>
+    <string name="gm_remove_overlay">Bild entfernen</string>
+    <string name="gm_quick_actions">Schnellaktionen</string>
+    <string name="gm_send_to_other_tool">Weiter bearbeiten</string>
+</resources>
