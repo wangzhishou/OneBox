@@ -39,8 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,7 +73,9 @@ import com.shifenmiao.common.components.text.fullRangeColor
 import com.shifenmiao.common.components.text.withoutFullRangeColor
 import com.t8rin.imagetoolbox.core.domain.model.Outline
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
@@ -101,7 +101,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
-import com.t8rin.imagetoolbox.core.resources.R as CoreR
 
 /**
  * 非模态文字样式面板（挂载于 GlassEditorBottomChrome，无暗色蒙层）：
@@ -164,7 +163,7 @@ internal fun TextStylePanel(
                     modifier = Modifier.size(34.dp),
                 ) {
                     Icon(
-                        imageVector = MaterialIcons.Outlined.Close,
+                        imageVector = Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.markup_cancel),
                         modifier = Modifier.size(18.dp),
                     )

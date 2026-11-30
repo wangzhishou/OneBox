@@ -45,6 +45,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.t8rin.imagetoolbox.core.filters.presentation.widget.FilterItem
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.markuplayers.R
@@ -53,9 +56,6 @@ import com.wanbaohe.markuplayers.presentation.components.LayerIconButton
 import com.wanbaohe.markuplayers.presentation.components.SheetHeader
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import kotlin.math.roundToInt
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 
 /** Effect parameters and strength edit the stack, not a flattened preview bitmap. */
 @Composable
@@ -138,7 +138,7 @@ fun EffectsToolSheet(
                                 )
                                 Spacer(Modifier.weight(1f))
                                 LayerIconButton(
-                                    icon = MaterialIcons.Outlined.KeyboardArrowUp,
+                                    icon = Icons.Outlined.LineKeyboardArrowUp,
                                     contentDescription = stringResource(R.string.studio_effects_move_up),
                                     enabled = enabled && index > 0,
                                     onClick = {
@@ -147,7 +147,7 @@ fun EffectsToolSheet(
                                     }
                                 )
                                 LayerIconButton(
-                                    icon = MaterialIcons.Outlined.KeyboardArrowDown,
+                                    icon = Icons.Outlined.LineKeyboardArrowDown,
                                     contentDescription = stringResource(R.string.studio_effects_move_down),
                                     enabled = enabled && index < effects.lastIndex,
                                     onClick = {

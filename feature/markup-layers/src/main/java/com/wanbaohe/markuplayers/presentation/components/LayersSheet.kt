@@ -42,14 +42,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.GroupWork
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -82,13 +74,20 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Visibility
 import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroupWork
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLinkOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMerge
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
@@ -665,25 +664,25 @@ private fun CompactLayerQuickBar(component: MarkupLayersComponent) {
             onClick = component::removeSelectedLayers,
         )
         CompactActionChip(
-            icon = MaterialIcons.Outlined.Merge,
+            icon = Icons.Outlined.LineMerge,
             label = stringResource(R.string.markup_merge_layer),
             enabled = canMergeDown,
             onClick = { primary?.let { component.mergeLayerDown(it.id) } },
         )
         CompactActionChip(
-            icon = MaterialIcons.Outlined.KeyboardArrowUp,
+            icon = Icons.Outlined.LineKeyboardArrowUp,
             label = stringResource(R.string.markup_move_layer_up),
             enabled = canModifyPrimary && selectedIndex < layers.lastIndex,
             onClick = { primary?.let { component.moveLayerUp(it.id) } },
         )
         CompactActionChip(
-            icon = MaterialIcons.Outlined.KeyboardArrowDown,
+            icon = Icons.Outlined.LineKeyboardArrowDown,
             label = stringResource(R.string.markup_move_layer_down),
             enabled = canModifyPrimary && selectedIndex > 0,
             onClick = { primary?.let { component.moveLayerDown(it.id) } },
         )
         CompactActionChip(
-            icon = MaterialIcons.Outlined.GroupWork,
+            icon = Icons.Outlined.LineGroupWork,
             label = stringResource(R.string.studio_layers_group),
             enabled = editable.size > 1,
             onClick = component::groupSelectedLayers,
@@ -744,8 +743,8 @@ private fun SelectedLayerProperties(component: MarkupLayersComponent, layer: Mar
         ) {
             Text(stringResource(R.string.studio_layer_properties))
             Icon(
-                imageVector = if (expanded) MaterialIcons.Outlined.KeyboardArrowUp
-                else MaterialIcons.Outlined.KeyboardArrowDown,
+                imageVector = if (expanded) Icons.Outlined.LineKeyboardArrowUp
+                else Icons.Outlined.LineKeyboardArrowDown,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
@@ -794,7 +793,7 @@ private fun CompactLayerPropertiesContent(
                 modifier = Modifier.weight(1f),
             )
             LayerIconButton(
-                icon = MaterialIcons.Outlined.Edit,
+                icon = Icons.Outlined.Edit,
                 contentDescription = stringResource(R.string.studio_layer_rename),
                 enabled = enabled,
                 buttonWidth = 40.dp,
@@ -807,7 +806,7 @@ private fun CompactLayerPropertiesContent(
             )
             if (layer.type is LayerType.Image) {
                 LayerIconButton(
-                    icon = MaterialIcons.Outlined.Image,
+                    icon = Icons.Outlined.LineImage,
                     contentDescription = stringResource(R.string.studio_layer_replace_image),
                     enabled = enabled,
                     buttonWidth = 40.dp,
@@ -907,7 +906,7 @@ private fun CompactLayerPropertiesContent(
             }
             Spacer(Modifier.weight(1f))
             LayerIconButton(
-                icon = MaterialIcons.Outlined.KeyboardArrowLeft,
+                icon = Icons.Outlined.LineKeyboardArrowLeft,
                 contentDescription = stringResource(R.string.studio_layer_nudge_left),
                 enabled = enabled,
                 buttonWidth = 40.dp,
@@ -916,7 +915,7 @@ private fun CompactLayerPropertiesContent(
                 onClick = { component.nudgeLayer(layer.id, -nudgeStep, 0) },
             )
             LayerIconButton(
-                icon = MaterialIcons.Outlined.KeyboardArrowUp,
+                icon = Icons.Outlined.LineKeyboardArrowUp,
                 contentDescription = stringResource(R.string.studio_layer_nudge_up),
                 enabled = enabled,
                 buttonWidth = 40.dp,
@@ -925,7 +924,7 @@ private fun CompactLayerPropertiesContent(
                 onClick = { component.nudgeLayer(layer.id, 0, -nudgeStep) },
             )
             LayerIconButton(
-                icon = MaterialIcons.Outlined.KeyboardArrowDown,
+                icon = Icons.Outlined.LineKeyboardArrowDown,
                 contentDescription = stringResource(R.string.studio_layer_nudge_down),
                 enabled = enabled,
                 buttonWidth = 40.dp,

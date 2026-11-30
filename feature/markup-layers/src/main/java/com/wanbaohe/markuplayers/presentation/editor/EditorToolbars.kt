@@ -34,8 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +61,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.Eraser
 import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
+import com.t8rin.imagetoolbox.core.resources.icons.Gradient
 import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
@@ -148,7 +147,7 @@ internal fun EditorTopBarActions(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.studio_mask)) },
-                leadingIcon = { Icon(MaterialIcons.Outlined.Gradient, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.Gradient, contentDescription = null) },
                 enabled = component.activeToolId != EditorTools.ID_DRAW,
                 onClick = {
                     menuExpanded = false

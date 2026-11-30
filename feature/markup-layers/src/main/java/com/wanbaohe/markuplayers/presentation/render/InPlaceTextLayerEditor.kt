@@ -30,8 +30,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,6 +83,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -302,7 +301,7 @@ fun InPlaceTextLayerEditor(
             TextSelectionAction(
                 key = "more",
                 label = stringResource(R.string.markup_tool_text_style),
-                icon = MaterialIcons.Outlined.Tune,
+                icon = Icons.Outlined.LineTune,
                 onClick = onOpenStylePanel
             )
         )

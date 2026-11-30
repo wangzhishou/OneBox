@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
@@ -63,8 +64,6 @@ import com.wanbaohe.markuplayers.domain.model.LayerType
 import com.wanbaohe.markuplayers.domain.model.MarkupLayer
 import com.wanbaohe.markuplayers.presentation.render.LayerPreviewRenderers
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Category
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 
 /**
@@ -123,7 +122,7 @@ internal fun LayerThumbnail(
 private fun LayerTypeIcon(type: LayerType) {
     val icon: ImageVector = when (type) {
         is LayerType.Draw -> Icons.Outlined.LineBrush
-        else -> MaterialIcons.Outlined.Category
+        else -> Icons.Outlined.LineCategory
     }
     Icon(
         imageVector = icon,

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.AutoFixHigh
 import com.t8rin.imagetoolbox.core.resources.icons.FreeDraw
+import com.t8rin.imagetoolbox.core.resources.icons.Gradient
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.Stacks
 import com.t8rin.imagetoolbox.core.resources.icons.Star
@@ -34,10 +35,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStickerEmoji
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.markuplayers.R
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Gradient
-import androidx.compose.material.icons.outlined.Tune
 
 /** 编辑器工具。新增工具:在这里登记一行,再在 EditorScaffold 挂对应行为 */
 data class EditorTool(
@@ -118,7 +115,7 @@ object EditorTools {
         EditorTool(
             id = ID_MASK,
             titleRes = R.string.studio_mask,
-            icon = MaterialIcons.Outlined.Gradient,
+            icon = Icons.Outlined.Gradient,
             placement = EditorTool.Placement.SideBar,
             mode = EditorTool.Mode.Sheet
         ),
@@ -133,7 +130,7 @@ object EditorTools {
         EditorTool(
             id = ID_EFFECTS,
             titleRes = R.string.studio_effects,
-            icon = MaterialIcons.Outlined.Tune,
+            icon = Icons.Outlined.LineTune,
             placement = EditorTool.Placement.Hidden,
             mode = EditorTool.Mode.Sheet
         ),
@@ -165,7 +162,7 @@ object EditorTools {
         EditorTool(
             id = ID_TEXT_STYLE,
             titleRes = R.string.markup_tool_text_style,
-            icon = MaterialIcons.Outlined.Tune,
+            icon = Icons.Outlined.LineTune,
             placement = EditorTool.Placement.BottomTab,
             mode = EditorTool.Mode.Sheet
         ),

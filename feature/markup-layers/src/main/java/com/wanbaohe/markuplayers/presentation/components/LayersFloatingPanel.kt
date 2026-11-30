@@ -57,6 +57,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Visibility
 import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnfoldMore
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.enhanced.press
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -71,8 +72,6 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import kotlin.math.roundToInt
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.UnfoldMore
 
 /**
  * 画布右侧浮动图层小面板(设计稿「图片创作」主界面):
@@ -156,7 +155,7 @@ private fun PanelHeader(
                 .padding(vertical = 4.dp)
         )
         LayerIconButton(
-            icon = MaterialIcons.Outlined.UnfoldMore,
+            icon = Icons.Outlined.LineUnfoldMore,
             contentDescription = stringResource(R.string.markup_expand_layers),
             onClick = onExpand
         )

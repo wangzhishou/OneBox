@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.markuplayers.R
 import kotlin.math.roundToInt
@@ -113,7 +113,7 @@ internal fun SplitCompareOverlay(
                 .background(Color(0xDDFFFFFF), CircleShape)
         ) {
             Icon(
-                imageVector = MaterialIcons.Outlined.Code,
+                imageVector = Icons.Outlined.LineCode,
                 contentDescription = null,
                 tint = Color(0xFF1F1F1F),
                 modifier = Modifier.size(18.dp)

@@ -48,9 +48,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Gradient
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Gradient
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContrast
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposure
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSunny
@@ -174,7 +173,7 @@ fun AdjustPanelContent(
             }
         )
         AdjustSliderRow(
-            icon = MaterialIcons.Outlined.Gradient,
+            icon = Icons.Outlined.Gradient,
             label = stringResource(R.string.markup_adjust_tint),
             value = adjustments.tint,
             enabled = enabled,

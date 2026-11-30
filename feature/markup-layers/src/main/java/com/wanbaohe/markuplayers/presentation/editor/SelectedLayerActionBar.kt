@@ -28,15 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Flip
-import androidx.compose.material.icons.outlined.Gradient
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,8 +39,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.Gradient
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCenterFocusStrong
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -92,12 +91,12 @@ internal fun SelectedLayerActionBar(
             is LayerType.Text -> {
                 if (!locked) {
                     QuickActionPill(
-                        icon = MaterialIcons.Outlined.Edit,
+                        icon = Icons.Outlined.Edit,
                         label = stringResource(R.string.markup_edit_text),
                         onClick = onEditText
                     )
                     QuickActionPill(
-                        icon = MaterialIcons.Outlined.Tune,
+                        icon = Icons.Outlined.LineTune,
                         label = stringResource(R.string.markup_quick_style),
                         onClick = onOpenTextStyle
                     )
@@ -106,12 +105,12 @@ internal fun SelectedLayerActionBar(
             is LayerType.Image -> {
                 if (!locked) {
                     QuickActionPill(
-                        icon = MaterialIcons.Outlined.Image,
+                        icon = Icons.Outlined.LineImage,
                         label = stringResource(R.string.markup_quick_replace_image),
                         onClick = onReplaceImage
                     )
                     QuickActionPill(
-                        icon = MaterialIcons.Outlined.Gradient,
+                        icon = Icons.Outlined.Gradient,
                         label = stringResource(R.string.studio_mask),
                         onClick = onOpenMask
                     )
@@ -127,19 +126,19 @@ internal fun SelectedLayerActionBar(
             )
             if (layer.type !is LayerType.Text) {
                 QuickActionPill(
-                    icon = MaterialIcons.Outlined.Flip,
+                    icon = Icons.Outlined.LineFlip,
                     label = stringResource(R.string.markup_quick_flip),
                     onClick = onFlipHorizontal
                 )
             }
             QuickActionPill(
-                icon = MaterialIcons.Outlined.ContentCopy,
+                icon = Icons.Outlined.LineCopy,
                 label = stringResource(R.string.markup_duplicate_layer),
                 onClick = onDuplicate
             )
         }
         QuickActionPill(
-            icon = if (locked) MaterialIcons.Outlined.Lock else MaterialIcons.Outlined.LockOpen,
+            icon = if (locked) Icons.Outlined.LineLock else Icons.Outlined.LineUnlock,
             label = stringResource(R.string.markup_layer_toggle_lock),
             onClick = onToggleLock
         )
