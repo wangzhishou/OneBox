@@ -89,9 +89,10 @@ import com.wanbaohe.markuplayers.domain.model.MarkupLayer
 import com.wanbaohe.markuplayers.domain.model.NormalizedRect
 import com.wanbaohe.markuplayers.domain.model.ShapeKind
 import com.wanbaohe.markuplayers.domain.model.ShapeSpec
+import com.wanbaohe.markuplayers.presentation.components.LayersDockPanel
 import com.wanbaohe.markuplayers.presentation.components.LayersSheet
 import com.wanbaohe.markuplayers.presentation.components.SheetHeader
-import com.wanbaohe.markuplayers.presentation.components.TextEditDialog
+import com.wanbaohe.markuplayers.presentation.components.TextStylePanel
 import com.wanbaohe.markuplayers.presentation.draw.BrushSettingsDialog
 import com.wanbaohe.markuplayers.presentation.draw.DrawSessionState
 import com.wanbaohe.markuplayers.presentation.export.ExportValidationError
@@ -102,9 +103,10 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.markuplayers.presentation.tools.EditorTool
 import com.wanbaohe.markuplayers.presentation.tools.EditorTools
 import com.wanbaohe.markuplayers.presentation.tools.adjust.AdjustToolSheet
-import com.wanbaohe.markuplayers.presentation.tools.ai.AiToolSheet
+import com.wanbaohe.markuplayers.presentation.tools.ai.AiToolPanel
 import com.wanbaohe.markuplayers.presentation.tools.crop.CropToolScreen
 import com.wanbaohe.markuplayers.presentation.tools.effects.EffectsToolSheet
+import com.wanbaohe.markuplayers.presentation.tools.filter.FilterPanel
 import com.wanbaohe.markuplayers.presentation.tools.mask.MaskToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.shape.ShapeToolSheet
 
@@ -153,13 +155,18 @@ fun EditorScaffold(
     val wideLayout = LocalConfiguration.current.screenWidthDp >= 840
     val sideBarVisible = activeBottomTab == EditorTools.ID_BASIC
     val layersPanelVisible = wideLayout && activeBottomTab == EditorTools.ID_LAYERS
-    val filterPanelVisible = activeBottomTab == EditorTools.ID_FILTER
+    val dockPanelVisible = when (activeBottomTab) {
+        EditorTools.ID_FILTER,
+        EditorTools.ID_AI -> true
+        EditorTools.ID_TEXT_STYLE -> showTextStyleSheet && component.editSessionLayerId != null
+        EditorTools.ID_LAYERS -> !wideLayout
+        else -> false
+    }
     // 「下一个新形状」的默认样式,由形状面板维护,关闭面板后保留
     var shapeDefaultSpec by remember { mutableStateOf(ShapeSpec.default(ShapeKind.Rectangle)) }
     val immersiveModeState = rememberImmersiveModeState()
 
     // 「文字设置」调起:只作用于当前选中的文字图层。
-    // 不再兜底到最上层文字/自动新建——选中图片时静默改到别的文字层是误改来源。
     val openTextStylePanel: () -> Boolean = {
         val target = component.selectedLayer
             ?.takeIf { it.type is LayerType.Text && !it.transform.locked }
@@ -171,6 +178,7 @@ fun EditorScaffold(
                 component.beginTextEditSession(target.id, inPlaceEdit = false)
             }
             showTextStyleSheet = true
+            activeBottomTab = EditorTools.ID_TEXT_STYLE
             true
         }
     }
@@ -179,16 +187,24 @@ fun EditorScaffold(
         when {
             // 底部 Tab 互斥:已是当前 → 清除;否则设为当前(显隐/开关由 activeBottomTab 派生)
             tool.placement == EditorTool.Placement.BottomTab -> {
+                val leavingTextStyle = activeBottomTab == EditorTools.ID_TEXT_STYLE && tool.id != EditorTools.ID_TEXT_STYLE
+                if (leavingTextStyle && !component.editSessionInPlace && component.editSessionLayerId != null) {
+                    component.commitLayerEditSession()
+                    component.setActiveTool(null)
+                    showTextStyleSheet = false
+                }
                 when {
-                    // 「文字设置」Tab(对齐图文卡片):再点当前 Tab = 提交会话并收起
+                    // 「文字设置」Tab:再点当前 Tab = 提交会话并收起
                     tool.id == EditorTools.ID_TEXT_STYLE -> {
                         if (activeBottomTab == tool.id) {
-                            component.commitLayerEditSession()
-                            component.setActiveTool(null)
+                            if (!component.editSessionInPlace) {
+                                component.commitLayerEditSession()
+                                component.setActiveTool(null)
+                            }
+                            showTextStyleSheet = false
                             activeBottomTab = null
                         } else {
-                            // 未选中文字时保持 Tab 不高亮,只提示先选中
-                            if (openTextStylePanel()) activeBottomTab = tool.id
+                            openTextStylePanel()
                         }
                     }
 
@@ -378,7 +394,7 @@ fun EditorScaffold(
                 drawSession = drawSession,
                 sideBarVisible = sideBarVisible && !aiRectSelect,
                 layersPanelVisible = layersPanelVisible && !aiRectSelect,
-                filterPanelVisible = filterPanelVisible && !aiRectSelect,
+                bottomPanelVisible = dockPanelVisible && !aiRectSelect,
                 aiRectSelect = aiRectSelect,
                 aiRect = aiRect,
                 onAiRectChange = { aiRect = it },
@@ -390,16 +406,14 @@ fun EditorScaffold(
                 onOpenBrushSettings = { showBrushSettings = true },
                 onAddImageLayer = { imageLayerPicker.pickImage() },
                 onExpandLayers = { showLayersSheet = true },
-                onOpenFullFilterCatalog = { showFullFilterSheet = true },
-                onOpenEffects = { showEffectsSheet = true },
                 onOpenMask = { showMaskSheet = true },
                 onReplaceImageLayer = { replaceImagePicker.pickImage() },
                 onOpenTextStyle = { openTextStylePanel() },
-                onRequestRasterize = { layerId, filter ->
-                    pendingRasterize = RasterizeRequest(layerId, filter, append = false)
+                onReopenTextStyle = {
+                    showTextStyleSheet = true
+                    activeBottomTab = EditorTools.ID_TEXT_STYLE
                 },
-                onReopenTextStyle = { showTextStyleSheet = true },
-                textStyleSheetVisible = showTextStyleSheet,
+                textStyleSheetVisible = showTextStyleSheet && activeBottomTab == EditorTools.ID_TEXT_STYLE,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -411,7 +425,6 @@ fun EditorScaffold(
                         AiRectActionBar(
                             onCancel = { aiRectSelect = false },
                             onConfirm = {
-                                // 登录/积分预检已在进入框选模式前完成,这里直接执行
                                 component.processAiImage(
                                     op = AiImageOp.Inpainting,
                                     rect = aiRect,
@@ -435,8 +448,83 @@ fun EditorScaffold(
                         EditorBottomBar(
                             component = component,
                             activeBottomTab = activeBottomTab,
+                            panelVisible = dockPanelVisible && !component.isComparing,
                             onToolClick = onToolClick,
-                            onExportClick = { showExportSheet = true }
+                            onExportClick = { showExportSheet = true },
+                            panelContent = { tabId ->
+                                when (tabId) {
+                                    EditorTools.ID_FILTER -> FilterPanel(
+                                        component = component,
+                                        onOpenFullCatalog = { showFullFilterSheet = true },
+                                        onOpenEffects = { showEffectsSheet = true },
+                                        onRequestRasterize = { layerId, filter ->
+                                            pendingRasterize = RasterizeRequest(layerId, filter, append = false)
+                                        },
+                                    )
+
+                                    EditorTools.ID_AI -> AiToolPanel(
+                                        component = component,
+                                        pointsCost = aiImageProcessPointsCost(),
+                                        onLocalCutoutClick = {
+                                            activeBottomTab = null
+                                            component.processLocalCutout()
+                                        },
+                                        onOpClick = {
+                                            activeBottomTab = null
+                                            startAiOp(it)
+                                        },
+                                        onGenerateSubmit = { prompt, edit ->
+                                            if (edit && !component.canAiEdit) {
+                                                AppToastHost.showFailureToast(R.string.studio_ai_edit_unsupported)
+                                                return@AiToolPanel
+                                            }
+                                            ActionUtils.ensureLoginAndCheckPoints(
+                                                source = AI_POINTS_SOURCE,
+                                                point = aiImageProcessPointsCost()
+                                            ) {
+                                                component.setAiGenerationTarget(
+                                                    if (edit) AiGenerationTarget.SelectedLayer else AiGenerationTarget.NewLayer
+                                                )
+                                                component.generateImageLayer(prompt)
+                                                activeBottomTab = null
+                                            }
+                                        },
+                                    )
+
+                                    EditorTools.ID_TEXT_STYLE -> TextStylePanel(
+                                        component = component,
+                                        onConfirm = {
+                                            component.commitLayerEditSession()
+                                            component.setActiveTool(null)
+                                            showTextStyleSheet = false
+                                            activeBottomTab = null
+                                        },
+                                        onCancel = {
+                                            component.cancelLayerEditSession()
+                                            component.setActiveTool(null)
+                                            showTextStyleSheet = false
+                                            activeBottomTab = null
+                                        },
+                                    )
+
+                                    EditorTools.ID_LAYERS -> LayersDockPanel(
+                                        component = component,
+                                        onAddText = {
+                                            activeBottomTab = null
+                                            component.beginTextEditSession()
+                                            component.setActiveTool(EditorTools.ID_TEXT)
+                                        },
+                                        onAddSticker = {
+                                            activeBottomTab = null
+                                            showStickerSheet = true
+                                        },
+                                        onAddImage = {
+                                            activeBottomTab = null
+                                            imageLayerPicker.pickImage()
+                                        },
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -470,26 +558,20 @@ fun EditorScaffold(
     )
 
     LayersSheet(
-        visible = showLayersSheet || (!wideLayout && activeBottomTab == EditorTools.ID_LAYERS),
+        visible = showLayersSheet,
         component = component,
-        onDismiss = {
-            showLayersSheet = false
-            if (activeBottomTab == EditorTools.ID_LAYERS) activeBottomTab = null
-        },
+        onDismiss = { showLayersSheet = false },
         onAddText = {
             showLayersSheet = false
-            activeBottomTab = null
             component.beginTextEditSession()
             component.setActiveTool(EditorTools.ID_TEXT)
         },
         onAddSticker = {
             showLayersSheet = false
-            activeBottomTab = null
             showStickerSheet = true
         },
         onAddImage = {
             showLayersSheet = false
-            activeBottomTab = null
             imageLayerPicker.pickImage()
         }
     )
@@ -551,40 +633,7 @@ fun EditorScaffold(
         canAddTemplates = false
     )
 
-    // AI 处理面板:点底部 AI Tab 直达,自然语言生成/编辑与快捷处理都在一层完成。
-    // 能力卡点击即处理(积分在采用预览结果后才扣,取消预览不扣);
-    // prompt 提交:选中图片图层 = 图生图编辑,未选中 = 文生图新增图层,
-    // 成功直接落图(进 undo,不满意撤销即可),不走预览确认
-    AiToolSheet(
-        visible = activeBottomTab == EditorTools.ID_AI,
-        onDismiss = { if (activeBottomTab == EditorTools.ID_AI) activeBottomTab = null },
-        component = component,
-        pointsCost = aiImageProcessPointsCost(),
-        onLocalCutoutClick = {
-            activeBottomTab = null
-            component.processLocalCutout()
-        },
-        onOpClick = { op ->
-            activeBottomTab = null
-            startAiOp(op)
-        },
-        onGenerateSubmit = { prompt, edit ->
-            if (edit && !component.canAiEdit) {
-                AppToastHost.showFailureToast(R.string.studio_ai_edit_unsupported)
-                return@AiToolSheet
-            }
-            ActionUtils.ensureLoginAndCheckPoints(
-                source = AI_POINTS_SOURCE,
-                point = aiImageProcessPointsCost()
-            ) {
-                component.setAiGenerationTarget(
-                    if (edit) AiGenerationTarget.SelectedLayer else AiGenerationTarget.NewLayer
-                )
-                component.generateImageLayer(prompt)
-                activeBottomTab = null
-            }
-        }
-    )
+
 
     // 文字/形状图层选滤镜的光栅化确认:确定 = 光栅化为图片图层(可撤销)并应用滤镜;取消 = 零副作用
     EnhancedAlertDialog(
@@ -760,29 +809,7 @@ fun EditorScaffold(
         component.setActiveTool(null)
         showTextStyleSheet = false
     }
-    TextEditDialog(
-        component = component,
-        visible = showTextStyleSheet,
-        onConfirm = {
-            component.commitLayerEditSession()
-            component.setActiveTool(null)
-            showTextStyleSheet = false
-        },
-        onCancel = {
-            component.cancelLayerEditSession()
-            component.setActiveTool(null)
-            showTextStyleSheet = false
-        },
-        onDismiss = {
-            // 纯面板会话(选中/Tab 调起):关闭面板 = 提交结算;
-            // 就地编辑会话:仅收起面板,画布上继续就地改文字
-            if (!component.editSessionInPlace) {
-                component.commitLayerEditSession()
-                component.setActiveTool(null)
-            }
-            showTextStyleSheet = false
-        }
-    )
+
 
     // 画笔参数 Dialog:即改即生效,取消/确认均只关窗
     drawSession?.let { session ->

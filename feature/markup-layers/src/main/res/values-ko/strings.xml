@@ -239,4 +239,14 @@
     <string name="markup_text_clear_format">서식 지우기</string>
     <string name="markup_text_size_decrease">글꼴 크기 줄이기</string>
     <string name="markup_text_size_increase">글꼴 크기 늘리기</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">도구 모음 접기</string>
+    <string name="markup_toolbar_expand">도구 모음 펼치기</string>
+    <string name="markup_ai_tab_quick">빠른 처리</string>
+    <string name="markup_ai_tab_generate">AI 생성</string>
+    <string name="markup_text_tab_style">스타일</string>
+    <string name="markup_text_tab_layout">레이아웃</string>
+    <string name="markup_text_tab_effects">효과</string>
+    <string name="markup_layer_tab_properties">속성</string>
 </resources>

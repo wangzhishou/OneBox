@@ -325,4 +325,14 @@
     <string name="markup_tpl_story_headline">记录此刻的\n光影与瞬间</string>
     <string name="markup_tpl_promo_cta">限时特惠 · 立即入手</string>
     <string name="markup_tpl_promo_title">商品核心卖点标题</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">收起工具栏</string>
+    <string name="markup_toolbar_expand">展开工具栏</string>
+    <string name="markup_ai_tab_quick">快捷处理</string>
+    <string name="markup_ai_tab_generate">AI 生成</string>
+    <string name="markup_text_tab_style">样式</string>
+    <string name="markup_text_tab_layout">排版</string>
+    <string name="markup_text_tab_effects">特效</string>
+    <string name="markup_layer_tab_properties">属性</string>
 </resources>

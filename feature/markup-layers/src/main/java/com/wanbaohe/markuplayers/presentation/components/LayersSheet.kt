@@ -19,6 +19,7 @@
 
 package com.wanbaohe.markuplayers.presentation.components
 
+import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,20 +30,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import androidx.compose.material.icons.Icons as MaterialIcons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.GroupWork
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material.icons.outlined.Merge
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +64,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -68,6 +82,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
@@ -75,45 +90,131 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Visibility
 import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
+import com.wanbaohe.base.ui.button.CancelButton
+import com.wanbaohe.base.ui.button.ConfirmButton
+import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.enhanced.press
-import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
+import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
-import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
-import android.net.Uri
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.LayerBlendMode
 import com.wanbaohe.markuplayers.domain.model.LayerType
 import com.wanbaohe.markuplayers.domain.model.MarkupLayer
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
-import com.wanbaohe.base.ui.button.CancelButton
-import com.wanbaohe.base.ui.button.ConfirmButton
 import kotlin.math.roundToInt
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Merge
-import androidx.compose.material.icons.outlined.GroupWork
-import androidx.compose.material.icons.outlined.LinkOff
-import androidx.compose.material.icons.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 
-/** Phone-first layer management; detailed controls stay off the canvas. */
+/**
+ * 手机端非模态图层底栏（挂载于 GlassEditorBottomChrome，无暗色蒙层）：
+ * 采用 [EditorPagedPanel] 分为「图层」与「属性」两页：
+ * - 图层页：单行紧凑图层列表（显隐与锁定并排同行，行高约 48dp）+ 顶部「+」新增入口 + 底部紧凑横向操作条；
+ * - 属性页：当前选中图层的紧凑属性面板（名称/混合模式同行、不透明度、对齐/翻转、像素微调同行、缩放/旋转），
+ *   调参时上方画布实时可见且无遮罩变暗。
+ */
+@Composable
+internal fun LayersDockPanel(
+    component: MarkupLayersComponent,
+    onAddText: () -> Unit,
+    onAddSticker: () -> Unit,
+    onAddImage: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val layersTabLabel = stringResource(R.string.markup_tool_layers)
+    val propertiesTabLabel = stringResource(R.string.markup_layer_tab_properties)
+    val tabs = remember(layersTabLabel, propertiesTabLabel) {
+        listOf(
+            EditorPanelTab(id = "layers", label = layersTabLabel),
+            EditorPanelTab(id = "properties", label = propertiesTabLabel),
+        )
+    }
+    var addMenuVisible by rememberSaveable { mutableStateOf(false) }
+
+    EditorPagedPanel(
+        tabs = tabs,
+        pageHeight = 204.dp,
+        modifier = modifier,
+        trailingHeaderContent = {
+            Box {
+                EnhancedIconButton(
+                    onClick = { addMenuVisible = true },
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.markup_add_layer),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                AddLayerDropdownMenu(
+                    expanded = addMenuVisible,
+                    onDismiss = { addMenuVisible = false },
+                    onAddText = onAddText,
+                    onAddSticker = onAddSticker,
+                    onAddImage = onAddImage,
+                )
+            }
+        },
+    ) { page ->
+        when (page) {
+            0 -> {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    LayerReorderList(
+                        component = component,
+                        maxHeight = 152.dp,
+                        horizontalPadding = 0.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    CompactLayerQuickBar(component = component)
+                }
+            }
+
+            else -> {
+                val selected = component.selectedLayer
+                if (selected != null) {
+                    CompactLayerPropertiesContent(
+                        component = component,
+                        layer = selected,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                    )
+                } else {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.markup_target_background),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Wide-layout expanded modal sheet; reuses the compact single-row layer items and properties. */
 @Composable
 internal fun LayersSheet(
     visible: Boolean,
@@ -156,29 +257,25 @@ internal fun LayersSheet(
                     .padding(bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.studio_layers_multiselect_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                if (component.selectedLayerIds.isNotEmpty()) {
-                    LayerBatchActions(component)
-                }
                 if (component.layers.isEmpty()) {
                     Text(
                         text = stringResource(R.string.markup_layers_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
-                // 背景层在列表内随图层一起拖拽排序
-                LayerReorderList(component = component)
+                LayerReorderList(
+                    component = component,
+                    maxHeight = 240.dp,
+                    horizontalPadding = 16.dp,
+                )
                 component.selectedLayer?.let { layer ->
                     SelectedLayerProperties(component = component, layer = layer)
                 }
-                LayerActionBar(component = component)
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    CompactLayerQuickBar(component = component)
+                }
             }
         }
     )
@@ -211,9 +308,14 @@ internal fun commitLayerReorder(
     component.reorderLayersAndBase(newLayers, newBaseOrder)
 }
 
-/** 可拖拽排序的图层列表,显示倒序(顶层在上),松手时一次性提交新 z 序;背景层在列表底部(默认) */
+/** 可拖拽排序的紧凑图层列表,显示倒序(顶层在上),松手时一次性提交新 z 序 */
 @Composable
-private fun LayerReorderList(component: MarkupLayersComponent) {
+private fun LayerReorderList(
+    component: MarkupLayersComponent,
+    maxHeight: Dp,
+    horizontalPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
     val layers = component.layers
     val baseOrder = component.baseOrder.coerceIn(0, layers.size)
     var displayList by remember(layers, baseOrder) {
@@ -235,56 +337,64 @@ private fun LayerReorderList(component: MarkupLayersComponent) {
             }
         }
     )
-    LazyColumn(
-        state = listState,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .heightIn(max = 288.dp)
-            .padding(horizontal = 16.dp)
-    ) {
-        itemsIndexed(
-            items = displayList,
-            key = { _, entry -> entry.key }
-        ) { _, entry ->
-            ReorderableItem(
-                state = reorderState,
-                key = entry.key
-            ) { isDragging ->
-                val dragHandleModifier = Modifier.longPressDraggableHandle(
-                    onDragStarted = { haptics.longPress() },
-                    onDragStopped = { commitLayerReorder(component, displayList) }
-                )
-                when (entry) {
-                    is LayerListEntry.LayerEntry -> {
-                        val layer = entry.layer
-                        LayerRow(
-                            layer = layer,
-                            layers = layers,
-                            isSelected = layer.id in component.selectedLayerIds,
+    GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
+        LazyColumn(
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(max = maxHeight)
+                .padding(horizontal = horizontalPadding)
+        ) {
+            itemsIndexed(
+                items = displayList,
+                key = { _, entry -> entry.key },
+                contentType = { _, entry ->
+                    when (entry) {
+                        is LayerListEntry.LayerEntry -> "layer_row"
+                        LayerListEntry.BackgroundEntry -> "background_row"
+                    }
+                }
+            ) { _, entry ->
+                ReorderableItem(
+                    state = reorderState,
+                    key = entry.key
+                ) { isDragging ->
+                    val dragHandleModifier = Modifier.longPressDraggableHandle(
+                        onDragStarted = { haptics.longPress() },
+                        onDragStopped = { commitLayerReorder(component, displayList) }
+                    )
+                    when (entry) {
+                        is LayerListEntry.LayerEntry -> {
+                            val layer = entry.layer
+                            LayerRow(
+                                layer = layer,
+                                layers = layers,
+                                isSelected = layer.id in component.selectedLayerIds,
+                                isDragging = isDragging,
+                                dragHandleModifier = dragHandleModifier,
+                                onSelect = {
+                                    if (!layer.transform.locked) component.selectLayer(layer.id)
+                                },
+                                onToggleSelection = { component.toggleLayerSelection(layer.id) },
+                                onToggleVisible = { component.toggleLayerVisible(layer.id) },
+                                onToggleLocked = { component.toggleLayerLocked(layer.id) },
+                            )
+                        }
+
+                        LayerListEntry.BackgroundEntry -> BackgroundTargetRow(
+                            component = component,
                             isDragging = isDragging,
-                            dragHandleModifier = dragHandleModifier,
-                            onSelect = {
-                                if (!layer.transform.locked) component.selectLayer(layer.id)
-                            },
-                            onToggleSelection = { component.toggleLayerSelection(layer.id) },
-                            onToggleVisible = { component.toggleLayerVisible(layer.id) },
-                            onToggleLocked = { component.toggleLayerLocked(layer.id) },
+                            dragHandleModifier = dragHandleModifier
                         )
                     }
-
-                    LayerListEntry.BackgroundEntry -> BackgroundTargetRow(
-                        component = component,
-                        isDragging = isDragging,
-                        dragHandleModifier = dragHandleModifier
-                    )
                 }
             }
         }
     }
 }
 
-/** 背景层行:底图缩略图;可点 = 取消图层选中(滤镜/调节目标回到背景图),无选中时高亮。
- * 支持显隐切换、删除(替换为同尺寸透明底,可撤销)与长按拖拽调整 z 序 */
+/** 紧凑背景层行:单行高度与普通图层对齐 */
 @Composable
 private fun BackgroundTargetRow(
     component: MarkupLayersComponent,
@@ -299,29 +409,33 @@ private fun BackgroundTargetRow(
             .fillMaxWidth()
             .scale(animateFloatAsState(if (isDragging) 1.02f else 1f).value)
             .container(
-                shape = ShapeDefaults.large,
+                shape = ShapeDefaults.default,
                 color = if (isTarget) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else MaterialTheme.colorScheme.surfaceContainerLow,
                 resultPadding = 0.dp
             )
             .clickable { component.selectLayer(null) }
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {
         Picture(
             model = component.displayBitmap,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(40.dp)
+                .size(34.dp)
                 .clip(ShapeDefaults.small)
                 .transparencyChecker()
                 .graphicsLayer { alpha = if (visible) 1f else 0.4f }
         )
         Text(
             text = stringResource(R.string.markup_layer_background),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isTarget) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 8.dp)
@@ -329,27 +443,32 @@ private fun BackgroundTargetRow(
         LayerIconButton(
             icon = if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
-            onClick = component::toggleBaseVisible
+            onClick = component::toggleBaseVisible,
+            buttonSize = 36.dp,
+            iconSize = 18.dp,
         )
         LayerIconButton(
             icon = Icons.Outlined.Delete,
             contentDescription = stringResource(R.string.studio_layers_delete),
-            onClick = component::removeBaseBackground
+            onClick = component::removeBaseBackground,
+            buttonSize = 36.dp,
+            iconSize = 18.dp,
         )
         Box(
-            modifier = dragHandleModifier.size(48.dp),
+            modifier = dragHandleModifier.size(36.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = MaterialIcons.Rounded.DragHandle,
                 contentDescription = stringResource(R.string.markup_drag_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }
 }
 
+/** 单行紧凑图层项：勾选 + 缩略图 + 名称 + 显隐与锁定并排同行 + 拖拽手柄 */
 @Composable
 private fun LayerRow(
     layer: MarkupLayer,
@@ -371,42 +490,40 @@ private fun LayerRow(
             .fillMaxWidth()
             .scale(animateFloatAsState(if (isDragging) 1.02f else 1f).value)
             .container(
-                shape = ShapeDefaults.large,
+                shape = ShapeDefaults.default,
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else MaterialTheme.colorScheme.surfaceContainerLow,
                 resultPadding = 0.dp
             )
             .clickable(enabled = !locked, onClick = onSelect)
-            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
         GlassCheckbox(
             checked = isSelected,
             enabled = !locked,
             onCheckedChange = { onToggleSelection() },
             modifier = Modifier
-                .size(48.dp)
+                .size(36.dp)
                 .semantics { contentDescription = selectDescription }
         )
         LayerThumbnail(
             layer = layer,
+            size = 34.dp,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (locked) {
-                Text(
-                    text = stringResource(R.string.studio_layer_locked),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = displayName,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 4.dp)
+        )
         LayerStateToggles(
             visible = layer.transform.visible,
             locked = locked,
@@ -414,20 +531,20 @@ private fun LayerRow(
             onToggleLocked = onToggleLocked
         )
         Box(
-            modifier = dragHandleModifier.size(48.dp),
+            modifier = dragHandleModifier.size(36.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = MaterialIcons.Rounded.DragHandle,
                 contentDescription = stringResource(R.string.markup_drag_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }
 }
 
-/** 行首的显隐/锁定两个小开关 */
+/** 显隐与锁定水平并排在同一行，避免撑高图层条目 */
 @Composable
 private fun LayerStateToggles(
     visible: Boolean,
@@ -435,14 +552,14 @@ private fun LayerStateToggles(
     onToggleVisible: () -> Unit,
     onToggleLocked: () -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         LayerIconButton(
             icon = if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
-            tint = if (visible) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            buttonSize = 36.dp,
+            iconSize = 18.dp,
         )
         LayerIconButton(
             icon = if (locked) MaterialIcons.Rounded.Lock else MaterialIcons.Rounded.LockOpen,
@@ -450,12 +567,14 @@ private fun LayerStateToggles(
             onClick = onToggleLocked,
             tint = if (locked) {
                 MaterialTheme.colorScheme.onPrimaryContainer
-            } else MaterialTheme.colorScheme.onSurfaceVariant
+            } else MaterialTheme.colorScheme.onSurfaceVariant,
+            buttonSize = 36.dp,
+            iconSize = 18.dp,
         )
     }
 }
 
-/** Only one properties dropdown is present; rows never open nested menus. */
+/** 紧凑混合模式选择胶囊 */
 @Composable
 private fun BlendModeDropdown(
     current: LayerBlendMode,
@@ -470,12 +589,12 @@ private fun BlendModeDropdown(
                 .clip(ShapeDefaults.small)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(enabled = enabled) { expanded = true }
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
             Text(
                 text = blendModeName(current),
-                style = MaterialTheme.typography.labelSmall
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
             )
             Icon(
                 imageVector = MaterialIcons.Rounded.ExpandMore,
@@ -511,252 +630,348 @@ private fun blendModeName(mode: LayerBlendMode): String = when (mode) {
     LayerBlendMode.Lighten -> stringResource(R.string.studio_blend_lighten)
 }
 
+/** 合并后的单行横向图层快捷操作条（复制/删除/编组/解组/向下合并/上移/下移） */
 @Composable
-private fun LayerBatchActions(component: MarkupLayersComponent) {
-    val selected = component.layers.filter { it.id in component.selectedLayerIds }
-    val editable = selected.filterNot { it.transform.locked }
-    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-        Text(
-            text = stringResource(R.string.studio_layers_selected, selected.size),
-            style = MaterialTheme.typography.labelLarge
+private fun CompactLayerQuickBar(component: MarkupLayersComponent) {
+    val layers = component.layers
+    val selectedList = layers.filter { it.id in component.selectedLayerIds }
+    val editable = selectedList.filterNot { it.transform.locked }
+    val selectedIndex = layers.indexOfFirst { it.id == component.selectedLayerId }
+    val primary = layers.getOrNull(selectedIndex)
+    val canModifyPrimary = primary != null && !primary.transform.locked
+    val canMergeDown = canModifyPrimary && layers.take(selectedIndex).any { it.transform.visible }
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        CompactActionChip(
+            icon = Icons.Rounded.ContentCopy,
+            label = stringResource(R.string.studio_layers_duplicate),
+            enabled = editable.isNotEmpty(),
+            onClick = component::duplicateSelectedLayers,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState())
-        ) {
-            LayerActionButton(
-                icon = Icons.Rounded.ContentCopy,
-                labelRes = R.string.studio_layers_duplicate,
-                enabled = editable.isNotEmpty(),
-                onClick = component::duplicateSelectedLayers
-            )
-            LayerActionButton(
-                icon = Icons.Outlined.Delete,
-                labelRes = R.string.studio_layers_delete,
-                enabled = editable.isNotEmpty(),
-                onClick = component::removeSelectedLayers
-            )
-            LayerActionButton(
-                icon = MaterialIcons.Outlined.GroupWork,
-                labelRes = R.string.studio_layers_group,
-                enabled = editable.size > 1,
-                onClick = component::groupSelectedLayers
-            )
-            LayerActionButton(
-                icon = MaterialIcons.Outlined.LinkOff,
-                labelRes = R.string.studio_layers_ungroup,
-                enabled = editable.any { it.groupId != null },
-                onClick = component::ungroupSelectedLayers
-            )
-        }
+        CompactActionChip(
+            icon = Icons.Outlined.Delete,
+            label = stringResource(R.string.studio_layers_delete),
+            enabled = editable.isNotEmpty(),
+            onClick = component::removeSelectedLayers,
+        )
+        CompactActionChip(
+            icon = MaterialIcons.Outlined.Merge,
+            label = stringResource(R.string.markup_merge_layer),
+            enabled = canMergeDown,
+            onClick = { primary?.let { component.mergeLayerDown(it.id) } },
+        )
+        CompactActionChip(
+            icon = MaterialIcons.Outlined.KeyboardArrowUp,
+            label = stringResource(R.string.markup_move_layer_up),
+            enabled = canModifyPrimary && selectedIndex < layers.lastIndex,
+            onClick = { primary?.let { component.moveLayerUp(it.id) } },
+        )
+        CompactActionChip(
+            icon = MaterialIcons.Outlined.KeyboardArrowDown,
+            label = stringResource(R.string.markup_move_layer_down),
+            enabled = canModifyPrimary && selectedIndex > 0,
+            onClick = { primary?.let { component.moveLayerDown(it.id) } },
+        )
+        CompactActionChip(
+            icon = MaterialIcons.Outlined.GroupWork,
+            label = stringResource(R.string.studio_layers_group),
+            enabled = editable.size > 1,
+            onClick = component::groupSelectedLayers,
+        )
+        CompactActionChip(
+            icon = MaterialIcons.Outlined.LinkOff,
+            label = stringResource(R.string.studio_layers_ungroup),
+            enabled = editable.any { it.groupId != null },
+            onClick = component::ungroupSelectedLayers,
+        )
+    }
+}
+
+@Composable
+private fun CompactActionChip(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val contentColor = if (enabled) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .clip(ShapeDefaults.small)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
 private fun SelectedLayerProperties(component: MarkupLayersComponent, layer: MarkupLayer) {
     var expanded by rememberSaveable(layer.id) { mutableStateOf(false) }
-    var showRename by rememberSaveable(layer.id) { mutableStateOf(false) }
-    var name by rememberSaveable(layer.id) { mutableStateOf("") }
-    var nudgeStep by rememberSaveable { mutableStateOf(1) }
-    val displayName = layerDisplayName(layer, component.layers)
-    val enabled = !layer.transform.locked
-    DisposableEffect(layer.id) {
-        onDispose { component.endLayerTransformChange() }
-    }
-
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(horizontal = 16.dp)
     ) {
         TextButton(
             onClick = { expanded = !expanded },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.studio_layer_properties))
             Icon(
                 imageVector = if (expanded) MaterialIcons.Outlined.KeyboardArrowUp
                 else MaterialIcons.Outlined.KeyboardArrowDown,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         if (expanded) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(
-                    enabled = enabled,
-                    onClick = {
-                        name = displayName
-                        showRename = true
-                    }
-                ) {
-                    Text(stringResource(R.string.studio_layer_rename))
-                }
-            }
-            if (layer.type is LayerType.Image) {
-                val replacePicker = rememberImagePicker { uri: Uri ->
-                    component.replaceImageLayerAsset(layer.id, uri)
-                }
-                TextButton(
-                    enabled = enabled,
-                    onClick = { replacePicker.pickImage() },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(R.string.studio_layer_replace_image))
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.markup_layer_opacity),
-                    style = MaterialTheme.typography.labelMedium
-                )
-                LayerOpacitySlider(
-                    alpha = layer.transform.alpha,
-                    enabled = enabled,
-                    onDragStart = component::beginLayerAlphaChange,
-                    onAlphaChange = { component.updateLayerAlphaTransient(layer.id, it) },
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                )
-                Text(
-                    text = stringResource(R.string.studio_percent, (layer.transform.alpha * 100).roundToInt()),
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.markup_layer_blend_mode),
-                    style = MaterialTheme.typography.labelMedium
-                )
-                BlendModeDropdown(
-                    current = layer.transform.blendMode,
-                    enabled = enabled,
-                    onChange = { component.setLayerBlendMode(layer.id, it) }
-                )
-            }
-            Text(
-                text = stringResource(R.string.studio_layer_align),
-                style = MaterialTheme.typography.labelLarge
-            )
-            Row {
-                TextButton(
-                    enabled = enabled,
-                    onClick = { component.alignLayer(layer.id, horizontal = true, position = 0.5f) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.studio_layer_align_x)) }
-                TextButton(
-                    enabled = enabled,
-                    onClick = { component.alignLayer(layer.id, horizontal = false, position = 0.5f) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.studio_layer_align_y)) }
-            }
-            Text(
-                text = stringResource(R.string.studio_layer_nudge),
-                style = MaterialTheme.typography.labelLarge
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                listOf(1, 10).forEach { step ->
-                    EnhancedChip(
-                        selected = nudgeStep == step,
-                        onClick = { nudgeStep = step },
-                        selectedColor = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text(stringResource(R.string.studio_layer_nudge_step, step)) }
-                }
-                Spacer(Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-                LayerIconButton(
-                    icon = MaterialIcons.Outlined.KeyboardArrowLeft,
-                    contentDescription = stringResource(R.string.studio_layer_nudge_left),
-                    enabled = enabled,
-                    onClick = { component.nudgeLayer(layer.id, -nudgeStep, 0) }
-                )
-                LayerIconButton(
-                    icon = MaterialIcons.Outlined.KeyboardArrowUp,
-                    contentDescription = stringResource(R.string.studio_layer_nudge_up),
-                    enabled = enabled,
-                    onClick = { component.nudgeLayer(layer.id, 0, -nudgeStep) }
-                )
-                LayerIconButton(
-                    icon = MaterialIcons.Outlined.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.studio_layer_nudge_down),
-                    enabled = enabled,
-                    onClick = { component.nudgeLayer(layer.id, 0, nudgeStep) }
-                )
-                LayerIconButton(
-                    icon = MaterialIcons.Outlined.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.studio_layer_nudge_right),
-                    enabled = enabled,
-                    onClick = { component.nudgeLayer(layer.id, nudgeStep, 0) }
-                )
-            }
-            Row {
-                TextButton(
-                    enabled = enabled,
-                    onClick = { component.flipLayer(layer.id, horizontal = true) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.markup_crop_flip_horizontal)) }
-                TextButton(
-                    enabled = enabled,
-                    onClick = { component.flipLayer(layer.id, horizontal = false) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.markup_crop_flip_vertical)) }
-            }
-            TransformPropertySlider(
-                label = stringResource(R.string.studio_layer_scale_label),
-                valueText = stringResource(R.string.studio_scale_value, layer.transform.scale),
-                value = layer.transform.scale.coerceIn(0.1f, 10f),
-                valueRange = 0.1f..10f,
-                enabled = enabled,
-                onStart = component::beginLayerTransformChange,
-                onChange = {
-                    component.updateLayerTransformTransient(layer.id, layer.transform.copy(scale = it))
-                },
-                onEnd = {
-                    component.layers.firstOrNull { it.id == layer.id }?.let {
-                        component.updateLayerTransformTransient(it.id, component.snapLayerTransform(it.transform))
-                    }
-                    component.endLayerTransformChange()
-                }
-            )
-            val rotation = ((layer.transform.rotation + 180f) % 360f + 360f) % 360f - 180f
-            TransformPropertySlider(
-                label = stringResource(R.string.studio_layer_rotation_label),
-                valueText = stringResource(R.string.studio_degrees_value, rotation),
-                value = rotation,
-                valueRange = -180f..180f,
-                enabled = enabled,
-                onStart = component::beginLayerTransformChange,
-                onChange = {
-                    component.updateLayerTransformTransient(layer.id, layer.transform.copy(rotation = it))
-                },
-                onEnd = {
-                    component.layers.firstOrNull { it.id == layer.id }?.let {
-                        component.updateLayerTransformTransient(it.id, component.snapLayerTransform(it.transform))
-                    }
-                    component.endLayerTransformChange()
-                }
-            )
-            Text(
-                text = stringResource(R.string.studio_layer_transform_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            CompactLayerPropertiesContent(component = component, layer = layer)
         }
     }
+}
+
+/** 紧凑图层属性正文：横向合并同类项，减少纵向占用 */
+@Composable
+private fun CompactLayerPropertiesContent(
+    component: MarkupLayersComponent,
+    layer: MarkupLayer,
+    modifier: Modifier = Modifier,
+) {
+    var showRename by rememberSaveable(layer.id) { mutableStateOf(false) }
+    var name by rememberSaveable(layer.id) { mutableStateOf("") }
+    var nudgeStep by rememberSaveable { mutableIntStateOf(1) }
+    val displayName = layerDisplayName(layer, component.layers)
+    val enabled = !layer.transform.locked
+    val replacePicker = rememberImagePicker { uri: Uri ->
+        component.replaceImageLayerAsset(layer.id, uri)
+    }
+
+    DisposableEffect(layer.id) {
+        onDispose { component.endLayerTransformChange() }
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        // 第 1 行：图层名 + 重命名图标 + (图片替换) + 混合模式胶囊 合并为一行
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            LayerIconButton(
+                icon = MaterialIcons.Outlined.Edit,
+                contentDescription = stringResource(R.string.studio_layer_rename),
+                enabled = enabled,
+                buttonSize = 34.dp,
+                iconSize = 18.dp,
+                onClick = {
+                    name = displayName
+                    showRename = true
+                },
+            )
+            if (layer.type is LayerType.Image) {
+                LayerIconButton(
+                    icon = MaterialIcons.Outlined.Image,
+                    contentDescription = stringResource(R.string.studio_layer_replace_image),
+                    enabled = enabled,
+                    buttonSize = 34.dp,
+                    iconSize = 18.dp,
+                    onClick = { replacePicker.pickImage() },
+                )
+            }
+            BlendModeDropdown(
+                current = layer.transform.blendMode,
+                enabled = enabled,
+                onChange = { component.setLayerBlendMode(layer.id, it) },
+            )
+        }
+
+        // 第 2 行：不透明度
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(R.string.markup_layer_opacity),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(min = 52.dp),
+            )
+            LayerOpacitySlider(
+                alpha = layer.transform.alpha,
+                enabled = enabled,
+                onDragStart = component::beginLayerAlphaChange,
+                onAlphaChange = { component.updateLayerAlphaTransient(layer.id, it) },
+                modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+            )
+            Text(
+                text = stringResource(R.string.studio_percent, (layer.transform.alpha * 100).roundToInt()),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.widthIn(min = 38.dp),
+            )
+        }
+
+        // 第 3 行：对齐与翻转 横向滚条合并为一行
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+        ) {
+            CompactTextPill(
+                label = stringResource(R.string.studio_layer_align_x),
+                enabled = enabled,
+                onClick = { component.alignLayer(layer.id, horizontal = true, position = 0.5f) },
+            )
+            CompactTextPill(
+                label = stringResource(R.string.studio_layer_align_y),
+                enabled = enabled,
+                onClick = { component.alignLayer(layer.id, horizontal = false, position = 0.5f) },
+            )
+            CompactTextPill(
+                label = stringResource(R.string.markup_crop_flip_horizontal),
+                enabled = enabled,
+                onClick = { component.flipLayer(layer.id, horizontal = true) },
+            )
+            CompactTextPill(
+                label = stringResource(R.string.markup_crop_flip_vertical),
+                enabled = enabled,
+                onClick = { component.flipLayer(layer.id, horizontal = false) },
+            )
+        }
+
+        // 第 4 行：步长切换 (1px / 10px) + 四方向微调 合并为一行
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            listOf(1, 10).forEach { step ->
+                val selected = nudgeStep == step
+                Text(
+                    text = stringResource(R.string.studio_layer_nudge_step, step),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(ShapeDefaults.small)
+                        .background(
+                            if (selected) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else MaterialTheme.colorScheme.surfaceContainer
+                        )
+                        .clickable { nudgeStep = step }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            LayerIconButton(
+                icon = MaterialIcons.Outlined.KeyboardArrowLeft,
+                contentDescription = stringResource(R.string.studio_layer_nudge_left),
+                enabled = enabled,
+                buttonSize = 36.dp,
+                iconSize = 18.dp,
+                onClick = { component.nudgeLayer(layer.id, -nudgeStep, 0) },
+            )
+            LayerIconButton(
+                icon = MaterialIcons.Outlined.KeyboardArrowUp,
+                contentDescription = stringResource(R.string.studio_layer_nudge_up),
+                enabled = enabled,
+                buttonSize = 36.dp,
+                iconSize = 18.dp,
+                onClick = { component.nudgeLayer(layer.id, 0, -nudgeStep) },
+            )
+            LayerIconButton(
+                icon = MaterialIcons.Outlined.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.studio_layer_nudge_down),
+                enabled = enabled,
+                buttonSize = 36.dp,
+                iconSize = 18.dp,
+                onClick = { component.nudgeLayer(layer.id, 0, nudgeStep) },
+            )
+            LayerIconButton(
+                icon = MaterialIcons.Outlined.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.studio_layer_nudge_right),
+                enabled = enabled,
+                buttonSize = 36.dp,
+                iconSize = 18.dp,
+                onClick = { component.nudgeLayer(layer.id, nudgeStep, 0) },
+            )
+        }
+
+        // 第 5 & 6 行：缩放与旋转单行滑杆
+        CompactTransformSlider(
+            label = stringResource(R.string.studio_layer_scale_label),
+            valueText = stringResource(R.string.studio_scale_value, layer.transform.scale),
+            value = layer.transform.scale.coerceIn(0.1f, 10f),
+            valueRange = 0.1f..10f,
+            enabled = enabled,
+            onStart = component::beginLayerTransformChange,
+            onChange = {
+                component.updateLayerTransformTransient(layer.id, layer.transform.copy(scale = it))
+            },
+            onEnd = {
+                component.layers.firstOrNull { it.id == layer.id }?.let {
+                    component.updateLayerTransformTransient(it.id, component.snapLayerTransform(it.transform))
+                }
+                component.endLayerTransformChange()
+            },
+        )
+        val rotation = ((layer.transform.rotation + 180f) % 360f + 360f) % 360f - 180f
+        CompactTransformSlider(
+            label = stringResource(R.string.studio_layer_rotation_label),
+            valueText = stringResource(R.string.studio_degrees_value, rotation),
+            value = rotation,
+            valueRange = -180f..180f,
+            enabled = enabled,
+            onStart = component::beginLayerTransformChange,
+            onChange = {
+                component.updateLayerTransformTransient(layer.id, layer.transform.copy(rotation = it))
+            },
+            onEnd = {
+                component.layers.firstOrNull { it.id == layer.id }?.let {
+                    component.updateLayerTransformTransient(it.id, component.snapLayerTransform(it.transform))
+                }
+                component.endLayerTransformChange()
+            },
+        )
+    }
+
     EnhancedAlertDialog(
         visible = showRename,
         onDismissRequest = { showRename = false },
@@ -790,7 +1005,28 @@ private fun SelectedLayerProperties(component: MarkupLayersComponent, layer: Mar
 }
 
 @Composable
-private fun TransformPropertySlider(
+private fun CompactTextPill(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (enabled) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+        maxLines = 1,
+        modifier = Modifier
+            .clip(ShapeDefaults.small)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun CompactTransformSlider(
     label: String,
     valueText: String,
     value: Float,
@@ -801,11 +1037,17 @@ private fun TransformPropertySlider(
     onEnd: () -> Unit,
 ) {
     var dragging by remember { mutableStateOf(false) }
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-            Text(text = valueText, style = MaterialTheme.typography.labelMedium)
-        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = 52.dp),
+        )
         EnhancedSlider(
             value = value,
             enabled = enabled,
@@ -821,80 +1063,15 @@ private fun TransformPropertySlider(
                 dragging = false
                 onEnd()
             },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
         )
-    }
-}
-
-/** Z-order controls operate on the primary layer; batch actions are separate. */
-@Composable
-private fun LayerActionBar(
-    component: MarkupLayersComponent,
-) {
-    val layers = component.layers
-    val selectedIndex = layers.indexOfFirst { it.id == component.selectedLayerId }
-    val selected = layers.getOrNull(selectedIndex)
-    val canModify = selected != null && !selected.transform.locked
-    val canMergeDown = canModify && layers.take(selectedIndex).any { it.transform.visible }
-
-    Row(
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-    ) {
-        LayerActionButton(
-            icon = MaterialIcons.Outlined.Merge,
-            labelRes = R.string.markup_merge_layer,
-            enabled = canMergeDown,
-            onClick = { selected?.let { component.mergeLayerDown(it.id) } }
-        )
-        LayerActionButton(
-            icon = MaterialIcons.Outlined.KeyboardArrowUp,
-            labelRes = R.string.markup_move_layer_up,
-            enabled = canModify && selectedIndex < layers.lastIndex,
-            onClick = { selected?.let { component.moveLayerUp(it.id) } }
-        )
-        LayerActionButton(
-            icon = MaterialIcons.Outlined.KeyboardArrowDown,
-            labelRes = R.string.markup_move_layer_down,
-            enabled = canModify && selectedIndex > 0,
-            onClick = { selected?.let { component.moveLayerDown(it.id) } }
-        )
-    }
-}
-
-@Composable
-private fun LayerActionButton(
-    icon: ImageVector,
-    labelRes: Int,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val contentColor = if (enabled) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .clip(ShapeDefaults.default)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(labelRes),
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.height(2.dp))
         Text(
-            text = stringResource(labelRes),
+            text = valueText,
             style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
-            maxLines = 1
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = 38.dp),
         )
     }
 }

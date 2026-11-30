@@ -283,10 +283,12 @@ internal fun LayerIconButton(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     enabled: Boolean = true,
+    buttonSize: Dp = 44.dp,
+    iconSize: Dp = 20.dp,
 ) {
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(buttonSize)
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -295,7 +297,7 @@ internal fun LayerIconButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = if (enabled) tint else tint.copy(alpha = 0.4f),
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(iconSize)
         )
     }
 }
