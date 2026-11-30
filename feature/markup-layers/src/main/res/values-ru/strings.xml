@@ -239,4 +239,14 @@
     <string name="markup_text_clear_format">Очистить форматирование</string>
     <string name="markup_text_size_decrease">Уменьшить размер шрифта</string>
     <string name="markup_text_size_increase">Увеличить размер шрифта</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">Свернуть панель</string>
+    <string name="markup_toolbar_expand">Развернуть панель</string>
+    <string name="markup_ai_tab_quick">Быстро</string>
+    <string name="markup_ai_tab_generate">Создать</string>
+    <string name="markup_text_tab_style">Стиль</string>
+    <string name="markup_text_tab_layout">Макет</string>
+    <string name="markup_text_tab_effects">Эффекты</string>
+    <string name="markup_layer_tab_properties">Свойства</string>
 </resources>

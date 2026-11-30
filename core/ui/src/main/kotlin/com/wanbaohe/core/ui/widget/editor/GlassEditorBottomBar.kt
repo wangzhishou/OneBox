@@ -84,9 +84,10 @@ fun GlassEditorBottomChrome(
     trailingAction: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     maxPanelHeight: Dp = 240.dp,
+    panelVisible: Boolean = activeTabId != null,
     panelContent: (@Composable (tabId: String) -> Unit)? = null,
 ) {
-    val showPanel = activeTabId != null && panelContent != null
+    val showPanel = panelVisible && activeTabId != null && panelContent != null
 
     Column(
         modifier = modifier

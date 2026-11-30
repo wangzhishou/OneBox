@@ -239,4 +239,14 @@
     <string name="markup_text_clear_format">Hapus format</string>
     <string name="markup_text_size_decrease">Perkecil ukuran font</string>
     <string name="markup_text_size_increase">Perbesar ukuran font</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">Ciutkan bilah</string>
+    <string name="markup_toolbar_expand">Luaskan bilah</string>
+    <string name="markup_ai_tab_quick">Cepat</string>
+    <string name="markup_ai_tab_generate">Buat</string>
+    <string name="markup_text_tab_style">Gaya</string>
+    <string name="markup_text_tab_layout">Tata letak</string>
+    <string name="markup_text_tab_effects">Efek</string>
+    <string name="markup_layer_tab_properties">Properti</string>
 </resources>

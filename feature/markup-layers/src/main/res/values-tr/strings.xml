@@ -239,4 +239,14 @@
     <string name="markup_text_clear_format">Biçimi temizle</string>
     <string name="markup_text_size_decrease">Yazı tipi boyutunu küçült</string>
     <string name="markup_text_size_increase">Yazı tipi boyutunu büyüt</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">Çubuğu daralt</string>
+    <string name="markup_toolbar_expand">Çubuğu genişlet</string>
+    <string name="markup_ai_tab_quick">Hızlı</string>
+    <string name="markup_ai_tab_generate">Oluştur</string>
+    <string name="markup_text_tab_style">Stil</string>
+    <string name="markup_text_tab_layout">Düzen</string>
+    <string name="markup_text_tab_effects">Efektler</string>
+    <string name="markup_layer_tab_properties">Özellikler</string>
 </resources>

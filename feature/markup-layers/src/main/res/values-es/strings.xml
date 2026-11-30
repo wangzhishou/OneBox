@@ -239,4 +239,14 @@
     <string name="markup_text_clear_format">Borrar formato</string>
     <string name="markup_text_size_decrease">Reducir tamaño de fuente</string>
     <string name="markup_text_size_increase">Aumentar tamaño de fuente</string>
+
+    <!-- 非模态交互与折叠栏 -->
+    <string name="markup_toolbar_collapse">Contraer barra</string>
+    <string name="markup_toolbar_expand">Expandir barra</string>
+    <string name="markup_ai_tab_quick">Rápido</string>
+    <string name="markup_ai_tab_generate">Generar</string>
+    <string name="markup_text_tab_style">Estilo</string>
+    <string name="markup_text_tab_layout">Diseño</string>
+    <string name="markup_text_tab_effects">Efectos</string>
+    <string name="markup_layer_tab_properties">Propiedades</string>
 </resources>

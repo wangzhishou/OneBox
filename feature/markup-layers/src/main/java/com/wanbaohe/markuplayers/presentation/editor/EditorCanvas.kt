@@ -91,11 +91,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOut
 import com.wanbaohe.core.ui.widget.editor.BoxResizeConfig
+import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.EditorViewportState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.LayerType
@@ -114,7 +112,6 @@ import com.wanbaohe.markuplayers.presentation.tools.EditorTool
 import com.wanbaohe.markuplayers.presentation.tools.EditorTools
 import com.wanbaohe.markuplayers.presentation.tools.adjust.toColorMatrixValues
 import com.wanbaohe.markuplayers.presentation.tools.ai.AiRectSelectOverlay
-import com.wanbaohe.markuplayers.presentation.tools.filter.FilterPanel
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -273,7 +270,7 @@ internal fun EditorCanvas(
     drawSession: DrawSessionState?,
     sideBarVisible: Boolean,
     layersPanelVisible: Boolean,
-    filterPanelVisible: Boolean,
+    bottomPanelVisible: Boolean,
     aiRectSelect: Boolean,
     aiRect: NormalizedRect,
     onAiRectChange: (NormalizedRect) -> Unit,
@@ -282,12 +279,9 @@ internal fun EditorCanvas(
     onOpenBrushSettings: () -> Unit,
     onAddImageLayer: () -> Unit,
     onExpandLayers: () -> Unit,
-    onOpenFullFilterCatalog: () -> Unit,
-    onOpenEffects: () -> Unit,
     onOpenMask: () -> Unit,
     onReplaceImageLayer: () -> Unit,
     onOpenTextStyle: () -> Unit,
-    onRequestRasterize: (layerId: String, filter: UiFilter<*>) -> Unit,
     onReopenTextStyle: () -> Unit = {},
     textStyleSheetVisible: Boolean = false,
     modifier: Modifier = Modifier,
@@ -533,18 +527,25 @@ internal fun EditorCanvas(
             }
         }
 
+        var topBarExpanded by rememberSaveable { mutableStateOf(true) }
         if (!drawMode && !aiRectSelect && immersiveModeState.isUiVisible) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
             ) {
-                ZoomCapsule(
-                    viewport = viewport,
-                    fittedSourceScale = fittedSourceScale,
-                    component = component
-                )
-                Spacer(Modifier.width(4.dp))
-                CompareButton(component = component)
+                CollapsibleFloatingBar(
+                    expanded = topBarExpanded,
+                    onExpandedChange = { topBarExpanded = it },
+                    expandContentDescription = stringResource(R.string.markup_toolbar_expand),
+                    collapseContentDescription = stringResource(R.string.markup_toolbar_collapse),
+                ) {
+                    ZoomCapsule(
+                        viewport = viewport,
+                        fittedSourceScale = fittedSourceScale,
+                        component = component
+                    )
+                    CompareButton(component = component)
+                }
                 if (component.editSessionLayerId != null && !textStyleSheetVisible) {
                     Spacer(Modifier.width(4.dp))
                     EnhancedIconButton(onClick = onReopenTextStyle) {
@@ -570,7 +571,7 @@ internal fun EditorCanvas(
 
         val selectedForQuickBar = component.selectedLayer
         val showQuickLayerBar = immersiveModeState.isUiVisible && !drawMode && !aiRectSelect &&
-            !filterPanelVisible && !component.isComparing &&
+            !bottomPanelVisible && !component.isComparing &&
             component.editSessionLayerId == null && selectedForQuickBar != null
         AnimatedVisibility(
             visible = showQuickLayerBar,
@@ -594,19 +595,6 @@ internal fun EditorCanvas(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
-        }
-
-        AnimatedVisibility(
-            visible = immersiveModeState.isUiVisible && !drawMode && filterPanelVisible && !component.isComparing,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            FilterPanel(
-                component = component,
-                onOpenFullCatalog = onOpenFullFilterCatalog,
-                onOpenEffects = onOpenEffects,
-                onRequestRasterize = onRequestRasterize,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
         }
 
         AnimatedVisibility(
@@ -691,17 +679,11 @@ private fun ZoomCapsule(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .glassBackground(
-                style = GlassStyle.None,
-                shape = ShapeDefaults.circle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            )
-            .padding(horizontal = 2.dp)
     ) {
         EnhancedIconButton(
             onClick = { viewport.zoomTo(scale - ZOOM_STEP) },
             enabled = scale > viewport.minScale,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineZoomOut,
@@ -711,7 +693,7 @@ private fun ZoomCapsule(
         }
         EnhancedIconButton(
             onClick = viewport::fit,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = MaterialIcons.Outlined.FitScreen,
@@ -722,7 +704,7 @@ private fun ZoomCapsule(
         EnhancedIconButton(
             onClick = { viewport.zoomTo(actualScale) },
             enabled = actualAvailable,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = MaterialIcons.Outlined.ZoomOutMap,
@@ -733,7 +715,7 @@ private fun ZoomCapsule(
         EnhancedIconButton(
             onClick = { viewport.zoomTo(scale + ZOOM_STEP) },
             enabled = scale < viewport.maxScale,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineZoomIn,
@@ -750,7 +732,7 @@ private fun ZoomCapsule(
         EnhancedIconButton(
             onClick = component::undo,
             enabled = component.canUndo,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineUndo,
@@ -761,7 +743,7 @@ private fun ZoomCapsule(
         EnhancedIconButton(
             onClick = component::redo,
             enabled = component.canRedo,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(40.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineRedo,
@@ -785,12 +767,7 @@ private fun CompareButton(component: MarkupLayersComponent) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(48.dp)
-            .glassBackground(
-                style = GlassStyle.None,
-                shape = ShapeDefaults.circle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            )
+            .size(40.dp)
             .semantics {
                 contentDescription = description
                 stateDescription = previewState

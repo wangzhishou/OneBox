@@ -21,10 +21,8 @@ package com.wanbaohe.markuplayers.presentation.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,7 +32,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons as MaterialIcons
@@ -77,6 +74,8 @@ import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
+import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
+import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -339,53 +338,49 @@ internal fun EditorSideBar(
     }
 }
 
-/** 底部主 Tab 栏:Tab 区窄屏可横滑、宽屏按可用宽度均分;「保存」固定右端 */
+/** 底部主 Tab 栏：复用公共 [GlassEditorBottomChrome]，统一承接滤镜/AI/文字样式/图层非模态面板 */
 @Composable
 internal fun EditorBottomBar(
     component: MarkupLayersComponent,
     activeBottomTab: String?,
+    panelVisible: Boolean,
     onToolClick: (EditorTool) -> Unit,
     onExportClick: () -> Unit,
+    panelContent: @Composable (tabId: String) -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-    ) {
-        BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            val tabs = EditorTools.bottomTab
-            val itemWidth = maxOf(TAB_ITEM_MIN_WIDTH, maxWidth / tabs.size)
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                tabs.forEach { tool ->
-                    EditorToolItem(
-                        tool = tool,
-                        isActive = activeBottomTab == tool.id,
-                        onClick = { onToolClick(tool) },
-                        modifier = Modifier.width(itemWidth)
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        if (component.isBackgroundHandoff) {
-            ConfirmButton(
-                text = stringResource(R.string.markup_use_as_card_background),
-                enabled = component.hasImage && !component.isSaving,
-                onClick = component::completeBackgroundHandoff
-            )
-        } else {
-            ConfirmButton(
-                text = stringResource(R.string.studio_export_image),
-                onClick = onExportClick
-            )
-        }
+    val tools = EditorTools.bottomTab
+    val tabs = tools.map { tool ->
+        GlassEditorTab(
+            id = tool.id,
+            label = stringResource(tool.titleRes),
+            icon = tool.icon,
+        )
     }
+    GlassEditorBottomChrome(
+        tabs = tabs,
+        activeTabId = activeBottomTab,
+        onTabClick = { tabId ->
+            tools.firstOrNull { it.id == tabId }?.let(onToolClick)
+        },
+        trailingAction = {
+            if (component.isBackgroundHandoff) {
+                ConfirmButton(
+                    text = stringResource(R.string.markup_use_as_card_background),
+                    enabled = component.hasImage && !component.isSaving,
+                    onClick = component::completeBackgroundHandoff
+                )
+            } else {
+                ConfirmButton(
+                    text = stringResource(R.string.studio_export_image),
+                    onClick = onExportClick
+                )
+            }
+        },
+        maxPanelHeight = 280.dp,
+        panelVisible = panelVisible,
+        panelContent = panelContent,
+    )
 }
-
-private val TAB_ITEM_MIN_WIDTH = 64.dp
 
 @Composable
 internal fun DrawModeActionBar(
