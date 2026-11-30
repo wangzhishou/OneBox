@@ -80,22 +80,27 @@ fun FilterStrip(
     modifier: Modifier = Modifier,
     title: String? = null,
     action: @Composable (() -> Unit)? = null,
+    drawContainer: Boolean = true,
 ) {
     val previewData = LocalFilterPreviewModelProvider.current.preview.data
     val sourceHash = previewData.hashCode()
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
+    val containerModifier = if (drawContainer) {
+        Modifier
             .glassBackground(
                 style = GlassStyle.None,
                 shape = ShapeDefaults.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
-            // 吞掉卡片空白处的点按，避免穿透成画布的「点空白取消选择」。
             .pointerInput(Unit) { detectTapGestures { } }
-            // 外层贴齐屏幕两侧，缩进放到内容层。
             .padding(horizontal = 12.dp, vertical = 10.dp)
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(containerModifier)
     ) {
         if (title != null || action != null) {
             Row(

@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -153,7 +154,7 @@ internal fun TextStylePanel(
 
     EditorPagedPanel(
         tabs = tabs,
-        pageHeight = 136.dp,
+        pageHeight = 144.dp,
         userScrollEnabled = false,
         modifier = modifier,
         trailingHeaderContent = if (component.editSessionInPlace) {
@@ -255,10 +256,11 @@ private fun FontAndColorPage(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .height(38.dp)
                 .clip(ShapeDefaults.small)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(onClick = onPickFont)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp),
         ) {
             Text(
                 text = stringResource(R.string.markup_text_font),
@@ -486,16 +488,10 @@ private fun CompactOptionPill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelSmall,
-        color = if (selected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        maxLines = 1,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
+            .height(36.dp)
             .clip(ShapeDefaults.small)
             .background(
                 if (selected) {
@@ -505,8 +501,20 @@ private fun CompactOptionPill(
                 }
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    )
+            .padding(horizontal = 14.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable
@@ -518,7 +526,9 @@ private fun CompactSliderRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(38.dp),
     ) {
         EnhancedSlider(
             value = value,
@@ -613,8 +623,10 @@ private fun AlignmentBar(
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .height(38.dp)
             .clip(ShapeDefaults.default)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(3.dp),
@@ -636,6 +648,7 @@ private fun AlignmentBar(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
+                    .height(32.dp)
                     .clip(ShapeDefaults.small)
                     .background(
                         if (isSelected) {
@@ -643,8 +656,7 @@ private fun AlignmentBar(
                         } else Color.Transparent
                     )
                     .clickable { onAlignmentChange(item) }
-                    .semantics { contentDescription = description }
-                    .padding(vertical = 6.dp),
+                    .semantics { contentDescription = description },
             ) {
                 AlignmentGlyph(
                     alignment = item,
@@ -751,6 +763,7 @@ private fun DecorationChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
+            .height(38.dp)
             .clip(ShapeDefaults.default)
             .background(
                 if (selected) {
@@ -758,7 +771,7 @@ private fun DecorationChip(
                 } else MaterialTheme.colorScheme.surfaceContainer
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp),
     ) {
         Text(
             text = glyph,
@@ -906,10 +919,11 @@ private fun TextPresetChip(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .height(36.dp)
             .clip(ShapeDefaults.small)
             .background(bgColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp),
     ) {
         Text(
             text = label,

@@ -83,8 +83,9 @@ internal fun SelectedLayerActionBar(
                 shape = ShapeDefaults.circle,
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
+            .padding(horizontal = 8.dp)
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {
         when (layer.type) {
             is LayerType.Text -> {

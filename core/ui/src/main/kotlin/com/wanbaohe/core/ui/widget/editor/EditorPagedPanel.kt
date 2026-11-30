@@ -53,10 +53,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import kotlinx.coroutines.launch
 
@@ -101,7 +101,7 @@ fun EditorPagedPanel(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .weight(1f)
@@ -116,8 +116,9 @@ fun EditorPagedPanel(
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                         modifier = Modifier
+                            .height(34.dp)
                             .clip(ShapeDefaults.small)
                             .background(
                                 if (selected) {
@@ -131,7 +132,7 @@ fun EditorPagedPanel(
                                     scope.launch { pagerState.animateScrollToPage(index) }
                                 }
                             }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp),
                     ) {
                         if (tab.icon != null) {
                             Icon(
@@ -143,7 +144,8 @@ fun EditorPagedPanel(
                         }
                         Text(
                             text = tab.label,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             color = contentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -165,7 +167,7 @@ fun EditorPagedPanel(
             state = pagerState,
             beyondViewportPageCount = 1,
             userScrollEnabled = userScrollEnabled,
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (pageHeight != null) Modifier.height(pageHeight) else Modifier),
@@ -193,7 +195,7 @@ data class EditorHorizontalActionItem(
  * - 固定紧凑高度，使用图标 + 单行短标签，避免长文案撑高面板遮挡画布；
  * - [EditorHorizontalActionItem.highlighted] 用于突出主推项（如离线免费抠图），
  *   以 primaryContainer 区分主次，保持扁平无描边风格；
- * - 接入 [GlassScrollEffectScope] 与稳定 key/contentType 保证滚动流畅。
+ * - 使用稳定 key/contentType 降低滚动重组开销。
  */
 @Composable
 fun EditorHorizontalActionStrip(
@@ -204,24 +206,22 @@ fun EditorHorizontalActionStrip(
     contentPadding: PaddingValues = PaddingValues(horizontal = 2.dp),
 ) {
     val listState = rememberLazyListState()
-    GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
-        LazyRow(
-            state = listState,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = contentPadding,
-            modifier = modifier.fillMaxWidth(),
-        ) {
-            items(
-                items = items,
-                key = { it.id },
-                contentType = { if (it.highlighted) "highlighted_action" else "standard_action" },
-            ) { item ->
-                EditorHorizontalActionTile(
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onDisabledClick = onDisabledItemClick?.let { callback -> { callback(item) } },
-                )
-            }
+    LazyRow(
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = contentPadding,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        items(
+            items = items,
+            key = { it.id },
+            contentType = { if (it.highlighted) "highlighted_action" else "standard_action" },
+        ) { item ->
+            EditorHorizontalActionTile(
+                item = item,
+                onClick = { onItemClick(item) },
+                onDisabledClick = onDisabledItemClick?.let { callback -> { callback(item) } },
+            )
         }
     }
 }

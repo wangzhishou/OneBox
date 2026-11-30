@@ -65,10 +65,11 @@ fun FilterPanel(
         onOpenFullCatalog = onOpenFullCatalog,
         modifier = modifier,
         title = target,
+        drawContainer = false,
         action = {
             TextButton(
                 onClick = onOpenEffects,
-                modifier = Modifier.heightIn(min = 48.dp)
+                modifier = Modifier.heightIn(min = 36.dp)
             ) {
                 Text(stringResource(R.string.studio_effects_edit, component.targetEffects.size))
             }
