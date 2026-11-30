@@ -45,12 +45,12 @@ import com.t8rin.imagetoolbox.feature.filters.presentation.screenLogic.FiltersCo
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.screenLogic.FormatConversionComponent
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
 import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
-import com.t8rin.imagetoolbox.feature.image_preview.presentation.screenLogic.ImagePreviewComponent
-import com.t8rin.imagetoolbox.feature.image_stacking.presentation.screenLogic.ImageStackingComponent
-import com.t8rin.imagetoolbox.feature.image_stitch.presentation.screenLogic.ImageStitchingComponent
+import com.wanbaohe.imagepreview.presentation.screenLogic.ImagePreviewComponent
+import com.wanbaohe.imagestacking.presentation.screenLogic.ImageStackingComponent
+import com.wanbaohe.imagestitch.presentation.screenLogic.ImageStitchingComponent
 import com.t8rin.imagetoolbox.feature.libraries_info.presentation.screenLogic.LibrariesInfoComponent
 import com.t8rin.imagetoolbox.feature.limits_resize.presentation.screenLogic.LimitsResizeComponent
-import com.t8rin.imagetoolbox.feature.load_net_image.presentation.screenLogic.LoadNetImageComponent
+import com.wanbaohe.loadnetimage.presentation.screenLogic.LoadNetImageComponent
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import com.t8rin.imagetoolbox.feature.mesh_gradients.presentation.screenLogic.MeshGradientsComponent
@@ -68,8 +68,8 @@ import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpTo
 import com.t8rin.imagetoolbox.feature.weight_resize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
-import com.t8rin.imagetoolbox.image_cutting.presentation.screenLogic.ImageCutterComponent
-import com.t8rin.imagetoolbox.image_splitting.presentation.screenLogic.ImageSplitterComponent
+import com.wanbaohe.imagecutting.presentation.screenLogic.ImageCutterComponent
+import com.wanbaohe.imagesplitting.presentation.screenLogic.ImageSplitterComponent
 import com.t8rin.imagetoolbox.library_details.presentation.screenLogic.LibraryDetailsComponent
 import com.t8rin.imagetoolbox.noise_generation.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
