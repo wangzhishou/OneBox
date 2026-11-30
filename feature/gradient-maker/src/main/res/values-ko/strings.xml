@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">스타일</string>
+    <string name="gm_tab_colors">색상</string>
+    <string name="gm_tab_canvas">캔버스</string>
+    <string name="gm_export_action">내보내기</string>
+    <string name="gm_more_options">더보기</string>
+    <string name="gm_expand_toolbar">도구 모음 펼치기</string>
+    <string name="gm_collapse_toolbar">도구 모음 접기</string>
+    <string name="gm_switch_to_mesh">메시 그라데이션으로 전환</string>
+    <string name="gm_switch_to_standard">기본 그라데이션으로 전환</string>
+    <string name="gm_subtab_direction">방향</string>
+    <string name="gm_subtab_tile">타일</string>
+    <string name="gm_subtab_grid">그리드</string>
+    <string name="gm_subtab_nodes">노드</string>
+    <string name="gm_subtab_color_stops">색상 점</string>
+    <string name="gm_subtab_node_color">노드 색상</string>
+    <string name="gm_subtab_presets">프리셋</string>
+    <string name="gm_subtab_size">크기</string>
+    <string name="gm_subtab_overlay">오버레이</string>
+    <string name="gm_reset_grid">그리드 초기화</string>
+    <string name="gm_randomize_nodes">노드 무작위</string>
+    <string name="gm_hide_handles">핸들 숨기기</string>
+    <string name="gm_show_handles">핸들 표시</string>
+    <string name="gm_stop_position">위치</string>
+    <string name="gm_selected_node">노드 (%1$d, %2$d)</string>
+    <string name="gm_randomize">무작위</string>
+    <string name="gm_online_collection">온라인 컬렉션</string>
+    <string name="gm_pick_overlay_image">배경 이미지 선택</string>
+    <string name="gm_replace_image">이미지 교체</string>
+    <string name="gm_remove_overlay">이미지 제거</string>
+    <string name="gm_quick_actions">빠른 작업</string>
+    <string name="gm_send_to_other_tool">다른 도구로 계속 편집</string>
+</resources>

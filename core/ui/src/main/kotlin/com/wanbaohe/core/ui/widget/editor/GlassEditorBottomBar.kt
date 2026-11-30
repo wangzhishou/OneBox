@@ -16,12 +16,17 @@
 
 package com.wanbaohe.core.ui.widget.editor
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -43,8 +48,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +73,12 @@ data class GlassEditorTab(
     val icon: ImageVector,
 )
 
+/**
+ * 由 [GlassEditorBottomChrome] 向下透传的「收起当前浮动面板」回调；
+ * 挂载在其中的 [EditorPagedPanel] 会在选中子 Tab 上显示折叠箭头并支持点击收起。
+ */
+val LocalEditorPanelCollapse = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 private val EDITOR_TAB_MIN_WIDTH = 64.dp
 private val EDITOR_BOTTOM_BAR_SHAPE = ThemeCorners(topStart = 24.dp, topEnd = 24.dp)
 
@@ -73,6 +86,7 @@ private val EDITOR_BOTTOM_BAR_SHAPE = ThemeCorners(topStart = 24.dp, topEnd = 24
  * 通栏无左右留白的 Glass 编辑器底栏与面板组合（对齐「图片创作」交互规范）：
  * - 整个底部区域通栏铺满（无左右外边距），使用公共 [glassDense] 玻璃容器；
  * - 无折叠/展开箭头：点击未激活 Tab 展开对应面板，再点当前 Tab 收起面板；
+ * - 面板自适应内容高度并受 [maxPanelHeight] 限制，切换底部 Tab 时平滑伸缩过渡；
  * - 底部单行承载：左侧 Tab 区（宽屏均分、窄屏横滑）+ 右侧固定主操作按钮（保存/导出）。
  */
 @Composable
@@ -105,22 +119,34 @@ fun GlassEditorBottomChrome(
                 enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
                 exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut(),
             ) {
-                Crossfade(
+                AnimatedContent(
                     targetState = activeTabId,
-                    label = "glassEditorPanelCrossfade",
+                    transitionSpec = {
+                        (fadeIn(tween(180)) togetherWith fadeOut(tween(120))).using(
+                            SizeTransform(clip = true) { _, _ ->
+                                spring(stiffness = Spring.StiffnessMediumLow)
+                            }
+                        )
+                    },
+                    contentAlignment = Alignment.BottomCenter,
+                    label = "glassEditorPanelAnimatedContent",
                     modifier = Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
                         .heightIn(max = maxPanelHeight),
                 ) { currentId ->
                     if (currentId != null) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        CompositionLocalProvider(
+                            LocalEditorPanelCollapse provides { onTabClick(currentId) }
                         ) {
-                            panelContent(currentId)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                            ) {
+                                panelContent(currentId)
+                            }
                         }
                     }
                 }

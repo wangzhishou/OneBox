@@ -103,7 +103,6 @@ import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.enhanced.press
 import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
@@ -336,57 +335,55 @@ private fun LayerReorderList(
             }
         }
     )
-    GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
-        LazyColumn(
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(max = maxHeight)
-                .padding(horizontal = horizontalPadding)
-        ) {
-            itemsIndexed(
-                items = displayList,
-                key = { _, entry -> entry.key },
-                contentType = { _, entry ->
-                    when (entry) {
-                        is LayerListEntry.LayerEntry -> "layer_row"
-                        LayerListEntry.BackgroundEntry -> "background_row"
-                    }
+    LazyColumn(
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = maxHeight)
+            .padding(horizontal = horizontalPadding)
+    ) {
+        itemsIndexed(
+            items = displayList,
+            key = { _, entry -> entry.key },
+            contentType = { _, entry ->
+                when (entry) {
+                    is LayerListEntry.LayerEntry -> "layer_row"
+                    LayerListEntry.BackgroundEntry -> "background_row"
                 }
-            ) { _, entry ->
-                ReorderableItem(
-                    state = reorderState,
-                    key = entry.key
-                ) { isDragging ->
-                    val dragHandleModifier = Modifier.longPressDraggableHandle(
-                        onDragStarted = { haptics.longPress() },
-                        onDragStopped = { commitLayerReorder(component, displayList) }
-                    )
-                    when (entry) {
-                        is LayerListEntry.LayerEntry -> {
-                            val layer = entry.layer
-                            LayerRow(
-                                layer = layer,
-                                layers = layers,
-                                isSelected = layer.id in component.selectedLayerIds,
-                                isDragging = isDragging,
-                                dragHandleModifier = dragHandleModifier,
-                                onSelect = {
-                                    if (!layer.transform.locked) component.selectLayer(layer.id)
-                                },
-                                onToggleSelection = { component.toggleLayerSelection(layer.id) },
-                                onToggleVisible = { component.toggleLayerVisible(layer.id) },
-                                onToggleLocked = { component.toggleLayerLocked(layer.id) },
-                            )
-                        }
-
-                        LayerListEntry.BackgroundEntry -> BackgroundTargetRow(
-                            component = component,
+            }
+        ) { _, entry ->
+            ReorderableItem(
+                state = reorderState,
+                key = entry.key
+            ) { isDragging ->
+                val dragHandleModifier = Modifier.longPressDraggableHandle(
+                    onDragStarted = { haptics.longPress() },
+                    onDragStopped = { commitLayerReorder(component, displayList) }
+                )
+                when (entry) {
+                    is LayerListEntry.LayerEntry -> {
+                        val layer = entry.layer
+                        LayerRow(
+                            layer = layer,
+                            layers = layers,
+                            isSelected = layer.id in component.selectedLayerIds,
                             isDragging = isDragging,
-                            dragHandleModifier = dragHandleModifier
+                            dragHandleModifier = dragHandleModifier,
+                            onSelect = {
+                                if (!layer.transform.locked) component.selectLayer(layer.id)
+                            },
+                            onToggleSelection = { component.toggleLayerSelection(layer.id) },
+                            onToggleVisible = { component.toggleLayerVisible(layer.id) },
+                            onToggleLocked = { component.toggleLayerLocked(layer.id) },
                         )
                     }
+
+                    LayerListEntry.BackgroundEntry -> BackgroundTargetRow(
+                        component = component,
+                        isDragging = isDragging,
+                        dragHandleModifier = dragHandleModifier
+                    )
                 }
             }
         }

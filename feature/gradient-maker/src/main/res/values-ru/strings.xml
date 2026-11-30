@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Стиль</string>
+    <string name="gm_tab_colors">Цвета</string>
+    <string name="gm_tab_canvas">Холст</string>
+    <string name="gm_export_action">Экспорт</string>
+    <string name="gm_more_options">Ещё</string>
+    <string name="gm_expand_toolbar">Развернуть панель</string>
+    <string name="gm_collapse_toolbar">Свернуть панель</string>
+    <string name="gm_switch_to_mesh">Переключить на сетку</string>
+    <string name="gm_switch_to_standard">Переключить на обычный</string>
+    <string name="gm_subtab_direction">Направление</string>
+    <string name="gm_subtab_tile">Повтор</string>
+    <string name="gm_subtab_grid">Сетка</string>
+    <string name="gm_subtab_nodes">Узлы</string>
+    <string name="gm_subtab_color_stops">Точки</string>
+    <string name="gm_subtab_node_color">Цвет узла</string>
+    <string name="gm_subtab_presets">Пресеты</string>
+    <string name="gm_subtab_size">Размер</string>
+    <string name="gm_subtab_overlay">Наложение</string>
+    <string name="gm_reset_grid">Сбросить сетку</string>
+    <string name="gm_randomize_nodes">Случайные узлы</string>
+    <string name="gm_hide_handles">Скрыть точки</string>
+    <string name="gm_show_handles">Показать точки</string>
+    <string name="gm_stop_position">Позиция</string>
+    <string name="gm_selected_node">Узел (%1$d, %2$d)</string>
+    <string name="gm_randomize">Случайно</string>
+    <string name="gm_online_collection">Онлайн-коллекция</string>
+    <string name="gm_pick_overlay_image">Выбрать изображение</string>
+    <string name="gm_replace_image">Заменить</string>
+    <string name="gm_remove_overlay">Удалить фон</string>
+    <string name="gm_quick_actions">Быстрые действия</string>
+    <string name="gm_send_to_other_tool">Открыть в другом инструменте</string>
+</resources>

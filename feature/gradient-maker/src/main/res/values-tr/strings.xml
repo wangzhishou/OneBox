@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Stil</string>
+    <string name="gm_tab_colors">Renkler</string>
+    <string name="gm_tab_canvas">Tuval</string>
+    <string name="gm_export_action">Dışa aktar</string>
+    <string name="gm_more_options">Diğer seçenekler</string>
+    <string name="gm_expand_toolbar">Araç çubuğunu genişlet</string>
+    <string name="gm_collapse_toolbar">Araç çubuğunu daralt</string>
+    <string name="gm_switch_to_mesh">Örgü gradyana geç</string>
+    <string name="gm_switch_to_standard">Standart gradyana geç</string>
+    <string name="gm_subtab_direction">Yön</string>
+    <string name="gm_subtab_tile">Döşeme</string>
+    <string name="gm_subtab_grid">Izgara</string>
+    <string name="gm_subtab_nodes">Düğümler</string>
+    <string name="gm_subtab_color_stops">Duraklar</string>
+    <string name="gm_subtab_node_color">Düğüm rengi</string>
+    <string name="gm_subtab_presets">Hazır ayarlar</string>
+    <string name="gm_subtab_size">Boyut</string>
+    <string name="gm_subtab_overlay">Kaplama</string>
+    <string name="gm_reset_grid">Izgarayı sıfırla</string>
+    <string name="gm_randomize_nodes">Düğümleri karıştır</string>
+    <string name="gm_hide_handles">Tutamakları gizle</string>
+    <string name="gm_show_handles">Tutamakları göster</string>
+    <string name="gm_stop_position">Konum</string>
+    <string name="gm_selected_node">Düğüm (%1$d, %2$d)</string>
+    <string name="gm_randomize">Rastgele</string>
+    <string name="gm_online_collection">Çevrimiçi koleksiyon</string>
+    <string name="gm_pick_overlay_image">Görsel seç</string>
+    <string name="gm_replace_image">Değiştir</string>
+    <string name="gm_remove_overlay">Görseli kaldır</string>
+    <string name="gm_quick_actions">Hızlı işlemler</string>
+    <string name="gm_send_to_other_tool">Düzenlemeye devam et</string>
+</resources>

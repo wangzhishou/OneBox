@@ -19,6 +19,14 @@
 
 package com.wanbaohe.core.ui.widget.editor
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -46,7 +54,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import kotlinx.coroutines.launch
 
@@ -71,11 +85,14 @@ data class EditorPanelTab(
 )
 
 /**
- * 跨编辑器通用的「子 Tab + HorizontalPager」非模态面板容器：
+ * 跨编辑器通用的「子 Tab + 分页内容」非模态面板容器：
  * - 顶部为极致扁平的横滚 Tab 胶囊条（通过 primaryContainer 区分选中态，无多余描边），
  *   右侧可选挂载 [trailingHeaderContent]（如添加、下载、完成/取消等紧凑操作）；
- * - 下方为 [HorizontalPager]，支持左右滑动或点 Tab 切换分组，保持固定紧凑高度，
- *   配合 [GlassEditorBottomChrome] 避免遮挡画布预览区。
+ * - 若提供 [onCollapse]（挂载于 [GlassEditorBottomChrome] 时自动注入），选中态子 Tab
+ *   会展示折叠箭头，再次点击直接收起浮动层，未选中子 Tab 单击切换；
+ * - 当未指定固定 [pageHeight] 且禁用侧滑（`userScrollEnabled = false`）时，自动改用
+ *   [AnimatedContent] + [SizeTransform]，各子页按实际内容自适应高度并平滑伸缩；
+ * - 其他场景沿用 [HorizontalPager] 支持左右滑动切换分组。
  */
 @Composable
 fun EditorPagedPanel(
@@ -84,13 +101,21 @@ fun EditorPagedPanel(
     initialPage: Int = 0,
     pageHeight: Dp? = null,
     userScrollEnabled: Boolean = true,
+    onCollapse: (() -> Unit)? = LocalEditorPanelCollapse.current,
     trailingHeaderContent: (@Composable RowScope.() -> Unit)? = null,
     pageContent: @Composable (pageIndex: Int) -> Unit,
 ) {
     if (tabs.isEmpty()) return
     val clampedInitial = initialPage.coerceIn(0, tabs.lastIndex)
+    val useAdaptiveHeight = pageHeight == null && !userScrollEnabled
+    var adaptivePage by rememberSaveable(tabs.size) { mutableIntStateOf(clampedInitial) }
     val pagerState = rememberPagerState(initialPage = clampedInitial) { tabs.size }
     val scope = rememberCoroutineScope()
+    val currentPage = if (useAdaptiveHeight) {
+        adaptivePage.coerceIn(0, tabs.lastIndex)
+    } else {
+        pagerState.currentPage
+    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -108,7 +133,7 @@ fun EditorPagedPanel(
                     .horizontalScroll(rememberScrollState()),
             ) {
                 tabs.forEachIndexed { index, tab ->
-                    val selected = pagerState.currentPage == index
+                    val selected = currentPage == index
                     val contentColor = if (selected) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
@@ -128,7 +153,11 @@ fun EditorPagedPanel(
                                 }
                             )
                             .clickable {
-                                if (pagerState.currentPage != index) {
+                                if (selected && onCollapse != null) {
+                                    onCollapse()
+                                } else if (useAdaptiveHeight) {
+                                    adaptivePage = index
+                                } else if (pagerState.currentPage != index) {
                                     scope.launch { pagerState.animateScrollToPage(index) }
                                 }
                             }
@@ -150,6 +179,14 @@ fun EditorPagedPanel(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (selected && onCollapse != null) {
+                            Icon(
+                                imageVector = CoreIcons.Outlined.LineKeyboardArrowDown,
+                                contentDescription = null,
+                                tint = contentColor,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -163,16 +200,34 @@ fun EditorPagedPanel(
             }
         }
 
-        HorizontalPager(
-            state = pagerState,
-            beyondViewportPageCount = 1,
-            userScrollEnabled = userScrollEnabled,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (pageHeight != null) Modifier.height(pageHeight) else Modifier),
-        ) { page ->
-            pageContent(page)
+        if (useAdaptiveHeight) {
+            AnimatedContent(
+                targetState = currentPage,
+                transitionSpec = {
+                    (fadeIn(tween(160)) togetherWith fadeOut(tween(110))).using(
+                        SizeTransform(clip = true) { _, _ ->
+                            spring(stiffness = Spring.StiffnessMediumLow)
+                        }
+                    )
+                },
+                contentAlignment = Alignment.TopCenter,
+                label = "editorPagedPanelAdaptiveContent",
+                modifier = Modifier.fillMaxWidth(),
+            ) { page ->
+                pageContent(page)
+            }
+        } else {
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
+                userScrollEnabled = userScrollEnabled,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (pageHeight != null) Modifier.height(pageHeight) else Modifier),
+            ) { page ->
+                pageContent(page)
+            }
         }
     }
 }

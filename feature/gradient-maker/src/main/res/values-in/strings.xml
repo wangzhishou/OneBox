@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Gaya</string>
+    <string name="gm_tab_colors">Warna</string>
+    <string name="gm_tab_canvas">Kanvas</string>
+    <string name="gm_export_action">Ekspor</string>
+    <string name="gm_more_options">Opsi lainnya</string>
+    <string name="gm_expand_toolbar">Bentangkan bilah alat</string>
+    <string name="gm_collapse_toolbar">Ciutkan bilah alat</string>
+    <string name="gm_switch_to_mesh">Beralih ke gradien mesh</string>
+    <string name="gm_switch_to_standard">Beralih ke gradien standar</string>
+    <string name="gm_subtab_direction">Arah</string>
+    <string name="gm_subtab_tile">Ubin</string>
+    <string name="gm_subtab_grid">Kisi</string>
+    <string name="gm_subtab_nodes">Simpul</string>
+    <string name="gm_subtab_color_stops">Hentian warna</string>
+    <string name="gm_subtab_node_color">Warna simpul</string>
+    <string name="gm_subtab_presets">Preset</string>
+    <string name="gm_subtab_size">Ukuran</string>
+    <string name="gm_subtab_overlay">Hamparan</string>
+    <string name="gm_reset_grid">Reset kisi</string>
+    <string name="gm_randomize_nodes">Acak simpul</string>
+    <string name="gm_hide_handles">Sembunyikan titik</string>
+    <string name="gm_show_handles">Tampilkan titik</string>
+    <string name="gm_stop_position">Posisi</string>
+    <string name="gm_selected_node">Simpul (%1$d, %2$d)</string>
+    <string name="gm_randomize">Acak</string>
+    <string name="gm_online_collection">Koleksi online</string>
+    <string name="gm_pick_overlay_image">Pilih gambar</string>
+    <string name="gm_replace_image">Ganti</string>
+    <string name="gm_remove_overlay">Hapus gambar</string>
+    <string name="gm_quick_actions">Aksi cepat</string>
+    <string name="gm_send_to_other_tool">Lanjut edit</string>
+</resources>

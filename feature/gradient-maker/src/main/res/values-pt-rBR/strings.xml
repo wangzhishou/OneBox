@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Estilo</string>
+    <string name="gm_tab_colors">Cores</string>
+    <string name="gm_tab_canvas">Tela</string>
+    <string name="gm_export_action">Exportar</string>
+    <string name="gm_more_options">Mais opções</string>
+    <string name="gm_expand_toolbar">Expandir barra</string>
+    <string name="gm_collapse_toolbar">Recolher barra</string>
+    <string name="gm_switch_to_mesh">Mudar para malha</string>
+    <string name="gm_switch_to_standard">Mudar para padrão</string>
+    <string name="gm_subtab_direction">Direção</string>
+    <string name="gm_subtab_tile">Ladrilho</string>
+    <string name="gm_subtab_grid">Grade</string>
+    <string name="gm_subtab_nodes">Nós</string>
+    <string name="gm_subtab_color_stops">Paradas</string>
+    <string name="gm_subtab_node_color">Cor do nó</string>
+    <string name="gm_subtab_presets">Predefinições</string>
+    <string name="gm_subtab_size">Tamanho</string>
+    <string name="gm_subtab_overlay">Sobreposição</string>
+    <string name="gm_reset_grid">Redefinir grade</string>
+    <string name="gm_randomize_nodes">Misturar nós</string>
+    <string name="gm_hide_handles">Ocultar alças</string>
+    <string name="gm_show_handles">Mostrar alças</string>
+    <string name="gm_stop_position">Posição</string>
+    <string name="gm_selected_node">Nó (%1$d, %2$d)</string>
+    <string name="gm_randomize">Aleatório</string>
+    <string name="gm_online_collection">Coleção online</string>
+    <string name="gm_pick_overlay_image">Escolher imagem</string>
+    <string name="gm_replace_image">Substituir</string>
+    <string name="gm_remove_overlay">Remover imagem</string>
+    <string name="gm_quick_actions">Ações rápidas</string>
+    <string name="gm_send_to_other_tool">Continuar editando</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">樣式</string>
+    <string name="gm_tab_colors">顏色</string>
+    <string name="gm_tab_canvas">畫布</string>
+    <string name="gm_export_action">匯出</string>
+    <string name="gm_more_options">更多選項</string>
+    <string name="gm_expand_toolbar">展開工具列</string>
+    <string name="gm_collapse_toolbar">收合工具列</string>
+    <string name="gm_switch_to_mesh">切換為網格漸層</string>
+    <string name="gm_switch_to_standard">切換為標準漸層</string>
+    <string name="gm_subtab_direction">方向</string>
+    <string name="gm_subtab_tile">平鋪</string>
+    <string name="gm_subtab_grid">網格</string>
+    <string name="gm_subtab_nodes">節點</string>
+    <string name="gm_subtab_color_stops">色標</string>
+    <string name="gm_subtab_node_color">節點色</string>
+    <string name="gm_subtab_presets">預設</string>
+    <string name="gm_subtab_size">尺寸</string>
+    <string name="gm_subtab_overlay">疊圖</string>
+    <string name="gm_reset_grid">重設網格</string>
+    <string name="gm_randomize_nodes">隨機節點</string>
+    <string name="gm_hide_handles">隱藏控制點</string>
+    <string name="gm_show_handles">顯示控制點</string>
+    <string name="gm_stop_position">位置</string>
+    <string name="gm_selected_node">節點 (%1$d, %2$d)</string>
+    <string name="gm_randomize">一鍵隨機</string>
+    <string name="gm_online_collection">線上合集</string>
+    <string name="gm_pick_overlay_image">選擇底圖</string>
+    <string name="gm_replace_image">更換底圖</string>
+    <string name="gm_remove_overlay">移除底圖</string>
+    <string name="gm_quick_actions">快速操作</string>
+    <string name="gm_send_to_other_tool">傳送到其他工具</string>
+</resources>
