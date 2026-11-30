@@ -170,23 +170,10 @@ fun ThemeSettingsScreen(
         mutableFloatStateOf(currentSettingsState.customBackgroundOverlayAlpha)
     }
     val latestOverlayAlpha by rememberUpdatedState(currentSettingsState.customBackgroundOverlayAlpha)
-    val containerShadowsSnapshot = remember {
-        mutableStateOf(currentSettingsState.drawContainerShadows)
-    }
-    val latestContainerShadows by rememberUpdatedState(currentSettingsState.drawContainerShadows)
-    val isContainerShadowsDirty =
-        currentSettingsState.drawContainerShadows != containerShadowsSnapshot.value
-
     /** 放弃修改时把滑动即落盘的遮罩透明度恢复到进入页面时的值 */
     fun restoreOverlayAlphaIfDirty() {
         if (overlayAlphaDirty) {
             scope.launch { settingsManager.setCustomBackgroundOverlayAlpha(originalOverlayAlpha.floatValue) }
-        }
-    }
-
-    fun discardContainerShadowChanges() {
-        if (isContainerShadowsDirty) {
-            scope.launch { settingsManager.toggleDrawContainerShadows() }
         }
     }
 
@@ -228,8 +215,7 @@ fun ThemeSettingsScreen(
     val hasUnsavedChanges = editingDraft != null && (
         component.hasDraftChanged() ||
             overlayAlphaDirty ||
-            isColorSystemDirty ||
-            isContainerShadowsDirty
+            isColorSystemDirty
     )
     val canReset = editingDraft != null && component.canResetDraft()
     val isSaveAsNew = component.isSaveAsNewMode()
@@ -238,8 +224,7 @@ fun ThemeSettingsScreen(
     fun hasUnsavedChangesNow(): Boolean = component.editingDraft.value != null && (
         component.hasDraftChanged() ||
             overlayAlphaDirty ||
-            currentColorSystem != colorSystemSnapshot.value ||
-            currentSettingsState.drawContainerShadows != containerShadowsSnapshot.value
+            currentColorSystem != colorSystemSnapshot.value
     )
 
     fun requestExit() {
@@ -258,7 +243,6 @@ fun ThemeSettingsScreen(
                     overlayAlphaDirty = false
                     // 保存后原值基线更新为当前值, 之后的取消不再回退它
                     originalOverlayAlpha.floatValue = latestOverlayAlpha
-                    containerShadowsSnapshot.value = latestContainerShadows
                     AppToastHost.showToast(getString(R.string.theme_saved_success))
                     if (component.consumeExitAfterSave()) {
                         component.onGoBack()
@@ -405,7 +389,7 @@ fun ThemeSettingsScreen(
                 GlassEffectCard(
                     isGlassmorphismEnabled = draft.isGlassAlphaEnabled,
                     isLiquidGlassEnabled = draft.isLiquidGlassEnabled,
-                    drawContainerShadows = currentSettingsState.drawContainerShadows,
+                    drawContainerShadows = draft.drawContainerShadows,
                     glassBaseAlpha = draft.glassBaseAlpha,
                     glassBorderAlpha = draft.glassBorderAlpha,
                     cornerRadiusScale = currentSettingsState.shapesType.strength,
@@ -415,7 +399,7 @@ fun ThemeSettingsScreen(
                         draft.customBackgroundImageUri != null,
                     onGlassmorphismChange = { component.updateDraftGlassmorphism(it) },
                     onLiquidGlassChange = { component.updateDraftLiquidGlass(it) },
-                    onDrawContainerShadowsChange = { scope.launch { settingsManager.toggleDrawContainerShadows() } },
+                    onDrawContainerShadowsChange = { component.updateDraftDrawContainerShadows(it) },
                     onGlassAlphaChange = { component.updateDraftGlassBaseAlpha(it) },
                     onGlassBorderAlphaChange = { component.updateDraftGlassBorderAlpha(it) },
                     onCornerRadiusScaleChange = {
@@ -480,16 +464,14 @@ fun ThemeSettingsScreen(
                 // 遮罩透明度同样是滑动即落盘, 同步清掉脏标记,
                 // 不等 SaveSuccess 事件(否则保存协程跑完前按返回会误弹"放弃修改")
                 overlayAlphaDirty = false
-                containerShadowsSnapshot.value = currentSettingsState.drawContainerShadows
                 component.saveDraft()
             },
             extraActions = {
-                if (canReset || isColorSystemDirty || isContainerShadowsDirty) {
+                if (canReset || isColorSystemDirty) {
                     TextButton(
                         onClick = {
                             component.resetDraftToSource()
                             discardColorSystemChanges()
-                            discardContainerShadowChanges()
                         }
                     ) {
                         Icon(
@@ -520,7 +502,6 @@ fun ThemeSettingsScreen(
                     restoreOverlayAlphaIfDirty()
                     overlayAlphaDirty = false
                     discardColorSystemChanges()
-                    discardContainerShadowChanges()
                     component.selectPresetForEditing(targetPreset)
                     pendingSelectPreset = null
                 }
@@ -557,7 +538,6 @@ fun ThemeSettingsScreen(
                 restoreOverlayAlphaIfDirty()
                 overlayAlphaDirty = false
                 discardColorSystemChanges()
-                discardContainerShadowChanges()
                 component.restoreAndGoBack()
             },
             onDismiss = { showExitConfirmDialog = false },
@@ -809,7 +789,7 @@ private fun ColorBlock(
                 .aspectRatio(1.4f),
             shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
             color = color,
-            style = GlassStyle.Medium,
+            style = GlassStyle.None,
         ) {
             Box(
                 modifier = Modifier

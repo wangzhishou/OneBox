@@ -130,7 +130,7 @@ fun ErrorBox(
                 painter = painterResource(R.drawable.svg_404),
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth(),
-                tint = AppTheme.colors.getPrimaryColor()
+                tint = MaterialTheme.colorScheme.primaryContainer
             )
 
             // 第二层图层，使用第二个 Drawable 资源并居中对齐
@@ -140,7 +140,7 @@ fun ErrorBox(
                 modifier = Modifier
                     .width(60.dp)
                     .align(Alignment.Center),
-                tint = AppTheme.colors.getOnPrimaryColor()
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
         Spacer(modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall))

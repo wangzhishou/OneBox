@@ -68,6 +68,7 @@ class ThemeSettingServiceImpl @Inject constructor(
         gradientBackgroundStyle = gradientBackgroundStyle,
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
+        drawContainerShadows = drawContainerShadows,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )

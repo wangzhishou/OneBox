@@ -98,6 +98,7 @@ object AppSharedStorage {
     private const val S_GRADIENT_STYLE = "s_gradient_style"
     private const val S_GLASS_BASE_ALPHA = "s_glass_base_alpha"
     private const val S_GLASS_BORDER_ALPHA = "s_glass_border_alpha"
+    private const val S_DRAW_CONTAINER_SHADOWS = "s_draw_container_shadows"
     private const val S_CUSTOM_BG_IMAGE_URI = "s_custom_bg_image_uri"
     private const val S_ACTIVE_THEME_ID = "s_active_theme_id"
 
@@ -495,6 +496,7 @@ object AppSharedStorage {
         gradientStyleOrdinal: Int,
         glassBaseAlpha: Float,
         glassBorderAlpha: Float,
+        drawContainerShadows: Boolean,
         customBackgroundImageUri: String?,
         activeThemeId: String,
     ) {
@@ -521,6 +523,7 @@ object AppSharedStorage {
         save(S_GRADIENT_STYLE, gradientStyleOrdinal)
         save(S_GLASS_BASE_ALPHA, glassBaseAlpha)
         save(S_GLASS_BORDER_ALPHA, glassBorderAlpha)
+        save(S_DRAW_CONTAINER_SHADOWS, drawContainerShadows)
         save(S_CUSTOM_BG_IMAGE_URI, customBackgroundImageUri ?: "")
         save(S_ACTIVE_THEME_ID, activeThemeId)
     }
@@ -600,6 +603,9 @@ object AppSharedStorage {
         load(S_GLASS_BORDER_ALPHA, ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA)
             ?.takeIf { it.isFinite() }
             ?.coerceIn(0f, 1f) ?: ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA
+
+    fun loadStartupDrawContainerShadows(): Boolean =
+        load(S_DRAW_CONTAINER_SHADOWS, false) ?: false
 
     fun loadStartupCustomBackgroundImageUri(): String? =
         load(S_CUSTOM_BG_IMAGE_URI, "")?.takeIf { it.isNotEmpty() }

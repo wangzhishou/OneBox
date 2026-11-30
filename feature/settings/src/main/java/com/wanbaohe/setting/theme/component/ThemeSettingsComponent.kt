@@ -158,15 +158,17 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
         applyDraftLive()
     }
 
-    /** 从空白随机配色开始新建 */
+    /** 从空白和谐随机配色开始新建（主色 + 邻近辅色 + 分裂互补三级色） */
     fun startCreateTheme() {
         _editMode.value = ThemeEditMode.CreatingNew(forkedFrom = null)
+        val (primary, secondary, tertiary, surface) = randomHarmoniousPalette()
         _editingDraft.value = EditingDraft(
             name = AppContext.getString(R.string.theme_preset_custom),
-            primaryColor = randomHarmoniousColor(),
-            secondaryColor = randomHarmoniousColor(),
-            tertiaryColor = randomHarmoniousColor(),
-            surfaceColor = randomLightColor(),
+            primaryColor = primary,
+            secondaryColor = secondary,
+            tertiaryColor = tertiary,
+            surfaceColor = surface,
+            drawContainerShadows = false,
             nightMode = _editingDraft.value?.nightMode ?: NightMode.System,
         )
         applyDraftLive()
@@ -265,6 +267,11 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
             glassBorderAlpha = alpha.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
                 ?: AppThemePreset.Default.glassBorderAlpha,
         )
+        applyDraftLive()
+    }
+
+    fun updateDraftDrawContainerShadows(enabled: Boolean) {
+        _editingDraft.value = _editingDraft.value?.copy(drawContainerShadows = enabled)
         applyDraftLive()
     }
 
@@ -503,6 +510,7 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
             gradientStyle = gradientBackgroundStyle,
             glassBaseAlpha = glassBaseAlpha,
             glassBorderAlpha = glassBorderAlpha,
+            drawContainerShadows = drawContainerShadows,
             customBackgroundImageUri = customBackgroundImageUri,
             nightMode = nightMode,
         )
@@ -523,6 +531,7 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
         gradientBackgroundStyle = gradientStyle,
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
+        drawContainerShadows = drawContainerShadows,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )
@@ -539,18 +548,17 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
         /** AI 生成背景输出尺寸(竖屏,符合服务商 512–2048 限制) */
         private const val BACKGROUND_OUTPUT_SIZE = "1080*1920"
 
-        private fun randomHarmoniousColor(): Int {
-            val hue = Random.nextFloat() * 360f
-            val saturation = 0.4f + Random.nextFloat() * 0.3f
-            val lightness = 0.4f + Random.nextFloat() * 0.2f
-            return hslToArgb(hue, saturation, lightness)
-        }
-
-        private fun randomLightColor(): Int {
-            val hue = Random.nextFloat() * 360f
-            val saturation = 0.05f + Random.nextFloat() * 0.15f
-            val lightness = 0.92f + Random.nextFloat() * 0.06f
-            return hslToArgb(hue, saturation, lightness)
+        /** 基于同一主色相生成和谐四色：主色 + 邻近辅色（拉开 30°–48°）+ 分裂互补三级色 + 轻染色浅底。 */
+        private fun randomHarmoniousPalette(): IntArray {
+            val baseHue = Random.nextFloat() * 360f
+            val direction = if (Random.nextBoolean()) 1f else -1f
+            val secondaryHue = (baseHue + direction * (30f + Random.nextFloat() * 18f) + 360f) % 360f
+            val tertiaryHue = (baseHue - direction * (135f + Random.nextFloat() * 30f) + 360f) % 360f
+            val primary = hslToArgb(baseHue, 0.52f + Random.nextFloat() * 0.16f, 0.48f + Random.nextFloat() * 0.10f)
+            val secondary = hslToArgb(secondaryHue, 0.42f + Random.nextFloat() * 0.16f, 0.50f + Random.nextFloat() * 0.10f)
+            val tertiary = hslToArgb(tertiaryHue, 0.46f + Random.nextFloat() * 0.16f, 0.52f + Random.nextFloat() * 0.10f)
+            val surface = hslToArgb(baseHue, 0.08f + Random.nextFloat() * 0.08f, 0.96f + Random.nextFloat() * 0.02f)
+            return intArrayOf(primary, secondary, tertiary, surface)
         }
 
         private fun hslToArgb(h: Float, s: Float, l: Float): Int {
@@ -595,6 +603,7 @@ data class EditingDraft(
     val gradientStyle: GradientBackgroundStyle = GradientBackgroundStyle.Sunset,
     val glassBaseAlpha: Float = 1.0f,
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
+    val drawContainerShadows: Boolean = false,
     val customBackgroundImageUri: String? = null,
     val nightMode: NightMode = NightMode.System,
 )

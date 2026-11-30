@@ -281,6 +281,7 @@ internal class AndroidSettingsManager @Inject constructor(
             gradientStyleOrdinal = state.gradientBackgroundStyle.ordinal2,
             glassBaseAlpha = state.glassBaseAlpha,
             glassBorderAlpha = state.glassBorderAlpha,
+            drawContainerShadows = state.drawContainerShadows,
             customBackgroundImageUri = state.customBackgroundImageUri,
             activeThemeId = state.activeThemeId,
         )
@@ -1127,6 +1128,7 @@ internal class AndroidSettingsManager @Inject constructor(
         it[GLASS_BORDER_ALPHA] = preset.glassBorderAlpha.takeIf { value -> value.isFinite() }
             ?.coerceIn(0f, 1f)
             ?: default.glassBorderAlpha
+        it[DRAW_CONTAINER_SHADOWS] = preset.drawContainerShadows
         val bgUri = preset.customBackgroundImageUri
         if (bgUri != null) {
             it[CUSTOM_BACKGROUND_IMAGE_URI] = bgUri

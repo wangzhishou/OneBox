@@ -42,6 +42,7 @@ import com.shifenmiao.model.theme.ThemeDefaults
  *                                   所有 GlassStyle 的 backgroundAlpha 按此基准缩放
  * @param glassBorderAlpha           玻璃描边可见度 (0f..1f)，0 隐藏，1 为完整强度，
  *                                   默认 [ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA]
+ * @param drawContainerShadows       是否开启卡片柔和环境投影（随主题预设切换与保存）
  * @param customBackgroundImageUri   自定义背景图片 URI（可为 null）
  * @param isBuiltin                  是否为内置主题（内置主题不可删除）
  */
@@ -59,6 +60,7 @@ data class AppThemePreset(
     val customBackgroundImageUri: String? = null,
     val isBuiltin: Boolean = true,
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
+    val drawContainerShadows: Boolean = false,
 ) {
     companion object {
 
@@ -129,30 +131,31 @@ data class AppThemePreset(
             gradientBackgroundStyle = GradientBackgroundStyle.Aurora,
             glassBaseAlpha = 0.80f,
             glassBorderAlpha = 0.38f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
         // ── 预制主题 ──
-        // 每套只把该开的开关打开，背景风格跟配色走同一色相，不要套一套参数。
-        // 浅色：樱花 / 薄荷 / 薰衣草 / 焦糖。暗色：晨雾蓝 / 深海 / 星野。
-        // 跟随系统：品牌色 / 烟雾灰 / 简约灰。液态玻璃只给花、紫、海、星野。
+        // 性能优先：液态玻璃仅「星野」开启，卡片阴影仅「朝晖」开启，其余预置全部关闭以保证滚动流畅。
+        // 每套均拉开背景流光与主/辅/三级容器色相区分度，避免单色相糊成一片。
 
         val SakuraPink = AppThemePreset(
             id = "builtin_sakura_pink",
             name = "樱花粉",
             colorTupleString = colorTuple(
-                primary   = 0xFFF2BED1,
-                secondary = 0xFFFDCEDF,
-                tertiary  = 0xFFF8E8EE,
-                surface   = 0xFFF9F5F6,
+                primary   = 0xFFD95B82,
+                secondary = 0xFF4F9D8C,
+                tertiary  = 0xFF7E6BC4,
+                surface   = 0xFFFFF8FA,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = true,
+            isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.SakuraMist,
-            glassBaseAlpha = 0.78f,
-            glassBorderAlpha = 0.38f,
+            glassBaseAlpha = 0.74f,
+            glassBorderAlpha = 0.42f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -160,29 +163,30 @@ data class AppThemePreset(
             id = "builtin_mint_fresh",
             name = "薄荷苏打",
             colorTupleString = colorTuple(
-                primary   = 0xFF4DB6AC,
-                secondary = 0xFF80CBC4,
-                tertiary  = 0xFFB2DFDB,
-                surface   = 0xFFF2F8F7,
+                primary   = 0xFF0E9F8B,
+                secondary = 0xFF3A7BD5,
+                tertiary  = 0xFFE59A3C,
+                surface   = 0xFFF3FBF9,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.MintBreeze,
-            glassBaseAlpha = 0.80f,
-            glassBorderAlpha = 0.38f,
+            glassBaseAlpha = 0.76f,
+            glassBorderAlpha = 0.40f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
-        /** 暗色 + 磨砂，不叠加液态玻璃。背景是午夜星河，不是极光。 */
+        /** 暗色 + 磨砂，不叠加液态玻璃。冷靛星夜背景配钴蓝/冰青/星云紫，层次清晰。 */
         val StarryBlue = AppThemePreset(
             id = "builtin_starry_blue",
             name = "晨雾蓝",
             colorTupleString = colorTuple(
-                primary   = 0xFF5C7AEA,
-                secondary = 0xFF8EA7E9,
-                tertiary  = 0xFFB6C8F5,
+                primary   = 0xFF6B8AFF,
+                secondary = 0xFF47C1D6,
+                tertiary  = 0xFFB88CFF,
                 surface   = 0xFFEEF2FF,
             ),
             nightMode = NightMode.Dark,
@@ -190,8 +194,9 @@ data class AppThemePreset(
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.StarryNight,
-            glassBaseAlpha = 0.80f,
-            glassBorderAlpha = 0.40f,
+            glassBaseAlpha = 0.78f,
+            glassBorderAlpha = 0.44f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -211,6 +216,7 @@ data class AppThemePreset(
             isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.Classic,
             glassBaseAlpha = 0.86f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -218,18 +224,19 @@ data class AppThemePreset(
             id = "builtin_pure_glass_gray",
             name = "烟雾灰",
             colorTupleString = colorTuple(
-                primary   = 0xFF7D8C9B,
-                secondary = 0xFFA9B4C2,
-                tertiary  = 0xFFD6DCE4,
-                surface   = 0xFFF2F5F8,
+                primary   = 0xFF4B6B8A,
+                secondary = 0xFF8C7A6B,
+                tertiary  = 0xFF5D8A82,
+                surface   = 0xFFF4F6F9,
             ),
             nightMode = NightMode.System,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
-            glassBaseAlpha = 0.80f,
-            glassBorderAlpha = 0.38f,
+            glassBaseAlpha = 0.76f,
+            glassBorderAlpha = 0.42f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -237,18 +244,19 @@ data class AppThemePreset(
             id = "builtin_lavender_dream",
             name = "薰衣草田",
             colorTupleString = colorTuple(
-                primary   = 0xFF9575CD,
-                secondary = 0xFFB39DDB,
-                tertiary  = 0xFFD1C4E9,
-                surface   = 0xFFF5EFFA,
+                primary   = 0xFF7C5CD6,
+                secondary = 0xFF4A90C8,
+                tertiary  = 0xFFD97296,
+                surface   = 0xFFF8F5FE,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = true,
+            isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.Lavender,
-            glassBaseAlpha = 0.78f,
-            glassBorderAlpha = 0.38f,
+            glassBaseAlpha = 0.74f,
+            glassBorderAlpha = 0.42f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -256,38 +264,40 @@ data class AppThemePreset(
             id = "builtin_sunset_warm",
             name = "焦糖拿铁",
             colorTupleString = colorTuple(
-                primary   = 0xFFD4A373,
-                secondary = 0xFFE9C496,
-                tertiary  = 0xFFF4E4D0,
-                surface   = 0xFFFBF7F2,
+                primary   = 0xFFC46D3B,
+                secondary = 0xFF4D808A,
+                tertiary  = 0xFFC9647A,
+                surface   = 0xFFFDF8F3,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
-            glassBaseAlpha = 0.80f,
-            glassBorderAlpha = 0.38f,
+            glassBaseAlpha = 0.76f,
+            glassBorderAlpha = 0.42f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
-        /** 暗色 + 液态玻璃，背景只有蓝和青绿。 */
+        /** 暗色 + 磨砂，深渊蓝青背景配明亮海青、宝石蓝与暖珊瑚金点缀。 */
         val OceanDeep = AppThemePreset(
             id = "builtin_ocean_deep",
             name = "深海秘境",
             colorTupleString = colorTuple(
-                primary   = 0xFF00695C,
-                secondary = 0xFF00838F,
-                tertiary  = 0xFF4DD0E1,
-                surface   = 0xFFE0F7FA,
+                primary   = 0xFF1AA6B7,
+                secondary = 0xFF5C8CE6,
+                tertiary  = 0xFFE3A857,
+                surface   = 0xFFE8F7FA,
             ),
             nightMode = NightMode.Dark,
             isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = true,
+            isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
             gradientBackgroundStyle = GradientBackgroundStyle.Ocean,
-            glassBaseAlpha = 0.76f,
-            glassBorderAlpha = 0.42f,
+            glassBaseAlpha = 0.74f,
+            glassBorderAlpha = 0.46f,
+            drawContainerShadows = false,
             isBuiltin = true,
         )
 
@@ -338,11 +348,12 @@ data class AppThemePreset(
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = true,
+            isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
             glassBaseAlpha = 0.76f,
             glassBorderAlpha = 0.38f,
+            drawContainerShadows = true,
             customBackgroundImageUri = DAYBREAK_BACKGROUND_URL,
             isBuiltin = true,
         )

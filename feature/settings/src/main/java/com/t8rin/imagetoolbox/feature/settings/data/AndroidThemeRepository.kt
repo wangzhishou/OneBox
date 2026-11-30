@@ -86,6 +86,7 @@ class AndroidThemeRepository @Inject constructor(
         gradientBackgroundStyle = GradientBackgroundStyle.fromOrdinal(gradientBackgroundStyle),
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
+        drawContainerShadows = drawContainerShadows,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )
@@ -102,6 +103,7 @@ class AndroidThemeRepository @Inject constructor(
         gradientBackgroundStyle = gradientBackgroundStyle.ordinal2,
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
+        drawContainerShadows = drawContainerShadows,
         customBackgroundImageUri = customBackgroundImageUri,
         createdAt = createdAt,
         updatedAt = System.currentTimeMillis(),

@@ -358,12 +358,12 @@ private fun SummaryMetricCard(
     compact: Boolean = false,
 ) {
     val containerColor = when (tone) {
-        SummaryMetricTone.EXPENSE -> AppTheme.colors.getPrimaryColor()
+        SummaryMetricTone.EXPENSE -> MaterialTheme.colorScheme.tertiaryContainer
         SummaryMetricTone.INCOME -> MaterialTheme.colorScheme.primaryContainer
         SummaryMetricTone.NEUTRAL -> MaterialTheme.colorScheme.surface
     }
     val contentColor = when (tone) {
-        SummaryMetricTone.EXPENSE -> AppTheme.colors.getOnPrimaryColor()
+        SummaryMetricTone.EXPENSE -> MaterialTheme.colorScheme.onTertiaryContainer
         SummaryMetricTone.INCOME -> MaterialTheme.colorScheme.onPrimaryContainer
         SummaryMetricTone.NEUTRAL -> MaterialTheme.colorScheme.onSurface
     }
@@ -372,17 +372,17 @@ private fun SummaryMetricCard(
         else -> contentColor.copy(alpha = 0.92f)
     }
     val iconContainerColor = when (tone) {
-        SummaryMetricTone.EXPENSE -> AppTheme.colors.getOnPrimaryColor()
+        SummaryMetricTone.EXPENSE -> MaterialTheme.colorScheme.onTertiaryContainer
         SummaryMetricTone.INCOME -> MaterialTheme.colorScheme.onPrimaryContainer
         SummaryMetricTone.NEUTRAL -> MaterialTheme.colorScheme.primaryContainer
     }
     val iconContainerStyle = when (tone) {
-        SummaryMetricTone.EXPENSE -> GlassStyle.Thick
+        SummaryMetricTone.EXPENSE -> GlassStyle.Regular
         SummaryMetricTone.INCOME -> GlassStyle.Regular
         SummaryMetricTone.NEUTRAL -> GlassStyle.Regular
     }
     val iconTint = when (tone) {
-        SummaryMetricTone.EXPENSE -> AppTheme.colors.getOnPrimaryColor()
+        SummaryMetricTone.EXPENSE -> MaterialTheme.colorScheme.onTertiaryContainer
         SummaryMetricTone.INCOME -> MaterialTheme.colorScheme.onPrimaryContainer
         SummaryMetricTone.NEUTRAL -> AppTheme.colors.getPrimaryColor()
     }

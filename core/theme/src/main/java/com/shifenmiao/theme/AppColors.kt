@@ -176,7 +176,7 @@ class AppColors {
 
     @Composable
     fun getPrimaryTextColor(): Color {
-        return MaterialTheme.colorScheme.onSurfaceVariant
+        return MaterialTheme.colorScheme.onSurface
     }
 
     @Composable

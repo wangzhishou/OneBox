@@ -66,6 +66,7 @@ fun loadStartupSettingsSnapshot(): SettingsState {
         ),
         glassBaseAlpha = AppSharedStorage.loadStartupGlassBaseAlpha(),
         glassBorderAlpha = AppSharedStorage.loadStartupGlassBorderAlpha(),
+        drawContainerShadows = AppSharedStorage.loadStartupDrawContainerShadows(),
         customBackgroundImageUri = AppSharedStorage.loadStartupCustomBackgroundImageUri(),
         activeThemeId = AppSharedStorage.loadStartupActiveThemeId(),
     )

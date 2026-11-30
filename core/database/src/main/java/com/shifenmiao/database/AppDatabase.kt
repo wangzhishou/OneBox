@@ -134,7 +134,7 @@ import java.io.InputStreamReader
         ConversationMemoryPolicyEntity::class,
         EditorAiUsage::class,
     ],
-    version = 143
+    version = 144
 )
 @TypeConverters(Converters::class, SourceTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -347,6 +347,26 @@ abstract class AppDatabase : RoomDatabase() {
                                         status TEXT NOT NULL, totalTokens INTEGER, inputTokens INTEGER, outputTokens INTEGER
                                     )
                                 """.trimIndent())
+                            }
+                        },
+                        object : Migration(143, 144) {
+                            override fun migrate(db: SupportSQLiteDatabase) {
+                                val hasColumn = db.query("PRAGMA table_info(`theme_preset`)").use { cursor ->
+                                    val nameIndex = cursor.getColumnIndexOrThrow("name")
+                                    var found = false
+                                    while (cursor.moveToNext()) {
+                                        if (cursor.getString(nameIndex) == "draw_container_shadows") {
+                                            found = true
+                                            break
+                                        }
+                                    }
+                                    found
+                                }
+                                if (!hasColumn) {
+                                    db.execSQL(
+                                        "ALTER TABLE `theme_preset` ADD COLUMN `draw_container_shadows` INTEGER NOT NULL DEFAULT 0"
+                                    )
+                                }
                             }
                         },
                     )

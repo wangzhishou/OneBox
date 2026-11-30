@@ -52,5 +52,7 @@ data class ThemePresetEntity(
     // ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA 一处。
     @ColumnInfo(name = "glass_border_alpha", defaultValue = "0.17")
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
+    @ColumnInfo(name = "draw_container_shadows", defaultValue = "0")
+    val drawContainerShadows: Boolean = false,
 )
 
