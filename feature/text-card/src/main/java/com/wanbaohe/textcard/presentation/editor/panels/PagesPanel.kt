@@ -33,10 +33,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,13 +51,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -66,210 +72,201 @@ import com.wanbaohe.textcard.presentation.editor.CardCanvasPreview
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import com.wanbaohe.textcard.presentation.selection.CustomSizeDialog
 
-enum class PagePanelSection {
-    Canvas, Background
-}
-
+/**
+ * 非模态「版面与背景」双页面板（复用 [EditorPagedPanel]）：
+ * - 页 1「页面」：横向画布比例卡 + 紧凑「多页/长图 + 页码开关」单行 + 多页缩略图横滚条；
+ * - 页 2「背景」：紧凑分类背景条 + 不透明度滑杆，右侧头部附带在线纸张刷新按钮。
+ */
 @Composable
 fun PagesPanel(
     component: TextCardComponent,
-    section: PagePanelSection,
-    onSectionChange: (PagePanelSection) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    GlassSegmentedButtonRow(
-        options = PagePanelSection.entries,
-        selectedOption = section,
-        onOptionSelected = onSectionChange,
-        label = { option ->
-            Text(
-                stringResource(
-                    if (option == PagePanelSection.Canvas) {
-                        R.string.textcard_tab_pages
-                    } else {
-                        R.string.textcard_tab_background
-                    }
-                )
-            )
+    val pagesLabel = stringResource(R.string.textcard_tab_pages)
+    val bgLabel = stringResource(R.string.textcard_tab_background)
+    val tabs = remember(pagesLabel, bgLabel) {
+        listOf(
+            EditorPanelTab(id = "pages", label = pagesLabel),
+            EditorPanelTab(id = "background", label = bgLabel),
+        )
+    }
+
+    EditorPagedPanel(
+        tabs = tabs,
+        pageHeight = 196.dp,
+        userScrollEnabled = false,
+        modifier = modifier,
+        trailingHeaderContent = {
+            EnhancedIconButton(
+                onClick = component::refreshRemotePapers,
+                enabled = !component.remotePapersRefreshing,
+                modifier = Modifier.size(34.dp),
+            ) {
+                if (component.remotePapersRefreshing) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.Refresh,
+                        contentDescription = stringResource(R.string.textcard_refresh_papers),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         },
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-    )
-    when (section) {
-        PagePanelSection.Canvas -> CanvasPagesPanel(component)
-        PagePanelSection.Background -> BackgroundPanel(component)
+    ) { page ->
+        when (page) {
+            0 -> CanvasPagesPanel(component)
+            else -> BackgroundPanel(component)
+        }
     }
 }
 
 @Composable
 private fun CanvasPagesPanel(component: TextCardComponent) {
     var showCustomSizeDialog by remember { mutableStateOf(false) }
-    var pageJumpText by remember { mutableStateOf("") }
     val layout = component.layout
+    val canvasListState = rememberLazyListState()
+    val pagesListState = rememberLazyListState()
 
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.padding(vertical = 8.dp)
-    ) {
-        items(CanvasSpec.builtIn, key = { it.ratioLabel }) { canvas ->
-            CanvasCell(
-                canvas = canvas,
-                document = component.document,
-                selected = component.document.canvas == canvas,
-                onClick = { component.updateCanvas(canvas) }
-            )
-        }
-        item(key = "custom") {
-            val custom = component.document.canvas as? CanvasSpec.Custom
-            val previewCanvas = custom ?: component.lastCustomCanvas ?: CanvasSpec.Portrait
-            CanvasCell(
-                canvas = previewCanvas,
-                document = component.document,
-                title = stringResource(R.string.textcard_canvas_custom),
-                ratioLabel = custom?.ratioLabel
-                    ?: component.lastCustomCanvas?.ratioLabel
-                    ?: "+",
-                selected = custom != null,
-                onClick = { showCustomSizeDialog = true }
-            )
-        }
-    }
-
-    Text(
-        text = stringResource(R.string.textcard_output_mode),
-        style = MaterialTheme.typography.titleSmall
-    )
-    GlassSegmentedButtonRow(
-        options = TextCardOutputMode.entries,
-        selectedOption = component.document.outputMode,
-        onOptionSelected = component::updateOutputMode,
-        label = { mode ->
-            Text(
-                text = stringResource(
-                    when (mode) {
-                        TextCardOutputMode.Pages -> R.string.textcard_output_pages
-                        TextCardOutputMode.LongImage -> R.string.textcard_output_long_image
-                    }
-                ),
-                textAlign = TextAlign.Center
-            )
-        },
+    Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
-    )
-    if (component.document.outputMode == TextCardOutputMode.Pages) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.textcard_page_number),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
-            )
-            GlassSwitch(
-                checked = component.document.showPageNumber,
-                onCheckedChange = component::updateShowPageNumber
-            )
-        }
-    }
-    if (component.document.outputMode == TextCardOutputMode.LongImage) {
-        val requiredHeight = layout?.longImageRequiredHeight ?: 0
-        val overBudget = requiredHeight > TextCardDocument.MAX_LONG_IMAGE_SIDE ||
-            component.document.canvas.width.toLong() * requiredHeight >
-            TextCardDocument.MAX_LONG_IMAGE_PIXELS
-        if (layout?.longImage == null && (component.document.annotations.isEmpty() || overBudget)) {
-            Text(
-                text = stringResource(
-                    R.string.textcard_long_image_too_large,
-                    layout?.longImageRequiredHeight ?: 0
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        if (component.document.annotations.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.textcard_annotated_long_image_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-        }
-        Text(
-            text = stringResource(R.string.textcard_long_image_page_break_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 4.dp)
-        )
-    }
-    val pages = layout?.pages.orEmpty()
-    val targetPage = pageJumpText.toIntOrNull()?.minus(1)?.takeIf { it in pages.indices }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp)
+            .verticalScroll(rememberScrollState()),
     ) {
-        Text(
-            text = stringResource(R.string.textcard_page_count, pages.size),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.weight(1f)
-        )
-        if (pages.size > 1) {
-            GlassOutlinedTextField(
-                value = pageJumpText,
-                onValueChange = { pageJumpText = it.filter(Char::isDigit).take(4) },
-                placeholder = { Text(stringResource(R.string.textcard_page_number_input)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                modifier = Modifier.width(88.dp)
-            )
-            TextButton(
-                onClick = {
-                    targetPage?.let(component::setCurrentPage)
-                    pageJumpText = ""
-                },
-                enabled = targetPage != null
+        GlassScrollEffectScope(isScrolling = canvasListState.isScrollInProgress) {
+            LazyRow(
+                state = canvasListState,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.textcard_go_to_page))
+                items(
+                    items = CanvasSpec.builtIn,
+                    key = { it.ratioLabel },
+                    contentType = { "canvas" },
+                ) { canvas ->
+                    CanvasCell(
+                        canvas = canvas,
+                        document = component.document,
+                        selected = component.document.canvas == canvas,
+                        onClick = { component.updateCanvas(canvas) },
+                    )
+                }
+                item(key = "custom", contentType = "canvas") {
+                    val custom = component.document.canvas as? CanvasSpec.Custom
+                    val previewCanvas = custom ?: component.lastCustomCanvas ?: CanvasSpec.Portrait
+                    CanvasCell(
+                        canvas = previewCanvas,
+                        document = component.document,
+                        title = stringResource(R.string.textcard_canvas_custom),
+                        ratioLabel = custom?.ratioLabel
+                            ?: component.lastCustomCanvas?.ratioLabel
+                            ?: "+",
+                        selected = custom != null,
+                        onClick = { showCustomSizeDialog = true },
+                    )
+                }
             }
         }
-    }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        itemsIndexed(pages, key = { index, _ -> index }) { index, page ->
-            val selected = component.currentPage == index
-            GlassCard(
-                onClick = { component.setCurrentPage(index) },
-                colors = if (selected) {
-                    tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
-                } else null,
-                modifier = Modifier.width(92.dp)
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CardCanvasPreview(
-                        state = page,
-                        cornerRadius = 6.dp,
-                        interactive = false,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(4.dp)
-                    ) {
-                        Text(
-                            text = "${index + 1}",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                        if (page.startsAtManualPageBreak(component.document)) {
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.textcard_manual_page_break_short),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                maxLines = 1
-                            )
+
+        // 输出模式 + 页码开关 合并为单行
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            TextCardOptionPill(
+                label = stringResource(R.string.textcard_output_pages),
+                selected = component.document.outputMode == TextCardOutputMode.Pages,
+                onClick = { component.updateOutputMode(TextCardOutputMode.Pages) },
+            )
+            TextCardOptionPill(
+                label = stringResource(R.string.textcard_output_long_image),
+                selected = component.document.outputMode == TextCardOutputMode.LongImage,
+                onClick = { component.updateOutputMode(TextCardOutputMode.LongImage) },
+            )
+            Spacer(Modifier.weight(1f))
+            if (component.document.outputMode == TextCardOutputMode.Pages) {
+                Text(
+                    text = stringResource(R.string.textcard_page_number),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                GlassSwitch(
+                    checked = component.document.showPageNumber,
+                    onCheckedChange = component::updateShowPageNumber,
+                )
+            }
+        }
+
+        if (component.document.outputMode == TextCardOutputMode.LongImage) {
+            val requiredHeight = layout?.longImageRequiredHeight ?: 0
+            val overBudget = requiredHeight > TextCardDocument.MAX_LONG_IMAGE_SIDE ||
+                component.document.canvas.width.toLong() * requiredHeight >
+                TextCardDocument.MAX_LONG_IMAGE_PIXELS
+            if (layout?.longImage == null && (component.document.annotations.isEmpty() || overBudget)) {
+                Text(
+                    text = stringResource(
+                        R.string.textcard_long_image_too_large,
+                        layout?.longImageRequiredHeight ?: 0,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+
+        val pages = layout?.pages.orEmpty()
+        if (pages.size > 1) {
+            GlassScrollEffectScope(isScrolling = pagesListState.isScrollInProgress) {
+                LazyRow(
+                    state = pagesListState,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    itemsIndexed(
+                        items = pages,
+                        key = { index, _ -> index },
+                        contentType = { _, _ -> "page_thumb" },
+                    ) { index, page ->
+                        val selected = component.currentPage == index
+                        GlassCard(
+                            onClick = { component.setCurrentPage(index) },
+                            colors = if (selected) {
+                                tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
+                            } else null,
+                            modifier = Modifier.width(72.dp),
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CardCanvasPreview(
+                                    state = page,
+                                    cornerRadius = 6.dp,
+                                    interactive = false,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(3.dp),
+                                ) {
+                                    Text(
+                                        text = "${index + 1}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                    if (page.startsAtManualPageBreak(component.document)) {
+                                        Spacer(Modifier.width(3.dp))
+                                        Text(
+                                            text = stringResource(R.string.textcard_manual_page_break_short),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -285,7 +282,7 @@ private fun CanvasPagesPanel(component: TextCardComponent) {
                 component.updateCustomCanvas(width, height)
                 showCustomSizeDialog = false
             },
-            onDismiss = { showCustomSizeDialog = false }
+            onDismiss = { showCustomSizeDialog = false },
         )
     }
 }
@@ -301,24 +298,24 @@ private fun CanvasCell(
 ) {
     GlassCard(
         onClick = onClick,
-        shape = ThemeCorners(16.dp),
+        shape = ThemeCorners(14.dp),
         colors = if (selected) {
             tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
         } else null,
         border = if (selected) {
             BorderStroke(1.5.dp, MaterialTheme.colorScheme.onPrimaryContainer)
         } else null,
-        modifier = Modifier.width(116.dp)
+        modifier = Modifier.width(96.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(10.dp)
+            modifier = Modifier.padding(8.dp),
         ) {
             BoxWithConstraints(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(48.dp),
             ) {
                 val fitHeight = maxWidth / maxHeight > canvas.aspectRatio
                 val previewWidth = if (fitHeight) {
@@ -331,34 +328,32 @@ private fun CanvasCell(
                     state = TextCardRenderState(
                         canvas = canvas,
                         background = document.background,
-                        backgroundOpacity = document.backgroundOpacity
+                        backgroundOpacity = document.backgroundOpacity,
                     ),
-                    cornerRadius = 6.dp,
+                    cornerRadius = 4.dp,
                     interactive = false,
-                    modifier = Modifier.size(previewWidth, previewHeight)
+                    modifier = Modifier.size(previewWidth, previewHeight),
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 textAlign = TextAlign.Center,
-                minLines = 2,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
             Text(
                 text = ratioLabel,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (selected) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp)
             )
         }
     }

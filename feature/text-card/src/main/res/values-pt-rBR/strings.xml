@@ -248,4 +248,8 @@
     <string name="textcard_tab_annotations">Anotação</string>
     <string name="textcard_tab_layout">Página</string>
     <string name="textcard_unsaved_changes">Há alterações não salvas</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Estilo</string>
+    <string name="textcard_tab_effects">Efeitos</string>
 </resources>

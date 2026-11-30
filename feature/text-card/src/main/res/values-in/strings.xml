@@ -247,4 +247,8 @@
     <string name="textcard_tab_annotations">Anotasi</string>
     <string name="textcard_tab_layout">Halaman</string>
     <string name="textcard_unsaved_changes">Ada perubahan yang belum disimpan</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Gaya</string>
+    <string name="textcard_tab_effects">Efek</string>
 </resources>

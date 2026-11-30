@@ -254,4 +254,8 @@
     <string name="textcard_tab_annotations">تعليق توضيحي</string>
     <string name="textcard_tab_layout">الصفحة</string>
     <string name="textcard_unsaved_changes">توجد تغييرات غير محفوظة</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">النمط</string>
+    <string name="textcard_tab_effects">التأثيرات</string>
 </resources>

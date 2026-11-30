@@ -249,4 +249,8 @@
     <string name="textcard_tab_annotations">標註</string>
     <string name="textcard_tab_layout">頁面</string>
     <string name="textcard_unsaved_changes">有未儲存的變更</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">樣式</string>
+    <string name="textcard_tab_effects">特效</string>
 </resources>

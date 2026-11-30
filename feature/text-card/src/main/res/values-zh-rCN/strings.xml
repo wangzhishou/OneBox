@@ -244,4 +244,8 @@
     <string name="textcard_apply">应用</string>
     <string name="textcard_shape_corner_radius">圆角</string>
     <string name="textcard_annotated_long_image_hint">含页内标注时，长图按分页结果拼接，保留标注位置。</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">样式</string>
+    <string name="textcard_tab_effects">特效</string>
 </resources>

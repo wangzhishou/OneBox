@@ -247,4 +247,8 @@
     <string name="textcard_tab_annotations">İşaretleme</string>
     <string name="textcard_tab_layout">Sayfa</string>
     <string name="textcard_unsaved_changes">Kaydedilmemiş değişiklikler var</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Stil</string>
+    <string name="textcard_tab_effects">Efektler</string>
 </resources>

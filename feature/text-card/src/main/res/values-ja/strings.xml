@@ -247,4 +247,8 @@
     <string name="textcard_tab_annotations">注釈</string>
     <string name="textcard_tab_layout">ページ</string>
     <string name="textcard_unsaved_changes">未保存の変更があります</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">スタイル</string>
+    <string name="textcard_tab_effects">エフェクト</string>
 </resources>

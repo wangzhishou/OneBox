@@ -250,4 +250,8 @@
     <string name="textcard_tab_annotations">Annotation</string>
     <string name="textcard_tab_layout">Page</string>
     <string name="textcard_unsaved_changes">Modifications non enregistrées</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Style</string>
+    <string name="textcard_tab_effects">Effets</string>
 </resources>

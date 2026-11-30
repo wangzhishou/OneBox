@@ -247,4 +247,8 @@
     <string name="textcard_tab_annotations">एनोटेशन</string>
     <string name="textcard_tab_layout">पृष्ठ</string>
     <string name="textcard_unsaved_changes">बिना सहेजे गए बदलाव हैं</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">स्टाइल</string>
+    <string name="textcard_tab_effects">इफ़ेक्ट्स</string>
 </resources>

@@ -23,23 +23,18 @@ package com.wanbaohe.textcard.presentation.editor
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -48,11 +43,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CropSquare
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,7 +58,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -80,20 +71,19 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.text.clearSelectionStyles
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
-import com.wanbaohe.core.ui.widget.editor.EditorToolLabel
+import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
+import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.glassDense
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.TextBlock
@@ -103,8 +93,6 @@ import com.wanbaohe.textcard.domain.model.TextCardRole
 import com.wanbaohe.textcard.domain.model.TextCardSegment
 import com.wanbaohe.textcard.domain.model.toTextStyleSpan
 import com.wanbaohe.textcard.presentation.editor.panels.ContentPanel
-import com.wanbaohe.textcard.presentation.editor.panels.ContentPanel
-import com.wanbaohe.textcard.presentation.editor.panels.PagePanelSection
 import com.wanbaohe.textcard.presentation.editor.panels.PageSelectionPanel
 import com.wanbaohe.textcard.presentation.editor.panels.PagesPanel
 import com.wanbaohe.textcard.presentation.editor.panels.TextStylePanel
@@ -700,7 +688,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             } else {
                 EditorBottomBar(
                     component = component,
-                    isCanvasEditing = canvasSession != null,
+                    isCanvasEditing = canvasSession != null && component.activePanel == null,
                     onDoneEditing = onTextEditCommit,
                     onPanelClick = openPanel,
                     onExportClick = {
@@ -708,132 +696,77 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                         focusManager.clearFocus()
                         keyboardController?.hide()
                         showExportSheet = true
-                    }
+                    },
+                    panelContent = { panel ->
+                        when (panel) {
+                            EditorPanel.Content -> ContentPanel(
+                                states = fieldStates,
+                                selectedRole = component.selectedRole,
+                                onFocusRole = { role ->
+                                    component.beginTextEdit(component.document.block(role).id)
+                                },
+                            )
+
+                            EditorPanel.Typography -> {
+                                val state = canvasFieldState
+                                if (state != null && component.pageSelection != null) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .verticalScroll(rememberScrollState()),
+                                    ) {
+                                        PageSelectionPanel(
+                                            component = component,
+                                            state = state,
+                                            onStylesChanged = syncCanvasState,
+                                        )
+                                    }
+                                } else {
+                                    val role = component.selectedRole
+                                    TextStylePanel(
+                                        component = component,
+                                        editingState = if (
+                                            component.editingTextBlockId != null && role != null
+                                        ) {
+                                            fieldStates.getValue(role)
+                                        } else null,
+                                        editingBlock = component.selectedTextBlock(),
+                                        onEditingSync = {
+                                            if (role != null) syncRole(role)
+                                        },
+                                        onWholeBlockStyleApplied = {
+                                            if (role != null) {
+                                                val state = fieldStates.getValue(role)
+                                                val spans = component.document.block(role).styleSpans
+                                                state.edit {
+                                                    getSpanStyles(TextRange(0, state.text.length)).forEach {
+                                                        removeStyle(it)
+                                                    }
+                                                    spans.forEach { span ->
+                                                        span.clamped(state.text.length)?.let { clamped ->
+                                                            addStyle(
+                                                                clamped.toSpanStyle(),
+                                                                clamped.start,
+                                                                clamped.end,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                syncRole(role)
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+
+                            EditorPanel.Layout -> PagesPanel(component = component)
+                            EditorPanel.Annotation -> Unit
+                        }
+                    },
                 )
             }
         }
     )
-
-    var pagePanelSection by rememberSaveable { mutableStateOf(PagePanelSection.Canvas) }
-    val panelTitleRes = when (component.activePanel) {
-        EditorPanel.Content -> R.string.textcard_tab_content
-        EditorPanel.Typography -> if (component.pageSelection != null) {
-            R.string.textcard_editing_selection
-        } else R.string.textcard_text_settings
-        EditorPanel.Layout -> R.string.textcard_layout_settings
-        EditorPanel.Annotation -> R.string.textcard_tab_annotations
-        null -> R.string.textcard_title
-    }
-    val dismissPanel: () -> Unit = {
-        if (component.activePanel == EditorPanel.Typography && component.pageSelection != null) {
-            canvasFieldState?.let { state ->
-                state.edit { selection = TextRange(state.selection.end) }
-            }
-        }
-        closePanel()
-    }
-    EnhancedModalBottomSheet(
-        visible = component.activePanel != null,
-        title = stringResource(panelTitleRes),
-        onDismiss = { dismissPanel() },
-        onClose = dismissPanel,
-        nestedScrollEnabled = true,
-        endContent = {
-            if (component.activePanel == EditorPanel.Layout &&
-                pagePanelSection == PagePanelSection.Background
-            ) {
-                EnhancedIconButton(
-                    onClick = component::refreshRemotePapers,
-                    enabled = !component.remotePapersRefreshing
-                ) {
-                    if (component.remotePapersRefreshing) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(R.string.textcard_refresh_papers),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 440.dp)
-                .imePadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            when (component.activePanel) {
-                EditorPanel.Content -> ContentPanel(
-                    states = fieldStates,
-                    selectedRole = component.selectedRole,
-                    onFocusRole = { role ->
-                        component.beginTextEdit(component.document.block(role).id)
-                    }
-                )
-                EditorPanel.Typography -> {
-                    val state = canvasFieldState
-                    if (state != null && component.pageSelection != null) {
-                        PageSelectionPanel(
-                            component = component,
-                            state = state,
-                            onStylesChanged = syncCanvasState
-                        )
-                    } else {
-                        val role = component.selectedRole
-                        TextStylePanel(
-                            component = component,
-                            editingState = if (
-                                component.editingTextBlockId != null && role != null
-                            ) {
-                                fieldStates.getValue(role)
-                            } else null,
-                            editingBlock = component.selectedTextBlock(),
-                            onEditingSync = {
-                                if (role != null) syncRole(role)
-                            },
-                            onWholeBlockStyleApplied = {
-                                if (role != null) {
-                                    val state = fieldStates.getValue(role)
-                                    val spans = component.document.block(role).styleSpans
-                                    state.edit {
-                                        getSpanStyles(TextRange(0, state.text.length)).forEach {
-                                            removeStyle(it)
-                                        }
-                                        spans.forEach { span ->
-                                            span.clamped(state.text.length)?.let { clamped ->
-                                                addStyle(
-                                                    clamped.toSpanStyle(),
-                                                    clamped.start,
-                                                    clamped.end
-                                                )
-                                            }
-                                        }
-                                    }
-                                    syncRole(role)
-                                }
-                            }
-                        )
-                    }
-                }
-                EditorPanel.Layout -> PagesPanel(
-                    component = component,
-                    section = pagePanelSection,
-                    onSectionChange = { pagePanelSection = it },
-                )
-                EditorPanel.Annotation -> Unit
-                null -> Unit
-            }
-        }
-    }
 
     AnnotationPanels(component)
 
@@ -875,117 +808,87 @@ private fun EditorBottomBar(
     onDoneEditing: () -> Unit,
     onPanelClick: (EditorPanel) -> Unit,
     onExportClick: () -> Unit,
+    panelContent: @Composable (EditorPanel) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
-            .navigationBarsPadding()
-    ) {
-        if (isCanvasEditing) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.textcard_canvas_editing_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(12.dp))
-                PrimaryButton(
-                    text = stringResource(R.string.textcard_draw_done),
-                    onClick = onDoneEditing
-                )
-            }
-        } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)
-            ) {
-                BoxWithConstraints(modifier = Modifier.weight(1f)) {
-                    val tabs = listOf(
-                        EditorPanel.Content,
-                        EditorPanel.Typography,
-                        EditorPanel.Layout,
-                        EditorPanel.Annotation,
-                    )
-                    val itemWidth = maxOf(56.dp, maxWidth / tabs.size)
-                    Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                        tabs.forEach { panel ->
-                            BottomTab(
-                                panel = panel,
-                                active = if (panel == EditorPanel.Annotation) {
-                                    component.annotationEditor.isActive
-                                } else {
-                                    component.activePanel == panel
-                                },
-                                onClick = {
-                                    if (panel == EditorPanel.Annotation) {
-                                        component.annotationEditor.toggle()
-                                    } else {
-                                        if (panel == EditorPanel.Typography && component.selectedRole == null) {
-                                            component.selectRole(TextCardRole.Body)
-                                        }
-                                        onPanelClick(panel)
-                                    }
-                                },
-                                modifier = Modifier.width(itemWidth)
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                PrimaryButton(
-                    text = stringResource(R.string.textcard_export_action),
-                    onClick = onExportClick,
-                    icon = {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.width(16.dp)
-                        )
-                    }
-                )
-            }
+    if (isCanvasEditing) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassDense(shape = ThemeCorners(topStart = 24.dp, topEnd = 24.dp))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.textcard_canvas_editing_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            PrimaryButton(
+                text = stringResource(R.string.textcard_draw_done),
+                onClick = onDoneEditing,
+            )
         }
+        return
     }
-}
 
-@Composable
-private fun BottomTab(
-    panel: EditorPanel,
-    active: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val contentColor = if (active) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(ShapeDefaults.default)
-            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 6.dp)
-    ) {
-        Icon(
-            imageVector = panel.icon(),
-            contentDescription = stringResource(panel.labelRes()),
-            tint = contentColor,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(Modifier.size(2.dp))
-        EditorToolLabel(
-            text = stringResource(panel.labelRes()),
-            color = contentColor
+    val panels = listOf(
+        EditorPanel.Content,
+        EditorPanel.Typography,
+        EditorPanel.Layout,
+        EditorPanel.Annotation,
+    )
+    val tabs = panels.map { panel ->
+        GlassEditorTab(
+            id = panel.name,
+            label = stringResource(panel.labelRes()),
+            icon = panel.icon(),
         )
     }
+    val activePanel = component.activePanel
+    val activeTabId = when {
+        component.annotationEditor.isActive -> EditorPanel.Annotation.name
+        activePanel != null -> activePanel.name
+        else -> null
+    }
+    GlassEditorBottomChrome(
+        tabs = tabs,
+        activeTabId = activeTabId,
+        panelVisible = activePanel != null && activePanel != EditorPanel.Annotation,
+        maxPanelHeight = 280.dp,
+        onTabClick = { tabId ->
+            val panel = panels.firstOrNull { it.name == tabId } ?: return@GlassEditorBottomChrome
+            if (panel == EditorPanel.Annotation) {
+                component.annotationEditor.toggle()
+            } else {
+                if (panel == EditorPanel.Typography && component.selectedRole == null) {
+                    component.selectRole(TextCardRole.Body)
+                }
+                onPanelClick(panel)
+            }
+        },
+        trailingAction = {
+            PrimaryButton(
+                text = stringResource(R.string.textcard_export_action),
+                onClick = onExportClick,
+                icon = {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.width(16.dp),
+                    )
+                },
+            )
+        },
+        panelContent = { tabId ->
+            panels.firstOrNull { it.name == tabId }?.let { panel ->
+                panelContent(panel)
+            }
+        },
+    )
 }
 
 @Composable

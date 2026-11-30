@@ -249,4 +249,8 @@
     <string name="textcard_tab_annotations">Chú thích</string>
     <string name="textcard_tab_layout">Trang</string>
     <string name="textcard_unsaved_changes">Có thay đổi chưa lưu</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Kiểu</string>
+    <string name="textcard_tab_effects">Hiệu ứng</string>
 </resources>

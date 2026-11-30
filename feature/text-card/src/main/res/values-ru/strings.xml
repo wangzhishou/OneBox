@@ -250,4 +250,8 @@
     <string name="textcard_tab_annotations">Пометка</string>
     <string name="textcard_tab_layout">Страница</string>
     <string name="textcard_unsaved_changes">Есть несохранённые изменения</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Стиль</string>
+    <string name="textcard_tab_effects">Эффекты</string>
 </resources>

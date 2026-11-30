@@ -24,9 +24,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,14 +66,12 @@ fun ContentPanel(
     LaunchedEffect(state) {
         snapshotFlow { state.selection }.collect { lastSelection = it }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.textcard_content_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (role == selectedRole) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+    ) {
         BasicTextField(
             state = state,
             textStyle = MaterialTheme.typography.bodyMedium.copy(
@@ -79,6 +80,7 @@ fun ContentPanel(
             cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 84.dp, max = 148.dp)
                 .onFocusChanged { focus ->
                     if (focus.hasFocus) onFocusRole(role)
                 }

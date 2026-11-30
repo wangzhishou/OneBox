@@ -248,4 +248,8 @@
     <string name="textcard_tab_annotations">Anotasyon</string>
     <string name="textcard_tab_layout">Pahina</string>
     <string name="textcard_unsaved_changes">May mga hindi na-save na pagbabago</string>
+
+    <!-- 非模态分页面板标题 -->
+    <string name="textcard_tab_style">Istilo</string>
+    <string name="textcard_tab_effects">Mga Effect</string>
 </resources>
