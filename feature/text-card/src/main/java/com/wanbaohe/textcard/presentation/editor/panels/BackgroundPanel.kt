@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -63,7 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
-import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
@@ -120,90 +118,82 @@ fun BackgroundPanel(component: TextCardComponent) {
 
         when (categoryIndex) {
             0 -> {
-                val listState = rememberLazyListState()
-                GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
-                    LazyRow(
-                        state = listState,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        item(key = "none", contentType = "paper") {
-                            PaperCell(
-                                label = stringResource(R.string.textcard_paper_none),
-                                selected = background is BackgroundSpec.None,
-                                onClick = { component.updateBackground(BackgroundSpec.None) },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Block,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    item(key = "none", contentType = "paper") {
+                        PaperCell(
+                            label = stringResource(R.string.textcard_paper_none),
+                            selected = background is BackgroundSpec.None,
+                            onClick = { component.updateBackground(BackgroundSpec.None) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Block,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        items(
-                            items = PaperKind.entries,
-                            key = { "builtin_$it" },
-                            contentType = { "paper" },
-                        ) { kind ->
-                            PaperCell(
-                                label = stringResource(kind.labelRes),
-                                selected = background == BackgroundSpec.Paper(kind),
-                                onClick = { component.updateBackground(BackgroundSpec.Paper(kind)) },
-                            ) {
-                                Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind) }
-                            }
+                    }
+                    items(
+                        items = PaperKind.entries,
+                        key = { "builtin_$it" },
+                        contentType = { "paper" },
+                    ) { kind ->
+                        PaperCell(
+                            label = stringResource(kind.labelRes),
+                            selected = background == BackgroundSpec.Paper(kind),
+                            onClick = { component.updateBackground(BackgroundSpec.Paper(kind)) },
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind) }
                         }
-                        items(
-                            items = component.remotePapers,
-                            key = { "remote_${it.localPath}" },
-                            contentType = { "remote_paper" },
-                        ) { paper ->
-                            PaperCell(
-                                label = paper.title,
-                                selected = (background as? BackgroundSpec.Image)?.uri == paper.localPath,
-                                onClick = { component.updateBackground(BackgroundSpec.Image(paper.localPath)) },
-                            ) {
-                                Picture(
-                                    model = paper.localPath,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    showTransparencyChecker = false,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
+                    }
+                    items(
+                        items = component.remotePapers,
+                        key = { "remote_${it.localPath}" },
+                        contentType = { "remote_paper" },
+                    ) { paper ->
+                        PaperCell(
+                            label = paper.title,
+                            selected = (background as? BackgroundSpec.Image)?.uri == paper.localPath,
+                            onClick = { component.updateBackground(BackgroundSpec.Image(paper.localPath)) },
+                        ) {
+                            Picture(
+                                model = paper.localPath,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                showTransparencyChecker = false,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                         }
                     }
                 }
             }
 
             1 -> {
-                val listState = rememberLazyListState()
-                GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
-                    LazyRow(
-                        state = listState,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        items(
-                            items = GradientPresets.all,
-                            key = { it.hashCode() },
-                            contentType = { "gradient" },
-                        ) { preset ->
-                            SelectableCell(
-                                selected = background == preset,
-                                onClick = { component.updateBackground(preset) },
-                                modifier = Modifier.width(88.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .meshGradient(
-                                            points = preset.toPointPairs(),
-                                            resolutionX = MESH_RESOLUTION,
-                                            resolutionY = MESH_RESOLUTION,
-                                        )
-                                )
-                            }
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    items(
+                        items = GradientPresets.all,
+                        key = { it.hashCode() },
+                        contentType = { "gradient" },
+                    ) { preset ->
+                        SelectableCell(
+                            selected = background == preset,
+                            onClick = { component.updateBackground(preset) },
+                            modifier = Modifier.width(88.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .meshGradient(
+                                        points = preset.toPointPairs(),
+                                        resolutionX = MESH_RESOLUTION,
+                                        resolutionY = MESH_RESOLUTION,
+                                    )
+                            )
                         }
                     }
                 }
