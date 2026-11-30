@@ -36,7 +36,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons as MaterialIcons
 import androidx.compose.material.icons.outlined.Gradient
-import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +68,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRename
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -113,7 +113,7 @@ internal fun EditorTopBarActions(
         enabled = !component.isProjectSaving
     ) {
         Icon(
-            imageVector = MaterialIcons.Outlined.Save,
+            imageVector = Icons.Outlined.LineSave,
             contentDescription = stringResource(R.string.studio_project_save)
         )
     }

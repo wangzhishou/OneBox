@@ -22,13 +22,11 @@ package com.wanbaohe.markuplayers.presentation.home
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -48,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.card.PreviewCard
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.markuplayers.R
@@ -475,57 +474,42 @@ internal fun TemplateCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .clip(ShapeDefaults.default)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = onClick)
-            .padding(10.dp)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1.35f)
-                .clip(ShapeDefaults.small)
-                .background(Color(template.backgroundColor))
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                    shape = ShapeDefaults.small
-                )
-                .padding(10.dp)
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 36.dp, height = 8.dp)
-                        .clip(ShapeDefaults.circle)
-                        .background(Color(template.accentColor))
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(template.titleRes),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(template.previewTitleColor),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+    PreviewCard(
+        title = stringResource(template.titleRes),
+        meta = "${template.ratioLabel} · ${template.width}×${template.height}",
+        onClick = onClick,
+        modifier = modifier,
+        preview = {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Color(template.backgroundColor))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        shape = ShapeDefaults.small
+                    )
+                    .padding(10.dp)
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 36.dp, height = 8.dp)
+                            .clip(ShapeDefaults.circle)
+                            .background(Color(template.accentColor))
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(template.titleRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(template.previewTitleColor),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(template.titleRes),
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = "${template.ratioLabel} · ${template.width}×${template.height}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1
-        )
-    }
+    )
 }

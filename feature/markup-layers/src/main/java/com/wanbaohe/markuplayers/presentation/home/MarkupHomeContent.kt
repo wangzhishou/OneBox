@@ -20,7 +20,6 @@
 package com.wanbaohe.markuplayers.presentation.home
 
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +31,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,13 +51,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,6 +76,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
 import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
+import com.wanbaohe.core.ui.widget.card.PreviewCard
+import com.wanbaohe.core.ui.widget.card.PreviewCardActionButton
+import com.wanbaohe.core.ui.widget.card.PreviewCardTag
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -509,79 +507,53 @@ private fun SavedProjectsSection(component: MarkupLayersComponent) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(component.projects, key = { it.id }) { project ->
                 val openDescription = stringResource(R.string.studio_project_open, project.name)
-                Column(
-                    modifier = Modifier
-                        .size(width = 176.dp, height = 220.dp)
-                        .clip(ShapeDefaults.default)
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Picture(
-                        model = project.thumbnailPath,
-                        contentDescription = openDescription,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(112.dp)
-                            .clickable { component.openProject(project.id) }
-                    )
-                    Text(
-                        text = project.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.studio_project_updated,
-                            dateFormat.format(Date(project.updatedAt))
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 4.dp, end = 4.dp)
-                    ) {
-                        TextButton(
-                            onClick = { component.openProject(project.id) },
+                val deleteDescription = stringResource(R.string.studio_project_delete, project.name)
+                PreviewCard(
+                    title = project.name,
+                    meta = stringResource(
+                        R.string.studio_project_updated,
+                        dateFormat.format(Date(project.updatedAt))
+                    ),
+                    onClick = { component.openProject(project.id) },
+                    modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                    preview = {
+                        Picture(
+                            model = project.thumbnailPath,
+                            contentDescription = openDescription,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize()
+                        )
+                    },
+                    overlay = {
+                        PreviewCardTag(
+                            text = pluralStringResource(
+                                R.plurals.studio_project_layers,
+                                project.layerCount,
+                                project.layerCount
+                            ),
                             modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .semantics { contentDescription = openDescription }
-                        ) {
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.studio_project_layers,
-                                    project.layerCount,
-                                    project.layerCount
-                                ),
-                                maxLines = 1
-                            )
-                        }
-                        EnhancedIconButton(
+                                .align(Alignment.BottomStart)
+                                .padding(6.dp)
+                        )
+                        PreviewCardActionButton(
+                            label = deleteDescription,
                             onClick = {
                                 deleteProjectId = project.id
                                 deleteProjectName = project.name
                             },
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .size(28.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Delete,
-                                contentDescription = stringResource(
-                                    R.string.studio_project_delete,
-                                    project.name
-                                ),
-                                modifier = Modifier.size(20.dp)
+                                contentDescription = deleteDescription,
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
-                }
+                )
             }
         }
     }
@@ -615,6 +587,9 @@ private fun RecentImagesSection(
     onProjectClick: (Uri) -> Unit,
 ) {
     var failedUris by remember { mutableStateOf(setOf<String>()) }
+    val dateFormat = remember {
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+    }
     val visibleProjects = projects.filter {
         it.uri.isNotBlank() && it.uri !in failedUris
     }
@@ -635,16 +610,20 @@ private fun RecentImagesSection(
     }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(visibleProjects, key = { it.uri }) { entry ->
-            Picture(
-                model = entry.uri,
-                contentDescription = entry.displayName,
-                contentScale = ContentScale.Crop,
-                onError = { failedUris = failedUris + entry.uri },
-                modifier = Modifier
-                    .size(88.dp)
-                    .clip(ShapeDefaults.default)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .clickable { onProjectClick(entry.uri.toUri()) }
+            PreviewCard(
+                title = entry.displayName,
+                meta = dateFormat.format(Date(entry.accessedAt)),
+                onClick = { onProjectClick(entry.uri.toUri()) },
+                modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                preview = {
+                    Picture(
+                        model = entry.uri,
+                        contentDescription = entry.displayName,
+                        contentScale = ContentScale.Crop,
+                        onError = { failedUris = failedUris + entry.uri },
+                        modifier = Modifier.matchParentSize()
+                    )
+                }
             )
         }
     }

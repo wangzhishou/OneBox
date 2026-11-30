@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,7 +44,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -61,11 +59,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,6 +74,9 @@ import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.base.ui.button.SecondaryButton
+import com.wanbaohe.core.ui.widget.card.PreviewCard
+import com.wanbaohe.core.ui.widget.card.PreviewCardActionButton
+import com.wanbaohe.core.ui.widget.card.PreviewCardTag
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
@@ -316,112 +315,80 @@ private fun RecentProjects(
         ) {
             items(projects, key = { it.id }) { project ->
                 var menuExpanded by remember(project.id) { mutableStateOf(false) }
-                GlassCard(
-                    onClick = { onOpen(project.id) },
-                    modifier = Modifier.width(184.dp)
-                ) {
-                    Column {
-                        Picture(
-                            model = project.thumbnailPath,
-                            contentDescription = project.name,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp)
-                                .clip(ThemeCorners(topStart = 16.dp, topEnd = 16.dp))
-                        )
-                        Text(
-                            text = project.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(
-                                start = 12.dp,
-                                end = 12.dp,
-                                top = 12.dp,
-                                bottom = 4.dp
+                Box {
+                    PreviewCard(
+                        title = project.name,
+                        meta = dateFormat.format(Date(project.updatedAt)),
+                        onClick = { onOpen(project.id) },
+                        modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                        preview = {
+                            Picture(
+                                model = project.thumbnailPath,
+                                contentDescription = project.name,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.matchParentSize()
                             )
-                        )
-                        Text(
-                            text = if (project.pageCount > 0) {
-                                pluralStringResource(
-                                    R.plurals.textcard_project_meta,
-                                    project.pageCount,
-                                    project.pageCount,
-                                    dateFormat.format(Date(project.updatedAt))
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.textcard_project_meta_pending,
-                                    dateFormat.format(Date(project.updatedAt))
-                                )
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
-                        ) {
-                            IconButton(onClick = { onOpen(project.id) }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = stringResource(
-                                        com.t8rin.imagetoolbox.core.resources.R.string.edit
+                        },
+                        overlay = {
+                            if (project.pageCount > 0) {
+                                PreviewCardTag(
+                                    text = stringResource(
+                                        R.string.textcard_page_count,
+                                        project.pageCount
                                     ),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(6.dp)
                                 )
                             }
-                            Spacer(Modifier.weight(1f))
-                            Box {
-                                IconButton(onClick = { menuExpanded = true }) {
-                                    Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                                        contentDescription = stringResource(R.string.textcard_more_actions),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                EnhancedDropdownMenu(
-                                    expanded = menuExpanded,
-                                    onDismissRequest = { menuExpanded = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.textcard_export_again)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onExport(project.id)
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.textcard_duplicate_project)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onDuplicate(project.id)
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.textcard_rename_project)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onRename(project)
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.textcard_delete_project)) },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onDelete(project)
-                                        }
-                                    )
-                                }
+                            PreviewCardActionButton(
+                                label = stringResource(R.string.textcard_more_actions),
+                                onClick = { menuExpanded = true },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(6.dp)
+                                    .size(28.dp)
+                            ) {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
+                    )
+                    EnhancedDropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_export_again)) },
+                            onClick = {
+                                menuExpanded = false
+                                onExport(project.id)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_duplicate_project)) },
+                            onClick = {
+                                menuExpanded = false
+                                onDuplicate(project.id)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_rename_project)) },
+                            onClick = {
+                                menuExpanded = false
+                                onRename(project)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_delete_project)) },
+                            onClick = {
+                                menuExpanded = false
+                                onDelete(project)
+                            }
+                        )
                     }
                 }
             }
