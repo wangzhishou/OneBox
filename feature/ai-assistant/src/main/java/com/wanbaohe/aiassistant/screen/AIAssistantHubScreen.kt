@@ -99,7 +99,6 @@ import com.wanbaohe.aiassistant.model.DailyWhisper
 import com.wanbaohe.aiassistant.model.WhisperMood
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
-import com.wanbaohe.core.ui.widget.glass.GlassScrollEffectScope
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
@@ -229,119 +228,117 @@ private fun AssistantWhisperTab(
 ) {
     val listState = rememberLazyListState()
 
-    GlassScrollEffectScope(isScrolling = listState.isScrollInProgress) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                horizontal = AppTheme.dimens.pageHorizontal,
-                vertical = 12.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            item(key = "hero_stage", contentType = "hero") {
-                WhisperHeroCard(
-                    latestWhisper = uiState.latestWhisper,
-                    streamingTextFlow = streamingTextFlow,
-                    isGenerating = uiState.isGenerating,
-                    errorMessage = uiState.errorMessage,
-                    onSelectAvatarSkin = component::selectAvatarSkin,
-                    onGenerate = component::generateNewWhisper,
-                    onShareCard = component::openTextCard,
-                    onChatAbout = component::chatAboutWhisper,
-                )
-            }
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = AppTheme.dimens.pageHorizontal,
+            vertical = 12.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item(key = "hero_stage", contentType = "hero") {
+            WhisperHeroCard(
+                latestWhisper = uiState.latestWhisper,
+                streamingTextFlow = streamingTextFlow,
+                isGenerating = uiState.isGenerating,
+                errorMessage = uiState.errorMessage,
+                onSelectAvatarSkin = component::selectAvatarSkin,
+                onGenerate = component::generateNewWhisper,
+                onShareCard = component::openTextCard,
+                onChatAbout = component::chatAboutWhisper,
+            )
+        }
 
-            item(key = "mood_chips", contentType = "mood_chips") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    WhisperMood.entries.forEach { mood ->
-                        GlassFilterChip(
-                            selected = uiState.selectedMood == mood,
-                            onClick = { component.selectMood(mood) },
-                            label = { Text(text = stringResource(mood.labelRes)) },
-                            style = GlassStyle.Regular,
-                        )
-                    }
+        item(key = "mood_chips", contentType = "mood_chips") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WhisperMood.entries.forEach { mood ->
+                    GlassFilterChip(
+                        selected = uiState.selectedMood == mood,
+                        onClick = { component.selectMood(mood) },
+                        label = { Text(text = stringResource(mood.labelRes)) },
+                        style = GlassStyle.Regular,
+                    )
                 }
             }
+        }
 
-            item(key = "history_header", contentType = "history_header") {
+        item(key = "history_header", contentType = "history_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(
+                        CoreR.string.ai_whisper_history_title,
+                        uiState.displayedHistory.size,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(
-                            CoreR.string.ai_whisper_history_title,
-                            uiState.displayedHistory.size,
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                    GlassFilterChip(
+                        selected = uiState.showFavoritesOnly,
+                        onClick = component::toggleFavoritesFilter,
+                        label = { Text(stringResource(CoreR.string.ai_whisper_filter_favorites)) },
+                        style = GlassStyle.Regular,
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        GlassFilterChip(
-                            selected = uiState.showFavoritesOnly,
-                            onClick = component::toggleFavoritesFilter,
-                            label = { Text(stringResource(CoreR.string.ai_whisper_filter_favorites)) },
-                            style = GlassStyle.Regular,
-                        )
-                        if (uiState.history.any { !it.isFavorite }) {
-                            GlassTextButton(onClick = component::clearNonFavoriteHistory) {
-                                Text(stringResource(CoreR.string.ai_whisper_clear_non_favorites))
-                            }
+                    if (uiState.history.any { !it.isFavorite }) {
+                        GlassTextButton(onClick = component::clearNonFavoriteHistory) {
+                            Text(stringResource(CoreR.string.ai_whisper_clear_non_favorites))
                         }
                     }
                 }
             }
+        }
 
-            if (uiState.displayedHistory.isEmpty()) {
-                item(key = "history_empty", contentType = "empty") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = if (uiState.showFavoritesOnly) {
-                                stringResource(CoreR.string.ai_whisper_empty_favorites)
-                            } else {
-                                stringResource(CoreR.string.ai_whisper_empty_all)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            } else {
-                items(
-                    items = uiState.displayedHistory,
-                    key = { it.id },
-                    contentType = { "whisper_history_item" },
-                ) { item ->
-                    WhisperHistoryCard(
-                        item = item,
-                        onToggleFavorite = { component.toggleFavorite(item.id) },
-                        onChatAbout = { component.chatAboutWhisper(item) },
-                        onShareCard = { component.openTextCard(item) },
-                        onDelete = { component.deleteWhisper(item.id) },
+        if (uiState.displayedHistory.isEmpty()) {
+            item(key = "history_empty", contentType = "empty") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (uiState.showFavoritesOnly) {
+                            stringResource(CoreR.string.ai_whisper_empty_favorites)
+                        } else {
+                            stringResource(CoreR.string.ai_whisper_empty_all)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
-
-            item(key = "bottom_spacer", contentType = "spacer") {
-                Spacer(modifier = Modifier.height(16.dp))
+        } else {
+            items(
+                items = uiState.displayedHistory,
+                key = { it.id },
+                contentType = { "whisper_history_item" },
+            ) { item ->
+                WhisperHistoryCard(
+                    item = item,
+                    onToggleFavorite = { component.toggleFavorite(item.id) },
+                    onChatAbout = { component.chatAboutWhisper(item) },
+                    onShareCard = { component.openTextCard(item) },
+                    onDelete = { component.deleteWhisper(item.id) },
+                )
             }
+        }
+
+        item(key = "bottom_spacer", contentType = "spacer") {
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -366,128 +363,126 @@ private fun AssistantSettingsTab(
     val isContextCompactionEnabled by component.isContextCompactionEnabled.collectAsState()
     val scrollState = rememberScrollState()
 
-    GlassScrollEffectScope(isScrolling = scrollState.isScrollInProgress) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
-        ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(horizontal = OneBoxDesignSystem.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
+    ) {
+        Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
-            // 1. 悬浮助手控制：App 内显示 / 跨 App 悬浮窗（互斥） / 摇一摇
-            OneBoxSectionCard {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.ai_assistant_robot_section_title),
-                    supporting = stringResource(R.string.ai_assistant_robot_section_desc),
-                )
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
-                    title = stringResource(R.string.ai_assistant_show_robot_title),
-                    description = stringResource(R.string.ai_assistant_show_robot_desc),
-                    checked = !isDisableRobot && !isSystemRobotRunning,
-                    onCheckedChange = component::updateShowFloatingRobot,
-                )
-                if (component.isSystemFloatingRobotSupported) {
-                    OneBoxGroupDivider()
-                    AssistantToggleRow(
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
-                        title = stringResource(CoreR.string.ai_assistant_system_robot_title),
-                        description = if (hasOverlayPermission) {
-                            stringResource(CoreR.string.ai_assistant_system_robot_desc)
-                        } else {
-                            stringResource(CoreR.string.ai_assistant_system_robot_need_permission)
-                        },
-                        checked = isSystemRobotRunning,
-                        onCheckedChange = component::updateSystemFloatingRobot,
-                    )
-                }
+        // 1. 悬浮助手控制：App 内显示 / 跨 App 悬浮窗（互斥） / 摇一摇
+        OneBoxSectionCard {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.ai_assistant_robot_section_title),
+                supporting = stringResource(R.string.ai_assistant_robot_section_desc),
+            )
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
+                title = stringResource(R.string.ai_assistant_show_robot_title),
+                description = stringResource(R.string.ai_assistant_show_robot_desc),
+                checked = !isDisableRobot && !isSystemRobotRunning,
+                onCheckedChange = component::updateShowFloatingRobot,
+            )
+            if (component.isSystemFloatingRobotSupported) {
                 OneBoxGroupDivider()
                 AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-                    title = stringResource(R.string.ai_assistant_shake_wake_title),
-                    description = stringResource(R.string.ai_assistant_shake_wake_desc),
-                    checked = isShakeToWakeEnabled,
-                    onCheckedChange = component::updateShakeToWakeEnabled,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+                    title = stringResource(CoreR.string.ai_assistant_system_robot_title),
+                    description = if (hasOverlayPermission) {
+                        stringResource(CoreR.string.ai_assistant_system_robot_desc)
+                    } else {
+                        stringResource(CoreR.string.ai_assistant_system_robot_need_permission)
+                    },
+                    checked = isSystemRobotRunning,
+                    onCheckedChange = component::updateSystemFloatingRobot,
                 )
             }
-
-            // 2. 对话偏好开关（原 AI 功能开关）
-            OneBoxSectionCard {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.ai_assistant_toggle_section_title),
-                    supporting = stringResource(R.string.ai_assistant_toggle_section_desc),
-                )
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
-                    title = stringResource(R.string.ai_assistant_title_summary_toggle_title),
-                    description = stringResource(R.string.ai_assistant_title_summary_toggle_desc),
-                    checked = isConversationTitleSummaryEnabled,
-                    onCheckedChange = component::updateConversationTitleSummaryEnabled,
-                )
-                OneBoxGroupDivider()
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
-                    title = stringResource(R.string.ai_assistant_reasoning_expand_toggle_title),
-                    description = stringResource(R.string.ai_assistant_reasoning_expand_toggle_desc),
-                    checked = isExpandedReasoningChat,
-                    onCheckedChange = component::updateExpandedReasoningChat,
-                )
-                OneBoxGroupDivider()
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMessage,
-                    title = stringResource(R.string.ai_assistant_prompt_expand_toggle_title),
-                    description = stringResource(R.string.ai_assistant_prompt_expand_toggle_desc),
-                    checked = isExpandedPrompt,
-                    onCheckedChange = component::updateExpandedPrompt,
-                )
-                OneBoxGroupDivider()
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBuild,
-                    title = stringResource(R.string.ai_assistant_tool_call_expand_toggle_title),
-                    description = stringResource(R.string.ai_assistant_tool_call_expand_toggle_desc),
-                    checked = isExpandedToolCall,
-                    onCheckedChange = component::updateExpandedToolCall,
-                )
-            }
-
-            // 3. Agent 执行配置
-            OneBoxSectionCard {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.ai_assistant_agent_section_title),
-                    supporting = stringResource(R.string.ai_assistant_agent_section_desc),
-                )
-                AssistantStepperRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest,
-                    title = stringResource(R.string.ai_assistant_max_iterations_title),
-                    description = stringResource(
-                        R.string.ai_assistant_max_iterations_desc,
-                        component.maxAgentIterationsRange.first,
-                        component.maxAgentIterationsRange.last,
-                    ),
-                    value = maxAgentIterations,
-                    valueRange = component.maxAgentIterationsRange,
-                    onValueChange = component::updateMaxAgentIterations,
-                    decrementContentDescription = stringResource(
-                        R.string.ai_assistant_max_iterations_decrement
-                    ),
-                    incrementContentDescription = stringResource(
-                        R.string.ai_assistant_max_iterations_increment
-                    ),
-                )
-                OneBoxGroupDivider()
-                AssistantToggleRow(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompress,
-                    title = stringResource(R.string.ai_assistant_context_compaction_toggle_title),
-                    description = stringResource(R.string.ai_assistant_context_compaction_toggle_desc),
-                    checked = isContextCompactionEnabled,
-                    onCheckedChange = component::updateContextCompactionEnabled,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
+            OneBoxGroupDivider()
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
+                title = stringResource(R.string.ai_assistant_shake_wake_title),
+                description = stringResource(R.string.ai_assistant_shake_wake_desc),
+                checked = isShakeToWakeEnabled,
+                onCheckedChange = component::updateShakeToWakeEnabled,
+            )
         }
+
+        // 2. 对话偏好开关（原 AI 功能开关）
+        OneBoxSectionCard {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.ai_assistant_toggle_section_title),
+                supporting = stringResource(R.string.ai_assistant_toggle_section_desc),
+            )
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot,
+                title = stringResource(R.string.ai_assistant_title_summary_toggle_title),
+                description = stringResource(R.string.ai_assistant_title_summary_toggle_desc),
+                checked = isConversationTitleSummaryEnabled,
+                onCheckedChange = component::updateConversationTitleSummaryEnabled,
+            )
+            OneBoxGroupDivider()
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
+                title = stringResource(R.string.ai_assistant_reasoning_expand_toggle_title),
+                description = stringResource(R.string.ai_assistant_reasoning_expand_toggle_desc),
+                checked = isExpandedReasoningChat,
+                onCheckedChange = component::updateExpandedReasoningChat,
+            )
+            OneBoxGroupDivider()
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMessage,
+                title = stringResource(R.string.ai_assistant_prompt_expand_toggle_title),
+                description = stringResource(R.string.ai_assistant_prompt_expand_toggle_desc),
+                checked = isExpandedPrompt,
+                onCheckedChange = component::updateExpandedPrompt,
+            )
+            OneBoxGroupDivider()
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBuild,
+                title = stringResource(R.string.ai_assistant_tool_call_expand_toggle_title),
+                description = stringResource(R.string.ai_assistant_tool_call_expand_toggle_desc),
+                checked = isExpandedToolCall,
+                onCheckedChange = component::updateExpandedToolCall,
+            )
+        }
+
+        // 3. Agent 执行配置
+        OneBoxSectionCard {
+            OneBoxSectionHeader(
+                title = stringResource(R.string.ai_assistant_agent_section_title),
+                supporting = stringResource(R.string.ai_assistant_agent_section_desc),
+            )
+            AssistantStepperRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest,
+                title = stringResource(R.string.ai_assistant_max_iterations_title),
+                description = stringResource(
+                    R.string.ai_assistant_max_iterations_desc,
+                    component.maxAgentIterationsRange.first,
+                    component.maxAgentIterationsRange.last,
+                ),
+                value = maxAgentIterations,
+                valueRange = component.maxAgentIterationsRange,
+                onValueChange = component::updateMaxAgentIterations,
+                decrementContentDescription = stringResource(
+                    R.string.ai_assistant_max_iterations_decrement
+                ),
+                incrementContentDescription = stringResource(
+                    R.string.ai_assistant_max_iterations_increment
+                ),
+            )
+            OneBoxGroupDivider()
+            AssistantToggleRow(
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompress,
+                title = stringResource(R.string.ai_assistant_context_compaction_toggle_title),
+                description = stringResource(R.string.ai_assistant_context_compaction_toggle_desc),
+                checked = isContextCompactionEnabled,
+                onCheckedChange = component::updateContextCompactionEnabled,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
     }
 }
 

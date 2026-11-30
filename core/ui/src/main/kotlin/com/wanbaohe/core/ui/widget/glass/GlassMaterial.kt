@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -68,9 +67,6 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import kotlin.math.abs
 
 internal val LocalGlassBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
-// 使用 compositionLocalOf 替代 staticCompositionLocalOf：仅重组实际读取它的节点，
-// 避免起滑/停滑时强制整棵列表子树全量重组。
-private val LocalGlassScrolling = compositionLocalOf { false }
 
 private fun Color.chroma(): Float {
     if (this == Color.Unspecified || this == Color.Transparent) return 0f
@@ -391,7 +387,7 @@ internal fun Modifier.glassMaterial(
     )
     val backdrop = LocalGlassBackdrop.current
     val shadowed = ambientShadow(shape, veil)
-    if (isLiquidEnabled && !LocalGlassScrolling.current && blurRadius > 0.dp && backdrop != null) {
+    if (isLiquidEnabled && blurRadius > 0.dp && backdrop != null) {
         return shadowed
             .liquidGlassBackdrop(
                 backdrop = backdrop,
@@ -539,24 +535,6 @@ private fun DrawScope.drawGlassRim(shape: Shape, veil: GlassVeil) {
             style = Stroke(width = stroke),
         )
     }
-}
-
-/** 滚动期间将子树液态玻璃降级为透明材质，停止后恢复背景模糊与折射。 */
-@Composable
-fun GlassScrollEffectScope(
-    isScrolling: Boolean,
-    content: @Composable () -> Unit,
-) {
-    val settings = LocalSettingsState.current
-    if (!settings.isGlassAlphaEnabled || !settings.isLiquidGlassEnabled) {
-        content()
-        return
-    }
-    val isParentScrolling = LocalGlassScrolling.current
-    CompositionLocalProvider(
-        LocalGlassScrolling provides (isParentScrolling || isScrolling),
-        content = content,
-    )
 }
 
 /**

@@ -15,7 +15,7 @@
 | **启动速度** | 消除 `AppActivity` 每 500ms 主线程轮询，改为 `RootComponent.globalChatActive` 事件驱动 | `app/src/main/java/com/shifenmiao/app/AppActivity.kt`、`feature/app/.../RootComponent.kt` | 已落地 / 低风险 |
 | **启动速度** | `RootComponent` / `AppComponent` 非首屏依赖改为 `dagger.Lazy` 懒注入 | `feature/app/.../RootComponent.kt`、`feature/common/.../AppComponent.kt` | 已落地 / 低风险 |
 | **启动速度** | 接入 `benchmark` 模块、`androidx.baselineprofile` 与 `dexLayoutOptimization`，并用 UIAutomator 选择器重构 `BaselineProfileGenerator` | `settings.gradle.kts`、`app/build.gradle.kts`、`benchmark/build.gradle.kts`、`benchmark/.../BaselineProfileGenerator.kt` | **仅接入管线**（需真机生成 `baseline-prof.txt` 后生效） |
-| **滑动流畅度** | `LocalGlassScrolling` 从 `staticCompositionLocalOf` 改为 `compositionLocalOf` + 非液态玻璃短路 + `glassVeil()` `remember` 缓存 | `core/ui/.../glass/GlassMaterial.kt` | 已落地 / 低风险 |
+| **滑动流畅度** | 移除 `LocalGlassScrolling` / `GlassScrollEffectScope` 滚动降级，液态玻璃在滚动与停止时共用绘制路径以避免切换闪烁；保留非液态玻璃短路与 `glassVeil()` `remember` 缓存 | `core/ui/.../glass/GlassMaterial.kt` | 已落地 / 滚动期持续承担折射成本 |
 | **滑动流畅度** | 首页 `FavoriteScreen` 去 `IntrinsicSize.Max`（改单次测量 `TimelineRowLayout`）、补全 `contentType`、收藏区按行懒加载、消除滚动期 `map`/`Calendar`/`SimpleDateFormat` 高频分配 | `feature/app/.../FavoriteScreen.kt` | 已落地 / 低风险 |
 | **滑动流畅度** | 文件浏览器 `FileList` 补全 `contentType`；仅在只读缩略图请求（`FileListItem` / `FileGridItem`）局部开启 `allowHardware(true)` 与尺寸限制并缓存日期格式 | `feature/file-browser/.../FileList.kt`、`FileListItem.kt`、`FileGridItem.kt` | 已落地 / 低风险 |
 | **滑动流畅度** | 新增根目录 `compose_compiler_config.conf`，严格仅声明确认不可变的具体类 | `compose_compiler_config.conf` | 已落地 / 低风险 |
