@@ -20,24 +20,18 @@
 package com.wanbaohe.blessingwall.screen
 
 import android.graphics.Bitmap
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,7 +59,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +70,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -100,6 +92,8 @@ import com.wanbaohe.core.ui.utils.capturable.capturable
 import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.blessingwall.R
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
 import com.wanbaohe.blessingwall.model.BlessingType
@@ -139,7 +133,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
     val allPageConfigs = listOf(
         BlessingPageConfig(
             type = BlessingType.WOODEN_FISH,
-            imageRes = R.drawable.blessing_wooden_fish,
             tabIconRes = R.drawable.blessing_tab_wooden_fish,
             title = R.string.blessing_tab_wooden_fish,
             subtitle = R.string.blessing_subtitle_wooden_fish,
@@ -150,7 +143,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.WEALTH_GOD,
-            imageRes = R.drawable.blessing_wealth_god,
             tabIconRes = R.drawable.blessing_tab_wealth_god,
             title = R.string.blessing_tab_wealth_god,
             subtitle = R.string.blessing_subtitle_wealth_god,
@@ -161,7 +153,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.GUANYIN,
-            imageRes = R.drawable.blessing_guanyin,
             tabIconRes = R.drawable.blessing_tab_guanyin,
             title = R.string.blessing_tab_guanyin,
             subtitle = R.string.blessing_subtitle_guanyin,
@@ -172,7 +163,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.INCENSE,
-            imageRes = R.drawable.blessing_incense,
             tabIconRes = R.drawable.blessing_tab_incense,
             title = R.string.blessing_tab_incense,
             subtitle = R.string.blessing_subtitle_incense,
@@ -183,7 +173,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.HAMSA,
-            imageRes = R.drawable.blessing_hamsa,
             tabIconRes = R.drawable.blessing_tab_hamsa,
             title = R.string.blessing_tab_hamsa,
             subtitle = R.string.blessing_subtitle_hamsa,
@@ -194,7 +183,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.CUPID,
-            imageRes = R.drawable.blessing_cupid,
             tabIconRes = R.drawable.blessing_tab_cupid,
             title = R.string.blessing_tab_cupid,
             subtitle = R.string.blessing_subtitle_cupid,
@@ -205,7 +193,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.CLOVER,
-            imageRes = R.drawable.blessing_clover,
             tabIconRes = R.drawable.blessing_tab_clover,
             title = R.string.blessing_tab_clover,
             subtitle = R.string.blessing_subtitle_clover,
@@ -216,7 +203,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.ANGEL,
-            imageRes = R.drawable.blessing_angel,
             tabIconRes = R.drawable.blessing_tab_angel,
             title = R.string.blessing_tab_angel,
             subtitle = R.string.blessing_subtitle_angel,
@@ -227,7 +213,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.LUCKY_CAT,
-            imageRes = R.drawable.blessing_lucky_cat,
             tabIconRes = R.drawable.blessing_tab_lucky_cat,
             title = R.string.blessing_tab_lucky_cat,
             subtitle = R.string.blessing_subtitle_lucky_cat,
@@ -238,7 +223,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.DREAMCATCHER,
-            imageRes = R.drawable.blessing_dreamcatcher,
             tabIconRes = R.drawable.blessing_tab_dreamcatcher,
             title = R.string.blessing_tab_dreamcatcher,
             subtitle = R.string.blessing_subtitle_dreamcatcher,
@@ -249,7 +233,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.WISHBONE,
-            imageRes = R.drawable.blessing_wishbone,
             tabIconRes = R.drawable.blessing_tab_wishbone,
             title = R.string.blessing_tab_wishbone,
             subtitle = R.string.blessing_subtitle_wishbone,
@@ -260,7 +243,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
         ),
         BlessingPageConfig(
             type = BlessingType.HORSESHOE,
-            imageRes = R.drawable.blessing_horseshoe,
             tabIconRes = R.drawable.blessing_tab_horseshoe,
             title = R.string.blessing_tab_horseshoe,
             subtitle = R.string.blessing_subtitle_horseshoe,
@@ -396,7 +378,7 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
                     stringResource(config.statTitle),
                 )
                 BlessingPage(
-                    imageRes = config.imageRes,
+                    type = type,
                     title = pageTitle,
                     subtitle = pageSubtitle,
                     actionIcon = config.actionIcon,
@@ -406,7 +388,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
                     count = count,
                     wish = uiState.wishes[type].orEmpty(),
                     customization = customization,
-                    isWoodenFish = effectType == BlessingEffectType.WoodenFish,
                     onBless = {
                         val message = if (
                             effectType == BlessingEffectType.WoodenFish &&
@@ -569,7 +550,7 @@ private fun BlessingBottomTabBar(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BlessingPage(
-    imageRes: Int,
+    type: BlessingType,
     title: String,
     subtitle: String,
     actionIcon: ImageVector,
@@ -579,7 +560,6 @@ private fun BlessingPage(
     count: Int,
     wish: String,
     customization: BlessingTabCustomization,
-    isWoodenFish: Boolean,
     onBless: () -> Boolean,
     onSaveWish: (String) -> Unit,
     onSaveTabText: (String, String) -> Unit,
@@ -588,33 +568,20 @@ private fun BlessingPage(
     onShareActionChanged: ((() -> Unit)?) -> Unit,
     readOnly: Boolean,
 ) {
-    var clickScale by remember { mutableFloatStateOf(1f) }
-    var hammerStrikeTrigger by remember { mutableIntStateOf(0) }
+    val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) }
+    var interactionTrigger by remember { mutableIntStateOf(0) }
     var isWishEditorVisible by remember { mutableStateOf(false) }
     var wishDraft by remember(wish) { mutableStateOf(wish) }
     var isTabTextEditorVisible by remember { mutableStateOf(false) }
     var titleDraft by remember { mutableStateOf("") }
     var subtitleDraft by remember { mutableStateOf("") }
-    val animatedScale by animateFloatAsState(
-        targetValue = clickScale,
-        animationSpec = tween(durationMillis = 100),
-        finishedListener = { clickScale = 1f },
-        label = "bless_scale"
-    )
-    val hammerProgress = remember { Animatable(0f) }
     val captureController = rememberCaptureController()
     val shareScope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val onShareUpdated = rememberUpdatedState(onShare)
     val onShareActionChangedUpdated = rememberUpdatedState(onShareActionChanged)
     val titleInteraction = remember { MutableInteractionSource() }
-
-    LaunchedEffect(hammerStrikeTrigger) {
-        if (hammerStrikeTrigger <= 0) return@LaunchedEffect
-        hammerProgress.snapTo(0f)
-        hammerProgress.animateTo(1f, tween(durationMillis = 75))
-        hammerProgress.animateTo(0f, tween(durationMillis = 140))
-    }
+    val artworkInteraction = remember { MutableInteractionSource() }
 
     DisposableEffect(isShareSource) {
         if (isShareSource) {
@@ -645,8 +612,7 @@ private fun BlessingPage(
         if (readOnly) return
         haptics.longPress()
         if (onBless()) {
-            clickScale = 0.92f
-            if (isWoodenFish) hammerStrikeTrigger += 1
+            interactionTrigger += 1
         }
     }
 
@@ -760,200 +726,191 @@ private fun BlessingPage(
         )
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .capturable(captureController)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .capturable(captureController),
     ) {
-        Text(
-            text = title,
-            color = palette.accent,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .then(
-                    if (readOnly) {
-                        Modifier
-                    } else {
-                        Modifier.combinedClickable(
-                            interactionSource = titleInteraction,
-                            indication = null,
-                            onClick = {},
-                            onLongClick = ::openTabTextEditor,
-                            onLongClickLabel = stringResource(R.string.blessing_tab_text_edit),
-                        )
-                    }
-                ),
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = subtitle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp),
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-
+        // 底层：全屏背景祈福大画布（全屏任意区域点击均可触发祈福，提升视觉与交互冲击感）
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .graphicsLayer(
-                    scaleX = animatedScale,
-                    scaleY = animatedScale,
-                )
-                .clickable(enabled = !readOnly, onClick = ::triggerBlessing),
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = artworkInteraction,
+                    indication = null,
+                    enabled = !readOnly,
+                    onClick = ::triggerBlessing,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
-            Image(
-                painter = painterResource(imageRes),
-                contentDescription = null,
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxSize(),
-            )
-            if (isWoodenFish) {
-                Image(
-                    painter = painterResource(R.drawable.blessing_wooden_fish_hammer),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 24.dp, end = 20.dp)
-                        .fillMaxSize(0.52f)
-                        .graphicsLayer {
-                            transformOrigin = TransformOrigin(0.2f, 0.85f)
-                            rotationZ = 22f - hammerProgress.value * 34f
-                            translationX = -hammerProgress.value * 10.dp.toPx()
-                            translationY = hammerProgress.value * 16.dp.toPx()
-                        },
+            if (renderer != null) {
+                BlessingArtworkCanvas(
+                    renderer = renderer,
+                    interactionTrigger = interactionTrigger,
+                    interactive = !readOnly,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // 前景悬浮层：顶部标题 + 中间透明留白透出大画布 + 底部玻璃态交互区
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 8.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = title,
+                color = palette.accent,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .then(
+                        if (readOnly) {
+                            Modifier
+                        } else {
+                            Modifier.combinedClickable(
+                                interactionSource = titleInteraction,
+                                indication = null,
+                                onClick = {},
+                                onLongClick = ::openTabTextEditor,
+                                onLongClickLabel = stringResource(R.string.blessing_tab_text_edit),
+                            )
+                        }
+                    ),
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
 
-        if (readOnly) {
-            Box(
-                modifier = Modifier.height(52.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.blessing_history_readonly_hint),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            Spacer(modifier = Modifier.weight(1f))
+
+            if (readOnly) {
+                Box(
+                    modifier = Modifier.height(50.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.blessing_history_readonly_hint),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            } else {
+                GlassButton(
+                    onClick = ::triggerBlessing,
+                    shape = ThemeCorners(50),
+                    modifier = Modifier
+                        .width(ACTION_CARD_WIDTH)
+                        .height(50.dp),
+                    color = palette.buttonContainer,
+                    contentColor = palette.buttonContent,
+                    containerAlpha = 0.42f,
+                    borderWidth = 0.75.dp,
+                    contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                ) {
+                    Icon(
+                        imageVector = actionIcon,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(20.dp),
+                    )
+                    Text(
+                        text = buttonText,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
-        } else {
-            GlassButton(
-                onClick = ::triggerBlessing,
-                shape = ThemeCorners(50),
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            GlassCard(
+                onClick = ::openWishEditor,
+                shape = ThemeCorners(16.dp),
+                modifier = Modifier.width(ACTION_CARD_WIDTH),
+                colors = CardDefaults.cardColors(
+                    containerColor = palette.buttonContainer,
+                    contentColor = palette.buttonContent,
+                ),
+                borderWidth = 0.35.dp,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = wish.ifBlank { stringResource(R.string.blessing_wish_placeholder) },
+                        modifier = Modifier.weight(1f),
+                        color = palette.buttonContent.copy(alpha = if (wish.isBlank()) 0.45f else 0.82f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                        contentDescription = stringResource(R.string.blessing_wish_edit),
+                        tint = palette.buttonContent.copy(alpha = 0.55f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            GlassCard(
+                shape = ThemeCorners(16.dp),
                 modifier = Modifier
                     .width(ACTION_CARD_WIDTH)
-                    .height(52.dp),
-                color = palette.buttonContainer,
-                contentColor = palette.buttonContent,
-                containerAlpha = 0.42f,
-                borderWidth = 0.75.dp,
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                    .height(STAT_CARD_HEIGHT),
+                colors = CardDefaults.cardColors(
+                    containerColor = palette.buttonContainer,
+                    contentColor = palette.buttonContent,
+                ),
+                borderWidth = 0.35.dp,
             ) {
-                Icon(
-                    imageVector = actionIcon,
-                    contentDescription = null,
+                Column(
                     modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(20.dp),
-                )
-                Text(
-                    text = buttonText,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        GlassCard(
-            onClick = ::openWishEditor,
-            shape = ThemeCorners(16.dp),
-            modifier = Modifier.width(ACTION_CARD_WIDTH),
-            colors = CardDefaults.cardColors(
-                containerColor = palette.buttonContainer,
-                contentColor = palette.buttonContent,
-            ),
-            borderWidth = 0.35.dp,
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = wish.ifBlank { stringResource(R.string.blessing_wish_placeholder) },
-                    modifier = Modifier.weight(1f),
-                    color = palette.buttonContent.copy(alpha = if (wish.isBlank()) 0.45f else 0.82f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                    contentDescription = stringResource(R.string.blessing_wish_edit),
-                    tint = palette.buttonContent.copy(alpha = 0.55f),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        GlassCard(
-            shape = ThemeCorners(16.dp),
-            modifier = Modifier
-                .width(ACTION_CARD_WIDTH)
-                .height(STAT_CARD_HEIGHT),
-            colors = CardDefaults.cardColors(
-                containerColor = palette.buttonContainer,
-                contentColor = palette.buttonContent,
-            ),
-            borderWidth = 0.35.dp,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 14.dp, horizontal = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = statTitle,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = palette.buttonContent.copy(alpha = 0.45f),
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
+                        .fillMaxSize()
+                        .padding(vertical = 10.dp, horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(
-                        text = count.toString(),
-                        color = palette.accent.copy(alpha = 0.6f),
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.blessing_count_unit),
+                        text = statTitle,
+                        modifier = Modifier.fillMaxWidth(),
                         color = palette.buttonContent.copy(alpha = 0.45f),
-                        fontSize = 16.sp,
-                        modifier = Modifier.padding(bottom = 6.dp)
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = count.toString(),
+                            color = palette.accent.copy(alpha = 0.6f),
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.blessing_count_unit),
+                            color = palette.buttonContent.copy(alpha = 0.45f),
+                            fontSize = 15.sp,
+                            modifier = Modifier.padding(bottom = 5.dp)
+                        )
+                    }
                 }
             }
         }
@@ -968,7 +925,6 @@ private data class BlessingPalette(
 
 private data class BlessingPageConfig(
     val type: BlessingType,
-    val imageRes: Int,
     val tabIconRes: Int,
     val title: Int,
     val subtitle: Int,
@@ -979,7 +935,7 @@ private data class BlessingPageConfig(
 )
 
 private val ACTION_CARD_WIDTH = 280.dp
-private val STAT_CARD_HEIGHT = 116.dp
+private val STAT_CARD_HEIGHT = 96.dp
 private const val WOODEN_FISH_CYCLE = 108
 private const val MAX_WISH_LENGTH = 80
 private const val MAX_TITLE_LENGTH = 12
