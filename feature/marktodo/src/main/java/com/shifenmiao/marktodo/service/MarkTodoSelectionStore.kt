@@ -19,7 +19,11 @@
 
 package com.shifenmiao.marktodo.service
 
-/** 记录新建待办时最近使用的分组。 */
+/**
+ * 记录新建待办时默认选中的分组。
+ *
+ * 手动选择和成功创建分组都会写入；连续创建分组时，以最后创建的为准。
+ */
 interface MarkTodoSelectionStore {
     /** 返回真实分组 id、[com.shifenmiao.marktodo.model.TodoCategory.INBOX_ID] 或 null（尚无记录）。 */
     fun getLastCategoryId(): String?

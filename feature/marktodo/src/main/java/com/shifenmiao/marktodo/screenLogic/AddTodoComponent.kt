@@ -25,6 +25,7 @@ import com.shifenmiao.database.marktodo.repo.MarkTodoRepository
 import com.shifenmiao.marktodo.R
 import com.shifenmiao.marktodo.data.iconFromKey
 import com.shifenmiao.marktodo.data.toModel
+import com.shifenmiao.marktodo.domain.CreatedCategoryTracker
 import com.shifenmiao.marktodo.model.AddTodoUiEvent
 import com.shifenmiao.marktodo.model.AddTodoUiState
 import com.shifenmiao.marktodo.model.TodoCategory
@@ -70,6 +71,7 @@ class AddTodoComponent @AssistedInject internal constructor(
     private var isCategoryManuallySelected = false
     private var isEditingCategoryLoaded = false
     private var editingCategoryId: String? = null
+    private val createdCategoryTracker = CreatedCategoryTracker()
 
     init {
         // 分类列表
@@ -83,8 +85,18 @@ class AddTodoComponent @AssistedInject internal constructor(
                     )
                 }
 
+                val newestCreatedId = createdCategoryTracker.newestCreatedId(
+                    dashboardData.map { it.category.id to it.category.createdAt }
+                )
+                if (newestCreatedId != null) {
+                    // 本页打开期间新建了分组：选中最新的那个，盖过入口分组和上次手动选择。
+                    isCategoryManuallySelected = true
+                    selectionStore.setLastCategoryId(newestCreatedId)
+                }
+
                 val current = _uiState.value
                 val selectedCategoryId = when {
+                    newestCreatedId != null -> newestCreatedId
                     isCategoryManuallySelected -> current.selectedCategory?.id ?: TodoCategory.INBOX_ID
                     editingTaskId != null && isEditingCategoryLoaded -> {
                         editingCategoryId ?: TodoCategory.INBOX_ID

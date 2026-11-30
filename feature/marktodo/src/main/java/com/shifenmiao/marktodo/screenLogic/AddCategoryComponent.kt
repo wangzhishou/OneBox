@@ -23,6 +23,7 @@ import android.content.Context
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.database.marktodo.repo.MarkTodoRepository
 import com.shifenmiao.marktodo.R
+import com.shifenmiao.marktodo.service.MarkTodoSelectionStore
 import com.shifenmiao.marktodo.service.MarkTodoServiceImpl
 import com.shifenmiao.marktodo.theme.CategoryColorPaletteArgb
 import com.shifenmiao.model.todo.CategoryInput
@@ -54,6 +55,7 @@ class AddCategoryComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
     private val repository: MarkTodoRepository,
     private val service: MarkTodoServiceImpl,
+    private val selectionStore: MarkTodoSelectionStore,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val newCategoryId: String? = if (editingCategoryId == null) UUID.randomUUID().toString() else null
@@ -144,21 +146,24 @@ class AddCategoryComponent @AssistedInject internal constructor(
         _uiState.value = state.copy(isSaving = true)
 
         componentScope.launch {
-            val result = if (editingCategoryId != null) {
+            val failure = if (editingCategoryId != null) {
                 service.updateCategory(
                     categoryId = editingCategoryId,
                     input = input,
                     source = "UI:AddCategoryScreen"
-                )
+                ).exceptionOrNull()
             } else {
                 service.createCategory(
                     input = input,
                     source = "UI:AddCategoryScreen"
-                )
+                ).onSuccess { createdId ->
+                    // 添加待办时默认落在刚创建的分组上；连续新建则后来的覆盖先前的。
+                    selectionStore.setLastCategoryId(createdId)
+                }.exceptionOrNull()
             }
-            result.onSuccess {
+            if (failure == null) {
                 onGoBack()
-            }.onFailure {
+            } else {
                 _uiState.value = _uiState.value.copy(isSaving = false)
                 AppToastHost.showToast(context.getString(R.string.error_save_failed))
             }

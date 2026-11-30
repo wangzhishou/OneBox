@@ -24,6 +24,7 @@ import com.shifenmiao.database.marktodo.repo.MarkTodoRepository
 import com.shifenmiao.marktodo.R
 import com.shifenmiao.marktodo.data.iconFromKey
 import com.shifenmiao.marktodo.data.toModel
+import com.shifenmiao.marktodo.domain.CreatedCategoryTracker
 import com.shifenmiao.marktodo.domain.QuickAddTextParser
 import com.shifenmiao.marktodo.model.AddTodoUiState
 import com.shifenmiao.marktodo.model.QuickAddMetadataType
@@ -59,6 +60,7 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
 ) {
     private val _uiState = MutableStateFlow(QuickAddTodoUiState())
     val uiState: StateFlow<QuickAddTodoUiState> = _uiState.asStateFlow()
+    private val createdCategoryTracker = CreatedCategoryTracker()
 
     init {
         componentScope.launch {
@@ -69,18 +71,38 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
                         tasks = emptyList(),
                     )
                 }
-                val current = _uiState.value
-                val selectedCategoryId = when {
-                    QuickAddMetadataType.CATEGORY in current.manuallyEditedMetadata ||
-                        current.recognizedTokens.any { it.type == QuickAddTokenType.CATEGORY } -> {
-                        current.selectedCategory?.id ?: TodoCategory.INBOX_ID
-                    }
-                    else -> current.initialCategoryId
-                }
-                _uiState.value = current.copy(
-                    categories = categories,
-                    selectedCategory = categories.firstOrNull { it.id == selectedCategoryId },
+                val newestCreatedId = createdCategoryTracker.newestCreatedId(
+                    dashboard.map { it.category.id to it.category.createdAt }
                 )
+                if (newestCreatedId != null) {
+                    selectionStore.setLastCategoryId(newestCreatedId)
+                }
+                val current = _uiState.value
+                val createdCategory = newestCreatedId?.let { id ->
+                    categories.firstOrNull { it.id == id }
+                }
+                // 面板开着时才改当前选择；面板关着只更新默认分组，下次添加再用。
+                val next = if (createdCategory != null && current.isVisible) {
+                    current.copy(
+                        categories = categories,
+                        initialCategoryId = createdCategory.id,
+                        selectedCategory = createdCategory,
+                        manuallyEditedMetadata = current.manuallyEditedMetadata + QuickAddMetadataType.CATEGORY,
+                    )
+                } else {
+                    val selectedCategoryId = when {
+                        QuickAddMetadataType.CATEGORY in current.manuallyEditedMetadata ||
+                            current.recognizedTokens.any { it.type == QuickAddTokenType.CATEGORY } -> {
+                            current.selectedCategory?.id ?: TodoCategory.INBOX_ID
+                        }
+                        else -> current.initialCategoryId
+                    }
+                    current.copy(
+                        categories = categories,
+                        selectedCategory = categories.firstOrNull { it.id == selectedCategoryId },
+                    )
+                }
+                _uiState.value = next
                 reparseTitle()
             }
         }
