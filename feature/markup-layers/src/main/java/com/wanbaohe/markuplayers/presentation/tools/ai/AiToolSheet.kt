@@ -127,6 +127,7 @@ internal fun AiToolPanel(
     EditorPagedPanel(
         tabs = tabs,
         pageHeight = 104.dp,
+        userScrollEnabled = false,
         modifier = modifier,
         trailingHeaderContent = {
             OnnxModelHeaderPill(
@@ -144,17 +145,17 @@ internal fun AiToolPanel(
                     EditorHorizontalActionStrip(
                         items = actionItems,
                         onItemClick = { item ->
-                            if (!canProcess) {
-                                AppToastHost.showFailureToast(
-                                    R.string.studio_ai_image_target_required
-                                )
-                                return@EditorHorizontalActionStrip
-                            }
-                            if (component.isAiProcessing) return@EditorHorizontalActionStrip
                             if (item.id == LOCAL_CUTOUT_ACTION_ID) {
                                 onLocalCutoutClick()
                             } else {
                                 AiImageOp.entries.firstOrNull { it.name == item.id }?.let(onOpClick)
+                            }
+                        },
+                        onDisabledItemClick = {
+                            if (!canProcess) {
+                                AppToastHost.showFailureToast(
+                                    R.string.studio_ai_image_target_required
+                                )
                             }
                         },
                     )

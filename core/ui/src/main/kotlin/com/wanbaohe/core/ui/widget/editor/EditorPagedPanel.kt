@@ -200,6 +200,7 @@ fun EditorHorizontalActionStrip(
     items: List<EditorHorizontalActionItem>,
     onItemClick: (EditorHorizontalActionItem) -> Unit,
     modifier: Modifier = Modifier,
+    onDisabledItemClick: ((EditorHorizontalActionItem) -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 2.dp),
 ) {
     val listState = rememberLazyListState()
@@ -218,6 +219,7 @@ fun EditorHorizontalActionStrip(
                 EditorHorizontalActionTile(
                     item = item,
                     onClick = { onItemClick(item) },
+                    onDisabledClick = onDisabledItemClick?.let { callback -> { callback(item) } },
                 )
             }
         }
@@ -228,6 +230,7 @@ fun EditorHorizontalActionStrip(
 private fun EditorHorizontalActionTile(
     item: EditorHorizontalActionItem,
     onClick: () -> Unit,
+    onDisabledClick: (() -> Unit)? = null,
 ) {
     val containerColor = if (item.highlighted) {
         MaterialTheme.colorScheme.primaryContainer
@@ -249,6 +252,7 @@ private fun EditorHorizontalActionTile(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val isClickable = item.enabled || onDisabledClick != null
 
     Box(
         modifier = Modifier
@@ -256,7 +260,13 @@ private fun EditorHorizontalActionTile(
             .alpha(if (item.enabled) 1f else 0.45f)
             .clip(ShapeDefaults.default)
             .background(containerColor)
-            .clickable(onClick = onClick)
+            .clickable(
+                enabled = isClickable,
+                onClick = {
+                    if (item.enabled) onClick()
+                    else onDisabledClick?.invoke()
+                },
+            )
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Column(

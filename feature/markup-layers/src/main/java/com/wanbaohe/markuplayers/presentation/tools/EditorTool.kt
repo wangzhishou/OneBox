@@ -137,7 +137,7 @@ object EditorTools {
             placement = EditorTool.Placement.Hidden,
             mode = EditorTool.Mode.Sheet
         ),
-        // AI 生成图片不在侧栏:入口并入底部「AI 处理」面板(AiToolSheet 顶部生成卡)
+        // AI 生成图片不在侧栏:入口并入底部非模态「AI 处理」面板(AiToolPanel「AI 生成」页)
         // 「基础工具」Tab:左侧工具栏的显隐开关(侧栏承载选择/画笔/文字/贴纸/形状/裁剪)
         EditorTool(
             id = ID_BASIC,
@@ -169,7 +169,7 @@ object EditorTools {
             placement = EditorTool.Placement.BottomTab,
             mode = EditorTool.Mode.Sheet
         ),
-        // Phones open LayersSheet directly; wide layouts retain the compact floating panel.
+        // Phones open non-modal LayersDockPanel in bottom chrome; wide layouts retain the compact floating panel.
         EditorTool(
             id = ID_LAYERS,
             titleRes = R.string.markup_tool_layers,

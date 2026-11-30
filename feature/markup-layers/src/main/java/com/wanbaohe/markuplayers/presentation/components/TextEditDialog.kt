@@ -149,6 +149,7 @@ internal fun TextStylePanel(
     EditorPagedPanel(
         tabs = tabs,
         pageHeight = 136.dp,
+        userScrollEnabled = false,
         modifier = modifier,
         trailingHeaderContent = if (component.editSessionInPlace) {
             {

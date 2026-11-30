@@ -283,12 +283,13 @@ internal fun LayerIconButton(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     enabled: Boolean = true,
-    buttonSize: Dp = 44.dp,
+    buttonWidth: Dp = 48.dp,
+    buttonHeight: Dp = 48.dp,
     iconSize: Dp = 20.dp,
 ) {
     Box(
         modifier = modifier
-            .size(buttonSize)
+            .size(width = buttonWidth, height = buttonHeight)
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center

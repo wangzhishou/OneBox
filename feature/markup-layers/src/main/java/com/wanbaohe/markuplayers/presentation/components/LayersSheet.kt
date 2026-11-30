@@ -444,18 +444,20 @@ private fun BackgroundTargetRow(
             icon = if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = component::toggleBaseVisible,
-            buttonSize = 36.dp,
+            buttonWidth = 40.dp,
+            buttonHeight = 48.dp,
             iconSize = 18.dp,
         )
         LayerIconButton(
             icon = Icons.Outlined.Delete,
             contentDescription = stringResource(R.string.studio_layers_delete),
             onClick = component::removeBaseBackground,
-            buttonSize = 36.dp,
+            buttonWidth = 40.dp,
+            buttonHeight = 48.dp,
             iconSize = 18.dp,
         )
         Box(
-            modifier = dragHandleModifier.size(36.dp),
+            modifier = dragHandleModifier.size(width = 40.dp, height = 48.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -504,7 +506,7 @@ private fun LayerRow(
             enabled = !locked,
             onCheckedChange = { onToggleSelection() },
             modifier = Modifier
-                .size(36.dp)
+                .size(width = 40.dp, height = 48.dp)
                 .semantics { contentDescription = selectDescription }
         )
         LayerThumbnail(
@@ -531,7 +533,7 @@ private fun LayerRow(
             onToggleLocked = onToggleLocked
         )
         Box(
-            modifier = dragHandleModifier.size(36.dp),
+            modifier = dragHandleModifier.size(width = 40.dp, height = 48.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -558,7 +560,8 @@ private fun LayerStateToggles(
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            buttonSize = 36.dp,
+            buttonWidth = 40.dp,
+            buttonHeight = 48.dp,
             iconSize = 18.dp,
         )
         LayerIconButton(
@@ -568,7 +571,8 @@ private fun LayerStateToggles(
             tint = if (locked) {
                 MaterialTheme.colorScheme.onPrimaryContainer
             } else MaterialTheme.colorScheme.onSurfaceVariant,
-            buttonSize = 36.dp,
+            buttonWidth = 40.dp,
+            buttonHeight = 48.dp,
             iconSize = 18.dp,
         )
     }
@@ -793,7 +797,8 @@ private fun CompactLayerPropertiesContent(
                 icon = MaterialIcons.Outlined.Edit,
                 contentDescription = stringResource(R.string.studio_layer_rename),
                 enabled = enabled,
-                buttonSize = 34.dp,
+                buttonWidth = 40.dp,
+                buttonHeight = 48.dp,
                 iconSize = 18.dp,
                 onClick = {
                     name = displayName
@@ -805,7 +810,8 @@ private fun CompactLayerPropertiesContent(
                     icon = MaterialIcons.Outlined.Image,
                     contentDescription = stringResource(R.string.studio_layer_replace_image),
                     enabled = enabled,
-                    buttonSize = 34.dp,
+                    buttonWidth = 40.dp,
+                    buttonHeight = 48.dp,
                     iconSize = 18.dp,
                     onClick = { replacePicker.pickImage() },
                 )
@@ -904,7 +910,8 @@ private fun CompactLayerPropertiesContent(
                 icon = MaterialIcons.Outlined.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.studio_layer_nudge_left),
                 enabled = enabled,
-                buttonSize = 36.dp,
+                buttonWidth = 40.dp,
+                buttonHeight = 48.dp,
                 iconSize = 18.dp,
                 onClick = { component.nudgeLayer(layer.id, -nudgeStep, 0) },
             )
@@ -912,7 +919,8 @@ private fun CompactLayerPropertiesContent(
                 icon = MaterialIcons.Outlined.KeyboardArrowUp,
                 contentDescription = stringResource(R.string.studio_layer_nudge_up),
                 enabled = enabled,
-                buttonSize = 36.dp,
+                buttonWidth = 40.dp,
+                buttonHeight = 48.dp,
                 iconSize = 18.dp,
                 onClick = { component.nudgeLayer(layer.id, 0, -nudgeStep) },
             )
@@ -920,7 +928,8 @@ private fun CompactLayerPropertiesContent(
                 icon = MaterialIcons.Outlined.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.studio_layer_nudge_down),
                 enabled = enabled,
-                buttonSize = 36.dp,
+                buttonWidth = 40.dp,
+                buttonHeight = 48.dp,
                 iconSize = 18.dp,
                 onClick = { component.nudgeLayer(layer.id, 0, nudgeStep) },
             )
@@ -928,7 +937,8 @@ private fun CompactLayerPropertiesContent(
                 icon = MaterialIcons.Outlined.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.studio_layer_nudge_right),
                 enabled = enabled,
-                buttonSize = 36.dp,
+                buttonWidth = 40.dp,
+                buttonHeight = 48.dp,
                 iconSize = 18.dp,
                 onClick = { component.nudgeLayer(layer.id, nudgeStep, 0) },
             )

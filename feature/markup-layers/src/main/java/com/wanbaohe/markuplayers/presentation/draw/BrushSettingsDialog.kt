@@ -66,7 +66,7 @@ import com.wanbaohe.markuplayers.domain.model.BrushType
 import kotlin.math.roundToInt
 
 /**
- * 画笔参数设置 Dialog(与 [TextEditDialog] 同范式):
+ * 画笔参数设置 Dialog(与 [com.wanbaohe.markuplayers.presentation.components.TextStylePanel] 同属会话编辑工具):
  * 笔型 chips、颜色行、粗细/不透明度滑杆、橡皮擦开关。
  *
  * 参数即改即生效(直接写 [DrawSessionState]),取消/确认都只关窗不回滚——

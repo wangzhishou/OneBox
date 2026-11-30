@@ -121,7 +121,7 @@ import com.wanbaohe.markuplayers.presentation.tools.shape.ShapeToolSheet
  * 更多菜单可进沉浸预览,沉浸下单击画布或返回键退出。
  *
  * 文字与画笔均为画布内模式,不跳全屏页:文字画布上就地编辑(对齐图文卡片,
- * 点选 → 再点进编辑,键盘完成/返回提交),样式走 [TextEditDialog] 底部面板(会话式历史),
+ * 点选 → 再点进编辑,键盘完成/返回提交),样式走 [TextStylePanel] 非模态底部面板(会话式历史),
  * 画笔进入画布内绘制模式(画布右侧浮动竖条承载模式切换/撤销重做,
  * 画笔参数收进 [BrushSettingsDialog],底部 Tab 栏换成取消/完成操作条);
  * 裁剪是唯一保留的全屏工具页。
