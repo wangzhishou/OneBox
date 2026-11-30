@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.lerp
 import com.wanbaohe.base.ui.tab.TabPosition
 import com.wanbaohe.base.ui.tab.ScrollableTabRow
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.glass.glassDense
+import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.glass.glassThin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -153,7 +153,10 @@ fun <T> GenericScrollableTabRow(
                             .offset { IntOffset(x = animatedLeft.roundToPx(), y = 0) }
                             .width(animatedWidth)
                             .height(indicatorHeight)
-                            .glassDense(shape = indicatorShape, color = selectedBg)
+                            .glassSelectedChrome(
+                                shape = indicatorShape,
+                                color = selectedBg,
+                            )
                             .clip(indicatorShape),
                     )
                 }

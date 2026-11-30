@@ -63,9 +63,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.glassSelectionBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
@@ -168,9 +167,7 @@ private fun RailNavigationItem(
                 .indication(interactionSource, ripple(bounded = true))
                 .then(
                     if (selected) {
-                        Modifier.glassSelectionBackground(
-                            selected = true,
-                            style = GlassStyle.Regular,
+                        Modifier.glassSelectedChrome(
                             shape = shape,
                             color = selectedContainerColor,
                         )

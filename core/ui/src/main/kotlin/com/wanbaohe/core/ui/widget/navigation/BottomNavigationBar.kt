@@ -24,7 +24,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -76,10 +75,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
-import com.wanbaohe.core.ui.widget.glass.bottomBarHasBackdrop
-import com.wanbaohe.core.ui.widget.glass.glassDense
-import com.wanbaohe.core.ui.widget.glass.glassSelectionBackground
+import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Immutable
@@ -117,7 +115,7 @@ data class BottomNavigationBarStyle(
     val innerHorizontalPadding: Dp = 10.dp,
     val outerTopPadding: Dp = 2.dp,
     val innerTopPadding: Dp = 4.dp,
-    val selectedItemGlassStyle: GlassStyle = GlassStyle.Regular,
+    val selectedItemGlassStyle: GlassStyle = SelectedChromeStyle,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
     val tabItemShape: Shape = ThemeCorners(16.dp),
     /** 选中胶囊的最大宽度:文字短时胶囊贴合文字,超长不突破该上限,内部跑马灯滚动 */
@@ -285,8 +283,7 @@ private fun BottomNavigationTabItem(
                 .indication(interactionSource, ripple(bounded = true))
                 .then(
                     if (isSelected) {
-                        Modifier.glassSelectionBackground(
-                            selected = true,
+                        Modifier.glassSelectedChrome(
                             style = style.selectedItemGlassStyle,
                             color = selectedBgColor,
                             shape = style.tabItemShape,
@@ -344,7 +341,6 @@ private fun CenterActionButton(
     style: BottomNavigationBarStyle,
     onClick: (() -> Unit)?,
 ) {
-    val hasBackdrop = bottomBarHasBackdrop()
     val rotation by animateFloatAsState(
         targetValue = if (action.expanded) 45f else 0f,
         animationSpec = tween(300),
@@ -369,18 +365,10 @@ private fun CenterActionButton(
         Box(
             modifier = Modifier
                 .size(style.centerButtonSize)
-                .then(
-                    if (hasBackdrop) {
-                        Modifier.glassDense(
-                            shape = CircleShape,
-                            color = selectedBgColor,
-                        )
-                    } else {
-                        Modifier.background(
-                            color = selectedBgColor,
-                            shape = CircleShape,
-                        )
-                    }
+                .glassSelectedChrome(
+                    style = style.selectedItemGlassStyle,
+                    shape = CircleShape,
+                    color = selectedBgColor,
                 ),
             contentAlignment = Alignment.Center,
         ) {

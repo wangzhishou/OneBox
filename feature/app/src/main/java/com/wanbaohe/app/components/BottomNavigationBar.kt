@@ -40,8 +40,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
  * 布局结构：左侧 2 个 tab → 中间 ADD 按钮 → 右侧 2 个 tab
  *
  * - **导航栏容器**：毛玻璃背景
- * - **选中态胶囊**：毛玻璃 + 对应色系 tint
- * - **ADD 按钮**：突出的圆形按钮，点击展开浮动面板
+ * - **选中态胶囊**：和顶栏选中标签同一档玻璃，明度和浓淡对齐
+ * - **ADD 按钮**：同一档选中玻璃的圆形按钮，点击展开浮动面板
  */
 @Composable
 fun AppBottomNavigationBar(

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -205,17 +206,18 @@ fun OneBoxThemedIconBadge(
     themeIndex: Int,
     modifier: Modifier = Modifier,
 ) {
-    val (containerColor, iconTint) = when (themeIndex % 4) {
-        0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        1 -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        2 -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerLow to MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when (themeIndex % 4) {
+        0 -> colors.primaryContainer to colors.onPrimaryContainer
+        1 -> colors.secondaryContainer to colors.onSecondaryContainer
+        2 -> colors.tertiaryContainer to colors.onTertiaryContainer
+        else -> colors.surfaceContainerLow to colors.onSurfaceVariant
     }
     OneBoxLeadingIconBadge(
         icon = icon,
         modifier = modifier,
-        containerColor = containerColor,
-        iconTint = iconTint
+        containerColor = TonalCardPaletteDefaults.tonedContainer(container),
+        iconTint = TonalCardPaletteDefaults.tonedContent(content),
     )
 }
 

@@ -91,6 +91,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -467,7 +468,10 @@ private fun ProfileStatsRow(
         }
     }
 
-    val colors = MaterialTheme.colorScheme
+    // 和首页工具卡同一套四色：只留色相，明度与饱和度走统一色阶。
+    // 直接铺 tertiaryContainer 时，暗色主题会把这块紫托成高亮，比工具卡刺眼。
+    val pointsPalette = TonalCardPaletteDefaults.forIndex(0)
+    val filesPalette = TonalCardPaletteDefaults.forIndex(1)
 
     Row(
         modifier = Modifier
@@ -482,13 +486,14 @@ private fun ProfileStatsRow(
                 }
             },
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            colors = tintedGlassCardColors(colors.secondaryContainer)
+            style = TonalCardPaletteDefaults.containerStyle,
+            colors = tintedGlassCardColors(pointsPalette.containerColor)
         ) {
             ProfileStatSummary(
                 value = StringUtils.formatNumber(loginState.points),
                 label = stringResource(R.string.profile_stats_points),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
-                iconTint = colors.onSecondaryContainer,
+                iconTint = pointsPalette.iconContentColor,
                 hint = stringResource(R.string.profile_stats_points_play_hint),
             )
         }
@@ -496,13 +501,14 @@ private fun ProfileStatsRow(
         GlassCard(
             onClick = { onNavigate(Screen.FileBrowser(folderUri)) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            colors = tintedGlassCardColors(colors.tertiaryContainer)
+            style = TonalCardPaletteDefaults.containerStyle,
+            colors = tintedGlassCardColors(filesPalette.containerColor)
         ) {
             ProfileStatSummary(
                 value = StringUtils.formatNumber(fileCount),
                 label = stringResource(R.string.profile_stats_files),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
-                iconTint = colors.onTertiaryContainer,
+                iconTint = filesPalette.iconContentColor,
             )
         }
     }

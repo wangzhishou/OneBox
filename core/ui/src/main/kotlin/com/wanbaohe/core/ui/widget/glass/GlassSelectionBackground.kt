@@ -19,12 +19,44 @@
 
 package com.wanbaohe.core.ui.widget.glass
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/**
+ * 顶栏选中标签、底栏选中胶囊、中间主按钮共用这一档。
+ * 比内容卡的 Thin 厚两档，选中态才压得住；三处必须同档，否则明度和浓淡会岔开。
+ */
+val SelectedChromeStyle: GlassStyle = GlassStyle.Medium
+
+/**
+ * 选中底不走液态玻璃。液态镜片会把背后的网格渐变吸进来，
+ * 加号正好压在蓝色光斑上时蓝色会顶满，和旁边的胶囊不再是同一明度、同一浓淡。
+ * 先铺一层不透明的 surface，再叠同一档控件玻璃。
+ */
+@Composable
+fun Modifier.glassSelectedChrome(
+    shape: Shape,
+    color: Color,
+    style: GlassStyle = SelectedChromeStyle,
+    borderWidth: Dp = 0.9.dp,
+): Modifier = this
+    .background(MaterialTheme.colorScheme.surface, shape)
+    .glassMaterial(
+        style = style,
+        shape = shape,
+        color = color,
+        backgroundAlpha = glassSelectionBackgroundAlpha(style, selected = true),
+        borderWidth = borderWidth,
+        isLiquid = false,
+        blurRadius = 0.dp,
+        isControl = true,
+    )
 
 @Composable
 fun Modifier.glassSelectionBackground(

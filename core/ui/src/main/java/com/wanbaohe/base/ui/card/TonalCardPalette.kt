@@ -123,6 +123,14 @@ object TonalCardPaletteDefaults {
     val contentPadding: Dp
         @Composable get() = AppTheme.dimens.cardContentPadding
 
+    /** 只保留色相，饱和度和明度收到内容卡同一档。个人中心的统计卡、图标底都走这里。 */
+    @Composable
+    fun tonedContainer(color: Color): Color = uniformCardTint(color)
+
+    /** 暗色下把内容色从高亮容器色收回到同一明度，避免图标发刺。 */
+    @Composable
+    fun tonedContent(color: Color): Color = uniformCardContentColor(color)
+
     /** 横排和网格共用同一个四色顺序，只保留主题色相，浓淡由统一色阶和 GlassStyle 控制。 */
     @Composable
     fun forIndex(index: Int): TonalCardPalette {
