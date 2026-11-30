@@ -64,8 +64,10 @@ fun Avatar(
         Box(
             modifier = modifier
                 .size(size)
-                .clip(shape)
-                .glassBackground(color = MaterialTheme.colorScheme.secondaryContainer),
+                .glassBackground(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = shape,
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(

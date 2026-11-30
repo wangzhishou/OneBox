@@ -70,7 +70,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -1527,7 +1526,6 @@ private fun CalendarDayCell(
 
     Box(
         modifier = modifier
-            .clip(CircleShape)
             .then(
                 if (isSelected) Modifier.glassBackground(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer)
                 else if (dayInfo.isLegalHoliday) Modifier.glassBackground(

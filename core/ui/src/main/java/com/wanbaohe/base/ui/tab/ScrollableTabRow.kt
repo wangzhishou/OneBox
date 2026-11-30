@@ -36,6 +36,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -117,6 +118,8 @@ private fun ScrollableTabRowWithSubcomposeImpl(
             remember(scrollState, coroutineScope) {
                 ScrollableTabData(scrollState = scrollState, coroutineScope = coroutineScope)
             }
+        val reserveShadowRoom = LocalSettingsState.current.drawContainerShadows &&
+            LocalSettingsState.current.isGlassAlphaEnabled
         SubcomposeLayout(
             Modifier.fillMaxWidth()
                 .wrapContentSize(align = Alignment.CenterStart)
@@ -138,16 +141,19 @@ private fun ScrollableTabRowWithSubcomposeImpl(
 
             // layoutHeight is driven by tabs only; trailing content (e.g. IconButton) is
             // measured independently so its 48 dp minimum touch target does not inflate the row.
-            val layoutHeight =
+            val contentHeight =
                 tabMeasurables.fastFold(initial = 0) { curr, measurable ->
                     maxOf(curr, measurable.maxIntrinsicHeight(Constraints.Infinity))
                 }
+            // 横向滚动会把绘制裁进行高。柔影画在标签外侧，行高不留出这条缝就会被切掉。
+            val shadowGutter = if (reserveShadowRoom) ShadowGutter.roundToPx() else 0
+            val layoutHeight = contentHeight + shadowGutter * 2
 
             val tabConstraints =
                 constraints.copy(
                     minWidth = minTabWidth,
-                    minHeight = layoutHeight,
-                    maxHeight = layoutHeight,
+                    minHeight = contentHeight,
+                    maxHeight = contentHeight,
                 )
 
             val tabPlaceables = mutableListOf<Placeable>()
@@ -191,19 +197,20 @@ private fun ScrollableTabRowWithSubcomposeImpl(
                 // 指示器如果放在最后，不透明的玻璃会把选中标签的字盖掉。
                 subcompose(TabSlots.Indicator) { indicator(tabPositions) }
                     .fastForEach {
-                        it.measure(Constraints.fixed(layoutWidth, layoutHeight)).placeRelative(0, 0)
+                        it.measure(Constraints.fixed(layoutWidth, contentHeight))
+                            .placeRelative(0, shadowGutter)
                     }
 
                 left = padding
                 tabPlaceables.fastForEach { placeable ->
-                    placeable.placeRelative(left, 0)
+                    placeable.placeRelative(left, shadowGutter)
                     left += placeable.width
                 }
 
                 // Place trailing content (not a tab, excluded from tabPositions)
                 // Center vertically so icons remain visible when row is shorter than 48 dp.
                 trailingPlaceables.fastForEach { placeable ->
-                    val yOffset = ((layoutHeight - placeable.height) / 2)
+                    val yOffset = shadowGutter + ((contentHeight - placeable.height) / 2)
                     placeable.placeRelative(left, yOffset)
                     left += placeable.width
                 }
@@ -219,7 +226,7 @@ private fun ScrollableTabRowWithSubcomposeImpl(
                                 maxWidth = layoutWidth
                             )
                         )
-                    placeable.placeRelative(0, layoutHeight - placeable.height)
+                    placeable.placeRelative(0, shadowGutter + contentHeight - placeable.height)
                 }
 
                 scrollableTabData.onLaidOut(
@@ -232,6 +239,8 @@ private fun ScrollableTabRowWithSubcomposeImpl(
         }
     }
 }
+
+private val ShadowGutter = 8.dp
 
 private class ScrollableTabData(
     private val scrollState: ScrollState,

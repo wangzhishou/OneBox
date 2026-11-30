@@ -144,6 +144,11 @@ fun ThemePresetSelector(
         }
     }
 
+    val shadowRoom = if (
+        LocalSettingsState.current.drawContainerShadows &&
+        LocalSettingsState.current.isGlassAlphaEnabled
+    ) 12.dp else 0.dp
+
     Column(modifier = modifier) {
         // ── 标题行 ──
         Row(
@@ -200,15 +205,17 @@ fun ThemePresetSelector(
             flingBehavior = rememberSnapFlingBehavior(listState),
         ) {
             item {
-                CreateThemeCard(
-                    onClick = {
-                        onNavigateToThemeSettings?.invoke()
-                    }
-                )
+                Box(Modifier.padding(vertical = shadowRoom)) {
+                    CreateThemeCard(
+                        onClick = {
+                            onNavigateToThemeSettings?.invoke()
+                        }
+                    )
+                }
             }
             items(allThemes, key = { it.id }) { preset ->
                 ThemePresetCard(
-                    modifier = Modifier,
+                    modifier = Modifier.padding(vertical = shadowRoom),
                     preset = preset,
                     isSelected = preset.id == activeThemeId,
                     onClick = {
@@ -286,7 +293,6 @@ fun ThemePresetCard(
         modifier = modifier
             .width(CARD_WIDTH)
             .height(CARD_FIXED_HEIGHT)
-            .clip(shape)
             .glassSelectionBackground(
                 selected = isSelected,
                 style = GlassStyle.Regular,
@@ -461,14 +467,13 @@ fun CreateThemeCard(onClick: () -> Unit) {
         modifier = Modifier
             .width(CARD_WIDTH)
             .height(CARD_FIXED_HEIGHT)
-            .clip(shape)
-            .clickable { onClick() }
             .glassSelectionBackground(
                 selected = false,
                 style = GlassStyle.Regular,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = shape
             )
+            .clickable { onClick() }
             .padding(vertical = 8.dp, horizontal = 4.dp)
     ) {
         Box(

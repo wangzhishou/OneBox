@@ -900,12 +900,11 @@ private fun AgentPreviewSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(successAreaHeight)
-                    .clip(MaterialTheme.shapes.medium)
-                    .clickable { onPreviewClick() }
                     .glassBackground(
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shape = MaterialTheme.shapes.medium,
-                    ),
+                    )
+                    .clickable { onPreviewClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 Column(

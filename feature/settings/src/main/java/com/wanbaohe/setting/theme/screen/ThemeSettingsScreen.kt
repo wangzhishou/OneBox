@@ -806,16 +806,16 @@ private fun ColorBlock(
         GlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.4f)
-                .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
-                .semantics { contentDescription = label }
-                .clickable(onClick = onClick),
+                .aspectRatio(1.4f),
             shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
             color = color,
             style = GlassStyle.Medium,
         ) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { contentDescription = label }
+                    .clickable(onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -1316,9 +1316,7 @@ private fun CustomBackgroundCard(
 
             if (hasCustomBg) {
                 GlassSurface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(ThemeCorners(OneBoxDesignSystem.smallRadius)),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                     style = GlassStyle.Thin,
                 ) {
@@ -1456,7 +1454,6 @@ private fun BackgroundActionTile(
 ) {
     Column(
         modifier = modifier
-            .clip(OneBoxDesignSystem.compactBadgeShape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 shape = OneBoxDesignSystem.compactBadgeShape,

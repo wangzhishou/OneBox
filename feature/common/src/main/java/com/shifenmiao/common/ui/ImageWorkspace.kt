@@ -724,7 +724,6 @@ private fun GlassTabButton(
 
     Box(
         modifier = modifier
-            .clip(shape)
             .then(
                 if (isSelected) {
                     Modifier.glassBackground(
@@ -733,7 +732,7 @@ private fun GlassTabButton(
                         color = MaterialTheme.colorScheme.primaryContainer
                     )
                 } else {
-                    Modifier
+                    Modifier.clip(shape)
                 }
             )
             .clickable(onClick = onClick)

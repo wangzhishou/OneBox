@@ -529,7 +529,6 @@ private fun CommentRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 color = if (highlighted) {

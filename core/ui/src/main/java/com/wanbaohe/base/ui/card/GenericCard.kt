@@ -583,7 +583,6 @@ fun PlaceholderCard(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
-            .clip(shape)
             .heightIn(204.dp)
             .glassThin(
                 shape = shape,

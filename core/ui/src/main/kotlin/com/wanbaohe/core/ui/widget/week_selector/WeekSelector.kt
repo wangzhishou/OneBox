@@ -85,7 +85,6 @@ fun WeekSelector(
         // ── 头部 chip:点击任选日期跳周(玻璃底) ──
         Row(
             modifier = Modifier
-                .clip(ThemeCorners(50))
                 .glassBackground(
                     style = GlassStyle.Thick,
                     shape = ThemeCorners(50),

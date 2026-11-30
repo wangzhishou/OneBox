@@ -554,7 +554,6 @@ private fun InputOptionCard(
 ) {
     Column(
         modifier = modifier
-            .clip(MaterialTheme.shapes.large)
             .glassBackground(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = MaterialTheme.shapes.large,

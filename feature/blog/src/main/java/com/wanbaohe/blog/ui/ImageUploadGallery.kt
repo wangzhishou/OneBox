@@ -72,7 +72,6 @@ fun ImageUploadGallery(
             Box(
                 modifier = Modifier
                     .size(size)
-                    .clip(shape)
                     .glassBackground(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = shape

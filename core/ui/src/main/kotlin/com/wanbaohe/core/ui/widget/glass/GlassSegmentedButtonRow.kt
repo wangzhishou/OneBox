@@ -61,7 +61,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -306,7 +305,6 @@ private fun <T> GlassSegmentedButtonRowImpl(
 
     Box(
         modifier = modifier
-            .clip(rowShape)
             .glassSelectionBackground(
                 selected = false,
                 color = bgColor,
@@ -391,7 +389,6 @@ private fun <T> GlassSegmentedButtonRowImpl(
                                 scaleX = indicatorScale.value
                                 scaleY = 0.985f + (indicatorScale.value - 0.965f) / 0.035f * 0.015f
                             }
-                            .clip(buttonShape)
                             .glassSelectionBackground(
                                 selected = true,
                                 style = selectedStyle,
@@ -547,7 +544,6 @@ private fun MultiSelectIndicator(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(shape)
                 .glassSelectionBackground(
                     selected = true,
                     style = style,
@@ -607,7 +603,6 @@ private fun GlassSegmentedButton(
         Row(
             modifier =
                 modifier
-                    .clip(shape)
                     .defaultMinSize(minHeight = 40.dp)
                     .graphicsLayer {
                         scaleX = pressedScale
@@ -643,7 +638,6 @@ private fun GlassSegmentedButton(
 
     Box(
         modifier = modifier
-            .clip(shape)
             .defaultMinSize(minHeight = 40.dp)
             .graphicsLayer {
                 scaleX = pressedScale

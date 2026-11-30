@@ -45,7 +45,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -470,7 +469,6 @@ object GlassCustomSliderDefaults {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(shape)
                     .glassSelectionBackground(
                         selected = false,
                         style = trackStyle,
@@ -502,7 +500,6 @@ object GlassCustomSliderDefaults {
                         .offset(x = startOffset)
                         .requiredWidth(activeWidth)
                         .fillMaxHeight()
-                        .clip(shape)
                         .glassSelectionBackground(
                             selected = true,
                             style = activeTrackStyle,

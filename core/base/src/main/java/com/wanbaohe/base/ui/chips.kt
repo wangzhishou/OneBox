@@ -64,7 +64,6 @@ fun CancelableChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .clip(shape)
             .glassRegular(
                 shape = shape,
                 color = backgroundColor,

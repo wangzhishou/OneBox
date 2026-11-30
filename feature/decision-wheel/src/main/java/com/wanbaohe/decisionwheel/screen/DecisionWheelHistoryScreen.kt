@@ -280,7 +280,6 @@ private fun HistoryRow(record: WheelHistoryEntity) {
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(CircleShape)
                     .glassMedium(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainer

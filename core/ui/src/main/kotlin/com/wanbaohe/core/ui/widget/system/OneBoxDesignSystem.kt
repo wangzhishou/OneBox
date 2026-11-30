@@ -50,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -407,8 +406,6 @@ fun OneBoxPillButton(
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.5f)
-            .clip(shape)
-            .clickable(enabled = enabled, onClick = onClick)
             .glassBackground(
                 style = glassStyle,
                 color = containerColor,
@@ -416,6 +413,7 @@ fun OneBoxPillButton(
                 borderWidth = 0.95.dp,
                 blurRadius = 28.dp,
             )
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

@@ -211,7 +211,6 @@ fun NewChatInput(
                     .imePadding()
                     .then(
                         if (isMorePanelOpen) Modifier
-                            .clip(containerShape)
                             .glassBackground(
                                 color = containerColor,
                                 shape = containerShape
@@ -374,7 +373,6 @@ private fun StandardInputSection(
                 modifier = Modifier
                     .padding(end = 4.dp)
                     .size(40.dp)
-                    .clip(CircleShape)
                     .glassBackground(
                         style = if (inputState.value.inputMore) {
                             GlassStyle.Medium
@@ -787,7 +785,6 @@ private fun ActionButton(
             modifier = modifier
                 .padding(start = 4.dp)
                 .size(size)
-                .clip(CircleShape)
                 .glassBackground(
                     style = GlassStyle.Dense,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -809,7 +806,6 @@ private fun ActionButton(
         Box(
             modifier = modifier
                 .size(size)
-                .clip(CircleShape)
                 .glassBackground(
                     style = GlassStyle.Dense,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -830,7 +826,6 @@ private fun ActionButton(
         Box(
             modifier = modifier
                 .size(size)
-                .clip(CircleShape)
                 .glassBackground(
                     style = GlassStyle.Dense,
                     color = if (sendDisabled) MaterialTheme.colorScheme.surfaceContainer

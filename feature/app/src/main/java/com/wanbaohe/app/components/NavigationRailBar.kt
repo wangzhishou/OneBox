@@ -149,7 +149,6 @@ private fun RailNavigationItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 2.dp)
-            .clip(shape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -163,8 +162,6 @@ private fun RailNavigationItem(
     ) {
         Column(
             modifier = Modifier
-                .clip(shape)
-                .indication(interactionSource, ripple(bounded = true))
                 .then(
                     if (selected) {
                         Modifier.glassSelectedChrome(
@@ -172,9 +169,10 @@ private fun RailNavigationItem(
                             color = selectedContainerColor,
                         )
                     } else {
-                        Modifier
+                        Modifier.clip(shape)
                     }
                 )
+                .indication(interactionSource, ripple(bounded = true))
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),

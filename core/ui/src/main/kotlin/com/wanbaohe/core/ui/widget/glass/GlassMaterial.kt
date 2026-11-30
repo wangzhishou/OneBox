@@ -289,10 +289,16 @@ internal fun glassVeil(
         val rimBottomRight = rimBase.copy(
             alpha = (if (isLight) 0.56f else 0.20f) * rimStrength * controlRimScale,
         )
-        // 极柔扩散环境浮起影：受 drawContainerShadows 全局开关控制，带微微主题色温，
-        // 仅绘于浅色独立卡片外侧，不改变卡片自身的主题配色。
-        val ambientShadow = if (drawCardShadows && isLight && hasWallpaper && contour && enabled && !isControl) {
-            lerp(scrimColor, surfaceTint, 0.24f).copy(alpha = 0.11f)
+        // 柔和浮起影：开了「卡片柔和阴影」后，凡是有完整轮廓的背景都要浮起来。
+        // 控件比大卡片再淡一档，避免一排芯片叠成脏边；深色底用更深的投影才分得开。
+        val ambientShadow = if (drawCardShadows && contour && enabled) {
+            val alpha = when {
+                isLight && isControl -> 0.13f
+                isLight -> 0.16f
+                isControl -> 0.18f
+                else -> 0.22f
+            }
+            lerp(scrimColor, surfaceTint, if (isLight) 0.24f else 0.06f).copy(alpha = alpha)
         } else {
             Color.Transparent
         }
@@ -344,7 +350,22 @@ internal fun Modifier.glassMaterial(
     }
     if (style == GlassStyle.None) {
         val solid = if (color != Color.Unspecified) color else MaterialTheme.colorScheme.surfaceContainer
-        return clip(shape).background(solid, shape)
+        // 玻璃关掉时阴影开关也不可用，实底保持原来的平涂。
+        if (!LocalSettingsState.current.isGlassAlphaEnabled) {
+            return clip(shape).background(solid, shape)
+        }
+        val veil = glassVeil(
+            color = solid,
+            style = style,
+            backgroundAlpha = style.backgroundAlpha,
+            isLiquid = false,
+            isControl = isControl,
+            enabled = enabled,
+            contour = showTopEdge && showBottomEdge,
+            borderWidth = 0.dp,
+        )
+        // 阴影在裁切外面。调用方如果再在这一层之外 clip，柔影还是会被切掉。
+        return ambientShadow(shape, veil).clip(shape).background(solid, shape)
     }
     // 关玻璃：只铺平涂底，不画高光边。分段选中条、滑杆、按钮都从这里走。
     val settings = LocalSettingsState.current
@@ -369,15 +390,17 @@ internal fun Modifier.glassMaterial(
         borderWidth = borderWidth,
     )
     val backdrop = LocalGlassBackdrop.current
+    val shadowed = ambientShadow(shape, veil)
     if (isLiquidEnabled && !LocalGlassScrolling.current && blurRadius > 0.dp && backdrop != null) {
-        return liquidGlassBackdrop(
-            backdrop = backdrop,
-            shape = shape,
-            blurRadius = blurRadius,
-            veil = veil,
-        )
+        return shadowed
+            .liquidGlassBackdrop(
+                backdrop = backdrop,
+                shape = shape,
+                blurRadius = blurRadius,
+            )
+            .veilGlass(shape = shape, veil = veil, clipToShape = false)
     }
-    return veilGlass(shape, veil.copy(scrim = Color.Transparent))
+    return shadowed.veilGlass(shape, veil.copy(scrim = Color.Transparent))
 }
 
 @Composable
@@ -385,7 +408,6 @@ private fun Modifier.liquidGlassBackdrop(
     backdrop: LayerBackdrop,
     shape: Shape,
     blurRadius: Dp,
-    veil: GlassVeil,
 ): Modifier {
     val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val blurRadiusSpec = remember(blurRadius) {
@@ -431,7 +453,48 @@ private fun Modifier.liquidGlassBackdrop(
                 }
             }
         },
-    ).veilGlass(shape = shape, veil = veil, clipToShape = false)
+    )
+}
+
+/**
+ * 柔影画在形状外侧，必须排在本层 clip / 液态采样之前。
+ * 发丝级细条（短边 < 16dp）不画，避免分割线变成一圈光晕。
+ */
+private fun Modifier.ambientShadow(
+    shape: Shape,
+    veil: GlassVeil,
+): Modifier {
+    if (veil.ambientShadow.alpha <= 0f) return this
+    return drawWithCache {
+        val minSide = size.minDimension.toDp()
+        if (minSide < 16.dp) {
+            return@drawWithCache onDrawBehind {}
+        }
+        val (blurRadiusPx, offsetYPx, alphaScale) = when {
+            minSide >= 72.dp -> Triple(12.dp.toPx(), 4.dp.toPx(), 1f)
+            minSide >= 40.dp -> Triple(8.dp.toPx(), 2.dp.toPx(), 0.85f)
+            else -> Triple(6.dp.toPx(), 1.5.dp.toPx(), 0.72f)
+        }
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val cardPath = Path().apply { addOutline(outline) }
+        val shadowPaint = Paint().apply {
+            nativePaint.apply {
+                isAntiAlias = true
+                color = veil.ambientShadow.copy(alpha = veil.ambientShadow.alpha * alphaScale).toArgb()
+                maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
+            }
+        }
+        onDrawBehind {
+            drawIntoCanvas { canvas ->
+                canvas.save()
+                // 只画在形状外侧，半透明玻璃内部不会发灰。
+                canvas.clipPath(cardPath, ClipOp.Difference)
+                canvas.translate(0f, offsetYPx)
+                canvas.drawPath(cardPath, shadowPaint)
+                canvas.restore()
+            }
+        }
+    }
 }
 
 private fun Modifier.veilGlass(
@@ -439,39 +502,7 @@ private fun Modifier.veilGlass(
     veil: GlassVeil,
     clipToShape: Boolean = true,
 ): Modifier {
-    val withShadow = if (veil.ambientShadow.alpha > 0f) {
-        this.drawWithCache {
-            // 过滤卡片内部的小图标底框（如 40dp 图标井），只给真正的大卡片/容器绘制浮起柔影。
-            val shouldDrawShadow = size.minDimension >= 64.dp.toPx()
-            if (!shouldDrawShadow) {
-                return@drawWithCache onDrawBehind {}
-            }
-            val outline = shape.createOutline(size, layoutDirection, this)
-            val cardPath = Path().apply { addOutline(outline) }
-            val blurRadiusPx = 10.dp.toPx()
-            val offsetYPx = 3.dp.toPx()
-            val shadowPaint = Paint().apply {
-                nativePaint.apply {
-                    isAntiAlias = true
-                    color = veil.ambientShadow.toArgb()
-                    maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
-                }
-            }
-            onDrawBehind {
-                drawIntoCanvas { canvas ->
-                    canvas.save()
-                    // 仅在卡片外侧绘制柔光投影，避免半透明玻璃内部发灰发脏。
-                    canvas.clipPath(cardPath, ClipOp.Difference)
-                    canvas.translate(0f, offsetYPx)
-                    canvas.drawPath(cardPath, shadowPaint)
-                    canvas.restore()
-                }
-            }
-        }
-    } else {
-        this
-    }
-    return withShadow
+    return this
         .let { if (clipToShape) it.clip(shape) else it }
         .drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)

@@ -34,7 +34,6 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
@@ -74,7 +73,6 @@ fun LoanInputItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
             .glassBackground(
                 style = GlassStyle.Regular,
                 shape = shape,

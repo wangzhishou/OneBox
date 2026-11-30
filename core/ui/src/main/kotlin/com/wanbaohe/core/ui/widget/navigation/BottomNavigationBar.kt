@@ -279,8 +279,6 @@ private fun BottomNavigationTabItem(
         Column(
             modifier = Modifier
                 .widthIn(max = style.tabMaxWidth)
-                .clip(style.tabItemShape)
-                .indication(interactionSource, ripple(bounded = true))
                 .then(
                     if (isSelected) {
                         Modifier.glassSelectedChrome(
@@ -289,9 +287,10 @@ private fun BottomNavigationTabItem(
                             shape = style.tabItemShape,
                         )
                     } else {
-                        Modifier
+                        Modifier.clip(style.tabItemShape)
                     }
                 )
+                .indication(interactionSource, ripple(bounded = true))
                 .padding(
                     horizontal = style.tabHorizontalPadding,
                     vertical = style.tabVerticalPadding,
