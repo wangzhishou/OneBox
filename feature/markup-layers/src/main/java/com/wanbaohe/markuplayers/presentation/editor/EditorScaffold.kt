@@ -367,7 +367,7 @@ fun EditorScaffold(
         navigationIcon = {
             EnhancedIconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.Rounded.ArrowBack,
+                    imageVector = Icons.Outlined.ArrowBack,
                     contentDescription = stringResource(R.string.markup_back)
                 )
             }

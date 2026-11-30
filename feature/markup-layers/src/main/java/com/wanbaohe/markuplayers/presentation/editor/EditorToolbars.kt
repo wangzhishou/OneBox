@@ -189,7 +189,7 @@ internal fun EditorTopBarActions(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.markup_menu_copy)) },
-                leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                 onClick = {
                     menuExpanded = false
                     component.cacheCurrentImage(Clipboard::copy)

@@ -31,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.FormatClear
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,8 +81,10 @@ import com.shifenmiao.common.components.text.copySelection
 import com.shifenmiao.common.components.text.pasteAtSelection
 import com.shifenmiao.common.components.text.rememberSelectionColorPickerState
 import com.shifenmiao.common.components.text.toRichTextStyleSpan
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.ContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -283,19 +284,19 @@ fun InPlaceTextLayerEditor(
             TextSelectionAction(
                 key = "copy",
                 label = stringResource(android.R.string.copy),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentCopy,
+                icon = Icons.Outlined.ContentCopy,
                 onClick = { state.copySelection(clipboard) }
             ),
             TextSelectionAction(
                 key = "paste",
                 label = stringResource(android.R.string.paste),
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentPaste,
+                icon = Icons.Outlined.LineContentPaste,
                 onClick = { state.pasteAtSelection(clipboard, ::sync) }
             ),
             TextSelectionAction(
                 key = "clear",
                 label = stringResource(R.string.markup_text_clear_format),
-                icon = MaterialIcons.Outlined.FormatClear,
+                icon = Icons.Outlined.LineFormatClear,
                 onClick = { state.clearSelectionStyles(::sync) }
             ),
             TextSelectionAction(

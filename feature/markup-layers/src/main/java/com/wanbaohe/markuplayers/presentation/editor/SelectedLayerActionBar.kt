@@ -29,9 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flip
 import androidx.compose.material.icons.outlined.Gradient
@@ -49,6 +47,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCenterFocusStrong
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -120,7 +121,7 @@ internal fun SelectedLayerActionBar(
         }
         if (!locked) {
             QuickActionPill(
-                icon = MaterialIcons.Outlined.CenterFocusStrong,
+                icon = Icons.Outlined.LineCenterFocusStrong,
                 label = stringResource(R.string.markup_quick_center),
                 onClick = onCenterAlign
             )
@@ -144,7 +145,7 @@ internal fun SelectedLayerActionBar(
         )
         if (!locked) {
             QuickActionPill(
-                icon = MaterialIcons.Outlined.DeleteOutline,
+                icon = Icons.Outlined.LineDeleteOutline,
                 label = stringResource(R.string.markup_delete),
                 onClick = onDelete,
                 destructive = true

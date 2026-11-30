@@ -40,8 +40,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,6 +75,7 @@ import com.shifenmiao.common.components.text.fullRangeColor
 import com.shifenmiao.common.components.text.withoutFullRangeColor
 import com.t8rin.imagetoolbox.core.domain.model.Outline
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
@@ -164,7 +164,7 @@ internal fun TextStylePanel(
                     modifier = Modifier.size(34.dp),
                 ) {
                     Icon(
-                        imageVector = MaterialIcons.Rounded.Close,
+                        imageVector = MaterialIcons.Outlined.Close,
                         contentDescription = stringResource(R.string.markup_cancel),
                         modifier = Modifier.size(18.dp),
                     )
@@ -174,7 +174,7 @@ internal fun TextStylePanel(
                     modifier = Modifier.size(34.dp),
                 ) {
                     Icon(
-                        imageVector = MaterialIcons.Rounded.Check,
+                        imageVector = Icons.Outlined.Check,
                         contentDescription = stringResource(R.string.markup_confirm),
                         modifier = Modifier.size(18.dp),
                     )

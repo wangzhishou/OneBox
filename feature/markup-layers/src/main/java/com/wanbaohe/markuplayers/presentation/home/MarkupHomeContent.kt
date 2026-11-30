@@ -68,13 +68,13 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.AutoFixHigh
 import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
-import com.t8rin.imagetoolbox.core.resources.icons.ContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.ImageOverlay
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
 import com.wanbaohe.core.ui.widget.card.PreviewCard
 import com.wanbaohe.core.ui.widget.card.PreviewCardActionButton
@@ -143,7 +143,7 @@ fun MarkupHomeContent(
         navigationIcon = {
             EnhancedIconButton(onClick = component.onGoBack) {
                 Icon(
-                    imageVector = Icons.Rounded.ArrowBack,
+                    imageVector = Icons.Outlined.ArrowBack,
                     contentDescription = stringResource(R.string.markup_back)
                 )
             }
@@ -184,7 +184,7 @@ fun MarkupHomeContent(
                                     onClick = cameraPicker::pickImage
                                 )
                                 ImportEntry(
-                                    icon = Icons.Rounded.ContentPaste,
+                                    icon = Icons.Outlined.LineContentPaste,
                                     label = stringResource(R.string.markup_entry_paste),
                                     onClick = {
                                         val uri = readClipboardImages().firstOrNull()

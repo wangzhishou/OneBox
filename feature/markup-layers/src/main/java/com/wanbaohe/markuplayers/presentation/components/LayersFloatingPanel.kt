@@ -274,8 +274,8 @@ private fun CompactLayerRow(
     ) {
         LayerIconButton(
             icon = if (layer.transform.visible) {
-                Icons.Rounded.Visibility
-            } else Icons.Rounded.VisibilityOff,
+                Icons.Outlined.Visibility
+            } else Icons.Outlined.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
             tint = if (layer.transform.visible) {
@@ -319,8 +319,8 @@ private fun CompactBackgroundRow(
     ) {
         LayerIconButton(
             icon = if (visible) {
-                Icons.Rounded.Visibility
-            } else Icons.Rounded.VisibilityOff,
+                Icons.Outlined.Visibility
+            } else Icons.Outlined.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = component::toggleBaseVisible
         )
@@ -409,7 +409,7 @@ private fun PanelActionRow(component: MarkupLayersComponent) {
             .padding(top = 4.dp)
     ) {
         LayerIconButton(
-            icon = Icons.Rounded.ContentCopy,
+            icon = Icons.Outlined.ContentCopy,
             contentDescription = stringResource(R.string.studio_layers_duplicate),
             onClick = component::duplicateSelectedLayers,
             tint = actionTint,

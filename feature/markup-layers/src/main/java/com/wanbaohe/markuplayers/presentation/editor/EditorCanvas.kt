@@ -38,9 +38,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.FitScreen
-import androidx.compose.material.icons.outlined.ZoomOutMap
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -85,11 +82,13 @@ import com.shifenmiao.common.ui.ImmersiveModeState
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFitScreen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOut
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOutMap
 import com.wanbaohe.core.ui.widget.editor.BoxResizeConfig
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.EditorViewportState
@@ -696,7 +695,7 @@ private fun ZoomCapsule(
             modifier = Modifier.size(40.dp)
         ) {
             Icon(
-                imageVector = MaterialIcons.Outlined.FitScreen,
+                imageVector = Icons.Outlined.LineFitScreen,
                 contentDescription = stringResource(R.string.studio_zoom_fit_description),
                 modifier = Modifier.size(18.dp)
             )
@@ -707,7 +706,7 @@ private fun ZoomCapsule(
             modifier = Modifier.size(40.dp)
         ) {
             Icon(
-                imageVector = MaterialIcons.Outlined.ZoomOutMap,
+                imageVector = Icons.Outlined.LineZoomOutMap,
                 contentDescription = actualDescription,
                 modifier = Modifier.size(18.dp)
             )

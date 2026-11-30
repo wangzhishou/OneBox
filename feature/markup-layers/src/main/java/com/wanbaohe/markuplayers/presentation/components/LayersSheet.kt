@@ -48,14 +48,8 @@ import androidx.compose.material.icons.outlined.GroupWork
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material.icons.outlined.Merge
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +84,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Visibility
 import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLinkOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
@@ -441,7 +441,7 @@ private fun BackgroundTargetRow(
                 .padding(horizontal = 8.dp)
         )
         LayerIconButton(
-            icon = if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+            icon = if (visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = component::toggleBaseVisible,
             buttonWidth = 40.dp,
@@ -461,7 +461,7 @@ private fun BackgroundTargetRow(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = MaterialIcons.Rounded.DragHandle,
+                imageVector = Icons.Outlined.LineDragHandle,
                 contentDescription = stringResource(R.string.markup_drag_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
@@ -537,7 +537,7 @@ private fun LayerRow(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = MaterialIcons.Rounded.DragHandle,
+                imageVector = Icons.Outlined.LineDragHandle,
                 contentDescription = stringResource(R.string.markup_drag_reorder),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
@@ -556,7 +556,7 @@ private fun LayerStateToggles(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         LayerIconButton(
-            icon = if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+            icon = if (visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -565,7 +565,7 @@ private fun LayerStateToggles(
             iconSize = 18.dp,
         )
         LayerIconButton(
-            icon = if (locked) MaterialIcons.Rounded.Lock else MaterialIcons.Rounded.LockOpen,
+            icon = if (locked) Icons.Outlined.LineLock else Icons.Outlined.LineUnlock,
             contentDescription = stringResource(R.string.markup_layer_toggle_lock),
             onClick = onToggleLocked,
             tint = if (locked) {
@@ -601,7 +601,7 @@ private fun BlendModeDropdown(
                 maxLines = 1,
             )
             Icon(
-                imageVector = MaterialIcons.Rounded.ExpandMore,
+                imageVector = Icons.Outlined.LineExpandMore,
                 contentDescription = stringResource(R.string.markup_layer_blend_mode),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(14.dp)
@@ -653,7 +653,7 @@ private fun CompactLayerQuickBar(component: MarkupLayersComponent) {
             .horizontalScroll(rememberScrollState()),
     ) {
         CompactActionChip(
-            icon = Icons.Rounded.ContentCopy,
+            icon = Icons.Outlined.ContentCopy,
             label = stringResource(R.string.studio_layers_duplicate),
             enabled = editable.isNotEmpty(),
             onClick = component::duplicateSelectedLayers,
@@ -689,7 +689,7 @@ private fun CompactLayerQuickBar(component: MarkupLayersComponent) {
             onClick = component::groupSelectedLayers,
         )
         CompactActionChip(
-            icon = MaterialIcons.Outlined.LinkOff,
+            icon = Icons.Outlined.LineLinkOff,
             label = stringResource(R.string.studio_layers_ungroup),
             enabled = editable.any { it.groupId != null },
             onClick = component::ungroupSelectedLayers,
@@ -934,7 +934,7 @@ private fun CompactLayerPropertiesContent(
                 onClick = { component.nudgeLayer(layer.id, 0, nudgeStep) },
             )
             LayerIconButton(
-                icon = MaterialIcons.Outlined.KeyboardArrowRight,
+                icon = Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = stringResource(R.string.studio_layer_nudge_right),
                 enabled = enabled,
                 buttonWidth = 40.dp,

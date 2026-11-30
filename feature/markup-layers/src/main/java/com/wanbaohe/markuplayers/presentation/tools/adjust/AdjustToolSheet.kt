@@ -49,12 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Exposure
 import androidx.compose.material.icons.outlined.Gradient
-import androidx.compose.material.icons.outlined.Thermostat
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContrast
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposure
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSunny
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineThermostat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
@@ -154,7 +154,7 @@ fun AdjustPanelContent(
             }
         )
         AdjustSliderRow(
-            icon = MaterialIcons.Outlined.Exposure,
+            icon = Icons.Outlined.LineExposure,
             label = stringResource(R.string.markup_adjust_exposure),
             value = adjustments.exposure,
             enabled = enabled,
@@ -164,7 +164,7 @@ fun AdjustPanelContent(
             }
         )
         AdjustSliderRow(
-            icon = MaterialIcons.Outlined.Thermostat,
+            icon = Icons.Outlined.LineThermostat,
             label = stringResource(R.string.markup_adjust_temperature),
             value = adjustments.temperature,
             enabled = enabled,
