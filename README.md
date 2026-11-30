@@ -514,3 +514,7 @@ One box, everything AI. Fully open source, free to use, and your data stays on-d
     <td><img src=".github/readme/cards/en/18.webp" width="240" alt="Agents, prompts and sites" /></td>
   </tr>
 </table>
+
+---
+
+[![Featured on Origin Tech](https://origintech.live/badge.svg)](https://origintech.live/products/onebox)
