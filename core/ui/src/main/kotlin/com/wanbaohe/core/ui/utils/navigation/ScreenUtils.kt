@@ -674,7 +674,9 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 title = title,
                 description = description,
                 url = screenUrl?.takeIf { it.isNotBlank() },
-                isScreen = queryParams["isScreen"]?.toIntOrNull() == 1
+                isScreen = queryParams["isScreen"]?.toIntOrNull() == 1,
+                blogType = (queryParams["blogType"] ?: queryParams["blog_type"])?.toIntOrNull(),
+                documentId = queryParams["documentId"] ?: queryParams["document_id"],
             )
             when (path) {
                 // 色彩工具带 tab 参数直达：onebox://screen/ColorTools?tab=palette

@@ -31,18 +31,18 @@ object BlogListStore {
     private const val KEY_BLOGS_PREFIX = "blogs_page_"
     private const val KEY_BLOG_DETAIL_PREFIX = "blog_detail_"
 
-    fun saveBlogDetail(blogId: Int, blog: BlogItem) {
-        val key = "$KEY_BLOG_DETAIL_PREFIX$blogId"
+    fun saveBlogDetail(remoteId: String, blog: BlogItem) {
+        val key = "$KEY_BLOG_DETAIL_PREFIX$remoteId"
         mmkv.encode(key, blog, CACHE_TIMEOUT ?: (60 * 60))
     }
 
-    fun loadBlogDetail(blogId: Int): BlogItem? {
-        val key = "$KEY_BLOG_DETAIL_PREFIX$blogId"
+    fun loadBlogDetail(remoteId: String): BlogItem? {
+        val key = "$KEY_BLOG_DETAIL_PREFIX$remoteId"
         return mmkv.decodeParcelable(key, BlogItem::class.java)
     }
 
-    fun clearBlogDetailCache(blogId: Int) {
-        val key = "$KEY_BLOG_DETAIL_PREFIX$blogId"
+    fun clearBlogDetailCache(remoteId: String) {
+        val key = "$KEY_BLOG_DETAIL_PREFIX$remoteId"
         mmkv.remove(key)
     }
 

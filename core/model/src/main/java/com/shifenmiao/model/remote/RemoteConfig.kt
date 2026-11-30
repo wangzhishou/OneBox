@@ -387,7 +387,13 @@ data class RemoteConfig(
      *
      * 必须追加在 Parcelable 末尾。
      */
-    val litertCutoutModel: LiteRtCutoutModelConfig? = null
+    val litertCutoutModel: LiteRtCutoutModelConfig? = null,
+
+    /**
+     * 页面帮助/动态内容文章的 Strapi documentId，key 为页面标识。
+     * 页面可提供本地默认值；远程值优先，空字符串用于隐藏入口。必须追加在 Parcelable 末尾。
+     */
+    val helpBlogDocumentIds: Map<String, String>? = null
 ) : Parcelable {
 
     /**
@@ -441,6 +447,7 @@ data class RemoteConfig(
         appLaunchSyncIntervalSeconds = mergeField(net.appLaunchSyncIntervalSeconds, appLaunchSyncIntervalSeconds),
         pageEnterSyncIntervalSeconds = mergeField(net.pageEnterSyncIntervalSeconds, pageEnterSyncIntervalSeconds),
         helpBlogIds = mergeField(net.helpBlogIds, helpBlogIds),
+        helpBlogDocumentIds = mergeField(net.helpBlogDocumentIds, helpBlogDocumentIds),
         defaultWorkingEngine = mergeField(net.defaultWorkingEngine, defaultWorkingEngine) { !it.isNullOrBlank() },
         defaultWorkingModel = mergeField(net.defaultWorkingModel, defaultWorkingModel) { !it.isNullOrBlank() },
         defaultFastEngine = mergeField(net.defaultFastEngine, defaultFastEngine) { !it.isNullOrBlank() },
@@ -511,6 +518,7 @@ data class RemoteConfig(
                 agentToolTimeoutSeconds == other.agentToolTimeoutSeconds &&
                 agentToolMaxResultChars == other.agentToolMaxResultChars &&
                 helpBlogIds == other.helpBlogIds &&
+                helpBlogDocumentIds == other.helpBlogDocumentIds &&
                 webViewResourceRules == other.webViewResourceRules &&
                 defaultWorkingEngine == other.defaultWorkingEngine &&
                 defaultWorkingModel == other.defaultWorkingModel &&
@@ -567,6 +575,7 @@ data class RemoteConfig(
             agentToolTimeoutSeconds,
             agentToolMaxResultChars,
             helpBlogIds,
+            helpBlogDocumentIds,
             webViewResourceRules,
             defaultWorkingEngine,
             defaultWorkingModel,

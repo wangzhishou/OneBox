@@ -28,6 +28,7 @@ import com.shifenmiao.model.ScreenParams
 import com.shifenmiao.model.blog.BlogDetailState
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.network.api.ApiService
+import com.shifenmiao.network.api.RemoteId
 import com.wanbaohe.blog.repository.FeedbackRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -95,23 +96,24 @@ class BlogComponent @AssistedInject internal constructor(
         }
     }
 
+    private fun screenRemoteId(): RemoteId? = RemoteId.of(
+        documentId = screenParams?.documentId,
+        remoteId = screenParams?.id,
+    )
+
     fun loadData() {
-        screenParams?.id?.let {
-            if (it > 0) {
-                fetchBlogDetail(screenParams.id)
-            }
-        }
+        screenRemoteId()?.let(::fetchBlogDetail)
     }
 
     fun onRetry() {
         loadData()
     }
 
-    fun fetchBlogDetail(blogId: Int) {
+    private fun fetchBlogDetail(remoteId: RemoteId) {
         componentScope.launch(ioDispatcher) {
             try {
                 _blogDetailState.value = BlogDetailState.Loading
-                val blogDetail = blogRepository.getBlogDetail(blogId, screenParams?.blogType)
+                val blogDetail = blogRepository.getBlogDetail(remoteId, screenParams?.blogType)
                 _blogDetailState.value = if (blogDetail != null) {
                     BlogDetailState.Success(blogDetail)
                 } else {
@@ -124,12 +126,10 @@ class BlogComponent @AssistedInject internal constructor(
     }
 
     fun refreshBlogDetail() {
-        componentScope.launch(ioDispatcher) {
-            val blogId =
-                (_blogDetailState.value as? BlogDetailState.Success)?.blog?.id ?: return@launch
-            _blogDetailState.value = BlogDetailState.PageLoading
-            fetchBlogDetail(blogId)
-        }
+        val blog = (_blogDetailState.value as? BlogDetailState.Success)?.blog ?: return
+        val remoteId = RemoteId.of(blog.documentId, blog.id) ?: screenRemoteId() ?: return
+        _blogDetailState.value = BlogDetailState.PageLoading
+        fetchBlogDetail(remoteId)
     }
 
     @AssistedFactory

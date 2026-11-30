@@ -24,10 +24,13 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
 import com.shifenmiao.common.robot.SystemFloatingRobotController
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.model.ScreenParams
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.storage.AIChatStorage
 import com.shifenmiao.storage.AppSharedStorage
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
@@ -54,6 +57,7 @@ data class AIAssistantHubUiState(
     val isGenerating: Boolean = false,
     val errorMessage: String? = null,
     val activeAvatarId: String = AssistantAvatarRegistry.activeRenderer.id,
+    val helpDocumentId: String? = null,
 ) {
     val displayedHistory: List<DailyWhisper>
         get() = if (showFavoritesOnly) history.filter { it.isFavorite } else history
@@ -74,7 +78,12 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    private val _uiState = MutableStateFlow(AIAssistantHubUiState(selectedTab = initialTab))
+    private val _uiState = MutableStateFlow(
+        AIAssistantHubUiState(
+            selectedTab = initialTab,
+            helpDocumentId = configuredHelpDocumentId(),
+        )
+    )
     val uiState: StateFlow<AIAssistantHubUiState> = _uiState.asStateFlow()
 
     /** 流式生成文本单独拆流，避免高频 token 刷新触发整页 LazyColumn 重组 */
@@ -112,6 +121,30 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
                 _uiState.update { it.copy(history = list) }
             }
         }
+        componentScope.launch {
+            RemoteConfigStorage.rulesChanged.collect {
+                val documentId = configuredHelpDocumentId()
+                _uiState.update { it.copy(helpDocumentId = documentId) }
+            }
+        }
+    }
+
+    private fun configuredHelpDocumentId(): String? {
+        val configured = RemoteConfigStorage.getRemoteConfig()
+            .helpBlogDocumentIds
+            ?.get(HELP_BLOG_KEY)
+            ?.trim()
+        return when {
+            configured == null -> defaultHelpDocumentId()
+            configured.isEmpty() -> null
+            else -> configured
+        }
+    }
+
+    private fun defaultHelpDocumentId(): String = if (FlavorType.fromName().isOverseas) {
+        DEFAULT_OVERSEAS_HELP_DOCUMENT_ID
+    } else {
+        DEFAULT_DOMESTIC_HELP_DOCUMENT_ID
     }
 
     /** 页面恢复可见时：刷新悬浮窗权限状态，并在刚完成授权返回时自动拉起跨 App 悬浮窗 */
@@ -126,6 +159,15 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
 
     fun selectTab(tab: AIAssistantTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun openHelp() {
+        val documentId = _uiState.value.helpDocumentId ?: return
+        onNavigate(
+            Screen.BlogDetail(
+                ScreenParams(documentId = documentId)
+            )
+        )
     }
 
     /** App 内与跨 App 悬浮助手互斥：开启 App 内助手时自动关闭跨 App 悬浮窗 */
@@ -280,5 +322,8 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
 
     companion object {
         private const val LOGIN_SOURCE = "daily_whisper"
+        private const val HELP_BLOG_KEY = "AIAssistantHub"
+        private const val DEFAULT_DOMESTIC_HELP_DOCUMENT_ID = "fhk8e3f7jtngr0ftzi7zrjv9"
+        private const val DEFAULT_OVERSEAS_HELP_DOCUMENT_ID = "rw5t5j0behg5y4g8yj5yank6"
     }
 }

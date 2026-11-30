@@ -81,6 +81,7 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
@@ -134,6 +135,16 @@ fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
     BaseScreen(
         title = stringResource(R.string.ai_assistant_hub_title),
         onGoBack = component.onGoBack,
+        actions = {
+            if (!uiState.helpDocumentId.isNullOrBlank()) {
+                IconButton(onClick = component::openHelp) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = stringResource(CoreR.string.button_help),
+                    )
+                }
+            }
+        },
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
     ) {

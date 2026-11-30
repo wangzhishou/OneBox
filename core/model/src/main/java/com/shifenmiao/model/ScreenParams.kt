@@ -32,4 +32,5 @@ data class ScreenParams(
     val url: String? = null,
     val isScreen: Boolean = true,
     val blogType: Int? = null,
+    val documentId: String? = null,
 ) : Parcelable

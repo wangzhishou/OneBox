@@ -38,7 +38,8 @@ data class BlogItem(
     val type: Int = 1,
     val picture: List<StrapiImage>? = null,
     val author: Author? = null,
-    val tags: List<Tag> = emptyList()
+    val tags: List<Tag> = emptyList(),
+    val documentId: String? = null,
 ) : Parcelable
 
 @Parcelize

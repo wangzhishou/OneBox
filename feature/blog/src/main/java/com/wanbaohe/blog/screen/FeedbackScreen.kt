@@ -167,7 +167,8 @@ fun BlogList(
                                 ScreenParams(
                                     id = blog.id,
                                     title = blog.title,
-                                        blogType = 1
+                                    blogType = 1,
+                                    documentId = blog.documentId,
                                 )
                             )
                         )

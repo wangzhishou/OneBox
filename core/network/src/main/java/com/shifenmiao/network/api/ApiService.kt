@@ -134,9 +134,10 @@ interface ApiService {
         @Query("blogType") blogType: Int = 1,
     ): Response<DataList<BlogItem>>
 
+    /** 文章详情。:id 服务端兼容数字 id 与 documentId，客户端优先传 documentId。 */
     @GET("api/blogs/{id}")
     suspend fun fetchBlog(
-        @Path("id") id: Int,
+        @Path("id") id: String,
         @Query("blogType") blogType: Int? = null
     ): Response<DataObject<BlogItem>>
 

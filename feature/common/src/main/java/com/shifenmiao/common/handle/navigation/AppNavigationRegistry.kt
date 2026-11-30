@@ -26,6 +26,7 @@ import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.DataItem
 import com.shifenmiao.model.HomeTabKey
+import com.shifenmiao.model.ScreenParams
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.webview.WebViewParams
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -511,6 +512,30 @@ object AppNavigationRegistry {
             staticScreen(
                 screen = Screen.CreateFeedback(),
                 aliases = listOf("create_feedback", "submit_feedback")
+            ),
+            staticScreen(
+                screen = Screen.BlogDetail(),
+                aliases = listOf("article", "article_detail", "文章详情")
+            ).copy(
+                screenBuilder = { params ->
+                    val documentId = (params["documentId"] ?: params["document_id"])
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                    val blogId = (params["id"] ?: params["ida"])?.toIntOrNull() ?: -1
+                    if (documentId == null && blogId <= 0) {
+                        Screen.NewApp(initialTab = HomeTabKey.BLOG)
+                    } else {
+                        Screen.BlogDetail(
+                            ScreenParams(
+                                id = blogId,
+                                title = params["title"].orEmpty(),
+                                description = params["description"].orEmpty(),
+                                blogType = (params["blogType"] ?: params["blog_type"])?.toIntOrNull(),
+                                documentId = documentId,
+                            )
+                        )
+                    }
+                }
             ),
             staticScreen(
                 screen = Screen.AIFeatureSettings,

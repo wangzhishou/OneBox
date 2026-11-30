@@ -124,7 +124,8 @@ fun PlaygroundScreen(
                                 ScreenParams(
                                     id = blog.id,
                                     title = blog.title,
-                                    blogType = PlaygroundComponent.BLOG_TYPE_PLAYGROUND
+                                    blogType = PlaygroundComponent.BLOG_TYPE_PLAYGROUND,
+                                    documentId = blog.documentId,
                                 )
                             )
                         )

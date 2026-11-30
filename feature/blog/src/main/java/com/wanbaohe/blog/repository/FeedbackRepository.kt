@@ -26,6 +26,7 @@ import androidx.paging.PagingState
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.model.blog.FeedbackRequest
 import com.shifenmiao.network.api.ApiService
+import com.shifenmiao.network.api.RemoteId
 import com.shifenmiao.storage.BlogListStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -58,20 +59,18 @@ class FeedbackRepository(
         pagingSourceFlow.value?.invalidate()
     }
 
-    suspend fun getBlogDetail(blogId: Int, blogType: Int? = null): BlogItem? {
-        // Try to get from cache first
-        val cachedBlog = BlogListStore.loadBlogDetail(blogId)
+    suspend fun getBlogDetail(remoteId: RemoteId, blogType: Int? = null): BlogItem? {
+        val cacheKey = remoteId.value
+        val cachedBlog = BlogListStore.loadBlogDetail(cacheKey)
         if (cachedBlog != null) {
             return cachedBlog
         }
 
-        // If not in cache, fetch from network
         return try {
-            val response = apiService.fetchBlog(blogId, blogType)
+            val response = apiService.fetchBlog(cacheKey, blogType)
             if (response.isSuccessful) {
                 val blog = response.body()?.data
-                // Save to cache if not null
-                blog?.let { BlogListStore.saveBlogDetail(blogId, it) }
+                blog?.let { BlogListStore.saveBlogDetail(cacheKey, it) }
                 blog
             } else {
                 null
