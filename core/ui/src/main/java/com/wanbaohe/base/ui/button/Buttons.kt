@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.system.LocalPillButtonGlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Close
@@ -81,6 +82,7 @@ fun ConfirmButton(
     text: String = stringResource(id = R.string.button_confirm),
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    glassStyle: GlassStyle = LocalPillButtonGlassStyle.current,
     onClick: () -> Unit = {},
 ) {
     OneBoxPillButton(
@@ -90,6 +92,7 @@ fun ConfirmButton(
         enabled = enabled,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        glassStyle = glassStyle,
         leadingIcon = {
             Icon(
                 modifier = Modifier.width(16.dp),
@@ -132,7 +135,7 @@ fun PrimaryButton(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
-    glassStyle: GlassStyle = GlassStyle.Medium,
+    glassStyle: GlassStyle = LocalPillButtonGlassStyle.current,
     onClick: () -> Unit,
 ) {
     OneBoxPillButton(

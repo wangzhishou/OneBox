@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -388,6 +389,11 @@ fun OneBoxOutlinedTextField(
  * @param glassStyle 玻璃层级（默认 [GlassStyle.Medium]，与历史样式一致）；
  *   品牌色按钮传 [GlassStyle.None] 保持实底，否则关掉玻璃时品牌色会被平涂降级洗淡（白字对比度不够）
  */
+/**
+ * 胶囊按钮默认玻璃浓度，允许编辑器底栏等局部容器统一提升主操作按钮（保存/导出）浓度。
+ */
+val LocalPillButtonGlassStyle = staticCompositionLocalOf { GlassStyle.Medium }
+
 @Composable
 fun OneBoxPillButton(
     text: String,
@@ -400,7 +406,7 @@ fun OneBoxPillButton(
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     textAutoSize: TextAutoSize? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-    glassStyle: GlassStyle = GlassStyle.Medium,
+    glassStyle: GlassStyle = LocalPillButtonGlassStyle.current,
 ) {
     val shape = OneBoxDesignSystem.pillShape
     Row(

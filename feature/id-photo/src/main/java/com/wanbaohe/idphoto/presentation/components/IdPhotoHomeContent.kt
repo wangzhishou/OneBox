@@ -95,7 +95,6 @@ fun IdPhotoHomeContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         GlassCard(
@@ -209,6 +208,9 @@ fun IdPhotoHomeContent(
                 }
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.navigationBarsPadding())
     }
 }
 

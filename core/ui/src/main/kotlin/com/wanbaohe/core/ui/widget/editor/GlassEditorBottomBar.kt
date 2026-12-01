@@ -61,9 +61,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.LocalPillButtonGlassStyle
 
 /**
  * 图像编辑器底部通栏 Tab 描述项，与「图片创作」EditorBottomBar 保持一致。
@@ -176,7 +178,9 @@ fun GlassEditorBottomChrome(
                 }
             }
             Spacer(Modifier.width(8.dp))
-            trailingAction()
+            CompositionLocalProvider(LocalPillButtonGlassStyle provides GlassStyle.Dense) {
+                trailingAction()
+            }
         }
     }
 }
