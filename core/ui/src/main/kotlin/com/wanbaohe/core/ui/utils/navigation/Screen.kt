@@ -1559,7 +1559,8 @@ sealed class Screen(
     @Serializable
     @SerialName("IdPhoto")
     data class IdPhoto(
-        val uris: List<Uri>? = null
+        val uris: List<Uri>? = null,
+        val presetId: String? = null,
     ) : Screen(
         id = 1074,
         title = com.shifenmiao.core.R.string.id_photo,

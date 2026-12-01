@@ -27,13 +27,20 @@ import com.wanbaohe.idphoto.R
  * 证件照背景色
  *
  * 名称只存字符串资源 id，「原图/透明」靠 [isOriginal]/[isTransparent] 判定，
- * 不再用中文 name 当业务标识。
+ * 渐变背景通过 [gradientEndColor] 表达起止色（顶部 -> 底部线性渐变）。
  */
 data class IdPhotoBackground(
     @StringRes val nameRes: Int,
     val color: Long,
+    val gradientEndColor: Long? = null,
 ) {
     fun getColor(): Color = Color(color)
+
+    fun getGradientEndColor(): Color? = gradientEndColor?.let(::Color)
+
+    /** 是否为线性渐变背景 */
+    val isGradient: Boolean
+        get() = gradientEndColor != null
 
     /** 「原图」项:不做 AI 抠图换底色,保留照片原背景 */
     val isOriginal: Boolean
@@ -76,7 +83,8 @@ data class IdPhotoBackground(
             ),
             IdPhotoBackground(
                 nameRes = R.string.id_photo_bg_gradient_blue,
-                color = 0xFF5B9BD5,
+                color = 0xFF2B6CB0,
+                gradientEndColor = 0xFF8CC5F8,
             ),
         )
 

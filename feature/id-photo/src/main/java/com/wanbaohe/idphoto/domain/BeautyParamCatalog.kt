@@ -23,13 +23,7 @@ import androidx.annotation.StringRes
 import com.wanbaohe.idphoto.R
 
 /**
- * AI 美化单项参数目录:按百度修图文档分组,每组若干可调项。
- * key 即接口功能名;[BeautyParamSpec.min]/[BeautyParamSpec.max] 为取值范围(面部重塑类为 [-1,1]);
- * 开关型(isSwitch)取值 0/1;[BeautyParamSpec.companions] 为文档要求"组内一起使用"的联动参数,
- * 设置主项时自动以给定值补齐,清除主项时一并移除。
- * [BeautyParamSpec.descRes] 为卡片上的小字说明(数值含义),来自接口文档描述。
- *
- * 妆容/滤镜等枚举类型参数(makeup_*_id、lut_id 等)暂不覆盖。
+ * AI 美化单项参数目录（聚焦人像头肩证件照场景，已移除与证件照不符的身体美型分组）。
  */
 data class BeautyParamSpec(
     val key: String,
@@ -138,21 +132,6 @@ val BEAUTY_PARAM_CATALOG: List<BeautyParamGroup> = listOf(
                 companions = mapOf("teeth_white_add_bright" to 1f, "teeth_white_des_yellow" to 1f)
             ),
             BeautyParamSpec("teeth_repair", R.string.id_photo_bp_teeth_repair, R.string.id_photo_bp_desc_teeth_repair, isSwitch = true),
-        )
-    ),
-    BeautyParamGroup(
-        titleRes = R.string.id_photo_beauty_group_body,
-        specs = listOf(
-            BeautyParamSpec("ai_body_thin", R.string.id_photo_bp_ai_body_thin, R.string.id_photo_bp_desc_ai_body_thin),
-            BeautyParamSpec("body_thin", R.string.id_photo_bp_body_thin, R.string.id_photo_bp_desc_body_thin),
-            BeautyParamSpec("head_small", R.string.id_photo_bp_head_small, R.string.id_photo_bp_desc_head_small, min = -1f),
-            BeautyParamSpec("neck_length", R.string.id_photo_bp_neck_length, R.string.id_photo_bp_desc_neck_length, min = -1f),
-            BeautyParamSpec("neck_thin", R.string.id_photo_bp_neck_thin, R.string.id_photo_bp_desc_neck_thin),
-            BeautyParamSpec("arm_thin", R.string.id_photo_bp_arm_thin, R.string.id_photo_bp_desc_arm_thin),
-            BeautyParamSpec("waist_thin", R.string.id_photo_bp_waist_thin, R.string.id_photo_bp_desc_waist_thin),
-            BeautyParamSpec("leg_thin", R.string.id_photo_bp_leg_thin, R.string.id_photo_bp_desc_leg_thin),
-            BeautyParamSpec("leg_long", R.string.id_photo_bp_leg_long, R.string.id_photo_bp_desc_leg_long),
-            BeautyParamSpec("body_heighten", R.string.id_photo_bp_body_heighten, R.string.id_photo_bp_desc_body_heighten),
         )
     ),
 )

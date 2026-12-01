@@ -40,6 +40,12 @@ interface IdPhotoSizeDao {
     fun getRecentSizes(limit: Int = 20): Flow<List<IdPhotoSizeEntity>>
 
     /**
+     * 获取全部尺寸（按最近使用倒序，不截断）
+     */
+    @Query("SELECT * FROM id_photo_size ORDER BY updatedAt DESC")
+    fun getAllSizes(): Flow<List<IdPhotoSizeEntity>>
+
+    /**
      * 根据 ID 获取尺寸
      */
     @Query("SELECT * FROM id_photo_size WHERE id = :id")

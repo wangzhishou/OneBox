@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -43,6 +44,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
@@ -168,7 +170,7 @@ fun GlassEditorBottomChrome(
                             tab = tab,
                             isActive = activeTabId == tab.id,
                             onClick = { onTabClick(tab.id) },
-                            modifier = Modifier.width(itemWidth),
+                            modifier = Modifier.widthIn(min = itemWidth),
                         )
                     }
                 }
@@ -195,7 +197,7 @@ private fun GlassEditorTabItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .size(width = EDITOR_TAB_MIN_WIDTH, height = 56.dp)
+            .defaultMinSize(minWidth = EDITOR_TAB_MIN_WIDTH, minHeight = 56.dp)
             .clip(ShapeDefaults.default)
             .background(
                 if (isActive) {
@@ -205,7 +207,7 @@ private fun GlassEditorTabItem(
                 }
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
         Icon(
             imageVector = tab.icon,

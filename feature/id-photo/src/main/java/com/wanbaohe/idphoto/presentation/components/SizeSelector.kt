@@ -20,14 +20,16 @@
 package com.wanbaohe.idphoto.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,29 +37,28 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.idphoto.R
 import com.wanbaohe.idphoto.domain.IdPhotoSize
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
 
 /**
- * 证件照尺寸选择器
+ * 证件照尺寸选择器：
+ * - 左侧固定管理/新增入口，右侧横向滚动自适应宽度的规格卡片；
+ * - 每张卡片按文字实际宽度展开，任何语言都不截断标题、物理尺寸（mm）与像素（px）；
+ * - 选中态在卡片右侧提供轻巧的编辑按钮，不遮挡文字与比例图示。
  */
 @Composable
 fun SizeSelector(
@@ -69,202 +70,178 @@ fun SizeSelector(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState()
 ) {
-    LazyRow(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        // 首尾留白,避免内容贴到容器边缘
-        contentPadding = PaddingValues(start = 8.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 固定的添加按钮
-        stickyHeader {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(68.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                AddSizeItem(onClick = onSizeCustomize)
-            }
-        }
-        // 尺寸列表
-        items(sizes, key = { it.id }) { size ->
-            SizePresetItem(
-                size = size,
-                isSelected = size.id == selectedSize.id,
-                onClick = { onSizeSelected(size) },
-                onEdit = { onEditSize(size) }
-            )
-            if(size != sizes.last()) {
-                Spacer(modifier = Modifier.width(8.dp))
+        AddSizeItem(
+            onClick = onSizeCustomize,
+            modifier = Modifier.padding(start = 2.dp, end = 8.dp),
+        )
+
+        LazyRow(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(
+                items = sizes,
+                key = { it.id },
+                contentType = { "id_photo_size_preset" },
+            ) { size ->
+                SizePresetItem(
+                    size = size,
+                    isSelected = size.id == selectedSize.id,
+                    onClick = { onSizeSelected(size) },
+                    onEdit = { onEditSize(size) },
+                )
             }
         }
     }
 }
 
-/**
- * 添加尺寸按钮
- */
 @Composable
 private fun AddSizeItem(
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.medium
-
-    GlassSurface(
-        onClick = onClick,
-        modifier = Modifier.size(60.dp),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 60.dp)
+            .clip(ShapeDefaults.default)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = CoreIcons.Outlined.LineAddCircleOutline,
-                contentDescription = stringResource(R.string.id_photo_manage_size),
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Icon(
+            imageVector = CoreIcons.Outlined.LineAddCircleOutline,
+            contentDescription = stringResource(R.string.id_photo_manage_size),
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
-/**
- * 单个尺寸预设项
- */
 @Composable
 private fun SizePresetItem(
     size: IdPhotoSize,
     isSelected: Boolean,
     onClick: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
 ) {
-    val shape = MaterialTheme.shapes.medium
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val titleColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val subtitleColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
-    GlassSurface(
-        onClick = onClick,
-        modifier = Modifier.size(60.dp),
-        shape = shape,
-        color = if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .defaultMinSize(minWidth = 112.dp, minHeight = 60.dp)
+            .clip(ShapeDefaults.default)
+            .background(containerColor)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        // 主卡片
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // 尺寸比例图示
-            SizePreviewIcon(
-                widthPx = size.widthPx,
-                heightPx = size.heightPx,
-                isSelected = isSelected
-            )
+        SizeRatioGlyph(
+            aspectRatio = size.aspectRatio,
+            isSelected = isSelected,
+        )
 
-            Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
-            // 尺寸名称（播种时已按当前语言本地化）
+        Column(verticalArrangement = Arrangement.Center) {
             Text(
                 text = size.name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                color = titleColor,
+            )
+            Text(
+                text = "${size.formatSize()} · ${size.widthPx}×${size.heightPx}",
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                color = subtitleColor,
             )
         }
 
-        // 右侧中间编辑按钮（仅选中时显示）
         if (isSelected) {
+            Spacer(modifier = Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        shape = shape
-                    ),
-                contentAlignment = Alignment.Center
+                    .size(26.dp)
+                    .clip(ShapeDefaults.small)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .clickable(onClick = onEdit),
+                contentAlignment = Alignment.Center,
             ) {
-                GlassTonalIconButton(
-                    onClick = onEdit,
-                    modifier = Modifier.size(20.dp),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors().copy(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                        contentDescription = stringResource(R.string.id_photo_edit_size),
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
+                Icon(
+                    imageVector = CoreIcons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.id_photo_edit_size),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(14.dp),
+                )
             }
         }
     }
 }
 
 /**
- * 尺寸比例图示
+ * 清晰的比例轮廓图示，便于一眼区分竖版/方版规格
  */
 @Composable
-private fun SizePreviewIcon(
-    widthPx: Int,
-    heightPx: Int,
+private fun SizeRatioGlyph(
+    aspectRatio: Float,
     isSelected: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val aspectRatio = widthPx.toFloat() / heightPx.toFloat()
-    val maxSize = 28.dp
-
-    // 根据宽高比计算显示尺寸
-    val (displayWidth, displayHeight) = if (aspectRatio >= 1f) {
-        // 横向或正方形
-        maxSize to (maxSize / aspectRatio)
+    val maxSide = 22.dp
+    val safeRatio = aspectRatio.coerceIn(0.45f, 2.2f)
+    val (w, h) = if (safeRatio >= 1f) {
+        maxSide to (maxSide / safeRatio)
     } else {
-        // 纵向
-        (maxSize * aspectRatio) to maxSize
+        (maxSide * safeRatio) to maxSide
     }
 
     Box(
-        modifier = modifier
-            .size(width = displayWidth, height = displayHeight)
-            .background(
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                },
-                shape = MaterialTheme.shapes.extraSmall
-            ),
-        contentAlignment = Alignment.Center
+        modifier = modifier.size(26.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        // 显示尺寸文字
-        Text(
-            text = "${widthPx}×${heightPx}",
-            fontSize = 6.sp,
-            fontWeight = FontWeight.Medium,
-            color = if (isSelected) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            maxLines = 1
+        Box(
+            modifier = Modifier
+                .size(width = w, height = h)
+                .clip(ShapeDefaults.extraSmall)
+                .background(
+                    if (isSelected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLowest
+                    }
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                    shape = ShapeDefaults.extraSmall,
+                )
         )
     }
 }
-

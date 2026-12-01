@@ -328,4 +328,15 @@
     <string name="id_photo_preset_tw_passport_desc">Фото на тайваньский паспорт, 3,5 × 4,5 см</string>
     <string name="id_photo_preset_tw_photo_2inch">Портрет 2 дюйма</string>
     <string name="id_photo_preset_tw_photo_2inch_desc">Тайваньский портрет 2 дюйма, 4,2 × 4,7 см</string>
+
+    <!-- id-photo refactor -->
+    <string name="id_photo_home_pick_gallery">Галерея</string>
+    <string name="id_photo_home_take_photo">Камера</string>
+    <string name="id_photo_home_paste">Вставить</string>
+    <string name="id_photo_home_quick_sizes">Популярные размеры</string>
+    <string name="id_photo_save_all">Сохранить все (%d)</string>
+    <string name="id_photo_compare_original">Сравнить с оригиналом</string>
+    <string name="id_photo_face_guide">Контур лица</string>
+    <string name="id_photo_size_range_error">Допустимый диапазон: 50–4096 px / 5–300 мм</string>
+    <string name="id_photo_local_cutout">Вырезать локально</string>
 </resources>

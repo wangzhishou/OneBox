@@ -325,4 +325,15 @@
     <string name="id_photo_preset_tw_passport_desc">Ảnh hộ chiếu Đài Loan, 3,5 × 4,5 cm</string>
     <string name="id_photo_preset_tw_photo_2inch">Ảnh thẻ 2 inch</string>
     <string name="id_photo_preset_tw_photo_2inch_desc">Ảnh thẻ 2 inch Đài Loan, 4,2 × 4,7 cm</string>
+
+    <!-- id-photo refactor -->
+    <string name="id_photo_home_pick_gallery">Thư viện</string>
+    <string name="id_photo_home_take_photo">Máy ảnh</string>
+    <string name="id_photo_home_paste">Dán</string>
+    <string name="id_photo_home_quick_sizes">Kích thước ảnh thẻ phổ biến</string>
+    <string name="id_photo_save_all">Lưu tất cả (%d)</string>
+    <string name="id_photo_compare_original">So sánh ảnh gốc</string>
+    <string name="id_photo_face_guide">Khung căn mặt</string>
+    <string name="id_photo_size_range_error">Nhập phạm vi hợp lệ: 50–4096 px / 5–300 mm</string>
+    <string name="id_photo_local_cutout">Tách nền cục bộ</string>
 </resources>

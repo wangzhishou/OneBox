@@ -36,6 +36,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.filters)
     implementation(projects.core.database)
+    implementation(projects.core.interfaces)
     implementation(projects.core.imageGeneration)
     implementation(projects.feature.common)
     implementation(projects.libs.opencvTools)

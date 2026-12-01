@@ -19,6 +19,8 @@
 
 package com.wanbaohe.idphoto.domain
 
+import kotlin.math.roundToInt
+
 /**
  * 证件照尺寸规格
  *
@@ -38,18 +40,45 @@ data class IdPhotoSize(
     val createdAt: Long = System.currentTimeMillis(),
 ) {
     /**
-     * 获取宽高比
+     * 获取安全宽高比（避免非法宽高导致除零或负数异常）
      */
     val aspectRatio: Float
-        get() = widthPx.toFloat() / heightPx.toFloat()
+        get() = if (widthPx > 0 && heightPx > 0) {
+            (widthPx.toFloat() / heightPx.toFloat()).coerceIn(0.2f, 5f)
+        } else {
+            DEFAULT_ASPECT_RATIO
+        }
 
     /**
      * 格式化尺寸显示
      */
-    fun formatSize(): String = "${widthMm}×${heightMm}mm"
+    fun formatSize(): String = "${formatMm(widthMm)}×${formatMm(heightMm)}mm"
 
     /**
      * 格式化像素显示
      */
     fun formatPixels(): String = "${widthPx}×${heightPx}px"
+
+    companion object {
+        const val MIN_PX = 50
+        const val MAX_PX = 4096
+        const val MIN_MM = 5f
+        const val MAX_MM = 300f
+        const val STANDARD_DPI = 300f
+        private const val MM_PER_INCH = 25.4f
+        private const val DEFAULT_ASPECT_RATIO = 295f / 413f
+
+        fun mmToPx(mm: Float): Int =
+            ((mm / MM_PER_INCH) * STANDARD_DPI).roundToInt().coerceIn(MIN_PX, MAX_PX)
+
+        fun pxToMm(px: Int): Float =
+            (((px / STANDARD_DPI) * MM_PER_INCH) * 10f).roundToInt() / 10f
+
+        fun isValidPx(px: Int?): Boolean = px != null && px in MIN_PX..MAX_PX
+
+        fun isValidMm(mm: Float?): Boolean = mm != null && mm.isFinite() && mm in MIN_MM..MAX_MM
+
+        private fun formatMm(value: Float): String =
+            if (value == value.toInt().toFloat()) value.toInt().toString() else value.toString()
+    }
 }

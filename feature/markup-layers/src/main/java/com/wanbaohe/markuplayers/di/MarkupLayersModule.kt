@@ -20,7 +20,9 @@
 package com.wanbaohe.markuplayers.di
 
 import android.graphics.Bitmap
+import com.wanbaohe.interfaces.image.LocalCutoutService
 import com.wanbaohe.markuplayers.data.AndroidMarkupLayersApplier
+import com.wanbaohe.markuplayers.data.image.LocalCutoutServiceImpl
 import com.wanbaohe.markuplayers.domain.MarkupLayersApplier
 import dagger.Binds
 import dagger.Module
@@ -38,4 +40,9 @@ internal interface MarkupLayersModule {
         impl: AndroidMarkupLayersApplier
     ): MarkupLayersApplier<Bitmap>
 
+    @Binds
+    @Singleton
+    fun localCutoutService(
+        impl: LocalCutoutServiceImpl
+    ): LocalCutoutService
 }

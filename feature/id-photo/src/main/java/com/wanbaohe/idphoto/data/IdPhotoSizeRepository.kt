@@ -26,6 +26,7 @@ import com.shifenmiao.storage.AppSharedStorage
 import com.wanbaohe.idphoto.domain.IdPhotoPresetCatalog
 import com.wanbaohe.idphoto.domain.IdPhotoSize
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,6 +44,15 @@ class IdPhotoSizeRepository @Inject constructor(
     private val dao: IdPhotoSizeDao
 ) {
     /**
+     * 获取全部尺寸（按最近使用倒序，不截断）
+     */
+    fun getAllSizes(): Flow<List<IdPhotoSize>> {
+        return dao.getAllSizes().map { entities ->
+            entities.map { it.toIdPhotoSize() }
+        }
+    }
+
+    /**
      * 获取最近使用的尺寸
      */
     fun getRecentSizes(limit: Int = 20): Flow<List<IdPhotoSize>> {
@@ -58,14 +68,28 @@ class IdPhotoSizeRepository @Inject constructor(
         IdPhotoPresetCatalog.current().first().toIdPhotoSize(AppContext.getContext())
 
     /**
+     * 按 preset key、数字 id 或名称（忽略大小写）查找匹配的尺寸。
+     */
+    suspend fun findByPresetIdOrName(query: String): IdPhotoSize? {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return null
+        val all = getAllSizes().first()
+        trimmed.toLongOrNull()?.let { id ->
+            all.firstOrNull { it.id == id }?.let { return it }
+        }
+        val context = AppContext.getContext()
+        val presetMatchedName = IdPhotoPresetCatalog.current()
+            .firstOrNull { it.key.equals(trimmed, ignoreCase = true) }
+            ?.let { context.getString(it.nameRes) }
+        if (presetMatchedName != null) {
+            all.firstOrNull { it.name.equals(presetMatchedName, ignoreCase = true) }?.let { return it }
+        }
+        return all.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+            ?: all.firstOrNull { it.name.contains(trimmed, ignoreCase = true) }
+    }
+
+    /**
      * 播种当前语言的预置尺寸。
-     *
-     * 三种情况会整表重播：
-     * - 该语言库还没播过（新装/首次进页面/库被重建）；
-     * - 库里的预置是旧版本（如固定的中文规格）或别的语言目录；
-     * - 预置被删光（此时列表不可用，重播兜底）。
-     *
-     * 只是重播预置行，用户自建尺寸不受影响。
      */
     suspend fun initPresetsIfNeeded() {
         val catalogId = IdPhotoPresetCatalog.currentCatalogId()
@@ -136,9 +160,6 @@ class IdPhotoSizeRepository @Inject constructor(
     }
 }
 
-/**
- * Entity 转换为 Domain 模型
- */
 private fun IdPhotoSizeEntity.toIdPhotoSize(): IdPhotoSize {
     return IdPhotoSize(
         id = id,
@@ -153,9 +174,6 @@ private fun IdPhotoSizeEntity.toIdPhotoSize(): IdPhotoSize {
     )
 }
 
-/**
- * Domain 模型转换为 Entity
- */
 private fun IdPhotoSize.toEntity(updatedAt: Long = System.currentTimeMillis()): IdPhotoSizeEntity {
     return IdPhotoSizeEntity(
         id = id,

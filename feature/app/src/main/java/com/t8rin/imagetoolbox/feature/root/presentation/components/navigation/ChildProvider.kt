@@ -1224,6 +1224,7 @@ class ChildProvider @Inject constructor(
             idPhotoComponent = lifeFactories.get().idPhotoComponentFactory(
                 componentContext = componentContext,
                 initialUris = config.uris,
+                initialPresetId = config.presetId,
             ),
             appComponent = appComponent
         )

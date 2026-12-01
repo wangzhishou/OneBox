@@ -19,7 +19,6 @@
 
 package com.wanbaohe.idphoto.presentation.components
 
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,13 +35,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,27 +45,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.idphoto.R
-import com.wanbaohe.idphoto.domain.IdPhotoSize
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.idphoto.R
+import com.wanbaohe.idphoto.domain.IdPhotoSize
 
 /**
- * 尺寸管理器
- * 用于管理、编辑、新增证件照尺寸
+ * 尺寸管理器（符合项目 Glass 扁平规范，含严格边界校验与 300DPI 自动换算）
  */
 @Composable
 fun SizeCustomizer(
@@ -89,29 +88,27 @@ fun SizeCustomizer(
     var showEditSheet by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // 顶部操作栏
         Row(
-            modifier = Modifier.navigationBarsPadding()
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
+                .padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isEditMode) {
-                // 编辑模式：恢复默认、删除、取消
-                FilledTonalButton(
+                GlassTonalButton(
                     onClick = {
                         onResetPresets()
                         isEditMode = false
                         selectedIds = emptySet()
                     },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                        imageVector = CoreIcons.Outlined.Refresh,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.id_photo_reset_default))
@@ -119,20 +116,20 @@ fun SizeCustomizer(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                FilledTonalButton(
+                GlassTonalButton(
                     onClick = {
                         onBatchDeleteSizes(selectedIds.toList())
                         isEditMode = false
                         selectedIds = emptySet()
                     },
                     enabled = selectedIds.isNotEmpty(),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                        imageVector = CoreIcons.Outlined.Delete,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.id_photo_delete_count, selectedIds.size))
@@ -140,33 +137,32 @@ fun SizeCustomizer(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                FilledTonalButton(
+                GlassTonalButton(
                     onClick = {
                         isEditMode = false
                         selectedIds = emptySet()
                     },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = CoreIcons.Rounded.Close,
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.id_photo_cancel))
                 }
             } else {
-                // 正常模式：编辑、新增
-                FilledTonalButton(
+                GlassTonalButton(
                     onClick = { isEditMode = true },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = AppTheme.colors.getSurfaceContainerButtonColors()
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                        imageVector = CoreIcons.Outlined.Edit,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.id_photo_edit))
@@ -174,15 +170,15 @@ fun SizeCustomizer(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                FilledTonalButton(
+                GlassTonalButton(
                     onClick = { showAddSheet = true },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = AppTheme.colors.filledTonalButtonColors()
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Icon(
                         imageVector = CoreIcons.Outlined.LineAddCircleOutline,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.id_photo_add))
@@ -190,22 +186,23 @@ fun SizeCustomizer(
             }
         }
 
-        // 尺寸列表
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(sizes, key = { it.id }) { size ->
+            items(
+                items = sizes,
+                key = { it.id },
+                contentType = { "id_photo_manage_size" },
+            ) { size ->
                 SizeListItem(
                     size = size,
                     isEditMode = isEditMode,
                     isSelected = selectedIds.contains(size.id),
                     onSelect = { selected ->
-                        selectedIds = if (selected) {
-                            selectedIds + size.id
-                        } else {
-                            selectedIds - size.id
-                        }
+                        selectedIds = if (selected) selectedIds + size.id else selectedIds - size.id
                     },
                     onEdit = {
                         editingSize = size
@@ -217,7 +214,6 @@ fun SizeCustomizer(
         }
     }
 
-    // 新增尺寸弹窗
     if (showAddSheet) {
         EnhancedModalBottomSheet(
             visible = showAddSheet,
@@ -251,7 +247,6 @@ fun SizeCustomizer(
         }
     }
 
-    // 编辑尺寸弹窗
     editingSize?.let { size ->
         if (showEditSheet) {
             EnhancedModalBottomSheet(
@@ -288,9 +283,6 @@ fun SizeCustomizer(
     }
 }
 
-/**
- * 尺寸列表项
- */
 @Composable
 private fun SizeListItem(
     size: IdPhotoSize,
@@ -318,22 +310,19 @@ private fun SizeListItem(
                 if (isEditMode) {
                     onSelect(!isSelected)
                 } else {
-                    onEdit() // 非编辑模式点击直接编辑
+                    onEdit()
                 }
             }
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 尺寸预览图（固定容器）
         SizePreviewBox(
-            widthPx = size.widthPx,
-            heightPx = size.heightPx,
+            aspectRatio = size.aspectRatio,
             isSelected = isSelected
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        // 尺寸信息
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = size.name,
@@ -352,115 +341,97 @@ private fun SizeListItem(
                 Text(
                     text = size.description,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
-        // 操作按钮
         if (isEditMode) {
-            // 编辑模式：显示选中状态和删除按钮
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // 删除按钮
-                IconButton(
+                EnhancedIconButton(
                     onClick = onDelete,
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                        imageVector = CoreIcons.Outlined.Delete,
                         contentDescription = stringResource(R.string.id_photo_delete),
                         tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 
-                // 选中图标
                 if (isSelected) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                        imageVector = CoreIcons.Outlined.Check,
                         contentDescription = stringResource(R.string.id_photo_selected),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
         } else {
-            // 非编辑模式：显示编辑按钮
-            IconButton(
+            EnhancedIconButton(
                 onClick = onEdit,
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                    imageVector = CoreIcons.Outlined.Edit,
                     contentDescription = stringResource(R.string.id_photo_edit_size),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
     }
 }
 
-/**
- * 尺寸预览框（固定容器大小，内部预览居中）
- */
 @Composable
 private fun SizePreviewBox(
-    widthPx: Int,
-    heightPx: Int,
+    aspectRatio: Float,
     isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val containerSize = 48.dp  // 固定容器大小
-    val maxPreviewSize = 40.dp // 预览框最大尺寸
-    val aspectRatio = widthPx.toFloat() / heightPx.toFloat()
-
-    // 计算预览框尺寸（保持宽高比，适应容器）
-    val (previewWidth, previewHeight) = if (aspectRatio >= 1f) {
-        maxPreviewSize to (maxPreviewSize / aspectRatio)
+    val containerSize = 44.dp
+    val maxPreviewSize = 36.dp
+    val safeRatio = aspectRatio.coerceIn(0.4f, 2.5f)
+    val (previewWidth, previewHeight) = if (safeRatio >= 1f) {
+        maxPreviewSize to (maxPreviewSize / safeRatio)
     } else {
-        (maxPreviewSize * aspectRatio) to maxPreviewSize
+        (maxPreviewSize * safeRatio) to maxPreviewSize
     }
 
-    // 固定大小的外层容器
     Box(
-        modifier = modifier.size(containerSize),
+        modifier = modifier
+            .size(containerSize)
+            .clip(ShapeDefaults.small)
+            .background(
+                if (isSelected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
-        // 预览框
         Box(
             modifier = Modifier
                 .size(width = previewWidth, height = previewHeight)
+                .clip(ShapeDefaults.extraSmall)
                 .background(
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+                    if (isSelected) {
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                    },
-                    shape = MaterialTheme.shapes.small
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            // 文字自适应（根据预览框大小调整字号）
-            val fontSize = (minOf(previewWidth.value, previewHeight.value) * 0.18f).sp
-            Text(
-                text = "${widthPx}×${heightPx}",
-                fontSize = fontSize,
-                maxLines = 1,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-        }
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    }
+                )
+        )
     }
 }
 
 /**
- * 尺寸编辑器
+ * 尺寸编辑器（含有效范围强校验与 300DPI mm ↔ px 自动联动换算）
  */
 @Composable
 fun SizeEditor(
@@ -475,15 +446,30 @@ fun SizeEditor(
     var widthPx by remember(size.id) { mutableStateOf(size.widthPx.toString()) }
     var heightPx by remember(size.id) { mutableStateOf(size.heightPx.toString()) }
     var description by remember(size.id) { mutableStateOf(size.description) }
+
+    val parsedWidthMm = widthMm.toFloatOrNull()
+    val parsedHeightMm = heightMm.toFloatOrNull()
+    val parsedWidthPx = widthPx.toIntOrNull()
+    val parsedHeightPx = heightPx.toIntOrNull()
+
+    val isWidthMmValid = IdPhotoSize.isValidMm(parsedWidthMm)
+    val isHeightMmValid = IdPhotoSize.isValidMm(parsedHeightMm)
+    val isWidthPxValid = IdPhotoSize.isValidPx(parsedWidthPx)
+    val isHeightPxValid = IdPhotoSize.isValidPx(parsedHeightPx)
+
+    val canSave = name.isNotBlank() &&
+        isWidthMmValid && isHeightMmValid &&
+        isWidthPxValid && isHeightPxValid
+
     val shape = MaterialTheme.shapes.medium
     val colors = AppTheme.colors.getOutlinedTextFieldColors()
 
     Column(
         modifier = Modifier
-            .fillMaxWidth().navigationBarsPadding()
+            .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = AppTheme.dimens.spaceNormal)
     ) {
-        // 名称
         GlassOutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -496,15 +482,20 @@ fun SizeEditor(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 尺寸（毫米）
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             GlassOutlinedTextField(
                 value = widthMm,
-                onValueChange = { widthMm = it },
+                onValueChange = { input ->
+                    widthMm = input
+                    input.toFloatOrNull()?.takeIf { IdPhotoSize.isValidMm(it) }?.let { mm ->
+                        widthPx = IdPhotoSize.mmToPx(mm).toString()
+                    }
+                },
                 label = { Text(stringResource(R.string.id_photo_field_width_mm)) },
+                isError = !isWidthMmValid,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -513,8 +504,14 @@ fun SizeEditor(
             )
             GlassOutlinedTextField(
                 value = heightMm,
-                onValueChange = { heightMm = it },
+                onValueChange = { input ->
+                    heightMm = input
+                    input.toFloatOrNull()?.takeIf { IdPhotoSize.isValidMm(it) }?.let { mm ->
+                        heightPx = IdPhotoSize.mmToPx(mm).toString()
+                    }
+                },
                 label = { Text(stringResource(R.string.id_photo_field_height_mm)) },
+                isError = !isHeightMmValid,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -525,15 +522,20 @@ fun SizeEditor(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 尺寸（像素）
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             GlassOutlinedTextField(
                 value = widthPx,
-                onValueChange = { widthPx = it },
+                onValueChange = { input ->
+                    widthPx = input
+                    input.toIntOrNull()?.takeIf { IdPhotoSize.isValidPx(it) }?.let { px ->
+                        widthMm = IdPhotoSize.pxToMm(px).toString()
+                    }
+                },
                 label = { Text(stringResource(R.string.id_photo_field_width_px)) },
+                isError = !isWidthPxValid,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -542,8 +544,14 @@ fun SizeEditor(
             )
             GlassOutlinedTextField(
                 value = heightPx,
-                onValueChange = { heightPx = it },
+                onValueChange = { input ->
+                    heightPx = input
+                    input.toIntOrNull()?.takeIf { IdPhotoSize.isValidPx(it) }?.let { px ->
+                        heightMm = IdPhotoSize.pxToMm(px).toString()
+                    }
+                },
                 label = { Text(stringResource(R.string.id_photo_field_height_px)) },
+                isError = !isHeightPxValid,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -552,9 +560,17 @@ fun SizeEditor(
             )
         }
 
+        if (!isWidthMmValid || !isHeightMmValid || !isWidthPxValid || !isHeightPxValid) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.id_photo_size_range_error),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 描述
         GlassOutlinedTextField(
             value = description,
             onValueChange = { description = it },
@@ -565,43 +581,47 @@ fun SizeEditor(
             colors = colors
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-        // 按钮
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            FilledTonalButton(
+            GlassTonalButton(
                 onClick = onCancel,
-                shape = MaterialTheme.shapes.medium,
-                colors = AppTheme.colors.getSurfaceContainerButtonColors()
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 Text(stringResource(R.string.id_photo_cancel))
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            FilledTonalButton(
+            GlassTonalButton(
                 onClick = {
-                    val updatedSize = size.copy(
-                        name = name,
-                        widthMm = widthMm.toFloatOrNull() ?: size.widthMm,
-                        heightMm = heightMm.toFloatOrNull() ?: size.heightMm,
-                        widthPx = widthPx.toIntOrNull() ?: size.widthPx,
-                        heightPx = heightPx.toIntOrNull() ?: size.heightPx,
-                        description = description
+                    val wMm = parsedWidthMm ?: return@GlassTonalButton
+                    val hMm = parsedHeightMm ?: return@GlassTonalButton
+                    val wPx = parsedWidthPx ?: return@GlassTonalButton
+                    val hPx = parsedHeightPx ?: return@GlassTonalButton
+                    onSave(
+                        size.copy(
+                            name = name.trim(),
+                            widthMm = wMm,
+                            heightMm = hMm,
+                            widthPx = wPx,
+                            heightPx = hPx,
+                            description = description.trim()
+                        )
                     )
-                    onSave(updatedSize)
                 },
-                enabled = name.isNotBlank(),
-                shape = MaterialTheme.shapes.medium,
-                colors = AppTheme.colors.filledTonalButtonColors()
+                enabled = canSave,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                    imageVector = CoreIcons.Outlined.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(if (isNew) R.string.id_photo_create else R.string.id_photo_save))
@@ -609,4 +629,3 @@ fun SizeEditor(
         }
     }
 }
-

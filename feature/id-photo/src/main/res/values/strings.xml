@@ -22,12 +22,12 @@
     <string name="id_photo_title">I.D.</string>
 
     <!-- Tab 标题 -->
-    <string name="id_photo_tab_selected_images">Selected Picture (  %d )</string>
-    <string name="id_photo_tab_select_size">Select Size</string>
+    <string name="id_photo_tab_selected_images">Photos (%d)</string>
+    <string name="id_photo_tab_select_size">Size</string>
 
     <!-- 导出设置 -->
     <string name="id_photo_export_settings">Export Settings</string>
-    <string name="id_photo_background_color">Background colour</string>
+    <string name="id_photo_background_color">Background</string>
     <string name="id_photo_export_format">Export Format</string>
     <string name="id_photo_quality">Quality</string>
     <string name="id_photo_quality_tip">The higher the quality, the larger the file, the more than 90% recommended</string>
@@ -44,7 +44,7 @@
     <string name="id_photo_size_template">Size Template</string>
     <string name="id_photo_edit_size">Edit Dimensions</string>
     <string name="id_photo_add_size">Add Dimension</string>
-    <string name="id_photo_manage_size">Management Dimensions</string>
+    <string name="id_photo_manage_size">Manage Sizes</string>
 
     <!-- 操作 -->
     <string name="id_photo_select_size">Select Size</string>
@@ -227,7 +227,7 @@
     <string name="id_photo_preset_ar_4x6_desc">Common ID and visa photo in the Gulf and Egypt, 4 × 6 cm</string>
 
     <!-- AI 美化 -->
-    <string name="id_photo_tab_beauty">One-Tap Beautify</string>
+    <string name="id_photo_tab_beauty">Beautify</string>
     <string name="id_photo_beauty_light">Light</string>
     <string name="id_photo_beauty_standard">Standard</string>
     <string name="id_photo_beauty_deep">Strong</string>
@@ -377,4 +377,15 @@
     <string name="id_photo_bp_desc_leg_thin">Higher = slimmer legs</string>
     <string name="id_photo_bp_desc_leg_long">Higher = longer legs</string>
     <string name="id_photo_bp_desc_body_heighten">Higher = taller figure</string>
+
+    <!-- id-photo refactor -->
+    <string name="id_photo_home_pick_gallery">Gallery</string>
+    <string name="id_photo_home_take_photo">Camera</string>
+    <string name="id_photo_home_paste">Paste</string>
+    <string name="id_photo_home_quick_sizes">Common ID Sizes</string>
+    <string name="id_photo_save_all">Save All (%d)</string>
+    <string name="id_photo_compare_original">Compare Original</string>
+    <string name="id_photo_face_guide">Face Guide</string>
+    <string name="id_photo_size_range_error">Enter a valid range: 50–4096 px / 5–300 mm</string>
+    <string name="id_photo_local_cutout">Local Cutout</string>
 </resources>

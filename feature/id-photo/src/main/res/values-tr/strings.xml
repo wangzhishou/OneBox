@@ -328,4 +328,15 @@
     <string name="id_photo_preset_tw_passport_desc">Tayvan pasaportu fotoğrafı, 3,5 × 4,5 cm</string>
     <string name="id_photo_preset_tw_photo_2inch">2 inç Vesikalık</string>
     <string name="id_photo_preset_tw_photo_2inch_desc">Tayvan 2 inç vesikalık, 4,2 × 4,7 cm</string>
+
+    <!-- id-photo refactor -->
+    <string name="id_photo_home_pick_gallery">Galeri</string>
+    <string name="id_photo_home_take_photo">Kamera</string>
+    <string name="id_photo_home_paste">Yapıştır</string>
+    <string name="id_photo_home_quick_sizes">Yaygın Vesikalık Boyutları</string>
+    <string name="id_photo_save_all">Tümünü Kaydet (%d)</string>
+    <string name="id_photo_compare_original">Orijinalle Karşılaştır</string>
+    <string name="id_photo_face_guide">Yüz Kılavuzu</string>
+    <string name="id_photo_size_range_error">Geçerli aralık girin: 50–4096 px / 5–300 mm</string>
+    <string name="id_photo_local_cutout">Yerel Kesim</string>
 </resources>

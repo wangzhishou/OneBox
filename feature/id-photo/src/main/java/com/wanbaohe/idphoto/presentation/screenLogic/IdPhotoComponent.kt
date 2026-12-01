@@ -21,6 +21,9 @@ package com.wanbaohe.idphoto.presentation.screenLogic
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
+import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
@@ -52,11 +56,14 @@ import com.wanbaohe.core.ui.utils.ImageBaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.idphoto.R
-import com.wanbaohe.idphoto.data.IdPhotoSizeRepository
 import com.wanbaohe.idphoto.domain.BeautyParamSpec
 import com.wanbaohe.idphoto.domain.IdPhotoBackground
 import com.wanbaohe.idphoto.domain.IdPhotoExportConfig
 import com.wanbaohe.idphoto.domain.IdPhotoSize
+import com.wanbaohe.idphoto.service.toDomain
+import com.wanbaohe.idphoto.service.toSpec
+import com.wanbaohe.interfaces.idphoto.IdPhotoService
+import com.wanbaohe.interfaces.image.LocalCutoutService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -66,15 +73,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.IdentityHashMap
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** 工作位图最大边长（避免 12MP–48MP 原图多份常驻导致 OOM；同时远高于常见 300DPI 证件照输出像素） */
+private const val MAX_WORKING_EDGE = 1600
+
+/** AI 处理(美化/换底色)积分来源标识 */
+private const val AI_POINTS_SOURCE = "id_photo_ai"
 
 /**
  * 证件照制作 Component
- * 基于 Decompose 架构的导航组件
+ * 基于 Decompose 架构的导航组件，核心持久化和日志能力委托给无 UI 依赖的 [IdPhotoService]。
  */
 class IdPhotoComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val initialUris: List<Uri>?,
-    private val sizeRepository: IdPhotoSizeRepository,
+    @Assisted val initialPresetId: String?,
+    private val idPhotoService: IdPhotoService,
+    private val localCutoutService: LocalCutoutService,
     private val fileController: FileController,
     private val imageCompressor: ImageCompressor<Bitmap>,
     private val imageGetter: ImageGetter<Bitmap>,
@@ -84,41 +101,38 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
     init {
         debounce {
-            // 初始化并加载尺寸模板
             initAndLoadSizes()
-            // 如果有初始 Uri，则加载
             initialUris?.takeIf { it.isNotEmpty() }?.let { setSelectedUris(it) }
         }
 
-        // 监听组件生命周期，在销毁时记录使用时间
+        // 在销毁时通过 Service 级作用域安全记录当前选中尺寸的使用时间（不再使用 GlobalScope）
         componentContext.lifecycle.doOnDestroy {
-            // 记录当前选中尺寸的使用时间（下次进入时排在前面）
             if (currentSize.id > 0) {
-                // 使用独立的协程作用域，确保在组件销毁后仍能执行
-                // componentScope 在 doOnDestroy 时可能已被取消
-                kotlinx.coroutines.GlobalScope.launch(dispatchersHolder.ioDispatcher) {
-                    sizeRepository.recordSizeUsage(currentSize.id)
-                }
+                idPhotoService.recordSizeUsageAsync(currentSize.id)
             }
+            resetAiPipeline()
         }
     }
 
     // ========== 证件照特有状态 ==========
 
     /** 当前选择的尺寸（初始为当前语言的默认预置尺寸，库加载完再对齐） */
-    private val _currentSize: MutableState<IdPhotoSize> = mutableStateOf(sizeRepository.defaultSize())
+    private val _currentSize: MutableState<IdPhotoSize> =
+        mutableStateOf(idPhotoService.defaultSize().toDomain())
     val currentSize: IdPhotoSize by _currentSize
 
     /** 当前选择的背景色 */
-    private val _currentBackground: MutableState<IdPhotoBackground> = mutableStateOf(IdPhotoBackground.DEFAULT)
+    private val _currentBackground: MutableState<IdPhotoBackground> =
+        mutableStateOf(IdPhotoBackground.DEFAULT)
     val currentBackground: IdPhotoBackground by _currentBackground
 
-    /** 所有尺寸列表（从数据库获取） */
+    /** 所有尺寸列表（全量从数据库获取，不再按 30 条截断） */
     private val _allSizes = MutableStateFlow<List<IdPhotoSize>>(emptyList())
     val allSizes: StateFlow<List<IdPhotoSize>> = _allSizes.asStateFlow()
 
     /** 导出配置 */
-    private val _exportConfig: MutableState<IdPhotoExportConfig> = mutableStateOf(IdPhotoExportConfig())
+    private val _exportConfig: MutableState<IdPhotoExportConfig> =
+        mutableStateOf(IdPhotoExportConfig())
     val exportConfig: IdPhotoExportConfig by _exportConfig
 
     /** 默认裁剪轮廓 */
@@ -129,18 +143,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
     /** 裁剪属性 */
     private val _cropProperties: MutableState<CropProperties> = mutableStateOf(
-        CropDefaults.properties(
-            cropType = CropType.Static,
-            cropOutlineProperty = defaultCropOutline,
-            aspectRatio = AspectRatio(sizeRepository.defaultSize().aspectRatio),
-            fixedAspectRatio = true,
-            handleSize = 0f,           // 禁用边角拖动
-            middleHandleSize = 0f,     // 禁用中间点拖动
-            pannable = true,           // 允许平移
-            zoomable = true,           // 允许缩放图片（方便低分辨率照片调整）
-            maxZoom = 5f,              // 最大缩放倍数
-            fling = true
-        )
+        buildCropProperties(currentSize.aspectRatio)
     )
     val cropProperties: CropProperties by _cropProperties
 
@@ -148,9 +151,24 @@ class IdPhotoComponent @AssistedInject internal constructor(
     private val _croppedBitmap: MutableState<Bitmap?> = mutableStateOf(null)
     val croppedBitmap: Bitmap? by _croppedBitmap
 
-    /** 原始图片尺寸（用于分辨率检测） */
+    /** 原始图片尺寸（降采样前记录，用于准确的分辨率充足性检测） */
     private val _originalImageSize: MutableState<Pair<Int, Int>?> = mutableStateOf(null)
     val originalImageSize: Pair<Int, Int>? by _originalImageSize
+
+    /** 是否实际做过编辑（修复自动初始化裁剪误报退出弹窗的问题） */
+    private val _hasUserEdits: MutableState<Boolean> = mutableStateOf(false)
+
+    /** 是否正在按住对比原图 */
+    private val _isComparingOriginal: MutableState<Boolean> = mutableStateOf(false)
+    val isComparingOriginal: Boolean by _isComparingOriginal
+
+    /** 是否已存在可对比的 AI 美化/换底色效果 */
+    val canCompareOriginal: Boolean
+        get() = originBitmap != null && (!currentBackground.isOriginal || beautifiedBitmap != null)
+
+    /** 供对比模式显示的原始工作图 */
+    val originalPreviewBitmap: Bitmap?
+        get() = originBitmap
 
     /**
      * 检测图片分辨率是否足够
@@ -160,37 +178,40 @@ class IdPhotoComponent @AssistedInject internal constructor(
         get() {
             val imageSize = _originalImageSize.value ?: return null
             val targetSize = currentSize
-            // 检查裁剪后是否能达到目标像素（考虑裁剪比例）
+            if (imageSize.first <= 0 || imageSize.second <= 0) return null
             val imageAspect = imageSize.first.toFloat() / imageSize.second
             val targetAspect = targetSize.aspectRatio
 
-            // 计算裁剪后的有效像素
             val effectivePixels = if (imageAspect > targetAspect) {
-                // 图片更宽，以高度为基准
                 val cropWidth = (imageSize.second * targetAspect).toInt()
-                cropWidth * imageSize.second
+                cropWidth.toLong() * imageSize.second
             } else {
-                // 图片更高，以宽度为基准
                 val cropHeight = (imageSize.first / targetAspect).toInt()
-                imageSize.first * cropHeight
+                imageSize.first.toLong() * cropHeight
             }
 
-            val targetPixels = targetSize.widthPx * targetSize.heightPx
+            val targetPixels = targetSize.widthPx.toLong() * targetSize.heightPx
             return effectivePixels >= targetPixels
         }
 
-    /** 是否有未保存的更改 */
+    /** 仅当用户真正修改过尺寸、底色、美化或裁剪区域时才拦截退出 */
     override val haveChanges: Boolean
-        get() = _croppedBitmap.value != null
+        get() = _hasUserEdits.value
+
+    fun markCropAreaEdited() {
+        if (!_hasUserEdits.value) {
+            _hasUserEdits.update { true }
+            registerChanges()
+        }
+    }
+
+    fun setComparingOriginal(comparing: Boolean) {
+        _isComparingOriginal.update { comparing && canCompareOriginal }
+    }
 
     // ========== AI 美化与换底色管线 ==========
-    //
-    // 位图管线:originBitmap(选图原图) --AI美化(retouch)--> beautifiedBitmap
-    //          --AI抠图+填色(segment+compose)--> 预览/裁剪/导出
-    // 抠图前景按源位图实例缓存(IdentityHashMap):换颜色只本地重合成;
-    // 美化后基底变化,若底色已生效会自动对新基底重抠(同一逻辑动作,不重复扣积分)。
 
-    /** 当前图片解码出的原图(美化始终从它出发,避免叠加美化) */
+    /** 当前图片解码并限边后的工作原图(美化始终从它出发,避免叠加美化与 OOM) */
     private var originBitmap: Bitmap? = null
 
     /** AI 美化后的位图,null 表示未美化 */
@@ -199,7 +220,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
     /** 抠图前景缓存:key 为源位图实例(原图/美化图),切换图片时清空 */
     private val segmentForegroundCache = IdentityHashMap<Bitmap, Bitmap>()
 
-    /** 当前美化参数,空表示未美化(预设档位只是参数组合,见 BeautyLevel) */
+    /** 当前美化参数,空表示未美化 */
     private val _beautyParams: MutableState<RetouchParams> = mutableStateOf(RetouchParams.EMPTY)
     val beautyParams: RetouchParams by _beautyParams
 
@@ -217,8 +238,8 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
     private var beautyJob: Job? = null
     private var bgJob: Job? = null
+    private var appliedInitialPreset = false
 
-    /** 当前管线基底(美化图优先,否则原图) */
     private fun currentBase(): Bitmap? = beautifiedBitmap ?: originBitmap
 
     /** 选择该背景色是否需要先走一次 AI 抠图(UI 层据此做登录+积分预检) */
@@ -228,12 +249,13 @@ class IdPhotoComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 设置背景色。「原图」直接回退基底;真实颜色若前景已缓存则本地合成,
+     * 设置背景色。「原图」直接回退基底;真实颜色/透明若前景已缓存则本地合成,
      * 否则发起 AI 抠图(显式选择,成功扣积分)。
      */
     fun setBackground(background: IdPhotoBackground) {
         if (background == currentBackground && !requiresSegment(background)) return
         _currentBackground.update { background }
+        _hasUserEdits.update { true }
         registerChanges()
         val base = currentBase()
         if (background.isOriginal || base == null || segmentForegroundCache.containsKey(base)) {
@@ -244,9 +266,38 @@ class IdPhotoComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 调整草稿单项参数:value 为 null 时清除该参数(连带清除 [spec] 的联动参数),
-     * 否则设置并自动补齐联动参数(如牙齿美白三件套)。
+     * 使用端侧本地模型（ONNX U²-Net-P / OpenCV GrabCut）免费离线一键抠图：
+     * 抠图完成后缓存前景，后续切换白/蓝/红/渐变蓝/透明底色均瞬时本地合成，不消耗积分。
      */
+    fun applyLocalCutout() {
+        val base = currentBase() ?: return
+        bgJob?.cancel()
+        bgJob = componentScope.launch {
+            _isBgProcessing.update { true }
+            try {
+                val foreground = localCutoutService.removeBackground(base)
+                segmentForegroundCache[base] = foreground
+                if (currentBackground.isOriginal) {
+                    _currentBackground.update { IdPhotoBackground.TRANSPARENT }
+                }
+                _hasUserEdits.update { true }
+                registerChanges()
+                if (currentBase() === base) {
+                    recomposePreview()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                AppToastHost.showFailureToast(
+                    error.message?.takeIf { it.isNotBlank() }
+                        ?: AppContext.getContext().getString(R.string.id_photo_ai_process_failed)
+                )
+            } finally {
+                _isBgProcessing.update { false }
+            }
+        }
+    }
+
     fun setBeautyDraftValue(spec: BeautyParamSpec, value: Float?) {
         var draft = _beautyDraft.value.withValue(spec.key, value)
         if (value == null) {
@@ -259,21 +310,14 @@ class IdPhotoComponent @AssistedInject internal constructor(
         _beautyDraft.update { draft }
     }
 
-    /** 整体替换美化草稿(一键美化档位写入草稿,由底部操作栏「应用」统一发起修图) */
     fun setBeautyDraft(params: RetouchParams) {
         _beautyDraft.update { params }
     }
 
-    /** 放弃草稿的未应用修改:草稿回退到已生效参数,底部操作栏随之回到「保存」状态 */
     fun discardBeautyDraft() {
         _beautyDraft.update { _beautyParams.value }
     }
 
-    /**
-     * AI 人像美化:从原图出发调修图接口,成功后按所给参数更新管线。
-     * 登录与积分预检由 UI 层(ActionUtils.ensureLoginAndCheckPoints)完成,
-     * 仅成功才扣积分;底色已生效时自动对新基底重抠(不重复扣积分)。
-     */
     fun applyBeauty(params: RetouchParams) {
         val origin = originBitmap ?: return
         beautyJob?.cancel()
@@ -294,9 +338,10 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 beautifiedBitmap = bitmap
                 _beautyParams.update { params }
                 _beautyDraft.update { params }
+                _hasUserEdits.update { true }
+                registerChanges()
                 consumeAiPoints(AppContext.getContext().getString(R.string.id_photo_beauty))
                 if (!currentBackground.isOriginal) {
-                    // 预览先回新基底,后台重抠完成后自动刷新合成图
                     recomposePreview()
                     launchSegment(bitmap, chargePoints = false)
                 } else {
@@ -308,12 +353,13 @@ class IdPhotoComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 恢复原图:清除美化,底色仍生效时复用/补齐原图前景缓存(不扣积分) */
     fun restoreBeauty() {
         if (_isBeautifying.value) return
         beautifiedBitmap = null
         _beautyParams.update { RetouchParams.EMPTY }
         _beautyDraft.update { RetouchParams.EMPTY }
+        _isComparingOriginal.update { false }
+        _hasUserEdits.update { true }
         registerChanges()
         val base = originBitmap ?: return
         if (!currentBackground.isOriginal && !segmentForegroundCache.containsKey(base)) {
@@ -324,7 +370,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 取消进行中的 AI 处理(美化/抠图) */
     fun cancelAiProcessing() {
         beautyJob?.cancel()
         beautyJob = null
@@ -334,12 +379,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
         _isBgProcessing.update { false }
     }
 
-    /**
-     * 发起 AI 抠图并缓存前景,完成后刷新合成预览。
-     * [chargePoints] 为 true(用户显式选择底色/换图自动抠图)时成功扣积分。
-     */
     private fun launchSegment(base: Bitmap, chargePoints: Boolean) {
-        // 新请求取消进行中的旧抠图,避免过期结果被丢弃后新请求也被忽略
         bgJob?.cancel()
         bgJob = componentScope.launch {
             _isBgProcessing.update { true }
@@ -359,7 +399,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 if (chargePoints) {
                     consumeAiPoints(AppContext.getContext().getString(R.string.id_photo_bg_replace))
                 }
-                // 基底与底色仍是最新状态才刷新预览(避免过期结果覆盖)
                 if (currentBase() === base && !currentBackground.isOriginal) {
                     recomposePreview()
                 }
@@ -369,7 +408,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 管线重算统一出口:按当前基底与底色合成并刷新预览 */
     private fun recomposePreview() {
         val base = currentBase() ?: return
         val background = currentBackground
@@ -379,14 +417,32 @@ class IdPhotoComponent @AssistedInject internal constructor(
         )
     }
 
-    /** 透明底前景合成到纯色背景上(本地操作,尺寸与原图一致) */
+    /** 透明底前景合成到纯色或线性渐变背景上(本地操作,尺寸与工作图一致) */
     private fun composeOnBackground(
         foreground: Bitmap,
         background: IdPhotoBackground
     ): Bitmap {
         val result = Bitmap.createBitmap(foreground.width, foreground.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
-        canvas.drawColor(background.getColor().toArgb())
+        when {
+            background.isTransparent -> Unit
+            background.isGradient -> {
+                val endColor = background.getGradientEndColor()?.toArgb() ?: background.getColor().toArgb()
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = LinearGradient(
+                        0f,
+                        0f,
+                        0f,
+                        foreground.height.toFloat(),
+                        background.getColor().toArgb(),
+                        endColor,
+                        Shader.TileMode.CLAMP,
+                    )
+                }
+                canvas.drawRect(0f, 0f, foreground.width.toFloat(), foreground.height.toFloat(), paint)
+            }
+            else -> canvas.drawColor(background.getColor().toArgb())
+        }
         canvas.drawBitmap(foreground, 0f, 0f, null)
         return result
     }
@@ -409,10 +465,12 @@ class IdPhotoComponent @AssistedInject internal constructor(
     override fun onAllUrisCleared() {
         super.onAllUrisCleared()
         _croppedBitmap.update { null }
+        _originalImageSize.update { null }
+        _hasUserEdits.update { false }
+        _isComparingOriginal.update { false }
         resetAiPipeline()
     }
 
-    /** 清空 AI 管线状态(换图/清图时调用) */
     private fun resetAiPipeline() {
         cancelAiProcessing()
         originBitmap = null
@@ -420,177 +478,141 @@ class IdPhotoComponent @AssistedInject internal constructor(
         segmentForegroundCache.clear()
         _beautyParams.update { RetouchParams.EMPTY }
         _beautyDraft.update { RetouchParams.EMPTY }
+        _isComparingOriginal.update { false }
     }
 
     // ========== 尺寸管理 ==========
 
-    /**
-     * 初始化并加载尺寸
-     */
     private fun initAndLoadSizes() {
         componentScope.launch {
-            // 确保预置尺寸已初始化
-            sizeRepository.initPresetsIfNeeded()
-            // 监听尺寸列表变化
-            sizeRepository.getRecentSizes(30).collect { sizes ->
+            idPhotoService.ensurePresetsInitialized()
+            if (!appliedInitialPreset && !initialPresetId.isNullOrBlank()) {
+                appliedInitialPreset = true
+                idPhotoService.findSize(initialPresetId)?.toDomain()?.let { matched ->
+                    setSize(matched, markEdited = false)
+                }
+            }
+            idPhotoService.observeAllSizes().collect { specs ->
+                val sizes = specs.map { it.toDomain() }
                 _allSizes.value = sizes
-                // 如果当前尺寸不在列表中，选择第一个
                 if (sizes.isNotEmpty() && sizes.none { it.id == currentSize.id }) {
-                    setSize(sizes.first())
+                    setSize(sizes.first(), markEdited = false)
                 }
             }
         }
     }
 
-    /**
-     * 设置尺寸
-     */
-    fun setSize(size: IdPhotoSize) {
+    fun setSize(size: IdPhotoSize, markEdited: Boolean = true) {
         _currentSize.update { size }
-        // 更新裁剪属性的宽高比
-        _cropProperties.update {
-            CropDefaults.properties(
-                cropType = CropType.Static,
-                cropOutlineProperty = defaultCropOutline,
-                aspectRatio = AspectRatio(size.aspectRatio),
-                fixedAspectRatio = true,
-                handleSize = 0f,           // 禁用边角拖动
-                middleHandleSize = 0f,     // 禁用中间点拖动
-                pannable = true,           // 允许平移
-                zoomable = true,           // 允许缩放图片（方便低分辨率照片调整）
-                maxZoom = 5f,              // 最大缩放倍数
-                fling = true
-            )
+        _cropProperties.update { buildCropProperties(size.aspectRatio) }
+        if (markEdited && _selectedUris.value.isNotEmpty()) {
+            _hasUserEdits.update { true }
+            registerChanges()
         }
-        registerChanges()
     }
 
-    /**
-     * 选择尺寸（不立即更新使用时间，避免列表闪烁）
-     */
+    /** 仅选择尺寸（首页直选时尚未选图，不标记未保存修改） */
     fun selectSize(size: IdPhotoSize) {
-        setSize(size)
-        // 注意：不在这里更新使用时间，改为在保存成功后更新
-        // 这样可以避免列表因重新排序而闪烁
+        setSize(size, markEdited = _selectedUris.value.isNotEmpty())
     }
 
-    /**
-     * 保存或更新尺寸
-     */
     fun saveOrUpdateSize(size: IdPhotoSize) {
         componentScope.launch {
-            val id = sizeRepository.saveOrUpdate(size)
-            // 如果是新增的，更新当前尺寸
+            val id = idPhotoService.saveOrUpdateSize(size.toSpec())
             if (size.id == 0L) {
-                sizeRepository.getSizeById(id)?.let { saved ->
-                    _currentSize.update { saved }
+                idPhotoService.findSize(id.toString())?.toDomain()?.let { saved ->
+                    setSize(saved, markEdited = _selectedUris.value.isNotEmpty())
                 }
+            } else if (currentSize.id == size.id) {
+                setSize(size, markEdited = _selectedUris.value.isNotEmpty())
             }
         }
     }
 
-    /**
-     * 删除尺寸
-     */
     fun deleteSize(id: Long) {
         componentScope.launch {
-            sizeRepository.deleteSize(id)
-            // 如果删除的是当前选中的尺寸，选择第一个
+            idPhotoService.deleteSize(id)
             if (currentSize.id == id) {
-                _allSizes.value.firstOrNull()?.let {
-                    _currentSize.update { it }
+                _allSizes.value.firstOrNull { it.id != id }?.let {
+                    setSize(it, markEdited = false)
                 }
             }
         }
     }
 
-    /**
-     * 批量删除尺寸
-     */
     fun batchDeleteSizes(ids: List<Long>) {
         componentScope.launch {
-            sizeRepository.deleteSizes(ids)
-            // 如果删除的包含当前选中的尺寸，选择第一个
+            idPhotoService.batchDeleteSizes(ids)
             if (ids.contains(currentSize.id)) {
-                _allSizes.value.firstOrNull()?.let {
-                    _currentSize.update { it }
+                _allSizes.value.firstOrNull { !ids.contains(it.id) }?.let {
+                    setSize(it, markEdited = false)
                 }
             }
         }
     }
 
-    /**
-     * 恢复预置尺寸为默认值
-     */
     fun resetPresetsToDefaults() {
         componentScope.launch {
-            sizeRepository.resetPresetsOnly()
-            // 选择第一个尺寸
+            idPhotoService.resetPresetsToDefaults()
             _allSizes.value.firstOrNull()?.let {
-                _currentSize.update { it }
+                setSize(it, markEdited = false)
             }
         }
     }
 
-    // ========== 背景色 ==========
-    // setBackground 已并入「AI 美化与换底色管线」一节(真实抠图合成)。
+    // ========== 图片加载（含内存降采样与切图防静默扣积分） ==========
 
-    // ========== 图片处理 ==========
-
-    /**
-     * 加载图片:解码后缓存为管线原图并重置 AI 状态;
-     * 若底色已生效(用户换图后保持底色选择),自动对新图抠图(成功扣积分)
-     */
     private fun loadImage(uri: Uri) {
-        var loadedBitmap: Bitmap? = null
+        var workingBitmap: Bitmap? = null
+        var rawSize: Pair<Int, Int>? = null
         debouncedImageCalculation(
             delay = 100L,
             action = {
                 val imageData = imageGetter.getImage(uri.toString(), originalSize = true)
-                loadedBitmap = imageData?.image
-                // 记录原始图片尺寸
-                loadedBitmap?.let { bmp ->
-                    _originalImageSize.update { Pair(bmp.width, bmp.height) }
+                val decoded = imageData?.image
+                if (decoded != null) {
+                    rawSize = Pair(decoded.width, decoded.height)
+                    workingBitmap = downscaleIfNeeded(decoded, MAX_WORKING_EDGE)
                 }
             },
             onFinish = {
                 resetAiPipeline()
-                originBitmap = loadedBitmap
-                updatePreviewBitmap(loadedBitmap)
-                val base = loadedBitmap
-                if (base != null && !currentBackground.isOriginal) {
-                    launchSegment(base, chargePoints = true)
-                }
+                // 切图时重置底色为原图，避免未经用户确认自动调用云端抠图扣积分
+                _currentBackground.update { IdPhotoBackground.ORIGINAL }
+                _originalImageSize.update { rawSize }
+                originBitmap = workingBitmap
+                updatePreviewBitmap(workingBitmap)
             }
         )
     }
 
-    /**
-     * 设置裁剪后的图片
-     */
+    private fun downscaleIfNeeded(source: Bitmap, maxEdge: Int): Bitmap {
+        val maxDim = max(source.width, source.height)
+        if (maxDim <= maxEdge) return source
+        val scale = maxEdge.toFloat() / maxDim.toFloat()
+        val targetW = (source.width * scale).roundToInt().coerceAtLeast(1)
+        val targetH = (source.height * scale).roundToInt().coerceAtLeast(1)
+        return Bitmap.createScaledBitmap(source, targetW, targetH, true)
+    }
+
+    /** 设置裁剪后的图片（初始化自动裁剪不再自动置脏，避免误弹退出拦截） */
     fun setCroppedBitmap(bitmap: Bitmap?) {
         _croppedBitmap.update { bitmap }
-        registerChanges()
     }
 
     // ========== 导出配置 ==========
-    /**
-     * 更新导出配置
-     */
+
     fun updateExportConfig(config: IdPhotoExportConfig) {
         _exportConfig.update { config }
     }
 
-    // ========== 保存实现 ==========
+    // ========== 保存实现（单张 + 批量，均接入 ActivityLog） ==========
 
-    /**
-     * 导出当前图片
-     */
     override fun saveBitmap(
         oneTimeSaveLocationUri: String?,
         onComplete: (SaveResult) -> Unit,
     ) {
-        val bitmap = _croppedBitmap.value ?: return
+        val bitmap = _croppedBitmap.value ?: previewBitmap?.let { centerCrop(it, currentSize.aspectRatio) } ?: return
         val uri = _selectedUris.value.getOrNull(currentIndex) ?: return
 
         savingJob = componentScope.launch {
@@ -616,28 +638,28 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 ),
                 keepOriginalMetadata = false,
                 oneTimeSaveLocationUri = oneTimeSaveLocationUri
-            ).onSuccess { success ->
-                registerSave(success)
-                _croppedBitmap.update { null }
+            )
+            if (result is SaveResult.Success) {
+                registerSave(result)
+                _hasUserEdits.update { false }
+                idPhotoService.recordExportLog(
+                    fileName = result.fileName.orEmpty(),
+                    fileUri = result.fileUri.orEmpty(),
+                    savePath = result.savingPath.orEmpty(),
+                    count = 1,
+                    sizeName = currentSize.name,
+                )
             }
 
             finishSaving()
             onComplete(result)
-
-            // 注意：不在这里记录使用时间，改为在组件销毁时统一记录
-            // 避免保存过程中列表因重新排序而闪烁
         }
     }
 
-    /**
-     * 批量导出所有图片:逐张解码 → 按当前尺寸比例居中裁剪 → 同参数压缩保存。
-     *
-     * 注意:批量不含 AI 美化/换底色(AI 处理按张扣积分,只作用于当前预览图),
-     * 需要 AI 效果的图片请逐张保存。
-     */
-    override fun saveAllBitmaps(
-        onProgress: (Int, Int) -> Unit,
-        onComplete: (List<SaveResult>) -> Unit
+    fun saveAllBitmaps(
+        oneTimeSaveLocationUri: String?,
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
+        onComplete: (List<SaveResult>) -> Unit,
     ) {
         val uris = _selectedUris.value
         if (uris.isEmpty()) {
@@ -656,24 +678,30 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
             val results = mutableListOf<SaveResult>()
             uris.forEachIndexed { index, uri ->
-                val decoded = imageGetter.getImage(uri.toString(), originalSize = true)?.image
-                val result = if (decoded == null) {
-                    SaveResult.Error.Exception(Exception("图片解码失败: $uri"))
+                val targetBitmap = if (index == currentIndex && _croppedBitmap.value != null) {
+                    _croppedBitmap.value
                 } else {
-                    val cropped = centerCrop(decoded, currentSize.aspectRatio)
+                    imageGetter.getImage(uri.toString(), originalSize = true)?.image?.let { decoded ->
+                        val working = downscaleIfNeeded(decoded, MAX_WORKING_EDGE)
+                        centerCrop(working, currentSize.aspectRatio)
+                    }
+                }
+                val result = if (targetBitmap == null) {
+                    SaveResult.Error.Exception(Exception("Image decode failed: $uri"))
+                } else {
                     fileController.save(
                         saveTarget = ImageSaveTarget(
                             imageInfo = imageInfo,
                             originalUri = uri.toString(),
-                            sequenceNumber = index,
+                            sequenceNumber = index + 1,
                             metadata = null,
                             data = imageCompressor.compressAndTransform(
-                                image = cropped,
+                                image = targetBitmap,
                                 imageInfo = imageInfo
                             )
                         ),
                         keepOriginalMetadata = false,
-                        oneTimeSaveLocationUri = null
+                        oneTimeSaveLocationUri = oneTimeSaveLocationUri
                     )
                 }
                 result.onSuccess { registerSave() }
@@ -682,23 +710,44 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 onProgress(index, uris.size)
             }
 
+            val successes = results.filterIsInstance<SaveResult.Success>()
+            if (successes.isNotEmpty()) {
+                _hasUserEdits.update { false }
+                val first = successes.first()
+                idPhotoService.recordExportLog(
+                    fileName = first.fileName.orEmpty(),
+                    fileUri = first.fileUri.orEmpty(),
+                    savePath = first.savingPath.orEmpty(),
+                    count = successes.size,
+                    sizeName = currentSize.name,
+                )
+            }
+
             finishSaving()
             onComplete(results)
         }
     }
 
-    /** 按目标宽高比居中裁剪;源图比例已匹配时原样返回 */
+    override fun saveAllBitmaps(
+        onProgress: (Int, Int) -> Unit,
+        onComplete: (List<SaveResult>) -> Unit
+    ) {
+        saveAllBitmaps(
+            oneTimeSaveLocationUri = null,
+            onProgress = onProgress,
+            onComplete = onComplete,
+        )
+    }
+
     private fun centerCrop(source: Bitmap, aspectRatio: Float): Bitmap {
         val sourceAspect = source.width.toFloat() / source.height
         if (kotlin.math.abs(sourceAspect - aspectRatio) < 0.01f) return source
         val cropWidth: Int
         val cropHeight: Int
         if (sourceAspect > aspectRatio) {
-            // 源图更宽,裁两侧
             cropHeight = source.height
             cropWidth = (cropHeight * aspectRatio).toInt().coerceIn(1, source.width)
         } else {
-            // 源图更高,裁上下
             cropWidth = source.width
             cropHeight = (cropWidth / aspectRatio).toInt().coerceIn(1, source.height)
         }
@@ -707,23 +756,30 @@ class IdPhotoComponent @AssistedInject internal constructor(
         return Bitmap.createBitmap(source, left, top, cropWidth, cropHeight)
     }
 
-    /**
-     * Int 转换为 Quality
-     */
-    private fun Int.toQuality(): com.t8rin.imagetoolbox.core.domain.image.model.Quality {
-        return com.t8rin.imagetoolbox.core.domain.image.model.Quality.Base(this)
-    }
+    private fun buildCropProperties(aspectRatio: Float): CropProperties = CropDefaults.properties(
+        cropType = CropType.Static,
+        cropOutlineProperty = defaultCropOutline,
+        aspectRatio = AspectRatio(aspectRatio),
+        fixedAspectRatio = true,
+        handleSize = 0f,
+        middleHandleSize = 0f,
+        pannable = true,
+        zoomable = true,
+        maxZoom = 5f,
+        fling = true
+    )
 
-    /**
-     * 获取用于文件名选择的格式
-     */
+    private fun Int.toQuality(): Quality = Quality.Base(this)
+
     override fun getFormatForFilenameSelection(): ImageFormat = exportConfig.format
 
     override fun resetState() {
         super.resetState()
-        _currentSize.update { sizeRepository.defaultSize() }
+        _currentSize.update { idPhotoService.defaultSize().toDomain() }
         _currentBackground.update { IdPhotoBackground.DEFAULT }
         _croppedBitmap.update { null }
+        _originalImageSize.update { null }
+        _hasUserEdits.update { false }
         _exportConfig.update { IdPhotoExportConfig() }
         resetAiPipeline()
     }
@@ -733,9 +789,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             initialUris: List<Uri>?,
+            initialPresetId: String?,
         ): IdPhotoComponent
     }
 }
-
-/** AI 处理(美化/换底色)积分来源标识 */
-private const val AI_POINTS_SOURCE = "id_photo_ai"

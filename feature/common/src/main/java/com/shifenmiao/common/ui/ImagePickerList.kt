@@ -24,22 +24,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -76,28 +75,36 @@ fun ImagePickerList(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState()
 ) {
-    LazyRow(
-        state = listState,
+    Row(
         modifier = modifier.fillMaxWidth(),
-        // 首尾留白,避免内容贴到容器边缘
-        contentPadding = PaddingValues(start = 8.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        stickyHeader {
-            AddImageButton(onClick = onAddClick, onLongClick = onAddLongClick)
-        }
-        // 已选图片列表 - key 必须唯一:同一张图可能被重复添加(同 uri 出现多次),
-        // 仅用 uri 作 key 会触发 "was already used" 崩溃,故拼上位置序号
-        selectedUris.forEachIndexed { index, uri ->
-            item(key = "image_${index}_$uri") {
-                ImageThumbnail(
-                    uri = uri,
-                    isSelected = index == currentIndex,
-                    onClick = { onImageSelected(index) },
-                    onRemove = { onRemoveClick(uri) }
-                )
-                if (index != selectedUris.size - 1) {
-                    Spacer(modifier = Modifier.width(8.dp))
+        AddImageButton(
+            onClick = onAddClick,
+            onLongClick = onAddLongClick,
+            modifier = Modifier.padding(start = 4.dp, end = 8.dp),
+        )
+
+        LazyRow(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // 已选图片列表 - key 必须唯一:同一张图可能被重复添加(同 uri 出现多次),
+            // 仅用 uri 作 key 会触发 "was already used" 崩溃,故拼上位置序号
+            selectedUris.forEachIndexed { index, uri ->
+                item(
+                    key = "image_${index}_$uri",
+                    contentType = "picked_image_thumbnail",
+                ) {
+                    ImageThumbnail(
+                        uri = uri,
+                        isSelected = index == currentIndex,
+                        onClick = { onImageSelected(index) },
+                        onRemove = { onRemoveClick(uri) }
+                    )
                 }
             }
         }
@@ -112,52 +119,44 @@ fun ImagePickerList(
 @Composable
 private fun AddImageButton(
     onClick: () -> Unit,
-    onLongClick: () -> Unit = {}
+    onLongClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
     val shape = MaterialTheme.shapes.medium
-    val background = MaterialTheme.colorScheme.surfaceContainer
     Box(
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(68.dp)
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = shape
+        modifier = modifier
+            .size(60.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer, shape = shape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
             ),
-        contentAlignment = Alignment.CenterStart
+        contentAlignment = Alignment.Center
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .size(60.dp)
-                .background(
-                    background,
-                    shape = shape
-                )
-                .clip(shape)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick
-                ),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            // 主按钮
-            Column(
-                modifier = Modifier.padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.common_add_image),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    modifier = Modifier.basicMarquee(),
-                    text = stringResource(R.string.common_more_options),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
-                    fontSize = 9.sp
-                )
-            }
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                contentDescription = stringResource(R.string.common_add_image),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                modifier = Modifier.basicMarquee(),
+                text = stringResource(R.string.common_more_options),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 9.sp,
+                lineHeight = 11.sp,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -196,7 +195,6 @@ private fun ImageThumbnail(
             }
         ) {}
 
-        // 删除按钮
         FilledIconButton(
             onClick = onRemove,
             modifier = Modifier

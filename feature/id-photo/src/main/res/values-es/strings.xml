@@ -328,4 +328,15 @@
     <string name="id_photo_preset_tw_passport_desc">Foto para pasaporte taiwanés, 3,5 × 4,5 cm</string>
     <string name="id_photo_preset_tw_photo_2inch">Retrato de 2 pulgadas</string>
     <string name="id_photo_preset_tw_photo_2inch_desc">Retrato taiwanés de 2 pulgadas, 4,2 × 4,7 cm</string>
+
+    <!-- id-photo refactor -->
+    <string name="id_photo_home_pick_gallery">Galería</string>
+    <string name="id_photo_home_take_photo">Cámara</string>
+    <string name="id_photo_home_paste">Pegar</string>
+    <string name="id_photo_home_quick_sizes">Tamaños comunes</string>
+    <string name="id_photo_save_all">Guardar todo (%d)</string>
+    <string name="id_photo_compare_original">Comparar original</string>
+    <string name="id_photo_face_guide">Guía facial</string>
+    <string name="id_photo_size_range_error">Introduce un rango válido: 50–4096 px / 5–300 mm</string>
+    <string name="id_photo_local_cutout">Recorte local</string>
 </resources>

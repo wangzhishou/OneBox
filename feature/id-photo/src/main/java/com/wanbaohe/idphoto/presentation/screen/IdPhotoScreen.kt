@@ -32,7 +32,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +53,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +70,6 @@ import com.shifenmiao.common.R as CommonR
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.AddImagePickingDialogWithPicker
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.ui.ImageEmptyPlaceholder
 import com.shifenmiao.common.ui.ImagePickerList
 import com.shifenmiao.common.ui.rememberAddImagePickerState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
@@ -82,27 +79,32 @@ import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlbum
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAspectRatio
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace5
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatColorFill
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.base.ui.button.PrimaryButton
+import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.rememberClipboardImageReader
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
@@ -120,6 +122,7 @@ import com.wanbaohe.idphoto.presentation.components.BeautyPanel
 import com.wanbaohe.idphoto.presentation.components.IdPhotoCropper
 import com.wanbaohe.idphoto.presentation.components.IdPhotoExportConfigPanel
 import com.wanbaohe.idphoto.presentation.components.IdPhotoExportInfoRow
+import com.wanbaohe.idphoto.presentation.components.IdPhotoHomeContent
 import com.wanbaohe.idphoto.presentation.components.SizeCustomizer
 import com.wanbaohe.idphoto.presentation.components.SizeEditor
 import com.wanbaohe.idphoto.presentation.components.SizeSelector
@@ -133,7 +136,7 @@ private const val TAB_BEAUTY = "beauty"
 private const val TAB_IMAGES = "images"
 
 /**
- * 证件照制作主屏幕（统一全画布预览 + 底部通栏 Glass 编辑器交互）
+ * 证件照制作主屏幕（对齐「图片创作」：任务型引导首页 + 全画布裁剪预览 + Glass 底部可折叠面板）
  */
 @Composable
 fun IdPhotoScreen(
@@ -146,13 +149,12 @@ fun IdPhotoScreen(
     val sizes by component.allSizes.collectAsState()
 
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_SIZE) }
-    var activeBeautySubIndex by rememberSaveable { mutableIntStateOf(0) }
     var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
+    var showFaceGuide by rememberSaveable { mutableStateOf(true) }
     var showSizeCustomizer by remember { mutableStateOf(false) }
     var editingSize by remember { mutableStateOf<IdPhotoSize?>(null) }
     var showExportConfig by remember { mutableStateOf(false) }
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
-    var showOneTimeImagePickingDialog by rememberSaveable { mutableStateOf(false) }
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val saveLocationLauncher = rememberLauncherForActivityResult(
@@ -165,6 +167,13 @@ fun IdPhotoScreen(
         picker = Picker.Multiple,
         onSuccess = component::setSelectedUris,
     )
+    val cameraImagePicker = rememberImagePicker(
+        mode = ImagePickerMode.CameraCapture,
+        onSuccess = { uris ->
+            if (uris.isNotEmpty()) component.setSelectedUris(uris)
+        },
+    )
+    val readClipboardImages = rememberClipboardImageReader()
     val addImageState = rememberAddImagePickerState(
         picker = Picker.Multiple,
         onImagesPicked = { uris -> component.addUris(uris) },
@@ -173,16 +182,25 @@ fun IdPhotoScreen(
     var cropTrigger by remember { mutableLongStateOf(0L) }
     var pendingSaveToken by remember { mutableLongStateOf(0L) }
     var pendingSaveLocationUri by remember { mutableStateOf<String?>(null) }
+    var pendingSaveAll by remember { mutableStateOf(false) }
     var isSavePending by remember { mutableStateOf(false) }
 
-    val performSave: (oneTimeSaveLocationUri: String?) -> Unit = { uri ->
-        component.saveBitmap(
-            oneTimeSaveLocationUri = uri,
-            onComplete = component::parseSaveResult,
-        )
+    val performSave: (oneTimeSaveLocationUri: String?, saveAll: Boolean) -> Unit = { uri, saveAll ->
+        if (saveAll && selectedUris.size > 1) {
+            component.saveAllBitmaps(
+                oneTimeSaveLocationUri = uri,
+                onComplete = component::parseSaveResults,
+            )
+        } else {
+            component.saveBitmap(
+                oneTimeSaveLocationUri = uri,
+                onComplete = component::parseSaveResult,
+            )
+        }
     }
 
-    val startCropSave: () -> Unit = {
+    val startCropSave: (saveAll: Boolean) -> Unit = { saveAll ->
+        pendingSaveAll = saveAll
         pendingSaveToken = System.currentTimeMillis()
         isSavePending = true
         cropTrigger = pendingSaveToken
@@ -232,19 +250,35 @@ fun IdPhotoScreen(
             onClose = dismissExportConfig,
             confirmButton = {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CancelButton(
                         text = stringResource(CommonR.string.common_cancel),
                         onClick = dismissExportConfig,
                     )
+                    if (selectedUris.size > 1) {
+                        GlassTonalButton(
+                            onClick = {
+                                pendingSaveLocationUri = saveLocationUri
+                                showExportConfig = false
+                                startCropSave(true)
+                            },
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.id_photo_save_all, selectedUris.size),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
                     ConfirmButton(
                         text = stringResource(CommonR.string.common_save),
                         onClick = {
                             pendingSaveLocationUri = saveLocationUri
                             showExportConfig = false
-                            startCropSave()
+                            startCropSave(false)
                         },
                     )
                 }
@@ -291,9 +325,8 @@ fun IdPhotoScreen(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = saveLocationUri?.let {
-                                Uri.parse(it).lastPathSegment?.substringAfterLast(':')
-                            } ?: stringResource(CoreRes.string.folder),
+                            text = formatFolderDisplayName(saveLocationUri)
+                                ?: stringResource(CoreRes.string.folder),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
@@ -353,28 +386,42 @@ fun IdPhotoScreen(
         onImagesPicked = { uris -> component.addUris(uris) },
     )
 
-    val bottomTabs = listOf(
-        GlassEditorTab(
-            id = TAB_SIZE,
-            label = stringResource(R.string.id_photo_tab_select_size),
-            icon = CoreIcons.Outlined.LineAspectRatio,
-        ),
-        GlassEditorTab(
-            id = TAB_BACKGROUND,
-            label = stringResource(R.string.id_photo_background_color),
-            icon = CoreIcons.Outlined.LineFormatColorFill,
-        ),
-        GlassEditorTab(
-            id = TAB_BEAUTY,
-            label = stringResource(R.string.id_photo_tab_beauty),
-            icon = CoreIcons.Outlined.LineFace5,
-        ),
-        GlassEditorTab(
-            id = TAB_IMAGES,
-            label = stringResource(R.string.id_photo_tab_selected_images, selectedUris.size),
-            icon = CoreIcons.Outlined.LineAlbum,
-        ),
-    )
+    val sizeTabLabel = stringResource(R.string.id_photo_tab_select_size)
+    val bgTabLabel = stringResource(R.string.id_photo_background_color)
+    val beautyTabLabel = stringResource(R.string.id_photo_tab_beauty)
+    val imagesTabLabel = stringResource(R.string.id_photo_tab_selected_images, selectedUris.size)
+
+    val bottomTabs = remember(sizeTabLabel, bgTabLabel, beautyTabLabel, imagesTabLabel) {
+        listOf(
+            GlassEditorTab(
+                id = TAB_SIZE,
+                label = sizeTabLabel,
+                icon = CoreIcons.Outlined.LineAspectRatio,
+            ),
+            GlassEditorTab(
+                id = TAB_BACKGROUND,
+                label = bgTabLabel,
+                icon = CoreIcons.Outlined.LineFormatColorFill,
+            ),
+            GlassEditorTab(
+                id = TAB_BEAUTY,
+                label = beautyTabLabel,
+                icon = CoreIcons.Outlined.LineFace5,
+            ),
+            GlassEditorTab(
+                id = TAB_IMAGES,
+                label = imagesTabLabel,
+                icon = CoreIcons.Outlined.LineImage,
+            ),
+        )
+    }
+
+    val beautySubTabs = buildList {
+        add(EditorPanelTab(id = "beauty_presets", label = beautyTabLabel))
+        BEAUTY_PARAM_CATALOG.forEachIndexed { idx, group ->
+            add(EditorPanelTab(id = "beauty_group_$idx", label = stringResource(group.titleRes)))
+        }
+    }
 
     BaseScreen(
         title = { Text(stringResource(R.string.id_photo_title)) },
@@ -382,7 +429,7 @@ fun IdPhotoScreen(
         backgroundImage = {
             Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
         },
-        supportGlassEffect = false,
+        supportGlassEffect = true,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
         actions = null,
@@ -395,27 +442,41 @@ fun IdPhotoScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (!component.isImageLoading) {
-                        ImageEmptyPlaceholder(
-                            onPickImage = initialImagePicker::pickImage,
-                            onLongClick = { showOneTimeImagePickingDialog = true },
-                            modifier = Modifier.fillMaxSize(),
+                        IdPhotoHomeContent(
+                            sizes = sizes,
+                            selectedSize = component.currentSize,
+                            onPickGallery = initialImagePicker::pickImage,
+                            onTakePhoto = cameraImagePicker::pickImage,
+                            onPasteClipboard = {
+                                val uris = readClipboardImages()
+                                if (uris.isNotEmpty()) {
+                                    component.setSelectedUris(uris)
+                                } else {
+                                    AppToastHost.showFailureToast(
+                                        getString(CoreRes.string.clipboard_paste_invalid_empty)
+                                    )
+                                }
+                            },
+                            onSelectSizeAndPick = { size ->
+                                component.selectSize(size)
+                                initialImagePicker.pickImage()
+                            },
+                            onManageSizes = { showSizeCustomizer = true },
                         )
+                    } else {
+                        EnhancedLoadingIndicator()
                     }
                 }
             } else {
-                val safeImageBitmap = rememberSafeImageBitmap(component.previewBitmap)
+                val displayBitmap = if (component.isComparingOriginal) {
+                    component.originalPreviewBitmap ?: component.previewBitmap
+                } else {
+                    component.previewBitmap
+                }
+                val safeImageBitmap = rememberSafeImageBitmap(displayBitmap)
                 val isAiProcessing = component.isBeautifying || component.isBgProcessing
                 val beautyDirty = component.beautyDraft != component.beautyParams
 
-                val cropperBackground = if (component.currentBackground.isOriginal ||
-                    component.currentBackground.isTransparent
-                ) {
-                    MaterialTheme.colorScheme.surfaceContainer
-                } else {
-                    component.currentBackground.getColor()
-                }
-
-                // 全画布裁剪预览舞台 + 右上可折叠悬浮条
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -426,15 +487,20 @@ fun IdPhotoScreen(
                         IdPhotoCropper(
                             bitmap = safeImageBitmap,
                             cropProperties = component.cropProperties,
-                            backgroundColor = cropperBackground,
+                            isTransparentBackground = !component.isComparingOriginal &&
+                                component.currentBackground.isTransparent,
+                            showFaceGuide = showFaceGuide,
+                            onUserTransform = component::markCropAreaEdited,
                             onCropped = { croppedBitmap, token ->
                                 component.setCroppedBitmap(croppedBitmap)
                                 if (isSavePending && token == pendingSaveToken) {
                                     isSavePending = false
                                     val uri = pendingSaveLocationUri
+                                    val saveAll = pendingSaveAll
                                     pendingSaveLocationUri = null
                                     pendingSaveToken = 0L
-                                    performSave(uri)
+                                    pendingSaveAll = false
+                                    performSave(uri, saveAll)
                                 }
                             },
                             cropTrigger = cropTrigger,
@@ -486,14 +552,55 @@ fun IdPhotoScreen(
                                     )
                                 }
                             }
+                            if (component.canCompareOriginal) {
+                                EnhancedIconButton(
+                                    onClick = {
+                                        component.setComparingOriginal(!component.isComparingOriginal)
+                                    },
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(ShapeDefaults.circle)
+                                        .background(
+                                            if (component.isComparingOriginal) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                androidx.compose.ui.graphics.Color.Transparent
+                                            }
+                                        ),
+                                ) {
+                                    Icon(
+                                        imageVector = CoreIcons.Outlined.LineCompare,
+                                        contentDescription = stringResource(R.string.id_photo_compare_original),
+                                        tint = if (component.isComparingOriginal) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
                             EnhancedIconButton(
-                                onClick = { showSizeCustomizer = true },
-                                modifier = Modifier.size(38.dp),
+                                onClick = { showFaceGuide = !showFaceGuide },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(ShapeDefaults.circle)
+                                    .background(
+                                        if (showFaceGuide) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            androidx.compose.ui.graphics.Color.Transparent
+                                        }
+                                    ),
                             ) {
                                 Icon(
-                                    imageVector = CoreIcons.Outlined.LineAspectRatio,
-                                    contentDescription = stringResource(R.string.id_photo_size_template),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    imageVector = CoreIcons.Outlined.LineFace5,
+                                    contentDescription = stringResource(R.string.id_photo_face_guide),
+                                    tint = if (showFaceGuide) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
@@ -512,7 +619,6 @@ fun IdPhotoScreen(
                     }
                 }
 
-                // 底部通栏 Glass 控制栏（Tab 直接互斥展开/收起，无折叠箭头）
                 AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
                     GlassEditorBottomChrome(
                         tabs = bottomTabs,
@@ -520,7 +626,7 @@ fun IdPhotoScreen(
                         onTabClick = { tabId ->
                             activeBottomTab = if (activeBottomTab == tabId) null else tabId
                         },
-                        maxPanelHeight = 196.dp,
+                        maxPanelHeight = 264.dp,
                         trailingAction = {
                             AnimatedContent(
                                 targetState = beautyDirty,
@@ -607,10 +713,11 @@ fun IdPhotoScreen(
                         panelContent = { tabId ->
                             when (tabId) {
                                 TAB_SIZE -> {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(84.dp),
+                                    EditorPagedPanel(
+                                        tabs = remember(sizeTabLabel) {
+                                            listOf(EditorPanelTab(id = TAB_SIZE, label = sizeTabLabel))
+                                        },
+                                        userScrollEnabled = false,
                                     ) {
                                         SizeSelector(
                                             sizes = sizes,
@@ -623,13 +730,25 @@ fun IdPhotoScreen(
                                     }
                                 }
                                 TAB_BACKGROUND -> {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(84.dp),
+                                    EditorPagedPanel(
+                                        tabs = remember(bgTabLabel) {
+                                            listOf(EditorPanelTab(id = TAB_BACKGROUND, label = bgTabLabel))
+                                        },
+                                        userScrollEnabled = false,
                                     ) {
                                         BackgroundPanel(
                                             currentBackground = component.currentBackground,
+                                            onLocalCutout = {
+                                                component.applyLocalCutout()
+                                                if (component.exportConfig.format == ImageFormat.Jpg) {
+                                                    component.updateExportConfig(
+                                                        component.exportConfig.copy(
+                                                            format = ImageFormat.Png.Lossy
+                                                        )
+                                                    )
+                                                }
+                                            },
+                                            isProcessing = isAiProcessing,
                                             onBackgroundSelected = { background ->
                                                 val applyBackground = {
                                                     component.setBackground(background)
@@ -637,7 +756,9 @@ fun IdPhotoScreen(
                                                         component.exportConfig.format == ImageFormat.Jpg
                                                     ) {
                                                         component.updateExportConfig(
-                                                            component.exportConfig.copy(format = ImageFormat.Png.Lossy)
+                                                            component.exportConfig.copy(
+                                                                format = ImageFormat.Png.Lossy
+                                                            )
                                                         )
                                                     }
                                                 }
@@ -652,90 +773,62 @@ fun IdPhotoScreen(
                                                     applyBackground()
                                                 }
                                             },
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.fillMaxWidth(),
                                         )
                                     }
                                 }
                                 TAB_BEAUTY -> {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        // 横向紧凑子分组芯片：一键美化 + 各参数分组
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .horizontalScroll(rememberScrollState()),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            EnhancedChip(
-                                                selected = activeBeautySubIndex == 0,
-                                                onClick = { activeBeautySubIndex = 0 },
-                                                selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                                                label = { Text(stringResource(R.string.id_photo_tab_beauty)) },
+                                    EditorPagedPanel(
+                                        tabs = beautySubTabs,
+                                        userScrollEnabled = false,
+                                    ) { pageIndex ->
+                                        if (pageIndex == 0) {
+                                            BeautyPanel(
+                                                beautyDraft = component.beautyDraft,
+                                                isProcessing = isAiProcessing,
+                                                pointsCost = aiImageProcessPointsCost(),
+                                                onLevelSelected = { level ->
+                                                    component.setBeautyDraft(level.params)
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
                                             )
-                                            BEAUTY_PARAM_CATALOG.forEachIndexed { idx, group ->
-                                                val subIndex = idx + 1
-                                                EnhancedChip(
-                                                    selected = activeBeautySubIndex == subIndex,
-                                                    onClick = { activeBeautySubIndex = subIndex },
-                                                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                                                    label = { Text(stringResource(group.titleRes)) },
-                                                )
-                                            }
-                                        }
-                                        if (activeBeautySubIndex == 0) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(92.dp),
-                                            ) {
-                                                BeautyPanel(
-                                                    beautyDraft = component.beautyDraft,
-                                                    isProcessing = isAiProcessing,
-                                                    pointsCost = aiImageProcessPointsCost(),
-                                                    onLevelSelected = { level ->
-                                                        component.setBeautyDraft(level.params)
-                                                    },
-                                                    modifier = Modifier.fillMaxSize(),
-                                                )
-                                            }
                                         } else {
-                                            val group = BEAUTY_PARAM_CATALOG.getOrNull(activeBeautySubIndex - 1)
+                                            val group = BEAUTY_PARAM_CATALOG.getOrNull(pageIndex - 1)
                                             if (group != null) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .height(112.dp),
-                                                ) {
-                                                    BeautyGroupPanel(
-                                                        group = group,
-                                                        draft = component.beautyDraft,
-                                                        isProcessing = isAiProcessing,
-                                                        onValueChange = component::setBeautyDraftValue,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                    )
-                                                }
+                                                BeautyGroupPanel(
+                                                    group = group,
+                                                    draft = component.beautyDraft,
+                                                    isProcessing = isAiProcessing,
+                                                    onValueChange = component::setBeautyDraftValue,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
                                             }
                                         }
                                     }
                                 }
                                 TAB_IMAGES -> {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(84.dp),
+                                    EditorPagedPanel(
+                                        tabs = remember(imagesTabLabel) {
+                                            listOf(EditorPanelTab(id = TAB_IMAGES, label = imagesTabLabel))
+                                        },
+                                        userScrollEnabled = false,
                                     ) {
-                                        ImagePickerList(
-                                            selectedUris = selectedUris,
-                                            currentIndex = component.currentIndex,
-                                            onImageSelected = component::switchToIndex,
-                                            onAddClick = { addImageState.pickImage() },
-                                            onAddLongClick = { addImageState.onShowDialog() },
-                                            onRemoveClick = component::removeUri,
-                                            modifier = Modifier.fillMaxSize(),
-                                            listState = imageListState,
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(80.dp),
+                                        ) {
+                                            ImagePickerList(
+                                                selectedUris = selectedUris,
+                                                currentIndex = component.currentIndex,
+                                                onImageSelected = component::switchToIndex,
+                                                onAddClick = { addImageState.pickImage() },
+                                                onAddLongClick = { addImageState.onShowDialog() },
+                                                onRemoveClick = component::removeUri,
+                                                modifier = Modifier.fillMaxSize(),
+                                                listState = imageListState,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -744,13 +837,6 @@ fun IdPhotoScreen(
                 }
             }
         },
-    )
-
-    OneTimeImagePickingDialog(
-        onDismiss = { showOneTimeImagePickingDialog = false },
-        picker = Picker.Multiple,
-        imagePicker = initialImagePicker,
-        visible = showOneTimeImagePickingDialog,
     )
 
     ExitWithoutSavingDialog(
@@ -771,4 +857,15 @@ fun IdPhotoScreen(
         onCancelLoading = component::cancelAiProcessing,
         isForSaving = false,
     )
+}
+
+/** 友好解析 SAF DocumentTree URI 的目录显示名 */
+private fun formatFolderDisplayName(uriString: String?): String? {
+    if (uriString.isNullOrBlank()) return null
+    val decoded = runCatching { Uri.decode(Uri.parse(uriString).lastPathSegment.orEmpty()) }
+        .getOrDefault("")
+    return decoded
+        .substringAfterLast(':')
+        .trim('/')
+        .takeIf { it.isNotBlank() }
 }

@@ -184,6 +184,18 @@ object AppNavigationRegistry {
                 }
             ),
             staticScreen(
+                screen = Screen.IdPhoto(),
+                aliases = listOf("id_photo", "idphoto", "证件照", "证件照制作", "一寸照", "二寸照")
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.IdPhoto(
+                        uris = params.mediaUri()?.let(::listOf),
+                        presetId = (params[Screen.PARAM_PRESET_ID] ?: params["size"])
+                            ?.takeIf { it.isNotBlank() },
+                    )
+                }
+            ),
+            staticScreen(
                 screen = Screen.MarkupLayers(),
                 aliases = listOf(
                     "markuplayers", "markup_layers", "image_creation", "图片创作", "高级图片编辑"

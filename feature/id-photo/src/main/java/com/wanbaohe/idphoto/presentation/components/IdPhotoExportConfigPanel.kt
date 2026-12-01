@@ -20,6 +20,7 @@
 package com.wanbaohe.idphoto.presentation.components
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -50,12 +52,19 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.idphoto.R
 import com.wanbaohe.idphoto.domain.IdPhotoExportConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+private const val ESTIMATE_DEBOUNCE_MS = 250L
+private const val ESTIMATE_MAX_EDGE = 512
 
 /**
- * 证件照导出配置面板(保存时弹出,参考图片创作的导出设置):
- * 分辨率提示 + 格式 + 质量 + 打印尺寸说明;背景选择已挪到「背景」tab。
+ * 证件照导出配置面板：
+ * - 分辨率提示 + 格式 + 质量（PNG 无损格式自动隐藏无效的质量滑块）+ 打印尺寸说明；
+ * - 体积估算增加 250ms 防抖并在 512px 缩略图上采样编码，拖动滑块零卡顿。
  */
 @Composable
 fun IdPhotoExportConfigPanel(
@@ -65,10 +74,11 @@ fun IdPhotoExportConfigPanel(
     isResolutionSufficient: Boolean? = null,
     modifier: Modifier = Modifier
 ) {
+    val supportsQuality = config.format !is ImageFormat.Png
+
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        // 分辨率提示（如果有）
         if (resolutionTip.isNotEmpty()) {
             GlassSurface(
                 modifier = Modifier.fillMaxWidth(),
@@ -93,7 +103,6 @@ fun IdPhotoExportConfigPanel(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
-        // 格式选择
         Text(
             text = stringResource(R.string.id_photo_export_format),
             style = MaterialTheme.typography.bodyMedium,
@@ -107,43 +116,43 @@ fun IdPhotoExportConfigPanel(
             onFormatSelected = { onConfigChanged(config.copy(format = it)) }
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        if (supportsQuality) {
+            Spacer(modifier = Modifier.height(16.dp))
 
-        // 质量调节
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.id_photo_quality),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    GlassCustomSlider(
+                        value = config.quality.toFloat(),
+                        onValueChange = { onConfigChanged(config.copy(quality = it.toInt())) },
+                        valueRange = 50f..100f,
+                        steps = 9,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${config.quality}%",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
                 Text(
-                    text = stringResource(R.string.id_photo_quality),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                GlassCustomSlider(
-                    value = config.quality.toFloat(),
-                    onValueChange = { onConfigChanged(config.copy(quality = it.toInt())) },
-                    valueRange = 50f..100f,
-                    steps = 9,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "${config.quality}%",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = stringResource(R.string.id_photo_quality_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text(
-                text = stringResource(R.string.id_photo_quality_tip),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 打印尺寸说明（只读信息）
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.id_photo_print_info),
@@ -161,19 +170,18 @@ fun IdPhotoExportConfigPanel(
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
 }
 
-/**
- * 格式选择器
- */
 @Composable
 private fun FormatSelector(
     selectedFormat: ImageFormat,
     onFormatSelected: (ImageFormat) -> Unit
 ) {
-    val formats = listOf(
-        "JPG" to ImageFormat.Jpg,
-        "PNG" to ImageFormat.Png.Lossy,
-        "WebP" to ImageFormat.Webp.Lossy
-    )
+    val formats = remember {
+        listOf(
+            "JPG" to ImageFormat.Jpg,
+            "PNG" to ImageFormat.Png.Lossy,
+            "WebP" to ImageFormat.Webp.Lossy
+        )
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -190,9 +198,6 @@ private fun FormatSelector(
     }
 }
 
-/**
- * 格式选择按钮
- */
 @Composable
 private fun FormatChip(
     text: String,
@@ -219,11 +224,8 @@ private fun FormatChip(
     }
 }
 
-
 /**
- * 导出信息行(参考图像创作的导出设置):导出尺寸 / 源图尺寸 / 预估导出大小。
- * 预估导出大小为纯估算:用当前预览位图按所选格式/质量编码一次得 bytesPerPixel,
- * 外推到目标导出分辨率;设置或预览变化时自动重算。
+ * 导出信息行：导出尺寸 / 源图尺寸 / 预估导出大小（带 250ms 防抖与缩略图采样估算）。
  */
 @Composable
 fun IdPhotoExportInfoRow(
@@ -250,6 +252,7 @@ fun IdPhotoExportInfoRow(
             value = null
             return@produceState
         }
+        delay(ESTIMATE_DEBOUNCE_MS)
         value = withContext(Dispatchers.Default) {
             estimateEncodedSize(bitmap, format, quality, targetWidth, targetHeight)
         }
@@ -309,7 +312,7 @@ private fun ExportInfoItem(
     }
 }
 
-/** 编码预览位图求 bytesPerPixel 后外推到目标分辨率;失败返回 null */
+/** 在限边缩略图上编码求 bytesPerPixel 后外推到目标分辨率，避免全图同步压缩卡顿 */
 private fun estimateEncodedSize(
     bitmap: Bitmap,
     format: ImageFormat,
@@ -317,16 +320,39 @@ private fun estimateEncodedSize(
     targetWidth: Int,
     targetHeight: Int
 ): Long? = runCatching {
-    val output = ByteArrayOutputStream()
-    bitmap.compress(format.toCompressFormat(), quality, output)
-    val pixels = bitmap.width.toLong() * bitmap.height
-    if (pixels <= 0) return null
-    val bytesPerPixel = output.size().toDouble() / pixels
-    (bytesPerPixel * targetWidth * targetHeight).toLong()
+    val maxDim = max(bitmap.width, bitmap.height)
+    val sample = if (maxDim > ESTIMATE_MAX_EDGE) {
+        val scale = ESTIMATE_MAX_EDGE.toFloat() / maxDim.toFloat()
+        Bitmap.createScaledBitmap(
+            bitmap,
+            (bitmap.width * scale).roundToInt().coerceAtLeast(1),
+            (bitmap.height * scale).roundToInt().coerceAtLeast(1),
+            true,
+        )
+    } else {
+        bitmap
+    }
+    try {
+        val output = ByteArrayOutputStream()
+        sample.compress(format.toCompressFormat(), quality, output)
+        val pixels = sample.width.toLong() * sample.height
+        if (pixels <= 0) return null
+        val bytesPerPixel = output.size().toDouble() / pixels
+        (bytesPerPixel * targetWidth * targetHeight).toLong()
+    } finally {
+        if (sample !== bitmap) {
+            sample.recycle()
+        }
+    }
 }.getOrNull()
 
+@Suppress("DEPRECATION")
 private fun ImageFormat.toCompressFormat(): Bitmap.CompressFormat = when (this) {
     is ImageFormat.Png -> Bitmap.CompressFormat.PNG
-    is ImageFormat.Webp -> Bitmap.CompressFormat.WEBP
+    is ImageFormat.Webp -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+        Bitmap.CompressFormat.WEBP
+    }
     else -> Bitmap.CompressFormat.JPEG
 }
