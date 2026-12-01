@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -42,11 +41,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.marktodo.R
 import com.shifenmiao.marktodo.model.TodoTag
@@ -77,28 +78,18 @@ fun TodoTaskRow(
     var menuExpanded by remember(task.id) { mutableStateOf(false) }
     val hasOverflowActions = onDelete != null && onToggleStar != null
 
-    // 勾选框和右侧「更多」都要跟标题第一行的**字形**居中对齐：
-    // 标题行高是字号的两倍，字形在行盒里居中，而 CJK 墨迹又比字体盒中心高约 0.25em，
-    // 所以按 0.75 倍行高（= 0.5 行高 - 0.25 字号）算出来的中心，才和肉眼看到的第一行一致。
-    // 直接写死 2dp 在默认字号下刚好，一旦系统字号放大（1.4 倍时差 4~5dp）就明显偏上。
     val titleStyle = if (compact) {
         MaterialTheme.typography.bodyMedium
     } else {
         MaterialTheme.typography.bodyLarge
     }
-    val density = LocalDensity.current
-    val firstLineCenter = with(density) {
-        titleStyle.lineHeight.toDp() / 2 - titleStyle.fontSize.toDp() * 0.25f
-    }
     val metaStyle = metaLabelStyle()
-    val metaInkCenter = with(density) {
-        metaStyle.lineHeight.toDp() / 2 - metaStyle.fontSize.toDp() * 0.25f
-    }
+    val showOverflowButton = !compact && onDelete != null && onToggleStar != null && onDuplicate != null
     // 勾选框和「更多」是辅助控件，比正文淡一档（系数见 taskCheckAlpha / taskMoreAlpha）
     val checkTint = contentColor.copy(alpha = taskCheckAlpha(task.isCompleted))
     val moreTint = contentColor.copy(alpha = taskMoreAlpha(task.isCompleted))
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
@@ -110,130 +101,130 @@ fun TodoTaskRow(
                 },
             )
             .padding(vertical = if (compact) 4.dp else 8.dp),
-        verticalAlignment = Alignment.Top,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        TaskCompletionButton(
-            task = task,
-            onToggle = onToggleComplete,
-            tint = checkTint,
-            modifier = Modifier.padding(
-                top = (firstLineCenter - CompletionCheckSize / 2).coerceAtLeast(0.dp),
-            ),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+        // 勾选框、标题、完成时间与「更多」在同一 Row 内通过 FirstBaseline 对齐，
+        // 跨分辨率、DPI、系统字号缩放与字体均能单次测量精准居中于第一行字形。
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
         ) {
+            TaskCompletionButton(
+                task = task,
+                onToggle = onToggleComplete,
+                tint = checkTint,
+                modifier = firstLineCenterAligned(titleStyle),
+            )
+            Text(
+                text = task.title,
+                style = titleStyle,
+                color = contentColor.copy(alpha = contentAlpha),
+                textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
+                modifier = Modifier
+                    .weight(1f)
+                    .alignBy(FirstBaseline),
+            )
+            // 完成时间贴在标题行右侧：不额外占一行，勾选/取消时行高不变，列表不会跳
+            val completionMillis = task.completedAt.takeIf {
+                task.isCompleted && task.dueDate == null && !compact
+            }
+            if (completionMillis != null) {
+                Text(
+                    text = formatTodoDate(completionMillis),
+                    style = metaStyle,
+                    color = contentColor.copy(alpha = 0.65f),
+                    maxLines = 1,
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .alignBy(FirstBaseline),
+                )
+            }
+            if (onDelete != null && onToggleStar != null && onDuplicate != null) {
+                TaskOverflowMenu(
+                    task = task,
+                    onEdit = onClick,
+                    onToggleStar = onToggleStar,
+                    onDuplicate = onDuplicate,
+                    onDelete = onDelete,
+                    expanded = menuExpanded,
+                    onExpandedChange = { menuExpanded = it },
+                    showButton = !compact,
+                    contentColor = moreTint,
+                    // 保留 48dp 按钮触控区，同时仅上报勾选框高度参与 FirstBaseline 对齐，
+                    // 避免把单行标题整体顶低；紧凑卡片不显示按钮（长按出菜单），不动锚点。
+                    modifier = if (compact) {
+                        Modifier
+                    } else {
+                        firstLineCenterAligned(titleStyle)
+                            .compactVerticalLayout(CompletionCheckSize)
+                    },
+                )
+            }
+        }
+        // 第二行的日期只用截止时间：换成完成时间会让行高忽大忽小
+        val timeMillis = task.dueDate
+        val showPriority = task.priority != TodoTask.PRIORITY_MEDIUM
+        if (showPriority || task.tags.isNotEmpty() || !task.note.isNullOrBlank() || timeMillis != null) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = CompletionCheckStartInset,
+                        end = if (showOverflowButton) TaskOverflowButtonSize else 0.dp,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = task.title,
-                    style = titleStyle,
-                    color = contentColor.copy(alpha = contentAlpha),
-                    textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
-                    modifier = Modifier.weight(1f),
-                )
-                // 完成时间贴在标题行右侧：不额外占一行，勾选/取消时行高不变，列表不会跳
-                val completionMillis = task.completedAt.takeIf {
-                    task.isCompleted && task.dueDate == null && !compact
+                if (showPriority) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
+                        contentDescription = null,
+                        tint = priorityColor(task.priority).copy(alpha = contentAlpha),
+                        modifier = Modifier.size(12.dp),
+                    )
                 }
-                if (completionMillis != null) {
+                task.tags.take(2).forEachIndexed { index, tagName ->
+                    TodoTagChip(
+                        tagName = tagName,
+                        tag = tagsByName[tagName],
+                        themeIndex = tagsByName.keys.indexOf(tagName).takeIf { it >= 0 } ?: index,
+                        onClick = onTagClick?.let { callback -> { callback(tagName) } },
+                    )
+                }
+                if (!task.note.isNullOrBlank()) {
                     Text(
-                        text = formatTodoDate(completionMillis),
+                        text = task.note,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = contentColor.copy(alpha = 0.55f * contentAlpha),
+                        // 长语种的预设引导两行读不完，紧凑卡片也给到三行；
+                        // 短备注仍按原高度显示，不会把所有任务行都撑高。
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                if (timeMillis != null) {
+                    val dateColor = if (task.isOverdue) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        contentColor.copy(alpha = 0.7f)
+                    }
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAccessTime,
+                        contentDescription = null,
+                        tint = dateColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Text(
+                        text = formatTodoDate(timeMillis),
                         style = metaStyle,
-                        color = contentColor.copy(alpha = 0.65f),
+                        color = dateColor,
                         maxLines = 1,
-                        // 小字和标题墨迹对齐，别贴着标题行的顶边飘在上面
-                        modifier = Modifier.padding(
-                            top = (firstLineCenter - metaInkCenter).coerceAtLeast(0.dp),
-                        ),
                     )
                 }
             }
-            // 第二行的日期只用截止时间：换成完成时间会让行高忽大忽小
-            val timeMillis = task.dueDate
-            val showPriority = task.priority != TodoTask.PRIORITY_MEDIUM
-            if (showPriority || task.tags.isNotEmpty() || !task.note.isNullOrBlank() || timeMillis != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (showPriority) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
-                            contentDescription = null,
-                            tint = priorityColor(task.priority).copy(alpha = contentAlpha),
-                            modifier = Modifier.size(12.dp),
-                        )
-                    }
-                    task.tags.take(2).forEachIndexed { index, tagName ->
-                        TodoTagChip(
-                            tagName = tagName,
-                            tag = tagsByName[tagName],
-                            themeIndex = tagsByName.keys.indexOf(tagName).takeIf { it >= 0 } ?: index,
-                            onClick = onTagClick?.let { callback -> { callback(tagName) } },
-                        )
-                    }
-                    if (!task.note.isNullOrBlank()) {
-                        Text(
-                            text = task.note,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = contentColor.copy(alpha = 0.55f * contentAlpha),
-                            // 长语种的预设引导两行读不完，紧凑卡片也给到三行；
-                            // 短备注仍按原高度显示，不会把所有任务行都撑高。
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                    if (timeMillis != null) {
-                        val dateColor = if (task.isOverdue) {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        } else {
-                            contentColor.copy(alpha = 0.7f)
-                        }
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAccessTime,
-                            contentDescription = null,
-                            tint = dateColor,
-                            modifier = Modifier.size(12.dp),
-                        )
-                        Text(
-                            text = formatTodoDate(timeMillis),
-                            style = metaLabelStyle(),
-                            color = dateColor,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
-        if (onDelete != null && onToggleStar != null && onDuplicate != null) {
-            TaskOverflowMenu(
-                task = task,
-                onEdit = onClick,
-                onToggleStar = onToggleStar,
-                onDuplicate = onDuplicate,
-                onDelete = onDelete,
-                expanded = menuExpanded,
-                onExpandedChange = { menuExpanded = it },
-                showButton = !compact,
-                contentColor = moreTint,
-                // 48dp 按钮整体上移，让 19dp 的图标中心落到标题第一行上；
-                // 触控范围不变，偏移量正好被行内 8dp 的上下留白吃掉，不会压到相邻行。
-                // 紧凑卡片不显示按钮（长按出菜单），别动它的菜单锚点
-                modifier = if (compact) {
-                    Modifier
-                } else {
-                    Modifier.offset(y = firstLineCenter - TaskOverflowButtonSize / 2)
-                },
-            )
         }
     }
 }
@@ -281,6 +272,20 @@ internal fun metaLabelStyle(): TextStyle =
     MaterialTheme.typography.labelSmall.copy(
         fontSize = MaterialTheme.typography.labelSmall.fontSize * 0.85f,
     )
+
+/**
+ * 保留子组件原始触控/测量尺寸，但仅向父布局上报 [reportedHeight]，
+ * 并垂直居中放置子组件。用于让 48dp 的「更多」按钮与 18dp 勾选框按同一高度参与
+ * `FirstBaseline` 对齐，不额外撑高单行任务项。
+ */
+private fun Modifier.compactVerticalLayout(reportedHeight: Dp): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val layoutHeight = reportedHeight.roundToPx().coerceAtMost(placeable.height)
+        layout(placeable.width, layoutHeight) {
+            placeable.placeRelative(0, (layoutHeight - placeable.height) / 2)
+        }
+    }
 
 @Composable
 fun formatTodoDate(timestamp: Long): String {

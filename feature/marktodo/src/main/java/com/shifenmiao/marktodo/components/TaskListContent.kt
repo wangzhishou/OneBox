@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,12 +55,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.shifenmiao.marktodo.R
 import com.shifenmiao.marktodo.model.TaskWithCategory
 import com.shifenmiao.marktodo.model.TodoTag
@@ -174,9 +179,10 @@ fun TaskListItem(
                 // 左侧留内边距，复选框不要贴着卡片边缘；右侧由 48dp 的更多按钮自带留白
                 .padding(start = OneBoxDesignSystem.listItemHorizontalPadding),
         ) {
+            val titleStyle = MaterialTheme.typography.bodyMedium
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
             ) {
                 TaskCompletionButton(
                     task = task,
@@ -184,14 +190,17 @@ fun TaskListItem(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(
                         alpha = taskCheckAlpha(task.isCompleted),
                     ),
+                    modifier = firstLineCenterAligned(titleStyle),
                 )
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = titleStyle,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignBy(FirstBaseline),
                 )
                 TaskOverflowMenu(
                     task = task,
@@ -204,6 +213,7 @@ fun TaskListItem(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = taskMoreAlpha(task.isCompleted),
                     ),
+                    modifier = firstLineCenterAligned(titleStyle),
                 )
             }
             TaskMetadata(
@@ -213,7 +223,7 @@ fun TaskListItem(
                 showCategory = showCategory,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, bottom = OneBoxDesignSystem.compactSpacing),
+                    .padding(start = CompletionCheckStartInset, bottom = OneBoxDesignSystem.compactSpacing),
             )
         }
     }
@@ -315,11 +325,40 @@ private fun TaskMetadata(
     }
 }
 
-/** 任务行勾选框的尺寸；[TodoTaskRow] 拿它把勾选框中线对到标题第一行 */
+/** 任务行勾选框的尺寸 */
 internal val CompletionCheckSize: Dp = 18.dp
 
-/** 任务行「更多」按钮的触控尺寸；[TodoTaskRow] 拿它算图标和第一行对齐的偏移 */
+/** 勾选框与右侧文字的间距 */
+private val CompletionCheckEndSpacing: Dp = 4.dp
+
+/** 勾选框整体占位宽度（供元信息行与标题左边缘对齐） */
+internal val CompletionCheckStartInset: Dp = CompletionCheckSize + CompletionCheckEndSpacing
+
+/** 任务行「更多」按钮的触控尺寸 */
 internal val TaskOverflowButtonSize: Dp = 48.dp
+
+/**
+ * 将勾选框、图标等控件的垂直中线对齐到同排 [Text] 第一行的字形视觉中心。
+ *
+ * 同排标题 [Text] 配合 `Modifier.alignBy(FirstBaseline)` 使用：
+ * [FirstBaseline] 由底层字体引擎在当前分辨率、DPI、系统字号缩放（fontScale）、
+ * 字体族及行高下实时算出，减去字形中心相对基线的高度（约 0.37em，兼顾 CJK 与拉丁字符）
+ * 即可在单次布局内精准对齐，无需硬编码偏移，也不触发二次测量或首帧跳动。
+ */
+@Composable
+internal fun RowScope.firstLineCenterAligned(
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+): Modifier {
+    val glyphCenterAboveBaselinePx = with(LocalDensity.current) {
+        textStyle.fontSize.toPx() * FIRST_LINE_GLYPH_CENTER_RATIO
+    }
+    return modifier.alignBy { measured ->
+        (measured.measuredHeight / 2f + glyphCenterAboveBaselinePx).roundToInt()
+    }
+}
+
+private const val FIRST_LINE_GLYPH_CENTER_RATIO = 0.37f
 
 /**
  * 勾选框 / 「更多」图标的淡化系数。
@@ -350,7 +389,7 @@ fun TaskCompletionButton(
         },
         tint = tint,
         modifier = modifier
-            .padding(end = 4.dp)
+            .padding(end = CompletionCheckEndSpacing)
             .size(CompletionCheckSize)
             .clickable(role = androidx.compose.ui.semantics.Role.Checkbox) {
                 onToggle(task)

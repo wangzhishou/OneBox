@@ -49,6 +49,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
@@ -58,6 +59,7 @@ import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.marktodo.R
 import com.shifenmiao.marktodo.components.TaskCompletionButton
+import com.shifenmiao.marktodo.components.firstLineCenterAligned
 import com.shifenmiao.marktodo.components.TaskDateField
 import com.shifenmiao.marktodo.components.TaskTimeField
 import com.shifenmiao.marktodo.model.TodoDetailNotice
@@ -287,20 +289,24 @@ private fun TodoDetailContent(
             .padding(OneBoxDesignSystem.screenPadding),
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
     ) {
-        // 标题行 + 完成状态
+        // 标题行 + 完成状态（多行标题时复选框与第一行字形居中对齐）
+        val titleStyle = MaterialTheme.typography.headlineSmall
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             TaskCompletionButton(
                 task = task,
                 onToggle = { onToggleComplete() },
+                modifier = firstLineCenterAligned(titleStyle),
             )
             Text(
                 text = task.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = titleStyle,
                 textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .alignBy(FirstBaseline),
             )
         }
 
