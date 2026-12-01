@@ -21,10 +21,15 @@ package com.wanbaohe.markuplayers.domain.model
 
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 
-/** An ordered, non-destructive filter. Strength interpolates premultiplied RGBA. */
+/**
+ * An ordered, non-destructive filter. Strength interpolates premultiplied RGBA.
+ * When [mask] is non-null, the effect is blended only inside the mask selection
+ * (preserving the original pixels outside the selection).
+ */
 data class LayerEffect(
     val filter: UiFilter<*>,
     val strength: Float = 1f,
+    val mask: LayerMask? = null,
 ) {
     init {
         require(strength.isFinite() && strength in 0f..1f) {

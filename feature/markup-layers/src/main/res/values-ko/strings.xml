@@ -249,4 +249,8 @@
     <string name="markup_text_tab_layout">레이아웃</string>
     <string name="markup_text_tab_effects">효과</string>
     <string name="markup_layer_tab_properties">속성</string>
+    <string name="studio_effect_mask_title">필터 마스크</string>
+    <string name="studio_effect_mask_add">부분 마스크</string>
+    <string name="studio_effect_mask_active">마스크 적용됨</string>
+    <string name="markup_filter_stack_mode">필터 중첩 모드</string>
 </resources>

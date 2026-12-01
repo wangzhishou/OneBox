@@ -41,7 +41,6 @@ import com.t8rin.imagetoolbox.feature.delete_exif.presentation.screenLogic.Delet
 import com.t8rin.imagetoolbox.feature.document_scanner.presentation.screenLogic.DocumentScannerComponent
 import com.t8rin.imagetoolbox.feature.draw.presentation.screenLogic.DrawComponent
 import com.t8rin.imagetoolbox.feature.edit_exif.presentation.screenLogic.EditExifComponent
-import com.t8rin.imagetoolbox.feature.filters.presentation.screenLogic.FiltersComponent
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.screenLogic.FormatConversionComponent
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
 import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
@@ -95,7 +94,6 @@ class ImageNavigationFactories @Inject constructor(
     val documentScannerComponentFactory: DocumentScannerComponent.Factory,
     val drawComponentFactory: DrawComponent.Factory,
     val editExifComponentFactory: EditExifComponent.Factory,
-    val filtersComponentFactory: FiltersComponent.Factory,
     val formatConversionComponentFactory: FormatConversionComponent.Factory,
     val gifToolsComponentFactory: GifToolsComponent.Factory,
     val gradientMakerComponentFactory: GradientMakerComponent.Factory,

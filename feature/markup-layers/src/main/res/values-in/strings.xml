@@ -249,4 +249,8 @@
     <string name="markup_text_tab_layout">Tata letak</string>
     <string name="markup_text_tab_effects">Efek</string>
     <string name="markup_layer_tab_properties">Properti</string>
+    <string name="studio_effect_mask_title">Masker Filter</string>
+    <string name="studio_effect_mask_add">Masker Lokal</string>
+    <string name="studio_effect_mask_active">Bermasker</string>
+    <string name="markup_filter_stack_mode">Tumpuk filter</string>
 </resources>

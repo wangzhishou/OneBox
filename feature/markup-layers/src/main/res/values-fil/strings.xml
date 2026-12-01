@@ -265,4 +265,8 @@
     <string name="markup_text_tab_layout">Layout</string>
     <string name="markup_text_tab_effects">Mga Effect</string>
     <string name="markup_layer_tab_properties">Mga Property</string>
+    <string name="studio_effect_mask_title">Filter Mask</string>
+    <string name="studio_effect_mask_add">Lokal na Mask</string>
+    <string name="studio_effect_mask_active">May Mask</string>
+    <string name="markup_filter_stack_mode">Patungin ang filter</string>
 </resources>

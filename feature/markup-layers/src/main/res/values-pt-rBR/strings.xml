@@ -265,4 +265,8 @@
     <string name="markup_text_tab_layout">Layout</string>
     <string name="markup_text_tab_effects">Efeitos</string>
     <string name="markup_layer_tab_properties">Propriedades</string>
+    <string name="studio_effect_mask_title">Máscara de filtro</string>
+    <string name="studio_effect_mask_add">Máscara local</string>
+    <string name="studio_effect_mask_active">Com máscara</string>
+    <string name="markup_filter_stack_mode">Empilhar filtros</string>
 </resources>

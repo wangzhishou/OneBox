@@ -335,4 +335,8 @@
     <string name="markup_text_tab_layout">排版</string>
     <string name="markup_text_tab_effects">特效</string>
     <string name="markup_layer_tab_properties">属性</string>
+    <string name="studio_effect_mask_title">局部滤镜蒙版</string>
+    <string name="studio_effect_mask_add">局部蒙版</string>
+    <string name="studio_effect_mask_active">已加蒙版</string>
+    <string name="markup_filter_stack_mode">叠加模式</string>
 </resources>

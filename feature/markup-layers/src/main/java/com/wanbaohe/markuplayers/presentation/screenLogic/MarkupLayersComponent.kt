@@ -165,7 +165,8 @@ import kotlin.math.sin
 class MarkupLayersComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted initialUri: Uri?,
-    @Assisted handoffId: String?,
+    @Assisted("handoffId") handoffId: String?,
+    @Assisted("initialTab") val initialTab: String?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
     dispatchersHolder: DispatchersHolder,
@@ -577,6 +578,11 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         setTargetEffects(targetEffects + LayerEffect(filter))
     }
 
+    fun addEffects(filters: List<UiFilter<*>>) {
+        if (filters.isEmpty()) return
+        setTargetEffects(targetEffects + filters.map { LayerEffect(it) })
+    }
+
     fun removeEffect(index: Int) {
         require(index in targetEffects.indices) { "Effect index is out of bounds" }
         setTargetEffects(targetEffects.filterIndexed { position, _ -> position != index })
@@ -600,6 +606,14 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             if (position == index) effect.copy(filter = filter) else effect
         })
         finishEffectsChangeAfterIdle()
+    }
+
+    fun updateEffectMask(index: Int, mask: LayerMask?) {
+        require(index in targetEffects.indices) { "Effect index is out of bounds" }
+        if (targetEffects[index].mask == mask) return
+        setTargetEffects(targetEffects.mapIndexed { position, effect ->
+            if (position == index) effect.copy(mask = mask) else effect
+        })
     }
 
     fun beginEffectsChange() {
@@ -978,6 +992,24 @@ class MarkupLayersComponent @AssistedInject internal constructor(
                     outputHeight = result.height
                 )
             }
+            val transformedBaseEffects = _baseEffects.value.map { effect ->
+                effect.mask?.let { m ->
+                    effect.copy(
+                        mask = LayerBaseRemap.remapMask(
+                            mask = m,
+                            oldWidth = oldSize.width,
+                            oldHeight = oldSize.height,
+                            rotationSteps = steps,
+                            freeRotation = freeRotation,
+                            flipHorizontal = flipHorizontal,
+                            flipVertical = flipVertical,
+                            cropRect = cropRect,
+                            outputWidth = result.width,
+                            outputHeight = result.height
+                        )
+                    )
+                } ?: effect
+            }
             ensureActive()
             history.snapshot(_layers.value)
             _uri.value = path.toUri()
@@ -986,6 +1018,7 @@ class MarkupLayersComponent @AssistedInject internal constructor(
             exportController.applyFormat(ImageFormat.Png.Lossless.toExportFormat())
             _layers.value = transformedLayers
             _baseMask.value = transformedMask
+            _baseEffects.value = transformedBaseEffects
             _baseTransforms.update {
                 it + BaseTransformSpec(
                     rotationSteps = steps,
@@ -2499,7 +2532,8 @@ class MarkupLayersComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             initialUri: Uri?,
-            handoffId: String?,
+            @Assisted("handoffId") handoffId: String?,
+            @Assisted("initialTab") initialTab: String?,
             onGoBack: () -> Unit,
             onNavigate: (Screen) -> Unit,
         ): MarkupLayersComponent

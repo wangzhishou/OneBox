@@ -249,4 +249,8 @@
     <string name="markup_text_tab_layout">レイアウト</string>
     <string name="markup_text_tab_effects">エフェクト</string>
     <string name="markup_layer_tab_properties">プロパティ</string>
+    <string name="studio_effect_mask_title">フィルターマスク</string>
+    <string name="studio_effect_mask_add">部分マスク</string>
+    <string name="studio_effect_mask_active">マスク適用中</string>
+    <string name="markup_filter_stack_mode">重ねがけモード</string>
 </resources>

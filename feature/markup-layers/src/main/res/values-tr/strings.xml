@@ -249,4 +249,8 @@
     <string name="markup_text_tab_layout">Düzen</string>
     <string name="markup_text_tab_effects">Efektler</string>
     <string name="markup_layer_tab_properties">Özellikler</string>
+    <string name="studio_effect_mask_title">Filtre Maskesi</string>
+    <string name="studio_effect_mask_add">Yerel Maske</string>
+    <string name="studio_effect_mask_active">Maskeli</string>
+    <string name="markup_filter_stack_mode">Filtreleri üst üste ekle</string>
 </resources>

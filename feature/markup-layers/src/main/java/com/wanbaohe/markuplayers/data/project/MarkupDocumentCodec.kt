@@ -458,14 +458,20 @@ private fun encodeType(type: LayerType): JsonObject = when (type) {
     }
 
     private fun encodeEffect(effect: LayerEffect) = obj(
-        "filter" to encodeFilter(effect.filter), "strength" to json(effect.strength)
+        "filter" to encodeFilter(effect.filter),
+        "strength" to json(effect.strength),
+        "mask" to nullable(effect.mask, ::encodeMask)
     )
 
     private fun decodeEffect(element: JsonElement): LayerEffect {
-        val value = element.objectWith("filter", "strength")
+        val value = element.objectWithOptional(
+            required = arrayOf("filter", "strength"),
+            optional = setOf("mask")
+        )
         return LayerEffect(
             filter = decodeFilter(value.getValue("filter")),
             strength = value.float("strength").unitRange("Effect strength"),
+            mask = value["mask"]?.takeIf { it != JsonNull }?.let(::decodeMask)
         )
     }
 

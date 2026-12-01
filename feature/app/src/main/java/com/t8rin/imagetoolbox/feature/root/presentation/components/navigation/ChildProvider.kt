@@ -78,7 +78,6 @@ import com.t8rin.imagetoolbox.feature.delete_exif.presentation.screenLogic.Delet
 import com.t8rin.imagetoolbox.feature.document_scanner.presentation.screenLogic.DocumentScannerComponent
 import com.t8rin.imagetoolbox.feature.draw.presentation.screenLogic.DrawComponent
 import com.t8rin.imagetoolbox.feature.edit_exif.presentation.screenLogic.EditExifComponent
-import com.t8rin.imagetoolbox.feature.filters.presentation.screenLogic.FiltersComponent
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.screenLogic.FormatConversionComponent
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
 import com.wanbaohe.gradientmaker.presentation.screenLogic.GradientMakerComponent
@@ -108,7 +107,6 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.DocumentScanner
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Draw
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.EditExif
-import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Filter
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.FormatConversion
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.GifTools
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.GradientMaker
@@ -239,6 +237,16 @@ class ChildProvider @Inject constructor(
             is Screen.Settings -> Screen.Profile()
 
             Screen.Main, Screen.App -> Screen.NewApp()
+
+            // Filter：独立滤镜制作页已整合进图片创作（MarkupLayers），直达滤镜 Tab
+            is Screen.Filter -> Screen.MarkupLayers(
+                uri = when (val type = config.type) {
+                    is Screen.Filter.Type.Basic -> type.uris?.firstOrNull()
+                    is Screen.Filter.Type.Masking -> type.uri
+                    null -> null
+                },
+                initialTab = "filter",
+            )
 
             else -> config
         }
@@ -376,15 +384,6 @@ class ChildProvider @Inject constructor(
             imageFactories.get().drawComponentFactory(
                 componentContext = componentContext,
                 initialUri = config.uri,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo
-            )
-        )
-
-        is Screen.Filter -> Filter(
-            imageFactories.get().filtersComponentFactory(
-                componentContext = componentContext,
-                initialType = config.type,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )
@@ -632,6 +631,7 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 initialUri = config.uri,
                 handoffId = config.handoffId,
+                initialTab = config.initialTab,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )

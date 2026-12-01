@@ -265,4 +265,8 @@
     <string name="markup_text_tab_layout">लेआउट</string>
     <string name="markup_text_tab_effects">इफ़ेक्ट्स</string>
     <string name="markup_layer_tab_properties">प्रॉपर्टीज़</string>
+    <string name="studio_effect_mask_title">फ़िल्टर मास्क</string>
+    <string name="studio_effect_mask_add">लोकल मास्क</string>
+    <string name="studio_effect_mask_active">मास्क लगा है</string>
+    <string name="markup_filter_stack_mode">फ़िल्टर स्टैक करें</string>
 </resources>
