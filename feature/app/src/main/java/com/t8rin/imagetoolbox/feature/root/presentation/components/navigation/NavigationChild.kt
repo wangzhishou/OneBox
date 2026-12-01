@@ -135,8 +135,6 @@ import com.t8rin.imagetoolbox.feature.draw.presentation.DrawContent
 import com.t8rin.imagetoolbox.feature.draw.presentation.screenLogic.DrawComponent
 import com.t8rin.imagetoolbox.feature.edit_exif.presentation.EditExifContent
 import com.t8rin.imagetoolbox.feature.edit_exif.presentation.screenLogic.EditExifComponent
-import com.t8rin.imagetoolbox.feature.filters.presentation.FiltersContent
-import com.t8rin.imagetoolbox.feature.filters.presentation.screenLogic.FiltersComponent
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.FormatConversionContent
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.screenLogic.FormatConversionComponent
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.GifToolsContent
@@ -344,11 +342,6 @@ sealed interface NavigationChild {
     class Draw(private val component: DrawComponent) : NavigationChild {
         @Composable
         override fun Content() = DrawContent(component)
-    }
-
-    class Filter(private val component: FiltersComponent) : NavigationChild {
-        @Composable
-        override fun Content() = FiltersContent(component)
     }
 
     class FormatConversion(private val component: FormatConversionComponent) : NavigationChild {

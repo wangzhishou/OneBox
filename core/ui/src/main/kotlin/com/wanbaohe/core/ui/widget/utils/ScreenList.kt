@@ -112,13 +112,7 @@ internal fun List<Uri>.screenList(
                 Screen.FormatConversion(uris),
                 Screen.WeightResize(uris),
                 Screen.Crop(uris.firstOrNull()),
-                Screen.Filter(
-                    type = Screen.Filter.Type.Basic(uris)
-                ),
                 Screen.Draw(uris.firstOrNull()),
-                Screen.Filter(
-                    type = Screen.Filter.Type.Masking(uris.firstOrNull())
-                ),
                 Screen.MarkupLayers(uris.firstOrNull()),
                 Screen.Watermarking(uris),
                 Screen.ImageStitching(uris),
@@ -168,9 +162,6 @@ internal fun List<Uri>.screenList(
                 Screen.ResizeAndConvert(uris),
                 Screen.WeightResize(uris),
                 Screen.FormatConversion(uris),
-                Screen.Filter(
-                    type = Screen.Filter.Type.Basic(uris)
-                ),
             ).apply {
                 add(Screen.ImageStitching(uris))
                 add(Screen.PdfTools(Screen.PdfTools.Type.ImagesToPdf(uris)))

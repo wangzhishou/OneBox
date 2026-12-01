@@ -62,8 +62,8 @@ import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.export.targetDimensions
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
-import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheet
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.wanbaohe.core.ui.utils.helper.ProvideFilterPreview
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.utils.fileSize
 import com.wanbaohe.base.ui.button.CancelButton
@@ -107,6 +107,7 @@ import com.wanbaohe.markuplayers.presentation.tools.ai.AiToolPanel
 import com.wanbaohe.markuplayers.presentation.tools.crop.CropToolScreen
 import com.wanbaohe.markuplayers.presentation.tools.effects.EffectsToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.filter.FilterPanel
+import com.wanbaohe.markuplayers.presentation.tools.mask.EffectMaskSheet
 import com.wanbaohe.markuplayers.presentation.tools.mask.MaskToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.shape.ShapeToolSheet
 
@@ -134,9 +135,10 @@ fun EditorScaffold(
     var showLayersSheet by rememberSaveable { mutableStateOf(false) }
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showShapeSheet by rememberSaveable { mutableStateOf(false) }
-    var showFullFilterSheet by rememberSaveable { mutableStateOf(false) }
     var showEffectsSheet by rememberSaveable { mutableStateOf(false) }
     var showMaskSheet by rememberSaveable { mutableStateOf(false) }
+    var editingEffectMaskIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    var filterAppendMode by rememberSaveable { mutableStateOf(false) }
     var showCanvasBackgroundSheet by rememberSaveable { mutableStateOf(false) }
     var showRecipeSheet by rememberSaveable { mutableStateOf(false) }
     // 调色面板:左侧工具栏「调色」入口驱动(已不从底部 Tab 派生)
@@ -151,7 +153,9 @@ fun EditorScaffold(
     // 底部 Tab 单一工作态:任一时刻至多一个 Tab 高亮(高亮即「当前工作态」)。
     // basic=左侧工具栏、layers=浮动图层面板、filter=滤镜横滚面板、adjust/ai=对应 Sheet;
     // 再点当前 Tab 或 Sheet dismiss 即清除(同时收起对应面板/Sheet)
-    var activeBottomTab by rememberSaveable { mutableStateOf<String?>(EditorTools.ID_BASIC) }
+    var activeBottomTab by rememberSaveable {
+        mutableStateOf<String?>(component.initialTab ?: EditorTools.ID_BASIC)
+    }
     val wideLayout = LocalConfiguration.current.screenWidthDp >= 840
     val sideBarVisible = activeBottomTab == EditorTools.ID_BASIC
     val layersPanelVisible = wideLayout && activeBottomTab == EditorTools.ID_LAYERS
@@ -455,10 +459,12 @@ fun EditorScaffold(
                                 when (tabId) {
                                     EditorTools.ID_FILTER -> FilterPanel(
                                         component = component,
-                                        onOpenFullCatalog = { showFullFilterSheet = true },
+                                        appendMode = filterAppendMode,
+                                        onAppendModeChange = { filterAppendMode = it },
                                         onOpenEffects = { showEffectsSheet = true },
-                                        onRequestRasterize = { layerId, filter ->
-                                            pendingRasterize = RasterizeRequest(layerId, filter, append = false)
+                                        onOpenEffectMask = { idx -> editingEffectMaskIndex = idx },
+                                        onRequestRasterize = { layerId, filters, append ->
+                                            pendingRasterize = RasterizeRequest(layerId, filters, append = append)
                                         },
                                     )
 
@@ -604,7 +610,12 @@ fun EditorScaffold(
         onDismiss = { showEffectsSheet = false },
         onAddEffect = {
             showEffectsSheet = false
-            showFullFilterSheet = true
+            filterAppendMode = true
+            activeBottomTab = EditorTools.ID_FILTER
+        },
+        onEditEffectMask = { idx ->
+            showEffectsSheet = false
+            editingEffectMaskIndex = idx
         }
     )
     MaskToolSheet(
@@ -615,27 +626,15 @@ fun EditorScaffold(
             if (component.activeToolId == EditorTools.ID_MASK) component.setActiveTool(null)
         }
     )
-
-    val addPickedEffect: (UiFilter<*>) -> Unit = { filter ->
-        val vector = component.rasterizeRequiredLayer
-        if (vector != null) {
-            pendingRasterize = RasterizeRequest(vector.id, filter, append = true)
-        } else {
-            component.addEffect(filter)
-            showEffectsSheet = true
-        }
-        showFullFilterSheet = false
+    editingEffectMaskIndex?.let { effectIdx ->
+        EffectMaskSheet(
+            visible = true,
+            effectIndex = effectIdx,
+            component = component,
+            onDismiss = { editingEffectMaskIndex = null }
+        )
     }
-    AddFiltersSheet(
-        component = component.addFiltersSheetComponent,
-        filterTemplateCreationSheetComponent = component.filterTemplateCreationSheetComponent,
-        visible = showFullFilterSheet,
-        onDismiss = { showFullFilterSheet = false },
-        previewBitmap = component.displayBitmap,
-        onFilterPicked = addPickedEffect,
-        onFilterPickedWithParams = addPickedEffect,
-        canAddTemplates = false
-    )
+    ProvideFilterPreview(component.bitmap)
 
 
 
@@ -659,9 +658,11 @@ fun EditorScaffold(
                     pendingRasterize = null
                     component.rasterizeLayer(request.layerId) {
                         if (request.append) {
-                            component.addEffect(request.filter)
+                            component.addEffects(request.filters)
                             showEffectsSheet = true
-                        } else component.selectFilter(request.filter)
+                        } else {
+                            request.filters.firstOrNull()?.let { component.selectFilter(it) }
+                        }
                     }
                 }
             )
@@ -828,7 +829,7 @@ fun EditorScaffold(
 
 private data class RasterizeRequest(
     val layerId: String,
-    val filter: UiFilter<*>,
+    val filters: List<UiFilter<*>>,
     val append: Boolean,
 )
 

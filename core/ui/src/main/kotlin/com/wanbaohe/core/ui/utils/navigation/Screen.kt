@@ -922,6 +922,7 @@ sealed class Screen(
     data class MarkupLayers(
         val uri: Uri? = null,
         val handoffId: String? = null,
+        val initialTab: String? = null,
     ) : Screen(
         id = 34,
         title = R.string.markup_layers,

@@ -737,6 +737,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                         )
                     )
                 }
+                "Filter", "filter" -> return Filter()
                 else -> {
                     return entries.find {
                         it.simpleName().equals(path, ignoreCase = true)
@@ -799,7 +800,6 @@ internal object ScreenConstantsImpl : ScreenConstants {
             ),
             ScreenGroup(
                 entries = listOf(
-                    Filter(),
                     Draw(),
                     MarkupLayers(),
                     TextCard(),

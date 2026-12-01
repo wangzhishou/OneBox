@@ -228,4 +228,8 @@
     <string name="markup_text_tab_layout">排版</string>
     <string name="markup_text_tab_effects">特效</string>
     <string name="markup_layer_tab_properties">屬性</string>
+    <string name="studio_effect_mask_title">局部濾鏡遮罩</string>
+    <string name="studio_effect_mask_add">局部遮罩</string>
+    <string name="studio_effect_mask_active">已加遮罩</string>
+    <string name="markup_filter_stack_mode">疊加模式</string>
 </resources>

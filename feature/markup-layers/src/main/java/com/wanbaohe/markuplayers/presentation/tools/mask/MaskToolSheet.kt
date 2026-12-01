@@ -95,11 +95,54 @@ fun MaskToolSheet(
     component: MarkupLayersComponent,
     onDismiss: () -> Unit,
 ) {
+    MaskEditorSheet(
+        visible = visible,
+        title = stringResource(R.string.studio_mask),
+        initialMask = component.targetMask,
+        component = component,
+        showTargetSelector = true,
+        onApply = component::updateTargetMask,
+        onRemove = { component.updateTargetMask(null) },
+        onDismiss = onDismiss,
+    )
+}
+
+/** 局部滤镜蒙版编辑弹窗：复用同一套矩形/画笔/橡皮/羽化/反选交互，仅作用于指定滤镜效果。 */
+@Composable
+fun EffectMaskSheet(
+    visible: Boolean,
+    effectIndex: Int,
+    component: MarkupLayersComponent,
+    onDismiss: () -> Unit,
+) {
+    val effect = component.targetEffects.getOrNull(effectIndex) ?: return
+    MaskEditorSheet(
+        visible = visible,
+        title = stringResource(R.string.studio_effect_mask_title),
+        initialMask = effect.mask,
+        component = component,
+        showTargetSelector = false,
+        onApply = { mask -> component.updateEffectMask(effectIndex, mask) },
+        onRemove = { component.updateEffectMask(effectIndex, null) },
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun MaskEditorSheet(
+    visible: Boolean,
+    title: String,
+    initialMask: LayerMask?,
+    component: MarkupLayersComponent,
+    showTargetSelector: Boolean,
+    onApply: (LayerMask) -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     if (!visible) return
     val candidateLayerId = remember { component.selectedLayerId }
     val targetId = component.selectedLayerId
-    val initialMask = component.targetMask
-    var draft by remember(targetId) { mutableStateOf(initialMask ?: LayerMask()) }
+    var draft by remember(targetId, initialMask) { mutableStateOf(initialMask ?: LayerMask()) }
     var mode by remember(targetId) {
         mutableStateOf(if (initialMask?.strokes?.isNotEmpty() == true) MaskMode.Brush else MaskMode.Rectangle)
     }
@@ -146,7 +189,7 @@ fun MaskToolSheet(
         onDismiss = { onDismiss() },
         sheetContent = {
             SheetHeader(
-                title = stringResource(R.string.studio_mask),
+                title = title,
                 onClose = onDismiss
             )
             Column(
@@ -154,11 +197,13 @@ fun MaskToolSheet(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                     .navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                EditorTargetSelector(
-                    component = component,
-                    candidateLayerId = candidateLayerId,
-                    enabled = !component.isImageLoading
-                )
+                if (showTargetSelector) {
+                    EditorTargetSelector(
+                        component = component,
+                        candidateLayerId = candidateLayerId,
+                        enabled = !component.isImageLoading
+                    )
+                }
                 when {
                     !component.canMaskTarget -> Text(
                         text = stringResource(R.string.studio_mask_unavailable),
@@ -287,7 +332,7 @@ fun MaskToolSheet(
                             TextButton(
                                 enabled = initialMask != null,
                                 onClick = {
-                                    component.updateTargetMask(null)
+                                    onRemove()
                                     onDismiss()
                                 }
                             ) { Text(stringResource(R.string.studio_mask_remove)) }
@@ -313,7 +358,7 @@ fun MaskToolSheet(
                         text = stringResource(R.string.studio_mask_done),
                         enabled = enabled && bitmap != null && alphaPreview != null && !previewFailed,
                         onClick = {
-                            component.updateTargetMask(draft)
+                            onApply(draft)
                             onDismiss()
                         },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp)

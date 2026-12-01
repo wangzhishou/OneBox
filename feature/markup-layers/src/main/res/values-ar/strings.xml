@@ -230,4 +230,8 @@
     <string name="markup_text_tab_layout">التنسيق</string>
     <string name="markup_text_tab_effects">التأثيرات</string>
     <string name="markup_layer_tab_properties">الخصائص</string>
+    <string name="studio_effect_mask_title">قناع الفلتر</string>
+    <string name="studio_effect_mask_add">قناع موضعي</string>
+    <string name="studio_effect_mask_active">مقنّع</string>
+    <string name="markup_filter_stack_mode">تكديس الفلاتر</string>
 </resources>

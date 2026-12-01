@@ -68,6 +68,7 @@ class LayerEffectsProcessor @Inject constructor(
         try {
             effects.forEach { effect ->
                 currentCoroutineContext().ensureActive()
+                if (!effect.filter.isVisible || effect.strength <= 0f) return@forEach
                 // Keep the original independent even if a transformation mutates its input.
                 val input = checkNotNull(current.copy(Bitmap.Config.ARGB_8888, true)) {
                     "Cannot copy layer content for an effect"
@@ -94,10 +95,16 @@ class LayerEffectsProcessor @Inject constructor(
                         recycleIntermediate(filtered, input, image)
                         filtered = software
                     }
-                    val next = if (effect.strength == 1f) {
-                        filtered
-                    } else {
-                        blendStrength(current, filtered, effect.strength)
+                    val effectMask = effect.mask
+                    val next = when {
+                        effectMask != null -> blendStrengthWithMask(
+                            original = current,
+                            filtered = filtered,
+                            strength = effect.strength,
+                            mask = effectMask
+                        )
+                        effect.strength == 1f -> filtered
+                        else -> blendStrength(current, filtered, effect.strength)
                     }
                     if (ownsCurrent) recycleIntermediate(current, next, image)
                     current = next
@@ -174,6 +181,58 @@ class LayerEffectsProcessor @Inject constructor(
                 filtered.getPixels(after, 0, width, 0, y, width, rows)
                 for (i in 0 until count) {
                     before[i] = interpolateEffectPixel(before[i], after[i], strength)
+                }
+                output.setPixels(before, 0, width, 0, y, width, rows)
+                y += rows
+            }
+            completed = true
+            return output
+        } finally {
+            if (!completed) output.recycle()
+        }
+    }
+
+    /**
+     * 局部滤镜蒙版混合：仅在 [mask] 选区内按 strength * (maskAlpha / 255f) 混入滤镜结果，
+     * 选区外完整保留原图像素（区别于 [clipAlpha] 的图层透明裁剪）。
+     */
+    private suspend fun blendStrengthWithMask(
+        original: Bitmap,
+        filtered: Bitmap,
+        strength: Float,
+        mask: LayerMask,
+    ): Bitmap {
+        val width = original.width
+        val height = original.height
+        require(width.toLong() * height <= Int.MAX_VALUE) { "Effect mask dimensions are too large" }
+        val alpha = rasterMask(mask, width, height)
+        val featherRadius = if (mask.feather > 0f) {
+            (mask.feather.coerceAtMost(LayerMask.MaxFeather) * min(width, height)).roundToInt()
+        } else 0
+        if (featherRadius > 0) {
+            featherLayerMaskAlpha(alpha, width, height, featherRadius)
+        }
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val chunkRows = minOf(height, PIXEL_CHUNK_ROWS)
+        val before = IntArray(width * chunkRows)
+        val after = IntArray(width * chunkRows)
+        var completed = false
+        try {
+            var y = 0
+            while (y < height) {
+                currentCoroutineContext().ensureActive()
+                val rows = minOf(chunkRows, height - y)
+                val count = width * rows
+                original.getPixels(before, 0, width, 0, y, width, rows)
+                filtered.getPixels(after, 0, width, 0, y, width, rows)
+                val alphaOffset = y * width
+                for (i in 0 until count) {
+                    val maskAlpha = alpha[alphaOffset + i].toInt() and 255
+                    if (maskAlpha > 0) {
+                        val effective = strength * (maskAlpha / 255f)
+                        before[i] = if (effective >= 1f) after[i]
+                        else interpolateEffectPixel(before[i], after[i], effective)
+                    }
                 }
                 output.setPixels(before, 0, width, 0, y, width, rows)
                 y += rows

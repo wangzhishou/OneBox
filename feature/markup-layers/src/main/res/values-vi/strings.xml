@@ -230,4 +230,8 @@
     <string name="markup_text_tab_layout">Bố cục</string>
     <string name="markup_text_tab_effects">Hiệu ứng</string>
     <string name="markup_layer_tab_properties">Thuộc tính</string>
+    <string name="studio_effect_mask_title">Mặt nạ bộ lọc</string>
+    <string name="studio_effect_mask_add">Mặt nạ cục bộ</string>
+    <string name="studio_effect_mask_active">Đã có mặt nạ</string>
+    <string name="markup_filter_stack_mode">Xếp chồng bộ lọc</string>
 </resources>

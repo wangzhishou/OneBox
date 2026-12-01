@@ -249,4 +249,8 @@
     <string name="markup_text_tab_layout">Макет</string>
     <string name="markup_text_tab_effects">Эффекты</string>
     <string name="markup_layer_tab_properties">Свойства</string>
+    <string name="studio_effect_mask_title">Маска фильтра</string>
+    <string name="studio_effect_mask_add">Локальная маска</string>
+    <string name="studio_effect_mask_active">С маской</string>
+    <string name="markup_filter_stack_mode">Стек фильтров</string>
 </resources>
