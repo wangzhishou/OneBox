@@ -489,7 +489,7 @@
 
     <!-- On-device model management -->
     <string name="local_models_recommended_section">Recommended</string>
-    <string name="local_models_recommended_supporting">Download a model file to chat entirely on this device. No sign-in or points required.</string>
+    <string name="local_models_recommended_supporting">Download models for offline chat, translation, and image creation on this device.</string>
     <string name="local_models_downloaded_section">Downloaded</string>
     <string name="local_models_downloaded_supporting">Model files stored on this device. Set one as the chat model or delete it.</string>
     <string name="local_models_import_section">Import from File</string>
@@ -502,6 +502,8 @@
     <string name="local_model_gemma3_desc">Google\'s lightweight open model, good at English chat and summaries.</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Tencent\'s open translation model for 33 languages. Works offline in the translator.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">On-device subject cutout for image creation. Works offline after download.</string>
     <string name="local_models_download">Download</string>
     <string name="local_models_retry">Retry</string>
     <string name="local_models_cancel">Cancel</string>

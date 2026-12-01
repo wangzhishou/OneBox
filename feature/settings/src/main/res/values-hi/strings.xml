@@ -417,7 +417,7 @@
     <string name="skill_usage_regular">नियमित उपयोग</string>
     <string name="skill_usage_high">अधिक उपयोग</string>
     <string name="local_models_recommended_section">अनुशंसित</string>
-    <string name="local_models_recommended_supporting">पूरी तरह इसी डिवाइस पर चैट करने के लिए मॉडल फ़ाइल डाउनलोड करें। साइन-इन या पॉइंट्स की ज़रूरत नहीं।</string>
+    <string name="local_models_recommended_supporting">इस डिवाइस पर चैट, अनुवाद और इमेज बनाने की सुविधाओं को ऑफ़लाइन इस्तेमाल करने के लिए मॉडल डाउनलोड करें।</string>
     <string name="local_models_downloaded_section">डाउनलोड किए गए</string>
     <string name="local_models_downloaded_supporting">इसी डिवाइस पर रखी मॉडल फ़ाइलें। किसी एक को चैट मॉडल बनाएँ या हटा दें।</string>
     <string name="local_models_import_section">फ़ाइल से आयात करें</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">सेवा पहचानकर्ता पहले से उपयोग में है, इसे स्वचालित रूप से 「%1$s」 में बदल दिया गया है, कृपया जाँच कर सहेजें</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">33 भाषाओं के लिए Tencent का ओपन अनुवाद मॉडल। डाउनलोड के बाद अनुवादक में ऑफ़लाइन काम करता है।</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">इमेज बनाने में विषय को सटीक रूप से कटआउट करने वाला ऑन-डिवाइस मॉडल। डाउनलोड के बाद ऑफ़लाइन काम करता है।</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">डिफ़ॉल्ट</string>
     <string name="tts_voice_trait_zh_female">चीनी, महिला</string>

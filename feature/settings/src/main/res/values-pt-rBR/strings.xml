@@ -417,7 +417,7 @@
     <string name="skill_usage_regular">USO REGULAR</string>
     <string name="skill_usage_high">USO ALTO</string>
     <string name="local_models_recommended_section">Recomendado</string>
-    <string name="local_models_recommended_supporting">Baixe um arquivo de modelo para conversar totalmente neste dispositivo. Não é preciso entrar nem usar pontos.</string>
+    <string name="local_models_recommended_supporting">Transfira modelos para usar conversas, tradução e criação de imagens offline neste dispositivo.</string>
     <string name="local_models_downloaded_section">Baixados</string>
     <string name="local_models_downloaded_supporting">Arquivos de modelo armazenados neste dispositivo. Defina um como modelo de chat ou exclua-o.</string>
     <string name="local_models_import_section">Importar de Arquivo</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">O identificador de serviço já está em uso e foi alterado automaticamente para \"%1$s\". Verifique e salve.</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Modelo de tradução aberto da Tencent para 33 idiomas. Funciona offline no tradutor após o download.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Modelo no dispositivo para recortar o elemento principal com precisão na criação de imagens. Funciona offline após a transferência.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">Padrão</string>
     <string name="tts_voice_trait_zh_female">Chinês, feminino</string>

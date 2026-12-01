@@ -415,7 +415,7 @@
     <string name="skill_usage_regular">استخدام منتظم</string>
     <string name="skill_usage_high">استخدام مرتفع</string>
     <string name="local_models_recommended_section">موصى بها</string>
-    <string name="local_models_recommended_supporting">نزّل ملف نموذج للدردشة على هذا الجهاز بالكامل. لا حاجة لتسجيل الدخول أو النقاط.</string>
+    <string name="local_models_recommended_supporting">نزّل النماذج لاستخدام الدردشة والترجمة وإنشاء الصور دون اتصال على هذا الجهاز.</string>
     <string name="local_models_downloaded_section">المُنزَّلة</string>
     <string name="local_models_downloaded_supporting">ملفات النماذج المخزّنة على هذا الجهاز. عيّن أحدها كنموذج للدردشة أو احذفه.</string>
     <string name="local_models_import_section">استيراد من ملف</string>
@@ -478,6 +478,8 @@
     <string name="ai_engine_import_success_renamed">معرّف الخدمة مستخدم بالفعل، تم تغييره تلقائياً إلى «%1$s»، يرجى المراجعة ثم الحفظ</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">نموذج ترجمة مفتوح المصدر من Tencent يدعم 33 لغة، ويعمل دون اتصال في أداة الترجمة بعد تنزيله.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">نموذج مدمج لقص موضوع الصور بدقة عند إنشائها، ويعمل دون اتصال بعد تنزيله.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">افتراضي</string>
     <string name="tts_voice_trait_zh_female">صينية، أنثى</string>

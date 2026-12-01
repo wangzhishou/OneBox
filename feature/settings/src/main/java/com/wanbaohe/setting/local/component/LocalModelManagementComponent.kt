@@ -35,7 +35,9 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AiWorkingModelSlot
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.remote.AiEngineConfig
+import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.settings.R
@@ -56,6 +58,7 @@ data class LocalModelFile(
     val sizeBytes: Long,
 ) {
     val modelName: String get() = fileName.substringBeforeLast('.')
+    val supportsChat: Boolean get() = fileName.endsWith(".litertlm")
 }
 
 data class ModelDownloadUiState(
@@ -82,6 +85,10 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    private val cutoutModel = LocalCutoutModel.resolve(
+        RemoteConfigStorage.getRemoteConfig().litertCutoutModel
+    )
+
     // Gemma 优先使用 GPU；Qwen3-0.6B 在部分 Adreno 设备会回退 CPU。
     val recommendedModels: List<RecommendedLocalModel> = listOf(
         RecommendedLocalModel(
@@ -105,6 +112,13 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             url = LocalTranslationModel.DEFAULT_DOWNLOAD_URL,
             sizeLabel = "~1.83GB",
         ),
+        RecommendedLocalModel(
+            displayNameRes = R.string.local_model_cutout_name,
+            descriptionRes = R.string.local_model_cutout_desc,
+            fileName = cutoutModel.fileName,
+            url = cutoutModel.downloadUrl,
+            sizeLabel = "~84MB",
+        ),
     )
 
     private val _downloadedModels = MutableStateFlow<List<LocalModelFile>>(emptyList())
@@ -112,6 +126,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
 
     private val _downloadStates = MutableStateFlow<Map<String, ModelDownloadUiState>>(emptyMap())
     val downloadStates: StateFlow<Map<String, ModelDownloadUiState>> = _downloadStates.asStateFlow()
+    private var observedDownloadStates: Map<String, LocalModelDownloadState> = emptyMap()
 
     private val _isImporting = MutableStateFlow(false)
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
@@ -128,10 +143,13 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
         refreshDownloadedModels()
         componentScope.launch {
             localModelRepository.downloads.collect { states ->
-                val hasCompletedModel = recommendedModels.any { model ->
-                    _downloadStates.value[model.fileName]?.isDownloading == true &&
-                        states[model.fileName] is LocalModelDownloadState.Success
+                val shouldRefreshInstalledModels = recommendedModels.any { model ->
+                    val current = states[model.fileName]
+                    val previous = observedDownloadStates[model.fileName]
+                    current != previous &&
+                        (current is LocalModelDownloadState.Success || current is LocalModelDownloadState.Failed)
                 }
+                observedDownloadStates = states
                 _downloadStates.value = recommendedModels.mapNotNull { model ->
                     val state = when (val download = states[model.fileName]) {
                         is LocalModelDownloadState.Running -> ModelDownloadUiState(
@@ -144,7 +162,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                     }
                     state?.let { model.fileName to it }
                 }.toMap()
-                if (hasCompletedModel) updateDownloadedModels()
+                if (shouldRefreshInstalledModels) updateDownloadedModels()
             }
         }
     }
@@ -201,9 +219,10 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                 withContext(uiDispatcher) { onComplete(false, false) }
                 return@launch
             }
-            removeLocalModelRecord(model)
+            if (model.supportsChat) removeLocalModelRecord(model)
             val current = aiEngineManager.getCurrentAiEngine()
-            val reverted = current.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE &&
+            val reverted = model.supportsChat &&
+                current.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE &&
                 current.model.name.equals(model.modelName, ignoreCase = true)
             if (reverted) {
                 val fallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.DEFAULT).engineName

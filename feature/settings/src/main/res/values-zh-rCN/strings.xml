@@ -489,7 +489,7 @@
 
     <!-- 本地模型管理 -->
     <string name="local_models_recommended_section">推荐下载</string>
-    <string name="local_models_recommended_supporting">下载模型文件后即可完全在本机离线聊天，无需登录、不消耗积分。</string>
+    <string name="local_models_recommended_supporting">下载模型后即可在本机离线使用聊天、翻译和图片创作功能。</string>
     <string name="local_models_downloaded_section">已下载</string>
     <string name="local_models_downloaded_supporting">保存在本机的模型文件，可设为聊天模型或删除。</string>
     <string name="local_models_import_section">从文件导入</string>
@@ -502,6 +502,8 @@
     <string name="local_model_gemma3_desc">谷歌轻量开源模型，擅长英文对话与总结。</string>
     <string name="local_model_hy_mt2_name">腾讯混元 Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">腾讯开源的 33 语种翻译模型，下载后可在翻译功能中完全离线使用。</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">用于图片创作的端侧主体精抠模型，下载后可离线使用。</string>
     <string name="local_models_download">下载</string>
     <string name="local_models_retry">重试</string>
     <string name="local_models_cancel">取消</string>

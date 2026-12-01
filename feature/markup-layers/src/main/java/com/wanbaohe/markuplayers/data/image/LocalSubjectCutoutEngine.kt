@@ -48,7 +48,7 @@ interface SubjectCutoutEngine {
 
 /**
  * 端侧双引擎离线主体抠图：
- * 1. 优先使用按需下载的 ONNX U²-Net-P 神经网络模型（~4.7 MB，人像/发丝/物体通用精抠）；
+ * 1. 优先使用按需下载的 LiteRT U²-Net FP16 神经网络模型（~84 MB，人像/发丝/物体通用精抠）；
  * 2. 若模型尚未下载、用户指定了自定义 ROI 或推理异常，自动无缝回退至 OpenCV 原生 GrabCut。
  */
 @Singleton

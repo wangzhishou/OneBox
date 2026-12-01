@@ -23,10 +23,12 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
+import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
 import com.shifenmiao.network.downloader.BackgroundDownloadRequest
 import com.shifenmiao.network.downloader.BackgroundDownloadService
 import com.shifenmiao.network.downloader.BackgroundDownloadState
+import com.shifenmiao.network.downloader.DOWNLOAD_METADATA_SUFFIX
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.AppStorageRegistry
@@ -48,7 +50,6 @@ class DefaultLocalModelRepository @Inject constructor(
     private val storageRegistry: AppStorageRegistry,
 ) : LocalModelRepository {
     private val capabilities = OnDeviceAiCapabilities.fromFlavor()
-    private val modelsDir: File get() = storageRegistry.dir(StorageDirectory.LLM_MODELS)
 
     override val downloads: Flow<Map<String, LocalModelDownloadState>> =
         backgroundDownloadService.downloads.map { states ->
@@ -73,12 +74,17 @@ class DefaultLocalModelRepository @Inject constructor(
     override suspend fun listInstalledModels(): List<LocalModelFileInfo> =
         withContext(dispatchersHolder.ioDispatcher) {
             if (!capabilities.isLocalModelManagementSupported) return@withContext emptyList()
-            val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
-            dir.listFiles()
+            val llmDir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
+            val cutoutDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
+            val llmModels = llmDir.listFiles()
                 ?.filter { it.isFile && it.extension == MODEL_EXTENSION }
-                ?.sortedBy { it.name.lowercase() }
-                ?.mapNotNull { it.toFileInfo() }
                 .orEmpty()
+            val cutoutModels = cutoutDir.listFiles()
+                ?.filter { it.isFile && it.extension == CUTOUT_MODEL_EXTENSION }
+                .orEmpty()
+            (llmModels + cutoutModels)
+                .sortedBy { it.name.lowercase() }
+                .mapNotNull { it.toFileInfo() }
         }
 
     override fun findInstalledModel(modelName: String): LocalModelFileInfo? {
@@ -95,7 +101,7 @@ class DefaultLocalModelRepository @Inject constructor(
             BackgroundDownloadRequest(
                 id = modelDownloadId(fileName),
                 url = resolveDownloadUrl(fileName, defaultUrl),
-                destination = File(modelsDir, fileName),
+                destination = File(modelDirectory(fileName), fileName),
                 title = title,
             )
         )
@@ -123,6 +129,7 @@ class DefaultLocalModelRepository @Inject constructor(
                 input.use { source ->
                     destination.outputStream().use { target -> source.copyTo(target) }
                 }
+                File(destination.absolutePath + DOWNLOAD_METADATA_SUFFIX).delete()
                 LocalModelImportResult.Success
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -134,9 +141,16 @@ class DefaultLocalModelRepository @Inject constructor(
     override suspend fun deleteModel(fileName: String): Boolean =
         withContext(dispatchersHolder.ioDispatcher) {
             if (!capabilities.isLocalModelManagementSupported) return@withContext false
-            val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
+            val dir = storageRegistry.prepare(storageDirectory(fileName))
             val deleted = File(dir, fileName).delete()
-            if (deleted) clearInferenceCaches(fileName)
+            File(dir, "$fileName.part").delete()
+            File(dir, "$fileName.sha256").delete()
+            File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX").delete()
+            File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX.tmp").delete()
+            backgroundDownloadService.clear(modelDownloadId(fileName))
+            if (deleted && fileName.endsWith(".$MODEL_EXTENSION")) {
+                clearInferenceCaches(fileName)
+            }
             deleted
         }
 
@@ -146,7 +160,11 @@ class DefaultLocalModelRepository @Inject constructor(
             "gemma3-1b-it-int4.litertlm" -> config.localChatGemma3ModelUrl
             "Qwen3-0.6B.litertlm" -> config.localChatQwen3ModelUrl
             LocalTranslationModel.FILE_NAME -> config.localTranslationModelUrl
-            else -> null
+            else -> if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
+                LocalCutoutModel.resolve(config.litertCutoutModel).downloadUrl
+            } else {
+                null
+            }
         }
         return configuredUrl?.takeIf { it.isNotBlank() } ?: defaultUrl
     }
@@ -187,10 +205,25 @@ class DefaultLocalModelRepository @Inject constructor(
             )
         }
 
-    private fun modelDownloadId(fileName: String) = "$MODEL_DOWNLOAD_PREFIX$fileName"
+    private fun storageDirectory(fileName: String): StorageDirectory =
+        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
+            StorageDirectory.CUTOUT_MODELS
+        } else {
+            StorageDirectory.LLM_MODELS
+        }
+
+    private fun modelDirectory(fileName: String): File = storageRegistry.dir(storageDirectory(fileName))
+
+    private fun modelDownloadId(fileName: String) =
+        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
+            LocalCutoutModel.downloadId(fileName)
+        } else {
+            "$MODEL_DOWNLOAD_PREFIX$fileName"
+        }
 
     private companion object {
         const val MODEL_DOWNLOAD_PREFIX = "local-model:"
         const val MODEL_EXTENSION = "litertlm"
+        const val CUTOUT_MODEL_EXTENSION = "tflite"
     }
 }

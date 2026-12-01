@@ -397,7 +397,7 @@
     <string name="local_models_import_success">模型已匯入</string>
     <string name="local_models_import_supporting">從儲存空間選擇 .litertlm 模型檔案，複製到本機模型目錄。</string>
     <string name="local_models_recommended_section">推薦下載</string>
-    <string name="local_models_recommended_supporting">下載模型檔案後即可完全在本機離線聊天，無須登入、不消耗積分。</string>
+    <string name="local_models_recommended_supporting">下載模型後即可在本機離線使用聊天、翻譯和圖片創作功能。</string>
     <string name="local_models_retry">重試</string>
     <string name="local_models_set_as_chat_model">設為聊天模型</string>
     <string name="local_models_set_failed">切換聊天模型失敗</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">服務識別碼已被占用，已自動改為「%1$s」，請檢查後儲存</string>
     <string name="local_model_hy_mt2_name">騰訊混元 Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">騰訊開源的 33 語種翻譯模型，下載後可在翻譯功能中完全離線使用。</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">用於圖片創作的裝置端主體精去背模型，下載後可離線使用。</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">預設</string>
     <string name="tts_voice_trait_zh_female">中文女</string>

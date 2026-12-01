@@ -21,6 +21,7 @@ package com.shifenmiao.network.service
 
 import android.content.Context
 import android.os.Environment
+import com.shifenmiao.network.downloader.DOWNLOAD_METADATA_SUFFIX
 import com.shifenmiao.network.downloader.DownloadState
 import com.shifenmiao.network.downloader.ResumableFileDownloader
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -203,7 +204,12 @@ class FileDownloadService @Inject constructor(
      */
     fun listDownloadedFiles(): List<File> {
         val downloadDir = getDownloadDirectory()
-        return downloadDir.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") } ?: emptyList()
+        return downloadDir.listFiles()?.filter {
+            it.isFile &&
+                !it.name.endsWith(".part") &&
+                !it.name.endsWith(DOWNLOAD_METADATA_SUFFIX) &&
+                !it.name.endsWith("$DOWNLOAD_METADATA_SUFFIX.tmp")
+        } ?: emptyList()
     }
 
     /**
@@ -211,6 +217,9 @@ class FileDownloadService @Inject constructor(
      */
     fun deleteDownloadedFile(fileName: String): Boolean {
         val file = File(getDownloadDirectory(), fileName)
+        File(file.absolutePath + ".part").delete()
+        File(file.absolutePath + DOWNLOAD_METADATA_SUFFIX).delete()
+        File(file.absolutePath + "$DOWNLOAD_METADATA_SUFFIX.tmp").delete()
         return file.delete()
     }
 }

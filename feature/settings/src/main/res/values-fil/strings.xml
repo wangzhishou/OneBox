@@ -417,7 +417,7 @@
     <string name="skill_usage_regular">REGULAR NA GAMIT</string>
     <string name="skill_usage_high">MATAAS NA GAMIT</string>
     <string name="local_models_recommended_section">Inirerekomenda</string>
-    <string name="local_models_recommended_supporting">Mag-download ng model file para makipag-chat nang buo sa device na ito. Walang kailangang sign-in o puntos.</string>
+    <string name="local_models_recommended_supporting">Mag-download ng mga modelo para magamit offline ang chat, translation, at image creation sa device na ito.</string>
     <string name="local_models_downloaded_section">Na-download</string>
     <string name="local_models_downloaded_supporting">Mga model file na nakaimbak sa device na ito. Itakda ang isa bilang chat model o i-delete ito.</string>
     <string name="local_models_import_section">I-import mula sa File</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">Ginagamit na ang service identifier, awtomatikong pinalitan ng 「%1$s」, paki-check bago i-save</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Open translation model ng Tencent para sa 33 wika. Gumagana offline sa translator pagkatapos i-download.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Model sa device para sa tumpak na pag-cutout ng subject sa image creation. Gumagana offline pagkatapos i-download.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">Paunang-set</string>
     <string name="tts_voice_trait_zh_female">Tsino, babae</string>

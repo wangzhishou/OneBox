@@ -421,7 +421,7 @@
     <string name="skill_usage_regular">DÜZENLİ KULLANIM</string>
     <string name="skill_usage_high">YOĞUN KULLANIM</string>
     <string name="local_models_recommended_section">Önerilen</string>
-    <string name="local_models_recommended_supporting">Tamamen bu cihazda sohbet etmek için bir model dosyası indirin. Giriş veya puan gerekmez.</string>
+    <string name="local_models_recommended_supporting">Bu cihazda sohbet, çeviri ve görsel oluşturma özelliklerini çevrimdışı kullanmak için modelleri indirin.</string>
     <string name="local_models_downloaded_section">İndirilenler</string>
     <string name="local_models_downloaded_supporting">Bu cihazda saklanan model dosyaları. Birini sohbet modeli olarak ayarlayın veya silin.</string>
     <string name="local_models_import_section">Dosyadan İçe Aktar</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">Hizmet kimliği zaten kullanımda, otomatik olarak \"%1$s\" olarak değiştirildi, lütfen kontrol edip kaydedin</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Tencent\'in 33 dilli açık çeviri modeli. İndirildikten sonra çevirmende çevrimdışı çalışır.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Görsel oluştururken ana nesneyi hassas şekilde kırpmak için cihaz üzerinde çalışan model. İndirildikten sonra çevrimdışı kullanılır.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">Varsayılan</string>
     <string name="tts_voice_trait_zh_female">Çince, kadın</string>

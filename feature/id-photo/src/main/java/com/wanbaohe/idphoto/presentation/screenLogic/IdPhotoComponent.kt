@@ -266,7 +266,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 使用端侧本地模型（ONNX U²-Net-P / OpenCV GrabCut）免费离线一键抠图：
+     * 使用端侧本地模型（LiteRT U²-Net / OpenCV GrabCut）免费离线一键抠图：
      * 抠图完成后缓存前景，后续切换白/蓝/红/渐变蓝/透明底色均瞬时本地合成，不消耗积分。
      */
     fun applyLocalCutout() {

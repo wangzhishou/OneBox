@@ -164,7 +164,9 @@ fun LocalModelManagementContent(
             DownloadedModelCard(
                 model = model,
                 sizeText = Formatter.formatShortFileSize(context, model.sizeBytes),
-                isCurrentChatModel = currentChatModelName.equals(model.modelName, ignoreCase = true),
+                supportsChat = model.supportsChat,
+                isCurrentChatModel = model.supportsChat &&
+                    currentChatModelName.equals(model.modelName, ignoreCase = true),
                 onSetAsChatModel = {
                     component.setAsChatModel(model) { success ->
                         AppToastHost.showToast(
@@ -367,6 +369,7 @@ private fun RecommendedModelCard(
 private fun DownloadedModelCard(
     model: LocalModelFile,
     sizeText: String,
+    supportsChat: Boolean,
     isCurrentChatModel: Boolean,
     onSetAsChatModel: () -> Unit,
     onDelete: () -> Unit,
@@ -398,20 +401,23 @@ private fun DownloadedModelCard(
             horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (isCurrentChatModel) {
-                Text(
+            when {
+                !supportsChat -> Spacer(modifier = Modifier.weight(1f))
+                isCurrentChatModel -> Text(
                     text = stringResource(R.string.local_models_current_chat_model),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),
                 )
-            } else {
-                EngineFilterChip(
-                    text = stringResource(R.string.local_models_set_as_chat_model),
-                    isSelected = false,
-                    onClick = onSetAsChatModel,
-                )
-                Spacer(modifier = Modifier.weight(1f))
+
+                else -> {
+                    EngineFilterChip(
+                        text = stringResource(R.string.local_models_set_as_chat_model),
+                        isSelected = false,
+                        onClick = onSetAsChatModel,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
             TextButton(onClick = onDelete) {
                 Text(

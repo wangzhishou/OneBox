@@ -32,6 +32,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -100,12 +102,6 @@ class BackgroundDownloadService @Inject constructor(
     fun start(request: BackgroundDownloadRequest) {
         synchronized(startLock) {
             if (activeJobs[request.id]?.isActive == true) return
-            if (request.destination.exists() && !request.overwrite) {
-                _downloads.update {
-                    it + (request.id to BackgroundDownloadState.Success(request, request.destination))
-                }
-                return
-            }
 
             _downloads.update { it + (request.id to BackgroundDownloadState.Running(request)) }
             updateNotification(force = true)
@@ -115,6 +111,24 @@ class BackgroundDownloadService @Inject constructor(
             }
             activeJobs[request.id] = job
             job.start()
+        }
+    }
+
+    suspend fun await(request: BackgroundDownloadRequest): Result<File> {
+        start(request)
+        val state = downloads
+            .map { it[request.id] }
+            .first {
+                it == null || it is BackgroundDownloadState.Success || it is BackgroundDownloadState.Failed
+            }
+        return when (state) {
+            is BackgroundDownloadState.Success -> Result.success(state.file)
+            is BackgroundDownloadState.Failed -> Result.failure(state.cause)
+            else -> {
+                val existingFile = request.destination.takeIf(File::isFile)
+                if (existingFile != null) Result.success(existingFile)
+                else throw CancellationException("Download cancelled")
+            }
         }
     }
 
@@ -129,9 +143,31 @@ class BackgroundDownloadService @Inject constructor(
         _downloads.update { it - id }
     }
 
+    fun reportFailure(id: String, cause: Throwable) {
+        _downloads.update { states ->
+            val state = states[id]
+            if (state is BackgroundDownloadState.Success) {
+                states + (id to BackgroundDownloadState.Failed(state.request, cause))
+            } else {
+                states
+            }
+        }
+    }
+
     private suspend fun execute(request: BackgroundDownloadRequest, job: Job) {
         try {
-            downloader.download(request.url, request.destination).collect { state ->
+            if (!request.overwrite && downloader.isCompletedDownload(request.url, request.destination)) {
+                if (activeJobs[request.id] != job) return
+                _downloads.update {
+                    it + (request.id to BackgroundDownloadState.Success(request, request.destination))
+                }
+                return
+            }
+            downloader.download(
+                url = request.url,
+                destinationFile = request.destination,
+                keepSourceMetadata = true,
+            ).collect { state ->
                 if (activeJobs[request.id] != job) return@collect
                 when (state) {
                     is DownloadState.Progress -> {

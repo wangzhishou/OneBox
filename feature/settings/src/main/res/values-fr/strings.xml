@@ -419,7 +419,7 @@
     <string name="skill_usage_regular">Utilisé fréquemment</string>
     <string name="skill_usage_high">Utilisation intensive</string>
     <string name="local_models_recommended_section">Téléchargement recommandé</string>
-    <string name="local_models_recommended_supporting">Après avoir téléchargé le fichier de modèle, vous pouvez discuter entièrement hors ligne sur votre appareil, sans connexion ni consommation de points.</string>
+    <string name="local_models_recommended_supporting">Téléchargez des modèles pour utiliser le chat, la traduction et la création d’images hors ligne sur cet appareil.</string>
     <string name="local_models_downloaded_section">Téléchargé</string>
     <string name="local_models_downloaded_supporting">Fichier de modèle enregistré localement, peut être défini comme modèle de chat ou supprimé.</string>
     <string name="local_models_import_section">Importer depuis un fichier</string>
@@ -478,6 +478,8 @@
     <string name="ai_engine_import_success_renamed">L\'identifiant de service est déjà utilisé, il a été automatiquement remplacé par « %1$s », veuillez vérifier puis enregistrer</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Modèle de traduction ouvert de Tencent pour 33 langues. Fonctionne hors ligne dans le traducteur après téléchargement.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Modèle embarqué pour détourer précisément les sujets lors de la création d’images. Fonctionne hors ligne après téléchargement.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">Par défaut</string>
     <string name="tts_voice_trait_zh_female">Chinois, femme</string>

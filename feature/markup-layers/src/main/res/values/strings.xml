@@ -293,9 +293,6 @@
     <string name="markup_local_cutout_onnx_download_failed">Model download failed; basic offline cutout still works</string>
     <string name="markup_ai_cloud_section">Cloud AI Pro</string>
 
-    <!-- Optional flavor-specific ONNX cutout model URLs; falls back to RemoteConfig CDN base when empty -->
-    <string-array name="markup_onnx_cutout_model_urls" translatable="false" />
-
     <!-- Template layer names & sample content -->
     <string name="markup_tpl_layer_tag">Tag</string>
     <string name="markup_tpl_layer_tag_text">Tag Text</string>

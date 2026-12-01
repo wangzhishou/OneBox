@@ -417,7 +417,7 @@
     <string name="skill_usage_regular">中頻度</string>
     <string name="skill_usage_high">高頻度</string>
     <string name="local_models_recommended_section">おすすめ</string>
-    <string name="local_models_recommended_supporting">モデルファイルをダウンロードすると、すべてこの端末上でチャットできます。ログインもポイントも不要です。</string>
+    <string name="local_models_recommended_supporting">モデルをダウンロードすると、チャット・翻訳・画像作成をこの端末でオフライン利用できます。</string>
     <string name="local_models_downloaded_section">ダウンロード済み</string>
     <string name="local_models_downloaded_supporting">この端末に保存されたモデルファイルです。チャットモデルに設定するか削除できます。</string>
     <string name="local_models_import_section">ファイルからインポート</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">サービス識別子が既に使用されているため、「%1$s」に自動変更しました。確認して保存してください</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Tencent の 33 言語対応オープン翻訳モデル。ダウンロード後、翻訳機能でオフライン利用できます。</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">画像作成で被写体を精密に切り抜くオンデバイスモデル。ダウンロード後はオフラインで利用できます。</string>
     <string name="ai_engine_protocol_badge_openai">互換</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">デフォルト</string>

@@ -419,7 +419,7 @@
     <string name="skill_usage_regular">Sử dụng thường xuyên</string>
     <string name="skill_usage_high">Sử dụng nhiều</string>
     <string name="local_models_recommended_section">Đề xuất tải xuống</string>
-    <string name="local_models_recommended_supporting">Sau khi tải tệp mô hình, bạn có thể trò chuyện hoàn toàn ngoại tuyến trên máy, không cần đăng nhập, không tốn điểm.</string>
+    <string name="local_models_recommended_supporting">Tải mô hình để sử dụng ngoại tuyến tính năng trò chuyện, dịch và tạo ảnh trên thiết bị này.</string>
     <string name="local_models_downloaded_section">Đã tải xuống</string>
     <string name="local_models_downloaded_supporting">Tệp mô hình lưu trên máy, có thể đặt làm mô hình trò chuyện hoặc xóa.</string>
     <string name="local_models_import_section">Nhập từ tệp</string>
@@ -478,6 +478,8 @@
     <string name="ai_engine_import_success_renamed">Mã định danh dịch vụ đã được sử dụng, đã tự động đổi thành \"%1$s\", vui lòng kiểm tra rồi lưu</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Mô hình dịch mở của Tencent cho 33 ngôn ngữ. Sau khi tải, có thể dùng ngoại tuyến trong trình dịch.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Mô hình trên thiết bị để tách chủ thể chính xác khi tạo ảnh. Hoạt động ngoại tuyến sau khi tải xuống.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">Mặc định</string>
     <string name="tts_voice_trait_zh_female">Tiếng Trung, nữ</string>

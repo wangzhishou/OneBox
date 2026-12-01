@@ -22,7 +22,7 @@ package com.wanbaohe.interfaces.image
 import android.graphics.Bitmap
 
 /**
- * 端侧离线主体抠图服务接口（无 UI 依赖，跨 feature 复用本地 ONNX U²-Net-P + OpenCV GrabCut 引擎）。
+ * 端侧离线主体抠图服务接口（无 UI 依赖，跨 feature 复用本地 LiteRT U²-Net + OpenCV GrabCut 引擎）。
  */
 interface LocalCutoutService {
 

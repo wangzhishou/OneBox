@@ -6,7 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -20,29 +19,35 @@
 package com.wanbaohe.markuplayers.data.image
 
 import android.content.Context
-import com.shifenmiao.network.downloader.DownloadState
-import com.shifenmiao.network.downloader.ResumableFileDownloader
+import com.shifenmiao.model.remote.LocalCutoutModel
+import com.shifenmiao.model.remote.LocalCutoutModelSpec
+import com.shifenmiao.network.downloader.BackgroundDownloadRequest
+import com.shifenmiao.network.downloader.BackgroundDownloadService
+import com.shifenmiao.network.downloader.BackgroundDownloadState
+import com.shifenmiao.network.downloader.DOWNLOAD_METADATA_SUFFIX
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.markuplayers.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import okhttp3.OkHttpClient
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 
-/**
- * 端侧抠图模型下载状态。
- */
 sealed interface OnnxCutoutModelState {
     data object NotDownloaded : OnnxCutoutModelState
     data class Downloading(val progress: Float?) : OnnxCutoutModelState
@@ -50,22 +55,17 @@ sealed interface OnnxCutoutModelState {
     data class Failed(val message: String) : OnnxCutoutModelState
 }
 
-/**
- * 端侧 LiteRT 人像/主体精抠模型本地存储与断点续传按需下载管理。
- * 不打入 APK（零包体积增量），复用 `core:network` 的 [ResumableFileDownloader]。
- *
- * 下载配置优先读取 `RemoteConfig.litertCutoutModel`（支持动态下发 version / url / sha256 / minBytes），
- * 未下发时依次回退至 `R.array.markup_onnx_cutout_model_urls` 与 OCR 模型 CDN 同目录。
- */
 @Singleton
 class OnnxCutoutModelStore @Inject constructor(
     @ApplicationContext private val context: Context,
-    @Named("DefaultOkHttpClient") okHttpClient: OkHttpClient,
+    private val backgroundDownloadService: BackgroundDownloadService,
+    dispatchersHolder: DispatchersHolder,
     private val storageRegistry: AppStorageRegistry,
 ) {
     private val rootDir: File
         get() = storageRegistry.dir(StorageDirectory.CUTOUT_MODELS)
-    private val downloader = ResumableFileDownloader(okHttpClient)
+    private val scope = CoroutineScope(SupervisorJob() + dispatchersHolder.ioDispatcher)
+    private val ioDispatcher = dispatchersHolder.ioDispatcher
     private val downloadMutex = Mutex()
 
     @Volatile
@@ -76,172 +76,212 @@ class OnnxCutoutModelStore @Inject constructor(
     )
     val state: StateFlow<OnnxCutoutModelState> = _state.asStateFlow()
 
-    private fun resolveSpec(): ResolvedCutoutSpec {
-        val remote = RemoteConfigStorage.getRemoteConfig()
-        val cutout = remote.litertCutoutModel
-        val fileName = cutout?.version
-            ?.takeIf(String::isNotBlank)
-            ?.let { version -> if (version.endsWith(".tflite")) version else "$version.tflite" }
-            ?: DEFAULT_MODEL_FILE_NAME
-        val minBytes = cutout?.minBytes?.takeIf { it > 0L } ?: DEFAULT_MIN_VALID_BYTES
-        val sha256 = cutout?.sha256?.takeIf(String::isNotBlank)?.lowercase()
-        val urls = buildList {
-            cutout?.url?.takeIf(String::isNotBlank)?.let(::add)
-            context.resources
-                .getStringArray(R.array.markup_onnx_cutout_model_urls)
-                .filter(String::isNotBlank)
-                .forEach { if (it !in this) add(it) }
-            val fallbackBase = remote.litertOcrModel?.url
-                ?.takeIf(String::isNotBlank)
-                ?: remote.ocrModelPackUrl?.takeIf(String::isNotBlank)
-            fallbackBase
-                ?.substringBeforeLast('/', missingDelimiterValue = "")
-                ?.takeIf(String::isNotBlank)
-                ?.let { "$it/$fileName" }
-                ?.let { if (it !in this) add(it) }
+    init {
+        scope.launch { validateInstalledModel(showFailure = false) }
+        scope.launch {
+            backgroundDownloadService.downloads
+                .map { states -> states[LocalCutoutModel.downloadId(resolveSpec().fileName)] }
+                .distinctUntilChanged()
+                .collect(::syncDownloadState)
         }
-        return ResolvedCutoutSpec(
-            fileName = fileName,
-            urls = urls,
-            sha256 = sha256,
-            minBytes = minBytes,
-        )
     }
 
-    private fun activeFileName(): String = resolveSpec().fileName
+    private fun resolveSpec(): LocalCutoutModelSpec =
+        LocalCutoutModel.resolve(RemoteConfigStorage.getRemoteConfig().litertCutoutModel)
 
-    private fun activeModelFile(fileName: String = activeFileName()): File =
+    private fun activeModelFile(fileName: String = resolveSpec().fileName): File =
         storageRegistry.resolveExistingFile(StorageDirectory.CUTOUT_MODELS, fileName)
             ?: File(rootDir, fileName)
 
     private fun sha256MarkerFile(fileName: String): File = File(rootDir, "$fileName$SHA256_MARKER_SUFFIX")
 
-    private fun readVerifiedSha256(fileName: String): String? =
+    private fun readVerificationMarker(fileName: String): String? =
         runCatching {
             val marker = storageRegistry.resolveExistingFile(
                 StorageDirectory.CUTOUT_MODELS,
                 "$fileName$SHA256_MARKER_SUFFIX",
             ) ?: sha256MarkerFile(fileName)
-            marker.takeIf { it.isFile }?.readText()?.trim()?.lowercase()
+            marker.takeIf { it.isFile }?.readText()?.trim()
         }.getOrNull()
 
-    private fun writeVerifiedSha256(fileName: String, digest: String) {
+    private fun writeVerificationMarker(file: File, digest: String) {
         runCatching {
             rootDir.mkdirs()
-            sha256MarkerFile(fileName).writeText(digest.lowercase())
+            sha256MarkerFile(file.name).writeText(cacheKey(file, digest))
         }
     }
 
     private fun cacheKey(file: File, expectedSha256: String): String =
         "${file.name}:$expectedSha256:${file.length()}:${file.lastModified()}"
 
+    private fun hasValidVerificationMarker(
+        fileName: String,
+        key: String,
+        expectedSha256: String,
+    ): Boolean {
+        val marker = readVerificationMarker(fileName)
+        return marker == key || marker?.lowercase() == expectedSha256
+    }
+
     fun isReady(): Boolean {
         val spec = resolveSpec()
         val file = activeModelFile(spec.fileName)
         if (!file.isFile || file.length() < spec.minBytes) return false
         val expectedSha = spec.sha256 ?: return true
-        return readVerifiedSha256(spec.fileName) == expectedSha
+        val key = cacheKey(file, expectedSha)
+        return verifiedInProcessKey == key || hasValidVerificationMarker(spec.fileName, key, expectedSha)
     }
 
     fun modelPath(): String = activeModelFile().absolutePath
 
-    suspend fun ensureDownloaded(
-        urls: List<String>? = null,
-    ): Result<File> = downloadMutex.withLock {
-        val preparedDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
-        val spec = resolveSpec()
-        cleanupLegacyModels(spec.fileName)
-        val targetFile = File(preparedDir, spec.fileName)
-        if (targetFile.isFile && targetFile.length() >= spec.minBytes) {
-            val expectedSha = spec.sha256
-            if (expectedSha == null) {
+    suspend fun ensureDownloaded(): Result<File> = withContext(ioDispatcher) {
+        downloadMutex.withLock {
+            val preparedDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
+            val spec = resolveSpec()
+            migrateLegacyModel(spec.fileName)
+            cleanupLegacyModels(spec.fileName)
+            val targetFile = File(preparedDir, spec.fileName)
+            verifyTargetFile(targetFile, spec)?.let { validFile ->
                 _state.value = OnnxCutoutModelState.Ready
-                return@withLock Result.success(targetFile)
+                return@withLock Result.success(validFile)
             }
-            val key = cacheKey(targetFile, expectedSha)
-            val valid = verifiedInProcessKey == key || sha256(targetFile) == expectedSha
-            if (valid) {
-                verifiedInProcessKey = key
-                writeVerifiedSha256(spec.fileName, expectedSha)
-                _state.value = OnnxCutoutModelState.Ready
-                return@withLock Result.success(targetFile)
-            }
-            // 已落盘文件损坏或远端 sha256 已更新：清理失效文件与标记后重新下载
-            targetFile.delete()
-            sha256MarkerFile(spec.fileName).delete()
-            File(rootDir, "${spec.fileName}$PART_SUFFIX").delete()
-            verifiedInProcessKey = null
-        }
 
-        val candidateUrls = urls ?: spec.urls
-        if (candidateUrls.isEmpty()) {
-            val message = "Cutout model URL is not configured"
-            _state.value = OnnxCutoutModelState.Failed(message)
-            return@withLock Result.failure(IllegalStateException(message))
-        }
-        _state.value = OnnxCutoutModelState.Downloading(progress = null)
-        var lastError: Throwable? = null
-        for (url in candidateUrls) {
-            var downloadedFile: File? = null
+            _state.value = OnnxCutoutModelState.Downloading(progress = null)
+            val request = BackgroundDownloadRequest(
+                id = LocalCutoutModel.downloadId(spec.fileName),
+                url = spec.downloadUrl,
+                destination = targetFile,
+                title = context.getString(R.string.markup_local_cutout_title),
+            )
             try {
-                downloader.download(url = url, destinationFile = targetFile).collect { state ->
-                    when (state) {
-                        is DownloadState.Progress -> {
-                            val progress = state.totalBytes?.takeIf { it > 0L }?.let { total ->
-                                (state.downloadedBytes.toFloat() / total).coerceIn(0f, 1f)
-                            }
-                            _state.value = OnnxCutoutModelState.Downloading(progress)
-                        }
-
-                        is DownloadState.Success -> {
-                            downloadedFile = state.file
-                        }
-
-                        is DownloadState.Failed -> {
-                            lastError = state.throwable
-                        }
-                    }
-                }
-                if (downloadedFile != null && targetFile.isFile && targetFile.length() >= spec.minBytes) {
-                    val expectedSha = spec.sha256
-                    if (expectedSha != null) {
-                        val actualSha = sha256(targetFile)
-                        if (actualSha != expectedSha) {
-                            targetFile.delete()
-                            sha256MarkerFile(spec.fileName).delete()
-                            verifiedInProcessKey = null
-                            lastError = IllegalStateException("Cutout model checksum mismatch")
-                            continue
-                        }
-                        verifiedInProcessKey = cacheKey(targetFile, expectedSha)
-                        writeVerifiedSha256(spec.fileName, expectedSha)
-                    }
+                val downloadedFile = backgroundDownloadService.await(request).getOrThrow()
+                val validFile = verifyTargetFile(downloadedFile, spec)
+                if (validFile != null) {
                     cleanupLegacyModels(spec.fileName)
                     _state.value = OnnxCutoutModelState.Ready
-                    return@withLock Result.success(targetFile)
+                    Result.success(validFile)
+                } else {
+                    val error = IllegalStateException("Cutout model validation failed")
+                    backgroundDownloadService.reportFailure(request.id, error)
+                    _state.value = OnnxCutoutModelState.Failed(error.message.orEmpty())
+                    Result.failure(error)
                 }
             } catch (cancelled: CancellationException) {
-                _state.value = if (isReady()) {
-                    OnnxCutoutModelState.Ready
-                } else {
-                    OnnxCutoutModelState.NotDownloaded
+                val running = backgroundDownloadService.downloads.value[request.id]
+                    as? BackgroundDownloadState.Running
+                _state.value = when {
+                    running != null -> OnnxCutoutModelState.Downloading(running.progress)
+                    isReady() -> OnnxCutoutModelState.Ready
+                    else -> OnnxCutoutModelState.NotDownloaded
                 }
                 throw cancelled
             } catch (error: Exception) {
-                lastError = error
+                val message = error.message ?: "Model download failed"
+                _state.value = OnnxCutoutModelState.Failed(message)
+                Result.failure(error)
             }
         }
-        val message = lastError?.message ?: "Model download failed"
-        _state.value = OnnxCutoutModelState.Failed(message)
-        Result.failure(lastError ?: IllegalStateException(message))
+    }
+
+    private suspend fun syncDownloadState(download: BackgroundDownloadState?) {
+        when (download) {
+            is BackgroundDownloadState.Running -> {
+                _state.value = OnnxCutoutModelState.Downloading(download.progress)
+            }
+
+            is BackgroundDownloadState.Success -> {
+                validateInstalledModel(showFailure = true)
+            }
+
+            is BackgroundDownloadState.Failed -> {
+                _state.value = OnnxCutoutModelState.Failed(
+                    download.cause.message ?: "Model download failed"
+                )
+            }
+
+            null -> {
+                if (!isReady() && _state.value != OnnxCutoutModelState.NotDownloaded) {
+                    _state.value = OnnxCutoutModelState.NotDownloaded
+                }
+            }
+        }
+    }
+
+    private suspend fun validateInstalledModel(showFailure: Boolean) = downloadMutex.withLock {
+        val spec = resolveSpec()
+        val preparedDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
+        migrateLegacyModel(spec.fileName)
+        cleanupLegacyModels(spec.fileName)
+        val validFile = verifyTargetFile(File(preparedDir, spec.fileName), spec)
+        when {
+            validFile != null -> _state.value = OnnxCutoutModelState.Ready
+            showFailure -> {
+                val error = IllegalStateException("Cutout model validation failed")
+                backgroundDownloadService.reportFailure(LocalCutoutModel.downloadId(spec.fileName), error)
+                _state.value = OnnxCutoutModelState.Failed(error.message.orEmpty())
+            }
+            _state.value !is OnnxCutoutModelState.Downloading -> {
+                _state.value = OnnxCutoutModelState.NotDownloaded
+            }
+        }
+    }
+
+    private fun verifyTargetFile(file: File, spec: LocalCutoutModelSpec): File? {
+        if (!file.isFile) return null
+        if (file.length() < spec.minBytes) {
+            file.delete()
+            sha256MarkerFile(spec.fileName).delete()
+            File(rootDir, "${spec.fileName}$DOWNLOAD_METADATA_SUFFIX").delete()
+            verifiedInProcessKey = null
+            return null
+        }
+        val expectedSha = spec.sha256 ?: return file
+        val key = cacheKey(file, expectedSha)
+        val valid = verifiedInProcessKey == key ||
+            hasValidVerificationMarker(spec.fileName, key, expectedSha) ||
+            sha256(file) == expectedSha
+        if (!valid) {
+            file.delete()
+            sha256MarkerFile(spec.fileName).delete()
+            File(rootDir, "${spec.fileName}$PART_SUFFIX").delete()
+            File(rootDir, "${spec.fileName}$DOWNLOAD_METADATA_SUFFIX").delete()
+            verifiedInProcessKey = null
+            return null
+        }
+        verifiedInProcessKey = key
+        writeVerificationMarker(file, expectedSha)
+        return file
+    }
+
+    private fun migrateLegacyModel(keepFileName: String) {
+        if (keepFileName != LocalCutoutModel.FILE_NAME) return
+        listOf("", PART_SUFFIX, SHA256_MARKER_SUFFIX, DOWNLOAD_METADATA_SUFFIX).forEach { suffix ->
+            moveLegacyFile(
+                source = File(rootDir, "$LEGACY_MODEL_FILE_NAME$suffix"),
+                target = File(rootDir, "$keepFileName$suffix"),
+            )
+        }
+    }
+
+    private fun moveLegacyFile(source: File, target: File) {
+        if (!source.isFile || target.exists()) return
+        runCatching {
+            if (!source.renameTo(target)) {
+                val pending = File(target.absolutePath + MIGRATION_SUFFIX)
+                source.copyTo(pending, overwrite = true)
+                if (!pending.renameTo(target)) throw IllegalStateException("Cannot migrate model file")
+                source.delete()
+            }
+        }
     }
 
     private fun cleanupLegacyModels(keepFileName: String) {
-        // 保留当前目标模型及其断点续传 .part 文件与 .sha256 校验标记
         val keepNames = setOf(
             keepFileName,
             "$keepFileName$PART_SUFFIX",
             "$keepFileName$SHA256_MARKER_SUFFIX",
+            "$keepFileName$DOWNLOAD_METADATA_SUFFIX",
+            "$keepFileName$DOWNLOAD_METADATA_SUFFIX.tmp",
         )
         runCatching {
             rootDir.listFiles()?.forEach { child ->
@@ -267,18 +307,11 @@ class OnnxCutoutModelStore @Inject constructor(
         }
     }
 
-    private data class ResolvedCutoutSpec(
-        val fileName: String,
-        val urls: List<String>,
-        val sha256: String?,
-        val minBytes: Long,
-    )
-
-    companion object {
-        const val DEFAULT_MODEL_FILE_NAME = "u2net_fp16.tflite"
-        private const val DEFAULT_MIN_VALID_BYTES = 4_000_000L
-        private const val HASH_BUFFER_SIZE = 8_192
-        private const val PART_SUFFIX = ".part"
-        private const val SHA256_MARKER_SUFFIX = ".sha256"
+    private companion object {
+        const val HASH_BUFFER_SIZE = 8_192
+        const val PART_SUFFIX = ".part"
+        const val SHA256_MARKER_SUFFIX = ".sha256"
+        const val MIGRATION_SUFFIX = ".migrating"
+        const val LEGACY_MODEL_FILE_NAME = "u2net_fp16.tflite"
     }
 }

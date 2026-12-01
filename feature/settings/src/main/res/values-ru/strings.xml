@@ -417,7 +417,7 @@
     <string name="skill_usage_regular">ИСПОЛЬЗУЕТСЯ</string>
     <string name="skill_usage_high">ЧАСТО ИСПОЛЬЗУЕТСЯ</string>
     <string name="local_models_recommended_section">Рекомендуется</string>
-    <string name="local_models_recommended_supporting">Скачайте файл модели, чтобы общаться полностью на этом устройстве. Вход и баллы не нужны.</string>
+    <string name="local_models_recommended_supporting">Скачайте модели для офлайн-чата, перевода и создания изображений на этом устройстве.</string>
     <string name="local_models_downloaded_section">Скачанные</string>
     <string name="local_models_downloaded_supporting">Файлы моделей, хранящиеся на этом устройстве. Назначьте одну моделью чата или удалите её.</string>
     <string name="local_models_import_section">Импорт из файла</string>
@@ -480,6 +480,8 @@
     <string name="ai_engine_import_success_renamed">Идентификатор сервиса уже занят, автоматически изменён на «%1$s». Проверьте и сохраните</string>
     <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
     <string name="local_model_hy_mt2_desc">Открытая модель перевода Tencent для 33 языков. После скачивания работает офлайн в переводчике.</string>
+    <string name="local_model_cutout_name">U²-Net FP16</string>
+    <string name="local_model_cutout_desc">Локальная модель для точного вырезания объектов при создании изображений. После загрузки работает офлайн.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>
     <string name="tts_voice_trait_default">По умолчанию</string>
     <string name="tts_voice_trait_zh_female">Китайский, женский</string>
