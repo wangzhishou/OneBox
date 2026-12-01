@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Lingguhan</string>
     <string name="lifetime_frequency_monthly">Buwanan</string>
     <string name="lifetime_frequency_yearly">Taunan</string>
-    <string name="lifetime_frequency_progress">%1$d%% ng buhay ang lumipas</string>
     <string name="lifetime_card_flip_hint">I-tap para i-flip</string>
     <string name="lifetime_completed_label">Nakumpleto</string>
     <string name="lifetime_remaining_label">Natitira</string>

@@ -21,7 +21,6 @@ package com.shifenmiao.lifetime.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,17 +34,16 @@ import com.shifenmiao.common.components.sectionThemeForIndex
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.util.localizedPresetEventName
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
 
 /**
  * 倒数日卡片。
  *
  * 主题色：今天 → SECONDARY，已过期 → SURFACE，其余轮转。
- * 版式与纪念日卡共用 [LifeEntryCard]：大数字只放天数，方向由单位（天后 / 天前）表达，
- * 今天 / 明天 / 后天直接用词，不再出现"16 Days + 16 days to go"这种重复。
+ * 版式与纪念日卡共用 [LifeEntryCard]：大数字只放天数，方向由单位（天后 / 天前）表达。
  */
 @Composable
 fun CountdownEventCard(
@@ -104,9 +102,11 @@ private fun countdownRelativeValue(status: CountdownStatus): Pair<String, String
 private fun HolidayBadge() {
     val container = MaterialTheme.colorScheme.tertiaryContainer
     val onContainer = MaterialTheme.colorScheme.onTertiaryContainer
-    Surface(
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+    GlassSurface(
+        style = GlassStyle.Thin,
+        shape = OneBoxDesignSystem.chipShape,
         color = container,
+        borderWidth = 0.dp,
     ) {
         Text(
             text = stringResource(R.string.lifetime_countdown_holiday_badge),
@@ -114,7 +114,7 @@ private fun HolidayBadge() {
                 fontWeight = FontWeight.SemiBold,
             ),
             color = onContainer,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }

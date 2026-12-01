@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Mingguan</string>
     <string name="lifetime_frequency_monthly">Bulanan</string>
     <string name="lifetime_frequency_yearly">Tahunan</string>
-    <string name="lifetime_frequency_progress">%1$d%% hidup telah berlalu</string>
     <string name="lifetime_card_flip_hint">Ketuk untuk membalik</string>
     <string name="lifetime_completed_label">Selesai</string>
     <string name="lifetime_remaining_label">Tersisa</string>

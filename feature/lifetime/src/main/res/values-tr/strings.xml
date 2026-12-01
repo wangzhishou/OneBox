@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Haftalık</string>
     <string name="lifetime_frequency_monthly">Aylık</string>
     <string name="lifetime_frequency_yearly">Yıllık</string>
-    <string name="lifetime_frequency_progress">Hayatın %%1$d%%\'i geçti</string>
     <string name="lifetime_card_flip_hint">Çevirmek için dokunun</string>
     <string name="lifetime_completed_label">Tamamlandı</string>
     <string name="lifetime_remaining_label">Kalan</string>

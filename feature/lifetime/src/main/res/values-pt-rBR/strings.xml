@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Semanal</string>
     <string name="lifetime_frequency_monthly">Mensal</string>
     <string name="lifetime_frequency_yearly">Anual</string>
-    <string name="lifetime_frequency_progress">%1$d%% da vida decorrida</string>
     <string name="lifetime_card_flip_hint">Toque para virar</string>
     <string name="lifetime_completed_label">Concluído</string>
     <string name="lifetime_remaining_label">Restante</string>

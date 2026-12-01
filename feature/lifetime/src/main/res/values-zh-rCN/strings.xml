@@ -116,7 +116,6 @@
     <string name="lifetime_frequency_weekly">每周</string>
     <string name="lifetime_frequency_monthly">每月</string>
     <string name="lifetime_frequency_yearly">每年</string>
-    <string name="lifetime_frequency_progress">已过人生 %1$d%%</string>
 
     <!-- Card hints -->
     <string name="lifetime_card_flip_hint">点击翻转</string>

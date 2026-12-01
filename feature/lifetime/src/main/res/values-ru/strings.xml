@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Еженедельно</string>
     <string name="lifetime_frequency_monthly">Ежемесячно</string>
     <string name="lifetime_frequency_yearly">Ежегодно</string>
-    <string name="lifetime_frequency_progress">Прошло %%1$d%%%% жизни</string>
     <string name="lifetime_card_flip_hint">Нажмите, чтобы перевернуть</string>
     <string name="lifetime_completed_label">Завершено</string>
     <string name="lifetime_remaining_label">Осталось</string>

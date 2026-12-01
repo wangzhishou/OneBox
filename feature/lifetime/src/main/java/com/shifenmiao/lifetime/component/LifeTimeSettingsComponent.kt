@@ -31,12 +31,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
 @Immutable
 data class LifeTimeSettingsUiState(
     val startDate: LocalDate? = null,
-    val targetAge: Int = 100,
+    val targetAge: Int = 80,
     val showDatePicker: Boolean = false
 )
 
@@ -52,11 +53,11 @@ class LifeTimeSettingsComponent @AssistedInject internal constructor(
 
     init {
         repository.birthDateFlow
-            .onEach { _uiState.emit(_uiState.value.copy(startDate = it)) }
+            .onEach { date -> _uiState.update { it.copy(startDate = date) } }
             .launchIn(componentScope)
 
         repository.targetAgeFlow
-            .onEach { _uiState.emit(_uiState.value.copy(targetAge = it)) }
+            .onEach { age -> _uiState.update { it.copy(targetAge = age) } }
             .launchIn(componentScope)
     }
 
@@ -65,7 +66,7 @@ class LifeTimeSettingsComponent @AssistedInject internal constructor(
             val today = LocalDate.now()
             val validDate = if (date.isAfter(today)) today else date
             repository.saveBirthDate(validDate)
-            _uiState.emit(_uiState.value.copy(startDate = validDate, showDatePicker = false))
+            _uiState.update { it.copy(startDate = validDate, showDatePicker = false) }
         }
     }
 
@@ -87,15 +88,11 @@ class LifeTimeSettingsComponent @AssistedInject internal constructor(
     }
 
     fun showDatePicker() {
-        componentScope.launch {
-            _uiState.emit(_uiState.value.copy(showDatePicker = true))
-        }
+        _uiState.update { it.copy(showDatePicker = true) }
     }
 
     fun hideDatePicker() {
-        componentScope.launch {
-            _uiState.emit(_uiState.value.copy(showDatePicker = false))
-        }
+        _uiState.update { it.copy(showDatePicker = false) }
     }
 
     @AssistedFactory

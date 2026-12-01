@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">매주</string>
     <string name="lifetime_frequency_monthly">매월</string>
     <string name="lifetime_frequency_yearly">매년</string>
-    <string name="lifetime_frequency_progress">인생의 %1$d%%가 지났습니다</string>
     <string name="lifetime_card_flip_hint">탭하여 뒤집기</string>
     <string name="lifetime_completed_label">완료</string>
     <string name="lifetime_remaining_label">남은 시간</string>

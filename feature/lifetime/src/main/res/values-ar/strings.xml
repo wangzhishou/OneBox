@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">أسبوعيًا</string>
     <string name="lifetime_frequency_monthly">شهريًا</string>
     <string name="lifetime_frequency_yearly">سنويًا</string>
-    <string name="lifetime_frequency_progress">انقضى %1$d%% من العمر</string>
     <string name="lifetime_card_flip_hint">انقر للقلب</string>
     <string name="lifetime_completed_label">مكتمل</string>
     <string name="lifetime_remaining_label">المتبقي</string>

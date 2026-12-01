@@ -32,7 +32,6 @@ import com.shifenmiao.lifetime.domain.LifeTimeCalculator
 import com.shifenmiao.lifetime.domain.LifeTimeData
 import com.shifenmiao.lifetime.domain.PersonalMilestoneCalculator
 import com.shifenmiao.lifetime.domain.RemainingLifeData
-import com.shifenmiao.lifetime.domain.model.CountdownEvent
 import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.domain.model.FrequencyEvent
 import com.shifenmiao.lifetime.domain.model.FrequencyEventStats
@@ -50,15 +49,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import java.time.LocalDate
+
+/**
+ * 秒级时钟状态：独立于 [LifeTimeUiState]，仅由沙漏主卡与人生进度卡订阅，
+ * 避免每秒 tick 触发整个主页（倒数日、纪念日、频率网格、FAB）跟着重组。
+ */
+@Immutable
+data class LifeTimeClockState(
+    val pastTimeData: LifeTimeData = LifeTimeData(),
+    val remainingLifeData: RemainingLifeData = RemainingLifeData(),
+)
 
 @Immutable
 data class LifeTimeUiState(
     val startDate: LocalDate? = null,
     val targetAge: Int = 80,
-    val pastTimeData: LifeTimeData = LifeTimeData(),
-    val remainingLifeData: RemainingLifeData = RemainingLifeData(),
     val frequencyEventStats: List<FrequencyEventStats> = emptyList(),
     val allEvents: List<FrequencyEvent> = emptyList(),
     val personalMilestones: List<MilestoneStatus> = emptyList(),
@@ -85,7 +93,14 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private val _uiState = MutableStateFlow(LifeTimeUiState())
     val uiState = _uiState.asStateFlow()
 
+    private val _clockState = MutableStateFlow(LifeTimeClockState())
+    val clockState = _clockState.asStateFlow()
+
+    @Volatile
     private var currentEnabledEvents: List<FrequencyEvent> = emptyList()
+
+    @Volatile
+    private var currentMilestones: List<PersonalMilestone> = emptyList()
 
     init {
         loadDates()
@@ -105,15 +120,18 @@ class LifeTimeComponent @AssistedInject internal constructor(
                 val isRealDateSet = startDate != null
                 // 演示数据别用整 25 年：余天会恒为 0，看着像 bug
                 val dateToUse = startDate ?: LocalDate.now().minusYears(25).minusDays(137)
-                _uiState.emit(
-                    _uiState.value.copy(
+                var currentTargetAge = 80
+                _uiState.update { state ->
+                    currentTargetAge = state.targetAge
+                    state.copy(
                         startDate = dateToUse,
                         isLoading = false,
-                        isDemoMode = !isRealDateSet
+                        isDemoMode = !isRealDateSet,
+                        frequencyEventStats = FrequencyCalculator.calculateAll(currentEnabledEvents, dateToUse, currentTargetAge),
+                        personalMilestones = PersonalMilestoneCalculator.calculateAll(currentMilestones, dateToUse),
                     )
-                )
-                updateTimeData(dateToUse)
-                updateFrequencyStats(dateToUse)
+                }
+                refreshClock(dateToUse, currentTargetAge)
             }
             .launchIn(componentScope)
     }
@@ -121,50 +139,61 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private fun loadTargetAge() {
         repository.targetAgeFlow
             .onEach { age ->
-                _uiState.emit(_uiState.value.copy(targetAge = age))
-                _uiState.value.startDate?.let {
-                    updateTimeData(it)
-                    updateFrequencyStats(it)
+                var currentStartDate: LocalDate? = null
+                _uiState.update { state ->
+                    currentStartDate = state.startDate
+                    if (currentStartDate != null) {
+                        state.copy(
+                            targetAge = age,
+                            frequencyEventStats = FrequencyCalculator.calculateAll(currentEnabledEvents, currentStartDate!!, age),
+                        )
+                    } else {
+                        state.copy(targetAge = age)
+                    }
                 }
+                currentStartDate?.let { refreshClock(it, age) }
             }
             .launchIn(componentScope)
     }
 
+    private fun refreshClock(startDate: LocalDate, targetAge: Int) {
+        _clockState.value = LifeTimeClockState(
+            pastTimeData = LifeTimeCalculator.calculatePastTime(startDate),
+            remainingLifeData = LifeTimeCalculator.calculateRemainingLife(startDate, targetAge),
+        )
+    }
+
     private fun startRealTimeUpdate() {
         componentScope.launch {
+            var lastDate = LocalDate.now()
             while (isActive) {
-                val current = _uiState.value
-                current.startDate?.let { updateTimeData(it) }
-                val now = LocalDate.now()
-                val refreshed = countdownCalculator.calculateAll(
-                    current.countdowns.map { it.event },
-                    now,
-                )
-                if (refreshed != current.countdowns) {
-                    _uiState.emit(current.copy(countdowns = refreshed))
+                val stateSnapshot = _uiState.value
+                stateSnapshot.startDate?.let { refreshClock(it, stateSnapshot.targetAge) }
+
+                val nowDate = LocalDate.now()
+                if (nowDate != lastDate) {
+                    lastDate = nowDate
+                    // 倒数日、频率与纪念日均为天级数据，仅在跨天时重算
+                    _uiState.update { state ->
+                        val startDate = state.startDate
+                        val refreshedCountdowns = countdownCalculator.calculateAll(
+                            state.countdowns.map { it.event },
+                            nowDate,
+                        )
+                        state.copy(
+                            countdowns = refreshedCountdowns,
+                            frequencyEventStats = startDate?.let {
+                                FrequencyCalculator.calculateAll(currentEnabledEvents, it, state.targetAge)
+                            } ?: state.frequencyEventStats,
+                            personalMilestones = startDate?.let {
+                                PersonalMilestoneCalculator.calculateAll(currentMilestones, it)
+                            } ?: state.personalMilestones,
+                        )
+                    }
                 }
                 delay(1000L)
             }
         }
-    }
-
-    private suspend fun updateTimeData(startDate: LocalDate) {
-        val targetAge = _uiState.value.targetAge
-        val pastTime = LifeTimeCalculator.calculatePastTime(startDate)
-        val remaining = LifeTimeCalculator.calculateRemainingLife(startDate, targetAge)
-
-        _uiState.emit(
-            _uiState.value.copy(
-                pastTimeData = pastTime,
-                remainingLifeData = remaining
-            )
-        )
-    }
-
-    private suspend fun updateFrequencyStats(startDate: LocalDate) {
-        val targetAge = _uiState.value.targetAge
-        val stats = FrequencyCalculator.calculateAll(currentEnabledEvents, startDate, targetAge)
-        _uiState.emit(_uiState.value.copy(frequencyEventStats = stats))
     }
 
     private fun initializePresetEvents() {
@@ -179,7 +208,12 @@ class LifeTimeComponent @AssistedInject internal constructor(
         frequencyEventRepository.enabledEventsFlow
             .onEach { events ->
                 currentEnabledEvents = events
-                _uiState.value.startDate?.let { updateFrequencyStats(it) }
+                _uiState.update { state ->
+                    val startDate = state.startDate ?: return@update state
+                    state.copy(
+                        frequencyEventStats = FrequencyCalculator.calculateAll(events, startDate, state.targetAge)
+                    )
+                }
             }
             .launchIn(componentScope)
     }
@@ -187,7 +221,7 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private fun loadAllEvents() {
         frequencyEventRepository.allEventsFlow
             .onEach { events ->
-                _uiState.emit(_uiState.value.copy(allEvents = events))
+                _uiState.update { it.copy(allEvents = events) }
             }
             .launchIn(componentScope)
     }
@@ -195,9 +229,13 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private fun loadPersonalMilestones() {
         personalMilestoneRepository.allMilestonesFlow
             .onEach { milestones ->
-                val birthDate = _uiState.value.startDate ?: LocalDate.now()
-                val statuses = PersonalMilestoneCalculator.calculateAll(milestones, birthDate)
-                _uiState.emit(_uiState.value.copy(personalMilestones = statuses))
+                currentMilestones = milestones
+                _uiState.update { state ->
+                    val birthDate = state.startDate ?: LocalDate.now()
+                    state.copy(
+                        personalMilestones = PersonalMilestoneCalculator.calculateAll(milestones, birthDate)
+                    )
+                }
             }
             .launchIn(componentScope)
     }
@@ -206,25 +244,23 @@ class LifeTimeComponent @AssistedInject internal constructor(
         countdownRepository.allCountdownsFlow
             .onEach { events ->
                 val statuses = countdownCalculator.calculateAll(events)
-                _uiState.emit(_uiState.value.copy(countdowns = statuses))
+                _uiState.update { it.copy(countdowns = statuses) }
             }
             .launchIn(componentScope)
     }
 
     fun toggleTimeDisplayMode() {
-        componentScope.launch {
-            val newMode = when (_uiState.value.timeDisplayMode) {
+        _uiState.update { state ->
+            val newMode = when (state.timeDisplayMode) {
                 TimeDisplayMode.PAST -> TimeDisplayMode.REMAINING
                 TimeDisplayMode.REMAINING -> TimeDisplayMode.PAST
             }
-            _uiState.emit(_uiState.value.copy(timeDisplayMode = newMode))
+            state.copy(timeDisplayMode = newMode)
         }
     }
 
     fun toggleLifeProgressExpanded() {
-        componentScope.launch {
-            _uiState.emit(_uiState.value.copy(isLifeProgressExpanded = !_uiState.value.isLifeProgressExpanded))
-        }
+        _uiState.update { it.copy(isLifeProgressExpanded = !it.isLifeProgressExpanded) }
     }
 
     fun toggleEventEnabled(event: FrequencyEvent) {
@@ -233,14 +269,6 @@ class LifeTimeComponent @AssistedInject internal constructor(
 
     fun deleteFrequencyEvent(event: FrequencyEvent) {
         componentScope.launch { frequencyEventRepository.deleteEvent(event) }
-    }
-
-    fun deletePersonalMilestone(milestone: PersonalMilestone) {
-        componentScope.launch { personalMilestoneRepository.deleteMilestone(milestone) }
-    }
-
-    fun deleteCountdown(event: CountdownEvent) {
-        componentScope.launch { countdownRepository.deleteCountdown(event) }
     }
 
     fun navigateToSettings() {

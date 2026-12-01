@@ -40,7 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -59,15 +59,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-
-
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.LifeTimeData
 import com.shifenmiao.lifetime.domain.RemainingLifeData
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlin.math.PI
 import kotlin.math.abs
@@ -75,6 +75,10 @@ import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
+
+enum class TimeDisplayMode {
+    PAST, REMAINING
+}
 
 /**
  * 设计稿口径：内容区宽 330dp、卡片高 430dp。
@@ -88,12 +92,11 @@ private val HeroCardHeight = 430.dp
  * 时光沙漏主视觉卡。
  *
  * 视觉分层（自下而上）：
- *  1. GlassCard 玻璃底
- *  2. Canvas 沙漏轮廓（单层细描边 + 极淡渐变填充）+ 偏左 S 形曲线下落的沙流
- *  3. 文本层：按卡片高度比例分段叠放（标签 → 年 → 天 → 时分秒），
- *     标签与年落在上壶内，天与时分秒落在下壶内
+ *  1. GlassCard（GlassStyle.Medium）玻璃底
+ *  2. Canvas 沙漏轮廓（使用主题语义色，适配浅/深色与动态取色）+ 零分配粒子下落动画（离屏自动暂停）
+ *  3. 文本层：按卡片高度比例分段叠放（可点击模式胶囊 → 年 → 天 → 时分秒）
  *
- * 点击整体区域切换 PAST / REMAINING。使用 GlassCard(onClick=) 重载确保按下态也保持卡片圆角。
+ * 点击整体区域切换 PAST / REMAINING。
  */
 @Composable
 fun HourglassHeroCard(
@@ -101,7 +104,8 @@ fun HourglassHeroCard(
     remainingLifeData: RemainingLifeData,
     displayMode: TimeDisplayMode,
     onToggleMode: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isVisible: Boolean = true,
 ) {
     val yearsLabel = stringResource(R.string.lifetime_unit_years)
     val daysLabel = stringResource(R.string.lifetime_unit_days)
@@ -113,27 +117,29 @@ fun HourglassHeroCard(
 
     val primary = MaterialTheme.colorScheme.onPrimaryContainer
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val sandColor = MaterialTheme.colorScheme.onPrimaryContainer
 
     GlassCard(
         onClick = onToggleMode,
         modifier = modifier,
         shape = OneBoxDesignSystem.sectionCardShape,
-        containerAlpha = 0.34f,
+        style = GlassStyle.Medium,
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val contentWidth = (maxWidth - OneBoxDesignSystem.cardPadding * 2).coerceAtLeast(1.dp)
-            // 缩放只跟设计稿比，并封顶：平板上不再按屏宽线性放大（800dp 竖屏原本会到 2.23 倍）
             val scale = (contentWidth / HeroDesignWidth).coerceIn(0.85f, 1.25f)
-            // 再按视口高度兜一道底，保证沙漏永远不超过半屏
             val viewportHeight = LocalConfiguration.current.screenHeightDp.dp
             val cardHeight = (HeroCardHeight * scale).coerceAtMost(viewportHeight * 0.55f)
-            // 字号跟最终卡高走，避免宽高不同步时文字撑破轮廓
             val typeScale = cardHeight / HeroCardHeight
 
             Box(modifier = Modifier.fillMaxWidth().height(cardHeight)) {
                 HourglassBackdrop(
                     modifier = Modifier.fillMaxSize(),
                     primary = primary,
+                    outlineColor = outlineColor,
+                    sandColor = sandColor,
+                    isVisible = isVisible,
                 )
 
                 Box(
@@ -141,23 +147,25 @@ fun HourglassHeroCard(
                         .fillMaxSize()
                         .padding(horizontal = OneBoxDesignSystem.cardPadding),
                 ) {
-                    // 字号按内容区宽度换算（与沙漏轮廓同口径）；纵向位置按整卡高度比例分层，
-                    // 段高用 TextMeasurer 实测，避免行高留白把段落推歪
                     val density = LocalDensity.current
                     val textMeasurer = rememberTextMeasurer()
+                    // 沙漏高度按 dp 封顶，字号随系统 fontScale 最多温和放大到 1.25×，
+                    // 避免 2.0× 大字体下时分秒互相碰撞或秒数标签被裁成 "Secon"
+                    val fontScale = density.fontScale.coerceAtLeast(1f)
+                    val effectiveTypeScale = typeScale * (fontScale.coerceAtMost(1.25f) / fontScale)
 
-                    val labelSize = 15.sp * typeScale
-                    val yearsSize = 58.sp * typeScale
-                    val unitSize = 19.sp * typeScale
-                    val daysSize = 46.sp * typeScale
-                    val daysUnitSize = 18.sp * typeScale
-                    val clockSize = 36.sp * typeScale
-                    val clockUnitSize = 16.sp * typeScale
+                    val labelSize = 13.sp * effectiveTypeScale
+                    val yearsSize = 58.sp * effectiveTypeScale
+                    val unitSize = 19.sp * effectiveTypeScale
+                    val daysSize = 46.sp * effectiveTypeScale
+                    val daysUnitSize = 18.sp * effectiveTypeScale
+                    val clockSize = 36.sp * effectiveTypeScale
+                    val clockUnitSize = 16.sp * effectiveTypeScale
 
                     val labelStyle = MaterialTheme.typography.labelSmall.copy(
                         fontSize = labelSize,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 2.sp,
+                        letterSpacing = 1.5.sp,
                     )
                     val yearsValueStyle = MaterialTheme.typography.headlineLarge.copy(
                         fontSize = yearsSize,
@@ -187,7 +195,7 @@ fun HourglassHeroCard(
                     )
 
                     val labelHeight = remember(labelStyle) {
-                        with(density) { textMeasurer.measure("Ag", labelStyle).size.height.toDp() }
+                        with(density) { textMeasurer.measure("Ag", labelStyle).size.height.toDp() + 12.dp }
                     }
                     val yearsValueHeight = remember(yearsValueStyle) {
                         with(density) { textMeasurer.measure("0", yearsValueStyle).size.height.toDp() }
@@ -220,8 +228,6 @@ fun HourglassHeroCard(
                             val isPast = mode == TimeDisplayMode.PAST
                             val modeLabel = if (isPast) pastLabel else remainingLabel
                             val modeYears = if (isPast) pastTimeData.years else remainingLifeData.years
-                            // 三个数都是余数：45 年 205 天 07:42:11
-                            // 之前取的是总量对 24/60 取模，结果就是"现在的钟点"和"距 0 点还有多久"
                             val modeDays = if (isPast) pastTimeData.days else remainingLifeData.days
                             val modeHours = if (isPast) pastTimeData.hours else remainingLifeData.hours
                             val modeMinutes = if (isPast) pastTimeData.minutes else remainingLifeData.minutes
@@ -231,18 +237,25 @@ fun HourglassHeroCard(
                                 HeroTextBlock(
                                     cardHeight = cardHeight,
                                     contentHeight = labelHeight,
-                                    centerFraction = 0.160f,
+                                    centerFraction = 0.145f,
                                 ) {
-                                    Text(
-                                        text = modeLabel,
-                                        style = labelStyle,
-                                        color = onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                    )
+                                    GlassSurface(
+                                        style = GlassStyle.Thin,
+                                        shape = OneBoxDesignSystem.pillShape,
+                                        color = MaterialTheme.colorScheme.surfaceContainer,
+                                        borderWidth = 0.dp,
+                                    ) {
+                                        Text(
+                                            text = modeLabel,
+                                            style = labelStyle,
+                                            color = onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                        )
+                                    }
                                 }
 
-                                // 年（大号，独占上壶）
                                 HeroTextBlock(
                                     cardHeight = cardHeight,
                                     contentHeight = yearsValueHeight + yearsUnitHeight,
@@ -258,7 +271,6 @@ fun HourglassHeroCard(
                                     )
                                 }
 
-                                // 天（落在下壶、细颈之下，与细颈留出呼吸空隙）
                                 HeroTextBlock(
                                     cardHeight = cardHeight,
                                     contentHeight = daysValueHeight + daysUnitHeight,
@@ -274,7 +286,6 @@ fun HourglassHeroCard(
                                     )
                                 }
 
-                                // 时 / 分 / 秒（落在下壶中段，底部留足空间）
                                 HeroTextBlock(
                                     cardHeight = cardHeight,
                                     contentHeight = clockValueHeight + clockUnitHeight,
@@ -303,10 +314,6 @@ fun HourglassHeroCard(
     }
 }
 
-/**
- * 文本分段容器：以 [centerFraction]（相对整卡高度）为垂直中心，把内容水平居中放置。
- * [contentHeight] 由 TextMeasurer 实测得到，用来把"中心"换算成 Column 的顶部偏移。
- */
 @Composable
 private fun HeroTextBlock(
     cardHeight: Dp,
@@ -325,7 +332,6 @@ private fun HeroTextBlock(
     }
 }
 
-/** 时 / 分 / 秒 一行三组。 */
 @Composable
 private fun HeroClockRow(
     hours: Long,
@@ -365,17 +371,20 @@ private fun ClockBlock(
             style = valueStyle,
             color = color,
             maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
         Text(
             text = label,
             style = unitStyle,
             color = subColor,
             maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }
 
-/** 大号数值 + 单位标签的竖排组合。 */
 @Composable
 private fun StackedTimeValue(
     value: Long,
@@ -395,6 +404,8 @@ private fun StackedTimeValue(
             color = color,
             textAlign = TextAlign.Center,
             maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
         Text(
             text = unit,
@@ -402,6 +413,8 @@ private fun StackedTimeValue(
             color = subColor,
             textAlign = TextAlign.Center,
             maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }
@@ -410,15 +423,15 @@ private fun StackedTimeValue(
 private fun HourglassBackdrop(
     modifier: Modifier = Modifier,
     primary: Color,
+    outlineColor: Color,
+    sandColor: Color,
+    isVisible: Boolean,
 ) {
     BoxWithConstraints(modifier = modifier) {
         val density = LocalDensity.current
-        val widthPx = with(density) { maxWidth.toPx() }
-        val heightPx = with(density) { maxHeight.toPx() }
-        val w = widthPx
-        val h = heightPx
+        val w = with(density) { maxWidth.toPx() }
+        val h = with(density) { maxHeight.toPx() }
 
-        // 轮廓比例按参考图实测：上下壶镜像对称，端部半宽 ≈ 0.44w，细颈 ≈ 0.03w，颈位 0.46h
         val geometry = remember(w, h) {
             HourglassGeometry(
                 width = w,
@@ -430,7 +443,7 @@ private fun HourglassBackdrop(
             )
         }
 
-        // 沙粒：偏左 S 形曲线的主流 + 上壶里悬停闪烁的静粒
+        // 原地更新的可变粒子数组，消除每帧 34 次对象分配
         val particles = remember {
             val rng = Random(0xC0FFEE)
             Array(34) { index ->
@@ -453,9 +466,11 @@ private fun HourglassBackdrop(
                 }
             }
         }
-        var frameTick by remember { mutableStateOf(0L) }
+        var frameTick by remember { mutableLongStateOf(0L) }
 
-        LaunchedEffect(Unit) {
+        // 卡片滚出视口时自动停止帧回调，避免离屏空转耗电
+        LaunchedEffect(isVisible) {
+            if (!isVisible) return@LaunchedEffect
             var lastFrame = 0L
             while (true) {
                 withFrameNanos { frame ->
@@ -463,13 +478,11 @@ private fun HourglassBackdrop(
                     val dt = ((frame - lastFrame).coerceAtLeast(0L)) / 1_000_000_000f
                     lastFrame = frame
                     if (dt in 0.001f..0.1f) {
-                        particles.forEachIndexed { index, particle ->
+                        for (particle in particles) {
                             if (particle.speed <= 0f) {
-                                // 上壶静粒只做轻微闪烁
-                                particles[index] = particle.copy(phase = particle.phase + dt * 1.1f)
-                                return@forEachIndexed
+                                particle.phase += dt * 1.1f
+                                continue
                             }
-                            // 越靠近细颈越快，底部略减速，形成落沙节奏
                             val gravity = when {
                                 particle.yRatio < 0.36f -> 0.95f
                                 particle.yRatio < 0.48f -> 1.55f
@@ -477,20 +490,13 @@ private fun HourglassBackdrop(
                                 else -> 0.5f
                             }
                             val nextY = particle.yRatio + particle.speed * gravity * dt
-                            val phase = particle.phase + dt * 3.6f
+                            particle.phase += dt * 3.6f
                             if (nextY > 0.96f) {
-                                // 落到闭合底边后回到上壶顶端，重新汇入沙流
-                                particles[index] = particle.copy(
-                                    yRatio = nextY - 0.96f,
-                                    xRatio = (0.5f + (particle.xRatio - 0.5f) * 0.5f)
-                                        .coerceIn(0.12f, 0.88f),
-                                    phase = phase,
-                                )
+                                particle.yRatio = nextY - 0.96f
+                                particle.xRatio = (0.5f + (particle.xRatio - 0.5f) * 0.5f)
+                                    .coerceIn(0.12f, 0.88f)
                             } else {
-                                particles[index] = particle.copy(
-                                    yRatio = nextY,
-                                    phase = phase,
-                                )
+                                particle.yRatio = nextY
                             }
                         }
                         frameTick = frame
@@ -500,9 +506,8 @@ private fun HourglassBackdrop(
         }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val ringColor = Color(0xFF9AA6C4).copy(alpha = 0.85f)
+            val ringColor = outlineColor.copy(alpha = 0.85f)
 
-            // 壶身填充保持极淡：只托住轮廓，不压住文字
             drawPath(
                 path = geometry.topFill,
                 brush = Brush.verticalGradient(
@@ -536,6 +541,7 @@ private fun HourglassBackdrop(
             drawSandParticles(
                 particles = particles,
                 geometry = geometry,
+                sandColor = sandColor,
             )
 
             @Suppress("UNUSED_EXPRESSION")
@@ -544,10 +550,6 @@ private fun HourglassBackdrop(
     }
 }
 
-/**
- * 缓动：两端导数为 0（轮廓在顶点/细颈处自然收束），
- * 中段比余弦更"直"，接近参考图里保持宽度到最后才收口的弧线。
- */
 private fun sharpEase(t: Float, exponent: Float = 3.2f): Float {
     val u = t.coerceIn(0f, 1f)
     val cosine = 0.5f - 0.5f * cos(PI.toFloat() * u)
@@ -555,11 +557,6 @@ private fun sharpEase(t: Float, exponent: Float = 3.2f): Float {
     return (cosine * 0.35f + steep * 0.65f).coerceIn(0f, 1f)
 }
 
-/**
- * 沙漏轮廓：侧壁按缓动采样后用 Catmull-Rom 转三次贝塞尔。
- * 上下壶关于细颈镜像：同一条缓动曲线，从细颈向两端张开到 [halfWidthTop] / [halfWidthBottom]。
- * 顶边延伸到卡片上缘被裁掉；底部在卡内收尾——底边两端圆角下沉、中部微微鼓起闭合。
- */
 private class HourglassGeometry(
     val width: Float,
     val height: Float,
@@ -570,20 +567,14 @@ private class HourglassGeometry(
 ) {
     val centerX: Float = width / 2f
     val neckY: Float = height * neckRatio
-
-    /** 下壶底边高度：比卡片底缘高一点，给底部收口留出可见边距 */
     val bottomY: Float = height * 0.945f
-
-    /** 底边收口下沉的最低点 */
     val capBottomY: Float = bottomY + height * 0.022f
 
-    /** 任意高度处的半宽，与侧壁曲线一致，供沙粒贴壁使用。 */
     fun halfWidthAt(y: Float): Float {
         return if (y <= neckY) {
             val t = (y / neckY.coerceAtLeast(1f)).coerceIn(0f, 1f)
             lerp(halfWidthTop, halfWidthNeck, sharpEase(t))
         } else {
-            // 与上壶镜像：按"距底边的剩余比例"套用同一条缓动，张开到底边
             val t = ((bottomY - y) / (bottomY - neckY).coerceAtLeast(1f)).coerceIn(0f, 1f)
             lerp(halfWidthBottom, halfWidthNeck, sharpEase(t))
         }
@@ -628,7 +619,6 @@ private class HourglassGeometry(
         return pts
     }
 
-    /** 底边收口：两端之间插两个下沉点，Catmull-Rom 拟合出圆角鼓起的闭合底边 */
     private fun bottomCapPoints(): List<Offset> = listOf(
         Offset(centerX - halfWidthBottom * 0.45f, capBottomY),
         Offset(centerX + halfWidthBottom * 0.45f, capBottomY),
@@ -648,21 +638,13 @@ private class HourglassGeometry(
         return pts
     }
 
-    /** 上壶填充 */
     val topFill: Path = smoothPath(topBoundaryPoints())
-
-    /** 下壶填充 */
     val bottomFill: Path = smoothPath(bottomBoundaryPoints())
-
-    /** 连续外轮廓：左壁上→下、底部收口、右壁下→上、顶边 */
     val outline: Path = smoothPath(
         leftWallPoints() + bottomCapPoints() + rightWallPoints().reversed()
     )
 }
 
-/**
- * Catmull-Rom → 三次贝塞尔：过点采样序列拟合出自然圆滑的曲线。
- */
 private fun smoothPath(points: List<Offset>): Path {
     require(points.size >= 2) { "smoothPath needs at least 2 points" }
     return Path().apply {
@@ -685,31 +667,28 @@ private fun smoothPath(points: List<Offset>): Path {
 private fun DrawScope.drawSandParticles(
     particles: Array<SandParticle>,
     geometry: HourglassGeometry,
+    sandColor: Color,
 ) {
-    val sandColor = Color(0xFF8B98B8)
-    particles.forEach { particle ->
+    for (particle in particles) {
         val y = particle.yRatio * geometry.height
-        // 沙流中轴是偏左的 S 形曲线：上壶偏左起流，过细颈后在下壶缓缓回中
         val streamOffset = (-0.075f + 0.055f * sin(PI.toFloat() * particle.yRatio)) * geometry.width
-        // 横向散布按当前高度的半宽收放，但给一个最小宽度，
-        // 否则细颈附近半宽趋近 0，整条沙流会被压成一个点
         val halfWidth = geometry.halfWidthAt(y).coerceAtLeast(geometry.halfWidthTop * 0.10f)
         val x = geometry.centerX + streamOffset + (particle.xRatio - 0.5f) * 2f * halfWidth * 0.55f
 
         val isHovering = particle.speed <= 0f
         val nearNeck = abs(y - geometry.neckY) < 10f
         val alpha = when {
-            nearNeck -> 0.42f
-            isHovering -> 0.34f + sin(particle.phase) * 0.12f
-            else -> 0.62f
+            nearNeck -> 0.28f
+            isHovering -> 0.24f + sin(particle.phase) * 0.08f
+            else -> 0.42f
         }
         drawCircle(
-            color = sandColor.copy(alpha = alpha.coerceIn(0.1f, 0.8f)),
+            color = sandColor.copy(alpha = alpha.coerceIn(0.08f, 0.6f)),
             radius = particle.size,
             center = Offset(x, y),
         )
         drawCircle(
-            color = sandColor.copy(alpha = alpha * 0.35f),
+            color = sandColor.copy(alpha = alpha * 0.3f),
             radius = particle.size + 2f,
             center = Offset(x, y),
         )
@@ -718,10 +697,10 @@ private fun DrawScope.drawSandParticles(
 
 private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
-private data class SandParticle(
-    val xRatio: Float,
-    val yRatio: Float,
+private class SandParticle(
+    var xRatio: Float,
+    var yRatio: Float,
     val speed: Float,
-    val phase: Float,
+    var phase: Float,
     val size: Float,
 )

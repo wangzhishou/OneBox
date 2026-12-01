@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">Weekly</string>
     <string name="lifetime_frequency_monthly">Monthly</string>
     <string name="lifetime_frequency_yearly">Yearly</string>
-    <string name="lifetime_frequency_progress">%1$d%% of life elapsed</string>
     <string name="lifetime_card_flip_hint">Tap to flip</string>
     <string name="lifetime_completed_label">Completed</string>
     <string name="lifetime_remaining_label">Remaining</string>

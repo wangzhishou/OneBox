@@ -55,14 +55,12 @@ data class CountdownEvent(
         if (!isLunarTarget) {
             val base = targetDate ?: return null
             if (!base.isBefore(now)) return base
-            // 节日按"每年生效"滚动到下一次；用户自建的一次性倒数日保留原日期，
-            // 交给 isPast 展示"已过 N 天"，不再变成"0 天 / —"的僵尸卡
+            // 节日按"每年生效"直接滚动到当前年份及之后最近一次，避免循环上限截断
             if (!isFromHoliday) return base
-            var next = base
-            var guard = 0
-            while (next.isBefore(now) && guard < 5) {
+            val yearDiff = (now.year - base.year).coerceAtLeast(0).toLong()
+            var next = base.plusYears(yearDiff)
+            if (next.isBefore(now)) {
                 next = next.plusYears(1)
-                guard++
             }
             return next
         }

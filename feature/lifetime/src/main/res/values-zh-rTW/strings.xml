@@ -91,7 +91,6 @@
     <string name="lifetime_frequency_weekly">每週</string>
     <string name="lifetime_frequency_monthly">每月</string>
     <string name="lifetime_frequency_yearly">每年</string>
-    <string name="lifetime_frequency_progress">已過人生 %1$d%%</string>
     <string name="lifetime_card_flip_hint">點擊翻轉</string>
     <string name="lifetime_completed_label">已完成</string>
     <string name="lifetime_remaining_label">待完成</string>
