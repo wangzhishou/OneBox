@@ -28,9 +28,9 @@
     <string name="action_back">Voltar</string>
     <string name="action_sort">Ordenar</string>
     <string name="action_refresh">Atualizar</string>
-    <string name="nav_home">Diretório raiz</string>
+    <string name="nav_home">Raiz</string>
     <string name="nav_recents">Recentes</string>
-    <string name="nav_workspace">Diretório de trabalho</string>
+    <string name="nav_workspace">Trabalho</string>
     <string name="cd_nav_home">Ir para o diretório raiz</string>
     <string name="cd_nav_recents">Ir para recentes</string>
     <string name="cd_nav_workspace">Ir para o diretório de trabalho</string>

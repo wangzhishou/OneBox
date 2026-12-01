@@ -28,9 +28,9 @@
     <string name="action_back">Geri</string>
     <string name="action_sort">Sırala</string>
     <string name="action_refresh">Yenile</string>
-    <string name="nav_home">Kök dizin</string>
-    <string name="nav_recents">Son ziyaret edilenler</string>
-    <string name="nav_workspace">Çalışma dizini</string>
+    <string name="nav_home">Kök</string>
+    <string name="nav_recents">Son</string>
+    <string name="nav_workspace">Çalışma</string>
     <string name="cd_nav_home">Kök dizine geç</string>
     <string name="cd_nav_recents">Son ziyaret edilenlere geç</string>
     <string name="cd_nav_workspace">Çalışma dizinine geç</string>

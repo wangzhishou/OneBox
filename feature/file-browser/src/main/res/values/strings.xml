@@ -27,10 +27,10 @@
     <string name="action_sort">Sort</string>
     <string name="action_refresh">Refresh</string>
 
-    <!-- Top-level Navigation -->
-    <string name="nav_home">Root Directory</string>
-    <string name="nav_recents">Latest visits</string>
-    <string name="nav_workspace">Working Directory</string>
+    <!-- 底栏三个 tab，只放短词。完整说法留在 cd_nav_* 和 root_path -->
+    <string name="nav_home">Root</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_workspace">Workspace</string>
 
     <!-- Content Description -->
     <string name="cd_nav_home">Switch to Root Directory</string>

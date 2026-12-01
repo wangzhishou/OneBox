@@ -24,9 +24,9 @@
     <string name="action_back">Quay lại</string>
     <string name="action_sort">Sắp xếp</string>
     <string name="action_refresh">Làm mới</string>
-    <string name="nav_home">Thư mục gốc</string>
-    <string name="nav_recents">Truy cập gần đây</string>
-    <string name="nav_workspace">Thư mục làm việc</string>
+    <string name="nav_home">Gốc</string>
+    <string name="nav_recents">Gần đây</string>
+    <string name="nav_workspace">Làm việc</string>
     <string name="cd_nav_home">Chuyển đến thư mục gốc</string>
     <string name="cd_nav_recents">Chuyển đến truy cập gần đây</string>
     <string name="cd_nav_workspace">Chuyển đến thư mục làm việc</string>

@@ -28,9 +28,9 @@
     <string name="action_back">Bumalik</string>
     <string name="action_sort">Isaayos</string>
     <string name="action_refresh">I-refresh</string>
-    <string name="nav_home">Root na Direktoryo</string>
-    <string name="nav_recents">Kamakailang Binisita</string>
-    <string name="nav_workspace">Direktoryo ng Trabaho</string>
+    <string name="nav_home">Root</string>
+    <string name="nav_recents">Kamakailan</string>
+    <string name="nav_workspace">Trabaho</string>
     <string name="cd_nav_home">Lumipat sa root na direktoryo</string>
     <string name="cd_nav_recents">Lumipat sa mga kamakailang binisita</string>
     <string name="cd_nav_workspace">Lumipat sa direktoryo ng trabaho</string>

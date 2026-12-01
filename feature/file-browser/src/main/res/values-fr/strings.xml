@@ -24,9 +24,9 @@
     <string name="action_back">Retour</string>
     <string name="action_sort">Trier</string>
     <string name="action_refresh">Actualiser</string>
-    <string name="nav_home">Répertoire racine</string>
+    <string name="nav_home">Racine</string>
     <string name="nav_recents">Récents</string>
-    <string name="nav_workspace">Répertoire de travail</string>
+    <string name="nav_workspace">Travail</string>
     <string name="cd_nav_home">Aller au répertoire racine</string>
     <string name="cd_nav_recents">Aller aux récents</string>
     <string name="cd_nav_workspace">Aller au répertoire de travail</string>

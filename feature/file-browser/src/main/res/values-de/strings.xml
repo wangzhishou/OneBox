@@ -28,9 +28,9 @@
     <string name="action_back">Zurück</string>
     <string name="action_sort">Sortieren</string>
     <string name="action_refresh">Aktualisieren</string>
-    <string name="nav_home">Stammverzeichnis</string>
-    <string name="nav_recents">Zuletzt besucht</string>
-    <string name="nav_workspace">Arbeitsverzeichnis</string>
+    <string name="nav_home">Stamm</string>
+    <string name="nav_recents">Zuletzt</string>
+    <string name="nav_workspace">Arbeit</string>
     <string name="cd_nav_home">Zum Stammverzeichnis wechseln</string>
     <string name="cd_nav_recents">Zu „Zuletzt besucht“ wechseln</string>
     <string name="cd_nav_workspace">Zum Arbeitsverzeichnis wechseln</string>

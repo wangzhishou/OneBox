@@ -28,9 +28,9 @@
     <string name="action_back">Назад</string>
     <string name="action_sort">Сортировка</string>
     <string name="action_refresh">Обновить</string>
-    <string name="nav_home">Корневой каталог</string>
+    <string name="nav_home">Корень</string>
     <string name="nav_recents">Недавние</string>
-    <string name="nav_workspace">Рабочий каталог</string>
+    <string name="nav_workspace">Работа</string>
     <string name="cd_nav_home">Перейти в корневой каталог</string>
     <string name="cd_nav_recents">Перейти к недавним</string>
     <string name="cd_nav_workspace">Перейти в рабочий каталог</string>

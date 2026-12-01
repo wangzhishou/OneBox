@@ -24,9 +24,9 @@
     <string name="action_back">رجوع</string>
     <string name="action_sort">ترتيب</string>
     <string name="action_refresh">تحديث</string>
-    <string name="nav_home">الدليل الجذر</string>
-    <string name="nav_recents">أحدث الزيارات</string>
-    <string name="nav_workspace">دليل العمل</string>
+    <string name="nav_home">الجذر</string>
+    <string name="nav_recents">الأخيرة</string>
+    <string name="nav_workspace">العمل</string>
     <string name="cd_nav_home">التبديل إلى الدليل الجذر</string>
     <string name="cd_nav_recents">التبديل إلى الزيارة الأخيرة</string>
     <string name="cd_nav_workspace">التبديل إلى دليل العمل</string>

@@ -28,9 +28,9 @@
     <string name="action_back">뒤로</string>
     <string name="action_sort">정렬</string>
     <string name="action_refresh">새로 고침</string>
-    <string name="nav_home">루트 디렉터리</string>
-    <string name="nav_recents">최근 항목</string>
-    <string name="nav_workspace">작업 디렉터리</string>
+    <string name="nav_home">루트</string>
+    <string name="nav_recents">최근</string>
+    <string name="nav_workspace">작업</string>
     <string name="cd_nav_home">루트 디렉터리로 전환</string>
     <string name="cd_nav_recents">최근 항목으로 전환</string>
     <string name="cd_nav_workspace">작업 디렉터리로 전환</string>

@@ -84,6 +84,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.BaseScreen
@@ -131,6 +132,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileBrowserState
 import com.wanbaohe.file.browser.model.FileBrowserViewMode
@@ -1364,7 +1366,9 @@ private fun FileBrowserBottomBar(
                 FileBrowserComponent.NavDestination.RECENTS.name -> onRecents()
                 FileBrowserComponent.NavDestination.WORKSPACE.name -> onWorkspace()
             }
-        }
+        },
+        tabTextStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+        style = BottomNavigationBarStyle(tabHorizontalPadding = 4.dp)
     )
 }
 

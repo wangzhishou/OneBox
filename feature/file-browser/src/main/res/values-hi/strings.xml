@@ -28,9 +28,9 @@
     <string name="action_back">वापस</string>
     <string name="action_sort">क्रमबद्ध करें</string>
     <string name="action_refresh">रिफ्रेश करें</string>
-    <string name="nav_home">रूट निर्देशिका</string>
-    <string name="nav_recents">हाल में देखे गए</string>
-    <string name="nav_workspace">कार्य निर्देशिका</string>
+    <string name="nav_home">रूट</string>
+    <string name="nav_recents">हालिया</string>
+    <string name="nav_workspace">कार्य</string>
     <string name="cd_nav_home">रूट निर्देशिका पर जाएँ</string>
     <string name="cd_nav_recents">हाल के देखे गए पर जाएँ</string>
     <string name="cd_nav_workspace">कार्य निर्देशिका पर जाएँ</string>
