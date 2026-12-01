@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -18,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.ai.tool
+package com.wanbaohe.colortools.ai.tool
 
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
@@ -26,16 +25,13 @@ import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
 import com.shifenmiao.ai.agent.tool.ToolDeepLink
 import com.shifenmiao.common.handle.navigation.AppNavigationRegistry
 import com.shifenmiao.common.handle.navigation.AppNavigationTargetType
-import com.shifenmiao.model.jsonStringOf
 import com.shifenmiao.model.ai.tool.ToolCategory
+import com.shifenmiao.model.jsonStringOf
+import com.wanbaohe.colortools.R
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.t8rin.imagetoolbox.feature.color_tools.R
 
 /**
- * 调色板这一组 AI 工具的共同壳：分类、关键词、示例、跳转都一致。
- *
- * 具体工具只需要声明 name / description / title / schema / execute，
- * 保证四个工具的目录元数据不会各写一套。
+ * 调色板 AI 工具基类：统一分类、关键词、示例、深链与标准结果包装。
  */
 abstract class BasePaletteTool(
     protected val textProvider: AgentToolTextProvider
@@ -108,10 +104,6 @@ abstract class BasePaletteTool(
         )
     )
 
-    /**
-     * 直达某一组调色板的动态链接，供 save/delete 的成功结果塞进 `deepLinks` 数组。
-     * [paletteId] 为空时退化为不带 palette_id 的调色板页链接。
-     */
     protected fun paletteDeepLink(
         paletteId: String?,
         label: String? = null,

@@ -109,8 +109,8 @@ import com.shifenmiao.webview.BaseWebViewScreen
 import com.shifenmiao.webview.WebViewComponent
 import com.t8rin.imagetoolbox.collage_maker.presentation.CollageMakerContent
 import com.t8rin.imagetoolbox.collage_maker.presentation.screenLogic.CollageMakerComponent
-import com.t8rin.imagetoolbox.color_tools.presentation.ColorToolsContent
-import com.t8rin.imagetoolbox.color_tools.presentation.screenLogic.ColorToolsComponent
+import com.wanbaohe.colortools.presentation.ColorToolsContent
+import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.t8rin.imagetoolbox.feature.apng_tools.presentation.ApngToolsContent
 import com.t8rin.imagetoolbox.feature.apng_tools.presentation.screenLogic.ApngToolsComponent
 import com.t8rin.imagetoolbox.feature.ascii_art.presentation.AsciiArtContent

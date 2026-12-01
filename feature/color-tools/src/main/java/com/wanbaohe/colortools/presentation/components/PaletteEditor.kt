@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.presentation.components
+package com.wanbaohe.colortools.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,9 +32,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -45,13 +47,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,20 +63,27 @@ import androidx.compose.ui.unit.dp
 import com.smarttoolfactory.colordetector.parser.ColorNameParser
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPasteGo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRename
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
+import com.wanbaohe.colortools.R
+import com.wanbaohe.colortools.domain.ColorSpaceConverter
+import com.wanbaohe.colortools.domain.PaletteAddColorResult
+import com.wanbaohe.colortools.domain.PaletteCreateResult
+import com.wanbaohe.colortools.domain.PaletteDeleteResult
+import com.wanbaohe.colortools.domain.PaletteRenameResult
+import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.utils.helper.toHex
 import com.wanbaohe.core.ui.widget.color_picker.ColorPickerSheet
 import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.color_picker.contentColor
@@ -82,36 +91,29 @@ import com.wanbaohe.core.ui.widget.color_picker.newPaletteName
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
-import com.wanbaohe.core.ui.widget.system.SelectorField
+import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
-import kotlinx.coroutines.launch
-import java.util.UUID
+import com.wanbaohe.core.ui.widget.system.SelectorField
 
 /**
- * 「调色板」页：用户把自己的色彩搭配存成一组组，选色面板里可以直接调出来。
- *
- * 数据通过 [LocalSettingsState] 读、[LocalSimpleSettingsInteractor] 写，
- * 写入后 DataStore 回流到 settingsState，整页与全局选色面板同时刷新。
- *
- * 「添加颜色」不再做成页面底部的独立大按钮：它和色块同一个网格、固定第一格，
- * 点开就是全局选色浮层。这样加色入口和色块在同一视觉层级里，也不用滚到页尾。
+ * 「调色板」页：采用自适应 [LazyVerticalGrid]（手机 2 列，平板自动扩展多列），
+ * 所有增删改统一经 [ColorToolsComponent] 委托 [com.wanbaohe.colortools.domain.ColorPaletteService]。
  */
 @Composable
 internal fun PaletteEditor(
+    component: ColorToolsComponent,
     selectedColor: Color,
     onColorChange: (Color) -> Unit,
     selectedPaletteId: String?,
     onSelectPalette: (String?) -> Unit,
+    onOpenImagePaletteTools: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val settings = LocalSettingsState.current
-    val interactor = LocalSimpleSettingsInteractor.current
-    val scope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
-
+    val gridState = rememberLazyGridState()
     val palettes = settings.customPalettes
 
     var nameEditTarget by remember { mutableStateOf<PaletteNameEdit?>(null) }
@@ -121,26 +123,19 @@ internal fun PaletteEditor(
     val currentPalette = palettes.firstOrNull { it.id == selectedPaletteId }
         ?: palettes.firstOrNull()
 
-    val paletteFullToast = stringResource(
-        R.string.palette_full,
-        ColorPalette.MAX_COLORS
-    )
-    // 命名规则是「调色板 N」；@Composable 取字符串，不能放进点击回调里现算
+    val paletteFullToast = stringResource(CoreR.string.palette_full, ColorPalette.MAX_COLORS)
+    val paletteMaxReachedToast = stringResource(CoreR.string.palette_max_reached, ColorPalette.MAX_PALETTES)
     val defaultName = newPaletteName(palettes)
 
-    // 最多 24 色：两列分组一次算好，LazyColumn 只组合可见行。
-    // 第一格固定是「添加颜色」，和色块同宽同高；满 24 色时隐藏。
-    val colorRows = remember(currentPalette?.colors) {
+    val gridCells = remember(currentPalette?.colors) {
         val colors = currentPalette?.colors.orEmpty()
         val canAdd = currentPalette != null && colors.size < ColorPalette.MAX_COLORS
         buildList {
             if (canAdd) add(PaletteGridCell.Add)
             colors.forEach { add(PaletteGridCell.Swatch(it)) }
-        }.chunked(2)
+        }
     }
 
-    // 切组后回到页面顶部（选择器/组名），新增颜色置顶后滚到色块区第一行。
-    // 选择器/标题固定在上方两行，色块从第 3 项开始。
     val firstColor = currentPalette?.colors?.firstOrNull()
     var lastPaletteId by remember { mutableStateOf<String?>(null) }
     var lastFirstColor by remember { mutableStateOf<Int?>(null) }
@@ -150,67 +145,55 @@ internal fun PaletteEditor(
             lastPaletteId != palette.id -> {
                 lastPaletteId = palette.id
                 lastFirstColor = firstColor
-                listState.animateScrollToItem(0)
+                gridState.animateScrollToItem(0)
             }
 
             firstColor != lastFirstColor -> {
                 lastFirstColor = firstColor
-                if (firstColor != null) listState.animateScrollToItem(2)
+                if (firstColor != null) gridState.animateScrollToItem(2)
             }
         }
-    }
-
-    fun persist(updated: List<ColorPalette>) {
-        scope.launch {
-            interactor.setCustomPalettes(updated.take(ColorPalette.MAX_PALETTES))
-        }
-    }
-
-    fun savePalette(palette: ColorPalette) {
-        val exists = palettes.any { it.id == palette.id }
-        val updated = if (exists) {
-            palettes.map { if (it.id == palette.id) palette else it }
-        } else {
-            palettes + palette
-        }
-        onSelectPalette(palette.id)
-        persist(updated)
     }
 
     fun addColorToPalette(color: Color) {
         val palette = currentPalette
         if (palette != null) {
-            val argb = color.toArgb()
-            when {
-                palette.contains(argb) ->
-                    AppToastHost.showToast(R.string.palette_already_exists)
+            component.addColorToPalette(
+                paletteId = palette.id,
+                argb = color.toArgb()
+            ) { result ->
+                when (result) {
+                    is PaletteAddColorResult.Success ->
+                        AppToastHost.showToast(CoreR.string.palette_added)
 
-                palette.colors.size >= ColorPalette.MAX_COLORS ->
-                    AppToastHost.showToast(paletteFullToast)
+                    PaletteAddColorResult.AlreadyExists ->
+                        AppToastHost.showToast(CoreR.string.palette_already_exists)
 
-                else -> {
-                    persist(
-                        palettes.map {
-                            if (it.id == palette.id) it.prepending(argb) else it
-                        }
-                    )
-                    AppToastHost.showToast(R.string.palette_added)
+                    PaletteAddColorResult.PaletteFull ->
+                        AppToastHost.showToast(paletteFullToast)
+
+                    PaletteAddColorResult.NotFound -> Unit
                 }
             }
         }
-        // 新加的颜色同时成为当前选中色，顶部「已选择颜色」立刻能看到它
         onColorChange(color)
         showColorPicker = false
     }
 
-    LazyColumn(
-        state = listState,
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 156.dp),
+        state = gridState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (palettes.isEmpty()) {
-            item(key = "empty") {
+            item(
+                key = "empty",
+                span = { GridItemSpan(maxLineSpan) },
+                contentType = "empty"
+            ) {
                 PaletteEmptyContent(
                     onCreate = {
                         nameEditTarget = PaletteNameEdit(
@@ -223,9 +206,11 @@ internal fun PaletteEditor(
         } else {
             val palette = currentPalette
             if (palette != null) {
-                item(key = "selector") {
-                    // 调色板名可能很长（用户会写「2026 春季品牌视觉 主色系」这种），
-                    // 用下拉选择器：选中行单行省略，菜单里看全名，也不会把一行撑爆。
+                item(
+                    key = "selector",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "selector"
+                ) {
                     PaletteSelector(
                         selected = palette,
                         palettes = palettes,
@@ -235,11 +220,16 @@ internal fun PaletteEditor(
                                 palette = null,
                                 initialName = defaultName
                             )
-                        }
+                        },
+                        onExtractFromImage = onOpenImagePaletteTools
                     )
                 }
 
-                item(key = "header") {
+                item(
+                    key = "header",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "header"
+                ) {
                     PaletteHeader(
                         palette = palette,
                         onRename = {
@@ -251,9 +241,10 @@ internal fun PaletteEditor(
                         onCopyAll = {
                             if (palette.colors.isNotEmpty()) {
                                 Clipboard.copy(
-                                    text = palette.colors
-                                        .joinToString(", ") { Color(it).toHex() },
-                                    message = R.string.palette_copied
+                                    text = palette.colors.joinToString(", ") {
+                                        ColorSpaceConverter.formatHexWithAlpha(it)
+                                    },
+                                    message = CoreR.string.palette_copied
                                 )
                             }
                         },
@@ -262,49 +253,45 @@ internal fun PaletteEditor(
                 }
 
                 items(
-                    items = colorRows,
-                    key = { row -> row.joinToString("|") { it.key } }
-                ) { rowCells ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateItem(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        rowCells.forEach { cell ->
-                            when (cell) {
-                                PaletteGridCell.Add -> AddColorBlock(
-                                    onClick = { showColorPicker = true },
-                                    modifier = Modifier.weight(1f)
-                                )
+                    items = gridCells,
+                    key = { it.key },
+                    contentType = { it.contentType }
+                ) { cell ->
+                    when (cell) {
+                        PaletteGridCell.Add -> AddColorBlock(
+                            onClick = { showColorPicker = true },
+                            modifier = Modifier.animateItem()
+                        )
 
-                                is PaletteGridCell.Swatch -> PaletteColorBlock(
-                                    argb = cell.argb,
-                                    selected = cell.argb == selectedColor.toArgb(),
-                                    onClick = { onColorChange(Color(cell.argb)) },
-                                    onRemove = {
-                                        val updated = palette.removing(cell.argb)
-                                        persist(
-                                            palettes.map {
-                                                if (it.id == palette.id) updated else it
-                                            }
-                                        )
-                                        AppToastHost.showToast(
-                                            R.string.palette_color_removed
-                                        )
-                                    },
-                                    modifier = Modifier.weight(1f)
+                        is PaletteGridCell.Swatch -> PaletteColorBlock(
+                            argb = cell.argb,
+                            selected = cell.argb == selectedColor.toArgb(),
+                            onSelect = { onColorChange(Color(cell.argb)) },
+                            onCopy = {
+                                Clipboard.copy(
+                                    text = ColorSpaceConverter.formatHexWithAlpha(cell.argb),
+                                    message = CoreR.string.color_copied
                                 )
-                            }
-                        }
-                        if (rowCells.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+                            },
+                            onRemove = {
+                                component.removeColorFromPalette(
+                                    paletteId = palette.id,
+                                    argb = cell.argb
+                                ) {
+                                    AppToastHost.showToast(CoreR.string.palette_color_removed)
+                                }
+                            },
+                            modifier = Modifier.animateItem()
+                        )
                     }
                 }
 
                 if (palette.colors.isEmpty()) {
-                    item(key = "empty_colors") {
+                    item(
+                        key = "empty_colors",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = "empty_colors"
+                    ) {
                         PaletteEmptyColors()
                     }
                 }
@@ -312,7 +299,6 @@ internal fun PaletteEditor(
         }
     }
 
-    // 「添加颜色」格子直接拉起全局选色浮层：选完即入调色板，不需要再回页面点一次
     ColorPickerSheet(
         visible = showColorPicker,
         onDismiss = { showColorPicker = false },
@@ -324,7 +310,7 @@ internal fun PaletteEditor(
     nameEditTarget?.let { target ->
         PaletteNameDialog(
             title = stringResource(
-                if (target.palette == null) R.string.palette_new else R.string.palette_rename
+                if (target.palette == null) CoreR.string.palette_new else CoreR.string.palette_rename
             ),
             initialName = target.initialName,
             onDismiss = { nameEditTarget = null },
@@ -332,21 +318,32 @@ internal fun PaletteEditor(
                 nameEditTarget = null
                 val palette = target.palette
                 if (palette == null) {
-                    savePalette(
-                        ColorPalette(
-                            id = UUID.randomUUID().toString(),
-                            name = name,
-                            updatedAtMillis = System.currentTimeMillis()
-                        )
-                    )
-                    AppToastHost.showToast(R.string.palette_created)
+                    component.createPalette(name = name) { result ->
+                        when (result) {
+                            is PaletteCreateResult.Success -> {
+                                onSelectPalette(result.palette.id)
+                                AppToastHost.showToast(CoreR.string.palette_created)
+                            }
+
+                            PaletteCreateResult.DuplicateName ->
+                                AppToastHost.showToast(R.string.palette_name_exists)
+
+                            PaletteCreateResult.PaletteLimitReached ->
+                                AppToastHost.showToast(paletteMaxReachedToast)
+
+                            PaletteCreateResult.InvalidName -> Unit
+                        }
+                    }
                 } else {
-                    savePalette(
-                        palette.copy(
-                            name = name,
-                            updatedAtMillis = System.currentTimeMillis()
-                        )
-                    )
+                    component.renamePalette(paletteId = palette.id, newName = name) { result ->
+                        when (result) {
+                            is PaletteRenameResult.Success -> onSelectPalette(result.palette.id)
+                            PaletteRenameResult.DuplicateName ->
+                                AppToastHost.showToast(R.string.palette_name_exists)
+                            PaletteRenameResult.InvalidName,
+                            PaletteRenameResult.NotFound -> Unit
+                        }
+                    }
                 }
             }
         )
@@ -362,30 +359,33 @@ internal fun PaletteEditor(
                     contentDescription = null
                 )
             },
-            title = { Text(stringResource(R.string.palette_delete)) },
+            title = { Text(stringResource(CoreR.string.palette_delete)) },
             text = {
                 Text(
                     stringResource(
-                        R.string.palette_delete_confirm,
+                        CoreR.string.palette_delete_confirm,
                         target.name
                     )
                 )
             },
             confirmButton = {
                 OneBoxDangerButton(
-                    text = stringResource(R.string.delete),
+                    text = stringResource(CoreR.string.delete),
                     onClick = {
                         deleteTarget = null
-                        onSelectPalette(
-                            palettes.firstOrNull { it.id != target.id }?.id
-                        )
-                        persist(palettes.filterNot { it.id == target.id })
+                        val fallbackId = palettes.firstOrNull { it.id != target.id }?.id
+                        onSelectPalette(fallbackId)
+                        component.deletePalette(target.id) { result ->
+                            if (result is PaletteDeleteResult.Success) {
+                                // 已在 Service 层同步更新 selectedPaletteId 与 ActivityLog
+                            }
+                        }
                     }
                 )
             },
             dismissButton = {
                 OneSecondaryButton(
-                    text = stringResource(R.string.cancel),
+                    text = stringResource(CoreR.string.cancel),
                     onClick = { deleteTarget = null }
                 )
             }
@@ -393,16 +393,18 @@ internal fun PaletteEditor(
     }
 }
 
-/** 调色板网格里的一格：要么是「添加颜色」，要么是一个色块。 */
 private sealed interface PaletteGridCell {
     val key: String
+    val contentType: String
 
     data object Add : PaletteGridCell {
         override val key: String = "add"
+        override val contentType: String = "add_cell"
     }
 
     data class Swatch(val argb: Int) : PaletteGridCell {
         override val key: String = "swatch_$argb"
+        override val contentType: String = "swatch_cell"
     }
 }
 
@@ -411,21 +413,16 @@ private data class PaletteNameEdit(
     val initialName: String
 )
 
-/**
- * 调色板选择器：选中行显示当前组名（单行省略），全部组名收进下拉菜单。
- *
- * 直接用 [SelectorField] 而不是自拼 chip 行，是因为调色板名可以很长，
- * chip 行既读不全也容易被长名字撑得很难看。
- */
 @Composable
 private fun PaletteSelector(
     selected: ColorPalette,
     palettes: List<ColorPalette>,
     onSelect: (ColorPalette) -> Unit,
-    onCreate: () -> Unit
+    onCreate: () -> Unit,
+    onExtractFromImage: () -> Unit
 ) {
     SelectorField(
-        label = stringResource(R.string.my_palettes),
+        label = stringResource(CoreR.string.my_palettes),
         selected = selected,
         options = palettes,
         optionLabel = { it.name },
@@ -433,11 +430,20 @@ private fun PaletteSelector(
         menuFooter = { dismiss ->
             MenuActionRow(
                 icon = Icons.Rounded.Add,
-                text = stringResource(R.string.palette_new),
+                text = stringResource(CoreR.string.palette_new),
                 enabled = palettes.size < ColorPalette.MAX_PALETTES,
                 onClick = {
                     dismiss()
                     onCreate()
+                }
+            )
+            MenuActionRow(
+                icon = Icons.Outlined.LineImage,
+                text = stringResource(R.string.color_tools_extract_from_image),
+                enabled = true,
+                onClick = {
+                    dismiss()
+                    onExtractFromImage()
                 }
             )
         }
@@ -446,7 +452,7 @@ private fun PaletteSelector(
 
 @Composable
 private fun MenuActionRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     text: String,
     enabled: Boolean,
     onClick: () -> Unit
@@ -487,7 +493,7 @@ private fun PaletteHeader(
             )
             Text(
                 text = pluralStringResource(
-                    R.plurals.color_count,
+                    CoreR.plurals.color_count,
                     palette.colors.size,
                     palette.colors.size
                 ),
@@ -502,7 +508,7 @@ private fun PaletteHeader(
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineContentPasteGo,
-                contentDescription = stringResource(R.string.palette_copy_all)
+                contentDescription = stringResource(CoreR.string.palette_copy_all)
             )
         }
         EnhancedIconButton(
@@ -512,29 +518,22 @@ private fun PaletteHeader(
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineRename,
-                contentDescription = stringResource(R.string.rename)
+                contentDescription = stringResource(CoreR.string.rename)
             )
         }
         EnhancedIconButton(
             onClick = onDelete,
             containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
+            contentColor = MaterialTheme.colorScheme.error
         ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
-                contentDescription = stringResource(R.string.palette_delete)
+                contentDescription = stringResource(CoreR.string.palette_delete)
             )
         }
     }
 }
 
-/**
- * 「添加颜色」格子：和色块同宽同高，放在网格第一格。
- *
- * 点它是打开选色浮层，而不是直接把当前选中色塞进来 ——
- * 页面顶部已经有一个颜色了，再放一个「加入当前颜色」的按钮会让用户分不清
- * 点的到底是「选颜色」还是「存颜色」。
- */
 @Composable
 private fun AddColorBlock(
     onClick: () -> Unit,
@@ -545,7 +544,7 @@ private fun AddColorBlock(
         modifier = modifier
             .heightIn(min = 96.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .glassRegular(shape = shape)
             .hapticsClickable(onClick = onClick),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -558,7 +557,7 @@ private fun AddColorBlock(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.add_color),
+            text = stringResource(CoreR.string.add_color),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -569,25 +568,27 @@ private fun AddColorBlock(
 private fun PaletteColorBlock(
     argb: Int,
     selected: Boolean,
-    onClick: () -> Unit,
+    onSelect: () -> Unit,
+    onCopy: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val color = Color(argb)
-    // 色名解析是 O(n) 的最近色扫描，别每次重组都跑一遍。
-    // 透明色没有色相可言，解析出来会是 Black，直接显示「透明」。
     val colorName = remember(color) {
         if (color.alpha == 0f) null else ColorNameParser.parseColorName(color)
     }
+    val badgeBg = color.copy(alpha = 1f)
+    val badgeContent = color.contentColor()
+
     LargeColorBlock(
         color = color,
-        onClick = onClick,
+        onClick = onSelect,
+        showCopyIcon = false,
         modifier = modifier.heightIn(min = 96.dp),
         shape = MaterialTheme.shapes.large,
-        primaryText = color.toHex(),
-        secondaryText = colorName ?: stringResource(R.string.color_transparent),
+        primaryText = ColorSpaceConverter.formatHexWithAlpha(argb),
+        secondaryText = colorName ?: stringResource(CoreR.string.color_transparent),
         badge = {
-            // 选中态和选色面板/顶部色行保持一致：不加描边，只在色块中心压一个对勾
             if (selected) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
@@ -598,26 +599,44 @@ private fun PaletteColorBlock(
                     tint = if (color.alpha < 1f) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
-                        color.contentColor()
+                        badgeContent
                     }
                 )
             }
-            // 移除按钮压在左上角：右下角留给色值，右上角留给复制图标
+            // 左上角移除按钮
             Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(8.dp)
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(color.copy(alpha = 1f))
+                    .background(badgeBg)
                     .hapticsClickable(onClick = onRemove),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.palette_remove_color),
+                    contentDescription = stringResource(CoreR.string.palette_remove_color),
                     modifier = Modifier.size(16.dp),
-                    tint = color.contentColor()
+                    tint = badgeContent
+                )
+            }
+            // 右上角独立复制按钮：点色块=选中，点复制图标=复制色值，语义完全分离
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(badgeBg)
+                    .hapticsClickable(onClick = onCopy),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(CoreR.string.copy),
+                    modifier = Modifier.size(14.dp),
+                    tint = badgeContent
                 )
             }
         }
@@ -650,21 +669,21 @@ private fun PaletteEmptyContent(
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.palette_empty_title),
+            text = stringResource(CoreR.string.palette_empty_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.palette_empty_desc),
+            text = stringResource(CoreR.string.palette_empty_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(20.dp))
         OnePrimaryButton(
-            text = stringResource(R.string.palette_new),
+            text = stringResource(CoreR.string.palette_new),
             onClick = onCreate,
             modifier = Modifier.heightIn(min = 48.dp),
             leadingIcon = Icons.Rounded.Add
@@ -681,7 +700,7 @@ private fun PaletteEmptyColors() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.palette_no_colors),
+            text = stringResource(CoreR.string.palette_no_colors),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium,
@@ -689,7 +708,7 @@ private fun PaletteEmptyColors() {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.palette_no_colors_desc),
+            text = stringResource(CoreR.string.palette_no_colors_desc),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -724,20 +743,20 @@ private fun PaletteNameDialog(
                     if (it.length <= ColorPalette.MAX_NAME_LENGTH) name = it
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.palette_name)) },
+                label = { Text(stringResource(CoreR.string.palette_name)) },
                 singleLine = true
             )
         },
         confirmButton = {
             OnePrimaryButton(
-                text = stringResource(R.string.ok),
+                text = stringResource(CoreR.string.ok),
                 onClick = { onConfirm(trimmed) },
                 enabled = trimmed.isNotEmpty()
             )
         },
         dismissButton = {
             OneSecondaryButton(
-                text = stringResource(R.string.cancel),
+                text = stringResource(CoreR.string.cancel),
                 onClick = onDismiss
             )
         }

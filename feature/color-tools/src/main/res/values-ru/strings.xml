@@ -66,4 +66,17 @@
         <item>Покажи мои сохранённые палитры</item>
         <item>Удали палитру «Весенний образ»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Открыть палитру: %1$s</string>
+    <string name="activity_log_palette_created">Создана палитра: %1$s</string>
+    <string name="activity_log_palette_updated">Обновлена палитра: %1$s</string>
+    <string name="activity_log_palette_deleted">Удалена палитра: %1$s</string>
+    <string name="color_tools_extract_from_image">Извлечь из изображения</string>
+    <string name="color_tools_wcag_contrast">Контраст WCAG</string>
+    <string name="color_tools_on_white">На белом</string>
+    <string name="color_tools_on_black">На чёрном</string>
+    <string name="color_tools_histogram_rgb">RGB-гистограмма</string>
+    <string name="color_tools_histogram_brightness">Гистограмма яркости</string>
+    <string name="color_tools_histogram_camera">Гистограмма камеры</string>
+    <string name="palette_name_exists">Палитра с таким названием уже существует</string>
 </resources>

@@ -66,4 +66,17 @@
         <item>列出我儲存的調色盤</item>
         <item>刪掉「春季視覺」這組調色盤</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">開啟調色板：%1$s</string>
+    <string name="activity_log_palette_created">新建調色板：%1$s</string>
+    <string name="activity_log_palette_updated">更新調色板：%1$s</string>
+    <string name="activity_log_palette_deleted">刪除調色板：%1$s</string>
+    <string name="color_tools_extract_from_image">從圖片擷取調色板</string>
+    <string name="color_tools_wcag_contrast">WCAG 對比度</string>
+    <string name="color_tools_on_white">白底</string>
+    <string name="color_tools_on_black">黑底</string>
+    <string name="color_tools_histogram_rgb">RGB 直方圖</string>
+    <string name="color_tools_histogram_brightness">亮度直方圖</string>
+    <string name="color_tools_histogram_camera">相機直方圖</string>
+    <string name="palette_name_exists">已存在同名調色板</string>
 </resources>

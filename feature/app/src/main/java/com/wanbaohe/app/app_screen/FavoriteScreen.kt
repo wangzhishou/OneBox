@@ -127,6 +127,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlog
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBook
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookkeeping
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineColorTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
@@ -1072,6 +1073,7 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
     ActivityCategory.POEM -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBook
     ActivityCategory.HOUSEHOLD -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
     ActivityCategory.PERIOD -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
+    ActivityCategory.COLOR_PALETTE -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
     ActivityCategory.OTHER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
 }
 

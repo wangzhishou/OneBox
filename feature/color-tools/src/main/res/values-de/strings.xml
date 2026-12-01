@@ -66,4 +66,17 @@
         <item>Liste meine gespeicherten Paletten auf</item>
         <item>Lösche die Palette „Frühlingsoptik“</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Palette öffnen: %1$s</string>
+    <string name="activity_log_palette_created">Palette erstellt: %1$s</string>
+    <string name="activity_log_palette_updated">Palette aktualisiert: %1$s</string>
+    <string name="activity_log_palette_deleted">Palette gelöscht: %1$s</string>
+    <string name="color_tools_extract_from_image">Aus Bild extrahieren</string>
+    <string name="color_tools_wcag_contrast">WCAG-Kontrast</string>
+    <string name="color_tools_on_white">Auf Weiß</string>
+    <string name="color_tools_on_black">Auf Schwarz</string>
+    <string name="color_tools_histogram_rgb">RGB-Histogramm</string>
+    <string name="color_tools_histogram_brightness">Helligkeitshistogramm</string>
+    <string name="color_tools_histogram_camera">Kamera-Histogramm</string>
+    <string name="palette_name_exists">Eine Palette mit diesem Namen existiert bereits</string>
 </resources>

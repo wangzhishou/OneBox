@@ -66,4 +66,17 @@
         <item>Tampilkan palet yang saya simpan</item>
         <item>Hapus palet «Visual Musim Semi»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Buka palet: %1$s</string>
+    <string name="activity_log_palette_created">Palet dibuat: %1$s</string>
+    <string name="activity_log_palette_updated">Palet diperbarui: %1$s</string>
+    <string name="activity_log_palette_deleted">Palet dihapus: %1$s</string>
+    <string name="color_tools_extract_from_image">Ekstrak dari gambar</string>
+    <string name="color_tools_wcag_contrast">Kontras WCAG</string>
+    <string name="color_tools_on_white">Di putih</string>
+    <string name="color_tools_on_black">Di hitam</string>
+    <string name="color_tools_histogram_rgb">Histogram RGB</string>
+    <string name="color_tools_histogram_brightness">Histogram kecerahan</string>
+    <string name="color_tools_histogram_camera">Histogram kamera</string>
+    <string name="palette_name_exists">Palet dengan nama ini sudah ada</string>
 </resources>

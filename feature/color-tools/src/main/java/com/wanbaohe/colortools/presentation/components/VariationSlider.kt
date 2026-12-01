@@ -23,7 +23,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.presentation.components
+package com.wanbaohe.colortools.presentation.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,27 +37,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import kotlin.math.roundToInt
 
 /**
- * 变化数量滑杆 —— 与设置里"文字大小"一致,直接使用裸 [GlassCustomSlider]
+ * 变化数量滑杆 —— 与设置里「文字大小」一致，直接使用 [GlassCustomSlider]
  */
 @Composable
 internal fun VariationSlider(
     value: Int,
     onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = stringResource(R.string.variation),
+                text = stringResource(CoreR.string.variation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -65,7 +66,7 @@ internal fun VariationSlider(
             Text(
                 text = value.toString(),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.height(4.dp))

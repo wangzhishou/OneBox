@@ -66,4 +66,17 @@
         <item>Liste minhas paletas salvas</item>
         <item>Exclua a paleta «Visual de Primavera»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Abrir paleta: %1$s</string>
+    <string name="activity_log_palette_created">Paleta criada: %1$s</string>
+    <string name="activity_log_palette_updated">Paleta atualizada: %1$s</string>
+    <string name="activity_log_palette_deleted">Paleta excluída: %1$s</string>
+    <string name="color_tools_extract_from_image">Extrair da imagem</string>
+    <string name="color_tools_wcag_contrast">Contraste WCAG</string>
+    <string name="color_tools_on_white">Sobre branco</string>
+    <string name="color_tools_on_black">Sobre preto</string>
+    <string name="color_tools_histogram_rgb">Histograma RGB</string>
+    <string name="color_tools_histogram_brightness">Histograma de brilho</string>
+    <string name="color_tools_histogram_camera">Histograma da câmera</string>
+    <string name="palette_name_exists">Já existe uma paleta com este nome</string>
 </resources>

@@ -848,6 +848,52 @@ class ActivityLogRecorder @Inject constructor(
         )
     }
 
+    // ── 调色板 ──────────────────────────────────────
+
+    /**
+     * 记录调色板写操作（新建/重命名/更新颜色/删除）。
+     *
+     * 创建与删除每次独立留痕，其余编辑操作按 [paletteId] 去重避免高频刷屏。
+     */
+    suspend fun recordColorPalette(
+        paletteId: String,
+        paletteName: String,
+        actorType: String,
+        actionType: String,
+        source: String,
+        title: String,
+        description: String,
+        appTitle: String,
+        screenRoute: String = "30",
+        timestamp: Date = Date()
+    ) {
+        val payload = JSONObject().apply {
+            put("paletteId", paletteId)
+            put("paletteName", paletteName)
+            put("actorType", actorType)
+            put("actionType", actionType)
+            put("source", source)
+        }.toString()
+
+        val dedupKey = when (actionType.uppercase(java.util.Locale.ROOT)) {
+            "CREATE", "DELETE" -> "color_palette_${actionType.lowercase(java.util.Locale.ROOT)}_${timestamp.time}_${java.util.UUID.randomUUID()}"
+            else -> "color_palette_edit_$paletteId"
+        }
+
+        repository.record(
+            ActivityLogEntry(
+                category = ActivityCategory.COLOR_PALETTE,
+                title = title,
+                appTitle = appTitle,
+                description = description.ifEmpty { title },
+                screenRoute = screenRoute,
+                payload = payload,
+                dedupKey = dedupKey,
+                createdAt = timestamp
+            )
+        )
+    }
+
     // ── 通用记录 ────────────────────────────────────
     /**
      * 通用记录方法 — 当上面没有覆盖到的类型时使用。

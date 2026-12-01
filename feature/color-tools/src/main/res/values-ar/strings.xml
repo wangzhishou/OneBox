@@ -66,4 +66,17 @@
         <item>اعرض لوحات الألوان التي حفظتها</item>
         <item>احذف لوحة الألوان «الرؤية الربيعية»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">فتح لوحة الألوان: %1$s</string>
+    <string name="activity_log_palette_created">تم إنشاء لوحة ألوان: %1$s</string>
+    <string name="activity_log_palette_updated">تم تحديث لوحة الألوان: %1$s</string>
+    <string name="activity_log_palette_deleted">تم حذف لوحة الألوان: %1$s</string>
+    <string name="color_tools_extract_from_image">استخراج من صورة</string>
+    <string name="color_tools_wcag_contrast">تباين WCAG</string>
+    <string name="color_tools_on_white">على أبيض</string>
+    <string name="color_tools_on_black">على أسود</string>
+    <string name="color_tools_histogram_rgb">مخطط RGB</string>
+    <string name="color_tools_histogram_brightness">مخطط السطوع</string>
+    <string name="color_tools_histogram_camera">مخطط الكاميرا</string>
+    <string name="palette_name_exists">توجد لوحة ألوان بهذا الاسم بالفعل</string>
 </resources>

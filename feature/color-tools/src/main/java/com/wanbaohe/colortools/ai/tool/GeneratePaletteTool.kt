@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -18,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.ai.tool
+package com.wanbaohe.colortools.ai.tool
 
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
@@ -26,17 +25,14 @@ import com.shifenmiao.model.ModelProvider.AppJson
 import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
-import com.t8rin.imagetoolbox.feature.color_tools.R
-import javax.inject.Inject
+import com.wanbaohe.colortools.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
+import javax.inject.Inject
 
 /**
- * AI Agent 工具：从一个种子颜色生成一组协调配色（不落盘）。
- *
- * 生成走本地色相/明度阶梯，不调用模型、不发网络请求；用户看中后再让
- * Agent 调 palette_save 落盘，避免「说一句就多出一组调色板」。
+ * AI Agent 工具：从一个种子颜色生成一组协调配色（纯计算，不落盘）。
  */
 class GeneratePaletteTool @Inject constructor(
     textProvider: AgentToolTextProvider
@@ -95,11 +91,12 @@ class GeneratePaletteTool @Inject constructor(
                     )
                 )
 
-            val harmony = params.harmony?.lowercase() ?: DEFAULT_HARMONY
+            val harmony = params.harmony?.trim()?.lowercase(java.util.Locale.ROOT) ?: DEFAULT_HARMONY
+            val requestedCount = PaletteToolSupport.normalizeCount(params.count)
             val colors = PaletteToolSupport.generate(
                 seed = seed,
                 harmony = harmony,
-                count = PaletteToolSupport.normalizeCount(params.count)
+                count = requestedCount
             ) ?: return@runCatching errorResult(
                 action = "generate",
                 reasonCode = "invalid_harmony",
@@ -113,8 +110,9 @@ class GeneratePaletteTool @Inject constructor(
                 action = "generate",
                 message = "",
                 extra = mapOf(
-                    "seed" to PaletteToolSupport.hexOf(seed),
+                    "seed" to PaletteToolSupport.hexWithAlphaOf(seed),
                     "harmony" to harmony,
+                    "requested_count" to requestedCount,
                     "count" to colors.size,
                     "colors" to colors.map(PaletteToolSupport::hexWithAlphaOf)
                 )

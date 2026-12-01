@@ -124,7 +124,7 @@ AI 理解、执行、反馈,一气呵成。
 | `feature/mesh-gradients` | Mesh 渐变 | Mesh 渐变收藏/浏览,在线下载渐变资源包,可跳转编辑器 |
 | `feature/noise-generation` | 噪声纹理 | 基于 FastNoiseLite 的程序化噪声纹理(OpenSimplex2/Perlin/Value 等) |
 | `feature/ascii-art` | ASCII 艺术 | 把图片转换成 ASCII 字符组成的文本艺术画 |
-| `feature/color-tools` | 颜色工具 | 颜色信息(HEX/RGB/HSL)、和谐关系分析、阴影/渐变生成、直方图分析 |
+| `feature/color-tools` | 色彩工具 | 个人调色板管理（支持 AI Agent 增删查/配色生成）、颜色信息（HEX/RGB/HSV/HSL/CMYK/WCAG 对比度/代码复制）、和谐色、混色、色阶与直方图分析 |
 | `feature/palette-tools` | 调色板提取 | 从图片提取主色调生成调色板,支持 Material You 风格与自定义导出 |
 
 ### 格式转换与压缩

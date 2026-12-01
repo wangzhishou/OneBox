@@ -66,4 +66,17 @@
         <item>Liệt kê các bảng màu tôi đã lưu</item>
         <item>Xóa bảng màu «Xuân Sắc»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Mở bảng màu: %1$s</string>
+    <string name="activity_log_palette_created">Đã tạo bảng màu: %1$s</string>
+    <string name="activity_log_palette_updated">Đã cập nhật bảng màu: %1$s</string>
+    <string name="activity_log_palette_deleted">Đã xóa bảng màu: %1$s</string>
+    <string name="color_tools_extract_from_image">Trích xuất từ ảnh</string>
+    <string name="color_tools_wcag_contrast">Độ tương phản WCAG</string>
+    <string name="color_tools_on_white">Trên nền trắng</string>
+    <string name="color_tools_on_black">Trên nền đen</string>
+    <string name="color_tools_histogram_rgb">Biểu đồ RGB</string>
+    <string name="color_tools_histogram_brightness">Biểu đồ độ sáng</string>
+    <string name="color_tools_histogram_camera">Biểu đồ máy ảnh</string>
+    <string name="palette_name_exists">Đã có bảng màu trùng tên này</string>
 </resources>

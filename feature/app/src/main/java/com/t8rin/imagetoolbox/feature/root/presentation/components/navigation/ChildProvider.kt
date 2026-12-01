@@ -64,7 +64,7 @@ import com.shifenmiao.search.logic.SearchComponent
 import com.shifenmiao.webview.WebViewComponent
 import com.shifenmiao.webview.browser.BrowserComponent
 import com.t8rin.imagetoolbox.collage_maker.presentation.screenLogic.CollageMakerComponent
-import com.t8rin.imagetoolbox.color_tools.presentation.screenLogic.ColorToolsComponent
+import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.t8rin.imagetoolbox.feature.apng_tools.presentation.screenLogic.ApngToolsComponent
 import com.t8rin.imagetoolbox.feature.ascii_art.presentation.screenLogic.AsciiArtComponent
@@ -273,8 +273,10 @@ class ChildProvider @Inject constructor(
             imageFactories.get().colorToolsComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
                 initialTab = config.initialTab,
-                initialPaletteId = config.initialPaletteId
+                initialPaletteId = config.initialPaletteId,
+                initialColor = config.initialColor
             )
         )
 

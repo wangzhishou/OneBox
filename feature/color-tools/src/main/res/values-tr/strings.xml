@@ -66,4 +66,17 @@
         <item>Kaydedilmiş paletlerimi listele</item>
         <item>«Bahar Görseli» paletini sil</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Paleti aç: %1$s</string>
+    <string name="activity_log_palette_created">Palet oluşturuldu: %1$s</string>
+    <string name="activity_log_palette_updated">Palet güncellendi: %1$s</string>
+    <string name="activity_log_palette_deleted">Palet silindi: %1$s</string>
+    <string name="color_tools_extract_from_image">Görselden çıkar</string>
+    <string name="color_tools_wcag_contrast">WCAG kontrastı</string>
+    <string name="color_tools_on_white">Beyaz üstünde</string>
+    <string name="color_tools_on_black">Siyah üstünde</string>
+    <string name="color_tools_histogram_rgb">RGB histogramı</string>
+    <string name="color_tools_histogram_brightness">Parlaklık histogramı</string>
+    <string name="color_tools_histogram_camera">Kamera histogramı</string>
+    <string name="palette_name_exists">Bu adda bir palet zaten var</string>
 </resources>

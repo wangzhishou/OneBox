@@ -74,6 +74,7 @@ object ActivityLogNavigator {
                 initialRecordId = payload?.optString("recordId").orEmpty()
             )
             ActivityCategory.ARCHIVE -> resolveArchive(payload)
+            ActivityCategory.COLOR_PALETTE -> resolveColorPalette(payload)
             else -> resolveByScreenRoute(entry)
         }
     }
@@ -242,6 +243,21 @@ object ActivityLogNavigator {
             else -> archiveUri?.let { archive ->
                 runCatching { Screen.ZipBrowser(uri = Uri.parse(archive)) }.getOrNull()
             } ?: Screen.Zip()
+        }
+    }
+
+    // ── 调色板 ──────────────────────────────────────
+
+    private fun resolveColorPalette(payload: JSONObject?): Screen {
+        val paletteId = payload?.optString("paletteId")?.takeIf { it.isNotBlank() }
+        val actionType = payload?.optString("actionType").orEmpty()
+        return if (paletteId == null || actionType.equals("DELETE", ignoreCase = true)) {
+            Screen.ColorTools(initialTab = Screen.ColorTools.TAB_PALETTE)
+        } else {
+            Screen.ColorTools(
+                initialTab = Screen.ColorTools.TAB_PALETTE,
+                initialPaletteId = paletteId
+            )
         }
     }
 

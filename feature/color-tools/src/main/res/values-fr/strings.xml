@@ -66,4 +66,17 @@
         <item>Liste mes palettes enregistrées</item>
         <item>Supprime la palette « Vision printanière »</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Ouvrir la palette : %1$s</string>
+    <string name="activity_log_palette_created">Palette créée : %1$s</string>
+    <string name="activity_log_palette_updated">Palette mise à jour : %1$s</string>
+    <string name="activity_log_palette_deleted">Palette supprimée : %1$s</string>
+    <string name="color_tools_extract_from_image">Extraire d\'une image</string>
+    <string name="color_tools_wcag_contrast">Contraste WCAG</string>
+    <string name="color_tools_on_white">Sur blanc</string>
+    <string name="color_tools_on_black">Sur noir</string>
+    <string name="color_tools_histogram_rgb">Histogramme RVB</string>
+    <string name="color_tools_histogram_brightness">Histogramme de luminosité</string>
+    <string name="color_tools_histogram_camera">Histogramme appareil photo</string>
+    <string name="palette_name_exists">Une palette portant ce nom existe déjà</string>
 </resources>

@@ -25,7 +25,7 @@
     <string name="agent_tool_palette_generate_title">Generate a palette</string>
     <string name="agent_tool_palette_generate_summary">Generate harmonious colors from one seed color without saving them</string>
     <string name="agent_tool_palette_generate_param_seed">Seed color in hex, e.g. #4F5B92</string>
-    <string name="agent_tool_palette_generate_param_harmony">Harmony rule: complementary, analogous, triadic, split_complementary, tetradic or square</string>
+    <string name="agent_tool_palette_generate_param_harmony">Harmony rule: complementary, analogous, analogous_complementary, triadic, split_complementary, tetradic or square</string>
     <string name="agent_tool_palette_generate_param_count">How many colors to return (2-16, default 5)</string>
     <string name="agent_tool_palette_generate_invalid_seed">Cannot parse the seed color, expected hex like #4F5B92</string>
     <string name="agent_tool_palette_generate_invalid_harmony">Unknown harmony rule, expected one of the listed values</string>
@@ -34,7 +34,7 @@
     <string name="agent_tool_palette_save_summary">Create a palette, or update an existing one by name, replacing or appending colors</string>
     <string name="agent_tool_palette_save_param_name">Palette name; an existing palette with the same name is updated</string>
     <string name="agent_tool_palette_save_param_colors">Hex colors, e.g. [\"#4F5B92\", \"#E3E7F3\"]</string>
-    <string name="agent_tool_palette_save_param_mode">replace (default) overwrites the colors, append adds them after the existing ones</string>
+    <string name="agent_tool_palette_save_param_mode">replace (default) overwrites the colors, append prepends new colors to the existing palette</string>
     <string name="agent_tool_palette_save_missing_name">A palette name is required</string>
     <string name="agent_tool_palette_save_missing_colors">No valid hex color in the request</string>
     <string name="agent_tool_palette_save_too_many">The palette limit was reached or the color list is too long</string>
@@ -61,10 +61,22 @@
     </string-array>
 
     <string-array name="agent_tool_palette_examples">
-        <item>帮我配一套莫兰迪色系的调色板并保存</item>
-        <item>用 #4F5B92 生成一组三角配色</item>
-        <item>把我常用的品牌色存成调色板</item>
-        <item>列出我保存的调色板</item>
-        <item>删掉「春季视觉」这组调色板</item>
+        <item>Create and save a Morandi color palette for me</item>
+        <item>Generate a triadic palette from #4F5B92</item>
+        <item>Save my brand colors as a palette</item>
+        <item>List my saved color palettes</item>
+        <item>Delete the "Spring Visual" palette</item>
     </string-array>
+
+    <string name="activity_log_palette_created">Created palette: %1$s</string>
+    <string name="activity_log_palette_updated">Updated palette: %1$s</string>
+    <string name="activity_log_palette_deleted">Deleted palette: %1$s</string>
+    <string name="color_tools_extract_from_image">Extract from image</string>
+    <string name="color_tools_wcag_contrast">WCAG contrast</string>
+    <string name="color_tools_on_white">On white</string>
+    <string name="color_tools_on_black">On black</string>
+    <string name="color_tools_histogram_rgb">RGB histogram</string>
+    <string name="color_tools_histogram_brightness">Brightness histogram</string>
+    <string name="color_tools_histogram_camera">Camera histogram</string>
+    <string name="palette_name_exists">A palette with this name already exists</string>
 </resources>

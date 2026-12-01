@@ -17,15 +17,15 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.ai.tool
+package com.wanbaohe.colortools.ai.tool
 
 import android.graphics.Color as AndroidColor
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
+import com.wanbaohe.colortools.domain.ColorSpaceConverter
+import com.wanbaohe.colortools.domain.HarmonyType
 
 /**
- * 调色板工具共用的小工具：颜色解析/格式化、和谐色生成、调色板 JSON 结构。
- *
- * 这里刻意只做纯计算，不碰 Compose 与存储，方便四个工具复用同一份规则。
+ * 调色板 AI 工具共用的纯计算辅助：十六进制解析/格式化、和谐色生成与 JSON 序列化。
  */
 internal object PaletteToolSupport {
 
@@ -33,65 +33,31 @@ internal object PaletteToolSupport {
     const val MAX_GENERATE_COUNT = 16
     const val DEFAULT_GENERATE_COUNT = 5
 
-    /** 支持的和谐规则与色相偏移 */
-    private val harmonyOffsets = mapOf(
-        "complementary" to listOf(0f, 180f),
-        "analogous" to listOf(0f, 30f, -30f),
-        "triadic" to listOf(0f, 120f, -120f),
-        "split_complementary" to listOf(0f, 150f, -150f),
-        "tetradic" to listOf(0f, 30f, 180f, 210f),
-        "square" to listOf(0f, 90f, 180f, 270f)
-    )
+    val harmonyNames: List<String> = HarmonyType.allKeys
 
-    val harmonyNames: List<String> = harmonyOffsets.keys.toList()
+    fun parseHex(raw: String?): Int? = ColorSpaceConverter.parseHexToArgb(raw)
+
+    fun hexOf(argb: Int): String = ColorSpaceConverter.formatHex(argb)
+
+    fun hexWithAlphaOf(argb: Int): String = ColorSpaceConverter.formatHexWithAlpha(argb)
 
     /**
-     * 解析十六进制颜色：#RGB / #RRGGBB / #AARRGGBB，`#` 可省略。
+     * 从一个种子颜色生成 [count] 个协调配色（保留种子色 Alpha）。
      *
-     * @return ARGB int；无法解析时返回 null
-     */
-    fun parseHex(raw: String?): Int? {
-        val text = raw?.trim()?.removePrefix("#")?.uppercase().orEmpty()
-        if (text.isEmpty()) return null
-        return when (text.length) {
-            3 -> {
-                val expanded = buildString {
-                    text.forEach { c ->
-                        append(c)
-                        append(c)
-                    }
-                }
-                parseHex("FF$expanded")
-            }
-
-            6 -> text.toLongOrNull(16)?.let { (0xFF000000L or it).toInt() }
-            8 -> text.toLongOrNull(16)?.toInt()
-            else -> null
-        }
-    }
-
-    fun hexOf(argb: Int): String = String.format("#%06X", argb and 0xFFFFFF)
-
-    fun hexWithAlphaOf(argb: Int): String {
-        val alpha = (argb ushr 24) and 0xFF
-        return if (alpha == 0xFF) hexOf(argb) else String.format("#%08X", argb)
-    }
-
-    /**
-     * 从一个种子颜色生成 [count] 个颜色。
+     * 有彩色先铺和谐色（主色在前），不足时按明度/饱和度阶梯补足；
+     * 无彩色（纯黑/纯白/纯灰，`saturation < 0.01f`）直接按均匀明度阶梯生成灰度色板，
+     * 避免旋转色相产生重复色导致数量不足。
      *
-     * 先铺和谐色（主色在前），不够时按「提亮 → 压深 → 降饱和」的阶梯循环补，
-     * 既保证色相不跑，又能凑出一套有层次、能直接当 UI 配色用的色板。
-     *
-     * @return null 表示 [harmony] 不认识
+     * @return null 表示 [harmony] 名称非法
      */
     fun generate(
         seed: Int,
         harmony: String,
         count: Int
     ): List<Int>? {
-        val offsets = harmonyOffsets[harmony.lowercase()] ?: return null
+        val harmonyType = HarmonyType.fromKey(harmony) ?: return null
         val target = count.coerceIn(MIN_GENERATE_COUNT, MAX_GENERATE_COUNT)
+        val alpha = (seed ushr 24) and 0xFF
 
         val hsv = FloatArray(3)
         AndroidColor.colorToHSV(seed, hsv)
@@ -100,27 +66,49 @@ internal object PaletteToolSupport {
         val value = hsv[2]
 
         val result = LinkedHashSet<Int>()
+        result += seed
+
+        // 纯黑/纯白/中性灰：色相旋转无意义，按均匀明度阶梯生成层次分明的灰度色板
+        if (saturation < 0.01f) {
+            val steps = target - 1
+            for (i in 1..steps) {
+                val ratio = i.toFloat() / steps.coerceAtLeast(1)
+                val targetValue = if (value > 0.5f) {
+                    (value * (1f - ratio * 0.85f)).coerceIn(0.06f, 0.98f)
+                } else {
+                    (value + (1f - value) * (ratio * 0.88f)).coerceIn(0.08f, 0.96f)
+                }
+                result += colorOf(alpha, hue, 0f, targetValue)
+            }
+            return result.take(target)
+        }
+
+        val offsets = harmonyType.hueOffsets
         offsets.forEach { offset ->
-            result += colorOf(hue + offset, saturation, value)
+            result += colorOf(alpha, hue + offset, saturation, value)
         }
 
         val ladders = listOf(
-            0.30f to 0.20f,
-            -0.28f to -0.22f,
-            -0.50f to 0.04f,
-            0.14f to 0.42f,
-            -0.12f to -0.45f
+            -0.25f to 0.22f,
+            0.18f to -0.24f,
+            -0.45f to 0.08f,
+            0.12f to 0.36f,
+            -0.12f to -0.42f,
+            -0.35f to 0.30f,
+            0.25f to -0.35f
         )
 
         var round = 0
         while (result.size < target && round < MAX_GENERATE_COUNT) {
             val (sDelta, vDelta) = ladders[round % ladders.size]
+            val scale = 1f + (round / ladders.size) * 0.15f
             for (offset in offsets) {
                 if (result.size >= target) break
                 result += colorOf(
-                    hue + offset,
-                    saturation + sDelta,
-                    value + vDelta
+                    alpha = alpha,
+                    hue = hue + offset,
+                    saturation = saturation + sDelta * scale,
+                    value = value + vDelta * scale
                 )
             }
             round++
@@ -146,10 +134,12 @@ internal object PaletteToolSupport {
     }
 
     private fun colorOf(
+        alpha: Int,
         hue: Float,
         saturation: Float,
         value: Float
     ): Int = AndroidColor.HSVToColor(
+        alpha.coerceIn(0, 255),
         floatArrayOf(
             ((hue % 360f) + 360f) % 360f,
             saturation.coerceIn(0f, 1f),

@@ -834,7 +834,9 @@ sealed class Screen(
         /** 打开时落在哪个 tab，见 TAB_*（调色板排第一，默认落在调色板） */
         val initialTab: Int = TAB_PALETTE,
         /** 深链直达时选中哪一组调色板（ColorPalette.id）；为空则沿用全局已选组 */
-        val initialPaletteId: String? = null
+        val initialPaletteId: String? = null,
+        /** 深链携带的初始颜色（十六进制，如 #4F5B92 或 #804F5B92） */
+        val initialColor: String? = null
     ) : Screen(
         id = 30,
         title = R.string.color_tools,
@@ -846,6 +848,14 @@ sealed class Screen(
             const val TAB_MIXING = 2
             const val TAB_SHADING = 3
             const val TAB_HISTOGRAM = 4
+
+            fun tabFromKey(key: String?): Int = when (key?.trim()?.lowercase(java.util.Locale.ROOT)) {
+                "info" -> TAB_INFO
+                "mixing" -> TAB_MIXING
+                "shading" -> TAB_SHADING
+                "histogram" -> TAB_HISTOGRAM
+                else -> TAB_PALETTE
+            }
         }
     }
 

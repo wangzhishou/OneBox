@@ -34,7 +34,7 @@
 | `mesh-gradients` | Mesh渐变 | Mesh渐变收藏/浏览，在线下载渐变资源包，可跳转编辑器 |
 | `noise-generation` | 噪声纹理 | 程序化噪声纹理生成，基于FastNoiseLite，支持OpenSimplex2/Perlin/Value等多种噪声类型 |
 | `ascii-art` | ASCII艺术 | ASCII艺术转换，将图片转换为ASCII字符组成的文本艺术画 |
-| `color-tools` | 颜色工具 | 颜色工具箱，颜色信息展示（HEX/RGB/HSL）、和谐关系分析、阴影/渐变生成、直方图分析 |
+| `color-tools` | 色彩工具 | 色彩工作台：个人调色板管理（含 AI Agent 配色生成/增删查）、颜色信息（HEX/RGB/HSV/HSL/CMYK/WCAG 对比度/代码片段）、和谐色、混色、色阶与图片直方图分析 |
 | `palette-tools` | 调色板提取 | 从图片中提取主色调生成调色板，支持Material You风格和自定义调色板导出 |
 
 ## 三、格式转换与压缩

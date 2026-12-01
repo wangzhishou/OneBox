@@ -1196,20 +1196,18 @@ object AppNavigationRegistry {
                 ),
                 screenBuilder = { params ->
                     val paletteId = params["palette_id"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val colorHex = params["color"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val tabParam = params["tab"]?.trim()?.takeIf { it.isNotEmpty() }
                     Screen.ColorTools(
-                        // 带 palette_id 时无论 tab 传什么，都强制落在调色板页，否则选中了看不到
-                        initialTab = if (paletteId != null) {
-                            Screen.ColorTools.TAB_PALETTE
-                        } else {
-                            when (params["tab"]?.trim()?.lowercase(Locale.ROOT)) {
-                                "info" -> Screen.ColorTools.TAB_INFO
-                                "mixing" -> Screen.ColorTools.TAB_MIXING
-                                "shading" -> Screen.ColorTools.TAB_SHADING
-                                "histogram" -> Screen.ColorTools.TAB_HISTOGRAM
-                                else -> Screen.ColorTools.TAB_PALETTE
-                            }
+                        // 带 palette_id 时强制落在调色板页；仅带 color 时默认落在颜色信息页
+                        initialTab = when {
+                            paletteId != null -> Screen.ColorTools.TAB_PALETTE
+                            tabParam != null -> Screen.ColorTools.tabFromKey(tabParam)
+                            colorHex != null -> Screen.ColorTools.TAB_INFO
+                            else -> Screen.ColorTools.TAB_PALETTE
                         },
-                        initialPaletteId = paletteId
+                        initialPaletteId = paletteId,
+                        initialColor = colorHex
                     )
                 }
             )

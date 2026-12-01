@@ -66,4 +66,17 @@
         <item>मेरी सहेजी गई पैलेट की सूची दो</item>
         <item>«स्प्रिंग विज़ुअल» पैलेट हटा दो</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">पैलेट खोलें: %1$s</string>
+    <string name="activity_log_palette_created">पैलेट बनाया गया: %1$s</string>
+    <string name="activity_log_palette_updated">पैलेट अपडेट किया गया: %1$s</string>
+    <string name="activity_log_palette_deleted">पैलेट हटाया गया: %1$s</string>
+    <string name="color_tools_extract_from_image">चित्र से निकालें</string>
+    <string name="color_tools_wcag_contrast">WCAG कॉन्ट्रास्ट</string>
+    <string name="color_tools_on_white">सफेद पर</string>
+    <string name="color_tools_on_black">काले पर</string>
+    <string name="color_tools_histogram_rgb">RGB हिस्टोग्राम</string>
+    <string name="color_tools_histogram_brightness">ब्राइटनेस हिस्टोग्राम</string>
+    <string name="color_tools_histogram_camera">कैमरा हिस्टोग्राम</string>
+    <string name="palette_name_exists">इस नाम का पैलेट पहले से मौजूद है</string>
 </resources>

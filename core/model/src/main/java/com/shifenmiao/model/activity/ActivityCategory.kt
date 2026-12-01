@@ -91,6 +91,9 @@ enum class ActivityCategory {
     /** 经期记录（新增/编辑/删除） */
     PERIOD,
 
+    /** 调色板（新建/重命名/增删颜色/更新/删除） */
+    COLOR_PALETTE,
+
     /** 其他 / 通用 */
     OTHER;
 

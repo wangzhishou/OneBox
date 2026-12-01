@@ -66,4 +66,17 @@
         <item>Ilista ang mga naka-save kong paleta</item>
         <item>Burahin ang paletang «Spring Visual»</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">Buksan ang palette: %1$s</string>
+    <string name="activity_log_palette_created">Nagawa ang palette: %1$s</string>
+    <string name="activity_log_palette_updated">Na-update ang palette: %1$s</string>
+    <string name="activity_log_palette_deleted">Nabura ang palette: %1$s</string>
+    <string name="color_tools_extract_from_image">Kunin mula sa larawan</string>
+    <string name="color_tools_wcag_contrast">WCAG contrast</string>
+    <string name="color_tools_on_white">Sa puti</string>
+    <string name="color_tools_on_black">Sa itim</string>
+    <string name="color_tools_histogram_rgb">RGB histogram</string>
+    <string name="color_tools_histogram_brightness">Histogram ng liwanag</string>
+    <string name="color_tools_histogram_camera">Histogram ng kamera</string>
+    <string name="palette_name_exists">Mayroon nang palette na may ganitong pangalan</string>
 </resources>

@@ -23,11 +23,14 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.presentation
+package com.wanbaohe.colortools.presentation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,42 +43,44 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
-import com.t8rin.imagetoolbox.color_tools.presentation.components.ColorHarmonies
-import com.t8rin.imagetoolbox.color_tools.presentation.components.ColorHistogram
-import com.t8rin.imagetoolbox.color_tools.presentation.components.ColorInfo
-import com.t8rin.imagetoolbox.color_tools.presentation.components.ColorMixing
-import com.t8rin.imagetoolbox.color_tools.presentation.components.ColorShading
-import com.t8rin.imagetoolbox.color_tools.presentation.components.PaletteEditor
-import com.t8rin.imagetoolbox.color_tools.presentation.screenLogic.ColorToolsComponent
-import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
-import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Swatch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAreaChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlender
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberAppColorTuple
+import com.wanbaohe.colortools.domain.PaletteBatchAddResult
+import com.wanbaohe.colortools.presentation.components.ColorHarmonies
+import com.wanbaohe.colortools.presentation.components.ColorHistogram
+import com.wanbaohe.colortools.presentation.components.ColorInfo
+import com.wanbaohe.colortools.presentation.components.ColorMixing
+import com.wanbaohe.colortools.presentation.components.ColorShading
+import com.wanbaohe.colortools.presentation.components.PaletteEditor
+import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private enum class ColorToolTab { PALETTE, INFO, MIXING, SHADING, HISTOGRAM }
 
@@ -88,20 +93,11 @@ fun ColorToolsContent(
     val allowChangeColor = settingsState.allowChangeColorByImage
 
     val appColorTuple = rememberAppColorTuple()
-
     val selectedColor = component.selectedColor.takeOrElse { appColorTuple.primary }
 
-    // 色板行的颜色来自「当前调色板」：默认调色板就是原来那套预置色，
-    // 用户在调色板 tab 切到自己的分组后，这行立刻变成那组颜色的快捷选择。
-    // 选中的组写进设置：下次进色彩工具/选色面板仍是这一组，不回到第一组。
-    val interactor = LocalSimpleSettingsInteractor.current
-    val scope = rememberCoroutineScope()
     val palettes = settingsState.customPalettes
-    // 切组时先在本地记住 id，等 DataStore 回流追平后再交还设置值，
-    // 否则下拉选中/顶部色板会先闪一下旧组。
+    // 切组时先在本地记住 id，等 DataStore 回流追平后再交还设置值，避免闪回旧组
     var pendingPaletteId by remember { mutableStateOf<String?>(null) }
-    // 深链直达：按 initialPaletteId 选中指定组。handledInitialPaletteId 保证只处理一次，
-    // 不被后续的 DataStore 回流或用户手动切组覆盖；组还没加载出来时等下一轮 palettes 更新。
     var handledInitialPaletteId by remember { mutableStateOf<String?>(null) }
     val initialPaletteId = component.initialPaletteId
     LaunchedEffect(initialPaletteId, palettes) {
@@ -110,7 +106,7 @@ fun ColorToolsContent(
         if (palettes.none { it.id == initialPaletteId }) return@LaunchedEffect
         handledInitialPaletteId = initialPaletteId
         pendingPaletteId = initialPaletteId
-        interactor.setSelectedPaletteId(initialPaletteId)
+        component.selectPalette(initialPaletteId)
     }
     LaunchedEffect(settingsState.selectedPaletteId, pendingPaletteId) {
         if (pendingPaletteId == settingsState.selectedPaletteId) {
@@ -129,8 +125,10 @@ fun ColorToolsContent(
             ?: ColorPalette.DEFAULT_COLORS.map { Color(it) }
     }
 
-    LaunchedEffect(selectedColor) {
+    // 防抖更新动态主题，避免快速拖动取色/输入色值时每帧全屏重算配色
+    LaunchedEffect(selectedColor, allowChangeColor) {
         if (allowChangeColor) {
+            delay(150L)
             themeState.updateColor(selectedColor)
         }
     }
@@ -141,23 +139,102 @@ fun ColorToolsContent(
         )
     }
 
-    BaseScreen(
-        title = stringResource(R.string.color_tools),
-        onGoBack = component.onGoBack,
-        showNavigationBarsPadding = false
-    ) {
-        ColorRowSelector(
-            value = selectedColor,
-            onValueChange = component::updateSelectedColor,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            icon = null,
-            title = stringResource(R.string.selected_color),
-            defaultColors = quickColors,
-            // 和调色板色块、添加颜色格子同一圆角；选中态只显示对勾，不做形状/旋转动画
-            swatchShape = MaterialTheme.shapes.large
+    val paletteFullToast = stringResource(CoreR.string.palette_full, ColorPalette.MAX_COLORS)
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    fun saveColorsToActivePalette(colors: List<Color>) {
+        val targetPalette = activePalette
+        if (targetPalette == null) {
+            AppToastHost.showToast(CoreR.string.palette_empty_title)
+            return
+        }
+        component.addColorsToPalette(
+            paletteId = targetPalette.id,
+            argbs = colors.map { it.toArgb() }
+        ) { result ->
+            when (result) {
+                is PaletteBatchAddResult.Success -> {
+                    val msg = if (result.addedCount == result.requestedCount) {
+                        context.getString(CoreR.string.palette_added_count, result.addedCount)
+                    } else {
+                        context.getString(
+                            CoreR.string.palette_added_count_of_total,
+                            result.addedCount,
+                            result.requestedCount
+                        )
+                    }
+                    AppToastHost.showToast(msg)
+                }
+
+                PaletteBatchAddResult.PaletteFull -> AppToastHost.showToast(paletteFullToast)
+                PaletteBatchAddResult.AlreadyContainsAll ->
+                    AppToastHost.showToast(CoreR.string.palette_already_contains)
+                PaletteBatchAddResult.NotFound ->
+                    AppToastHost.showToast(CoreR.string.palette_empty_title)
+            }
+        }
+    }
+
+    val paletteLabel = stringResource(CoreR.string.palette_tab)
+    val infoLabel = stringResource(CoreR.string.color_info_tab)
+    val mixingLabel = stringResource(CoreR.string.color_mixing)
+    val shadingLabel = stringResource(CoreR.string.color_shading_tab)
+    val histogramLabel = stringResource(CoreR.string.histogram)
+    val navItems = remember(paletteLabel, infoLabel, mixingLabel, shadingLabel, histogramLabel) {
+        listOf(
+            BottomNavItem(
+                id = ColorToolTab.PALETTE.name,
+                label = paletteLabel,
+                icon = Icons.Outlined.LinePaletteTools
+            ),
+            BottomNavItem(
+                id = ColorToolTab.INFO.name,
+                label = infoLabel,
+                icon = Icons.Outlined.LineInfo
+            ),
+            BottomNavItem(
+                id = ColorToolTab.MIXING.name,
+                label = mixingLabel,
+                icon = Icons.Outlined.LineBlender
+            ),
+            BottomNavItem(
+                id = ColorToolTab.SHADING.name,
+                label = shadingLabel,
+                icon = Icons.Rounded.Swatch
+            ),
+            BottomNavItem(
+                id = ColorToolTab.HISTOGRAM.name,
+                label = histogramLabel,
+                icon = Icons.Outlined.LineAreaChart
+            )
         )
+    }
+    val navStyle = remember { BottomNavigationBarStyle(tabHorizontalPadding = 8.dp) }
+
+    BaseScreen(
+        title = stringResource(CoreR.string.color_tools),
+        onGoBack = component.onGoBack,
+        showNavigationBarsPadding = false,
+        consumeImeInsets = true
+    ) {
+        // 直方图页分析的是图片而非选中色，切到直方图时收起顶部选色栏释放空间
+        AnimatedVisibility(
+            visible = selectedTab != ColorToolTab.HISTOGRAM,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            ColorRowSelector(
+                value = selectedColor,
+                onValueChange = component::updateSelectedColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                icon = null,
+                title = stringResource(CoreR.string.selected_color),
+                defaultColors = quickColors,
+                swatchShape = MaterialTheme.shapes.large
+            )
+        }
         AnimatedContent(
             targetState = selectedTab,
             transitionSpec = {
@@ -166,16 +243,18 @@ fun ColorToolsContent(
             modifier = Modifier.weight(1f),
             label = "color_tool_tab"
         ) { tab ->
-            // 调色板页自己带 LazyColumn：色块多/分组多时只组合可见行，
-            // 不再跟着外层整页 verticalScroll 一次性铺开。
             if (tab == ColorToolTab.PALETTE) {
                 PaletteEditor(
+                    component = component,
                     selectedColor = selectedColor,
                     onColorChange = component::updateSelectedColor,
                     selectedPaletteId = activePalette?.id,
                     onSelectPalette = { id ->
                         pendingPaletteId = id
-                        scope.launch { interactor.setSelectedPaletteId(id) }
+                        component.selectPalette(id)
+                    },
+                    onOpenImagePaletteTools = {
+                        component.onNavigate(Screen.PaletteTools())
                     },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -194,22 +273,28 @@ fun ColorToolsContent(
                                 onColorChange = component::updateSelectedColor
                             )
                             Text(
-                                text = stringResource(R.string.color_harmonies),
+                                text = stringResource(CoreR.string.color_harmonies),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
                             ColorHarmonies(
-                                selectedColor = selectedColor
+                                selectedColor = selectedColor,
+                                onSelectColor = component::updateSelectedColor,
+                                onSaveToPalette = ::saveColorsToActivePalette
                             )
                         }
 
                         ColorToolTab.MIXING -> ColorMixing(
                             selectedColor = selectedColor,
-                            appColorTuple = appColorTuple
+                            appColorTuple = appColorTuple,
+                            onSelectColor = component::updateSelectedColor,
+                            onSaveToPalette = ::saveColorsToActivePalette
                         )
 
                         ColorToolTab.SHADING -> ColorShading(
-                            selectedColor = selectedColor
+                            selectedColor = selectedColor,
+                            onSelectColor = component::updateSelectedColor,
+                            onSaveToPalette = ::saveColorsToActivePalette
                         )
 
                         ColorToolTab.HISTOGRAM -> ColorHistogram()
@@ -220,42 +305,14 @@ fun ColorToolsContent(
             }
         }
         BottomNavigationBar(
-            items = listOf(
-                BottomNavItem(
-                    id = ColorToolTab.PALETTE.name,
-                    label = stringResource(R.string.palette_tab),
-                    icon = Icons.Outlined.LinePaletteTools
-                ),
-                BottomNavItem(
-                    id = ColorToolTab.INFO.name,
-                    label = stringResource(R.string.color_info_tab),
-                    icon = Icons.Outlined.LineInfo
-                ),
-                BottomNavItem(
-                    id = ColorToolTab.MIXING.name,
-                    label = stringResource(R.string.color_mixing),
-                    icon = Icons.Outlined.LineBlender
-                ),
-                BottomNavItem(
-                    id = ColorToolTab.SHADING.name,
-                    label = stringResource(R.string.color_shading_tab),
-                    icon = Icons.Rounded.Swatch
-                ),
-                BottomNavItem(
-                    id = ColorToolTab.HISTOGRAM.name,
-                    label = stringResource(R.string.histogram),
-                    icon = Icons.Outlined.LineAreaChart
-                )
-            ),
+            items = navItems,
             selectedItemId = selectedTab.name,
             onItemClick = { item ->
                 selectedTab = ColorToolTab.valueOf(item.id)
             },
             modifier = Modifier.fillMaxWidth(),
             tabTextStyle = MaterialTheme.typography.labelMedium,
-            style = BottomNavigationBarStyle(
-                tabHorizontalPadding = 8.dp
-            )
+            style = navStyle
         )
     }
 }

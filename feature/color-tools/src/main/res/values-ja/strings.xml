@@ -66,4 +66,17 @@
         <item>保存したパレットを一覧で見せて</item>
         <item>「春のビジュアル」のパレットを削除して</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">パレットを開く: %1$s</string>
+    <string name="activity_log_palette_created">パレットを作成: %1$s</string>
+    <string name="activity_log_palette_updated">パレットを更新: %1$s</string>
+    <string name="activity_log_palette_deleted">パレットを削除: %1$s</string>
+    <string name="color_tools_extract_from_image">画像から抽出</string>
+    <string name="color_tools_wcag_contrast">WCAG コントラスト比</string>
+    <string name="color_tools_on_white">白背景</string>
+    <string name="color_tools_on_black">黒背景</string>
+    <string name="color_tools_histogram_rgb">RGB ヒストグラム</string>
+    <string name="color_tools_histogram_brightness">輝度ヒストグラム</string>
+    <string name="color_tools_histogram_camera">カメラヒストグラム</string>
+    <string name="palette_name_exists">同じ名前のパレットがすでに存在します</string>
 </resources>

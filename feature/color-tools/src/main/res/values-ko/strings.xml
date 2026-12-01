@@ -66,4 +66,17 @@
         <item>내가 저장한 팔레트를 보여 줘</item>
         <item>“봄 비주얼” 팔레트를 삭제해 줘</item>
     </string-array>
+
+    <string name="agent_tool_palette_deeplink_open_group">팔레트 열기: %1$s</string>
+    <string name="activity_log_palette_created">팔레트 생성: %1$s</string>
+    <string name="activity_log_palette_updated">팔레트 업데이트: %1$s</string>
+    <string name="activity_log_palette_deleted">팔레트 삭제: %1$s</string>
+    <string name="color_tools_extract_from_image">이미지에서 추출</string>
+    <string name="color_tools_wcag_contrast">WCAG 대비율</string>
+    <string name="color_tools_on_white">흰색 배경</string>
+    <string name="color_tools_on_black">검은색 배경</string>
+    <string name="color_tools_histogram_rgb">RGB 히스토그램</string>
+    <string name="color_tools_histogram_brightness">밝기 히스토그램</string>
+    <string name="color_tools_histogram_camera">카메라 히스토그램</string>
+    <string name="palette_name_exists">같은 이름의 팔레트가 이미 있습니다</string>
 </resources>

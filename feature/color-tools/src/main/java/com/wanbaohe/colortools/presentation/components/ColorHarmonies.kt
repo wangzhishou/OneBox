@@ -23,7 +23,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.presentation.components
+package com.wanbaohe.colortools.presentation.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -46,24 +46,41 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Analogous
+import com.t8rin.imagetoolbox.core.resources.icons.AnalogousComplementary
+import com.t8rin.imagetoolbox.core.resources.icons.Complementary
+import com.t8rin.imagetoolbox.core.resources.icons.SplitComplementary
+import com.t8rin.imagetoolbox.core.resources.icons.SquareHarmony
+import com.t8rin.imagetoolbox.core.resources.icons.Tetradic
+import com.t8rin.imagetoolbox.core.resources.icons.Triadic
+import com.wanbaohe.colortools.domain.ColorSpaceConverter
+import com.wanbaohe.colortools.domain.HarmonyType
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 
 @Composable
 internal fun ColorHarmonies(
     selectedColor: Color,
+    onSelectColor: (Color) -> Unit,
+    onSaveToPalette: (List<Color>) -> Unit,
 ) {
     var selectedHarmony by rememberSaveable {
         mutableStateOf(HarmonyType.TRIADIC)
     }
     val harmonies by remember(selectedColor, selectedHarmony) {
         derivedStateOf {
-            selectedColor.applyHarmony(selectedHarmony)
+            ColorSpaceConverter.applyHarmony(selectedColor, selectedHarmony)
         }
     }
 
@@ -81,33 +98,56 @@ internal fun ColorHarmonies(
                 ) {
                     Icon(
                         imageVector = it.icon(),
-                        contentDescription = null
+                        contentDescription = it.title()
                     )
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        AnimatedContent(
-            targetState = selectedHarmony,
-            transitionSpec = {
-                fadeIn() togetherWith fadeOut()
-            }
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(it.title())
+            AnimatedContent(
+                targetState = selectedHarmony,
+                transitionSpec = {
+                    fadeIn() togetherWith fadeOut()
+                },
+                modifier = Modifier.weight(1f),
+                label = "harmony_title"
+            ) {
+                Text(
+                    text = it.title(),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            EnhancedIconButton(
+                onClick = { onSaveToPalette(harmonies) },
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(CoreR.string.image_palette_save_all)
+                )
+            }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             harmonies.forEach { color ->
+                val hex = ColorSpaceConverter.formatHexWithAlpha(color)
                 LargeColorBlock(
                     color = color,
+                    primaryText = hex,
                     onClick = {
                         Clipboard.copy(
-                            text = getFormattedColor(color),
-                            message = R.string.color_copied
+                            text = hex,
+                            message = CoreR.string.color_copied
                         )
                     },
+                    onLongClick = { onSelectColor(color) },
                     modifier = Modifier
                         .heightIn(min = 120.dp)
                         .weight(1f)
@@ -115,4 +155,25 @@ internal fun ColorHarmonies(
             }
         }
     }
+}
+
+@Composable
+private fun HarmonyType.title(): String = when (this) {
+    HarmonyType.COMPLEMENTARY -> stringResource(CoreR.string.harmony_complementary)
+    HarmonyType.ANALOGOUS -> stringResource(CoreR.string.harmony_analogous)
+    HarmonyType.TRIADIC -> stringResource(CoreR.string.harmony_triadic)
+    HarmonyType.SPLIT_COMPLEMENTARY -> stringResource(CoreR.string.harmony_split_complementary)
+    HarmonyType.TETRADIC -> stringResource(CoreR.string.harmony_tetradic)
+    HarmonyType.SQUARE -> stringResource(CoreR.string.harmony_square)
+    HarmonyType.ANALOGOUS_COMPLEMENTARY -> stringResource(CoreR.string.harmony_analogous_complementary)
+}
+
+private fun HarmonyType.icon(): ImageVector = when (this) {
+    HarmonyType.COMPLEMENTARY -> Icons.Filled.Complementary
+    HarmonyType.ANALOGOUS -> Icons.Filled.Analogous
+    HarmonyType.ANALOGOUS_COMPLEMENTARY -> Icons.Filled.AnalogousComplementary
+    HarmonyType.TRIADIC -> Icons.Filled.Triadic
+    HarmonyType.SPLIT_COMPLEMENTARY -> Icons.Filled.SplitComplementary
+    HarmonyType.TETRADIC -> Icons.Filled.Tetradic
+    HarmonyType.SQUARE -> Icons.Filled.SquareHarmony
 }

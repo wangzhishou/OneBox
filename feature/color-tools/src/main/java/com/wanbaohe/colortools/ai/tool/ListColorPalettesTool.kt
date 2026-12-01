@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -18,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.ai.tool
+package com.wanbaohe.colortools.ai.tool
 
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
@@ -27,20 +26,18 @@ import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.shifenmiao.model.jsonStringOf
-import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
-import com.t8rin.imagetoolbox.feature.color_tools.R
-import javax.inject.Inject
+import com.wanbaohe.colortools.R
+import com.wanbaohe.colortools.domain.ColorPaletteService
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
+import javax.inject.Inject
 
 /**
- * AI Agent 工具：列出用户保存的调色板。
- *
- * 只读，用于回答「我有哪些配色」「上次那套品牌色是什么」这类问题。
+ * AI Agent 工具：列出用户保存的调色板（委托 [ColorPaletteService]）。
  */
 class ListColorPalettesTool @Inject constructor(
-    private val settingsManager: SettingsManager,
+    private val paletteService: ColorPaletteService,
     textProvider: AgentToolTextProvider
 ) : BasePaletteTool(textProvider) {
 
@@ -74,7 +71,7 @@ class ListColorPalettesTool @Inject constructor(
     override suspend fun execute(arguments: String): AgentToolResult {
         return runCatching {
             val params = parseArguments(arguments)
-            val palettes = settingsManager.getSettingsState().customPalettes
+            val palettes = paletteService.listPalettes()
             val payload = linkedMapOf<String, Any?>(
                 "status" to "ok",
                 "action" to "list",
@@ -85,7 +82,6 @@ class ListColorPalettesTool @Inject constructor(
                         includeColors = params.includeColors
                     )
                 },
-                // 每组附一个直达链接，用户可让 AI 列出调色板后点某组直接跳过去
                 "deepLinks" to palettes.map {
                     paletteDeepLink(
                         paletteId = it.id,

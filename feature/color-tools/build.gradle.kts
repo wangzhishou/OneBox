@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.color_tools"
+android.namespace = "com.wanbaohe.colortools"
 
 dependencies {
     api(projects.feature.common)

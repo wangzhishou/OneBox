@@ -10,7 +10,6 @@
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
@@ -18,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.t8rin.imagetoolbox.color_tools.ai.tool
+package com.wanbaohe.colortools.ai.tool
 
 import com.shifenmiao.ai.agent.tool.AgentTool
 import dagger.Module
@@ -30,10 +29,6 @@ import dagger.multibindings.StringKey
 
 /**
  * 调色板 AI 工具注册模块。
- *
- * 四个工具一组：列 / 生成 / 保存 / 删除。都通过 @IntoMap + @StringKey
- * 注册进 AgentToolRegistry，不会进入首轮 prompt，等 discover_tools 或
- * 用户显式绑定后再放开。
  */
 @Module
 @InstallIn(SingletonComponent::class)
