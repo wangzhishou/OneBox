@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wanbaohe.base.ui.card.TonalCardPalette
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.database.item.entity.ItemEntity
@@ -89,7 +90,7 @@ fun OperateBar(
             text = resolvedTagText,
             textColor = resolvedTagTextColor,
             onClick = onTagClick,
-            // 短分类贴合文字，长分类截断，避免挤压右侧评论入口
+            // 短分类贴合文字。长分类先缩字号再截断，不要换行，否则卡片被撑高、两列对不齐。
             modifier = Modifier.weight(1f, fill = false),
         )
         if (showComment) {
@@ -162,16 +163,23 @@ private fun CategoryTagBadge(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val tagStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium)
     // 纯文字, 不做成胶囊, 避免和顶部 Notes/App 分段抢。点击仍然按分类筛选当前列表。
+    // 父级 weight 把宽度限制在评论入口左侧。先降到能放下的字号, 9sp 仍放不下再省略。
+    // 始终一行, 避免换行把卡片撑高、瀑布流两列对不齐。
     Text(
         text = text,
         modifier = modifier
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = 4.dp)
-            .widthIn(max = 140.dp),
-        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            .padding(vertical = 4.dp),
+        style = tagStyle,
         color = textColor,
-        maxLines = 2,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 9.sp,
+            maxFontSize = tagStyle.fontSize,
+            stepSize = 0.5.sp,
+        ),
         overflow = TextOverflow.Ellipsis,
     )
 }

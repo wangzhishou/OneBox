@@ -21,6 +21,7 @@ package com.wanbaohe.recordcenter.screen.tab
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +49,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.components.sectionGradient
 import com.shifenmiao.common.components.sectionIconColor
 import com.shifenmiao.common.components.sectionIconContainerColor
@@ -152,11 +155,22 @@ private fun RecordTypeGridCard(
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Text(
-                    text = stringResource(definition.titleRes),
-                    style = MaterialTheme.typography.titleMedium,
+                val titleStyle = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    // 钉住宽度后先降字号，最小仍放不下再省略。始终一行，数值和「无记录」才能同行对齐。
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(definition.titleRes),
+                    style = titleStyle,
                     color = contentColor,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 12.sp,
+                        maxFontSize = titleStyle.fontSize,
+                        stepSize = 0.5.sp,
+                    ),
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 if (valueParts != null && valueParts.first.isNotEmpty()) {
@@ -214,5 +228,5 @@ private fun RecordTypeGridCard(
     }
 }
 
-/** 宫格卡片最小高度:保留常规对齐，长标题与大字体可继续撑高 */
+/** 宫格卡片最小高度。标题固定一行，同行数值对齐；大字体仍可撑高。 */
 private val RECORD_CARD_HEIGHT = 176.dp
