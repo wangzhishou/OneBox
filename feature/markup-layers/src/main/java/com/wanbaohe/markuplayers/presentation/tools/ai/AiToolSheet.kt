@@ -126,7 +126,7 @@ internal fun AiToolPanel(
 
     EditorPagedPanel(
         tabs = tabs,
-        pageHeight = 104.dp,
+        // 不锁固定页高:磁贴标签允许折两行,页高跟着内容走,大字号下也不会被裁
         userScrollEnabled = false,
         modifier = modifier,
         trailingHeaderContent = {

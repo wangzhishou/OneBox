@@ -27,7 +27,6 @@
         <item quantity="one">%1$d calque</item>
         <item quantity="other">%1$d calques</item>
     </plurals>
-    <string name="studio_project_updated">Mis à jour le %1$s</string>
     <string name="studio_project_open">Ouvrir le projet %1$s</string>
     <string name="studio_project_delete">Supprimer le projet %1$s</string>
     <string name="studio_project_delete_title">Supprimer le projet enregistré ?</string>

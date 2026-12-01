@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,12 +38,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.error
@@ -208,13 +213,7 @@ private fun FilterThumbnail(
                 )
         )
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        StripLabel(text = label, color = contentColor)
     }
 }
 
@@ -247,16 +246,49 @@ private fun MoreFiltersItem(onClick: () -> Unit) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
+        StripLabel(
             text = stringResource(R.string.filter_more),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * 缩略图下方的标签：最多折两行（英文长名换行显示完整），固定两行高度块 + 顶部对齐，
+ * 横排逐项等高、首行对齐；仍放不下再按宽度缩字号（下限 8sp），最后才省略。
+ */
+@Composable
+private fun StripLabel(text: String, color: Color) {
+    val minHeight = with(LocalDensity.current) {
+        (MaterialTheme.typography.labelSmall.lineHeight * LABEL_LINES).toDp()
+    }
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = minHeight)
+    ) {
+        Text(
+            text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            color = color,
+            minLines = LABEL_LINES,
+            maxLines = LABEL_LINES,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 8.sp,
+                maxFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                stepSize = 0.25.sp
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
 private val THUMBNAIL_SIZE = 56.dp
 private val THUMBNAIL_ITEM_WIDTH = 64.dp
+
+/** 标签最多折几行 */
+private const val LABEL_LINES = 2
 private const val THUMBNAIL_PX = 240

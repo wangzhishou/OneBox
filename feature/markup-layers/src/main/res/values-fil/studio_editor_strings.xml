@@ -27,7 +27,6 @@
         <item quantity="one">%1$d na layer</item>
         <item quantity="other">%1$d na layer</item>
     </plurals>
-    <string name="studio_project_updated">Na-update %1$s</string>
     <string name="studio_project_open">Buksan ang proyekto %1$s</string>
     <string name="studio_project_delete">Tanggalin ang proyekto %1$s</string>
     <string name="studio_project_delete_title">Tanggalin ang naka-save na proyekto?</string>

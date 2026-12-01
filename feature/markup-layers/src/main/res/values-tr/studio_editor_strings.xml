@@ -27,7 +27,6 @@
         <item quantity="one">%1$d katman</item>
         <item quantity="other">%1$d katman</item>
     </plurals>
-    <string name="studio_project_updated">%1$s güncellendi</string>
     <string name="studio_project_open">%1$s projesini aç</string>
     <string name="studio_project_delete">%1$s projesini sil</string>
     <string name="studio_project_delete_title">Kaydedilen proje silinsin mi?</string>

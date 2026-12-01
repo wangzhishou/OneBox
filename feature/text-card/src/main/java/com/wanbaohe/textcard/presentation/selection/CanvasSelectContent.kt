@@ -320,7 +320,10 @@ private fun RecentProjects(
                         title = project.name,
                         meta = dateFormat.format(Date(project.updatedAt)),
                         onClick = { onOpen(project.id) },
-                        modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                        dense = true,
+                        // 与图片创作首页一致:只定宽不定高,标题固定两行保证逐项等高
+                        titleLines = 2,
+                        modifier = Modifier.width(148.dp),
                         preview = {
                             Picture(
                                 model = project.thumbnailPath,
@@ -336,6 +339,7 @@ private fun RecentProjects(
                                         R.string.textcard_page_count,
                                         project.pageCount
                                     ),
+                                    dense = true,
                                     modifier = Modifier
                                         .align(Alignment.BottomStart)
                                         .padding(6.dp)

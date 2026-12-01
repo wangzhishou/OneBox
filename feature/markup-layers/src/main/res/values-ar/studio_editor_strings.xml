@@ -31,7 +31,6 @@
         <item quantity="many">%1$d طبقة</item>
         <item quantity="other">%1$d طبقة</item>
     </plurals>
-    <string name="studio_project_updated">تم التحديث %1$s</string>
     <string name="studio_project_open">فتح المشروع %1$s</string>
     <string name="studio_project_delete">حذف المشروع %1$s</string>
     <string name="studio_project_delete_title">حذف المشروع المحفوظ؟</string>

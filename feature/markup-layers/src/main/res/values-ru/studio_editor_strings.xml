@@ -29,7 +29,6 @@
         <item quantity="many">%1$d слоёв</item>
         <item quantity="other">%1$d слоя</item>
     </plurals>
-    <string name="studio_project_updated">Обновлено %1$s</string>
     <string name="studio_project_open">Открыть проект %1$s</string>
     <string name="studio_project_delete">Удалить проект %1$s</string>
     <string name="studio_project_delete_title">Удалить сохранённый проект?</string>

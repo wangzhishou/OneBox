@@ -26,7 +26,6 @@
     <plurals name="studio_project_layers">
         <item quantity="other">%1$d レイヤー</item>
     </plurals>
-    <string name="studio_project_updated">%1$s に更新</string>
     <string name="studio_project_open">プロジェクト %1$s を開く</string>
     <string name="studio_project_delete">プロジェクト %1$s を削除</string>
     <string name="studio_project_delete_title">保存済みプロジェクトを削除しますか？</string>

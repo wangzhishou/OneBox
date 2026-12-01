@@ -26,7 +26,6 @@
     <plurals name="studio_project_layers">
         <item quantity="other">%1$d 个图层</item>
     </plurals>
-    <string name="studio_project_updated">更新于 %1$s</string>
     <string name="studio_project_open">打开项目 %1$s</string>
     <string name="studio_project_delete">删除项目 %1$s</string>
     <string name="studio_project_delete_title">删除已保存的项目？</string>

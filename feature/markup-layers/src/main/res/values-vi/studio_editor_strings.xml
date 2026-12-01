@@ -26,7 +26,6 @@
     <plurals name="studio_project_layers">
         <item quantity="other">%1$d lớp</item>
     </plurals>
-    <string name="studio_project_updated">Cập nhật %1$s</string>
     <string name="studio_project_open">Mở dự án %1$s</string>
     <string name="studio_project_delete">Xóa dự án %1$s</string>
     <string name="studio_project_delete_title">Xóa dự án đã lưu?</string>

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,11 +57,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.error
@@ -87,6 +92,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtension
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableChart
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -94,6 +100,7 @@ import com.wanbaohe.core.ui.utils.helper.ContextUtils.getStringLocalized
 import com.wanbaohe.core.ui.utils.helper.LocalFilterPreviewModelProvider
 import com.wanbaohe.core.ui.utils.helper.toImageModel
 import com.wanbaohe.core.ui.widget.controls.selection.ImageSelector
+import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.image.Picture
@@ -106,9 +113,11 @@ import kotlin.time.Duration.Companion.milliseconds
  * 方案 A 公共横向滤镜目录面板：直接嵌入底部非模态编辑面板，画布全程实时可见。
  *
  * - 顶行：横向滚动分类 Tab（收藏 / 模板 / 常用 / 色彩 / LUT / 光效 / 特效 / 模糊 / 像素 / 畸变 / 抖动）
- *   + 内联搜索 + 宿主自定义右侧操作按钮。
+ *   + 内联搜索 + 宿主自定义右侧操作按钮。选中分类后 Tab 尾部带向下箭头，
+ *   再点一次收起整个浮动面板（与 [com.wanbaohe.core.ui.widget.editor.EditorPagedPanel] 口径一致）。
  * - 主行：横向 `LazyRow` 滤镜缩略图卡片，单击即实时应用，长按收藏/取消收藏；
  *   LUT 分组内置 LUT 库与空 LUT 导出快捷入口，模板分组支持新建/导入与套用整组模板。
+ *   卡片标签按卡片宽度自动缩字号（不省略号），并统一放在等高标签行内，保证逐项对齐。
  */
 @Composable
 fun FilterCatalogPanel(
@@ -122,6 +131,7 @@ fun FilterCatalogPanel(
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
     canAddTemplates: Boolean = true,
+    onCollapse: (() -> Unit)? = LocalEditorPanelCollapse.current,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     component.AttachLifecycle()
@@ -322,16 +332,30 @@ fun FilterCatalogPanel(
                         ) { idx ->
                             val tab = categories[idx]
                             val selected = idx == safeTabIndex
-                            Box(
-                                contentAlignment = Alignment.Center,
+                            // 选中项带折叠箭头:再点当前分类 = 收起面板,未选中项单击切换
+                            val collapsible = selected && onCollapse != null
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                                 modifier = Modifier
                                     .clip(CircleShape)
                                     .background(
                                         if (selected) MaterialTheme.colorScheme.primaryContainer
                                         else Color.Transparent
                                     )
-                                    .clickable { selectedTabIndex = idx }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .clickable {
+                                        if (collapsible) {
+                                            onCollapse?.invoke()
+                                        } else {
+                                            selectedTabIndex = idx
+                                        }
+                                    }
+                                    .padding(
+                                        start = 10.dp,
+                                        end = if (collapsible) 7.dp else 10.dp,
+                                        top = 6.dp,
+                                        bottom = 6.dp
+                                    )
                             ) {
                                 Text(
                                     text = tab.title,
@@ -343,6 +367,15 @@ fun FilterCatalogPanel(
                                     },
                                     maxLines = 1
                                 )
+                                if (collapsible) {
+                                    // 装饰性箭头:不做独立语义,点击目标就是整个分类胶囊
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -422,7 +455,7 @@ fun FilterCatalogPanel(
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(CATALOG_ROW_HEIGHT)
+                            .heightIn(min = CATALOG_ROW_HEIGHT)
                     ) {
                         item(key = "template_add", contentType = "action") {
                             CatalogActionCard(
@@ -815,7 +848,7 @@ private fun HorizontalFilterRow(
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(CATALOG_ROW_HEIGHT)
+            .heightIn(min = CATALOG_ROW_HEIGHT)
     ) {
         if (showOriginalItem) {
             item(key = "original", contentType = "original") {
@@ -923,12 +956,44 @@ private fun FilterCatalogCard(
             }
         }
         Spacer(Modifier.height(4.dp))
+        FilterCardLabel(text = label, color = textColor)
+    }
+}
+
+/**
+ * 卡片图下的标签：最多折两行（英文长名如 "Channel Mixer" 换行显示完整），
+ * 固定两行高度的块 + 顶部对齐，保证横排逐项等高、首行基线一致；
+ * 仍放不下时按宽度自动缩字号（下限 8sp），最后才省略。
+ */
+@Composable
+private fun FilterCardLabel(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val minHeight = with(LocalDensity.current) {
+        (MaterialTheme.typography.labelSmall.lineHeight * LABEL_LINES).toDp()
+    }
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = minHeight)
+    ) {
         Text(
-            text = label,
+            text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = textColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            color = color,
+            minLines = LABEL_LINES,
+            maxLines = LABEL_LINES,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 8.sp,
+                maxFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                stepSize = 0.25.sp
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -997,12 +1062,9 @@ private fun TemplateCatalogCard(
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
+        FilterCardLabel(
             text = template.name,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -1036,17 +1098,16 @@ private fun CatalogActionCard(
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        FilterCardLabel(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 private val THUMBNAIL_SIZE = 56.dp
 private val THUMBNAIL_ITEM_WIDTH = 68.dp
-private val CATALOG_ROW_HEIGHT = 86.dp
+
+/** 缩略图行最小高度:大字系统下标签行可以继续把它撑高 */
+private val CATALOG_ROW_HEIGHT = 104.dp
+
+/** 标签最多折几行 */
+private const val LABEL_LINES = 2
 private const val THUMBNAIL_PX = 200

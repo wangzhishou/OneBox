@@ -27,7 +27,6 @@
         <item quantity="one">%1$d capa</item>
         <item quantity="other">%1$d capas</item>
     </plurals>
-    <string name="studio_project_updated">Actualizado %1$s</string>
     <string name="studio_project_open">Abrir proyecto %1$s</string>
     <string name="studio_project_delete">Eliminar proyecto %1$s</string>
     <string name="studio_project_delete_title">¿Eliminar proyecto guardado?</string>

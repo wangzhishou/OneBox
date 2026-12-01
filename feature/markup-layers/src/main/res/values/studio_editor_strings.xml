@@ -27,7 +27,6 @@
         <item quantity="one">%1$d layer</item>
         <item quantity="other">%1$d layers</item>
     </plurals>
-    <string name="studio_project_updated">Updated %1$s</string>
     <string name="studio_project_open">Open project %1$s</string>
     <string name="studio_project_delete">Delete project %1$s</string>
     <string name="studio_project_delete_title">Delete saved project?</string>

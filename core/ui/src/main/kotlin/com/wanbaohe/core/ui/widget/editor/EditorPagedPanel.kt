@@ -49,6 +49,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,9 +67,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -343,12 +346,22 @@ private fun EditorHorizontalActionTile(
                     modifier = Modifier.size(20.dp),
                 )
             }
+            // 标签折两行:英文能力名("Lossless Compress")按单词换行显示完整,
+            // 固定两行块保证一排磁贴等高;仍放不下再按宽度缩字号
             Text(
                 text = item.label,
                 style = MaterialTheme.typography.labelSmall,
                 color = contentColor,
-                maxLines = 1,
+                textAlign = TextAlign.Center,
+                minLines = 2,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 8.sp,
+                    maxFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                    stepSize = 0.25.sp,
+                ),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         if (!item.badge.isNullOrBlank()) {

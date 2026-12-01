@@ -26,7 +26,6 @@
     <plurals name="studio_project_layers">
         <item quantity="other">%1$d lapisan</item>
     </plurals>
-    <string name="studio_project_updated">Diperbarui %1$s</string>
     <string name="studio_project_open">Buka proyek %1$s</string>
     <string name="studio_project_delete">Hapus proyek %1$s</string>
     <string name="studio_project_delete_title">Hapus proyek tersimpan?</string>

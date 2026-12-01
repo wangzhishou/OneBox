@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -49,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -60,7 +60,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -300,41 +299,54 @@ private fun MaskEditorSheet(
                             },
                             onValueChangeFinished = { featherDragging = false }
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                        ) {
                             Text(
                                 text = stringResource(R.string.studio_mask_invert),
                                 modifier = Modifier.weight(1f)
                             )
+                            // 不给 Switch 施加高度约束:玻璃底会跟着撑成近圆形,
+                            // 轨道反而被挤扁,看着像「开关被压缩」
                             GlassSwitch(
                                 checked = draft.inverted,
                                 onCheckedChange = {
                                     rememberUndo()
                                     draft = draft.copy(inverted = it)
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp)
+                                }
                             )
                         }
-                        Row {
+                        // 三个次要操作同一行、整体右对齐;主操作留在底部
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             TextButton(
                                 enabled = undoMasks.isNotEmpty(),
                                 onClick = {
                                     draft = undoMasks.last()
                                     undoMasks = undoMasks.dropLast(1)
-                                }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.markup_undo)) }
                             TextButton(
                                 onClick = {
                                     rememberUndo()
                                     draft = LayerMask()
-                                }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.markup_reset)) }
-                            Spacer(Modifier.weight(1f))
                             TextButton(
                                 enabled = initialMask != null,
                                 onClick = {
                                     onRemove()
                                     onDismiss()
-                                }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.studio_mask_remove)) }
                         }
                         if (previewFailed) {
@@ -408,61 +420,70 @@ private fun MaskPreview(
     onPendingPoints: (List<StrokePoint>) -> Unit,
     onStrokeEnd: (List<StrokePoint>) -> Unit,
 ) {
-    val density = LocalDensity.current
     val description = stringResource(R.string.studio_mask_preview)
     val outline = MaterialTheme.colorScheme.onPrimaryContainer
     val alphaImage = remember(alphaPreview) { alphaPreview?.asImageBitmap() }
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxWidth().height(260.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(260.dp)
+            .clipToBounds()
     ) {
-        val fit = min(constraints.maxWidth / bitmap.width.toFloat(), constraints.maxHeight / bitmap.height.toFloat())
-        val width = (bitmap.width * fit).toInt().coerceAtLeast(1)
-        val height = (bitmap.height * fit).toInt().coerceAtLeast(1)
+        // 全程用 Dp 算等比尺寸:换成 px 再转回来会截断,图片右/下边缘就会露出容器的透明底
+        val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
+        val fitsWidthFirst = maxWidth.value / maxHeight.value > ratio
+        val boxWidth = if (fitsWidthFirst) maxHeight * ratio else maxWidth
+        val boxHeight = if (fitsWidthFirst) maxHeight else maxWidth / ratio
+        val boxModifier = Modifier
+            .size(boxWidth, boxHeight)
+            .clipToBounds()
+            .transparencyChecker()
+            .semantics { contentDescription = description }
         Box(
-            modifier = Modifier
-                .size(with(density) { width.toDp() }, with(density) { height.toDp() })
-                .transparencyChecker()
-                .semantics { contentDescription = description }
-                .pointerInput(bitmap, mode, brushWidth, width, height) {
-                    fun Offset.point() = StrokePoint(
-                        x = (x / width).coerceIn(0f, 1f),
-                        y = (y / height).coerceIn(0f, 1f)
-                    )
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        down.consume()
-                        val start = down.position.point()
-                        var points = listOf(start)
-                        onGestureStart()
-                        if (mode == MaskMode.Rectangle) {
-                            onRectChange(maskRect(start, start, bitmap.width, bitmap.height))
-                        } else onPendingPoints(points)
-                        try {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                if (event.changes.size > 1 || event.changes.any { it.isConsumed }) break
-                                val change = event.changes.first()
-                                val point = change.position.point()
-                                if (mode == MaskMode.Rectangle) {
-                                    onRectChange(maskRect(start, point, bitmap.width, bitmap.height))
-                                } else if (change.positionChange() != Offset.Zero) {
-                                    points = points + point
-                                    onPendingPoints(points)
-                                }
-                                change.consume()
-                                if (!change.pressed) break
+            modifier = boxModifier.pointerInput(bitmap, mode, brushWidth, boxWidth, boxHeight) {
+                val widthPx = boxWidth.toPx()
+                val heightPx = boxHeight.toPx()
+                fun Offset.point() = StrokePoint(
+                    x = (x / widthPx).coerceIn(0f, 1f),
+                    y = (y / heightPx).coerceIn(0f, 1f)
+                )
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    down.consume()
+                    val start = down.position.point()
+                    var points = listOf(start)
+                    onGestureStart()
+                    if (mode == MaskMode.Rectangle) {
+                        onRectChange(maskRect(start, start, bitmap.width, bitmap.height))
+                    } else onPendingPoints(points)
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.changes.size > 1 || event.changes.any { it.isConsumed }) break
+                            val change = event.changes.first()
+                            val point = change.position.point()
+                            if (mode == MaskMode.Rectangle) {
+                                onRectChange(maskRect(start, point, bitmap.width, bitmap.height))
+                            } else if (change.positionChange() != Offset.Zero) {
+                                points = points + point
+                                onPendingPoints(points)
                             }
-                        } finally {
-                            if (mode != MaskMode.Rectangle) onStrokeEnd(points)
+                            change.consume()
+                            if (!change.pressed) break
                         }
+                    } finally {
+                        if (mode != MaskMode.Rectangle) onStrokeEnd(points)
                     }
                 }
+            }
         ) {
             Picture(
                 model = bitmap,
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
+                // 容器上已经画了一层透明棋盘,图片内部不再重复铺一层,避免两层棋盘相位错开
+                showTransparencyChecker = false,
                 modifier = Modifier.matchParentSize()
             )
             Canvas(

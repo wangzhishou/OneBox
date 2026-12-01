@@ -288,43 +288,50 @@ fun EffectsToolSheet(
                         }
                     }
                 }
-                if (effects.isNotEmpty()) {
-                    val stackName = stringResource(effects.first().filter.title)
-                    TextButton(
-                        onClick = {
-                            component.filterTemplateCreationSheetComponent
-                                .setInitialTemplateFilter(
-                                    TemplateFilter(
-                                        name = stackName,
-                                        filters = effects.map { it.filter }
+                // 次要操作 + 主操作同一行、按钮宽度自适应内容并整体右对齐
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (effects.isNotEmpty()) {
+                        val stackName = stringResource(effects.first().filter.title)
+                        TextButton(
+                            onClick = {
+                                component.filterTemplateCreationSheetComponent
+                                    .setInitialTemplateFilter(
+                                        TemplateFilter(
+                                            name = stackName,
+                                            filters = effects.map { it.filter }
+                                        )
                                     )
-                                )
-                            showTemplateCreationSheet = true
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineExtension,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            stringResource(
-                                com.t8rin.imagetoolbox.core.resources.R.string.create_template
+                                showTemplateCreationSheet = true
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineExtension,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
                             )
-                        )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                stringResource(
+                                    com.t8rin.imagetoolbox.core.resources.R.string.create_template
+                                )
+                            )
+                        }
                     }
+                    ConfirmButton(
+                        text = stringResource(R.string.studio_effects_add),
+                        enabled = enabled,
+                        onClick = {
+                            component.endEffectsChange()
+                            onAddEffect()
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    )
                 }
-                ConfirmButton(
-                    text = stringResource(R.string.studio_effects_add),
-                    enabled = enabled,
-                    onClick = {
-                        component.endEffectsChange()
-                        onAddEffect()
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                )
             }
         }
     )

@@ -27,7 +27,6 @@
         <item quantity="one">%1$d Ebene</item>
         <item quantity="other">%1$d Ebenen</item>
     </plurals>
-    <string name="studio_project_updated">Aktualisiert %1$s</string>
     <string name="studio_project_open">Projekt %1$s öffnen</string>
     <string name="studio_project_delete">Projekt %1$s löschen</string>
     <string name="studio_project_delete_title">Gespeichertes Projekt löschen?</string>

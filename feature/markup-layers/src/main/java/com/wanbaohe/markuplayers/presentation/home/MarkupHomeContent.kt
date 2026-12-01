@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -271,6 +272,9 @@ fun MarkupHomeContent(
     )
 }
 
+/** 首页横向卡片统一宽度:高度由内容决定,不写死,避免大字系统下第二行被裁 */
+private val CARD_WIDTH = 148.dp
+
 @Composable
 private fun ImportCard(
     onImportClick: () -> Unit,
@@ -477,7 +481,8 @@ private fun TemplatesStripSection(
             TemplateCard(
                 template = template,
                 onClick = { onSelectTemplate(template) },
-                modifier = Modifier.size(width = 148.dp, height = 166.dp)
+                // 只定宽不定高:高度跟着标题/副标题实际行高走,大字体设备也不会截断
+                modifier = Modifier.width(CARD_WIDTH)
             )
         }
     }
@@ -510,12 +515,12 @@ private fun SavedProjectsSection(component: MarkupLayersComponent) {
                 val deleteDescription = stringResource(R.string.studio_project_delete, project.name)
                 PreviewCard(
                     title = project.name,
-                    meta = stringResource(
-                        R.string.studio_project_updated,
-                        dateFormat.format(Date(project.updatedAt))
-                    ),
+                    // 只显示时间本身,不再带「更新于」前缀
+                    meta = dateFormat.format(Date(project.updatedAt)),
                     onClick = { component.openProject(project.id) },
-                    modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                    dense = true,
+                    titleLines = 2,
+                    modifier = Modifier.width(CARD_WIDTH),
                     preview = {
                         Picture(
                             model = project.thumbnailPath,
@@ -531,6 +536,7 @@ private fun SavedProjectsSection(component: MarkupLayersComponent) {
                                 project.layerCount,
                                 project.layerCount
                             ),
+                            dense = true,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(6.dp)
@@ -614,7 +620,9 @@ private fun RecentImagesSection(
                 title = entry.displayName,
                 meta = dateFormat.format(Date(entry.accessedAt)),
                 onClick = { onProjectClick(entry.uri.toUri()) },
-                modifier = Modifier.size(width = 148.dp, height = 166.dp),
+                dense = true,
+                titleLines = 2,
+                modifier = Modifier.width(CARD_WIDTH),
                 preview = {
                     Picture(
                         model = entry.uri,

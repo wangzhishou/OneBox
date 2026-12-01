@@ -27,7 +27,6 @@
         <item quantity="one">%1$d camada</item>
         <item quantity="other">%1$d camadas</item>
     </plurals>
-    <string name="studio_project_updated">Atualizado %1$s</string>
     <string name="studio_project_open">Abrir projeto %1$s</string>
     <string name="studio_project_delete">Excluir projeto %1$s</string>
     <string name="studio_project_delete_title">Excluir projeto salvo?</string>

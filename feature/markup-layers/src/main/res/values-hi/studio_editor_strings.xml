@@ -27,7 +27,6 @@
         <item quantity="one">%1$d लेयर</item>
         <item quantity="other">%1$d लेयर</item>
     </plurals>
-    <string name="studio_project_updated">%1$s को अपडेट किया गया</string>
     <string name="studio_project_open">प्रोजेक्ट %1$s खोलें</string>
     <string name="studio_project_delete">प्रोजेक्ट %1$s हटाएँ</string>
     <string name="studio_project_delete_title">सहेजा गया प्रोजेक्ट हटाएँ?</string>

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.card.PreviewCard
+import com.wanbaohe.core.ui.widget.card.PreviewCardTag
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.markuplayers.R
@@ -476,9 +477,13 @@ internal fun TemplateCard(
 ) {
     PreviewCard(
         title = stringResource(template.titleRes),
-        meta = "${template.ratioLabel} · ${template.width}×${template.height}",
+        // 像素尺寸回到标题下那一行,比例这种一眼就能看懂的短信息做成图上的标签
+        meta = "${template.width}×${template.height}",
         onClick = onClick,
         modifier = modifier,
+        dense = true,
+        // 标题固定两行:横排卡片逐项等高,长名字折行显示完整,不落省略号
+        titleLines = 2,
         preview = {
             Box(
                 contentAlignment = Alignment.Center,
@@ -510,6 +515,16 @@ internal fun TemplateCard(
                     )
                 }
             }
+        },
+        // 比例标签压在预览图左下,长宽像素留在标题下的第二行
+        overlay = {
+            PreviewCardTag(
+                text = template.ratioLabel,
+                dense = true,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(6.dp)
+            )
         }
     )
 }

@@ -26,7 +26,6 @@
     <plurals name="studio_project_layers">
         <item quantity="other">레이어 %1$d개</item>
     </plurals>
-    <string name="studio_project_updated">%1$s에 업데이트됨</string>
     <string name="studio_project_open">프로젝트 %1$s 열기</string>
     <string name="studio_project_delete">프로젝트 %1$s 삭제</string>
     <string name="studio_project_delete_title">저장된 프로젝트를 삭제할까요?</string>
