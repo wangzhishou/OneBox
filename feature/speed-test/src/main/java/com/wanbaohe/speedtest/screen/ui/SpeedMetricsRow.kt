@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -99,8 +100,10 @@ private fun MetricCard(
     unit: String,
     modifier: Modifier = Modifier
 ) {
+    // 只给最小高度，不锁死：系统字体放大（平板/无障碍大字）时卡片要能跟着内容长高，
+    // 否则 19sp 的数值会被 Card 的裁剪边界切掉下半截。
     GlassCard(
-        modifier = modifier.height(108.dp),
+        modifier = modifier.heightIn(min = 108.dp),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -112,7 +115,8 @@ private fun MetricCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier

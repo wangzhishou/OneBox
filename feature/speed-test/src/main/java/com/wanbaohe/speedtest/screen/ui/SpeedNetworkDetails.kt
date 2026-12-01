@@ -51,9 +51,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
@@ -131,6 +135,11 @@ internal fun SpeedNetworkDetails(
 
     val hasData = record != null && (clientItems.isNotEmpty() || nodeItems.isNotEmpty())
     val revealKey = record?.recordedAt ?: 0L
+    // 标签列宽度按「当前语言里最长的那一条」实测得出，而不是写死 68dp。
+    // 系统字体放大（小米平板 font_scale=1.4）后 12sp 的中文四字标签约 67dp，
+    // 写死宽度会把「本机归属」「延迟节点」压成「本机…」「延迟…」；实测宽度同时也保证
+    // 各行标签统一列宽、右侧数值起点对齐。
+    val labelWidth = rememberNetworkInfoLabelWidth(clientItems, nodeItems)
 
     AnimatedVisibility(
         visible = hasData,
@@ -176,21 +185,59 @@ internal fun SpeedNetworkDetails(
                 }
                 Spacer(Modifier.size(10.dp))
                 clientItems.forEachIndexed { index, item ->
-                    NetworkInfoRow(item.icon, item.label, item.value, revealKey, index)
+                    NetworkInfoRow(
+                        icon = item.icon,
+                        label = item.label,
+                        value = item.value,
+                        revealKey = revealKey,
+                        order = index,
+                        labelWidth = labelWidth
+                    )
                 }
                 if (clientItems.isNotEmpty() && nodeItems.isNotEmpty()) {
                     NetworkInfoDivider(revealKey, clientItems.size)
                 }
                 nodeItems.forEachIndexed { index, item ->
                     NetworkInfoRow(
-                        item.icon, item.label, item.value,
-                        revealKey, clientItems.size + index
+                        icon = item.icon,
+                        label = item.label,
+                        value = item.value,
+                        revealKey = revealKey,
+                        order = clientItems.size + index,
+                        labelWidth = labelWidth
                     )
                 }
             }
         }
     }
 }
+
+/**
+ * 标签列统一宽度 = 当前语言里最长标签的实测宽度。
+ *
+ * 下限 68dp 保持与旧版一致，上限 180dp 兜住德语/俄语这类长标签，
+ * 避免标签列吃光整行宽度把右侧数值挤没。
+ */
+@Composable
+private fun rememberNetworkInfoLabelWidth(
+    clientItems: List<NetworkInfoItem>,
+    nodeItems: List<NetworkInfoItem>
+): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labels = remember(clientItems, nodeItems) {
+        (clientItems + nodeItems).map { it.label }
+    }
+    return remember(labels, measurer, density) {
+        val maxPx = labels.maxOfOrNull { label ->
+            measurer.measure(text = label, style = labelTextStyle, maxLines = 1).size.width
+        } ?: 0
+        with(density) { maxPx.toDp() }.coerceIn(68.dp, 180.dp)
+    }
+}
+
+/** 与 [NetworkInfoRow] 中标签 Text 保持一致；宽度测量必须用同一字号。 */
+private val labelTextStyle = TextStyle(fontSize = 12.sp)
 
 @Composable
 private fun NetworkInfoDivider(revealKey: Long, order: Int) {
@@ -213,6 +260,7 @@ private fun NetworkInfoRow(
     value: String,
     revealKey: Long,
     order: Int,
+    labelWidth: Dp,
     modifier: Modifier = Modifier
 ) {
     val reveal = remember(revealKey, order) { Animatable(0f) }
@@ -254,7 +302,7 @@ private fun NetworkInfoRow(
         Spacer(Modifier.width(10.dp))
         Text(
             text = label,
-            modifier = Modifier.width(68.dp),
+            modifier = Modifier.width(labelWidth),
             fontSize = 12.sp,
             color = AppTheme.colors.getOnInactiveContainerColor(),
             maxLines = 1,
