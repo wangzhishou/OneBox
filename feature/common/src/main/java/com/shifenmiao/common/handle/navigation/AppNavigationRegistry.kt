@@ -561,6 +561,10 @@ object AppNavigationRegistry {
                 screen = Screen.Notification,
                 aliases = listOf("notification", "notifications", "message_center", "消息中心", "消息", "通知")
             ),
+            staticScreen(
+                screen = Screen.ClearSpace,
+                aliases = listOf("clear_space", "clearspace", "storage_cleanup", "存储空间清理", "清理空间", "清理缓存")
+            ),
             // 上游/历史页面：ChildProvider 里都有对应容器，深链应直达而不是掉回首页
             staticScreen(
                 screen = Screen.Settings(),

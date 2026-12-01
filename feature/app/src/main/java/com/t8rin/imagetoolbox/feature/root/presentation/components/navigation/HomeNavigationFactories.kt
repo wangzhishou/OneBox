@@ -46,6 +46,7 @@ import com.wanbaohe.blog.logic.CreateFeedbackComponent
 import com.wanbaohe.decisionwheel.component.DecisionWheelRouterComponent
 import com.wanbaohe.file.browser.screenLogic.FileBrowserComponent
 import com.wanbaohe.file_transfer.screenLogic.FileTransferComponent
+import com.wanbaohe.profile.clearspace.component.ClearSpaceComponent
 import com.wanbaohe.profile.viewmodel.PayComponent
 
 /**
@@ -73,6 +74,7 @@ class HomeNavigationFactories @Inject constructor(
     val blogComponentFactory: BlogComponent.Factory,
     val feedbackComponentFactory: CreateFeedbackComponent.Factory,
     val payComponentFactory: PayComponent.Factory,
+    val clearSpaceComponentFactory: ClearSpaceComponent.Factory,
     val marqueeComponentFactory: MarqueeComponent.Factory,
     val agentDetailComponentFactory: AgentDetailComponent.Factory,
     val aiChatComponentFactory: AIChatComponent.Factory,

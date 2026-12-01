@@ -764,6 +764,14 @@ class ChildProvider @Inject constructor(
             loginComponent = loginComponent
         )
 
+        is Screen.ClearSpace -> NavigationChild.ClearSpace(
+            clearSpaceComponent = homeFactories.clearSpaceComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            ),
+        )
+
         is Screen.Marquee -> NavigationChild.Marquee(
             appComponent = appComponent,
             component = homeFactories.marqueeComponentFactory(

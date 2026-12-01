@@ -273,6 +273,8 @@ import com.wanbaohe.profile.ProfileScreen
 import com.wanbaohe.profile.screen.AboutModelScreen
 import com.wanbaohe.profile.screen.AboutUsScreen
 import com.wanbaohe.profile.screen.BuyCoffeeScreen
+import com.wanbaohe.profile.clearspace.component.ClearSpaceComponent
+import com.wanbaohe.profile.screen.ClearSpaceScreen
 import com.wanbaohe.profile.screen.CommunityScreen
 import com.wanbaohe.profile.screen.UserInfoScreen
 import com.wanbaohe.profile.screen.VipLevelScreen
@@ -585,6 +587,15 @@ sealed interface NavigationChild {
             settingsComponent = settingsComponent,
             appComponent = appComponent,
             loginComponent = loginComponent
+        )
+    }
+
+    class ClearSpace(
+        private val clearSpaceComponent: ClearSpaceComponent,
+    ) : NavigationChild {
+        @Composable
+        override fun Content() = ClearSpaceScreen(
+            component = clearSpaceComponent,
         )
     }
 

@@ -1,0 +1,492 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * You should have received a copy of the Apache License
+ * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+ */
+
+package com.wanbaohe.profile.clearspace.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.wanbaohe.core.storage.StorageDirectory
+import com.wanbaohe.core.storage.StorageDirectoryUsage
+import com.wanbaohe.core.storage.StorageTier
+import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.profile.clearspace.model.AppStorageSnapshot
+
+internal fun LazyListScope.appStorageItems(
+    snapshot: AppStorageSnapshot?,
+    isLoading: Boolean,
+    clearingKey: String?,
+    onClearAllCaches: () -> Unit,
+    onClearDirectory: (StorageDirectory) -> Unit,
+    onClearTier: (StorageTier) -> Unit,
+    onOpenLocalModels: () -> Unit,
+) {
+    item(key = "device_overview", contentType = "overview") {
+        AppStorageOverviewCard(
+            snapshot = snapshot,
+            isLoading = isLoading,
+            isClearingAll = clearingKey == "all_caches",
+            onClearAllCaches = onClearAllCaches,
+        )
+    }
+
+    if (snapshot == null) return
+
+    val cacheDetails = snapshot.breakdown.details
+        .filter { it.directory.tier == StorageTier.CACHE && it.bytes > 0L }
+        .sortedByDescending { it.bytes }
+    val resourceDetails = snapshot.breakdown.details
+        .filter { it.directory.tier == StorageTier.RESOURCES && it.bytes > 0L }
+        .sortedByDescending { it.bytes }
+    val modelDetails = snapshot.breakdown.details
+        .filter { it.directory.tier == StorageTier.MODELS && it.bytes > 0L }
+        .sortedByDescending { it.bytes }
+
+    item(key = "header_cache", contentType = "section_header") {
+        StorageTierHeader(
+            title = stringResource(R.string.clear_space_tier_cache),
+            totalBytes = snapshot.totalCacheBytes,
+            actionLabel = if (snapshot.totalCacheBytes > 0L) stringResource(R.string.clear_space_action_clear) else null,
+            isBusy = clearingKey == "all_caches" || clearingKey == StorageTier.CACHE.name,
+            onAction = onClearAllCaches,
+        )
+    }
+
+    if (snapshot.extraSystemCacheBytes > 0L) {
+        item(key = "extra_sys_cache", contentType = "storage_row") {
+            StorageItemRow(
+                title = stringResource(R.string.clear_space_extra_system_cache),
+                subtitle = null,
+                bytes = snapshot.extraSystemCacheBytes,
+                isClearable = true,
+                isBusy = clearingKey == "all_caches",
+                onClear = onClearAllCaches,
+            )
+        }
+    }
+
+    items(
+        items = cacheDetails,
+        key = { "dir_${it.directory.name}" },
+        contentType = { "storage_row" },
+    ) { item ->
+        StorageDirectoryRow(
+            item = item,
+            isBusy = clearingKey == item.directory.name || clearingKey == "all_caches",
+            onClear = { onClearDirectory(item.directory) },
+        )
+    }
+
+    if (resourceDetails.isNotEmpty()) {
+        item(key = "header_resources", contentType = "section_header") {
+            StorageTierHeader(
+                title = stringResource(R.string.clear_space_tier_resources),
+                totalBytes = snapshot.totalResourcesBytes,
+                actionLabel = stringResource(R.string.clear_space_action_clear),
+                isBusy = clearingKey == StorageTier.RESOURCES.name,
+                onAction = { onClearTier(StorageTier.RESOURCES) },
+            )
+        }
+        items(
+            items = resourceDetails,
+            key = { "dir_${it.directory.name}" },
+            contentType = { "storage_row" },
+        ) { item ->
+            StorageDirectoryRow(
+                item = item,
+                isBusy = clearingKey == item.directory.name || clearingKey == StorageTier.RESOURCES.name,
+                onClear = { onClearDirectory(item.directory) },
+            )
+        }
+    }
+
+    if (modelDetails.isNotEmpty()) {
+        item(key = "header_models", contentType = "section_header") {
+            StorageTierHeader(
+                title = stringResource(R.string.clear_space_tier_models),
+                totalBytes = snapshot.totalModelsBytes,
+                actionLabel = stringResource(R.string.clear_space_action_manage),
+                isBusy = clearingKey == StorageTier.MODELS.name,
+                onAction = onOpenLocalModels,
+            )
+        }
+        items(
+            items = modelDetails,
+            key = { "dir_${it.directory.name}" },
+            contentType = { "storage_row" },
+        ) { item ->
+            StorageDirectoryRow(
+                item = item,
+                isBusy = clearingKey == item.directory.name,
+                onClear = { onClearDirectory(item.directory) },
+            )
+        }
+    }
+
+    item(key = "user_data_protected", contentType = "protected_row") {
+        ProtectedUserDataCard(totalBytes = snapshot.totalUserDataBytes)
+    }
+}
+
+@Composable
+private fun AppStorageOverviewCard(
+    snapshot: AppStorageSnapshot?,
+    isLoading: Boolean,
+    isClearingAll: Boolean,
+    onClearAllCaches: () -> Unit,
+) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Medium,
+        borderWidth = 0.dp,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.clear_space_device_storage),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (isLoading) {
+                    GlassCircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else if (snapshot != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.clear_space_app_total_format,
+                            humanFileSize(snapshot.totalAppBytes),
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (snapshot != null) {
+                GlassLinearProgressIndicator(
+                    progress = { snapshot.device.usedFraction },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.clear_space_device_usage_format,
+                        humanFileSize(snapshot.device.usedBytes),
+                        humanFileSize(snapshot.device.totalBytes),
+                        humanFileSize(snapshot.device.availableBytes),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                val cacheBytes = snapshot.totalCacheBytes
+                GlassButton(
+                    onClick = onClearAllCaches,
+                    enabled = !isClearingAll && cacheBytes > 0L,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    if (isClearingAll) {
+                        GlassCircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.clear_space_action_clear_all_cache,
+                            humanFileSize(cacheBytes),
+                        ),
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StorageTierHeader(
+    title: String,
+    totalBytes: Long,
+    actionLabel: String?,
+    isBusy: Boolean,
+    onAction: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = humanFileSize(totalBytes),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (actionLabel != null) {
+            GlassTonalButton(
+                onClick = onAction,
+                enabled = !isBusy,
+                borderWidth = 0.dp,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StorageDirectoryRow(
+    item: StorageDirectoryUsage,
+    isBusy: Boolean,
+    onClear: () -> Unit,
+) {
+    StorageItemRow(
+        title = directoryLabel(item.directory),
+        subtitle = stringResource(R.string.clear_space_file_count_format, item.fileCount),
+        bytes = item.bytes,
+        isClearable = item.directory.tier.isClearableByCleaner,
+        isBusy = isBusy,
+        onClear = onClear,
+    )
+}
+
+@Composable
+private fun StorageItemRow(
+    title: String,
+    subtitle: String?,
+    bytes: Long,
+    isClearable: Boolean,
+    isBusy: Boolean,
+    onClear: () -> Unit,
+) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = humanFileSize(bytes),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isClearable) {
+                Spacer(modifier = Modifier.width(10.dp))
+                GlassTonalButton(
+                    onClick = onClear,
+                    enabled = !isBusy,
+                    borderWidth = 0.dp,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    if (isBusy) {
+                        GlassCircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.clear_space_action_clear),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProtectedUserDataCard(totalBytes: Long) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.clear_space_tier_user_data),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = humanFileSize(totalBytes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                GlassSurface(
+                    style = GlassStyle.Regular,
+                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.small,
+                ) {
+                    Text(
+                        text = stringResource(R.string.clear_space_protected_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun directoryLabel(directory: StorageDirectory): String = when (directory) {
+    StorageDirectory.TTS_CACHE -> stringResource(R.string.clear_space_dir_tts_cache)
+    StorageDirectory.IMAGE_CACHE -> stringResource(R.string.clear_space_dir_image_cache)
+    StorageDirectory.LOGS -> stringResource(R.string.clear_space_dir_logs)
+    StorageDirectory.SHARE_STAGING -> stringResource(R.string.clear_space_dir_share_staging)
+    StorageDirectory.TMP -> stringResource(R.string.clear_space_dir_tmp)
+    StorageDirectory.DOWNLOADED_FONTS -> stringResource(R.string.clear_space_dir_downloaded_fonts)
+    StorageDirectory.TEXT_CARD_PAPERS -> stringResource(R.string.clear_space_dir_text_card_papers)
+    StorageDirectory.REMOTE_RESOURCES -> stringResource(R.string.clear_space_dir_remote_resources)
+    StorageDirectory.LLM_MODELS -> stringResource(R.string.clear_space_dir_llm_models)
+    StorageDirectory.LLM_INFERENCE_CACHE -> stringResource(R.string.clear_space_dir_llm_inference_cache)
+    StorageDirectory.OCR_MODELS -> stringResource(R.string.clear_space_dir_ocr_models)
+    StorageDirectory.CUTOUT_MODELS -> stringResource(R.string.clear_space_dir_cutout_models)
+    StorageDirectory.XIANGQI_WEIGHTS -> stringResource(R.string.clear_space_dir_xiangqi_weights)
+    else -> directory.relativePath
+}

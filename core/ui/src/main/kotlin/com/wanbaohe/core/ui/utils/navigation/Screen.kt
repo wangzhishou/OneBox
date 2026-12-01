@@ -2527,6 +2527,16 @@ sealed class Screen(
         description = "听 AI 说一句今天最想说的话，并珍藏每日历史物语",
     )
 
+    @Serializable
+    @SerialName("ClearSpace")
+    data object ClearSpace : Screen(
+        id = 1128,
+        title = com.shifenmiao.core.R.string.clear_space_title,
+        subtitle = com.shifenmiao.core.R.string.clear_space_subtitle,
+        name = "存储空间清理",
+        description = "清理缓存与本地数据，释放存储空间",
+    )
+
     companion object : ScreenConstants by ScreenConstantsImpl {
         /** 深链携带内置模板 id 的参数名，占位在 core:ui 供所有 feature 与导航注册表可见。 */
         const val PARAM_PRESET_ID = "presetId"

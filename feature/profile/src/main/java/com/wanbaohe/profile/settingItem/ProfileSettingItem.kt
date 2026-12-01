@@ -34,25 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
-import com.shifenmiao.base.manager.DataBaseManager
-import com.shifenmiao.base.manager.StorageManager
-import com.wanbaohe.base.ui.ConfirmDialog
 import com.wanbaohe.base.ui.getDefaultShareText
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.components.AutoBackupSettingRow
 import com.shifenmiao.common.components.BackupCenterSettingRow
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.WeChatConfirmDialog
-import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.Constants
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.network.update.OpenSourceReleaseEntryPoint
 import com.shifenmiao.theme.AppTheme
-import com.shifenmiao.webview.di.WebViewEntryPoint
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -66,7 +60,6 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolderOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposurePlus1
 
 @Composable
 fun ProfileSettingItem(
@@ -235,47 +228,14 @@ fun ProfileSettingItem(
             )
         }
 
+        // 清理逻辑已迁入独立的「存储空间清理」页，这里只保留入口与缓存大小展示
         ProfileSetting.ClearCache -> {
-            val showDialog = remember { mutableStateOf(false) }
-            if (showDialog.value) {
-                ConfirmDialog(
-                    title = stringResource(id = R.string.profile_item_clear_cache_title),
-                    message = stringResource(id = R.string.profile_item_clear_cache_message),
-                    confirmButtonText = stringResource(id = R.string.button_confirm),
-                    dismissButtonText = stringResource(id = R.string.button_cancel),
-                    onConfirm = {
-                        DataBaseManager.instance.clearAll()
-                        StorageManager.instance.clearAll()
-                        EntryPointAccessors.fromApplication(
-                            context = context.applicationContext,
-                            entryPoint = WebViewEntryPoint::class.java,
-                        ).webResourceEngine().cache.clear()
-                        settingsComponent.clearCache(
-                            onComplete = {
-                                scope.launch {
-                                    AppToastHost.showToast(
-                                        message = appContext.getString(
-                                            R.string.profile_item_found_cache,
-                                            it
-                                        ),
-                                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExposurePlus1,
-                                        duration = ToastDuration.Long
-                                    )
-                                }
-                            }
-                        )
-                        showDialog.value = false
-                    },
-                    onDismiss = { /* Handle dismiss action here */ },
-                    showDialog = showDialog
-                )
-            }
             BaseSettingItem(
                 modifier,
                 setting = setting,
                 themeIndex = themeIndex,
                 onclick = {
-                    showDialog.value = true
+                    onNavigate(Screen.ClearSpace)
                 },
                 settingsComponent = settingsComponent
             )
