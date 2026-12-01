@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,8 +45,7 @@ import androidx.compose.foundation.lazy.items as LazyRowItems
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -88,6 +88,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotate90
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 
 
 @Composable
@@ -286,13 +287,17 @@ internal fun PdfPickerLandingScreen(
         onGoBack = onGoBack,
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 140.dp),
+            // 窄屏单列、宽屏才分列，避免方卡把标题和说明截成省略号。
+            columns = GridCells.Adaptive(minSize = 280.dp),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            item(
+                span = { GridItemSpan(maxLineSpan) },
+                contentType = "preview",
+            ) {
                 ImportDocumentCard(
                     onClick = pdfPreviewPicker::pickFile,
                     recentPdfs = recentPdfs,
@@ -304,7 +309,10 @@ internal fun PdfPickerLandingScreen(
             }
 
             if (recentDocs.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "recent",
+                ) {
                     RecentDocumentsSection(
                         recentDocs = recentDocs,
                         onDocumentClick = { uri ->
@@ -315,7 +323,11 @@ internal fun PdfPickerLandingScreen(
                 }
             }
 
-            items(tools, key = { it.titleRes }) { entry ->
+            itemsIndexed(
+                items = tools,
+                key = { _, entry -> entry.titleRes },
+                contentType = { _, _ -> "pdf-tool" },
+            ) { _, entry ->
                 ToolCard(
                     title = stringResource(entry.titleRes),
                     subtitle = stringResource(entry.subtitleRes),
@@ -493,50 +505,40 @@ private fun ToolCard(
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(156.dp)
             .flatGlassContainer(
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
+            .defaultMinSize(minHeight = 84.dp)
             .clickable(onClick = onClick)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(
+                horizontal = OneBoxDesignSystem.listItemHorizontalPadding,
+                vertical = OneBoxDesignSystem.itemSpacing,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
+        OneBoxLeadingIconBadge(icon = icon)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(26.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
