@@ -671,9 +671,37 @@ object AppNavigationRegistry {
                 screen = Screen.IChingHistory,
                 aliases = listOf("iching_history", "易经历史")
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.BlessingWall().routeKey,
+                canonicalName = Screen.BlessingWall().canonicalName,
+                title = resolveText(com.shifenmiao.core.R.string.blessing_wall, "Blessing Wall"),
+                description = resolveText(com.shifenmiao.core.R.string.blessing_wall_sub, ""),
+                aliases = listOf(
+                    "BlessingWall", "blessing_wall", "blessing", "wishing_wall",
+                    "wooden_fish", "wealth_god",
+                    "祈福墙", "祈福", "许愿墙", "敲木鱼", "木鱼", "财神"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = Screen.BlessingWall().routeKey,
+                ),
+                screenBuilder = { params ->
+                    val date = params["date"]?.trim()?.takeIf { it.isNotEmpty() }
+                    val initialType = (params["initialType"]
+                        ?: params["initial_type"]
+                        ?: params["type"])
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                    Screen.BlessingWall(
+                        date = date,
+                        initialType = initialType,
+                    )
+                },
+            ),
             staticScreen(
                 screen = Screen.BlessingWallRecord,
-                aliases = listOf("blessing_wall_record", "祈福墙记录")
+                aliases = listOf("blessing_wall_record", "blessing_record", "祈福墙记录", "祈福记录")
             ),
             staticScreen(
                 screen = Screen.MeshGradients,

@@ -34,8 +34,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.FolderOff
 import com.t8rin.imagetoolbox.core.resources.icons.Save
 import com.wanbaohe.core.ui.utils.confetti.ConfettiHostState
 import com.wanbaohe.core.ui.utils.confetti.ConfettiIntensity
-import com.wanbaohe.core.ui.utils.blessing.BlessingEffectHostState
-import com.wanbaohe.core.ui.utils.blessing.BlessingEffectType
 import com.wanbaohe.core.ui.widget.other.ActionToastVisuals
 import com.wanbaohe.core.ui.widget.other.ToastDuration
 import com.wanbaohe.core.ui.widget.other.ToastHostState
@@ -60,7 +58,6 @@ data object AppToastHost {
     val state = ToastHostState()
 
     val confettiState = ConfettiHostState()
-    val blessingEffectState = BlessingEffectHostState()
 
     fun init(context: CoroutineContext) {
         this.context = context
@@ -200,7 +197,6 @@ data object AppToastHost {
     fun dismissToasts() {
         state.currentToastData?.dismiss()
         confettiState.currentToastData?.dismiss()
-        blessingEffectState.dismiss()
     }
 
     @JvmStatic
@@ -210,10 +206,6 @@ data object AppToastHost {
 
     fun showConfetti(intensity: ConfettiIntensity) {
         confettiState.showConfetti(intensity)
-    }
-
-    fun showBlessingEffect(type: BlessingEffectType, message: String? = null): Boolean {
-        return blessingEffectState.show(type, message)
     }
 
     fun handleFileSystemFailure(throwable: Throwable) {

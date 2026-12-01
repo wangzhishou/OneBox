@@ -124,6 +124,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                 val stitchStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.5f), cap = StrokeCap.Round)
                 val ringStroke = Stroke(width = (s * 0.010f).coerceAtLeast(2f))
                 val grainPaths = buildWoodGrainPaths(s)
+                val cushionSeams = buildCushionSeamPaths(s)
 
                 onDrawBehind {
                     val idle = sampler.idlePhase
@@ -170,6 +171,7 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                         brush = cushionBrush,
                         stitchColor = cushionStitchColor,
                         stitchStroke = stitchStroke,
+                        seamPaths = cushionSeams,
                     )
 
                     // 3. 敲击扩散的金色音波光环（位于木鱼后方偏上）
@@ -262,6 +264,7 @@ private fun DrawScope.drawCushion(
     brush: Brush,
     stitchColor: Color,
     stitchStroke: Stroke,
+    seamPaths: List<Path>,
 ) {
     val w = s * 0.56f
     val h = s * 0.165f
@@ -270,24 +273,30 @@ private fun DrawScope.drawCushion(
         topLeft = Offset(cx - w * 0.5f, cy - h * 0.5f),
         size = Size(w, h),
     )
-    // 横向弧形腰线
-    val waist = Path().apply {
-        moveTo(cx - w * 0.45f, cy + h * 0.05f)
-        quadraticTo(cx, cy + h * 0.38f, cx + w * 0.45f, cy + h * 0.05f)
+    translate(left = cx, top = cy) {
+        seamPaths.forEach { seam ->
+            drawPath(seam, color = stitchColor, style = stitchStroke)
+        }
     }
-    drawPath(waist, color = stitchColor, style = stitchStroke)
+}
 
-    // 左右两条纵缝线
-    val leftSeam = Path().apply {
-        moveTo(cx - w * 0.17f, cy - h * 0.32f)
-        quadraticTo(cx - w * 0.21f, cy + h * 0.10f, cx - w * 0.16f, cy + h * 0.46f)
-    }
-    val rightSeam = Path().apply {
-        moveTo(cx + w * 0.18f, cy - h * 0.32f)
-        quadraticTo(cx + w * 0.22f, cy + h * 0.10f, cx + w * 0.17f, cy + h * 0.46f)
-    }
-    drawPath(leftSeam, color = stitchColor, style = stitchStroke)
-    drawPath(rightSeam, color = stitchColor, style = stitchStroke)
+private fun buildCushionSeamPaths(s: Float): List<Path> {
+    val w = s * 0.56f
+    val h = s * 0.165f
+    return listOf(
+        Path().apply {
+            moveTo(-w * 0.45f, h * 0.05f)
+            quadraticTo(0f, h * 0.38f, w * 0.45f, h * 0.05f)
+        },
+        Path().apply {
+            moveTo(-w * 0.17f, -h * 0.32f)
+            quadraticTo(-w * 0.21f, h * 0.10f, -w * 0.16f, h * 0.46f)
+        },
+        Path().apply {
+            moveTo(w * 0.18f, -h * 0.32f)
+            quadraticTo(w * 0.22f, h * 0.10f, w * 0.17f, h * 0.46f)
+        },
+    )
 }
 
 private fun DrawScope.drawWoodenFishHammer(

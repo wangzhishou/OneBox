@@ -64,7 +64,6 @@ import com.wanbaohe.markdown.OneBoxMarkdownPlugin
 import com.wanbaohe.media.markdown.OneBoxMediaMarkdownPlugin
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
 import com.wanbaohe.core.ui.utils.confetti.ConfettiHost
-import com.wanbaohe.core.ui.utils.blessing.BlessingEffectHost
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 
 @Composable
@@ -163,7 +162,6 @@ fun ImageToolboxCompositionLocals(
                     content()
                     ToastHost()
                     ConfettiHost()
-                    BlessingEffectHost(AppToastHost.blessingEffectState)
                 }
             }
         }

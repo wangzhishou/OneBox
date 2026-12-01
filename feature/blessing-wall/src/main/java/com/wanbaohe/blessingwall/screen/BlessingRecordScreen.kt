@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,36 +60,41 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.model.remote.BlessingWallTabText
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.wanbaohe.base.ui.calendar.ChineseWeekdayHeader
 import com.wanbaohe.base.ui.calendar.MonthCalendarGrid
 import com.wanbaohe.base.ui.picker.ChineseYearMonthPickerDialog
-import com.shifenmiao.model.remote.BlessingWallTabText
-import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.model.BlessingCalendarDayLabel
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
-import com.wanbaohe.blessingwall.model.DailyBlessingRecord
+import com.wanbaohe.blessingwall.model.BlessingThemeRegistry
 import com.wanbaohe.blessingwall.model.BlessingType
+import com.wanbaohe.blessingwall.model.DailyBlessingRecord
 import com.wanbaohe.blessingwall.model.resolveTabText
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
 
 @Composable
 fun BlessingRecordScreen(component: BlessingRecordComponent) {
     val uiState by component.uiState.collectAsState()
+    val recordDates = remember(uiState.monthRecords) {
+        uiState.monthRecords.map { it.date }.toSet()
+    }
 
     BaseScreen(
         title = stringResource(R.string.blessing_record_title),
@@ -99,13 +103,13 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
+            item(key = "calendar_card", contentType = "calendar") {
                 CalendarCard(
                     currentYearMonth = uiState.currentYearMonth,
                     selectedDate = uiState.selectedDate,
-                    recordDates = uiState.monthRecords.map { it.date }.toSet(),
+                    recordDates = recordDates,
                     calendarDayLabels = uiState.calendarDayLabels,
                     onPreviousMonth = component::previousMonth,
                     onNextMonth = component::nextMonth,
@@ -114,7 +118,7 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
                 )
             }
 
-            item {
+            item(key = "stats_header", contentType = "header") {
                 Text(
                     text = stringResource(R.string.blessing_daily_stats_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -124,7 +128,7 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
             }
 
             if (uiState.selectedDayRecords.isEmpty()) {
-                item {
+                item(key = "empty_state", contentType = "empty") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -139,7 +143,11 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
                     }
                 }
             } else {
-                items(uiState.selectedDayRecords) { record ->
+                items(
+                    items = uiState.selectedDayRecords,
+                    key = { it.date },
+                    contentType = { "daily_record" },
+                ) { record ->
                     DailyRecordItem(
                         record = record,
                         customizations = uiState.tabCustomizationsByDate[record.date].orEmpty(),
@@ -163,6 +171,8 @@ private fun CalendarCard(
     onMonthSelected: (YearMonth) -> Unit,
     onDateSelected: (String?) -> Unit,
 ) {
+    val locale = Locale.getDefault()
+    val isChineseLocale = locale.language == Locale.CHINESE.language
     val dateFormatter = remember { DateTimeFormatter.ofPattern("yyyy-MM-dd") }
     var showYearMonthPicker by remember { mutableStateOf(false) }
     val selectedLocalDate = remember(selectedDate) {
@@ -187,7 +197,7 @@ private fun CalendarCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onPreviousMonth, colors = AppTheme.colors.iconButtonColors()) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = null)
+                    Icon(Icons.Outlined.LineChevronLeft, contentDescription = null)
                 }
                 Row(
                     modifier = Modifier
@@ -200,25 +210,29 @@ private fun CalendarCard(
                         text = stringResource(
                             R.string.blessing_calendar_year_month,
                             currentYearMonth.year,
-                            currentYearMonth.monthValue
+                            currentYearMonth.monthValue,
                         ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDropDown,
+                        imageVector = Icons.Outlined.LineArrowDropDown,
                         contentDescription = null,
                         modifier = Modifier.size(22.dp),
                     )
                 }
                 IconButton(onClick = onNextMonth, colors = AppTheme.colors.iconButtonColors()) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight, contentDescription = null)
+                    Icon(Icons.Outlined.LineChevronRight, contentDescription = null)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            ChineseWeekdayHeader(firstDayOfWeek = DayOfWeek.MONDAY)
+            if (isChineseLocale) {
+                ChineseWeekdayHeader(firstDayOfWeek = DayOfWeek.MONDAY)
+            } else {
+                LocalizedWeekdayHeader(locale = locale)
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -260,21 +274,23 @@ private fun CalendarCard(
                             },
                             fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
                         )
-                        Text(
-                            text = dayLabel?.text.orEmpty(),
-                            fontSize = 9.sp,
-                            color = when {
-                                day.isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-                                !day.isCurrentMonth -> {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                }
-                                dayLabel?.isRestDay == true -> MaterialTheme.colorScheme.onErrorContainer
-                                dayLabel?.isHighlighted == true -> MaterialTheme.colorScheme.onTertiaryContainer
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        if (dayLabel != null && dayLabel.text.isNotEmpty()) {
+                            Text(
+                                text = dayLabel.text,
+                                fontSize = 9.sp,
+                                color = when {
+                                    day.isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    !day.isCurrentMonth -> {
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                    }
+                                    dayLabel.isRestDay -> MaterialTheme.colorScheme.onErrorContainer
+                                    dayLabel.isHighlighted -> MaterialTheme.colorScheme.onTertiaryContainer
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         if (hasRecord && !day.isSelected) {
                             Box(
                                 modifier = Modifier
@@ -291,6 +307,32 @@ private fun CalendarCard(
 }
 
 @Composable
+private fun LocalizedWeekdayHeader(locale: Locale) {
+    val weekdays = remember(locale) {
+        listOf(
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+            DayOfWeek.SATURDAY,
+            DayOfWeek.SUNDAY,
+        ).map { it.getDisplayName(TextStyle.SHORT, locale) }
+    }
+    Row(modifier = Modifier.fillMaxWidth()) {
+        weekdays.forEach { label ->
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
 private fun DailyRecordItem(
     record: DailyBlessingRecord,
     customizations: Map<BlessingType, BlessingTabCustomization>,
@@ -299,24 +341,24 @@ private fun DailyRecordItem(
 ) {
     val dateFormatter = remember { DateTimeFormatter.ofPattern("yyyy-MM-dd") }
     val localDate = remember(record.date) {
-        try {
-            LocalDate.parse(record.date, dateFormatter)
-        } catch (_: Exception) {
-            null
-        }
+        runCatching { LocalDate.parse(record.date, dateFormatter) }.getOrNull()
     }
     val displayDateFormatter = remember(Locale.getDefault()) {
         DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
             .withLocale(Locale.getDefault())
     }
     val dateDisplay = localDate?.format(displayDateFormatter) ?: record.date
-    val activeTypes = BlessingType.entries.filter { (record.counts[it] ?: 0) > 0 }
+    val activeTypes = remember(record) {
+        BlessingType.entries.filter { type ->
+            (record.counts[type] ?: 0) > 0 || record.wishes[type].orEmpty().isNotBlank()
+        }
+    }
 
     GlassSurface(
         style = GlassStyle.Regular,
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(
@@ -328,7 +370,7 @@ private fun DailyRecordItem(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -342,6 +384,7 @@ private fun DailyRecordItem(
             }
 
             activeTypes.forEach { type ->
+                val spec = BlessingThemeRegistry.specFor(type)
                 val customization = customizations[type]
                 val remoteText = remoteTexts[type]
                 val wish = record.wishes[type].orEmpty()
@@ -358,7 +401,7 @@ private fun DailyRecordItem(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Image(
-                            painter = painterResource(blessingTypeIcon(type)),
+                            painter = painterResource(spec.coverIconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.size(20.dp),
@@ -369,7 +412,7 @@ private fun DailyRecordItem(
                                 text = resolveTabText(
                                     customization?.title,
                                     remoteText?.title,
-                                    tabTitleFallback(type),
+                                    stringResource(spec.titleRes),
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -379,7 +422,7 @@ private fun DailyRecordItem(
                                 text = resolveTabText(
                                     customization?.subtitle,
                                     remoteText?.subtitle,
-                                    tabSubtitleFallback(type),
+                                    stringResource(spec.subtitleRes),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -406,55 +449,4 @@ private fun DailyRecordItem(
             }
         }
     }
-}
-
-@Composable
-private fun tabTitleFallback(type: BlessingType): String = stringResource(
-    when (type) {
-        BlessingType.WOODEN_FISH -> R.string.blessing_tab_wooden_fish
-        BlessingType.WEALTH_GOD -> R.string.blessing_tab_wealth_god
-        BlessingType.GUANYIN -> R.string.blessing_tab_guanyin
-        BlessingType.INCENSE -> R.string.blessing_tab_incense
-        BlessingType.HAMSA -> R.string.blessing_tab_hamsa
-        BlessingType.CUPID -> R.string.blessing_tab_cupid
-        BlessingType.CLOVER -> R.string.blessing_tab_clover
-        BlessingType.ANGEL -> R.string.blessing_tab_angel
-        BlessingType.LUCKY_CAT -> R.string.blessing_tab_lucky_cat
-        BlessingType.DREAMCATCHER -> R.string.blessing_tab_dreamcatcher
-        BlessingType.WISHBONE -> R.string.blessing_tab_wishbone
-        BlessingType.HORSESHOE -> R.string.blessing_tab_horseshoe
-    }
-)
-
-@Composable
-private fun tabSubtitleFallback(type: BlessingType): String = stringResource(
-    when (type) {
-        BlessingType.WOODEN_FISH -> R.string.blessing_subtitle_wooden_fish
-        BlessingType.WEALTH_GOD -> R.string.blessing_subtitle_wealth_god
-        BlessingType.GUANYIN -> R.string.blessing_subtitle_guanyin
-        BlessingType.INCENSE -> R.string.blessing_subtitle_incense
-        BlessingType.HAMSA -> R.string.blessing_subtitle_hamsa
-        BlessingType.CUPID -> R.string.blessing_subtitle_cupid
-        BlessingType.CLOVER -> R.string.blessing_subtitle_clover
-        BlessingType.ANGEL -> R.string.blessing_subtitle_angel
-        BlessingType.LUCKY_CAT -> R.string.blessing_subtitle_lucky_cat
-        BlessingType.DREAMCATCHER -> R.string.blessing_subtitle_dreamcatcher
-        BlessingType.WISHBONE -> R.string.blessing_subtitle_wishbone
-        BlessingType.HORSESHOE -> R.string.blessing_subtitle_horseshoe
-    }
-)
-
-private fun blessingTypeIcon(type: BlessingType): Int = when (type) {
-    BlessingType.WOODEN_FISH -> R.drawable.blessing_tab_wooden_fish
-    BlessingType.WEALTH_GOD -> R.drawable.blessing_tab_wealth_god
-    BlessingType.GUANYIN -> R.drawable.blessing_tab_guanyin
-    BlessingType.INCENSE -> R.drawable.blessing_tab_incense
-    BlessingType.HAMSA -> R.drawable.blessing_tab_hamsa
-    BlessingType.CUPID -> R.drawable.blessing_tab_cupid
-    BlessingType.CLOVER -> R.drawable.blessing_tab_clover
-    BlessingType.ANGEL -> R.drawable.blessing_tab_angel
-    BlessingType.LUCKY_CAT -> R.drawable.blessing_tab_lucky_cat
-    BlessingType.DREAMCATCHER -> R.drawable.blessing_tab_dreamcatcher
-    BlessingType.WISHBONE -> R.drawable.blessing_tab_wishbone
-    BlessingType.HORSESHOE -> R.drawable.blessing_tab_horseshoe
 }

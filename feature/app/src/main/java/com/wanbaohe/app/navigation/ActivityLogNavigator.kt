@@ -75,6 +75,7 @@ object ActivityLogNavigator {
             )
             ActivityCategory.ARCHIVE -> resolveArchive(payload)
             ActivityCategory.COLOR_PALETTE -> resolveColorPalette(payload)
+            ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
             else -> resolveByScreenRoute(entry)
         }
     }
@@ -259,6 +260,14 @@ object ActivityLogNavigator {
                 initialPaletteId = paletteId
             )
         }
+    }
+
+    // ── 祈福墙 ──────────────────────────────────────
+
+    private fun resolveBlessingWall(payload: JSONObject?): Screen {
+        val date = payload?.optString("date")?.takeIf { it.isNotBlank() }
+        val typeKey = payload?.optString("typeKey")?.takeIf { it.isNotBlank() }
+        return Screen.BlessingWall(date = date, initialType = typeKey)
     }
 
     // ── 通用回退：根据 screenRoute 查 Screen 枚举 ──

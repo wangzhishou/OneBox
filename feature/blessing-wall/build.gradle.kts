@@ -28,6 +28,7 @@ android.namespace = "com.wanbaohe.blessingwall"
 
 dependencies {
     api(projects.core.base)
+    api(projects.core.interfaces)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.core.database)

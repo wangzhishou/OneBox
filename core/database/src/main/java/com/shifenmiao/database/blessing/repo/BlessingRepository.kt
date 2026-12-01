@@ -54,8 +54,8 @@ class BlessingRepository @Inject constructor(
         return recordDao.observeInDateRange(startDate, endDate)
     }
 
-    fun observeAllWishes(): Flow<List<BlessingWishEntity>> {
-        return wishDao.observeAll()
+    fun observeEffectiveWishes(targetDate: String): Flow<List<BlessingWishEntity>> {
+        return wishDao.observeEffectiveAt(targetDate)
     }
 
     fun observeWishesByDate(date: String): Flow<List<BlessingWishEntity>> {
@@ -80,8 +80,12 @@ class BlessingRepository @Inject constructor(
         )
     }
 
-    fun observeTabConfigs(): Flow<List<BlessingTabConfigEntity>> {
-        return tabConfigDao.observeAll()
+    fun observeEffectiveTabConfigs(targetDate: String): Flow<List<BlessingTabConfigEntity>> {
+        return tabConfigDao.observeEffectiveAt(targetDate)
+    }
+
+    fun observeTabConfigsUpTo(endDate: String): Flow<List<BlessingTabConfigEntity>> {
+        return tabConfigDao.observeUpToDate(endDate)
     }
 
     suspend fun saveTabConfig(date: String, type: String, title: String, subtitle: String) {

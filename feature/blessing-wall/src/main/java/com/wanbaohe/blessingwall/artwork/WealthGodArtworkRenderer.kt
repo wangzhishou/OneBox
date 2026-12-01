@@ -86,6 +86,11 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                 val ingotCenter = Offset(cx, targetTop + s * 0.65f)
                 val goldBright = Color(0xFFFFD44F)
                 val sparklePath = buildWealthSparklePath(s * 0.038f)
+                val sparklePositions = listOf(
+                    Offset(ingotCenter.x - s * 0.11f, ingotCenter.y - s * 0.07f),
+                    Offset(ingotCenter.x + s * 0.12f, ingotCenter.y - s * 0.05f),
+                    Offset(ingotCenter.x, ingotCenter.y - s * 0.11f),
+                )
 
                 val ambientGlowBrush = Brush.radialGradient(
                     colors = listOf(
@@ -162,11 +167,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                                         radius = s * 0.15f,
                                         center = ingotCenter,
                                     )
-                                    listOf(
-                                        Offset(ingotCenter.x - s * 0.11f, ingotCenter.y - s * 0.07f),
-                                        Offset(ingotCenter.x + s * 0.12f, ingotCenter.y - s * 0.05f),
-                                        Offset(ingotCenter.x, ingotCenter.y - s * 0.11f),
-                                    ).forEachIndexed { idx, pos ->
+                                    sparklePositions.forEachIndexed { idx, pos ->
                                         translate(left = pos.x, top = pos.y) {
                                             rotate(degrees = tap * 90f * if (idx % 2 == 0) 1f else -1f, pivot = Offset.Zero) {
                                                 scale(scale = (0.65f + tapEnv * 0.55f), pivot = Offset.Zero) {

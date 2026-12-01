@@ -41,8 +41,8 @@ import javax.inject.Singleton
  * 祈福音效服务。
  *
  * - 木鱼：SoundPool 播放本地 raw 资源，低延迟、支持快速连击；
- * - 其它祈福：以当前 tab 主标题为文本做 TTS 合成，复用 [TTSService] 缓存（首次生成，之后命中缓存直接播放）；
- * - 音效开关持久化到 SharedPreferences。
+ * - 其它祈福：以当前主题主标题为文本做 TTS 合成，复用 [TTSService] 缓存；
+ * - 关闭音效、切换主题或离开详情页时立即停止当前 TTS 播放并释放语音锁。
  */
 @Singleton
 class BlessingSoundService @Inject constructor(
@@ -75,6 +75,23 @@ class BlessingSoundService @Inject constructor(
     fun setSoundEnabled(enabled: Boolean) {
         _soundEnabled.value = enabled
         prefs.edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply()
+        if (!enabled) {
+            stopBlessingAudio()
+        }
+    }
+
+    fun getLastSelectedTypeKey(): String? {
+        return prefs.getString(KEY_LAST_TYPE, null)?.takeIf { it.isNotBlank() }
+    }
+
+    fun saveLastSelectedTypeKey(typeKey: String) {
+        prefs.edit().putString(KEY_LAST_TYPE, typeKey).apply()
+    }
+
+    fun stopBlessingAudio() {
+        blessingSpeechGeneration.incrementAndGet()
+        blessingSpeechActive.set(false)
+        networkAudioPlayer.stopEffect()
     }
 
     fun playWoodenFish() {
@@ -87,7 +104,6 @@ class BlessingSoundService @Inject constructor(
     suspend fun playBlessingAudio(type: BlessingType, text: String) {
         if (!_soundEnabled.value || text.isBlank()) return
         if (type == BlessingType.WOODEN_FISH) return
-        // 一句还没说完就再点时，次数照加，语音不叠。
         if (!blessingSpeechActive.compareAndSet(false, true)) return
         val generation = blessingSpeechGeneration.incrementAndGet()
         runCatching {
@@ -95,6 +111,10 @@ class BlessingSoundService @Inject constructor(
             val cached = ttsService.getAudioByTextAndTag(text, tag)
             val file = cached?.let { File(it.filePath) }
                 ?: ttsService.synthesize(text = text, tag = tag).getOrNull()
+            if (blessingSpeechGeneration.get() != generation || !_soundEnabled.value) {
+                finishBlessingSpeech(generation)
+                return@runCatching
+            }
             if (file == null || !file.exists() || file.length() <= 0L) {
                 finishBlessingSpeech(generation)
                 return@runCatching
@@ -117,6 +137,7 @@ class BlessingSoundService @Inject constructor(
     private companion object {
         const val PREFS_NAME = "blessing_wall_settings"
         const val KEY_SOUND_ENABLED = "sound_enabled"
+        const val KEY_LAST_TYPE = "last_type_key"
         const val BLESSING_SPEECH_GUARD_MS = 15_000L
     }
 }

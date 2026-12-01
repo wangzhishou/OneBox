@@ -19,13 +19,16 @@
 
 package com.wanbaohe.blessingwall.service
 
-import com.shifenmiao.database.blessing.entity.BlessingWishEntity
+import android.content.Context
+import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.database.blessing.repo.BlessingRepository
+import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
 import com.wanbaohe.blessingwall.model.BlessingTabCustomizationSnapshot
-import com.wanbaohe.blessingwall.model.DailyBlessingRecord
 import com.wanbaohe.blessingwall.model.BlessingType
-import com.wanbaohe.blessingwall.model.effectiveAt
+import com.wanbaohe.blessingwall.model.DailyBlessingRecord
+import com.wanbaohe.interfaces.blessing.BlessingWallService
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,21 +39,28 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.Duration
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class BlessingService @Inject constructor(
     private val repository: BlessingRepository,
-) {
+    private val activityLogRecorder: ActivityLogRecorder,
+    @ApplicationContext private val context: Context,
+) : BlessingWallService {
     private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
-    fun todayString(): String = LocalDate.now().format(dateFormatter)
+    override fun todayString(): String = LocalDate.now().format(dateFormatter)
 
     suspend fun bless(type: BlessingType) {
         repository.incrementCount(date = todayString(), type = type.key)
+    }
+
+    override suspend fun blessByKey(typeKey: String) {
+        val type = BlessingType.fromKey(typeKey) ?: return
+        bless(type)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,10 +68,15 @@ class BlessingService @Inject constructor(
         return observeCurrentDate().flatMapLatest(::observeCounts)
     }
 
+    override fun observeTodayCountsByKey(): Flow<Map<String, Int>> {
+        return observeTodayCounts().map { map -> map.mapKeys { it.key.key } }
+    }
+
     fun observeCounts(date: String): Flow<Map<BlessingType, Int>> {
         return repository.observeByDate(date).map { records ->
+            val byKey = records.associateBy { it.type }
             BlessingType.entries.associateWith { type ->
-                records.find { it.type == type.key }?.count ?: 0
+                byKey[type.key]?.count ?: 0
             }
         }
     }
@@ -73,72 +88,115 @@ class BlessingService @Inject constructor(
             repository.observeInDateRange(start, end),
             repository.observeWishesInDateRange(start, end),
         ) { records, wishes ->
-            records.groupBy { it.date }
-                .map { (date, list) ->
-                    DailyBlessingRecord(
-                        date = date,
-                        counts = BlessingType.entries.associateWith { type ->
-                            list.find { it.type == type.key }?.count ?: 0
-                        },
-                        wishes = BlessingType.entries.associateWith { type ->
-                            wishes.find { it.date == date && it.type == type.key }?.content.orEmpty()
-                        },
-                        total = list.sumOf { it.count }
-                    )
-                }
-                .sortedByDescending { it.date }
+            val recordsByDate = records.groupBy { it.date }
+            val wishesByDate = wishes.filter { it.content.isNotBlank() }.groupBy { it.date }
+            // 按祈福记录与非空心愿的日期并集聚合，避免“只写心愿未点祈福”的日期在记录页丢失
+            val allDates = (recordsByDate.keys + wishesByDate.keys).sortedDescending()
+            allDates.map { date ->
+                val dayRecords = recordsByDate[date].orEmpty().associateBy { it.type }
+                val dayWishes = wishesByDate[date].orEmpty().associateBy { it.type }
+                DailyBlessingRecord(
+                    date = date,
+                    counts = BlessingType.entries.associateWith { type ->
+                        dayRecords[type.key]?.count ?: 0
+                    },
+                    wishes = BlessingType.entries.associateWith { type ->
+                        dayWishes[type.key]?.content.orEmpty()
+                    },
+                    total = dayRecords.values.sumOf { it.count },
+                )
+            }
         }
     }
 
     /**
-     * 今天墙上的心愿：当天写过就用当天的（包括清空），否则沿用最近一次没写空的。
-     * 记录页仍按当天原句展示，不把沿用的心愿记成新的一天。
+     * 今天墙上的心愿：通过 SQL 查询每个主题当天或最近一条非空心愿，避免全表扫描。
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeEffectiveWishes(): Flow<Map<BlessingType, String>> {
         return observeCurrentDate().flatMapLatest { today ->
-            repository.observeAllWishes().map { wishes -> effectiveWishes(wishes, today) }
+            repository.observeEffectiveWishes(today).map { wishes ->
+                val byKey = wishes.associateBy { it.type }
+                BlessingType.entries.associateWith { type ->
+                    byKey[type.key]?.content.orEmpty()
+                }
+            }
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun observeWishes(): Flow<Map<BlessingType, String>> {
-        return observeCurrentDate().flatMapLatest(::observeWishes)
+    override fun observeEffectiveWishesByKey(): Flow<Map<String, String>> {
+        return observeEffectiveWishes().map { map -> map.mapKeys { it.key.key } }
     }
 
     fun observeWishes(date: String): Flow<Map<BlessingType, String>> {
         return repository.observeWishesByDate(date).map { wishes ->
+            val byKey = wishes.associateBy { it.type }
             BlessingType.entries.associateWith { type ->
-                wishes.find { it.type == type.key }?.content.orEmpty()
+                byKey[type.key]?.content.orEmpty()
             }
         }
     }
 
-    suspend fun saveWish(type: BlessingType, content: String, date: String = todayString()) {
+    suspend fun saveWish(
+        type: BlessingType,
+        content: String,
+        date: String = todayString(),
+        actorType: String = "USER",
+        displayTitle: String = "",
+    ) {
+        val trimmed = content.trim()
         repository.saveWish(
             date = date,
             type = type.key,
-            content = content.trim(),
+            content = trimmed,
         )
-    }
-
-    private fun effectiveWishes(
-        wishes: List<BlessingWishEntity>,
-        today: String,
-    ): Map<BlessingType, String> {
-        return BlessingType.entries.associateWith { type ->
-            val rows = wishes.filter { it.type == type.key && it.date <= today }
-            val todayRow = rows.find { it.date == today }
-            if (todayRow != null) {
-                todayRow.content
-            } else {
-                rows.filter { it.content.isNotBlank() }.maxByOrNull { it.date }?.content.orEmpty()
-            }
+        if (trimmed.isNotEmpty()) {
+            val appTitle = context.getString(R.string.blessing_wall_title)
+            val title = displayTitle.ifBlank { appTitle }
+            activityLogRecorder.recordBlessingWall(
+                typeKey = type.key,
+                date = date,
+                actorType = actorType,
+                actionType = "SAVE_WISH",
+                title = title,
+                description = trimmed,
+                appTitle = appTitle,
+            )
         }
     }
 
-    fun observeTabCustomizationSnapshots(): Flow<List<BlessingTabCustomizationSnapshot>> {
-        return repository.observeTabConfigs().map { configs ->
+    override suspend fun saveWishByKey(
+        typeKey: String,
+        content: String,
+        date: String,
+        actorType: String,
+    ) {
+        val type = BlessingType.fromKey(typeKey) ?: return
+        saveWish(type = type, content = content, date = date, actorType = actorType)
+    }
+
+    suspend fun recordPosterShared(
+        type: BlessingType,
+        date: String,
+        displayTitle: String,
+        wish: String,
+    ) {
+        val appTitle = context.getString(R.string.blessing_wall_title)
+        activityLogRecorder.recordBlessingWall(
+            typeKey = type.key,
+            date = date,
+            actorType = "USER",
+            actionType = "SHARE_POSTER",
+            title = displayTitle.ifBlank { appTitle },
+            description = wish.ifBlank { context.getString(R.string.blessing_share) },
+            appTitle = appTitle,
+        )
+    }
+
+    fun observeTabCustomizationSnapshotsUpTo(
+        endDate: String,
+    ): Flow<List<BlessingTabCustomizationSnapshot>> {
+        return repository.observeTabConfigsUpTo(endDate).map { configs ->
             configs.mapNotNull { config ->
                 BlessingType.fromKey(config.type)?.let { type ->
                     BlessingTabCustomizationSnapshot(
@@ -155,21 +213,28 @@ class BlessingService @Inject constructor(
     fun observeEffectiveTabCustomizations(
         date: String,
     ): Flow<Map<BlessingType, BlessingTabCustomization>> {
-        return observeTabCustomizationSnapshots().map { snapshots ->
-            snapshots.effectiveAt(date)
+        return repository.observeEffectiveTabConfigs(date).map { configs ->
+            configs.mapNotNull { config ->
+                BlessingType.fromKey(config.type)?.let { type ->
+                    type to BlessingTabCustomization(
+                        title = config.title,
+                        subtitle = config.subtitle,
+                    )
+                }
+            }.toMap()
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun observeTodayEffectiveTabCustomizations(): Flow<Map<BlessingType, BlessingTabCustomization>> {
-        return combine(
-            observeTabCustomizationSnapshots(),
-            observeCurrentDate(),
-        ) { snapshots, date ->
-            snapshots.effectiveAt(date)
-        }
+        return observeCurrentDate().flatMapLatest(::observeEffectiveTabCustomizations)
     }
 
-    suspend fun saveTabCustomization(type: BlessingType, title: String, subtitle: String) {
+    suspend fun saveTabCustomization(
+        type: BlessingType,
+        title: String,
+        subtitle: String,
+    ) {
         repository.saveTabConfig(
             date = todayString(),
             type = type.key,
@@ -178,10 +243,20 @@ class BlessingService @Inject constructor(
         )
     }
 
+    override suspend fun saveTabCustomizationByKey(
+        typeKey: String,
+        title: String,
+        subtitle: String,
+        actorType: String,
+    ) {
+        val type = BlessingType.fromKey(typeKey) ?: return
+        saveTabCustomization(type = type, title = title, subtitle = subtitle)
+    }
+
     private fun observeCurrentDate(): Flow<String> = flow {
         while (true) {
-                emit(todayString())
-                delay(millisUntilTomorrow())
+            emit(todayString())
+            delay(millisUntilTomorrow())
         }
     }.distinctUntilChanged()
 

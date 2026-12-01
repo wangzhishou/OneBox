@@ -94,6 +94,9 @@ enum class ActivityCategory {
     /** 调色板（新建/重命名/增删颜色/更新/删除） */
     COLOR_PALETTE,
 
+    /** 祈福墙（心愿保存、祈福海报分享） */
+    BLESSING_WALL,
+
     /** 其他 / 通用 */
     OTHER;
 

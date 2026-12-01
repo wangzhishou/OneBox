@@ -84,9 +84,10 @@ class BlessingRecordComponent @AssistedInject internal constructor(
                     calendarDayLabels = calendarDayLabels,
                 )
             }
+            val monthKey = yearMonth.format(monthFormatter)
             combine(
-                blessingService.observeMonthRecords(yearMonth.format(monthFormatter)),
-                blessingService.observeTabCustomizationSnapshots(),
+                blessingService.observeMonthRecords(monthKey),
+                blessingService.observeTabCustomizationSnapshotsUpTo("$monthKey-31"),
             ) { records, snapshots ->
                 val customizationsByDate = records.associate { record ->
                     record.date to snapshots.effectiveAt(record.date)

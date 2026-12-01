@@ -23,11 +23,15 @@ import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.graphics.Matrix
 import android.graphics.RectF
+import android.util.LruCache
 import android.util.Xml
 import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -66,12 +70,24 @@ internal data class CachedSvgShape(
     val normCenterY: Float,
 )
 
+private val parsedSvgCache = LruCache<Int, ParsedSvgDocument>(8)
+
 @Composable
 internal fun rememberParsedSvgDocument(@RawRes rawResId: Int): ParsedSvgDocument? {
-    val context = LocalContext.current
-    return remember(rawResId) {
-        runCatching { parseSvgRawResource(context, rawResId) }.getOrNull()
+    val context = LocalContext.current.applicationContext
+    val cached = remember(rawResId) { parsedSvgCache.get(rawResId) }
+    val state = produceState(initialValue = cached, key1 = rawResId) {
+        if (value == null) {
+            val parsed = withContext(Dispatchers.Default) {
+                runCatching { parseSvgRawResource(context, rawResId) }.getOrNull()
+            }
+            if (parsed != null) {
+                parsedSvgCache.put(rawResId, parsed)
+                value = parsed
+            }
+        }
     }
+    return state.value
 }
 
 internal fun ParsedSvgDocument.buildCachedShapes(

@@ -32,11 +32,21 @@ interface BlessingWishDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entity: BlessingWishEntity)
 
-    @Query("SELECT * FROM blessing_wish")
-    fun observeAll(): Flow<List<BlessingWishEntity>>
-
     @Query("SELECT * FROM blessing_wish WHERE date = :date ORDER BY updated_at DESC")
     fun observeByDate(date: String): Flow<List<BlessingWishEntity>>
+
+    @Query(
+        """
+        SELECT w.* FROM blessing_wish w
+        INNER JOIN (
+            SELECT type, MAX(date) AS max_date
+            FROM blessing_wish
+            WHERE date <= :targetDate AND (date = :targetDate OR TRIM(content) != '')
+            GROUP BY type
+        ) latest ON w.type = latest.type AND w.date = latest.max_date
+        """
+    )
+    fun observeEffectiveAt(targetDate: String): Flow<List<BlessingWishEntity>>
 
     @Query("SELECT * FROM blessing_wish WHERE date >= :startDate AND date <= :endDate ORDER BY date DESC")
     fun observeInDateRange(

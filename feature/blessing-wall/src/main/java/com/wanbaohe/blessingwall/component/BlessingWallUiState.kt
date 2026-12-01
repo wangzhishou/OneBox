@@ -19,12 +19,17 @@
 
 package com.wanbaohe.blessingwall.component
 
+import androidx.compose.runtime.Immutable
 import com.shifenmiao.model.remote.BlessingWallTabText
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
 import com.wanbaohe.blessingwall.model.BlessingType
 
+@Immutable
 data class BlessingWallUiState(
-    val currentPage: Int = 0,
+    /** null 表示处于瀑布流总览首页，非空表示进入对应主题的全屏沉浸祈福页。 */
+    val selectedType: BlessingType? = null,
+    /** 上次进入的主题，用于在瀑布流首页提供一键续敲快捷入口。 */
+    val lastSelectedType: BlessingType? = null,
     val todayCounts: Map<BlessingType, Int> = emptyMap(),
     val wishes: Map<BlessingType, String> = emptyMap(),
     val tabCustomizations: Map<BlessingType, BlessingTabCustomization> = emptyMap(),

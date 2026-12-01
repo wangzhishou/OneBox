@@ -24,11 +24,16 @@ import com.nlf.calendar.util.HolidayUtil
 import com.wanbaohe.blessingwall.model.BlessingCalendarDayLabel
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Locale
 import javax.inject.Inject
 
 class BlessingCalendarService @Inject constructor() {
 
     fun getMonthLabels(yearMonth: YearMonth): Map<LocalDate, BlessingCalendarDayLabel> {
+        // 仅中文环境显示农历、节气与国内节假日，非中文环境留空保持国际化一致
+        if (Locale.getDefault().language != Locale.CHINESE.language) {
+            return emptyMap()
+        }
         val startDate = yearMonth.atDay(1).minusDays(7)
         val endDate = yearMonth.atEndOfMonth().plusDays(7)
         return generateSequence(startDate) { date ->

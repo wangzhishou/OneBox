@@ -44,8 +44,6 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.rememberEditPresetsController
 import com.wanbaohe.core.ui.theme.ImageToolboxThemeSurface
 import com.wanbaohe.core.ui.utils.confetti.ConfettiHost
-import com.wanbaohe.core.ui.utils.blessing.BlessingEffectHost
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.LocalFilterPreviewModelProvider
 import com.wanbaohe.core.ui.utils.helper.rememberFilterPreviewProvider
 import com.wanbaohe.core.ui.utils.helper.rememberSafeUriHandler
@@ -104,7 +102,6 @@ fun ImageToolboxCompositionLocals(
                 ToastHost()
 
                 ConfettiHost()
-                BlessingEffectHost(AppToastHost.blessingEffectState)
             }
         }
     )

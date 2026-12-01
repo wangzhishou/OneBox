@@ -19,7 +19,10 @@
 
 package com.wanbaohe.blessingwall.screen
 
-import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,21 +35,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,10 +55,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,10 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,540 +77,479 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.theme.AppFontMode
+import com.shifenmiao.common.ui.ImmersiveFadeContent
+import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.VolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.wanbaohe.blessingwall.R
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
+import com.wanbaohe.blessingwall.component.BlessingWallComponent
+import com.wanbaohe.blessingwall.component.BlessingWallUiState
+import com.wanbaohe.blessingwall.model.BlessingTabCustomization
+import com.wanbaohe.blessingwall.model.BlessingThemeRegistry
+import com.wanbaohe.blessingwall.model.BlessingThemeSpec
+import com.wanbaohe.blessingwall.model.BlessingType
+import com.wanbaohe.blessingwall.model.resolveTabText
+import com.wanbaohe.core.ui.utils.capturable.capturable
+import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.utils.blessing.BlessingEffectType
-import com.wanbaohe.core.ui.utils.capturable.capturable
-import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.blessingwall.R
-import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
-import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
-import com.wanbaohe.blessingwall.component.BlessingWallComponent
-import com.wanbaohe.blessingwall.model.BlessingTabCustomization
-import com.wanbaohe.blessingwall.model.BlessingType
-import com.wanbaohe.blessingwall.model.BlessingWallOrder
-import com.wanbaohe.blessingwall.model.resolveTabText
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.VolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMeditation
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BlessingWallScreen(component: BlessingWallComponent) {
     val uiState by component.uiState.collectAsState()
     val soundEnabled by component.soundEnabled.collectAsState()
-    val isHistoryMode = component.isHistoryMode
-    val pageCount = BlessingType.entries.size
-    val pagerState = rememberPagerState(
-        initialPage = component.initialPage.coerceIn(0, pageCount - 1),
-        pageCount = { pageCount },
-    )
-    val pagerScope = rememberCoroutineScope()
+    val orderedSpecs = remember { BlessingThemeRegistry.orderedSpecs() }
 
-    val allPageConfigs = listOf(
-        BlessingPageConfig(
-            type = BlessingType.WOODEN_FISH,
-            tabIconRes = R.drawable.blessing_tab_wooden_fish,
-            title = R.string.blessing_tab_wooden_fish,
-            subtitle = R.string.blessing_subtitle_wooden_fish,
-            buttonText = R.string.blessing_btn_wooden_fish,
-            statTitle = R.string.blessing_stat_wooden_fish,
-            effectType = BlessingEffectType.WoodenFish,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.WEALTH_GOD,
-            tabIconRes = R.drawable.blessing_tab_wealth_god,
-            title = R.string.blessing_tab_wealth_god,
-            subtitle = R.string.blessing_subtitle_wealth_god,
-            buttonText = R.string.blessing_btn_wealth_god,
-            statTitle = R.string.blessing_stat_wealth_god,
-            effectType = BlessingEffectType.WealthGod,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.GUANYIN,
-            tabIconRes = R.drawable.blessing_tab_guanyin,
-            title = R.string.blessing_tab_guanyin,
-            subtitle = R.string.blessing_subtitle_guanyin,
-            buttonText = R.string.blessing_btn_guanyin,
-            statTitle = R.string.blessing_stat_guanyin,
-            effectType = BlessingEffectType.Guanyin,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.INCENSE,
-            tabIconRes = R.drawable.blessing_tab_incense,
-            title = R.string.blessing_tab_incense,
-            subtitle = R.string.blessing_subtitle_incense,
-            buttonText = R.string.blessing_btn_incense,
-            statTitle = R.string.blessing_stat_incense,
-            effectType = BlessingEffectType.Incense,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMeditation,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.HAMSA,
-            tabIconRes = R.drawable.blessing_tab_hamsa,
-            title = R.string.blessing_tab_hamsa,
-            subtitle = R.string.blessing_subtitle_hamsa,
-            buttonText = R.string.blessing_btn_hamsa,
-            statTitle = R.string.blessing_stat_hamsa,
-            effectType = BlessingEffectType.Hamsa,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.CUPID,
-            tabIconRes = R.drawable.blessing_tab_cupid,
-            title = R.string.blessing_tab_cupid,
-            subtitle = R.string.blessing_subtitle_cupid,
-            buttonText = R.string.blessing_btn_cupid,
-            statTitle = R.string.blessing_stat_cupid,
-            effectType = BlessingEffectType.Cupid,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.CLOVER,
-            tabIconRes = R.drawable.blessing_tab_clover,
-            title = R.string.blessing_tab_clover,
-            subtitle = R.string.blessing_subtitle_clover,
-            buttonText = R.string.blessing_btn_clover,
-            statTitle = R.string.blessing_stat_clover,
-            effectType = BlessingEffectType.Clover,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.ANGEL,
-            tabIconRes = R.drawable.blessing_tab_angel,
-            title = R.string.blessing_tab_angel,
-            subtitle = R.string.blessing_subtitle_angel,
-            buttonText = R.string.blessing_btn_angel,
-            statTitle = R.string.blessing_stat_angel,
-            effectType = BlessingEffectType.Angel,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.LUCKY_CAT,
-            tabIconRes = R.drawable.blessing_tab_lucky_cat,
-            title = R.string.blessing_tab_lucky_cat,
-            subtitle = R.string.blessing_subtitle_lucky_cat,
-            buttonText = R.string.blessing_btn_lucky_cat,
-            statTitle = R.string.blessing_stat_lucky_cat,
-            effectType = BlessingEffectType.LuckyCat,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.DREAMCATCHER,
-            tabIconRes = R.drawable.blessing_tab_dreamcatcher,
-            title = R.string.blessing_tab_dreamcatcher,
-            subtitle = R.string.blessing_subtitle_dreamcatcher,
-            buttonText = R.string.blessing_btn_dreamcatcher,
-            statTitle = R.string.blessing_stat_dreamcatcher,
-            effectType = BlessingEffectType.Dreamcatcher,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.WISHBONE,
-            tabIconRes = R.drawable.blessing_tab_wishbone,
-            title = R.string.blessing_tab_wishbone,
-            subtitle = R.string.blessing_subtitle_wishbone,
-            buttonText = R.string.blessing_btn_wishbone,
-            statTitle = R.string.blessing_stat_wishbone,
-            effectType = BlessingEffectType.Wishbone,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
-        ),
-        BlessingPageConfig(
-            type = BlessingType.HORSESHOE,
-            tabIconRes = R.drawable.blessing_tab_horseshoe,
-            title = R.string.blessing_tab_horseshoe,
-            subtitle = R.string.blessing_subtitle_horseshoe,
-            buttonText = R.string.blessing_btn_horseshoe,
-            statTitle = R.string.blessing_stat_horseshoe,
-            effectType = BlessingEffectType.Horseshoe,
-            actionIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp,
-        ),
-    )
-    val pageConfigs = remember(allPageConfigs) {
-        val orderedTypes = BlessingWallOrder.types()
-        allPageConfigs.sortedBy { orderedTypes.indexOf(it.type) }
+    DisposableEffect(Unit) {
+        onDispose {
+            component.stopAudio()
+        }
     }
-    val colorScheme = MaterialTheme.colorScheme
-    val basePalettes = listOf(
-        BlessingPalette(
-            buttonContainer = MaterialTheme.colorScheme.primaryContainer,
-            buttonContent = MaterialTheme.colorScheme.onPrimaryContainer,
-            accent = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        BlessingPalette(
-            buttonContainer = colorScheme.secondaryContainer,
-            buttonContent = colorScheme.onSecondaryContainer,
-            accent = colorScheme.onSecondaryContainer,
-        ),
-        BlessingPalette(
-            buttonContainer = colorScheme.tertiaryContainer,
-            buttonContent = colorScheme.onTertiaryContainer,
-            accent = colorScheme.onTertiaryContainer,
-        ),
-        BlessingPalette(
-            buttonContainer = colorScheme.surfaceContainerLow,
-            buttonContent = colorScheme.onSurfaceVariant,
-            accent = colorScheme.onSurface,
-        ),
-    )
-    val palettes = pageConfigs.mapIndexed { index, _ -> basePalettes[index % basePalettes.size] }
-    val selectedPalette = palettes[pagerState.currentPage]
 
-    val shareActions = remember { mutableStateMapOf<Int, () -> Unit>() }
-    val meritCycle = stringResource(R.string.blessing_merit_cycle)
-    val historyTitle = remember(isHistoryMode, component.targetDate) {
-        if (!isHistoryMode) {
-            ""
+    AnimatedContent(
+        targetState = uiState.selectedType,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "blessingWallStage",
+    ) { selectedType ->
+        if (selectedType == null) {
+            BlessingWallWaterfallHome(
+                orderedSpecs = orderedSpecs,
+                uiState = uiState,
+                onSelectType = component::selectType,
+                onNavigateToRecord = component::navigateToRecord,
+                onGoBack = component.onGoBack,
+            )
         } else {
-            runCatching {
-                LocalDate.parse(component.targetDate).format(
-                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-                        .withLocale(Locale.getDefault()),
-                )
-            }.getOrDefault(component.targetDate)
-        }
-    }
-
-    LaunchedEffect(pagerState.currentPage) {
-        component.onPageChanged(pagerState.currentPage)
-    }
-
-    BaseScreen(
-        title = historyTitle,
-        onGoBack = component.onGoBack,
-        actions = {
-            if (!isHistoryMode) {
-                IconButton(
-                    onClick = component::toggleSoundEnabled,
-                    colors = AppTheme.colors.iconButtonColors(),
-                ) {
-                    Icon(
-                        imageVector = if (soundEnabled) {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.VolumeUp
-                        } else {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.VolumeOff
-                        },
-                        contentDescription = stringResource(
-                            if (soundEnabled) R.string.blessing_sound_on
-                            else R.string.blessing_sound_off
-                        ),
-                    )
-                }
-                IconButton(
-                    onClick = component::navigateToRecord,
-                    colors = AppTheme.colors.iconButtonColors(),
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-                        contentDescription = stringResource(R.string.blessing_record_title),
-                    )
-                }
-            }
-            IconButton(
-                onClick = { shareActions[pagerState.currentPage]?.invoke() },
-                enabled = shareActions[pagerState.currentPage] != null,
-                colors = AppTheme.colors.iconButtonColors(),
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                    contentDescription = stringResource(R.string.blessing_share),
-                )
-            }
-        }
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) { page ->
-                val config = pageConfigs[page]
-                val type = config.type
-                val effectType = config.effectType
-                val count = uiState.todayCounts[type] ?: 0
-                val customization = uiState.tabCustomizations[type] ?: BlessingTabCustomization()
-                val remoteText = uiState.remoteTabTexts[type]
-                val pageTitle = resolveTabText(
-                    customization.title,
-                    remoteText?.title,
-                    stringResource(config.title),
-                )
-                val pageSubtitle = resolveTabText(
-                    customization.subtitle,
-                    remoteText?.subtitle,
-                    stringResource(config.subtitle),
-                )
-                val pageButtonText = resolveTabText(
-                    null,
-                    remoteText?.buttonText,
-                    stringResource(config.buttonText),
-                )
-                val pageStatTitle = resolveTabText(
-                    null,
-                    remoteText?.statTitle,
-                    stringResource(config.statTitle),
-                )
-                BlessingPage(
-                    type = type,
-                    title = pageTitle,
-                    subtitle = pageSubtitle,
-                    actionIcon = config.actionIcon,
-                    palette = palettes[page],
-                    buttonText = pageButtonText,
-                    statTitle = pageStatTitle,
-                    count = count,
-                    wish = uiState.wishes[type].orEmpty(),
-                    customization = customization,
-                    onBless = {
-                        val message = if (
-                            effectType == BlessingEffectType.WoodenFish &&
-                            (count + 1) % WOODEN_FISH_CYCLE == 0
-                        ) {
-                            meritCycle
-                        } else {
-                            null
-                        }
-                        AppToastHost.showBlessingEffect(effectType, message)
-                        component.onBless(type, pageTitle)
-                        true
-                    },
-                    onSaveWish = { component.saveWish(type, it) },
-                    onSaveTabText = { title, subtitle ->
-                        component.saveTabCustomization(type, title, subtitle)
-                    },
-                    onShare = { bitmap -> component.shareBitmap(bitmap) },
-                    isShareSource = page == pagerState.currentPage,
-                    onShareActionChanged = { action ->
-                        if (action == null) {
-                            shareActions.remove(page)
-                        } else {
-                            shareActions[page] = action
-                        }
-                    },
-                    readOnly = isHistoryMode,
-                )
-            }
-
-            BlessingBottomTabBar(
-                pageConfigs = pageConfigs,
-                selectedIndex = pagerState.currentPage,
-                palette = selectedPalette,
-                tabTitle = { index ->
-                    val config = pageConfigs[index]
-                    val type = config.type
-                    resolveTabText(
-                        uiState.tabCustomizations[type]?.title,
-                        uiState.remoteTabTexts[type]?.title,
-                        stringResource(config.title),
-                    )
+            val spec = remember(selectedType) { BlessingThemeRegistry.specFor(selectedType) }
+            BlessingWallImmersiveDetail(
+                spec = spec,
+                uiState = uiState,
+                soundEnabled = soundEnabled,
+                targetDate = component.targetDate,
+                readOnly = component.isHistoryMode,
+                onGoBack = component::exitDetail,
+                onToggleSound = component::toggleSoundEnabled,
+                onNavigateToRecord = component::navigateToRecord,
+                onBless = { spokenText -> component.onBless(selectedType, spokenText) },
+                onSaveWish = { wish, title -> component.saveWish(selectedType, wish, title) },
+                onSaveTabText = { title, subtitle ->
+                    component.saveTabCustomization(selectedType, title, subtitle)
                 },
-                tabCount = { index ->
-                    uiState.todayCounts[pageConfigs[index].type] ?: 0
-                },
-                onTabSelected = { index ->
-                    pagerScope.launch {
-                        pagerState.animateScrollToPage(index)
-                    }
+                onSharePoster = { title, wish, bitmap ->
+                    component.sharePosterBitmap(selectedType, title, wish, bitmap)
                 },
             )
         }
     }
 }
 
+/**
+ * 祈福墙瀑布流总览首页：
+ * - 以双列/自适应多列瀑布流展示全部 12 个祈福形象封面（静态 WebP 零动画负担，滚动丝滑）；
+ * - 顶部提供今日祈福汇总与「上次祈福」一键续敲入口。
+ */
 @Composable
-private fun BlessingBottomTabBar(
-    pageConfigs: List<BlessingPageConfig>,
-    selectedIndex: Int,
-    palette: BlessingPalette,
-    tabTitle: @Composable (Int) -> String,
-    tabCount: (Int) -> Int,
-    onTabSelected: (Int) -> Unit,
+private fun BlessingWallWaterfallHome(
+    orderedSpecs: List<BlessingThemeSpec>,
+    uiState: BlessingWallUiState,
+    onSelectType: (BlessingType) -> Unit,
+    onNavigateToRecord: () -> Unit,
+    onGoBack: () -> Unit,
 ) {
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(selectedIndex) {
-        listState.animateScrollToItem(selectedIndex)
+    val todayTotal = remember(uiState.todayCounts) { uiState.todayCounts.values.sum() }
+    val lastSpec = remember(uiState.lastSelectedType) {
+        uiState.lastSelectedType?.let { BlessingThemeRegistry.specFor(it) }
     }
 
-    LazyRow(
-        state = listState,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items(pageConfigs.size) { index ->
-            val isSelected = index == selectedIndex
-            val title = tabTitle(index)
-            val isLargeFont = AppTheme.uiProfile.fontMode != AppFontMode.Regular
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(if (isLargeFont) 112.dp else 72.dp)
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                    .clickable { onTabSelected(index) }
-                    .padding(horizontal = 2.dp, vertical = 4.dp),
+    BaseScreen(
+        title = stringResource(R.string.blessing_wall_title),
+        onGoBack = onGoBack,
+        actions = {
+            IconButton(
+                onClick = onNavigateToRecord,
+                colors = AppTheme.colors.iconButtonColors(),
             ) {
-                Box {
-                    Image(
-                        painter = painterResource(pageConfigs[index].tabIconRes),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .size(30.dp)
-                            .graphicsLayer {
-                                alpha = if (isSelected) 1f else 0.55f
-                            },
-                    )
-                    if (tabCount(index) > 0) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 2.dp, y = (-1).dp)
-                                .size(6.dp)
-                                .background(
-                                    color = if (isSelected) {
-                                        palette.accent
-                                    } else {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    },
-                                    shape = CircleShape,
-                                ),
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected) {
-                        palette.accent
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
-                    },
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = if (isLargeFont) Int.MAX_VALUE else 1,
-                    softWrap = isLargeFont,
-                    textAlign = TextAlign.Center,
-                    overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis,
-                    autoSize = if (isLargeFont) null else TextAutoSize.StepBased(
-                        minFontSize = 8.sp,
-                        maxFontSize = 12.sp,
-                        stepSize = 0.5.sp,
-                    ),
+                Icon(
+                    imageVector = Icons.Outlined.LineHistory,
+                    contentDescription = stringResource(R.string.blessing_record_title),
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Box(
-                    modifier = Modifier
-                        .width(20.dp)
-                        .height(3.dp)
-                        .background(
-                            color = if (isSelected) {
-                                palette.accent
-                            } else {
-                                Color.Transparent
-                            },
-                            shape = ThemeCorners(50),
-                        ),
+            }
+        },
+    ) {
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Adaptive(minSize = 156.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = AppTheme.dimens.pageHorizontal,
+                end = AppTheme.dimens.pageHorizontal,
+                top = 8.dp,
+                bottom = 24.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalItemSpacing = 12.dp,
+        ) {
+            if (lastSpec != null || todayTotal > 0) {
+                item(
+                    key = "blessing_home_summary",
+                    span = StaggeredGridItemSpan.FullLine,
+                    contentType = "summary_header",
+                ) {
+                    BlessingHomeSummaryCard(
+                        todayTotal = todayTotal,
+                        lastSpec = lastSpec,
+                        lastTitle = lastSpec?.let { spec ->
+                            resolveTabText(
+                                uiState.tabCustomizations[spec.type]?.title,
+                                uiState.remoteTabTexts[spec.type]?.title,
+                                stringResource(spec.titleRes),
+                            )
+                        },
+                        onQuickOpen = { lastSpec?.let { onSelectType(it.type) } },
+                    )
+                }
+            }
+
+            items(
+                items = orderedSpecs,
+                key = { it.type.key },
+                contentType = { "blessing_waterfall_card" },
+            ) { spec ->
+                val customization = uiState.tabCustomizations[spec.type]
+                val remoteText = uiState.remoteTabTexts[spec.type]
+                val title = resolveTabText(
+                    customization?.title,
+                    remoteText?.title,
+                    stringResource(spec.titleRes),
+                )
+                val subtitle = resolveTabText(
+                    customization?.subtitle,
+                    remoteText?.subtitle,
+                    stringResource(spec.subtitleRes),
+                )
+                val count = uiState.todayCounts[spec.type] ?: 0
+                val wish = uiState.wishes[spec.type].orEmpty()
+                val palette = resolvePalette(spec.paletteSlot)
+
+                BlessingWaterfallCard(
+                    spec = spec,
+                    title = title,
+                    subtitle = subtitle,
+                    count = count,
+                    wish = wish,
+                    palette = palette,
+                    onClick = { onSelectType(spec.type) },
                 )
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BlessingPage(
-    type: BlessingType,
+private fun BlessingHomeSummaryCard(
+    todayTotal: Int,
+    lastSpec: BlessingThemeSpec?,
+    lastTitle: String?,
+    onQuickOpen: () -> Unit,
+) {
+    GlassSurface(
+        style = GlassStyle.Regular,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (lastSpec != null) Modifier.clickable(onClick = onQuickOpen) else Modifier
+            ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (lastSpec != null) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .glassBackground(
+                            style = GlassStyle.Thick,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(lastSpec.coverIconRes),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = lastTitle ?: stringResource(R.string.blessing_wall_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = if (todayTotal > 0) {
+                        stringResource(R.string.blessing_total_count, todayTotal)
+                    } else {
+                        stringResource(R.string.blessing_wall_sub)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (lastSpec != null) {
+                Icon(
+                    imageVector = Icons.Outlined.LineChevronRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlessingWaterfallCard(
+    spec: BlessingThemeSpec,
     title: String,
     subtitle: String,
-    actionIcon: ImageVector,
-    palette: BlessingPalette,
-    buttonText: String,
-    statTitle: String,
     count: Int,
     wish: String,
-    customization: BlessingTabCustomization,
-    onBless: () -> Boolean,
-    onSaveWish: (String) -> Unit,
-    onSaveTabText: (String, String) -> Unit,
-    onShare: (Bitmap) -> Unit,
-    isShareSource: Boolean,
-    onShareActionChanged: ((() -> Unit)?) -> Unit,
-    readOnly: Boolean,
+    palette: BlessingPalette,
+    onClick: () -> Unit,
 ) {
+    GlassCard(
+        onClick = onClick,
+        style = GlassStyle.Regular,
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // 视觉形象区：静态高清晰度 WebP + 柔和容器底色，按瀑布流比例错落排列
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(spec.waterfallCoverAspectRatio)
+                    .background(palette.container)
+                    .padding(14.dp),
+            ) {
+                Image(
+                    painter = painterResource(spec.coverIconRes),
+                    contentDescription = title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(6.dp)
+                        .align(Alignment.Center),
+                )
+                if (count > 0) {
+                    Text(
+                        text = stringResource(R.string.blessing_total_count, count),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.content,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .glassBackground(
+                                style = GlassStyle.Thick,
+                                color = palette.container,
+                                shape = ThemeCorners(50),
+                            )
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (wish.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = wish,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.content,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassBackground(
+                                style = GlassStyle.Thin,
+                                color = palette.container,
+                                shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
+                            )
+                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 全屏沉浸祈福详情页：
+ * - `BaseScreen.background`：铺满 Edge-to-Edge 的矢量自绘祈福形象与氛围光晕，任意空白处点击即祈福；
+ * - `BaseScreen.content`：极简玻璃悬浮层（标题 + 底部紧凑操作胶囊），支持 `ImmersiveModeState` 一键淡出；
+ * - `BaseScreen.foreground`：全屏祈愿流光幕 + 单 Canvas 点击粒子爆发（不拦截触摸，离页即销毁）。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BlessingWallImmersiveDetail(
+    spec: BlessingThemeSpec,
+    uiState: BlessingWallUiState,
+    soundEnabled: Boolean,
+    targetDate: String,
+    readOnly: Boolean,
+    onGoBack: () -> Unit,
+    onToggleSound: () -> Unit,
+    onNavigateToRecord: () -> Unit,
+    onBless: (spokenText: String) -> Unit,
+    onSaveWish: (wish: String, title: String) -> Unit,
+    onSaveTabText: (title: String, subtitle: String) -> Unit,
+    onSharePoster: (title: String, wish: String, bitmap: android.graphics.Bitmap) -> Unit,
+) {
+    val type = spec.type
     val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) }
-    var interactionTrigger by remember { mutableIntStateOf(0) }
+    val palette = resolvePalette(spec.paletteSlot)
+    val immersiveModeState = rememberImmersiveModeState(initialValue = false)
+
+    val count = uiState.todayCounts[type] ?: 0
+    val wish = uiState.wishes[type].orEmpty()
+    val customization = uiState.tabCustomizations[type] ?: BlessingTabCustomization()
+    val remoteText = uiState.remoteTabTexts[type]
+
+    val pageTitle = resolveTabText(
+        customization.title,
+        remoteText?.title,
+        stringResource(spec.titleRes),
+    )
+    val pageSubtitle = resolveTabText(
+        customization.subtitle,
+        remoteText?.subtitle,
+        stringResource(spec.subtitleRes),
+    )
+    val pageButtonText = resolveTabText(
+        null,
+        remoteText?.buttonText,
+        stringResource(spec.buttonTextRes),
+    )
+    val pageStatTitle = resolveTabText(
+        null,
+        remoteText?.statTitle,
+        stringResource(spec.statTitleRes),
+    )
+    val meritCycleText = stringResource(R.string.blessing_merit_cycle)
+    val defaultMeritPlusOne = stringResource(com.wanbaohe.core.ui.R.string.blessing_effect_merit_plus_one)
+
+    val historyTitle = remember(readOnly, targetDate) {
+        if (!readOnly) {
+            ""
+        } else {
+            runCatching {
+                LocalDate.parse(targetDate).format(
+                    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                        .withLocale(Locale.getDefault()),
+                )
+            }.getOrDefault(targetDate)
+        }
+    }
+
+    var interactionTrigger by remember(type) { mutableIntStateOf(0) }
+    var tapHighlightText by remember(type) { mutableStateOf("") }
     var isWishEditorVisible by remember { mutableStateOf(false) }
     var wishDraft by remember(wish) { mutableStateOf(wish) }
     var isTabTextEditorVisible by remember { mutableStateOf(false) }
     var titleDraft by remember { mutableStateOf("") }
     var subtitleDraft by remember { mutableStateOf("") }
-    val captureController = rememberCaptureController()
-    val shareScope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
-    val onShareUpdated = rememberUpdatedState(onShare)
-    val onShareActionChangedUpdated = rememberUpdatedState(onShareActionChanged)
-    val titleInteraction = remember { MutableInteractionSource() }
-    val artworkInteraction = remember { MutableInteractionSource() }
+    var isSharePreviewVisible by remember { mutableStateOf(false) }
 
-    DisposableEffect(isShareSource) {
-        if (isShareSource) {
-            onShareActionChangedUpdated.value {
-                shareScope.launch {
-                    runCatching { captureController.bitmap() }
-                        .onSuccess { onShareUpdated.value(it) }
-                }
-            }
+    val haptics = LocalHapticFeedback.current
+    val backgroundInteraction = remember { MutableInteractionSource() }
+    val titleInteraction = remember { MutableInteractionSource() }
+
+    fun triggerBlessing() {
+        if (readOnly) return
+        haptics.longPress()
+        val nextCount = count + 1
+        tapHighlightText = when {
+            type == BlessingType.WOODEN_FISH && nextCount % WOODEN_FISH_CYCLE == 0 ->
+                meritCycleText
+            wish.isNotBlank() -> wish.take(24)
+            type == BlessingType.WOODEN_FISH -> defaultMeritPlusOne
+            else -> pageTitle
         }
-        onDispose {
-            if (isShareSource) onShareActionChangedUpdated.value(null)
-        }
+        interactionTrigger += 1
+        onBless(wish.ifBlank { pageTitle })
     }
 
     fun openTabTextEditor() {
+        if (readOnly) return
         titleDraft = customization.title
         subtitleDraft = customization.subtitle
         isTabTextEditorVisible = true
     }
 
     fun openWishEditor() {
+        if (readOnly) return
         wishDraft = wish
         isWishEditorVisible = true
-    }
-
-    fun triggerBlessing() {
-        if (readOnly) return
-        haptics.longPress()
-        if (onBless()) {
-            interactionTrigger += 1
-        }
     }
 
     if (isWishEditorVisible) {
@@ -642,11 +578,11 @@ private fun BlessingPage(
             confirmButton = {
                 GlassButton(
                     onClick = {
-                        onSaveWish(wishDraft)
+                        onSaveWish(wishDraft, pageTitle)
                         isWishEditorVisible = false
                     },
-                    color = palette.buttonContainer,
-                    contentColor = palette.buttonContent,
+                    color = palette.container,
+                    contentColor = palette.content,
                 ) {
                     Text(stringResource(R.string.blessing_wish_save))
                 }
@@ -708,8 +644,8 @@ private fun BlessingPage(
                         onSaveTabText(titleDraft, subtitleDraft)
                         isTabTextEditorVisible = false
                     },
-                    color = palette.buttonContainer,
-                    contentColor = palette.buttonContent,
+                    color = palette.container,
+                    contentColor = palette.content,
                 ) {
                     Text(stringResource(R.string.blessing_wish_save))
                 }
@@ -726,49 +662,156 @@ private fun BlessingPage(
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .capturable(captureController),
-    ) {
-        // 底层：全屏背景祈福大画布（全屏任意区域点击均可触发祈福，提升视觉与交互冲击感）
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(
-                    interactionSource = artworkInteraction,
-                    indication = null,
-                    enabled = !readOnly,
-                    onClick = ::triggerBlessing,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (renderer != null) {
-                BlessingArtworkCanvas(
-                    renderer = renderer,
-                    interactionTrigger = interactionTrigger,
-                    interactive = !readOnly,
-                    modifier = Modifier.fillMaxSize(),
+    if (isSharePreviewVisible) {
+        BlessingSharePosterDialog(
+            type = type,
+            title = pageTitle,
+            subtitle = pageSubtitle,
+            statTitle = pageStatTitle,
+            count = count,
+            wish = wish,
+            dateText = targetDate,
+            palette = palette,
+            onDismiss = { isSharePreviewVisible = false },
+            onConfirmShare = { bitmap ->
+                isSharePreviewVisible = false
+                onSharePoster(pageTitle, wish, bitmap)
+            },
+        )
+    }
+
+    BaseScreen(
+        title = historyTitle,
+        onGoBack = onGoBack,
+        showNavigationBarsPadding = false,
+        immersiveModeState = immersiveModeState,
+        background = {
+            // 底层 Edge-to-Edge 全屏祈福大画布
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = backgroundInteraction,
+                        indication = null,
+                        enabled = !readOnly,
+                        onClick = ::triggerBlessing,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (renderer != null) {
+                    BlessingArtworkCanvas(
+                        renderer = renderer,
+                        interactionTrigger = interactionTrigger,
+                        interactive = !readOnly,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        },
+        foreground = {
+            // 前景全屏祈愿流光幕 + 点击粒子爆发（纯绘制，不拦截任何触摸）
+            BlessingImmersiveForeground(
+                type = type,
+                isEasternStyle = spec.isEasternStyle,
+                accentColor = palette.content,
+                secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                primaryPhrase = wish.ifBlank { pageTitle },
+                secondaryPhrase = pageSubtitle,
+                tapHighlightText = tapHighlightText,
+                tapTrigger = interactionTrigger,
+                interactive = !readOnly,
+                modifier = Modifier.fillMaxSize(),
+            )
+            // 纯享沉浸态下在底角提供轻触恢复按钮（返回键也可退出沉浸态）
+            if (immersiveModeState.isImmersive) {
+                GlassSurface(
+                    style = GlassStyle.Thin,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = ThemeCorners(50),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(16.dp)
+                        .clip(ThemeCorners(50))
+                        .clickable { immersiveModeState.exitImmersive() },
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineVisibility,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(10.dp).size(18.dp),
+                    )
+                }
+            }
+        },
+        actions = {
+            if (!readOnly) {
+                IconButton(
+                    onClick = onToggleSound,
+                    colors = AppTheme.colors.iconButtonColors(),
+                ) {
+                    Icon(
+                        imageVector = if (soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
+                        contentDescription = stringResource(
+                            if (soundEnabled) R.string.blessing_sound_on
+                            else R.string.blessing_sound_off
+                        ),
+                    )
+                }
+                IconButton(
+                    onClick = ::openTabTextEditor,
+                    colors = AppTheme.colors.iconButtonColors(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = stringResource(R.string.blessing_tab_text_edit),
+                    )
+                }
+                IconButton(
+                    onClick = { immersiveModeState.toggle() },
+                    colors = AppTheme.colors.iconButtonColors(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineVisibility,
+                        contentDescription = null,
+                    )
+                }
+                IconButton(
+                    onClick = onNavigateToRecord,
+                    colors = AppTheme.colors.iconButtonColors(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineHistory,
+                        contentDescription = stringResource(R.string.blessing_record_title),
+                    )
+                }
+            }
+            IconButton(
+                onClick = { isSharePreviewVisible = true },
+                colors = AppTheme.colors.iconButtonColors(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineShare,
+                    contentDescription = stringResource(R.string.blessing_share),
                 )
             }
-        }
-
-        // 前景悬浮层：顶部标题 + 中间透明留白透出大画布 + 底部玻璃态交互区
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 8.dp, bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                color = palette.accent,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+        },
+    ) {
+        ImmersiveFadeContent(visible = immersiveModeState.isUiVisible) {
+            Column(
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .then(
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = pageTitle,
+                    color = palette.content,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.then(
                         if (readOnly) {
                             Modifier
                         } else {
@@ -781,135 +824,154 @@ private fun BlessingPage(
                             )
                         }
                     ),
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = subtitle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = pageSubtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
 
-            Spacer(modifier = Modifier.weight(1f))
+                // 中央完全留白，完整透出底层全屏祈福大画布与流光字幕
+                Spacer(modifier = Modifier.weight(1f))
 
-            if (readOnly) {
-                Box(
-                    modifier = Modifier.height(50.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.blessing_history_readonly_hint),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            } else {
-                GlassButton(
-                    onClick = ::triggerBlessing,
-                    shape = ThemeCorners(50),
-                    modifier = Modifier
-                        .width(ACTION_CARD_WIDTH)
-                        .height(50.dp),
-                    color = palette.buttonContainer,
-                    contentColor = palette.buttonContent,
-                    containerAlpha = 0.42f,
-                    borderWidth = 0.75.dp,
-                    contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
-                ) {
-                    Icon(
-                        imageVector = actionIcon,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(20.dp),
-                    )
-                    Text(
-                        text = buttonText,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            GlassCard(
-                onClick = ::openWishEditor,
-                shape = ThemeCorners(16.dp),
-                modifier = Modifier.width(ACTION_CARD_WIDTH),
-                colors = CardDefaults.cardColors(
-                    containerColor = palette.buttonContainer,
-                    contentColor = palette.buttonContent,
-                ),
-                borderWidth = 0.35.dp,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = wish.ifBlank { stringResource(R.string.blessing_wish_placeholder) },
-                        modifier = Modifier.weight(1f),
-                        color = palette.buttonContent.copy(alpha = if (wish.isBlank()) 0.45f else 0.82f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                        contentDescription = stringResource(R.string.blessing_wish_edit),
-                        tint = palette.buttonContent.copy(alpha = 0.55f),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            GlassCard(
-                shape = ThemeCorners(16.dp),
-                modifier = Modifier
-                    .width(ACTION_CARD_WIDTH)
-                    .height(STAT_CARD_HEIGHT),
-                colors = CardDefaults.cardColors(
-                    containerColor = palette.buttonContainer,
-                    contentColor = palette.buttonContent,
-                ),
-                borderWidth = 0.35.dp,
-            ) {
+                // 底部收敛为紧凑的玻璃胶囊组，减少对全屏形象的遮挡
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 10.dp, horizontal = 24.dp),
+                    modifier = Modifier.widthIn(max = 320.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        text = statTitle,
-                        modifier = Modifier.fillMaxWidth(),
-                        color = palette.buttonContent.copy(alpha = 0.45f),
-                        fontSize = 13.sp,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = count.toString(),
-                            color = palette.accent.copy(alpha = 0.6f),
-                            fontSize = 34.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.blessing_count_unit),
-                            color = palette.buttonContent.copy(alpha = 0.45f),
-                            fontSize = 15.sp,
-                            modifier = Modifier.padding(bottom = 5.dp)
-                        )
+                    GlassSurface(
+                        style = GlassStyle.Regular,
+                        color = palette.container,
+                        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(ThemeCorners(OneBoxDesignSystem.largeRadius))
+                            .then(
+                                if (readOnly) Modifier else Modifier.clickable(onClick = ::openWishEditor)
+                            ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = wish.ifBlank {
+                                    if (readOnly) stringResource(R.string.blessing_empty_state)
+                                    else stringResource(R.string.blessing_wish_placeholder)
+                                },
+                                modifier = Modifier.weight(1f),
+                                color = if (wish.isBlank()) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    palette.content
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (!readOnly) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = stringResource(R.string.blessing_wish_edit),
+                                    tint = palette.content,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    if (readOnly) {
+                        GlassSurface(
+                            style = GlassStyle.Regular,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.blessing_history_readonly_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "$pageStatTitle ${stringResource(R.string.blessing_total_count, count)}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.content,
+                                )
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            GlassButton(
+                                onClick = ::triggerBlessing,
+                                shape = ThemeCorners(50),
+                                color = palette.container,
+                                contentColor = palette.content,
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                            ) {
+                                Icon(
+                                    imageVector = spec.actionIcon,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .padding(end = 6.dp)
+                                        .size(18.dp),
+                                )
+                                Text(
+                                    text = pageButtonText,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            GlassSurface(
+                                style = GlassStyle.Regular,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = ThemeCorners(50),
+                                modifier = Modifier.height(50.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = count.toString(),
+                                        color = palette.content,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.blessing_count_unit),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -917,25 +979,97 @@ private fun BlessingPage(
     }
 }
 
+@Composable
+private fun BlessingSharePosterDialog(
+    type: BlessingType,
+    title: String,
+    subtitle: String,
+    statTitle: String,
+    count: Int,
+    wish: String,
+    dateText: String,
+    palette: BlessingPalette,
+    onDismiss: () -> Unit,
+    onConfirmShare: (android.graphics.Bitmap) -> Unit,
+) {
+    val captureController = rememberCaptureController()
+    val scope = rememberCoroutineScope()
+
+    EnhancedAlertDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        enableGlass = true,
+        containerColor = AppTheme.colors.getContainerSurfaceColor(),
+        title = {
+            Text(
+                text = stringResource(R.string.blessing_share),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        },
+        text = {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                BlessingSharePoster(
+                    type = type,
+                    title = title,
+                    subtitle = subtitle,
+                    statTitle = statTitle,
+                    count = count,
+                    wish = wish,
+                    dateText = dateText,
+                    containerColor = palette.container,
+                    contentColor = palette.content,
+                    modifier = Modifier
+                        .clip(ThemeCorners(OneBoxDesignSystem.largeRadius))
+                        .capturable(captureController),
+                )
+            }
+        },
+        confirmButton = {
+            GlassButton(
+                onClick = {
+                    scope.launch {
+                        runCatching { captureController.bitmap() }
+                            .onSuccess(onConfirmShare)
+                    }
+                },
+                color = palette.container,
+                contentColor = palette.content,
+            ) {
+                Text(stringResource(R.string.blessing_share))
+            }
+        },
+        dismissButton = {
+            GlassButton(
+                onClick = onDismiss,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Text(stringResource(com.wanbaohe.core.ui.R.string.date_picker_cancel))
+            }
+        },
+    )
+}
+
+@Immutable
 private data class BlessingPalette(
-    val buttonContainer: Color,
-    val buttonContent: Color,
-    val accent: Color,
+    val container: Color,
+    val content: Color,
 )
 
-private data class BlessingPageConfig(
-    val type: BlessingType,
-    val tabIconRes: Int,
-    val title: Int,
-    val subtitle: Int,
-    val buttonText: Int,
-    val statTitle: Int,
-    val effectType: BlessingEffectType,
-    val actionIcon: ImageVector,
-)
+@Composable
+private fun resolvePalette(slot: Int): BlessingPalette {
+    val scheme = MaterialTheme.colorScheme
+    return when (slot % 4) {
+        0 -> BlessingPalette(scheme.primaryContainer, scheme.onPrimaryContainer)
+        1 -> BlessingPalette(scheme.secondaryContainer, scheme.onSecondaryContainer)
+        2 -> BlessingPalette(scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        else -> BlessingPalette(scheme.surfaceContainerHigh, scheme.onSurface)
+    }
+}
 
-private val ACTION_CARD_WIDTH = 280.dp
-private val STAT_CARD_HEIGHT = 96.dp
 private const val WOODEN_FISH_CYCLE = 108
 private const val MAX_WISH_LENGTH = 80
 private const val MAX_TITLE_LENGTH = 12

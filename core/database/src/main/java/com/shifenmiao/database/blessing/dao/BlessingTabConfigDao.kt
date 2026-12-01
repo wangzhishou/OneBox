@@ -32,6 +32,19 @@ interface BlessingTabConfigDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entity: BlessingTabConfigEntity)
 
-    @Query("SELECT * FROM blessing_tab_config ORDER BY date ASC")
-    fun observeAll(): Flow<List<BlessingTabConfigEntity>>
+    @Query(
+        """
+        SELECT c.* FROM blessing_tab_config c
+        INNER JOIN (
+            SELECT type, MAX(date) AS max_date
+            FROM blessing_tab_config
+            WHERE date <= :targetDate
+            GROUP BY type
+        ) latest ON c.type = latest.type AND c.date = latest.max_date
+        """
+    )
+    fun observeEffectiveAt(targetDate: String): Flow<List<BlessingTabConfigEntity>>
+
+    @Query("SELECT * FROM blessing_tab_config WHERE date <= :endDate ORDER BY date ASC")
+    fun observeUpToDate(endDate: String): Flow<List<BlessingTabConfigEntity>>
 }

@@ -26,12 +26,12 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
-import com.wanbaohe.core.ui.utils.BaseComponent
-import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.blessingwall.model.BlessingType
 import com.wanbaohe.blessingwall.model.BlessingWallOrder
 import com.wanbaohe.blessingwall.service.BlessingService
 import com.wanbaohe.blessingwall.service.BlessingSoundService
+import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -55,17 +55,30 @@ class BlessingWallComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    /** 当前展示的日期（yyyy-MM-dd）。传入非法日期时回退到今天。 */
+    /** 当前展示的日期（yyyy-MM-dd）。传入非法日期或未来日期时回退到今天。 */
     val targetDate: String = parseDateOrToday(date, blessingService)
 
     /** 历史模式：展示过去日期的数据，页面只读。 */
     val isHistoryMode: Boolean = targetDate != blessingService.todayString()
 
-    /** 初始展示的 tab 页下标（按渠道展示顺序，而非 enum ordinal）。 */
-    val initialPage: Int = BlessingWallOrder.indexOfKey(initialType)
+    /** 是否通过深链或历史记录直接定位到了某个具体主题。 */
+    val startedDirectlyInDetail: Boolean = isHistoryMode || !initialType.isNullOrBlank()
 
-    private val _uiState = MutableStateFlow(BlessingWallUiState())
-    val uiState = _uiState.asStateFlow()
+    private val initialSelectedType: BlessingType? = when {
+        !initialType.isNullOrBlank() -> BlessingType.fromKey(initialType) ?: BlessingWallOrder.types().first()
+        isHistoryMode -> BlessingWallOrder.types().first()
+        else -> null
+    }
+
+    private val _uiState = MutableStateFlow(
+        BlessingWallUiState(
+            selectedType = initialSelectedType,
+            lastSelectedType = soundService.getLastSelectedTypeKey()?.let { BlessingType.fromKey(it) },
+        )
+    )
+    val uiState: StateFlow<BlessingWallUiState> = _uiState.asStateFlow()
+
+    val soundEnabled: StateFlow<Boolean> = soundService.soundEnabled
 
     init {
         val countsFlow = if (isHistoryMode) {
@@ -112,18 +125,45 @@ class BlessingWallComponent @AssistedInject internal constructor(
         }
     }
 
-    fun onPageChanged(page: Int) {
-        _uiState.update { it.copy(currentPage = page) }
+    fun selectType(type: BlessingType) {
+        soundService.stopBlessingAudio()
+        if (!isHistoryMode) {
+            soundService.saveLastSelectedTypeKey(type.key)
+        }
+        _uiState.update {
+            it.copy(
+                selectedType = type,
+                lastSelectedType = if (isHistoryMode) it.lastSelectedType else type,
+            )
+        }
     }
 
-    val soundEnabled: StateFlow<Boolean> = soundService.soundEnabled
+    fun exitDetail() {
+        soundService.stopBlessingAudio()
+        if (startedDirectlyInDetail) {
+            onGoBack()
+        } else {
+            _uiState.update { it.copy(selectedType = null) }
+        }
+    }
+
+    fun stopAudio() {
+        soundService.stopBlessingAudio()
+    }
 
     fun toggleSoundEnabled() {
         soundService.setSoundEnabled(!soundEnabled.value)
     }
 
-    /** 截图分享：将页面截图 Bitmap 通过公共 ImageShareProvider 分享 */
-    fun shareBitmap(bitmap: Bitmap, onComplete: () -> Unit = {}) {
+    /** 分享专属祈福海报，并记录活动日志。 */
+    fun sharePosterBitmap(
+        type: BlessingType,
+        displayTitle: String,
+        wish: String,
+        bitmap: Bitmap,
+        onComplete: () -> Unit = {},
+    ) {
+        val activeDate = if (isHistoryMode) targetDate else blessingService.todayString()
         componentScope.launch {
             shareProvider.shareImage(
                 imageInfo = ImageInfo(
@@ -134,24 +174,40 @@ class BlessingWallComponent @AssistedInject internal constructor(
                 image = bitmap,
                 onComplete = onComplete,
             )
+            launch(ioDispatcher) {
+                blessingService.recordPosterShared(
+                    type = type,
+                    date = activeDate,
+                    displayTitle = displayTitle,
+                    wish = wish,
+                )
+            }
         }
     }
 
-    fun onBless(type: BlessingType, title: String) {
+    fun onBless(type: BlessingType, spokenText: String) {
         if (isHistoryMode) return
         if (type == BlessingType.WOODEN_FISH) {
             soundService.playWoodenFish()
         } else {
-            componentScope.launch { soundService.playBlessingAudio(type, title) }
+            componentScope.launch { soundService.playBlessingAudio(type, spokenText) }
         }
         componentScope.launch(ioDispatcher) {
             blessingService.bless(type)
         }
     }
 
-    fun saveWish(type: BlessingType, content: String) {
+    fun saveWish(type: BlessingType, content: String, displayTitle: String) {
+        // 历史模式保持与计数一致的只读语义；非历史模式动态取当天日期避免跨午夜写入昨天
+        if (isHistoryMode) return
         componentScope.launch(ioDispatcher) {
-            blessingService.saveWish(type = type, content = content, date = targetDate)
+            blessingService.saveWish(
+                type = type,
+                content = content,
+                date = blessingService.todayString(),
+                actorType = "USER",
+                displayTitle = displayTitle,
+            )
         }
     }
 
@@ -167,6 +223,7 @@ class BlessingWallComponent @AssistedInject internal constructor(
     }
 
     fun navigateToRecord() {
+        soundService.stopBlessingAudio()
         onNavigate(Screen.BlessingWallRecord)
     }
 
@@ -186,7 +243,10 @@ private fun parseDateOrToday(date: String?, blessingService: BlessingService): S
     val today = blessingService.todayString()
     if (date.isNullOrBlank()) return today
     return runCatching {
-        LocalDate.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-        date
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val parsed = LocalDate.parse(date, formatter)
+        val todayDate = LocalDate.parse(today, formatter)
+        // 未来日期不允许进入历史只读态，统一回退今天
+        if (parsed.isAfter(todayDate)) today else parsed.format(formatter)
     }.getOrDefault(today)
 }

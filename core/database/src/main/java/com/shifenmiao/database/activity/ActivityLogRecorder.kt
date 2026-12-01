@@ -894,6 +894,57 @@ class ActivityLogRecorder @Inject constructor(
         )
     }
 
+    // ── 祈福墙 ──────────────────────────────────────
+
+    /**
+     * 记录祈福墙核心写操作（心愿保存、祈福海报分享）。
+     *
+     * 高频祈福点击不在此记录；心愿保存按日期+主题去重，海报分享每次独立留痕。
+     */
+    suspend fun recordBlessingWall(
+        typeKey: String,
+        date: String,
+        actorType: String,
+        actionType: String,
+        title: String,
+        description: String,
+        appTitle: String,
+        screenRoute: String = "1089",
+        timestamp: Date = Date(),
+    ) {
+        val payload = JSONObject().apply {
+            put("typeKey", typeKey)
+            put("date", date)
+            put("actorType", actorType)
+            put("actionType", actionType)
+        }.toString()
+
+        val normalizedAction = actionType.uppercase(java.util.Locale.ROOT)
+        val dedupKey = when (normalizedAction) {
+            "SHARE_POSTER" -> "blessing_share_${typeKey}_${timestamp.time}"
+            else -> "blessing_${normalizedAction.lowercase(java.util.Locale.ROOT)}_${date}_$typeKey"
+        }
+
+        try {
+            repository.record(
+                ActivityLogEntry(
+                    category = ActivityCategory.BLESSING_WALL,
+                    title = title,
+                    appTitle = appTitle,
+                    description = description.ifEmpty { title },
+                    screenRoute = screenRoute,
+                    payload = payload,
+                    dedupKey = dedupKey,
+                    createdAt = timestamp,
+                )
+            )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ActivityLogRecorder", "Could not record blessing wall log", error)
+        }
+    }
+
     // ── 通用记录 ────────────────────────────────────
     /**
      * 通用记录方法 — 当上面没有覆盖到的类型时使用。
