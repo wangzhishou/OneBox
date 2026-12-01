@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
@@ -58,6 +57,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.rememberRipple
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 
 /**
  * Object to hold defaults used by [CustomSlider]
@@ -177,7 +177,7 @@ object CustomSliderDefaults {
         } else {
             ThumbDefaultElevation
         }
-        val shape = CircleShape
+        val shape = AutoCircleShape()
 
         Spacer(
             modifier

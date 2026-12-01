@@ -65,6 +65,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
 import com.wanbaohe.core.ui.widget.enhanced.hapticsCombinedClickable
 import com.wanbaohe.core.ui.widget.icon_shape.IconShapeContainer
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
 import com.wanbaohe.core.ui.widget.text.TitleItem
@@ -81,7 +82,7 @@ fun ColorRowSelector(
     allowScroll: Boolean = true,
     defaultColors: List<Color> = defaultColorList,
     contentHorizontalPadding: Dp = 12.dp,
-    swatchShape: Shape = CircleShape,
+    swatchShape: Shape = AutoCircleShape(),
 ) {
     val isCompactLayout = LocalSettingsState.current.isCompactSelectorsLayout
     val tooltipState = rememberTooltipState()
@@ -140,7 +141,7 @@ fun ColorRowSelector(
                                                 modifier = Modifier
                                                     .size(24.dp)
                                                     .container(
-                                                        shape = CircleShape,
+                                                        shape = AutoCircleShape(),
                                                         color = value,
                                                         resultPadding = 0.dp
                                                     )

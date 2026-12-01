@@ -87,7 +87,7 @@ object OneBoxDesignSystem {
     val listItemHorizontalPadding: Dp = 12.dp
     val listItemVerticalPadding: Dp = 16.dp
 
-    /** 全项目组件圆角。卡片、列表、按钮、输入框、chip 都用这一档。 */
+    /** 全项目组件圆角。卡片、列表、按钮、输入框、chip、色块和滑块拇指都用这一档。 */
     val mediumRadius: Dp = 16.dp
     val smallRadius: Dp = mediumRadius
     /**

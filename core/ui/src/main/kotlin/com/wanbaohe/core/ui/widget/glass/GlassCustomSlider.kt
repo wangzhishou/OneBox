@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -58,6 +57,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.rememberRipple
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSliderState
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
@@ -277,6 +277,7 @@ object GlassCustomSliderDefaults {
         val resolvedGlassColor = glassColor.takeUnless { it == Color.Unspecified }
             ?: colors.thumbColor(enabled)
         val showThumbShadow = enabled && LocalSettingsState.current.isGlassAlphaEnabled
+        val thumbShape = AutoCircleShape()
 
         Spacer(
             modifier = modifier
@@ -291,14 +292,14 @@ object GlassCustomSliderDefaults {
                 .hoverable(interactionSource = interactionSource)
                 .then(
                     if (showThumbShadow) {
-                        Modifier.shadow(elevation, CircleShape, clip = false)
+                        Modifier.shadow(elevation, thumbShape, clip = false)
                     } else {
                         Modifier
                     }
                 )
                 .glassBackground(
                     style = style,
-                    shape = CircleShape,
+                    shape = thumbShape,
                     color = resolvedGlassColor,
                     borderWidth = glassBorderWidth,
                 )

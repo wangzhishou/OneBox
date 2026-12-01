@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -64,6 +63,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalContainerColor
 import com.wanbaohe.core.ui.utils.provider.ProvideContainerDefaults
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.enhanced.hapticsCombinedClickable
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import kotlinx.coroutines.launch
@@ -88,7 +88,7 @@ fun ColorSelectionRow(
     onValueChange: (Color) -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
     onOpenPicker: ((Color) -> Unit)? = null,
-    swatchShape: Shape = CircleShape,
+    swatchShape: Shape = AutoCircleShape(),
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
