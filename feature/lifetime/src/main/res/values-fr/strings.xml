@@ -91,7 +91,6 @@
     <string name="lifetime_frequency_weekly">Chaque semaine</string>
     <string name="lifetime_frequency_monthly">Chaque mois</string>
     <string name="lifetime_frequency_yearly">Chaque année</string>
-    <string name="lifetime_frequency_progress">%1$d%% de la vie écoulée</string>
     <string name="lifetime_card_flip_hint">Appuyez pour retourner</string>
     <string name="lifetime_completed_label">Terminé</string>
     <string name="lifetime_remaining_label">À faire</string>

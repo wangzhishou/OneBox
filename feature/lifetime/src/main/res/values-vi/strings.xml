@@ -91,7 +91,6 @@
     <string name="lifetime_frequency_weekly">Hàng tuần</string>
     <string name="lifetime_frequency_monthly">Hàng tháng</string>
     <string name="lifetime_frequency_yearly">Hàng năm</string>
-    <string name="lifetime_frequency_progress">Đã qua %1$d%% cuộc đời</string>
     <string name="lifetime_card_flip_hint">Nhấn để lật</string>
     <string name="lifetime_completed_label">Đã hoàn thành</string>
     <string name="lifetime_remaining_label">Chưa hoàn thành</string>

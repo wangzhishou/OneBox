@@ -27,18 +27,17 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,22 +46,22 @@ import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.icon.IconAvatar
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.time.LocalDate
 import java.util.Locale
 
-/** 纪念日卡与倒数日卡常规字号共用比例，大字体下允许按内容增高。 */
-internal val LifeCardAspectRatio: Float = 3f / 4f
+/** 纪念日卡与倒数日卡常规字号共用比例，大字体下按 fontScale 统一卡片高度保证同排齐底。 */
+internal val LifeCardAspectRatio: Float = 0.82f
 
 internal const val LifeCardIconSize = 36
 
 /**
  * 纪念日 / 倒数日通用卡片。
  *
- * 版式（自上而下）：图标 + 角标 → 标题 → 大数字 + 方向单位 → 日期胶囊。
- * 大数字只放"距离/已过"的数值，方向交给单位文案（天前 / 天后 / days ago …），
- * 不再像旧版那样大数字和下面一行"还有 16 天"重复表达同一件事。
+ * 版式（自上而下）：图标 + 角标 → 标题 → 大数字 + 方向单位 → 日期。
+ * 大字体模式下按 fontScale 计算同排统一高度，避免 1 行 / 2 行标题导致 LazyRow 底部参差不齐。
  */
 @Composable
 internal fun LifeEntryCard(
@@ -81,12 +80,18 @@ internal fun LifeEntryCard(
     badge: (@Composable () -> Unit)? = null,
 ) {
     val isLargeFont = AppTheme.uiProfile.fontMode != AppFontMode.Regular
+    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 1.8f)
+
     GlassCard(
         modifier = modifier.then(
-            if (isLargeFont) Modifier.heightIn(min = 240.dp)
-            else Modifier.aspectRatio(LifeCardAspectRatio)
+            if (isLargeFont) {
+                Modifier.height((192.dp * fontScale).coerceAtLeast(224.dp))
+            } else {
+                Modifier.aspectRatio(LifeCardAspectRatio)
+            }
         ),
         shape = OneBoxDesignSystem.sectionCardShape,
+        style = GlassStyle.Regular,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         onClick = onClick,
     ) {
@@ -112,7 +117,6 @@ internal fun LifeEntryCard(
                 badge?.invoke()
             }
 
-            // 文字贴着图标往下排，不要用 SpaceBetween 把标题推到卡片中间
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = title,
@@ -120,6 +124,8 @@ internal fun LifeEntryCard(
                     fontWeight = FontWeight.Bold
                 ),
                 color = contentColor,
+                maxLines = if (isLargeFont) 2 else 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -129,15 +135,14 @@ internal fun LifeEntryCard(
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = (-0.5).sp,
                 ),
-                // 常规字号保留有限档 autoSize，大字体改为换行并允许卡片增高
                 autoSize = if (isLargeFont) null else TextAutoSize.StepBased(
                     minFontSize = 16.sp,
                     maxFontSize = 30.sp,
                     stepSize = 1.sp,
                 ),
                 color = accent,
-                maxLines = if (isLargeFont) Int.MAX_VALUE else 1,
-                overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (!unit.isNullOrBlank()) {
                 Text(
@@ -146,30 +151,25 @@ internal fun LifeEntryCard(
                         fontWeight = FontWeight.Medium
                     ),
                     color = contentColor.copy(alpha = 0.7f),
-                    maxLines = if (isLargeFont) Int.MAX_VALUE else 1,
-                    overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
-            if (isLargeFont) {
-                Spacer(modifier = Modifier.height(12.dp))
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-            // 常规字号保留有限档 autoSize，大字体允许日期换行
+            Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = dateLabel,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Medium
                 ),
                 color = contentColor.copy(alpha = 0.62f),
-                maxLines = if (isLargeFont) Int.MAX_VALUE else 1,
+                maxLines = if (isLargeFont) 2 else 1,
                 autoSize = if (isLargeFont) null else TextAutoSize.StepBased(
                     minFontSize = 8.sp,
                     maxFontSize = 11.sp,
                     stepSize = 0.5.sp,
                 ),
-                overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

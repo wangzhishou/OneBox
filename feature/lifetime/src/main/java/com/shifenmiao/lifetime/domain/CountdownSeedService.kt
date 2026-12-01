@@ -19,45 +19,51 @@
 
 package com.shifenmiao.lifetime.domain
 
+import com.shifenmiao.database.FeatureDatabase
+import com.shifenmiao.database.lifetime.entity.LifetimeSeedStateEntity
 import com.shifenmiao.lifetime.data.CountdownEventRepository
-import com.shifenmiao.lifetime.data.LifeTimeRepository
 import com.shifenmiao.lifetime.data.holiday.HolidayProvider
 import com.shifenmiao.lifetime.data.holiday.PresetHoliday
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * 倒数日种子服务：
- * - 首次进入时插入 [HolidayProvider] 给出的未来 [withinDays] 天节日
- * - 幂等：以 DataStore 里的播种标记为准；老库里已有预置节日时只补标记，不重复插入
+ * - 首次进入当前语言库时插入 [HolidayProvider] 给出的未来 [withinDays] 天节日
+ * - 幂等：播种标记存在 FeatureDatabase 库内表 `lifetime_seed_state`，与按语言分库的作用域天然对齐；
+ *   切语言新建空库会自动重新播种，同库内用户删光节日后不会复活
  */
 @Singleton
 class CountdownSeedService @Inject constructor(
+    private val database: FeatureDatabase,
     private val repository: CountdownEventRepository,
     private val holidayProvider: HolidayProvider,
-    private val lifeTimeRepository: LifeTimeRepository,
 ) {
+    private val seedStateDao = database.lifetimeSeedStateDao()
+    private val seedMutex = Mutex()
 
     suspend fun seedIfNeeded(
         now: LocalDate = LocalDate.now(),
         withinDays: Long = DEFAULT_LOOKAHEAD_DAYS,
-    ) {
-        // 播过种就不再播：用户把节日全删掉也不该复活
-        if (lifeTimeRepository.isCountdownPresetsSeeded()) return
-        // 老用户升级上来时库里已经有预置节日，直接补标记，避免重复插入
+    ) = seedMutex.withLock {
+        if (seedStateDao.isSeeded(SEED_KEY_COUNTDOWN_PRESETS)) return@withLock
+        // 老库升级上来时库里已有预置节日，直接补标记，避免重复插入
         if (repository.getPresetCountdownsCount() > 0) {
-            lifeTimeRepository.markCountdownPresetsSeeded()
-            return
+            seedStateDao.markSeeded(LifetimeSeedStateEntity(seedKey = SEED_KEY_COUNTDOWN_PRESETS))
+            return@withLock
         }
         val presets = holidayProvider.upcomingHolidays(now, withinDays)
-        if (presets.isEmpty()) return
+        if (presets.isEmpty()) return@withLock
         repository.insertPresets(presets.map { it.toEntity() })
-        lifeTimeRepository.markCountdownPresetsSeeded()
+        seedStateDao.markSeeded(LifetimeSeedStateEntity(seedKey = SEED_KEY_COUNTDOWN_PRESETS))
     }
 
     companion object {
         const val DEFAULT_LOOKAHEAD_DAYS = 90L
+        private const val SEED_KEY_COUNTDOWN_PRESETS = "countdown_presets"
     }
 }
 

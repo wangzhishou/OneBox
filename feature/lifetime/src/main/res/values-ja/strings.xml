@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">毎週</string>
     <string name="lifetime_frequency_monthly">毎月</string>
     <string name="lifetime_frequency_yearly">毎年</string>
-    <string name="lifetime_frequency_progress">人生の%1$d%%が経過しました</string>
     <string name="lifetime_card_flip_hint">タップして裏返す</string>
     <string name="lifetime_completed_label">完了</string>
     <string name="lifetime_remaining_label">残り</string>

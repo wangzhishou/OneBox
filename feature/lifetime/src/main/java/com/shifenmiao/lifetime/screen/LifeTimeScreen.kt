@@ -20,23 +20,22 @@
 package com.shifenmiao.lifetime.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexJustifyContent
 import androidx.compose.foundation.layout.FlexWrap
@@ -53,23 +52,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,19 +73,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.lifetime.R
+import com.shifenmiao.lifetime.component.LifeTimeClockState
 import com.shifenmiao.lifetime.component.LifeTimeComponent
-import com.shifenmiao.lifetime.domain.model.CountdownEvent
+import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.domain.model.FrequencyEvent
+import com.shifenmiao.lifetime.domain.model.FrequencyEventStats
 import com.shifenmiao.lifetime.domain.model.FrequencyType
 import com.shifenmiao.lifetime.domain.model.MilestoneStatus
-import com.shifenmiao.lifetime.domain.model.PersonalMilestone
 import com.shifenmiao.lifetime.ui.CountdownEventCard
 import com.shifenmiao.lifetime.ui.EventPickerSheet
 import com.shifenmiao.lifetime.ui.FrequencyEventCard
@@ -99,23 +99,23 @@ import com.shifenmiao.lifetime.ui.PersonalMilestoneCard
 import com.shifenmiao.lifetime.ui.TimeDisplayMode
 import com.shifenmiao.lifetime.util.localizedEventUnit
 import com.shifenmiao.lifetime.util.localizedPresetEventName
-import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventAvailable
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventRepeat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventAvailable
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventRepeat
+import com.shifenmiao.core.R as CoreR
 
 @Composable
 fun LifeTimeScreen(
@@ -123,9 +123,6 @@ fun LifeTimeScreen(
 ) {
     val uiState by component.uiState.collectAsState()
     var showEventPicker by rememberSaveable { mutableStateOf(false) }
-
-    // 页面铺满窗口宽度，卡片固定 160dp（响应式方案待定）
-    val cardWidth = 160.dp
 
     if (showEventPicker) {
         EventPickerSheet(
@@ -179,93 +176,162 @@ fun LifeTimeScreen(
                 )
             }
         } else {
-            if (uiState.isDemoMode) {
-                DemoBanner(
-                    onClick = { component.navigateToSettings() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = OneBoxDesignSystem.screenPadding,
-                            vertical = OneBoxDesignSystem.compactSpacing
-                        )
-                )
+            val listState = rememberLazyListState()
+            val isHeroVisible by remember {
+                derivedStateOf {
+                    listState.layoutInfo.visibleItemsInfo.any { it.key == KEY_HERO }
+                }
             }
 
-            LazyColumn(
-                // 平板不再把内容拉满整个屏宽：限 600dp 居中，沙漏另有 420dp 上限
+            // 平板/折叠屏限宽 680dp 居中，手机自然撑满，所有分区共享同一套响应式栅格口径
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = PaddingValues(
-                    horizontal = OneBoxDesignSystem.screenPadding,
-                    vertical = OneBoxDesignSystem.compactSpacing
-                ),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
+                contentAlignment = Alignment.TopCenter,
             ) {
-                item {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.TopCenter
-                    ) {
-                        HourglassHeroCard(
-                            pastTimeData = uiState.pastTimeData,
-                            remainingLifeData = uiState.remainingLifeData,
-                            displayMode = uiState.timeDisplayMode,
-                            onToggleMode = { component.toggleTimeDisplayMode() },
-                            modifier = Modifier
-                                .widthIn(max = 420.dp)
-                                .fillMaxWidth()
-                        )
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .widthIn(max = 680.dp)
+                        .fillMaxSize()
+                ) {
+                    val horizontalPadding = OneBoxDesignSystem.screenPadding
+                    val contentWidth = (maxWidth - horizontalPadding * 2).coerceAtLeast(1.dp)
+                    val gap = OneBoxDesignSystem.itemSpacing
+                    // 统一响应式列数：极窄外屏 1 列、手机 2 列、平板/折叠展开 3 列；
+                    // 扣 1dp 规避 Float 舍入误差导致 FlexBox 误判放不下而折行
+                    val columns = when {
+                        contentWidth >= 520.dp -> 3
+                        contentWidth >= 260.dp -> 2
+                        else -> 1
                     }
-                }
+                    val gridCardWidth = ((contentWidth - gap * (columns - 1) - 1.dp) / columns)
+                        .coerceAtLeast(116.dp)
 
-                item {
-                    LifeProgressCard(
-                        remainingLifeData = uiState.remainingLifeData,
-                        targetAge = uiState.targetAge,
-                        isExpanded = uiState.isLifeProgressExpanded,
-                        onToggleExpand = { component.toggleLifeProgressExpanded() },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            horizontal = horizontalPadding,
+                            vertical = OneBoxDesignSystem.compactSpacing
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing)
+                    ) {
+                        if (uiState.isDemoMode) {
+                            item(key = KEY_DEMO_BANNER, contentType = "banner") {
+                                DemoBanner(
+                                    onClick = { component.navigateToSettings() },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
 
-                item {
-                    MilestonesSection(
-                        milestones = uiState.personalMilestones,
-                        cardWidth = cardWidth,
-                        onAddMilestone = { component.navigateToAddMilestone() },
-                        onMilestoneClick = { component.navigateToMilestoneDetail(it.milestone.id) },
-                        onDeleteMilestone = { component.deletePersonalMilestone(it) }
-                    )
-                }
+                        item(key = KEY_HERO, contentType = "hero") {
+                            HeroClockItem(
+                                clockStateFlow = component.clockState,
+                                displayMode = uiState.timeDisplayMode,
+                                onToggleMode = { component.toggleTimeDisplayMode() },
+                                isVisible = isHeroVisible,
+                            )
+                        }
 
-                item {
-                    CountdownSection(
-                        countdowns = uiState.countdowns,
-                        cardWidth = cardWidth,
-                        onAddCountdown = { component.navigateToAddCountdown() },
-                        onCountdownClick = { component.navigateToCountdownDetail(it.event.id) },
-                        onDeleteCountdown = { component.deleteCountdown(it) },
-                    )
-                }
+                        item(key = KEY_PROGRESS, contentType = "progress") {
+                            ProgressClockItem(
+                                clockStateFlow = component.clockState,
+                                targetAge = uiState.targetAge,
+                                isExpanded = uiState.isLifeProgressExpanded,
+                                onToggleExpand = { component.toggleLifeProgressExpanded() },
+                            )
+                        }
 
-                item {
-                    FrequencyEventsSection(
-                        eventStats = uiState.frequencyEventStats,
-                        onAddEvent = { component.navigateToAddEvent() },
-                        onManage = { showEventPicker = true },
-                        onEditEvent = { component.navigateToEditEvent(it.id) },
-                        cardWidth = cardWidth
-                    )
-                }
+                        item(key = KEY_MILESTONES, contentType = "entry_row") {
+                            MilestonesSection(
+                                milestones = uiState.personalMilestones,
+                                cardWidth = gridCardWidth,
+                                onAddMilestone = { component.navigateToAddMilestone() },
+                                onMilestoneClick = { component.navigateToMilestoneDetail(it.milestone.id) },
+                            )
+                        }
 
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
+                        item(key = KEY_COUNTDOWNS, contentType = "entry_row") {
+                            CountdownSection(
+                                countdowns = uiState.countdowns,
+                                cardWidth = gridCardWidth,
+                                onAddCountdown = { component.navigateToAddCountdown() },
+                                onCountdownClick = { component.navigateToCountdownDetail(it.event.id) },
+                            )
+                        }
+
+                        item(key = KEY_FREQUENCY, contentType = "frequency_grid") {
+                            FrequencyEventsSection(
+                                eventStats = uiState.frequencyEventStats,
+                                onAddEvent = { component.navigateToAddEvent() },
+                                onManage = { showEventPicker = true },
+                                onEditEvent = { component.navigateToEditEvent(it.id) },
+                                cardWidth = gridCardWidth
+                            )
+                        }
+
+                        item(key = KEY_BOTTOM_SPACER, contentType = "spacer") {
+                            Spacer(modifier = Modifier.height(76.dp))
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/** 仅由本组件订阅秒级时钟流，避免每秒重组外层 LazyColumn 及下方所有卡片。 */
+@Composable
+private fun HeroClockItem(
+    clockStateFlow: StateFlow<LifeTimeClockState>,
+    displayMode: TimeDisplayMode,
+    onToggleMode: () -> Unit,
+    isVisible: Boolean,
+) {
+    val clockState by clockStateFlow.collectAsState()
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        HourglassHeroCard(
+            pastTimeData = clockState.pastTimeData,
+            remainingLifeData = clockState.remainingLifeData,
+            displayMode = displayMode,
+            onToggleMode = onToggleMode,
+            isVisible = isVisible,
+            modifier = Modifier
+                .widthIn(max = 420.dp)
+                .fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun ProgressClockItem(
+    clockStateFlow: StateFlow<LifeTimeClockState>,
+    targetAge: Int,
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit,
+) {
+    val clockState by clockStateFlow.collectAsState()
+    LifeProgressCard(
+        remainingLifeData = clockState.remainingLifeData,
+        targetAge = targetAge,
+        isExpanded = isExpanded,
+        onToggleExpand = onToggleExpand,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+private const val KEY_DEMO_BANNER = "demo_banner"
+private const val KEY_HERO = "hero_hourglass"
+private const val KEY_PROGRESS = "life_progress"
+private const val KEY_MILESTONES = "milestones"
+private const val KEY_COUNTDOWNS = "countdowns"
+private const val KEY_FREQUENCY = "frequency_events"
+private const val KEY_BOTTOM_SPACER = "bottom_spacer"
 
 @Composable
 private fun DemoBanner(
@@ -314,6 +380,12 @@ private fun DemoBanner(
     }
 }
 
+private data class FabMenuAction(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+)
+
 @Composable
 private fun BoxScope.LifetimeFabMenu(
     onAddMilestone: () -> Unit,
@@ -328,13 +400,37 @@ private fun BoxScope.LifetimeFabMenu(
     )
     val fabRotation by animateFloatAsState(
         targetValue = if (expanded) 45f else 0f,
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
         label = "lifetime_fab_rotation"
     )
     val fabScale by animateFloatAsState(
-        targetValue = if (expanded) 0.92f else 1f,
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        targetValue = if (expanded) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
         label = "lifetime_fab_scale"
+    )
+    val fabContainerColor by animateColorAsState(
+        targetValue = if (expanded) {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        },
+        animationSpec = tween(durationMillis = 200),
+        label = "lifetime_fab_container"
+    )
+    val fabContentColor by animateColorAsState(
+        targetValue = if (expanded) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        },
+        animationSpec = tween(durationMillis = 200),
+        label = "lifetime_fab_content"
     )
 
     BackHandler(enabled = expanded) {
@@ -345,7 +441,7 @@ private fun BoxScope.LifetimeFabMenu(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.18f * scrimAlpha))
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.36f * scrimAlpha))
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -354,63 +450,57 @@ private fun BoxScope.LifetimeFabMenu(
         )
     }
 
+    val actions = listOf(
+        FabMenuAction(
+            label = stringResource(R.string.lifetime_action_countdown),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventAvailable,
+            onClick = {
+                expanded = false
+                onAddCountdown()
+            },
+        ),
+        FabMenuAction(
+            label = stringResource(R.string.lifetime_action_milestones),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
+            onClick = {
+                expanded = false
+                onAddMilestone()
+            },
+        ),
+        FabMenuAction(
+            label = stringResource(R.string.lifetime_action_frequency_events),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventRepeat,
+            onClick = {
+                expanded = false
+                onAddEvent()
+            },
+        ),
+    )
+
     Column(
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .navigationBarsPadding()
             .padding(end = 20.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AnimatedVisibility(
-            visible = expanded,
-            enter = fadeIn(animationSpec = tween(180, delayMillis = 40)) +
-                slideInVertically(
-                    initialOffsetY = { it / 2 },
-                    animationSpec = tween(220, delayMillis = 20, easing = FastOutSlowInEasing)
-                ) +
-                scaleIn(
-                    initialScale = 0.84f,
-                    animationSpec = tween(220, delayMillis = 20, easing = FastOutSlowInEasing)
-                ),
-            exit = fadeOut(animationSpec = tween(140)) +
-                slideOutVertically(
-                    targetOffsetY = { it / 3 },
-                    animationSpec = tween(160, easing = FastOutSlowInEasing)
-                ) +
-                scaleOut(
-                    targetScale = 0.84f,
-                    animationSpec = tween(160, easing = FastOutSlowInEasing)
-                ),
-        ) {
+        if (expanded || scrimAlpha > 0.01f) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.End
             ) {
-                PillAction(
-                    label = stringResource(R.string.lifetime_action_countdown),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventAvailable,
-                    onClick = {
-                        expanded = false
-                        onAddCountdown()
-                    },
-                )
-                PillAction(
-                    label = stringResource(R.string.lifetime_action_milestones),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-                    onClick = {
-                        expanded = false
-                        onAddMilestone()
-                    },
-                )
-                PillAction(
-                    label = stringResource(R.string.lifetime_action_frequency_events),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventRepeat,
-                    onClick = {
-                        expanded = false
-                        onAddEvent()
-                    },
-                )
+                actions.forEachIndexed { index, action ->
+                    // 展开时从下往上逐个弹出（离 FAB 最近的先出），收起时同步快速收回
+                    val staggerIndex = actions.lastIndex - index
+                    StaggeredPillAction(
+                        expanded = expanded,
+                        staggerDelayMs = staggerIndex * 45L,
+                        label = action.label,
+                        icon = action.icon,
+                        onClick = action.onClick,
+                    )
+                }
             }
         }
 
@@ -423,56 +513,110 @@ private fun BoxScope.LifetimeFabMenu(
                 },
             onClick = { expanded = !expanded },
             shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+            containerColor = fabContainerColor,
+            contentColor = fabContentColor,
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                 contentDescription = stringResource(if (expanded) R.string.lifetime_cancel else R.string.lifetime_add),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = fabContentColor,
                 modifier = Modifier.graphicsLayer { rotationZ = fabRotation },
             )
         }
     }
 }
 
-/**
- * 药丸形快捷入口：图标 + 文字同放一条 onPrimaryContainer 底色的圆角条里，
- * 文字与图标用 primaryContainer 反色。
- */
 @Composable
-private fun PillAction(
+private fun StaggeredPillAction(
+    expanded: Boolean,
+    staggerDelayMs: Long,
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     onClick: () -> Unit,
 ) {
-    val accent = MaterialTheme.colorScheme.primaryContainer
-    Surface(
-        onClick = onClick,
-        shape = ThemeCorners(50),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        contentColor = accent,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+    var visible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            delay(staggerDelayMs)
+            visible = true
+        } else {
+            visible = false
+        }
+    }
+
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = if (visible) {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            )
+        } else {
+            tween(durationMillis = 150, easing = FastOutSlowInEasing)
+        },
+        label = "fab_pill_progress"
+    )
+    val offsetY by animateDpAsState(
+        targetValue = if (visible) 0.dp else 20.dp,
+        animationSpec = if (visible) {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            )
+        } else {
+            tween(durationMillis = 150, easing = FastOutSlowInEasing)
+        },
+        label = "fab_pill_offset"
+    )
+
+    if (progress > 0.01f) {
+        val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        val iconBadgeBg = MaterialTheme.colorScheme.surfaceContainerHigh
+        val iconTint = MaterialTheme.colorScheme.onSurface
+        GlassSurface(
+            onClick = onClick,
+            enabled = visible,
+            modifier = Modifier.graphicsLayer {
+                alpha = progress.coerceIn(0f, 1f)
+                val s = 0.82f + 0.18f * progress
+                scaleX = s
+                scaleY = s
+                translationY = offsetY.toPx()
+            },
+            shape = OneBoxDesignSystem.pillShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = contentColor,
+            style = GlassStyle.Dense,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(21.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = accent,
-            )
+            Row(
+                modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(iconBadgeBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = contentColor,
+                )
+            }
         }
     }
 }
@@ -480,10 +624,9 @@ private fun PillAction(
 @Composable
 private fun MilestonesSection(
     milestones: List<MilestoneStatus>,
-    cardWidth: androidx.compose.ui.unit.Dp,
+    cardWidth: Dp,
     onAddMilestone: () -> Unit,
     onMilestoneClick: (MilestoneStatus) -> Unit,
-    onDeleteMilestone: (PersonalMilestone) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
         OneBoxSectionHeader(
@@ -496,7 +639,7 @@ private fun MilestonesSection(
         } else {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-                contentPadding = PaddingValues(horizontal = OneBoxDesignSystem.microSpacing)
+                contentPadding = PaddingValues(0.dp)
             ) {
                 itemsIndexed(milestones, key = { _, it -> it.milestone.id }) { index, status ->
                     PersonalMilestoneCard(
@@ -513,11 +656,10 @@ private fun MilestonesSection(
 
 @Composable
 private fun CountdownSection(
-    countdowns: List<com.shifenmiao.lifetime.domain.model.CountdownStatus>,
-    cardWidth: androidx.compose.ui.unit.Dp,
+    countdowns: List<CountdownStatus>,
+    cardWidth: Dp,
     onAddCountdown: () -> Unit,
-    onCountdownClick: (com.shifenmiao.lifetime.domain.model.CountdownStatus) -> Unit,
-    onDeleteCountdown: (CountdownEvent) -> Unit,
+    onCountdownClick: (CountdownStatus) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
         OneBoxSectionHeader(
@@ -530,7 +672,7 @@ private fun CountdownSection(
         } else {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-                contentPadding = PaddingValues(horizontal = OneBoxDesignSystem.microSpacing)
+                contentPadding = PaddingValues(0.dp)
             ) {
                 itemsIndexed(countdowns, key = { _, it -> it.event.id }) { index, status ->
                     CountdownEventCard(
@@ -554,7 +696,7 @@ private fun EmptyMilestoneCard(onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = OneBoxDesignSystem.blockSpacing),
+                .padding(vertical = OneBoxDesignSystem.compactSpacing),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
@@ -595,7 +737,7 @@ private fun EmptyCountdownCard(onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = OneBoxDesignSystem.blockSpacing)
+                .padding(vertical = OneBoxDesignSystem.compactSpacing)
         ) {
             Text(
                 text = stringResource(R.string.lifetime_empty_countdown_title),
@@ -613,13 +755,14 @@ private fun EmptyCountdownCard(onClick: () -> Unit) {
         }
     }
 }
+
 @Composable
 private fun FrequencyEventsSection(
-    eventStats: List<com.shifenmiao.lifetime.domain.model.FrequencyEventStats>,
+    eventStats: List<FrequencyEventStats>,
     onAddEvent: () -> Unit,
     onManage: () -> Unit,
-    onEditEvent: (com.shifenmiao.lifetime.domain.model.FrequencyEvent) -> Unit,
-    cardWidth: androidx.compose.ui.unit.Dp,
+    onEditEvent: (FrequencyEvent) -> Unit,
+    cardWidth: Dp,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
         Row(
@@ -643,22 +786,17 @@ private fun FrequencyEventsSection(
         if (eventStats.isEmpty()) {
             EmptyEventsCard(onAddEvent)
         } else {
-            // 固定卡宽 + 自动换行：平板上不会把频率卡撑成倒数日卡的两倍大
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
                 config = {
                     wrap(FlexWrap.Wrap)
                     columnGap(OneBoxDesignSystem.itemSpacing)
-                    justifyContent(FlexJustifyContent.Center)
                     rowGap(OneBoxDesignSystem.itemSpacing)
+                    justifyContent(FlexJustifyContent.Start)
+                    alignContent(FlexAlignContent.Start)
                 },
             ) {
                 eventStats.forEachIndexed { themeIndex, stats ->
-                    val totalCount = stats.completedCount + stats.remainingCount
-                    val progress = if (totalCount > 0) {
-                        stats.completedCount.toFloat() / totalCount.toFloat()
-                    } else null
-
                     FrequencyEventCard(
                         iconKey = stats.event.iconKey,
                         eventName = localizedPresetEventName(stats.event.name, stats.event.isPreset),
@@ -666,7 +804,6 @@ private fun FrequencyEventsSection(
                         remainingCount = formatCount(stats.remainingCount),
                         unit = localizedEventUnit(stats.event.unit),
                         frequencyLabel = buildFrequencyLabel(stats.event),
-                        progress = progress,
                         themeIndex = themeIndex,
                         modifier = Modifier.width(cardWidth),
                         onLongClick = { onEditEvent(stats.event) }
@@ -687,7 +824,7 @@ private fun EmptyEventsCard(onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = OneBoxDesignSystem.blockSpacing)
+                .padding(vertical = OneBoxDesignSystem.compactSpacing)
         ) {
             Text(
                 text = stringResource(R.string.lifetime_empty_events_title),
@@ -708,12 +845,12 @@ private fun EmptyEventsCard(onClick: () -> Unit) {
 
 @Composable
 private fun formatCount(count: Long): String {
-    // 中文习惯用 万/亿 缩写大数，其他语言直接用千分位
-    val isChinese = LocalConfiguration.current.locales[0]?.language == Locale.CHINESE.language
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val isChinese = locale.language == Locale.CHINESE.language
     return when {
-        isChinese && count >= 100000000 -> "${String.format("%.1f", count / 100000000.0)}亿"
-        isChinese && count >= 10000 -> "${String.format("%.1f", count / 10000.0)}万"
-        count >= 1000 -> String.format("%,d", count)
+        isChinese && count >= 100000000 -> "${String.format(locale, "%.1f", count / 100000000.0)}亿"
+        isChinese && count >= 10000 -> "${String.format(locale, "%.1f", count / 10000.0)}万"
+        count >= 1000 -> String.format(locale, "%,d", count)
         else -> count.toString()
     }
 }

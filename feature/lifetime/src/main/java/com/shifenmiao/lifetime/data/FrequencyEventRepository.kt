@@ -21,10 +21,13 @@ package com.shifenmiao.lifetime.data
 
 import com.shifenmiao.database.FeatureDatabase
 import com.shifenmiao.database.lifetime.entity.FrequencyEventEntity
+import com.shifenmiao.database.lifetime.entity.LifetimeSeedStateEntity
 import com.shifenmiao.lifetime.domain.model.FrequencyEvent
 import com.shifenmiao.lifetime.domain.model.FrequencyType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,9 +37,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class FrequencyEventRepository @Inject constructor(
-    private val database: FeatureDatabase
+    private val database: FeatureDatabase,
 ) {
     private val dao = database.frequencyEventDao()
+    private val seedStateDao = database.lifetimeSeedStateDao()
+    private val seedMutex = Mutex()
 
     /**
      * 获取所有启用的事件（Flow）
@@ -51,94 +56,100 @@ class FrequencyEventRepository @Inject constructor(
         .map { entities -> entities.map { it.toDomainModel() } }
 
     /**
-     * 初始化预设事件（仅在首次运行时）
-     * 包含节日和日常活动
-     * isRecommended = true 的事件默认启用，其他需要用户手动添加
+     * 初始化预设事件（按当前语言库幂等播种，切换语言新建库时会自动重播，删除预置后不会复活）
      */
-    suspend fun initializePresetEvents() {
-        if (dao.getPresetEventsCount() == 0) {
-            val presetEvents = presetHolidayEvents() + listOf(
-                // 日常活动（推荐的默认启用）
-                FrequencyEventEntity(
-                    name = "吃饭",
-                    iconKey = "Restaurant",
-                    frequencyType = FrequencyType.DAILY.name,
-                    timesPerPeriod = 3,
-                    unit = "顿",
-                    sortOrder = 10,
-                    isPreset = true,
-                    isRecommended = true,
-                    isEnabled = true
-                ),
-                FrequencyEventEntity(
-                    name = "睡觉",
-                    iconKey = "Bedtime",
-                    frequencyType = FrequencyType.DAILY.name,
-                    timesPerPeriod = 1,
-                    unit = "次",
-                    sortOrder = 11,
-                    isPreset = true,
-                    isRecommended = true,
-                    isEnabled = true
-                ),
-                FrequencyEventEntity(
-                    name = "写日记",
-                    iconKey = "Edit",
-                    frequencyType = FrequencyType.DAILY.name,
-                    timesPerPeriod = 1,
-                    unit = "篇",
-                    sortOrder = 12,
-                    isPreset = true,
-                    isRecommended = false,
-                    isEnabled = false
-                ),
-                FrequencyEventEntity(
-                    name = "运动",
-                    iconKey = "FitnessCenter",
-                    frequencyType = FrequencyType.DAILY.name,
-                    timesPerPeriod = 2,
-                    unit = "公里",
-                    sortOrder = 13,
-                    isPreset = true,
-                    isRecommended = false,
-                    isEnabled = false
-                ),
-                FrequencyEventEntity(
-                    name = "看书",
-                    iconKey = "AutoStories",
-                    frequencyType = FrequencyType.WEEKLY.name,
-                    timesPerPeriod = 3,
-                    unit = "本",
-                    sortOrder = 20,
-                    isPreset = true,
-                    isRecommended = false,
-                    isEnabled = false
-                ),
-                FrequencyEventEntity(
-                    name = "看电影",
-                    iconKey = "Movie",
-                    frequencyType = FrequencyType.MONTHLY.name,
-                    timesPerPeriod = 2,
-                    unit = "部",
-                    sortOrder = 21,
-                    isPreset = true,
-                    isRecommended = false,
-                    isEnabled = false
-                ),
-                FrequencyEventEntity(
-                    name = "旅行",
-                    iconKey = "Flight",
-                    frequencyType = FrequencyType.YEARLY.name,
-                    timesPerPeriod = 2,
-                    unit = "次",
-                    sortOrder = 30,
-                    isPreset = true,
-                    isRecommended = false,
-                    isEnabled = false
-                )
-            )
-            dao.insertEvents(presetEvents)
+    suspend fun initializePresetEvents() = seedMutex.withLock {
+        if (seedStateDao.isSeeded(SEED_KEY_FREQUENCY_PRESETS)) return@withLock
+        if (dao.getPresetEventsCount() > 0) {
+            seedStateDao.markSeeded(LifetimeSeedStateEntity(seedKey = SEED_KEY_FREQUENCY_PRESETS))
+            return@withLock
         }
+        val presetEvents = presetHolidayEvents() + listOf(
+            // 日常活动（推荐的默认启用）
+            FrequencyEventEntity(
+                name = "吃饭",
+                iconKey = "Restaurant",
+                frequencyType = FrequencyType.DAILY.name,
+                timesPerPeriod = 3,
+                unit = "顿",
+                sortOrder = 10,
+                isPreset = true,
+                isRecommended = true,
+                isEnabled = true
+            ),
+            FrequencyEventEntity(
+                name = "睡觉",
+                iconKey = "Bedtime",
+                frequencyType = FrequencyType.DAILY.name,
+                timesPerPeriod = 1,
+                unit = "次",
+                sortOrder = 11,
+                isPreset = true,
+                isRecommended = true,
+                isEnabled = true
+            ),
+            FrequencyEventEntity(
+                name = "写日记",
+                iconKey = "Edit",
+                frequencyType = FrequencyType.DAILY.name,
+                timesPerPeriod = 1,
+                unit = "篇",
+                sortOrder = 12,
+                isPreset = true,
+                isRecommended = false,
+                isEnabled = false
+            ),
+            FrequencyEventEntity(
+                name = "运动",
+                iconKey = "FitnessCenter",
+                frequencyType = FrequencyType.DAILY.name,
+                timesPerPeriod = 2,
+                unit = "公里",
+                sortOrder = 13,
+                isPreset = true,
+                isRecommended = false,
+                isEnabled = false
+            ),
+            FrequencyEventEntity(
+                name = "看书",
+                iconKey = "AutoStories",
+                frequencyType = FrequencyType.WEEKLY.name,
+                timesPerPeriod = 3,
+                unit = "本",
+                sortOrder = 20,
+                isPreset = true,
+                isRecommended = false,
+                isEnabled = false
+            ),
+            FrequencyEventEntity(
+                name = "看电影",
+                iconKey = "Movie",
+                frequencyType = FrequencyType.MONTHLY.name,
+                timesPerPeriod = 2,
+                unit = "部",
+                sortOrder = 21,
+                isPreset = true,
+                isRecommended = false,
+                isEnabled = false
+            ),
+            FrequencyEventEntity(
+                name = "旅行",
+                iconKey = "Flight",
+                frequencyType = FrequencyType.YEARLY.name,
+                timesPerPeriod = 2,
+                unit = "次",
+                sortOrder = 30,
+                isPreset = true,
+                isRecommended = false,
+                isEnabled = false
+            )
+        )
+        dao.insertEvents(presetEvents)
+        seedStateDao.markSeeded(LifetimeSeedStateEntity(seedKey = SEED_KEY_FREQUENCY_PRESETS))
+    }
+
+    companion object {
+        private const val SEED_KEY_FREQUENCY_PRESETS = "frequency_presets"
     }
 
     /**

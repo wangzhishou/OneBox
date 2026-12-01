@@ -71,10 +71,12 @@ import com.shifenmiao.database.idphoto.dao.IdPhotoSizeDao
 import com.shifenmiao.database.idphoto.entity.IdPhotoSizeEntity
 import com.shifenmiao.database.lifetime.dao.CountdownEventDao
 import com.shifenmiao.database.lifetime.dao.FrequencyEventDao
+import com.shifenmiao.database.lifetime.dao.LifetimeSeedStateDao
 import com.shifenmiao.database.lifetime.dao.MilestoneAiInsightDao
 import com.shifenmiao.database.lifetime.dao.PersonalMilestoneDao
 import com.shifenmiao.database.lifetime.entity.CountdownEventEntity
 import com.shifenmiao.database.lifetime.entity.FrequencyEventEntity
+import com.shifenmiao.database.lifetime.entity.LifetimeSeedStateEntity
 import com.shifenmiao.database.lifetime.entity.MilestoneAiInsightEntity
 import com.shifenmiao.database.lifetime.entity.PersonalMilestoneEntity
 import com.shifenmiao.database.marktodo.MarkTodoTypeConverters
@@ -137,6 +139,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         PersonalMilestoneEntity::class,
         CountdownEventEntity::class,
         MilestoneAiInsightEntity::class,
+        LifetimeSeedStateEntity::class,
         WatermarkTemplateEntity::class,
         IdPhotoSizeEntity::class,
         PaddleOcrTaskEntity::class,
@@ -178,7 +181,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         HouseholdItemEntity::class,
         PeriodRecordEntity::class,
     ],
-    version = Release152Migrations.VERSION,
+    version = Release153Migrations.VERSION,
     exportSchema = true
 )
 @TypeConverters(MarkTodoTypeConverters::class)
@@ -208,6 +211,8 @@ abstract class FeatureDatabase : RoomDatabase() {
     abstract fun countdownEventDao(): CountdownEventDao
 
     abstract fun milestoneAiInsightDao(): MilestoneAiInsightDao
+
+    abstract fun lifetimeSeedStateDao(): LifetimeSeedStateDao
 
     abstract fun watermarkTemplateDao(): WatermarkTemplateDao
 
@@ -445,6 +450,7 @@ abstract class FeatureDatabase : RoomDatabase() {
                         *Release148Migrations.feature,
                         *Release151Migrations.feature,
                         *Release152Migrations.feature,
+                        *Release153Migrations.feature,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

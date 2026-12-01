@@ -90,7 +90,6 @@
     <string name="lifetime_frequency_weekly">साप्ताहिक</string>
     <string name="lifetime_frequency_monthly">मासिक</string>
     <string name="lifetime_frequency_yearly">वार्षिक</string>
-    <string name="lifetime_frequency_progress">%1$d%% जीवन बीत चुका है</string>
     <string name="lifetime_card_flip_hint">पलटने के लिए टैप करें</string>
     <string name="lifetime_completed_label">पूर्ण</string>
     <string name="lifetime_remaining_label">शेष</string>
