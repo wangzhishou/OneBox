@@ -23,11 +23,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.FitScreen
-import androidx.compose.material.icons.outlined.ZoomOutMap
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFitScreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOutMap
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -191,8 +190,10 @@ fun WatermarkCanvas(
         }
         // 切模板会改变输出画布比例（多出白带），复位用户缩放才能完整看到新画布。
         LaunchedEffect(bitmap, frame, mount?.style, mount?.ratio) { viewport.fit() }
-        val visualKey = resolvedElements.map {
-            listOf(it.element.id, it.text, it.imageData, it.element.content, it.element.style)
+        val visualKey = remember(resolvedElements) {
+            resolvedElements.map {
+                listOf(it.element.id, it.text, it.imageData, it.element.content, it.element.style)
+            }
         }
         val visuals by produceState<Map<String, WatermarkVisual<Bitmap>>>(
             initialValue = emptyMap(),
@@ -288,8 +289,10 @@ fun WatermarkCanvas(
                 val photoHeightDp = with(density) { photoHeight.toDp() }
                 val bandHeightDp = with(density) { bandHeight.toDp() }
                 // 没有白带时 BAND 元素一律降级回 PHOTO，避免出现「元素存在但落在画布外」。
-                val (photoElements, bandElements) = resolvedElements.partition { resolved ->
-                    resolved.element.anchor != WatermarkAnchor.BAND || bandHeight == 0
+                val (photoElements, bandElements) = remember(resolvedElements, bandHeight) {
+                    resolvedElements.partition { resolved ->
+                        resolved.element.anchor != WatermarkAnchor.BAND || bandHeight == 0
+                    }
                 }
                 Box(
                     modifier = Modifier.size(canvasWidthDp, canvasHeightDp).drawBehind {
@@ -431,8 +434,8 @@ fun WatermarkCanvas(
                 CanvasControl(Icons.Outlined.LineZoomOut, R.string.watermark_zoom_out, viewport.scale > viewport.minScale) {
                     viewport.zoomTo(viewport.scale - 0.5f)
                 }
-                CanvasControl(MaterialIcons.Outlined.FitScreen, R.string.watermark_zoom_fit) { viewport.fit() }
-                CanvasControl(MaterialIcons.Outlined.ZoomOutMap, R.string.watermark_actual_size) {
+                CanvasControl(Icons.Outlined.LineFitScreen, R.string.watermark_zoom_fit) { viewport.fit() }
+                CanvasControl(Icons.Outlined.LineZoomOutMap, R.string.watermark_actual_size) {
                     viewport.zoomTo(1f / fittedSourceScale)
                 }
                 CanvasControl(Icons.Outlined.LineZoomIn, R.string.watermark_zoom_in, viewport.scale < viewport.maxScale) {
@@ -501,13 +504,13 @@ fun WatermarkCanvas(
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CanvasControl(MaterialIcons.Outlined.ChevronLeft, R.string.watermark_previous_image) { onPreviousImage() }
+                CanvasControl(Icons.Outlined.LineChevronLeft, R.string.watermark_previous_image) { onPreviousImage() }
                 Text(
                     text = stringResource(R.string.watermark_image_index, imageIndex.coerceAtLeast(1), imageCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                CanvasControl(MaterialIcons.Outlined.ChevronRight, R.string.watermark_next_image) { onNextImage() }
+                CanvasControl(Icons.Outlined.LineChevronRight, R.string.watermark_next_image) { onNextImage() }
             }
         }
     }
@@ -533,13 +536,14 @@ private fun BoxWithConstraintsScope.WatermarkElementLayers(
     onDeleteElement: (String) -> Unit,
 ) {
     val density = LocalDensity.current
-    elements.forEach { resolved ->
-        val element = resolved.element
-        if (!element.transform.visible) return@forEach
-        val visual = visuals[element.id] ?: return@forEach
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val bounds = RectF(0f, 0f, size.width, size.height)
-            drawIntoCanvas { canvas ->
+    // 合并为单个 Canvas 顺序绘制所有可见图层，避免 N 个图层创建 N 个全屏绘制节点。
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val bounds = RectF(0f, 0f, size.width, size.height)
+        drawIntoCanvas { canvas ->
+            elements.forEach { resolved ->
+                val element = resolved.element
+                if (!element.transform.visible) return@forEach
+                val visual = visuals[element.id] ?: return@forEach
                 if (element.layout.isRepeated) {
                     WatermarkDrawEngine.drawRepeated(canvas.nativeCanvas, visual, element, bounds)
                 } else {
