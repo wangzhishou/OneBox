@@ -19,17 +19,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,62 +33,59 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.ui.rememberImmersiveModeState
-import com.shifenmiao.model.event.PermissionRequest
-import com.t8rin.imagetoolbox.core.resources.R
 import com.shifenmiao.app.watermarking.domain.model.WatermarkContent
 import com.shifenmiao.app.watermarking.domain.model.WatermarkKind
 import com.shifenmiao.app.watermarking.domain.model.usesDeviceLocation
 import com.shifenmiao.app.watermarking.domain.model.watermarkCanvasLayout
 import com.shifenmiao.app.watermarking.domain.preset.BuiltinWatermarkPresets
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPreset
+import com.shifenmiao.app.watermarking.presentation.canvas.WatermarkCanvas
 import com.shifenmiao.app.watermarking.presentation.components.WatermarkBottomBar
 import com.shifenmiao.app.watermarking.presentation.components.WatermarkPanelHost
-import com.shifenmiao.app.watermarking.presentation.canvas.WatermarkCanvas
 import com.shifenmiao.app.watermarking.presentation.panels.WatermarkExportAdvancedOptions
+import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
 import com.shifenmiao.app.watermarking.presentation.start.WatermarkStartScreen
 import com.shifenmiao.app.watermarking.presentation.start.WatermarkStartTemplate
-import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
-import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheet
-import com.t8rin.imagetoolbox.core.filters.presentation.widget.filterStrip.FilterStrip
+import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
+import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
+import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheet
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
+import com.t8rin.imagetoolbox.core.utils.fileSize
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
-import com.wanbaohe.core.ui.utils.helper.toModel
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
+import com.wanbaohe.core.ui.utils.helper.toModel
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
-import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.enhanced.EditorPreviewBlurScope
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
-import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
-import com.t8rin.imagetoolbox.core.utils.fileSize
-import androidx.compose.runtime.rememberCoroutineScope
+import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import kotlinx.coroutines.launch
 
 @Composable
@@ -115,8 +107,9 @@ fun WatermarkingContent(
     )
     val immersiveModeState = rememberImmersiveModeState()
     val activity = LocalComponentActivity.current
+    // 底部单一互斥工作态（对齐图片创作 activeBottomTab）：
+    // TOOLS 控制左侧浮动工具栏，其余枚举值直接在底部 GlassEditorBottomChrome 非模态展开。
     var activePanel by rememberSaveable { mutableStateOf<WatermarkPanel?>(null) }
-    var isToolRailVisible by rememberSaveable { mutableStateOf(false) }
     var showExport by rememberSaveable { mutableStateOf(false) }
     var onlyCurrent by rememberSaveable { mutableStateOf(false) }
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
@@ -124,7 +117,6 @@ fun WatermarkingContent(
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
     var isComparing by rememberSaveable { mutableStateOf(false) }
     var editSheetData by remember { mutableStateOf(listOf<Uri>()) }
-    var showFilterPanel by rememberSaveable { mutableStateOf(false) }
     var showFullFilterSheet by rememberSaveable { mutableStateOf(false) }
     var selectedStartPresetId by rememberSaveable {
         mutableStateOf(WatermarkStartTemplate.fromPresetId(component.activePresetId).presetId)
@@ -141,6 +133,11 @@ fun WatermarkingContent(
     val showGuide = component.uris.isEmpty()
     val displayBitmap = component.displayBitmap
     val quickFilters = remember { UiFilter.sortedGroupedEntries.firstOrNull().orEmpty() }
+    val isToolRailVisible = activePanel == WatermarkPanel.TOOLS
+    val dockPanelVisible = activePanel != null &&
+        activePanel != WatermarkPanel.TOOLS &&
+        !isComparing &&
+        displayBitmap != null
     val exportConfig = ImageExportConfig(
         format = component.imageFormat,
         quality = component.quality.qualityValue,
@@ -209,7 +206,14 @@ fun WatermarkingContent(
         }
     }
 
+    val keyboardBottomPadding = with(LocalDensity.current) {
+        WindowInsets.ime.getBottom(this).toDp()
+    }
+
     BaseScreen(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = keyboardBottomPadding),
         title = {
             Column {
                 Text(stringResource(R.string.watermarking))
@@ -251,7 +255,7 @@ fun WatermarkingContent(
                 )
                 EnhancedIconButton(onClick = { immersiveModeState.enterImmersive() }) {
                     Icon(
-                        MaterialIcons.Outlined.Fullscreen,
+                        imageVector = Icons.Outlined.Fullscreen,
                         contentDescription = stringResource(R.string.watermark_immersive),
                     )
                 }
@@ -269,140 +273,101 @@ fun WatermarkingContent(
                     )
                 }
             } else {
-                Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    WatermarkCanvas(
-                        bitmap = displayBitmap,
-                        frame = component.document.frame,
-                        mount = component.document.mount,
-                        resolvedElements = component.resolvedElements,
-                        selectedElementId = component.selectedElementId,
-                        isLoading = component.isImageLoading ||
-                            (component.isResolving && component.resolvedElements.isEmpty()) ||
-                            component.privacy.analysisState.isRunning,
-                        isComparing = isComparing,
-                        isToolRailVisible = isToolRailVisible,
-                        canUndo = component.canUndo,
-                        canRedo = component.canRedo,
-                        resetEnabled = component.internalBitmap != null,
-                        resetDescriptionRes = if (component.activePresetId == null) {
-                            R.string.reset_image
-                        } else {
-                            R.string.watermark_restore_preset
-                        },
-                        onReset = { showResetDialog = true },
-                        immersiveModeState = immersiveModeState,
-                        onCompareChange = { isComparing = it },
-                        onUndo = component::undo,
-                        onRedo = component::redo,
-                        onSelectElement = component::selectElement,
-                        onTransformStart = component::beginCompoundEdit,
-                        onTransformChange = { id, transform ->
-                            component.updateElement(id, recordHistory = false) { it.copy(transform = transform) }
-                        },
-                        onTransformEnd = { id, transform ->
-                            component.updateElement(id, recordHistory = false) { it.copy(transform = transform) }
-                            component.endCompoundEdit()
-                        },
-                        onDeleteElement = { id ->
-                            component.selectElement(id)
-                            component.removeSelectedElement()
-                        },
-                        onEditElement = { activePanel = WatermarkPanel.PROPERTIES },
-                        onAddElement = { kind ->
-                            val label = when (kind) {
-                                WatermarkKind.TEXT -> defaultText
-                                WatermarkKind.STAMP -> defaultStamp
-                                else -> ""
-                            }
-                            component.addElement(kind, label)
-                            activePanel = WatermarkPanel.PROPERTIES
-                            if (kind == WatermarkKind.WEATHER) requestLocation()
-                        },
-                        imageIndex = component.uris.indexOf(component.selectedUri) + 1,
-                        imageCount = component.uris.size,
-                        onPreviousImage = component::selectLeftUri,
-                        onNextImage = component::selectRightUri,
-                        hasElements = component.document.elements.isNotEmpty(),
-                        hiddenOnly = component.document.hiddenWatermark.enabled &&
-                            component.document.elements.none { it.transform.visible },
-                        privacyDocument = if (component.privacy.isActive) {
-                            component.privacy.document
-                        } else null,
-                        selectedPrivacyRegionId = component.privacy.selectedRegionId,
-                        isPrivacyDrawing = component.privacy.isDrawing,
-                        onSelectPrivacyRegion = component.privacy::selectRegion,
-                        onPrivacyBoundsChange = component.privacy::updateRegionBounds,
-                        onDeletePrivacyRegion = component.privacy::deleteRegion,
-                        onAddPrivacyRegion = component.privacy::addRegion,
-                        createPrivacyPreview = component.privacy::renderPreview,
-                        createVisuals = { width, height, bandHeight ->
-                            component.createPreviewVisuals(width, height, bandHeight)
-                        },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-                    if (immersiveModeState.isUiVisible && showFilterPanel && !isComparing) {
-                        FilterStrip(
-                            filters = quickFilters,
-                            selectedFilter = component.baseFilters.singleOrNull(),
-                            activeFilterCount = component.baseFilters.size,
-                            transformation = component::filterTransformation,
-                            onFilterSelected = component::selectFilter,
-                            onClearFilters = { component.selectFilter(null) },
-                            onOpenFullCatalog = { showFullFilterSheet = true },
-                            title = stringResource(R.string.watermark_filter_target),
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
-                        )
-                    }
-                    }
+                WatermarkCanvas(
+                    bitmap = displayBitmap,
+                    frame = component.document.frame,
+                    mount = component.document.mount,
+                    resolvedElements = component.resolvedElements,
+                    selectedElementId = component.selectedElementId,
+                    isLoading = component.isImageLoading ||
+                        (component.isResolving && component.resolvedElements.isEmpty()) ||
+                        component.privacy.analysisState.isRunning,
+                    isComparing = isComparing,
+                    isToolRailVisible = isToolRailVisible,
+                    canUndo = component.canUndo,
+                    canRedo = component.canRedo,
+                    resetEnabled = component.internalBitmap != null,
+                    resetDescriptionRes = if (component.activePresetId == null) {
+                        R.string.reset_image
+                    } else {
+                        R.string.watermark_restore_preset
+                    },
+                    onReset = { showResetDialog = true },
+                    immersiveModeState = immersiveModeState,
+                    onCompareChange = { isComparing = it },
+                    onUndo = component::undo,
+                    onRedo = component::redo,
+                    onSelectElement = component::selectElement,
+                    onTransformStart = component::beginCompoundEdit,
+                    onTransformChange = { id, transform ->
+                        component.updateElement(id, recordHistory = false) { it.copy(transform = transform) }
+                    },
+                    onTransformEnd = { id, transform ->
+                        component.updateElement(id, recordHistory = false) { it.copy(transform = transform) }
+                        component.endCompoundEdit()
+                    },
+                    onDeleteElement = { id ->
+                        component.selectElement(id)
+                        component.removeSelectedElement()
+                    },
+                    onEditElement = { activePanel = WatermarkPanel.PROPERTIES },
+                    onAddElement = { kind ->
+                        val label = when (kind) {
+                            WatermarkKind.TEXT -> defaultText
+                            WatermarkKind.STAMP -> defaultStamp
+                            else -> ""
+                        }
+                        component.addElement(kind, label)
+                        activePanel = WatermarkPanel.PROPERTIES
+                        if (kind == WatermarkKind.WEATHER) requestLocation()
+                    },
+                    imageIndex = component.uris.indexOf(component.selectedUri) + 1,
+                    imageCount = component.uris.size,
+                    onPreviousImage = component::selectLeftUri,
+                    onNextImage = component::selectRightUri,
+                    hasElements = component.document.elements.isNotEmpty(),
+                    hiddenOnly = component.document.hiddenWatermark.enabled &&
+                        component.document.elements.none { it.transform.visible },
+                    privacyDocument = if (component.privacy.isActive) {
+                        component.privacy.document
+                    } else null,
+                    selectedPrivacyRegionId = component.privacy.selectedRegionId,
+                    isPrivacyDrawing = component.privacy.isDrawing,
+                    onSelectPrivacyRegion = component.privacy::selectRegion,
+                    onPrivacyBoundsChange = component.privacy::updateRegionBounds,
+                    onDeletePrivacyRegion = component.privacy::deleteRegion,
+                    onAddPrivacyRegion = component.privacy::addRegion,
+                    createPrivacyPreview = component.privacy::renderPreview,
+                    createVisuals = { width, height, bandHeight ->
+                        component.createPreviewVisuals(width, height, bandHeight)
+                    },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
                 AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
                     WatermarkBottomBar(
                         activePanel = activePanel,
                         isPrivacyActive = component.privacy.isActive,
-                        isToolRailVisible = isToolRailVisible,
-                        isFilterPanelVisible = showFilterPanel,
+                        panelVisible = dockPanelVisible,
                         onPanelClick = { panel ->
-                            when (panel) {
-                                WatermarkPanel.TOOLS -> isToolRailVisible = !isToolRailVisible
-                                WatermarkPanel.FILTER -> {
-                                    showFilterPanel = !showFilterPanel
-                                    if (showFilterPanel) activePanel = null
-                                }
-                                else -> activePanel = if (activePanel == panel) null else panel
-                            }
+                            activePanel = if (activePanel == panel) null else panel
                         },
                         onExportClick = { showExport = true },
+                        panelContent = { panel ->
+                            WatermarkPanelHost(
+                                panel = panel,
+                                component = component,
+                                quickFilters = quickFilters,
+                                onOpenFullFilterCatalog = { showFullFilterSheet = true },
+                                onPresetApplied = onPresetApplied,
+                                onRequestLocation = requestLocation,
+                                onPickImages = imagePicker::pickImage,
+                            )
+                        },
                     )
-                }
                 }
             }
         },
     )
-
-    if (activePanel != null && displayBitmap != null) EditorPreviewBlurScope {
-        EnhancedModalBottomSheet(
-            visible = true,
-            onDismiss = { activePanel = null },
-            title = activePanel!!.title(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .padding(16.dp),
-            ) {
-                WatermarkPanelHost(
-                    panel = activePanel!!,
-                    component = component,
-                    onPresetApplied = onPresetApplied,
-                    onRequestLocation = requestLocation,
-                    onPickImages = imagePicker::pickImage,
-                )
-            }
-        }
-    }
 
     val onFullFilterPicked: (UiFilter<*>) -> Unit = { filter ->
         component.addFilter(filter)

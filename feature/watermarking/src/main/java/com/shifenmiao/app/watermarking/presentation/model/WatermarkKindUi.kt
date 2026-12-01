@@ -12,25 +12,25 @@ package com.shifenmiao.app.watermarking.presentation.model
 
 import androidx.compose.material.icons.Icons as MaterialIcons
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.shifenmiao.app.watermarking.domain.model.WatermarkContent
+import com.shifenmiao.app.watermarking.domain.model.WatermarkKind
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
-import com.shifenmiao.app.watermarking.domain.model.WatermarkContent
-import com.shifenmiao.app.watermarking.domain.model.WatermarkKind
 import com.wanbaohe.watermark.template.R as TemplateR
 
 fun WatermarkKind.icon(): ImageVector = when (this) {
     WatermarkKind.TEXT -> Icons.Outlined.LineText
     WatermarkKind.IMAGE -> Icons.Outlined.LineImage
-    WatermarkKind.STAMP -> MaterialIcons.Outlined.Star
+    WatermarkKind.STAMP -> Icons.Outlined.LineStar
     WatermarkKind.TIMESTAMP -> Icons.Outlined.LineTimer
     WatermarkKind.ALTITUDE -> Icons.Outlined.LineAltitude
     WatermarkKind.WEATHER -> MaterialIcons.Outlined.Cloud

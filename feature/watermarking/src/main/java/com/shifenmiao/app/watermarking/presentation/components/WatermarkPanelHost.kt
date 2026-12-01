@@ -10,24 +10,29 @@
 
 package com.shifenmiao.app.watermarking.presentation.components
 
-import com.shifenmiao.app.watermarking.domain.preset.BuiltinWatermarkPresets
-import com.shifenmiao.app.watermarking.presentation.panels.PhotoMountPanel
-
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.shifenmiao.app.watermarking.domain.model.usesDeviceLocation
+import com.shifenmiao.app.watermarking.domain.preset.BuiltinWatermarkPresets
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPreset
 import com.shifenmiao.app.watermarking.presentation.WatermarkPanel
 import com.shifenmiao.app.watermarking.presentation.panels.ImageBatchPanel
 import com.shifenmiao.app.watermarking.presentation.panels.LayerPanel
+import com.shifenmiao.app.watermarking.presentation.panels.PhotoMountPanel
 import com.shifenmiao.app.watermarking.presentation.panels.PresetPanel
 import com.shifenmiao.app.watermarking.presentation.panels.PropertiesPanel
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
+import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
+import com.t8rin.imagetoolbox.core.filters.presentation.widget.filterStrip.FilterStrip
+import com.t8rin.imagetoolbox.core.resources.R
 
 @Composable
 fun WatermarkPanelHost(
     panel: WatermarkPanel,
     component: WatermarkingComponent,
+    quickFilters: List<UiFilter<*>>,
+    onOpenFullFilterCatalog: () -> Unit,
     onPresetApplied: (WatermarkPreset) -> Unit,
     onRequestLocation: () -> Unit,
     onPickImages: () -> Unit,
@@ -35,7 +40,18 @@ fun WatermarkPanelHost(
 ) {
     when (panel) {
         WatermarkPanel.TOOLS -> Unit
-        WatermarkPanel.FILTER -> Unit
+        WatermarkPanel.FILTER -> FilterStrip(
+            filters = quickFilters,
+            selectedFilter = component.baseFilters.singleOrNull(),
+            activeFilterCount = component.baseFilters.size,
+            transformation = component::filterTransformation,
+            onFilterSelected = component::selectFilter,
+            onClearFilters = { component.selectFilter(null) },
+            onOpenFullCatalog = onOpenFullFilterCatalog,
+            title = stringResource(R.string.watermark_filter_target),
+            drawContainer = false,
+            modifier = modifier,
+        )
         WatermarkPanel.MOUNT -> PhotoMountPanel(
             mount = component.document.mount,
             onChange = component::updateMount,

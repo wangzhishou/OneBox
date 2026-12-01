@@ -668,9 +668,12 @@ class WatermarkingComponent @AssistedInject internal constructor(
     ) {
         _uris.update { uris }
         if (uris.isEmpty()) {
+            imageLoadJob?.cancel()
+            filterJob?.cancel()
+            resolutionJob?.cancel()
+            _isImageLoading.update { false }
             _selectedUri.update { Uri.EMPTY }
             _internalBitmap.update { null }
-            filterJob?.cancel()
             _filteredBitmap.value = null
             _resolvedElements.update { emptyList() }
             privacy.selectImage("", null)
@@ -683,28 +686,37 @@ class WatermarkingComponent @AssistedInject internal constructor(
         }
     }
 
+    private var imageLoadJob: Job? = null
+
     fun updateSelectedUri(
         uri: Uri,
         onFailure: (Throwable) -> Unit = {},
     ) {
-        componentScope.launch {
+        imageLoadJob?.cancel()
+        imageLoadJob = componentScope.launch {
             _selectedUri.update { uri }
             _isImageLoading.update { true }
-            val imageData = runCatching {
+            val imageData = try {
                 imageGetter.getImage(uri.toString(), originalSize = false)
-            }.getOrElse {
-                onFailure(it)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Throwable) {
+                onFailure(error)
                 null
             }
+            ensureActive()
             if (imageData == null) {
                 _isImageLoading.update { false }
                 return@launch
             }
-            _internalBitmap.update { imageScaler.scaleUntilCanShow(imageData.image) }
+            val scaled = imageScaler.scaleUntilCanShow(imageData.image)
+            val detectedHidden = hiddenWatermarkDetector.detect(imageData.image)
+            ensureActive()
+            _internalBitmap.update { scaled }
             refreshFilteredPreview()
-            privacy.selectImage(uri.toString(), internalBitmap)
+            privacy.selectImage(uri.toString(), scaled)
             _imageFormat.update { imageData.imageInfo.imageFormat }
-            _currentHiddenWatermark.update { hiddenWatermarkDetector.detect(imageData.image) }
+            _currentHiddenWatermark.update { detectedHidden }
             _isImageLoading.update { false }
             resolveCurrentDocument()
         }
