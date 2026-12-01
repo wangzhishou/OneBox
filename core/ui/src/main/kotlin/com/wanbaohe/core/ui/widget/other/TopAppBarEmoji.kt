@@ -104,6 +104,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.tappable
+import com.wanbaohe.core.ui.widget.theme.ThemeModeSelector
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -269,8 +270,8 @@ fun ThemeQuickSettingsButton(
 
                                     Spacer(modifier = Modifier.height(16.dp))
 
-                                    // ── 深色/浅色/跟随系统 ──
-                                    ThemeMenuThemeModeItem(settingsManager = settingsManager)
+                                    // ── 深色/浅色/跟随系统（与设置页共用同一份实现）──
+                                    ThemeModeSelector(settingsManager = settingsManager)
 
                                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -291,57 +292,6 @@ fun ThemeQuickSettingsButton(
 // ══════════════════════════════════════════════════════════════
 
 
-// ── 深色/浅色/跟随系统（保留原逻辑）──
-@Composable
-private fun ThemeMenuThemeModeItem(settingsManager: SettingsManager) {
-    val scope = rememberCoroutineScope()
-    val settingsState by settingsManager.settingsState.collectAsState()
-    val nightMode = settingsState.nightMode
-
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface)
-            Text(stringResource(R.string.profile_item_day_night_mode),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface)
-        }
-
-        val options = listOf(
-            Triple(stringResource(com.t8rin.imagetoolbox.core.resources.R.string.dark), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode, NightMode.Dark),
-            Triple(stringResource(com.t8rin.imagetoolbox.core.resources.R.string.light), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLightMode, NightMode.Light),
-            Triple(stringResource(com.t8rin.imagetoolbox.core.resources.R.string.system), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest, NightMode.System),
-        )
-
-        GlassSegmentedButtonRow(
-            options = options,
-            selectedOption = options.firstOrNull { it.third == nightMode } ?: options.last(),
-            onOptionSelected = { triple ->
-                if (triple.third != nightMode) {
-                    scope.launch { settingsManager.setNightMode(triple.third) }
-                }
-            },
-            modifier = Modifier.fillMaxWidth().height(40.dp),
-            rowShape = ThemeCorners(50),
-            buttonShape = ThemeCorners(50),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
-            label = { triple ->
-                Row(
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(triple.second, null, Modifier.size(14.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = triple.first,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            }
-        )
-    }
-}
-
 // ── 字体大小（保留原逻辑）──
 @Composable
 private fun ThemeMenuFontSizeItem(settingsManager: SettingsManager) {
@@ -360,10 +310,10 @@ private fun ThemeMenuFontSizeItem(settingsManager: SettingsManager) {
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface)
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.profile_item_font_size),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f))
             AnimatedContent(sliderValue, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "") { value ->
                 Text(

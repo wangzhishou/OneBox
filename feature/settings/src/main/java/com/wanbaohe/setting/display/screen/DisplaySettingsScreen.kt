@@ -81,6 +81,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.theme.ThemeModeSelector
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import com.wanbaohe.core.ui.widget.controls.selection.PickFontFamilySheet
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
@@ -252,80 +253,8 @@ fun StartEntrySettingItem(onBeforeNavigate: (() -> Unit)? = null) {
 
 @Composable
 fun ThemeSettingItem() {
-    val settingsManager = LocalSettingsManager.current
-    val scope = rememberCoroutineScope()
-    val settingsState by settingsManager.settingsState.collectAsState()
-    val nightMode = settingsState.nightMode
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = stringResource(R.string.profile_item_day_night_mode),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        val options = listOf(
-            Triple(
-                stringResource(CoreR.string.dark),
-                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode,
-                NightMode.Dark
-            ),
-            Triple(
-                stringResource(CoreR.string.light),
-                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLightMode,
-                NightMode.Light
-            ),
-            Triple(
-                stringResource(CoreR.string.system),
-                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest,
-                NightMode.System
-            ),
-        )
-        GlassSegmentedButtonRow(
-            options = options,
-            // 选中态直接由 nightMode 派生, 切换主题预设(如暗色主题)改写 NIGHT_MODE 后能即时联动
-            selectedOption = options.firstOrNull { it.third == nightMode } ?: options.last(),
-            onOptionSelected = { triple ->
-                if (triple.third != nightMode) {
-                    scope.launch {
-                        settingsManager.setNightMode(triple.third)
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            label = { (text, icon, _) ->
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(end = 2.dp)
-                    )
-                }
-            },
-            rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        )
-    }
+    // 抽屉、显示设置页、顶栏弹窗共用同一个实现, 避免各处长得不一样
+    ThemeModeSelector()
 }
 
 @Composable

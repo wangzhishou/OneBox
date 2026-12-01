@@ -59,9 +59,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import com.shifenmiao.core.R
@@ -96,7 +100,37 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 /** 主题卡片固定高度，避免选中/删除图标出现时跳动。两行标题留给阿语等较长名字。 */
 private val CARD_FIXED_HEIGHT = 136.dp
 private val CARD_WIDTH = 64.dp
+/** 卡片宽度上限：名字真的很长时才折行，普通中文四字名远远到不了。 */
+private val CARD_MAX_WIDTH = 96.dp
+private const val CARD_HORIZONTAL_PADDING_DP = 4
 private val CARD_SPACING = 8.dp
+
+/**
+ * 卡片宽度按标题实测宽度来定：先量单行宽度，加上左右内边距，再夹在
+ * [CARD_WIDTH]（最小）与 [CARD_MAX_WIDTH]（最大）之间。
+ *
+ * 之前宽度写死 64dp，系统字号一放大四字标题就放不下，被折成「新建主 / 题」
+ * 这种 3+1 的孤字。整体放大字号的人本来就多，卡片跟着长一点比把字切两半强。
+ * 字号为默认值时单行宽度仍小于 64dp，宽度不变。
+ */
+@Composable
+private fun rememberCardWidth(label: String): Dp {
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelSmall
+    val measurer = rememberTextMeasurer()
+    return remember(label, style, density) {
+        val singleLineWidth = measurer.measure(
+            text = AnnotatedString(label),
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+        ).size.width
+        with(density) {
+            (singleLineWidth.toDp() + (CARD_HORIZONTAL_PADDING_DP * 2).dp + 1.dp)
+                .coerceIn(CARD_WIDTH, CARD_MAX_WIDTH)
+        }
+    }
+}
 
 /**
  * 可复用的主题预设选择器 —— 横向滚动卡片行 + 新建按钮 + 可选的"更多设置"入口。
@@ -287,11 +321,14 @@ fun ThemePresetCard(
     val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
     else MaterialTheme.colorScheme.surfaceContainerLow
 
+    val label = preset.displayName()
+    val cardWidth = rememberCardWidth(label)
+
     val shape = MaterialTheme.shapes.medium
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .width(CARD_WIDTH)
+            .width(cardWidth)
             .height(CARD_FIXED_HEIGHT)
             .glassSelectionBackground(
                 selected = isSelected,
@@ -338,7 +375,7 @@ fun ThemePresetCard(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = preset.displayName(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -461,11 +498,13 @@ fun ThemeColorPreview(
 
 @Composable
 fun CreateThemeCard(onClick: () -> Unit) {
+    val label = stringResource(R.string.theme_preset_create)
+    val cardWidth = rememberCardWidth(label)
     val shape = MaterialTheme.shapes.medium
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(CARD_WIDTH)
+            .width(cardWidth)
             .height(CARD_FIXED_HEIGHT)
             .glassSelectionBackground(
                 selected = false,
@@ -493,7 +532,7 @@ fun CreateThemeCard(onClick: () -> Unit) {
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.theme_preset_create),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
