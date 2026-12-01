@@ -19,6 +19,7 @@
 
 package com.wanbaohe.app.navigation
 
+import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,7 @@ import androidx.compose.ui.Modifier
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.behindCreatePanel
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -91,7 +93,9 @@ import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.navigation.LandscapeShellMode
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.navigation.landscapeShellMode
+import com.wanbaohe.core.ui.utils.navigation.locksPortraitOnCompact
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.other.LockScreenOrientation
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
@@ -106,6 +110,9 @@ import java.util.Date
 private const val AssistantPaneWidthRatio = 0.38f
 private val AssistantPaneMinWidth = 360.dp
 private val AssistantPaneMaxWidth = 560.dp
+
+// 仅手机/compact 设备锁定竖屏；Pad/大屏保留原有横屏三栏（导航栏 + 中间内容 + AI 助手栏）
+private const val CompactDeviceMaxSmallestWidthDp = 600
 
 // 导航状态数据类
 @Immutable
@@ -127,6 +134,11 @@ fun AdaptiveNavigationLayout(
     val tabEntries = Navigation.rememberTabEntries()
     val currentScreen = childStack.active.configuration
     var addMenuExpanded by rememberSaveable { mutableStateOf(false) }
+
+    val isCompactDevice = LocalConfiguration.current.smallestScreenWidthDp < CompactDeviceMaxSmallestWidthDp
+    if (isCompactDevice && currentScreen.locksPortraitOnCompact) {
+        LockScreenOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+    }
 
     DrawerNavigationContainer(
         appComponent = appComponent,

@@ -28,6 +28,7 @@ package com.wanbaohe.core.ui.widget.other
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.view.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
@@ -53,7 +54,7 @@ fun LockScreenOrientation(
     mode: Int? = null
 ) {
     val activity = LocalComponentActivity.current
-    DisposableEffect(activity) {
+    DisposableEffect(activity, mode) {
         val originalOrientation = activity.requestedOrientation
         activity.lockOrientation(mode)
         onDispose {
@@ -63,17 +64,17 @@ fun LockScreenOrientation(
 }
 
 private fun Activity.lockOrientation(mode: Int? = null) {
-    val display = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+    val currentDisplay = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
         display
     } else {
         @Suppress("DEPRECATION")
         windowManager.defaultDisplay
     }
 
-    val rotation = display?.rotation ?: 0
+    val rotation = currentDisplay?.rotation ?: Surface.ROTATION_0
     val orientation: Int = when (resources.configuration.orientation) {
         Configuration.ORIENTATION_LANDSCAPE -> {
-            if (rotation == 0 || rotation == 90) {
+            if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90) {
                 ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
@@ -81,14 +82,14 @@ private fun Activity.lockOrientation(mode: Int? = null) {
         }
 
         Configuration.ORIENTATION_PORTRAIT -> {
-            if (rotation == 0 || rotation == 270) {
+            if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_270) {
                 ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
             }
         }
 
-        else -> 0
+        else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
     requestedOrientation = mode ?: orientation
 }
