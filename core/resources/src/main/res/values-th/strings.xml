@@ -845,8 +845,8 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">เริ่มดาวน์โหลดแล้ว</string>
-    <string name="color_info_tab">ข้อมูลสี</string>
-    <string name="color_shading_tab">การแรเงาสี</string>
+    <string name="color_info_tab">ข้อมูล</string>
+    <string name="color_shading_tab">เงา</string>
     <string name="background_downloading">กำลังดาวน์โหลด</string>
     <string name="background_download_count">%1$d ไฟล์</string>
     <string name="background_download_progress">%1$s · %2$d%%</string>

@@ -1384,7 +1384,7 @@
     <string name="tints">淡色</string>
     <string name="selected_color">已選取顏色</string>
     <string name="color_info">顏色資訊</string>
-    <string name="color_mixing">顏色混合</string>
+    <string name="color_mixing">混合</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">開啟動態色彩時無法使用莫內取色</string>
     <string name="target_lut_image">目標 LUT 圖片</string>
     <string name="amatorka">Amatorka</string>
@@ -2031,8 +2031,8 @@
     <string name="sticker_ai_empty">先描述貼紙內容</string>
     <string name="sticker_ai_generating">生成中…</string>
     <string name="download_started">開始下載</string>
-    <string name="color_info_tab">顏色資訊</string>
-    <string name="color_shading_tab">色彩陰影</string>
+    <string name="color_info_tab">資訊</string>
+    <string name="color_shading_tab">陰影</string>
     <string name="pick_color_title">圖片取色器</string>
     <string name="pick_color_empty_title">還沒有圖片</string>
     <string name="pick_color_empty_desc">選擇一張圖片開始取色</string>

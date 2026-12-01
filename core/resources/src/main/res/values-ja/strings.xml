@@ -1375,7 +1375,7 @@
     <string name="tints">ティント</string>
     <string name="selected_color">選択中の色</string>
     <string name="color_info">カラー情報</string>
-    <string name="color_mixing">色の混合</string>
+    <string name="color_mixing">混合</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">ダイナミックカラーが有効な間はMonetを使用できません</string>
     <string name="target_lut_image">ターゲットLUT画像</string>
     <string name="amatorka">アマトルカ</string>
@@ -2037,8 +2037,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">ダウンロードを開始しました</string>
-    <string name="color_info_tab">カラー情報</string>
-    <string name="color_shading_tab">カラーシェーディング</string>
+    <string name="color_info_tab">情報</string>
+    <string name="color_shading_tab">陰影</string>
     <string name="pick_color_title">画像カラーピッカー</string>
     <string name="pick_color_empty_title">画像がまだありません</string>
     <string name="pick_color_empty_desc">画像を選択して色の取得を始めましょう</string>

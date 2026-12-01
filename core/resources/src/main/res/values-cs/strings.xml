@@ -992,7 +992,7 @@
     <string name="collage_type">Druh koláže</string>
     <string name="color_shading">Stínování barev</string>
     <string name="shades">Odstíny</string>
-    <string name="color_mixing">Míchání barev</string>
+    <string name="color_mixing">Míchání</string>
     <string name="color_info">Informace o barvě</string>
     <string name="selected_color">Vybraná barva</string>
     <string name="color_to_mix">Barva k míchání</string>
@@ -1033,7 +1033,7 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">Stahování zahájeno</string>
-    <string name="color_info_tab">Info o barvě</string>
+    <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Stínování</string>
     <string name="background_downloading">Stahování</string>
     <string name="background_download_count">%1$d souborů</string>

@@ -1313,7 +1313,7 @@
     <string name="tints">Відтінки</string>
     <string name="tones">Тони</string>
     <string name="shades">Відтінки\'</string>
-    <string name="color_mixing">Змішування кольорів</string>
+    <string name="color_mixing">Змішування</string>
     <string name="color_info">Інформація про колір</string>
     <string name="selected_color">Вибраний колір</string>
     <string name="color_to_mix">Колір для змішування</string>
@@ -1844,7 +1844,7 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">Завантаження розпочато</string>
-    <string name="color_info_tab">Інфо про колір</string>
+    <string name="color_info_tab">Інфо</string>
     <string name="color_shading_tab">Затінення</string>
     <string name="background_downloading">Завантаження</string>
     <string name="background_download_count">%1$d файлів</string>

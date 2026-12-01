@@ -1376,7 +1376,7 @@
     <string name="tints">Tint</string>
     <string name="selected_color">Warna terpilih</string>
     <string name="color_info">Info warna</string>
-    <string name="color_mixing">Pencampuran warna</string>
+    <string name="color_mixing">Campuran</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Tidak dapat menggunakan Monet saat warna dinamis aktif</string>
     <string name="target_lut_image">Gambar LUT target</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,8 +2038,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Unduhan dimulai</string>
-    <string name="color_info_tab">Info warna</string>
-    <string name="color_shading_tab">Pewarnaan warna</string>
+    <string name="color_info_tab">Info</string>
+    <string name="color_shading_tab">Bayangan</string>
     <string name="pick_color_title">Pemilih warna gambar</string>
     <string name="pick_color_empty_title">Belum ada gambar</string>
     <string name="pick_color_empty_desc">Pilih gambar untuk mulai memilih warna</string>

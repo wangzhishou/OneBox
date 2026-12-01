@@ -845,8 +845,8 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">چۈشۈرۈش باشلاندى</string>
-    <string name="color_info_tab">رەڭ ئۇچۇرى</string>
-    <string name="color_shading_tab">رەڭ سايىسى</string>
+    <string name="color_info_tab">ئۇچۇر</string>
+    <string name="color_shading_tab">سايە</string>
     <string name="background_downloading">چۈشۈرۈۋاتىدۇ</string>
     <string name="background_download_count">%1$d ھۆججەت</string>
     <string name="background_download_progress">%1$s · %2$d%%</string>

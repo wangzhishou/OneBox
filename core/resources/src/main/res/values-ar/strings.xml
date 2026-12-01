@@ -1390,7 +1390,7 @@
     <string name="tints">ألوان فاتحة</string>
     <string name="selected_color">اللون المحدد</string>
     <string name="color_info">معلومات اللون</string>
-    <string name="color_mixing">مزج الألوان</string>
+    <string name="color_mixing">مزج</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">لا يمكن استخدام Monet مع تفعيل الألوان الديناميكية</string>
     <string name="target_lut_image">صورة LUT الهدف</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,8 +2038,8 @@
     <string name="sticker_ai_empty">صف الملصق أولًا</string>
     <string name="sticker_ai_generating">جارٍ التوليد…</string>
     <string name="download_started">بدأ التنزيل</string>
-    <string name="color_info_tab">معلومات اللون</string>
-    <string name="color_shading_tab">تظليل اللون</string>
+    <string name="color_info_tab">معلومات</string>
+    <string name="color_shading_tab">تظليل</string>
     <string name="pick_color_title">منتقي ألوان الصور</string>
     <string name="pick_color_empty_title">لا توجد صورة بعد</string>
     <string name="pick_color_empty_desc">اختر صورة لبدء انتقاء الألوان</string>
@@ -2068,7 +2068,7 @@
     <string name="backup_center">النسخ الاحتياطي والاستعادة</string>
     <string name="backup_center_sub">احتفظ بنسخة احتياطية من بياناتك على وحدة التخزين السحابية الخاصة بك</string>
 
-    <string name="palette_tab">لوحات الألوان</string>
+    <string name="palette_tab">لوحات</string>
     <string name="my_palettes">لوحاتي</string>
     <string name="palette_new">لوحة ألوان جديدة</string>
     <string name="palette_rename">إعادة تسمية لوحة الألوان</string>

@@ -1375,7 +1375,7 @@
     <string name="tints">Açık tonlar</string>
     <string name="selected_color">Seçilen renk</string>
     <string name="color_info">Renk bilgisi</string>
-    <string name="color_mixing">Renk karıştırma</string>
+    <string name="color_mixing">Karışım</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Dinamik renkler etkinken Monet kullanılamaz</string>
     <string name="target_lut_image">Hedef LUT görüntüsü</string>
     <string name="amatorka">Amatör</string>
@@ -2037,8 +2037,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">İndirme başlatıldı</string>
-    <string name="color_info_tab">Renk bilgisi</string>
-    <string name="color_shading_tab">Renk gölgeleme</string>
+    <string name="color_info_tab">Bilgi</string>
+    <string name="color_shading_tab">Gölge</string>
     <string name="pick_color_title">Görsel renk seçici</string>
     <string name="pick_color_empty_title">Henüz görsel yok</string>
     <string name="pick_color_empty_desc">Renk seçmeye başlamak için bir görsel seçin</string>

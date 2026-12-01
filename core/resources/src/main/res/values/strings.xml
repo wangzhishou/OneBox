@@ -1423,7 +1423,8 @@
     <string name="tints">Tints</string>
     <string name="selected_color">Selected color</string>
     <string name="color_info">Color info</string>
-    <string name="color_mixing">Color mixing</string>
+    <!-- 色彩工具底栏 tab，保持短词 -->
+    <string name="color_mixing">Mixing</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Cannot use Monet while dynamic colors are enabled</string>
     <string name="target_lut_image">Target LUT image</string>
     <string name="amatorka">Amatorka</string>
@@ -2071,8 +2072,9 @@
     <string name="sticker_ai_points_hint">Each generation costs %1$d points</string>
     <string name="sticker_ai_empty">Describe the sticker first</string>
     <string name="sticker_ai_generating">Generating…</string>
-    <string name="color_info_tab">Color info</string>
-    <string name="color_shading_tab">Color shading</string>
+    <!-- 色彩工具底栏五个 tab 并排，只放短词，长句会被省略号截断 -->
+    <string name="color_info_tab">Info</string>
+    <string name="color_shading_tab">Shading</string>
     <string name="pick_color_pan_mode">Pan and zoom</string>
 
     <string name="backup_center">Backup &amp; Restore</string>

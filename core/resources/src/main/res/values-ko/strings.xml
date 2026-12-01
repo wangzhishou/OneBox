@@ -1374,7 +1374,7 @@
     <string name="tints">틴트</string>
     <string name="selected_color">선택한 색상</string>
     <string name="color_info">색상 정보</string>
-    <string name="color_mixing">색상 혼합</string>
+    <string name="color_mixing">혼합</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">동적 색상이 활성화된 동안에는 Monet을 사용할 수 없습니다</string>
     <string name="target_lut_image">대상 LUT 이미지</string>
     <string name="amatorka">아마토르카</string>
@@ -2036,8 +2036,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">다운로드 시작됨</string>
-    <string name="color_info_tab">색상 정보</string>
-    <string name="color_shading_tab">색상 음영</string>
+    <string name="color_info_tab">정보</string>
+    <string name="color_shading_tab">음영</string>
     <string name="pick_color_title">이미지 색상 추출기</string>
     <string name="pick_color_empty_title">아직 이미지가 없습니다</string>
     <string name="pick_color_empty_desc">색상 추출을 시작하려면 이미지를 선택하세요</string>

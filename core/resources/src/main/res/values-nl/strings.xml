@@ -1304,7 +1304,7 @@
     <string name="harmony_analogous_complementary">Analoog + Complementair</string>
     <string name="tints">Tinten</string>
     <string name="tones">Tonen</string>
-    <string name="color_mixing">Kleurmenging</string>
+    <string name="color_mixing">Mengen</string>
     <string name="color_info">Kleurinformatie</string>
     <string name="selected_color">Geselecteerde kleur</string>
     <string name="color_to_mix">Kleur om te mengen</string>
@@ -1626,8 +1626,8 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">Download gestart</string>
-    <string name="color_info_tab">Kleurinfo</string>
-    <string name="color_shading_tab">Kleurtint</string>
+    <string name="color_info_tab">Info</string>
+    <string name="color_shading_tab">Tint</string>
     <string name="background_downloading">Downloaden</string>
     <string name="background_download_count">%1$d bestanden</string>
     <string name="background_download_progress">%1$s · %2$d%%</string>

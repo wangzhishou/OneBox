@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
 import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
@@ -209,7 +210,9 @@ fun ColorToolsContent(
             )
         )
     }
-    val navStyle = remember { BottomNavigationBarStyle(tabHorizontalPadding = 8.dp) }
+    // 五个 tab 均分一行。文案已收成短词，再把字号降到 labelSmall、字距归零，避免省略号
+    val tabLabelStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)
+    val navStyle = remember { BottomNavigationBarStyle(tabHorizontalPadding = 4.dp) }
 
     BaseScreen(
         title = stringResource(CoreR.string.color_tools),
@@ -311,7 +314,7 @@ fun ColorToolsContent(
                 selectedTab = ColorToolTab.valueOf(item.id)
             },
             modifier = Modifier.fillMaxWidth(),
-            tabTextStyle = MaterialTheme.typography.labelMedium,
+            tabTextStyle = tabLabelStyle,
             style = navStyle
         )
     }

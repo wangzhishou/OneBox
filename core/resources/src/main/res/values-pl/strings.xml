@@ -1218,7 +1218,7 @@
     <string name="add_favorites">Dodaj do ulubionych</string>
     <string name="shades">Odcienie</string>
     <string name="tints">Barwy</string>
-    <string name="color_mixing">Łączenie kolorów</string>
+    <string name="color_mixing">Mieszanie</string>
     <string name="lut512x512">512x512 2D LUT</string>
     <string name="golden_forest">Złoty las</string>
     <string name="greenish">Zielonkawy</string>
@@ -1826,7 +1826,7 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">Rozpoczęto pobieranie</string>
-    <string name="color_info_tab">Info o kolorze</string>
+    <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Cieniowanie</string>
     <string name="background_downloading">Pobieranie</string>
     <string name="background_download_count">%1$d plików</string>

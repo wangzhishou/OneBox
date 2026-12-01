@@ -1376,7 +1376,7 @@
     <string name="tints">Matizes</string>
     <string name="selected_color">Cor selecionada</string>
     <string name="color_info">Informações da cor</string>
-    <string name="color_mixing">Mistura de cores</string>
+    <string name="color_mixing">Mistura</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Não é possível usar Monet enquanto as cores dinâmicas estiverem ativadas</string>
     <string name="target_lut_image">Imagem LUT de destino</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,8 +2038,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Download iniciado</string>
-    <string name="color_info_tab">Info da cor</string>
-    <string name="color_shading_tab">Sombreamento</string>
+    <string name="color_info_tab">Info</string>
+    <string name="color_shading_tab">Sombra</string>
     <string name="pick_color_title">Seletor de cor de imagem</string>
     <string name="pick_color_empty_title">Ainda não há imagem</string>
     <string name="pick_color_empty_desc">Escolha uma imagem para começar a extrair cores</string>

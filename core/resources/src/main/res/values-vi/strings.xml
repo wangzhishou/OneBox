@@ -1392,7 +1392,7 @@
     <string name="tints">Nhạt</string>
     <string name="selected_color">Màu đã chọn</string>
     <string name="color_info">Thông tin màu</string>
-    <string name="color_mixing">Pha trộn màu</string>
+    <string name="color_mixing">Pha</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Không thể sử dụng lấy màu Monet khi bật màu động</string>
     <string name="target_lut_image">Ảnh LUT mục tiêu</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,8 +2038,8 @@
     <string name="sticker_ai_empty">Hãy mô tả nội dung nhãn dán trước</string>
     <string name="sticker_ai_generating">Đang tạo…</string>
     <string name="download_started">Đã bắt đầu tải xuống</string>
-    <string name="color_info_tab">Thông tin màu</string>
-    <string name="color_shading_tab">Đổ bóng màu</string>
+    <string name="color_info_tab">Thông tin</string>
+    <string name="color_shading_tab">Đổ bóng</string>
     <string name="pick_color_title">Trình chọn màu ảnh</string>
     <string name="pick_color_empty_title">Chưa có ảnh</string>
     <string name="pick_color_empty_desc">Chọn một ảnh để bắt đầu lấy màu</string>
@@ -2068,7 +2068,7 @@
     <string name="backup_center">Sao lưu và khôi phục</string>
     <string name="backup_center_sub">Sao lưu dữ liệu lên ổ đĩa đám mây của riêng bạn</string>
 
-    <string name="palette_tab">Bảng màu</string>
+    <string name="palette_tab">Bảng</string>
     <string name="my_palettes">Bảng màu của tôi</string>
     <string name="palette_new">Bảng màu mới</string>
     <string name="palette_rename">Đổi tên bảng màu</string>

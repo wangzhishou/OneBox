@@ -1376,7 +1376,7 @@
     <string name="tints">टिंट्स</string>
     <string name="selected_color">चयनित रंग</string>
     <string name="color_info">रंग जानकारी</string>
-    <string name="color_mixing">रंग मिश्रण</string>
+    <string name="color_mixing">मिश्रण</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">डायनामिक रंग सक्षम होने पर मोनेट का उपयोग नहीं किया जा सकता</string>
     <string name="target_lut_image">लक्ष्य LUT छवि</string>
     <string name="amatorka">अमाटोर्का</string>
@@ -2038,8 +2038,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">डाउनलोड शुरू हुआ</string>
-    <string name="color_info_tab">रंग जानकारी</string>
-    <string name="color_shading_tab">रंग छायांकन</string>
+    <string name="color_info_tab">जानकारी</string>
+    <string name="color_shading_tab">छाया</string>
     <string name="pick_color_title">इमेज रंग चयनकर्ता</string>
     <string name="pick_color_empty_title">अभी कोई इमेज नहीं</string>
     <string name="pick_color_empty_desc">रंग चुनना शुरू करने के लिए एक इमेज चुनें</string>

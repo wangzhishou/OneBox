@@ -1423,7 +1423,7 @@
     <string name="tints">淡色</string>
     <string name="selected_color">已选择颜色</string>
     <string name="color_info">颜色信息</string>
-    <string name="color_mixing">颜色混合</string>
+    <string name="color_mixing">混合</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">开启动态色彩时无法使用莫奈取色</string>
     <string name="target_lut_image">目标 LUT 图片</string>
     <string name="amatorka">Amatorka</string>
@@ -2071,8 +2071,8 @@
     <string name="sticker_ai_points_hint">每次生成消耗 %1$d 积分</string>
     <string name="sticker_ai_empty">先描述贴纸内容</string>
     <string name="sticker_ai_generating">生成中…</string>
-    <string name="color_info_tab">颜色信息</string>
-    <string name="color_shading_tab">色彩阴影</string>
+    <string name="color_info_tab">信息</string>
+    <string name="color_shading_tab">阴影</string>
     <string name="pick_color_pan_mode">拖动与缩放</string>
 
     <string name="backup_center">备份与恢复</string>

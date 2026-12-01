@@ -1376,7 +1376,7 @@
     <string name="tints">Tönungen</string>
     <string name="selected_color">Ausgewählte Farbe</string>
     <string name="color_info">Farbinformationen</string>
-    <string name="color_mixing">Farbmischung</string>
+    <string name="color_mixing">Mischung</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">Monet kann nicht verwendet werden, während dynamische Farben aktiviert sind</string>
     <string name="target_lut_image">Ziel-LUT-Bild</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,8 +2038,8 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Download gestartet</string>
-    <string name="color_info_tab">Farbinfo</string>
-    <string name="color_shading_tab">Farbabstufung</string>
+    <string name="color_info_tab">Info</string>
+    <string name="color_shading_tab">Abstufung</string>
     <string name="pick_color_title">Bild-Farbwähler</string>
     <string name="pick_color_empty_title">Noch kein Bild</string>
     <string name="pick_color_empty_desc">Wähle ein Bild aus, um Farben zu entnehmen</string>

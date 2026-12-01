@@ -835,7 +835,7 @@
     <string name="clahe_jzazbz">கிளாஏ Jzazbz</string>
     <string name="tones">டோன்கள்</string>
     <string name="shades">நிழல்கள்</string>
-    <string name="color_mixing">வண்ண கலவை</string>
+    <string name="color_mixing">கலவை</string>
     <string name="lut">Lut</string>
     <string name="save_empty_lut">நடுநிலை LUT படத்தைப் பெறுங்கள்</string>
     <string name="target_image">இலக்கு படம்</string>
@@ -1787,8 +1787,8 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">பதிவிறக்கம் தொடங்கியது</string>
-    <string name="color_info_tab">வண்ண தகவல்</string>
-    <string name="color_shading_tab">வண்ண நிழல்</string>
+    <string name="color_info_tab">தகவல்</string>
+    <string name="color_shading_tab">நிழல்</string>
     <string name="background_downloading">பதிவிறக்குகிறது</string>
     <string name="background_download_count">%1$d கோப்புகள்</string>
     <string name="background_download_progress">%1$s · %2$d%%</string>

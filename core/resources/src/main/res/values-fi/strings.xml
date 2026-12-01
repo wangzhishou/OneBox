@@ -498,7 +498,7 @@
     <string name="app_developer">Malik Mukhametzyanov</string>
     <string name="app_developer_nick">T8RIN</string>
     <string name="download_started">Lataus aloitettu</string>
-    <string name="color_info_tab">Väritiedot</string>
+    <string name="color_info_tab">Tiedot</string>
     <string name="color_shading_tab">Sävytys</string>
     <string name="background_downloading">Ladataan</string>
     <string name="background_download_count">%1$d tiedostoa</string>

@@ -1376,7 +1376,7 @@
     <string name="tints">Tintes</string>
     <string name="selected_color">Color seleccionado</string>
     <string name="color_info">Información del color</string>
-    <string name="color_mixing">Mezcla de colores</string>
+    <string name="color_mixing">Mezcla</string>
     <string name="cannot_use_monet_while_dynamic_colors_applied">No se puede usar Monet mientras los colores dinámicos estén activados</string>
     <string name="target_lut_image">Imagen LUT objetivo</string>
     <string name="amatorka">Amatorka</string>
@@ -2038,7 +2038,7 @@
     <string name="font_noto_sans_jp">Noto Sans JP</string>
     <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Descarga iniciada</string>
-    <string name="color_info_tab">Info de color</string>
+    <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Sombreado</string>
     <string name="pick_color_title">Selector de color de imagen</string>
     <string name="pick_color_empty_title">Aún no hay imagen</string>
