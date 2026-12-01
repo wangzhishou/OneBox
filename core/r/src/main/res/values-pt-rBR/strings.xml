@@ -2213,7 +2213,15 @@
     <string name="clear_space_tier_user_data">Dados do usuário (Protegidos)</string>
     <string name="clear_space_protected_badge">Protegido</string>
     <string name="clear_space_file_count_format">%1$d arquivos</string>
-    <string name="clear_space_extra_system_cache">Cache de sistema, imagem e web</string>
+    <string name="clear_space_action_browse">Ver arquivos</string>
+    <string name="clear_space_bucket_coil">Cache de imagens em disco</string>
+    <string name="clear_space_bucket_webview">Cache de recursos da web</string>
+    <string name="clear_space_bucket_http">Cache de rede</string>
+    <string name="clear_space_bucket_image_compressed">Cache de imagens compactadas</string>
+    <string name="clear_space_bucket_camera_watermark">Temporários de marca d\'água</string>
+    <string name="clear_space_bucket_ui_automation">Cache de capturas de automação</string>
+    <string name="clear_space_bucket_code">Cache de código compilado</string>
+    <string name="clear_space_bucket_loose">Arquivos temporários soltos</string>
     <string name="clear_space_dir_tts_cache">Cache de áudio TTS</string>
     <string name="clear_space_dir_image_cache">Cache de imagens</string>
     <string name="clear_space_dir_logs">Logs de execução</string>

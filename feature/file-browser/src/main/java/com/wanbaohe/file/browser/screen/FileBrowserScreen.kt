@@ -1155,12 +1155,15 @@ private fun NavigationToolbar(
 
 private fun isAppOwnedPath(context: Context, uri: Uri?): Boolean {
     val path = uri?.takeIf { it.scheme == "file" }?.path ?: return false
-    val own = listOfNotNull(
-        context.getExternalFilesDir(null)?.path,
-        context.filesDir?.path,
-        context.cacheDir?.path
-    )
-    return own.any { path == it || path.startsWith("$it/") }
+    val own = buildList {
+        context.getExternalFilesDir(null)?.path?.let(::add)
+        context.filesDir?.path?.let(::add)
+        context.noBackupFilesDir?.path?.let(::add)
+        context.cacheDir?.path?.let(::add)
+        context.codeCacheDir?.path?.let(::add)
+        context.externalCacheDirs?.forEach { dir -> dir?.path?.let(::add) }
+    }
+    return own.any { root -> path == root || path.startsWith("$root/") }
 }
 
 private fun initialFolderUri(context: Context, uri: Uri?): Uri? {

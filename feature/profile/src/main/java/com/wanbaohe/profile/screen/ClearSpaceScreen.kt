@@ -26,10 +26,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +43,15 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposurePlus1
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.base.ui.ConfirmDialog
 import com.wanbaohe.core.storage.StorageTier
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
 import com.wanbaohe.core.ui.widget.other.ToastDuration
 import com.wanbaohe.profile.clearspace.component.ClearSpaceComponent
 import com.wanbaohe.profile.clearspace.model.ClearSpaceTab
@@ -57,14 +59,15 @@ import com.wanbaohe.profile.clearspace.model.PhotoCategory
 import com.wanbaohe.profile.clearspace.model.PhotoSlimResult
 import com.wanbaohe.profile.clearspace.ui.PhotoSelectionActionBar
 import com.wanbaohe.profile.clearspace.ui.appStorageItems
+import com.wanbaohe.profile.clearspace.ui.bucketLabel
 import com.wanbaohe.profile.clearspace.ui.directoryLabel
 import com.wanbaohe.profile.clearspace.ui.photoCleanerItems
 import kotlinx.coroutines.launch
 
 /**
- * 独立的「存储空间清理」页：
- * - 应用存储 Tab：基于 `AppStorageRegistry` 展示设备空间概览、按四层分区统计与按项安全清理。
- * - 相册瘦身 Tab：离线扫描重复连拍、超大原图与截屏，支持 WebP 无损感瘦身与系统 30 天回收站。
+ * 独立的「存储空间清理」页，底部切换两个 Tab：
+ * - 应用存储：设备空间概览、按分区统计；缓存按目录拆开，点一行进文件浏览器。
+ * - 相册瘦身：离线扫描重复连拍、超大原图与截屏，支持 WebP 无损感瘦身与系统 30 天回收站。
  */
 @Composable
 fun ClearSpaceScreen(
@@ -186,33 +189,39 @@ fun ClearSpaceScreen(
         )
     }
 
+    val pendingBucket = state.pendingConfirmBucketId?.let { bucketId ->
+        state.appSnapshot?.cacheBuckets?.firstOrNull { it.id == bucketId }
+    }
+    if (pendingBucket != null) {
+        val visible = remember(pendingBucket.id) { mutableStateOf(true) }
+        val label = bucketLabel(pendingBucket)
+        ConfirmDialog(
+            title = stringResource(R.string.clear_space_confirm_dir_title, label),
+            message = stringResource(R.string.clear_space_confirm_dir_message),
+            confirmButtonText = stringResource(id = R.string.button_confirm),
+            dismissButtonText = stringResource(id = R.string.button_cancel),
+            onConfirm = {
+                component.confirmClearBucket { freed ->
+                    val text = if (freed > 0L) {
+                        appContext.getString(R.string.clear_space_toast_freed, humanFileSize(freed))
+                    } else {
+                        appContext.getString(R.string.clear_space_toast_nothing_to_clear)
+                    }
+                    showToast(text)
+                }
+            },
+            onDismiss = component::dismissConfirmDialog,
+            showDialog = visible,
+        )
+    }
+
     BaseScreen(
         modifier = modifier,
         title = stringResource(R.string.clear_space_title),
         onGoBack = component.onGoBack,
+        showNavigationBarsPadding = false,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // 顶部两栏切换（应用存储 / 相册瘦身）
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                GlassFilterChip(
-                    selected = state.selectedTab == ClearSpaceTab.APP_STORAGE,
-                    onClick = { component.selectTab(ClearSpaceTab.APP_STORAGE) },
-                    glassBorderWidth = 0.dp,
-                    label = { Text(stringResource(R.string.clear_space_tab_app)) },
-                )
-                GlassFilterChip(
-                    selected = state.selectedTab == ClearSpaceTab.PHOTO_CLEANER,
-                    onClick = { component.selectTab(ClearSpaceTab.PHOTO_CLEANER) },
-                    glassBorderWidth = 0.dp,
-                    label = { Text(stringResource(R.string.clear_space_tab_photos)) },
-                )
-            }
-
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -229,6 +238,9 @@ fun ClearSpaceScreen(
                             onClearAllCaches = component::requestConfirmAllCaches,
                             onClearDirectory = component::requestConfirmDirectory,
                             onClearTier = component::requestConfirmTier,
+                            onClearBucket = component::requestConfirmBucket,
+                            onOpenDirectory = component::openStorageDirectory,
+                            onOpenBucket = component::openCacheBucket,
                             onOpenLocalModels = component::openLocalModelManagement,
                         )
                     }
@@ -286,6 +298,30 @@ fun ClearSpaceScreen(
                     },
                 )
             }
+
+            BottomNavigationBar(
+                items = listOf(
+                    BottomNavItem(
+                        id = ClearSpaceTab.APP_STORAGE.name,
+                        label = stringResource(R.string.clear_space_tab_app),
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage,
+                    ),
+                    BottomNavItem(
+                        id = ClearSpaceTab.PHOTO_CLEANER.name,
+                        label = stringResource(R.string.clear_space_tab_photos),
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
+                    ),
+                ),
+                selectedItemId = state.selectedTab.name,
+                onItemClick = { item ->
+                    when (item.id) {
+                        ClearSpaceTab.APP_STORAGE.name -> component.selectTab(ClearSpaceTab.APP_STORAGE)
+                        ClearSpaceTab.PHOTO_CLEANER.name -> component.selectTab(ClearSpaceTab.PHOTO_CLEANER)
+                    }
+                },
+                navigationBarsPadding = true,
+                style = BottomNavigationBarStyle(tabMaxWidth = 168.dp),
+            )
         }
     }
 }

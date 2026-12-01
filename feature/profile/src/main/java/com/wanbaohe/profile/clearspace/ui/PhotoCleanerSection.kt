@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,9 +54,10 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
@@ -467,13 +469,11 @@ private fun DuplicateThumbTile(
                 )
             }
         }
-        GlassCheckbox(
-            checked = selected,
-            onCheckedChange = null,
-            glassBorderWidth = 0.dp,
+        PhotoSelectCheck(
+            selected = selected,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(4.dp),
+                .padding(6.dp),
         )
     }
 }
@@ -541,13 +541,32 @@ private fun PhotoListRowCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            GlassCheckbox(
-                checked = selected,
-                onCheckedChange = null,
-                glassBorderWidth = 0.dp,
-            )
+            PhotoSelectCheck(selected = selected)
         }
     }
+}
+
+/**
+ * 与待办任务行同一套勾选图标：未选 [LineCheckBoxBlank]，选中 [CheckCircle]。
+ * 点击由外层卡片处理，这里只负责样子。
+ */
+@Composable
+private fun PhotoSelectCheck(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        imageVector = if (selected) {
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle
+        } else {
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckBoxBlank
+        },
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(
+            alpha = if (selected) 1f else 0.68f,
+        ),
+        modifier = modifier.size(18.dp),
+    )
 }
 
 @Composable

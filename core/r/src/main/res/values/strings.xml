@@ -2406,7 +2406,15 @@
     <string name="clear_space_tier_user_data">User Data (Protected)</string>
     <string name="clear_space_protected_badge">Protected</string>
     <string name="clear_space_file_count_format">%1$d files</string>
-    <string name="clear_space_extra_system_cache">System, Image &amp; Web Cache</string>
+    <string name="clear_space_action_browse">View files</string>
+    <string name="clear_space_bucket_coil">Image Disk Cache</string>
+    <string name="clear_space_bucket_webview">Web Resource Cache</string>
+    <string name="clear_space_bucket_http">Network Cache</string>
+    <string name="clear_space_bucket_image_compressed">Compressed Image Cache</string>
+    <string name="clear_space_bucket_camera_watermark">Camera Watermark Temp Files</string>
+    <string name="clear_space_bucket_ui_automation">Automation Screenshot Cache</string>
+    <string name="clear_space_bucket_code">Compiled Code Cache</string>
+    <string name="clear_space_bucket_loose">Loose Temp Files</string>
     <string name="clear_space_dir_tts_cache">TTS Audio Cache</string>
     <string name="clear_space_dir_image_cache">Image Cache</string>
     <string name="clear_space_dir_logs">Runtime Logs</string>

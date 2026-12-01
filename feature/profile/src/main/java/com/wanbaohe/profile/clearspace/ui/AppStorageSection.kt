@@ -19,6 +19,7 @@
 
 package com.wanbaohe.profile.clearspace.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,10 +40,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.wanbaohe.core.storage.StorageDirectory
@@ -56,6 +59,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.profile.clearspace.model.AppStorageSnapshot
+import com.wanbaohe.profile.clearspace.model.CacheBucket
+import com.wanbaohe.profile.clearspace.model.CacheBucketKind
 
 internal fun LazyListScope.appStorageItems(
     snapshot: AppStorageSnapshot?,
@@ -64,6 +69,9 @@ internal fun LazyListScope.appStorageItems(
     onClearAllCaches: () -> Unit,
     onClearDirectory: (StorageDirectory) -> Unit,
     onClearTier: (StorageTier) -> Unit,
+    onClearBucket: (String) -> Unit,
+    onOpenDirectory: (StorageDirectory) -> Unit,
+    onOpenBucket: (String) -> Unit,
     onOpenLocalModels: () -> Unit,
 ) {
     item(key = "device_overview", contentType = "overview") {
@@ -77,9 +85,12 @@ internal fun LazyListScope.appStorageItems(
 
     if (snapshot == null) return
 
-    val cacheDetails = snapshot.breakdown.details
-        .filter { it.directory.tier == StorageTier.CACHE && it.bytes > 0L }
-        .sortedByDescending { it.bytes }
+    val cacheRows = buildList {
+        snapshot.breakdown.details
+            .filter { it.directory.tier == StorageTier.CACHE && it.bytes > 0L }
+            .forEach { add(CacheRow.Registered(it)) }
+        snapshot.cacheBuckets.forEach { add(CacheRow.Extra(it)) }
+    }.sortedByDescending { it.bytes }
     val resourceDetails = snapshot.breakdown.details
         .filter { it.directory.tier == StorageTier.RESOURCES && it.bytes > 0L }
         .sortedByDescending { it.bytes }
@@ -97,29 +108,29 @@ internal fun LazyListScope.appStorageItems(
         )
     }
 
-    if (snapshot.extraSystemCacheBytes > 0L) {
-        item(key = "extra_sys_cache", contentType = "storage_row") {
-            StorageItemRow(
-                title = stringResource(R.string.clear_space_extra_system_cache),
-                subtitle = null,
-                bytes = snapshot.extraSystemCacheBytes,
+    items(
+        items = cacheRows,
+        key = { it.key },
+        contentType = { "storage_row" },
+    ) { row ->
+        when (row) {
+            is CacheRow.Registered -> StorageDirectoryRow(
+                item = row.usage,
+                isBusy = clearingKey == row.usage.directory.name || clearingKey == "all_caches",
+                onClear = { onClearDirectory(row.usage.directory) },
+                onOpen = { onOpenDirectory(row.usage.directory) },
+            )
+
+            is CacheRow.Extra -> StorageItemRow(
+                title = bucketLabel(row.bucket),
+                subtitle = stringResource(R.string.clear_space_file_count_format, row.bucket.fileCount),
+                bytes = row.bucket.bytes,
                 isClearable = true,
-                isBusy = clearingKey == "all_caches",
-                onClear = onClearAllCaches,
+                isBusy = clearingKey == row.bucket.id || clearingKey == "all_caches" || clearingKey == StorageTier.CACHE.name,
+                onClear = { onClearBucket(row.bucket.id) },
+                onOpen = { onOpenBucket(row.bucket.id) },
             )
         }
-    }
-
-    items(
-        items = cacheDetails,
-        key = { "dir_${it.directory.name}" },
-        contentType = { "storage_row" },
-    ) { item ->
-        StorageDirectoryRow(
-            item = item,
-            isBusy = clearingKey == item.directory.name || clearingKey == "all_caches",
-            onClear = { onClearDirectory(item.directory) },
-        )
     }
 
     if (resourceDetails.isNotEmpty()) {
@@ -141,6 +152,7 @@ internal fun LazyListScope.appStorageItems(
                 item = item,
                 isBusy = clearingKey == item.directory.name || clearingKey == StorageTier.RESOURCES.name,
                 onClear = { onClearDirectory(item.directory) },
+                onOpen = { onOpenDirectory(item.directory) },
             )
         }
     }
@@ -164,6 +176,7 @@ internal fun LazyListScope.appStorageItems(
                 item = item,
                 isBusy = clearingKey == item.directory.name,
                 onClear = { onClearDirectory(item.directory) },
+                onOpen = { onOpenDirectory(item.directory) },
             )
         }
     }
@@ -323,6 +336,7 @@ private fun StorageDirectoryRow(
     item: StorageDirectoryUsage,
     isBusy: Boolean,
     onClear: () -> Unit,
+    onOpen: () -> Unit,
 ) {
     StorageItemRow(
         title = directoryLabel(item.directory),
@@ -331,6 +345,7 @@ private fun StorageDirectoryRow(
         isClearable = item.directory.tier.isClearableByCleaner,
         isBusy = isBusy,
         onClear = onClear,
+        onOpen = onOpen,
     )
 }
 
@@ -342,6 +357,7 @@ private fun StorageItemRow(
     isClearable: Boolean,
     isBusy: Boolean,
     onClear: () -> Unit,
+    onOpen: () -> Unit,
 ) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -356,34 +372,48 @@ private fun StorageItemRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(role = Role.Button, onClick = onOpen),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (!subtitle.isNullOrBlank()) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = humanFileSize(bytes),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
+                    contentDescription = stringResource(R.string.clear_space_action_browse),
+                    modifier = Modifier
+                        .padding(start = 2.dp)
+                        .size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = humanFileSize(bytes),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             if (isClearable) {
                 Spacer(modifier = Modifier.width(10.dp))
                 GlassTonalButton(
@@ -489,4 +519,32 @@ internal fun directoryLabel(directory: StorageDirectory): String = when (directo
     StorageDirectory.CUTOUT_MODELS -> stringResource(R.string.clear_space_dir_cutout_models)
     StorageDirectory.XIANGQI_WEIGHTS -> stringResource(R.string.clear_space_dir_xiangqi_weights)
     else -> directory.relativePath
+}
+
+@Composable
+internal fun bucketLabel(bucket: CacheBucket): String = when (bucket.kind) {
+    CacheBucketKind.COIL -> stringResource(R.string.clear_space_bucket_coil)
+    CacheBucketKind.WEBVIEW -> stringResource(R.string.clear_space_bucket_webview)
+    CacheBucketKind.HTTP -> stringResource(R.string.clear_space_bucket_http)
+    CacheBucketKind.IMAGE_COMPRESSED -> stringResource(R.string.clear_space_bucket_image_compressed)
+    CacheBucketKind.CAMERA_WATERMARK -> stringResource(R.string.clear_space_bucket_camera_watermark)
+    CacheBucketKind.UI_AUTOMATION -> stringResource(R.string.clear_space_bucket_ui_automation)
+    CacheBucketKind.CODE_CACHE -> stringResource(R.string.clear_space_bucket_code)
+    CacheBucketKind.LOOSE_FILES -> stringResource(R.string.clear_space_bucket_loose)
+    CacheBucketKind.OTHER -> bucket.rawName.orEmpty()
+}
+
+private sealed interface CacheRow {
+    val bytes: Long
+    val key: String
+
+    data class Registered(val usage: StorageDirectoryUsage) : CacheRow {
+        override val bytes: Long = usage.bytes
+        override val key: String = "dir_${usage.directory.name}"
+    }
+
+    data class Extra(val bucket: CacheBucket) : CacheRow {
+        override val bytes: Long = bucket.bytes
+        override val key: String = "bucket_${bucket.id}"
+    }
 }

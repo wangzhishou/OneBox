@@ -2372,7 +2372,15 @@
     <string name="clear_space_tier_user_data">用户资产（受保护）</string>
     <string name="clear_space_protected_badge">受保护</string>
     <string name="clear_space_file_count_format">%1$d 个文件</string>
-    <string name="clear_space_extra_system_cache">系统与图片/网页缓存</string>
+    <string name="clear_space_action_browse">查看文件</string>
+    <string name="clear_space_bucket_coil">图片磁盘缓存</string>
+    <string name="clear_space_bucket_webview">网页资源缓存</string>
+    <string name="clear_space_bucket_http">网络请求缓存</string>
+    <string name="clear_space_bucket_image_compressed">图片压缩缓存</string>
+    <string name="clear_space_bucket_camera_watermark">相机水印临时文件</string>
+    <string name="clear_space_bucket_ui_automation">自动化截图缓存</string>
+    <string name="clear_space_bucket_code">编译代码缓存</string>
+    <string name="clear_space_bucket_loose">散落临时文件</string>
     <string name="clear_space_dir_tts_cache">语音合成缓存</string>
     <string name="clear_space_dir_image_cache">图片处理缓存</string>
     <string name="clear_space_dir_logs">运行日志</string>

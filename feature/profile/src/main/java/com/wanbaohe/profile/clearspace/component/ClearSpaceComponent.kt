@@ -105,12 +105,19 @@ class ClearSpaceComponent @AssistedInject internal constructor(
         _uiState.update { it.copy(pendingConfirmTier = tier) }
     }
 
+    fun requestConfirmBucket(bucketId: String) {
+        val exists = _uiState.value.appSnapshot?.cacheBuckets?.any { it.id == bucketId } == true
+        if (!exists) return
+        _uiState.update { it.copy(pendingConfirmBucketId = bucketId) }
+    }
+
     fun dismissConfirmDialog() {
         _uiState.update {
             it.copy(
                 pendingConfirmAllCaches = false,
                 pendingConfirmDirectory = null,
                 pendingConfirmTier = null,
+                pendingConfirmBucketId = null,
             )
         }
     }
@@ -176,6 +183,36 @@ class ClearSpaceComponent @AssistedInject internal constructor(
 
     fun openLocalModelManagement() {
         onNavigate(Screen.LocalModelManagement)
+    }
+
+    fun openStorageDirectory(directory: StorageDirectory) {
+        val file = appSpaceCleanerService.browsableDirectory(directory) ?: return
+        onNavigate(Screen.FileBrowser(initialUri = Uri.fromFile(file)))
+    }
+
+    fun openCacheBucket(bucketId: String) {
+        val bucket = _uiState.value.appSnapshot?.cacheBuckets?.find { it.id == bucketId } ?: return
+        val file = appSpaceCleanerService.browsableBucket(bucket) ?: return
+        onNavigate(Screen.FileBrowser(initialUri = Uri.fromFile(file)))
+    }
+
+    fun confirmClearBucket(onCompleted: (freedBytes: Long) -> Unit) {
+        val bucketId = _uiState.value.pendingConfirmBucketId ?: return
+        val bucket = _uiState.value.appSnapshot?.cacheBuckets?.find { it.id == bucketId } ?: return
+        dismissConfirmDialog()
+        if (_uiState.value.clearingKey != null) return
+        componentScope.launch(ioDispatcher) {
+            _uiState.update { it.copy(clearingKey = bucket.id) }
+            val freed = runCatching { appSpaceCleanerService.clearCacheBucket(bucket) }.getOrDefault(0L)
+            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
+            _uiState.update {
+                it.copy(
+                    clearingKey = null,
+                    appSnapshot = snapshot ?: it.appSnapshot,
+                )
+            }
+            withContext(uiDispatcher) { onCompleted(freed) }
+        }
     }
 
     // ── 相册照片清理与瘦身 ─────────────────────────────────────────────────

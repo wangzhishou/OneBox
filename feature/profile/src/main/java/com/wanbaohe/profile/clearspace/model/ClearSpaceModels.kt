@@ -36,6 +36,33 @@ enum class PhotoCategory {
     SCREENSHOTS,
 }
 
+/**
+ * 未在 [com.wanbaohe.core.storage.StorageDirectory] 登记、但落在系统缓存根下的一块占用。
+ * 按顶层目录拆开，避免「系统 / 图片 / 网页」挤在同一行。
+ */
+enum class CacheBucketKind {
+    COIL,
+    WEBVIEW,
+    HTTP,
+    IMAGE_COMPRESSED,
+    CAMERA_WATERMARK,
+    UI_AUTOMATION,
+    CODE_CACHE,
+    LOOSE_FILES,
+    OTHER,
+}
+
+@Immutable
+data class CacheBucket(
+    val id: String,
+    val absolutePath: String,
+    val kind: CacheBucketKind,
+    /** [CacheBucketKind.OTHER] 时用文件夹名当标题；已知类型为 null。 */
+    val rawName: String?,
+    val bytes: Long,
+    val fileCount: Int,
+)
+
 @Immutable
 data class DeviceStorageInfo(
     val totalBytes: Long,
@@ -50,10 +77,10 @@ data class DeviceStorageInfo(
 data class AppStorageSnapshot(
     val device: DeviceStorageInfo,
     val breakdown: StorageUsageBreakdown,
-    val extraSystemCacheBytes: Long,
+    val cacheBuckets: List<CacheBucket>,
 ) {
     val totalCacheBytes: Long
-        get() = (breakdown.byTier[StorageTier.CACHE] ?: 0L) + extraSystemCacheBytes
+        get() = (breakdown.byTier[StorageTier.CACHE] ?: 0L) + cacheBuckets.sumOf { it.bytes }
 
     val totalModelsBytes: Long
         get() = breakdown.byTier[StorageTier.MODELS] ?: 0L
@@ -65,7 +92,7 @@ data class AppStorageSnapshot(
         get() = breakdown.byTier[StorageTier.USER_DATA] ?: 0L
 
     val totalAppBytes: Long
-        get() = breakdown.totalBytes + extraSystemCacheBytes
+        get() = breakdown.totalBytes + cacheBuckets.sumOf { it.bytes }
 }
 
 @Immutable
@@ -141,6 +168,7 @@ data class ClearSpaceUiState(
     val slimProgress: Float = 0f,
     val pendingConfirmDirectory: StorageDirectory? = null,
     val pendingConfirmTier: StorageTier? = null,
+    val pendingConfirmBucketId: String? = null,
     val pendingConfirmAllCaches: Boolean = false,
 ) {
     val selectedPhotosBytes: Long

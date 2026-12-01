@@ -2205,7 +2205,15 @@
     <string name="clear_space_tier_user_data">使用者資料（受保護）</string>
     <string name="clear_space_protected_badge">受保護</string>
     <string name="clear_space_file_count_format">%1$d 個檔案</string>
-    <string name="clear_space_extra_system_cache">系統與圖片/網頁快取</string>
+    <string name="clear_space_action_browse">查看檔案</string>
+    <string name="clear_space_bucket_coil">圖片磁碟快取</string>
+    <string name="clear_space_bucket_webview">網頁資源快取</string>
+    <string name="clear_space_bucket_http">網路請求快取</string>
+    <string name="clear_space_bucket_image_compressed">圖片壓縮快取</string>
+    <string name="clear_space_bucket_camera_watermark">相機浮水印暫存檔</string>
+    <string name="clear_space_bucket_ui_automation">自動化截圖快取</string>
+    <string name="clear_space_bucket_code">編譯程式碼快取</string>
+    <string name="clear_space_bucket_loose">散落暫存檔</string>
     <string name="clear_space_dir_tts_cache">語音合成快取</string>
     <string name="clear_space_dir_image_cache">圖片處理快取</string>
     <string name="clear_space_dir_logs">執行日誌</string>

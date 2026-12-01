@@ -2202,7 +2202,15 @@
     <string name="clear_space_tier_user_data">Data Pengguna (Dilindungi)</string>
     <string name="clear_space_protected_badge">Dilindungi</string>
     <string name="clear_space_file_count_format">%1$d file</string>
-    <string name="clear_space_extra_system_cache">Cache Sistem, Gambar &amp; Web</string>
+    <string name="clear_space_action_browse">Lihat file</string>
+    <string name="clear_space_bucket_coil">Cache gambar di disk</string>
+    <string name="clear_space_bucket_webview">Cache sumber daya web</string>
+    <string name="clear_space_bucket_http">Cache jaringan</string>
+    <string name="clear_space_bucket_image_compressed">Cache gambar terkompresi</string>
+    <string name="clear_space_bucket_camera_watermark">File sementara tanda air kamera</string>
+    <string name="clear_space_bucket_ui_automation">Cache tangkapan otomatisasi</string>
+    <string name="clear_space_bucket_code">Cache kode terkompilasi</string>
+    <string name="clear_space_bucket_loose">File sementara tersebar</string>
     <string name="clear_space_dir_tts_cache">Cache Audio TTS</string>
     <string name="clear_space_dir_image_cache">Cache Gambar</string>
     <string name="clear_space_dir_logs">Log Runtime</string>

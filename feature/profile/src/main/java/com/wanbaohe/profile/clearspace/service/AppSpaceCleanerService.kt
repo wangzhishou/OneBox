@@ -28,6 +28,8 @@ import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.storage.StorageTier
 import com.wanbaohe.profile.clearspace.model.AppStorageSnapshot
+import com.wanbaohe.profile.clearspace.model.CacheBucket
+import com.wanbaohe.profile.clearspace.model.CacheBucketKind
 import com.wanbaohe.profile.clearspace.model.DeviceStorageInfo
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,7 +42,7 @@ import javax.inject.Singleton
  * 本应用存储空间统计与清理服务。
  *
  * 零权限读取设备存储空间（`StatFs`），并基于 [AppStorageRegistry] 统计各分区体积、
- * 执行按目录/按分区安全清理以及 WebView/系统缓存清理。
+ * 把未登记的系统缓存按顶层目录拆开，执行按目录/按分区安全清理以及 WebView/系统缓存清理。
  */
 @Singleton
 class AppSpaceCleanerService @Inject constructor(
@@ -52,14 +54,28 @@ class AppSpaceCleanerService @Inject constructor(
     suspend fun measureSnapshot(): AppStorageSnapshot = withContext(dispatchersHolder.ioDispatcher) {
         val device = measureDeviceStorage()
         val breakdown = storageRegistry.measureUsage()
-        val registeredCacheBytes = breakdown.byTier[StorageTier.CACHE] ?: 0L
-        val totalSystemCacheBytes = measureSystemCacheRoots()
-        val extraCache = (totalSystemCacheBytes - registeredCacheBytes).coerceAtLeast(0L)
         AppStorageSnapshot(
             device = device,
             breakdown = breakdown,
-            extraSystemCacheBytes = extraCache,
+            cacheBuckets = measureUnregisteredBuckets(),
         )
+    }
+
+    /** 已登记目录的物理位置。不存在时返回 null，调用方不要建空目录。 */
+    fun browsableDirectory(directory: StorageDirectory): File? {
+        val file = storageRegistry.dir(directory, createIfMissing = false)
+        return file.takeIf { it.isDirectory }
+    }
+
+    /**
+     * 未登记缓存块对应的可浏览目录。
+     * 散落文件没有独立文件夹，打开其所在的缓存根，方便在文件浏览器里看到这些文件。
+     */
+    fun browsableBucket(bucket: CacheBucket): File? {
+        val file = File(bucket.absolutePath)
+        if (!isUnderCacheRoots(file)) return null
+        val target = if (file.isDirectory) file else file.parentFile ?: return null
+        return target.takeIf { it.isDirectory && isUnderCacheRoots(it) }
     }
 
     suspend fun clearDirectory(directory: StorageDirectory): Long =
@@ -67,6 +83,33 @@ class AppSpaceCleanerService @Inject constructor(
 
     suspend fun clearTier(tier: StorageTier): Long =
         storageRegistry.clearTier(tier)
+
+    /**
+     * 只清一块未登记缓存。路径必须落在本应用缓存根下，且不能碰到已登记目录。
+     */
+    suspend fun clearCacheBucket(bucket: CacheBucket): Long = withContext(dispatchersHolder.ioDispatcher) {
+        val target = File(bucket.absolutePath)
+        if (!isUnderCacheRoots(target)) return@withContext 0L
+        val before = bucketBytes(bucket)
+        if (bucket.kind == CacheBucketKind.WEBVIEW && bucket.absolutePath.endsWith("webview_cache")) {
+            runCatching {
+                EntryPointAccessors.fromApplication(
+                    context = context.applicationContext,
+                    entryPoint = WebViewEntryPoint::class.java,
+                ).webResourceEngine().cache.clear()
+            }
+        }
+        when (bucket.kind) {
+            CacheBucketKind.LOOSE_FILES -> deleteLooseFiles(target)
+            CacheBucketKind.CODE_CACHE -> deleteChildren(target)
+            else -> {
+                if (!isDirectContentCacheChild(target)) return@withContext 0L
+                if (overlapsRegisteredCache(canonical(target))) return@withContext 0L
+                runCatching { target.deleteRecursively() }
+            }
+        }
+        (before - bucketBytes(bucket)).coerceAtLeast(0L)
+    }
 
     /**
      * 清理全部可回收缓存：
@@ -123,12 +166,163 @@ class AppSpaceCleanerService @Inject constructor(
         }
     }
 
-    private fun measureDir(dir: File): Long {
-        if (!dir.exists()) return 0L
-        var bytes = 0L
-        dir.walkTopDown().forEach { file ->
-            if (file.isFile) bytes += file.length()
+    private fun measureUnregisteredBuckets(): List<CacheBucket> {
+        val registered = registeredCachePaths()
+        val buckets = mutableListOf<CacheBucket>()
+        contentCacheRoots().forEach { root ->
+            val rootPath = canonical(root)
+            val loose = mutableListOf<File>()
+            root.listFiles().orEmpty().forEach { child ->
+                val childPath = canonical(child)
+                if (overlapsRegisteredCache(childPath, registered)) return@forEach
+                if (child.isDirectory) {
+                    val usage = measureTree(child)
+                    if (usage.bytes <= 0L) return@forEach
+                    val kind = kindFor(child.name)
+                    buckets += CacheBucket(
+                        id = childPath,
+                        absolutePath = childPath,
+                        kind = kind,
+                        rawName = if (kind == CacheBucketKind.OTHER) child.name else null,
+                        bytes = usage.bytes,
+                        fileCount = usage.fileCount,
+                    )
+                } else if (child.isFile && child.length() > 0L) {
+                    loose += child
+                }
+            }
+            if (loose.isNotEmpty()) {
+                val bytes = loose.sumOf { it.length() }
+                buckets += CacheBucket(
+                    id = LOOSE_ID_PREFIX + rootPath,
+                    absolutePath = rootPath,
+                    kind = CacheBucketKind.LOOSE_FILES,
+                    rawName = null,
+                    bytes = bytes,
+                    fileCount = loose.size,
+                )
+            }
         }
-        return bytes
+        context.codeCacheDir?.let { code ->
+            val usage = measureTree(code)
+            if (usage.bytes > 0L) {
+                val path = canonical(code)
+                buckets += CacheBucket(
+                    id = path,
+                    absolutePath = path,
+                    kind = CacheBucketKind.CODE_CACHE,
+                    rawName = null,
+                    bytes = usage.bytes,
+                    fileCount = usage.fileCount,
+                )
+            }
+        }
+        return buckets.sortedByDescending { it.bytes }
+    }
+
+    private fun bucketBytes(bucket: CacheBucket): Long {
+        val file = File(bucket.absolutePath)
+        return when (bucket.kind) {
+            CacheBucketKind.LOOSE_FILES -> looseFiles(file).sumOf { it.length() }
+            else -> measureTree(file).bytes
+        }
+    }
+
+    private fun deleteLooseFiles(root: File) {
+        if (!isContentCacheRoot(root)) return
+        looseFiles(root).forEach { file ->
+            runCatching { file.delete() }
+        }
+    }
+
+    private fun deleteChildren(dir: File) {
+        if (canonical(dir) != context.codeCacheDir?.let(::canonical)) return
+        dir.listFiles()?.forEach { child ->
+            runCatching { child.deleteRecursively() }
+        }
+    }
+
+    private fun looseFiles(root: File): List<File> {
+        if (!root.isDirectory) return emptyList()
+        val registered = registeredCachePaths()
+        return root.listFiles().orEmpty().filter { child ->
+            child.isFile && child.length() > 0L && !overlapsRegisteredCache(canonical(child), registered)
+        }
+    }
+
+    private fun kindFor(name: String): CacheBucketKind {
+        val normalized = name.lowercase()
+        return when {
+            normalized == "coil" ||
+                normalized == "image_cache" ||
+                normalized == "image_manager_disk_cache" -> CacheBucketKind.COIL
+
+            normalized == "webview_cache" ||
+                normalized == "webview" ||
+                "chromium" in normalized -> CacheBucketKind.WEBVIEW
+
+            normalized == "http_cache" || normalized == "okhttp" -> CacheBucketKind.HTTP
+            normalized == "image_compressed" -> CacheBucketKind.IMAGE_COMPRESSED
+            normalized == "camera-watermark" -> CacheBucketKind.CAMERA_WATERMARK
+            normalized == "ui_automation_screenshots" -> CacheBucketKind.UI_AUTOMATION
+            else -> CacheBucketKind.OTHER
+        }
+    }
+
+    private fun contentCacheRoots(): List<File> = buildList {
+        context.cacheDir?.let(::add)
+        context.externalCacheDirs?.filterNotNull()?.forEach(::add)
+    }.distinctBy(::canonical)
+
+    private fun registeredCachePaths(): Set<String> =
+        StorageDirectory.entries
+            .filter { it.tier == StorageTier.CACHE }
+            .map { canonical(storageRegistry.dir(it, createIfMissing = false)) }
+            .toSet()
+
+    private fun isContentCacheRoot(file: File): Boolean =
+        canonical(file) in contentCacheRoots().map(::canonical).toSet()
+
+    private fun isDirectContentCacheChild(file: File): Boolean {
+        val parent = file.parentFile ?: return false
+        return isContentCacheRoot(parent)
+    }
+
+    private fun isUnderCacheRoots(file: File): Boolean {
+        val path = canonical(file)
+        return systemCacheRoots().any { root ->
+            val rootPath = canonical(root)
+            path == rootPath || path.startsWith("$rootPath/")
+        }
+    }
+
+    private fun overlapsRegisteredCache(
+        path: String,
+        registered: Set<String> = registeredCachePaths(),
+    ): Boolean = registered.any { reg -> path == reg || path.startsWith("$reg/") }
+
+    private fun canonical(file: File): String =
+        runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
+
+    private fun measureTree(dir: File): TreeUsage {
+        if (!dir.exists()) return TreeUsage(0L, 0)
+        if (dir.isFile) return TreeUsage(dir.length(), 1)
+        var bytes = 0L
+        var count = 0
+        dir.walkTopDown().forEach { file ->
+            if (file.isFile) {
+                bytes += file.length()
+                count++
+            }
+        }
+        return TreeUsage(bytes, count)
+    }
+
+    private fun measureDir(dir: File): Long = measureTree(dir).bytes
+
+    private data class TreeUsage(val bytes: Long, val fileCount: Int)
+
+    private companion object {
+        const val LOOSE_ID_PREFIX = "loose:"
     }
 }

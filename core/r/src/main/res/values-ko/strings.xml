@@ -2202,7 +2202,15 @@
     <string name="clear_space_tier_user_data">사용자 데이터(보호됨)</string>
     <string name="clear_space_protected_badge">보호됨</string>
     <string name="clear_space_file_count_format">파일 %1$d개</string>
-    <string name="clear_space_extra_system_cache">시스템·이미지·웹 캐시</string>
+    <string name="clear_space_action_browse">파일 보기</string>
+    <string name="clear_space_bucket_coil">이미지 디스크 캐시</string>
+    <string name="clear_space_bucket_webview">웹 리소스 캐시</string>
+    <string name="clear_space_bucket_http">네트워크 요청 캐시</string>
+    <string name="clear_space_bucket_image_compressed">압축 이미지 캐시</string>
+    <string name="clear_space_bucket_camera_watermark">카메라 워터마크 임시 파일</string>
+    <string name="clear_space_bucket_ui_automation">자동화 스크린샷 캐시</string>
+    <string name="clear_space_bucket_code">컴파일된 코드 캐시</string>
+    <string name="clear_space_bucket_loose">흩어진 임시 파일</string>
     <string name="clear_space_dir_tts_cache">TTS 오디오 캐시</string>
     <string name="clear_space_dir_image_cache">이미지 캐시</string>
     <string name="clear_space_dir_logs">실행 로그</string>

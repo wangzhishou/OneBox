@@ -2206,7 +2206,15 @@
     <string name="clear_space_tier_user_data">ユーザーデータ（保護）</string>
     <string name="clear_space_protected_badge">保護</string>
     <string name="clear_space_file_count_format">%1$d 件のファイル</string>
-    <string name="clear_space_extra_system_cache">システム・画像・Webキャッシュ</string>
+    <string name="clear_space_action_browse">ファイルを見る</string>
+    <string name="clear_space_bucket_coil">画像ディスクキャッシュ</string>
+    <string name="clear_space_bucket_webview">ウェブ資源キャッシュ</string>
+    <string name="clear_space_bucket_http">ネットワークキャッシュ</string>
+    <string name="clear_space_bucket_image_compressed">画像圧縮キャッシュ</string>
+    <string name="clear_space_bucket_camera_watermark">カメラ透かしの一時ファイル</string>
+    <string name="clear_space_bucket_ui_automation">自動化スクリーンショット</string>
+    <string name="clear_space_bucket_code">コンパイル済みコード</string>
+    <string name="clear_space_bucket_loose">散在する一時ファイル</string>
     <string name="clear_space_dir_tts_cache">音声合成キャッシュ</string>
     <string name="clear_space_dir_image_cache">画像キャッシュ</string>
     <string name="clear_space_dir_logs">実行ログ</string>

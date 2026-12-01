@@ -2213,7 +2213,15 @@
     <string name="clear_space_tier_user_data">Data ng User (Protektado)</string>
     <string name="clear_space_protected_badge">Protektado</string>
     <string name="clear_space_file_count_format">%1$d file</string>
-    <string name="clear_space_extra_system_cache">Cache ng System, Larawan at Web</string>
+    <string name="clear_space_action_browse">Tingnan ang mga file</string>
+    <string name="clear_space_bucket_coil">Cache ng larawan sa disk</string>
+    <string name="clear_space_bucket_webview">Cache ng web resource</string>
+    <string name="clear_space_bucket_http">Cache ng network</string>
+    <string name="clear_space_bucket_image_compressed">Cache ng naka-compress na larawan</string>
+    <string name="clear_space_bucket_camera_watermark">Pansamantalang file ng watermark</string>
+    <string name="clear_space_bucket_ui_automation">Cache ng screenshot ng automation</string>
+    <string name="clear_space_bucket_code">Cache ng compiled code</string>
+    <string name="clear_space_bucket_loose">Kalat na pansamantalang file</string>
     <string name="clear_space_dir_tts_cache">TTS Audio Cache</string>
     <string name="clear_space_dir_image_cache">Cache ng Larawan</string>
     <string name="clear_space_dir_logs">Runtime Logs</string>
