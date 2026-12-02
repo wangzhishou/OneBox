@@ -30,8 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.noise_generation"
+android.namespace = "com.wanbaohe.noisegeneration"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(libs.onebox.fast.noise)
 }

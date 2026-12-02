@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.limits_resize"
+android.namespace = "com.wanbaohe.limitsresize"
 
 dependencies {
     implementation(projects.feature.common)

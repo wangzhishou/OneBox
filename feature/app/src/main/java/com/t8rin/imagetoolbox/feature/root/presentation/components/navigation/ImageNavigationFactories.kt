@@ -27,7 +27,7 @@ import javax.inject.Inject
 
 import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
 import com.shifenmiao.feature.document.component.OcrTaskListComponent
-import com.t8rin.imagetoolbox.collage_maker.presentation.screenLogic.CollageMakerComponent
+import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.t8rin.imagetoolbox.feature.apng_tools.presentation.screenLogic.ApngToolsComponent
 import com.t8rin.imagetoolbox.feature.ascii_art.presentation.screenLogic.AsciiArtComponent
@@ -48,7 +48,7 @@ import com.wanbaohe.imagepreview.presentation.screenLogic.ImagePreviewComponent
 import com.wanbaohe.imagestacking.presentation.screenLogic.ImageStackingComponent
 import com.wanbaohe.imagestitch.presentation.screenLogic.ImageStitchingComponent
 import com.t8rin.imagetoolbox.feature.libraries_info.presentation.screenLogic.LibrariesInfoComponent
-import com.t8rin.imagetoolbox.feature.limits_resize.presentation.screenLogic.LimitsResizeComponent
+import com.wanbaohe.limitsresize.presentation.screenLogic.LimitsResizeComponent
 import com.wanbaohe.loadnetimage.presentation.screenLogic.LoadNetImageComponent
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
@@ -59,18 +59,18 @@ import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickCo
 import com.t8rin.imagetoolbox.feature.resize_convert.presentation.screenLogic.ResizeAndConvertComponent
 import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanQrCodeComponent
 import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanCodeComponent
-import com.t8rin.imagetoolbox.feature.single_edit.presentation.screenLogic.SingleEditComponent
+import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.t8rin.imagetoolbox.feature.svg_maker.presentation.screenLogic.SvgMakerComponent
 import com.t8rin.imagetoolbox.feature.wallpapers_export.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
 import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
-import com.t8rin.imagetoolbox.feature.weight_resize.presentation.screenLogic.WeightResizeComponent
+import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
 import com.wanbaohe.imagecutting.presentation.screenLogic.ImageCutterComponent
 import com.wanbaohe.imagesplitting.presentation.screenLogic.ImageSplitterComponent
 import com.t8rin.imagetoolbox.library_details.presentation.screenLogic.LibraryDetailsComponent
-import com.t8rin.imagetoolbox.noise_generation.presentation.screenLogic.NoiseGenerationComponent
+import com.wanbaohe.noisegeneration.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
 
 /**

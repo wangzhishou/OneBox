@@ -107,8 +107,8 @@ import com.shifenmiao.search.logic.SearchComponent
 import com.shifenmiao.search.screen.SearchScreen
 import com.shifenmiao.webview.BaseWebViewScreen
 import com.shifenmiao.webview.WebViewComponent
-import com.t8rin.imagetoolbox.collage_maker.presentation.CollageMakerContent
-import com.t8rin.imagetoolbox.collage_maker.presentation.screenLogic.CollageMakerComponent
+import com.wanbaohe.collagemaker.presentation.CollageMakerContent
+import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.ColorToolsContent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.t8rin.imagetoolbox.feature.apng_tools.presentation.ApngToolsContent
@@ -149,8 +149,8 @@ import com.wanbaohe.imagestitch.presentation.ImageStitchingContent
 import com.wanbaohe.imagestitch.presentation.screenLogic.ImageStitchingComponent
 import com.t8rin.imagetoolbox.feature.libraries_info.presentation.LibrariesInfoContent
 import com.t8rin.imagetoolbox.feature.libraries_info.presentation.screenLogic.LibrariesInfoComponent
-import com.t8rin.imagetoolbox.feature.limits_resize.presentation.LimitsResizeContent
-import com.t8rin.imagetoolbox.feature.limits_resize.presentation.screenLogic.LimitsResizeComponent
+import com.wanbaohe.limitsresize.presentation.LimitsResizeContent
+import com.wanbaohe.limitsresize.presentation.screenLogic.LimitsResizeComponent
 import com.wanbaohe.loadnetimage.presentation.LoadNetImageContent
 import com.wanbaohe.loadnetimage.presentation.screenLogic.LoadNetImageComponent
 import com.wanbaohe.markuplayers.presentation.MarkupLayersContent
@@ -173,8 +173,8 @@ import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.ScanQrCodeConten
 import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanCodeComponent
 import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanQrCodeComponent
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
-import com.t8rin.imagetoolbox.feature.single_edit.presentation.SingleEditContent
-import com.t8rin.imagetoolbox.feature.single_edit.presentation.screenLogic.SingleEditComponent
+import com.wanbaohe.singleedit.presentation.SingleEditContent
+import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.t8rin.imagetoolbox.feature.svg_maker.presentation.SvgMakerContent
 import com.t8rin.imagetoolbox.feature.svg_maker.presentation.screenLogic.SvgMakerComponent
 import com.t8rin.imagetoolbox.feature.wallpapers_export.presentation.WallpapersExportContent
@@ -183,8 +183,8 @@ import com.shifenmiao.app.watermarking.presentation.WatermarkingContent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
 import com.t8rin.imagetoolbox.feature.webp_tools.presentation.WebpToolsContent
 import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
-import com.t8rin.imagetoolbox.feature.weight_resize.presentation.WeightResizeContent
-import com.t8rin.imagetoolbox.feature.weight_resize.presentation.screenLogic.WeightResizeComponent
+import com.wanbaohe.weightresize.presentation.WeightResizeContent
+import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.ZipBrowserContent
 import com.t8rin.imagetoolbox.feature.zip.presentation.ZipContent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
@@ -195,8 +195,8 @@ import com.wanbaohe.imagesplitting.presentation.ImageSplitterContent
 import com.wanbaohe.imagesplitting.presentation.screenLogic.ImageSplitterComponent
 import com.t8rin.imagetoolbox.library_details.presentation.LibraryDetailsContent
 import com.t8rin.imagetoolbox.library_details.presentation.screenLogic.LibraryDetailsComponent
-import com.t8rin.imagetoolbox.noise_generation.presentation.NoiseGenerationContent
-import com.t8rin.imagetoolbox.noise_generation.presentation.screenLogic.NoiseGenerationComponent
+import com.wanbaohe.noisegeneration.presentation.NoiseGenerationContent
+import com.wanbaohe.noisegeneration.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.altitude.component.AltitudeComponent
 import com.wanbaohe.altitude.screen.AltitudeScreen
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
