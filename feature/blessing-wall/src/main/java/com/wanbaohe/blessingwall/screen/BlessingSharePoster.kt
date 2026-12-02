@@ -23,7 +23,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,37 +49,24 @@ import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
 import com.wanbaohe.blessingwall.model.BlessingType
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 
 /**
- * 专属祈福纪念海报（无任何操作按钮与编辑图标），用于一键分享导出。
+ * 极简祈福分享签：仅展示祈福形象、用户心愿（未填时回落默认祝福语）与祝福次数，
+ * 去掉系统标题、副标题、日期与工具角标，保持纯粹的情感表达。
  */
 @Composable
 internal fun BlessingSharePoster(
     type: BlessingType,
-    title: String,
-    subtitle: String,
-    statTitle: String,
     count: Int,
     wish: String,
-    dateText: String,
+    fallbackWish: String,
     containerColor: Color,
     contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) }
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val formattedDate = remember(dateText) {
-        runCatching {
-            LocalDate.parse(dateText).format(
-                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-                    .withLocale(Locale.getDefault()),
-            )
-        }.getOrDefault(dateText)
-    }
+    val displayWish = wish.trim().ifBlank { fallbackWish.trim() }
 
     Box(
         modifier = modifier
@@ -96,6 +82,24 @@ internal fun BlessingSharePoster(
                 )
             ),
     ) {
+        // 底层大号半透明祝福次数水印，与详情页保持一致的视觉语言
+        if (count > 0) {
+            Text(
+                text = count.toString(),
+                color = contentColor.copy(alpha = 0.08f),
+                fontSize = posterWatermarkFontSize(count),
+                fontWeight = FontWeight.Black,
+                maxLines = 1,
+                softWrap = false,
+                style = MaterialTheme.typography.displayLarge.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 16.dp),
+            )
+        }
+
         if (renderer != null) {
             BlessingArtworkCanvas(
                 renderer = renderer,
@@ -108,94 +112,53 @@ internal fun BlessingSharePoster(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp, vertical = 32.dp),
+                .padding(horizontal = 28.dp, vertical = 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
         ) {
-            Text(
-                text = formattedDate,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = title,
-                color = contentColor,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            if (wish.isNotBlank()) {
+            if (displayWish.isNotBlank()) {
                 Surface(
-                    shape = ThemeCorners(18.dp),
-                    color = containerColor,
+                    shape = ThemeCorners(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = contentColor,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = wish,
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = displayWish,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
                     )
                 }
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
             Surface(
-                shape = ThemeCorners(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
+                shape = ThemeCorners(50),
+                color = containerColor,
+                contentColor = contentColor,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column {
-                        Text(
-                            text = statTitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                text = count.toString(),
-                                color = contentColor,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.blessing_count_unit),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 4.dp),
-                            )
-                        }
-                    }
-                    Text(
-                        text = stringResource(R.string.blessing_wall_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.blessing_total_count, count),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFeatureSettings = "tnum",
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
+                )
             }
         }
     }
+}
+
+private fun posterWatermarkFontSize(count: Int) = when {
+    count >= 10_000 -> 84.sp
+    count >= 1_000 -> 108.sp
+    count >= 100 -> 136.sp
+    else -> 168.sp
 }

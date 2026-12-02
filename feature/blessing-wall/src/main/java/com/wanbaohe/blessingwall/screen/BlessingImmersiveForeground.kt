@@ -32,7 +32,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -45,7 +49,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -61,14 +64,12 @@ import kotlin.random.Random
 /**
  * 祈福详情页全屏前景沉浸层（挂在 `BaseScreen.foreground`，纯绘制不拦截触摸）。
  *
- * 包含两层零分配单 Canvas 动效：
- * 1. **全屏祈愿流光幕**：
- *    - 东方主题（木鱼/财神/观音/烧香/招财猫）：半透明古风竖排流光签自下而上缓升，避让中心形象面部，
- *      点击祈福时整体光幕提亮并浮现居中诗意呼吸金句；
- *    - 现代/西方主题（丘比特/天使/四叶草/捕梦网等）：星尘漂浮微光字幕 + 中上方呼吸聚焦金句；
- *    - 优先流转用户写下的心愿，未写时自动回落到主题标题/副标题/祝福语；
- *    - 自动响应系统「减弱动画」设置（`ANIMATOR_DURATION_SCALE == 0` 时仅保留柔和静态金句）。
- * 2. **点击粒子爆发**：替代原全局 `FullscreenPopup`，页面退出即自动销毁，彻底避免特效残留。
+ * 包含三层零分配单 Canvas 动效：
+ * 1. **全屏祈愿流光幕**：仅在用户填写心愿后，将用户心愿拆成轻柔流光签/星尘在两侧缓升，
+ *    避免未许愿时重复刷屏系统标题/副标题；
+ * 2. **高频连击飘字池（8 槽位环形队列）**：支持每秒多次连续点击，每次点击独立上浮淡出 `+1`（或功德圆满等彩蛋），
+ *    互不打断；
+ * 3. **单 Canvas 点击粒子爆发**：页面退出即销毁，响应系统「减弱动画」设置。
  */
 @Composable
 internal fun BlessingImmersiveForeground(
@@ -76,8 +77,7 @@ internal fun BlessingImmersiveForeground(
     isEasternStyle: Boolean,
     accentColor: Color,
     secondaryColor: Color,
-    primaryPhrase: String,
-    secondaryPhrase: String,
+    wishPhrase: String,
     tapHighlightText: String,
     tapTrigger: Int,
     interactive: Boolean,
@@ -95,23 +95,21 @@ internal fun BlessingImmersiveForeground(
     }
 
     val textMeasurer = rememberTextMeasurer()
-    val phrasePool = remember(primaryPhrase, secondaryPhrase, tapHighlightText) {
-        buildPhrasePool(primaryPhrase, secondaryPhrase, tapHighlightText)
-    }
+    val phrasePool = remember(wishPhrase) { buildWishPhrasePool(wishPhrase) }
 
     val streamStyle = MaterialTheme.typography.bodyMedium.copy(
         fontSize = 15.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = if (isEasternStyle) 2.sp else 0.6.sp,
     )
-    val highlightStyle = MaterialTheme.typography.titleLarge.copy(
-        fontSize = 22.sp,
-        fontWeight = FontWeight.SemiBold,
+    val floatingTapStyle = MaterialTheme.typography.titleLarge.copy(
+        fontSize = 24.sp,
+        fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
-        letterSpacing = if (isEasternStyle) 3.sp else 0.8.sp,
+        letterSpacing = 0.8.sp,
     )
 
-    // 预测量流光字幕与点击聚焦金句，绘制期每帧零文本布局分配
+    // 预测量心愿流光字幕，绘制期每帧零文本布局分配
     val measuredStreams = remember(phrasePool, isEasternStyle, streamStyle) {
         phrasePool.map { raw ->
             val display = if (isEasternStyle) toVerticalColumnText(raw) else raw
@@ -122,12 +120,8 @@ internal fun BlessingImmersiveForeground(
             )
         }
     }
-    val measuredHighlight = remember(tapHighlightText, highlightStyle) {
-        if (tapHighlightText.isBlank()) null
-        else textMeasurer.measure(text = tapHighlightText, style = highlightStyle, maxLines = 2)
-    }
 
-    // 固定对象池：18 条全屏景深字幕轨（左右避让中心形象） + 28 个点击粒子
+    // 固定对象池：18 条全屏景深字幕轨 + 28 个点击粒子 + 8 个高频连击飘字槽位
     val streamSlots = remember(isEasternStyle) {
         buildStreamSlots(count = 18, isEasternStyle = isEasternStyle)
     }
@@ -135,6 +129,9 @@ internal fun BlessingImmersiveForeground(
         buildBurstParticles(count = 28)
     }
     val heartPath = remember { buildUnitHeartPath() }
+    val tapPulses = remember(type) { Array(FLOATING_TAP_POOL_SIZE) { FloatingTapPulse() } }
+    val tapWriteIndex = remember(type) { intArrayOf(0) }
+    var frameClockNanos by remember(type) { mutableLongStateOf(0L) }
 
     val transition = rememberInfiniteTransition(label = "blessingPrayerCurtain")
     val curtainClock = transition.animateFloat(
@@ -147,45 +144,81 @@ internal fun BlessingImmersiveForeground(
         label = "prayerCurtainClock",
     )
 
-    val burstProgress = remember { Animatable(0f) }
+    val burstProgress = remember(type) { Animatable(0f) }
+
     LaunchedEffect(tapTrigger, interactive) {
         if (!interactive || tapTrigger <= 0) return@LaunchedEffect
+        val label = tapHighlightText.ifBlank { "+1" }
+        val measured = textMeasurer.measure(
+            text = label,
+            style = floatingTapStyle,
+            maxLines = 1,
+        )
+        val slotIndex = tapWriteIndex[0] % FLOATING_TAP_POOL_SIZE
+        tapWriteIndex[0] += 1
+        val jitter = ((slotIndex % 5) - 2) * 0.055f + (if (slotIndex % 2 == 0) 0.015f else -0.015f)
+        tapPulses[slotIndex].apply {
+            startNanos = System.nanoTime()
+            xOffsetFraction = jitter
+            layout = measured
+        }
+
         burstProgress.snapTo(0.001f)
         burstProgress.animateTo(
             targetValue = 1f,
             animationSpec = tween(
-                durationMillis = if (animationsEnabled) 1_650 else 550,
+                durationMillis = if (animationsEnabled) 880 else 420,
                 easing = LinearEasing,
             ),
         )
         burstProgress.snapTo(0f)
     }
 
+    // 仅在有活跃连击飘字时按帧驱动时钟，静止时零消耗
+    LaunchedEffect(tapTrigger, interactive) {
+        if (!interactive || tapTrigger <= 0) return@LaunchedEffect
+        val durationNanos = if (animationsEnabled) FLOATING_TAP_DURATION_NANOS else 450_000_000L
+        while (true) {
+            val now = withFrameNanos { it }
+            frameClockNanos = now
+            val sysNow = System.nanoTime()
+            var anyAlive = false
+            for (i in tapPulses.indices) {
+                val start = tapPulses[i].startNanos
+                if (start > 0L && (sysNow - start) < durationNanos) {
+                    anyAlive = true
+                    break
+                }
+            }
+            if (!anyAlive) break
+        }
+    }
+
     Canvas(modifier = modifier.fillMaxSize()) {
+        // 读取 frameClockNanos 以在连击飘字存活期间触发重绘
+        @Suppress("UNUSED_VARIABLE")
+        val tick = frameClockNanos
         val burst = burstProgress.value
         val burstEnv = if (burst > 0f) sin(burst * PI).toFloat().coerceIn(0f, 1f) else 0f
 
-        // 1. 全屏祈愿流光幕（点击时提亮，待机时极轻柔呼吸）
+        // 1. 全屏心愿流光幕（仅在用户填写了心愿时呈现，避免系统标题刷屏）
         if (animationsEnabled && measuredStreams.isNotEmpty()) {
             val clock = curtainClock.value
-            val baseBoost = if (interactive) (0.09f + burstEnv * 0.24f) else 0.07f
+            val baseBoost = if (interactive) (0.09f + burstEnv * 0.22f) else 0.07f
             for (i in streamSlots.indices) {
                 val slot = streamSlots[i]
                 val layout = measuredStreams[i % measuredStreams.size]
                 val phase = (clock * slot.speedMultiplier + slot.phaseOffset) % 1f
-                // 首尾羽化淡入淡出
                 val edgeFade = sin(phase * PI).toFloat().coerceIn(0f, 1f)
-                val alpha = (baseBoost * slot.depthAlpha * edgeFade).coerceIn(0f, 0.42f)
+                val alpha = (baseBoost * slot.depthAlpha * edgeFade).coerceIn(0f, 0.40f)
                 if (alpha <= 0.008f) continue
 
                 val x: Float
                 val y: Float
                 if (isEasternStyle) {
                     x = size.width * slot.xFraction - layout.size.width * 0.5f
-                    // 自下而上缓缓升腾（如香烟/孔明灯）
                     y = size.height * (1.05f - phase * 1.18f) - layout.size.height * 0.5f
                 } else {
-                    // 斜向上漂浮的星尘字幕
                     x = size.width * (slot.xFraction + (phase - 0.5f) * 0.14f * slot.driftDir) -
                         layout.size.width * 0.5f
                     y = size.height * (0.96f - phase * 1.02f)
@@ -203,23 +236,27 @@ internal fun BlessingImmersiveForeground(
             }
         }
 
-        // 2. 点击瞬间中上方呼吸浮现的主祈愿金句
-        if (burst > 0f && measuredHighlight != null) {
-            val quoteAlpha = sin(burst * PI).toFloat().coerceIn(0f, 1f)
-            val riseY = size.height * (0.28f - burst * 0.08f)
-            val quoteX = (size.width - measuredHighlight.size.width) * 0.5f
-            val quoteScale = 0.90f + quoteAlpha * 0.14f
-            translate(left = quoteX, top = riseY) {
+        // 2. 高频连击独立上浮飘字池（支持并发多条 +1，互不覆盖）
+        val sysNow = System.nanoTime()
+        val durationNanos = if (animationsEnabled) FLOATING_TAP_DURATION_NANOS else 450_000_000L
+        for (i in tapPulses.indices) {
+            val pulse = tapPulses[i]
+            val layout = pulse.layout ?: continue
+            val elapsed = sysNow - pulse.startNanos
+            if (pulse.startNanos <= 0L || elapsed < 0L || elapsed >= durationNanos) continue
+            val progress = (elapsed.toFloat() / durationNanos.toFloat()).coerceIn(0f, 1f)
+            val alpha = sin(progress * PI).toFloat().coerceIn(0f, 1f)
+            val riseY = size.height * (0.38f - progress * 0.16f)
+            val x = size.width * (0.5f + pulse.xOffsetFraction) - layout.size.width * 0.5f
+            val popScale = 0.88f + sin(progress.coerceAtMost(0.4f) / 0.4f * (PI * 0.5)).toFloat() * 0.22f
+            translate(left = x, top = riseY) {
                 scale(
-                    scale = quoteScale,
-                    pivot = Offset(
-                        measuredHighlight.size.width * 0.5f,
-                        measuredHighlight.size.height * 0.5f,
-                    ),
+                    scale = popScale,
+                    pivot = Offset(layout.size.width * 0.5f, layout.size.height * 0.5f),
                 ) {
                     drawText(
-                        textLayoutResult = measuredHighlight,
-                        color = accentColor.copy(alpha = quoteAlpha * 0.92f),
+                        textLayoutResult = layout,
+                        color = accentColor.copy(alpha = alpha * 0.92f),
                     )
                 }
             }
@@ -238,6 +275,12 @@ internal fun BlessingImmersiveForeground(
         }
     }
 }
+
+private class FloatingTapPulse(
+    var startNanos: Long = 0L,
+    var xOffsetFraction: Float = 0f,
+    var layout: TextLayoutResult? = null,
+)
 
 private data class PrayerStreamSlot(
     val xFraction: Float,
@@ -258,29 +301,16 @@ private data class BurstParticle(
     val delayFraction: Float,
 )
 
-private fun buildPhrasePool(
-    primary: String,
-    secondary: String,
-    highlight: String,
-): List<String> {
-    val rawCandidates = buildList {
-        val cleanPrimary = primary.trim()
-        if (cleanPrimary.isNotEmpty()) {
-            // 将长心愿按标点拆成诗意短句流转
-            val segments = cleanPrimary
-                .split('，', '。', '、', '·', ',', '.', '\n', ' ')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-            if (segments.isNotEmpty()) addAll(segments.map { it.take(10) })
-            else add(cleanPrimary.take(10))
-        }
-        secondary.trim().takeIf { it.isNotEmpty() }?.let {
-            it.split('·', '，', ',').map { s -> s.trim() }.filter { s -> s.isNotEmpty() }
-                .forEach { seg -> add(seg.take(10)) }
-        }
-        highlight.trim().takeIf { it.isNotEmpty() }?.let { add(it.take(10)) }
-    }.distinct()
-    return rawCandidates.ifEmpty { listOf("✦") }
+private fun buildWishPhrasePool(wish: String): List<String> {
+    val cleanWish = wish.trim()
+    if (cleanWish.isEmpty()) return emptyList()
+    val segments = cleanWish
+        .split('，', '。', '、', '·', ',', '.', '\n', ' ')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { it.take(10) }
+        .distinct()
+    return segments.ifEmpty { listOf(cleanWish.take(10)) }
 }
 
 private fun toVerticalColumnText(text: String): String {
@@ -291,7 +321,6 @@ private fun toVerticalColumnText(text: String): String {
 private fun buildStreamSlots(count: Int, isEasternStyle: Boolean): List<PrayerStreamSlot> {
     val rng = Random(if (isEasternStyle) 202601 else 202602)
     return List(count) { idx ->
-        // 优先分布在左右两侧边缘（0.05..0.24 与 0.76..0.95），避开屏幕中央形象主体
         val isLeft = idx % 2 == 0
         val xFraction = if (isLeft) {
             0.06f + rng.nextFloat() * 0.20f
@@ -349,7 +378,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         BlessingType.HAMSA,
         BlessingType.ANGEL,
         -> {
-            // 柔和扩散光环 + 环绕星点
             val stroke = Stroke(width = 2.dp.toPx())
             repeat(3) { ring ->
                 val phase = (progress * 1.45f - ring * 0.16f).coerceIn(0f, 1f)
@@ -380,7 +408,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         }
 
         BlessingType.INCENSE -> {
-            // 袅袅轻烟自中下缓缓升腾
             val baseY = size.height * 0.62f
             for (i in particles.indices) {
                 val p = particles[i]
@@ -400,7 +427,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         }
 
         BlessingType.CUPID -> {
-            // 爱心流光升腾
             for (i in particles.indices) {
                 val p = particles[i]
                 val t = ((progress - p.delayFraction) / (1f - p.delayFraction)).coerceIn(0f, 1f)
@@ -423,7 +449,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         BlessingType.LUCKY_CAT,
         BlessingType.HORSESHOE,
         -> {
-            // 金币/星芒抛物线散落
             for (i in particles.indices) {
                 val p = particles[i]
                 val t = ((progress - p.delayFraction) / (1f - p.delayFraction)).coerceIn(0f, 1f)
@@ -446,7 +471,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         }
 
         else -> {
-            // 观音/四叶草/捕梦网/许愿骨：花瓣与星尘上扬
             for (i in particles.indices) {
                 val p = particles[i]
                 val t = ((progress - p.delayFraction) / (1f - p.delayFraction)).coerceIn(0f, 1f)
@@ -469,3 +493,6 @@ private fun DrawScope.drawBlessingBurstParticles(
         }
     }
 }
+
+private const val FLOATING_TAP_POOL_SIZE = 8
+private const val FLOATING_TAP_DURATION_NANOS = 920_000_000L

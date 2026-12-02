@@ -33,7 +33,7 @@ import com.wanbaohe.blessingwall.R
 /**
  * 祈福主题单一配置源（Single Source of Truth）。
  *
- * 统一承载 12 个主题的文案、图标、瀑布流视觉比例与全屏流光字幕风格，
+ * 统一承载 12 个主题的文案、图标与全屏流光字幕风格，
  * 避免在首页、详情页、记录页散落多份重复的 `when (type)` 映射。
  */
 @Immutable
@@ -47,8 +47,6 @@ data class BlessingThemeSpec(
     val actionIcon: ImageVector,
     /** true 表示东方意境（全屏流光字幕采用古风竖排升腾光签），false 为现代星尘漂浮光幕。 */
     val isEasternStyle: Boolean,
-    /** 瀑布流卡片视觉区的宽高比，营造错落有致的墙面节奏。 */
-    val waterfallCoverAspectRatio: Float,
     /** 容器色调分组索引（0..3），统一映射 Material3 Container 色系。 */
     val paletteSlot: Int,
 )
@@ -65,7 +63,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_wooden_fish,
             actionIcon = Icons.Outlined.LineTouchApp,
             isEasternStyle = true,
-            waterfallCoverAspectRatio = 0.88f,
             paletteSlot = 0,
         ),
         BlessingThemeSpec(
@@ -77,7 +74,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_wealth_god,
             actionIcon = Icons.Outlined.LineMagic,
             isEasternStyle = true,
-            waterfallCoverAspectRatio = 1.06f,
             paletteSlot = 1,
         ),
         BlessingThemeSpec(
@@ -89,7 +85,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_guanyin,
             actionIcon = Icons.Outlined.LineFavorite,
             isEasternStyle = true,
-            waterfallCoverAspectRatio = 0.82f,
             paletteSlot = 2,
         ),
         BlessingThemeSpec(
@@ -101,7 +96,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_incense,
             actionIcon = Icons.Outlined.LineMeditation,
             isEasternStyle = true,
-            waterfallCoverAspectRatio = 1.02f,
             paletteSlot = 3,
         ),
         BlessingThemeSpec(
@@ -113,7 +107,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_hamsa,
             actionIcon = Icons.Outlined.LineFavorite,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 0.94f,
             paletteSlot = 0,
         ),
         BlessingThemeSpec(
@@ -125,7 +118,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_cupid,
             actionIcon = Icons.Outlined.LineFavorite,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 0.84f,
             paletteSlot = 1,
         ),
         BlessingThemeSpec(
@@ -137,7 +129,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_clover,
             actionIcon = Icons.Outlined.LineMagic,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 1.08f,
             paletteSlot = 2,
         ),
         BlessingThemeSpec(
@@ -149,7 +140,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_angel,
             actionIcon = Icons.Outlined.LineFavorite,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 0.86f,
             paletteSlot = 3,
         ),
         BlessingThemeSpec(
@@ -161,7 +151,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_lucky_cat,
             actionIcon = Icons.Outlined.LineMagic,
             isEasternStyle = true,
-            waterfallCoverAspectRatio = 0.96f,
             paletteSlot = 0,
         ),
         BlessingThemeSpec(
@@ -173,7 +162,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_dreamcatcher,
             actionIcon = Icons.Outlined.LineTouchApp,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 0.84f,
             paletteSlot = 1,
         ),
         BlessingThemeSpec(
@@ -185,7 +173,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_wishbone,
             actionIcon = Icons.Outlined.LineMagic,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 1.05f,
             paletteSlot = 2,
         ),
         BlessingThemeSpec(
@@ -197,7 +184,6 @@ object BlessingThemeRegistry {
             statTitleRes = R.string.blessing_stat_horseshoe,
             actionIcon = Icons.Outlined.LineTouchApp,
             isEasternStyle = false,
-            waterfallCoverAspectRatio = 0.98f,
             paletteSlot = 3,
         ),
     ).associateBy { it.type }
