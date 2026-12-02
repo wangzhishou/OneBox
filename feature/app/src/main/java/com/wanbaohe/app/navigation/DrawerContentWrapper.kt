@@ -71,7 +71,6 @@ import com.wanbaohe.profile.components.ProfileLogin
 import com.wanbaohe.setting.display.screen.DebugEnvironmentSettingItem
 import com.wanbaohe.setting.display.screen.DisableRobotSettingItem
 import com.wanbaohe.setting.display.screen.FontSizeQuickSettingItem
-import com.wanbaohe.setting.display.screen.LayoutSettingItem
 import com.wanbaohe.setting.display.screen.PointsSettingItem
 import com.wanbaohe.setting.display.screen.QuickSettingItem
 import com.wanbaohe.setting.display.screen.StartEntrySettingItem
@@ -189,9 +188,6 @@ fun DrawerMenu(
         }
         item {
             ThemeSettingItem()
-        }
-        item {
-            LayoutSettingItem()
         }
         item {
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))

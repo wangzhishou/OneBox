@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -100,9 +99,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsSuggest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLightMode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineScience
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
@@ -145,8 +142,6 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     )
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     ThemeSettingItem()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                    LayoutSettingItem()
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     PointsSettingItem()
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
@@ -255,74 +250,6 @@ fun StartEntrySettingItem(onBeforeNavigate: (() -> Unit)? = null) {
 fun ThemeSettingItem() {
     // 抽屉、显示设置页、顶栏弹窗共用同一个实现, 避免各处长得不一样
     ThemeModeSelector()
-}
-
-@Composable
-fun LayoutSettingItem() {
-    val localSettingsState = LocalSettingsState.current
-    val settingsManager = LocalSettingsManager.current
-    val scope = rememberCoroutineScope()
-    val isGirdMode = localSettingsState.groupOptionsByTypes
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuickTiles,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = stringResource(R.string.profile_item_display),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        val options = listOf(
-            Pair(stringResource(R.string.profile_item_dislay_gird), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuickTiles),
-            Pair(stringResource(R.string.profile_item_dislay_list), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList)
-        )
-        // 选中态直接由全局状态派生, 外部(如备份恢复)改写后能即时联动
-        val selected = if (isGirdMode) options[0] else options[1]
-        GlassSegmentedButtonRow(
-            options = options,
-            selectedOption = selected,
-            onOptionSelected = { pair ->
-                if (pair != selected) {
-                    scope.launch {
-                        settingsManager.toggleGroupOptionsByTypes()
-                    }
-                }
-            },
-            hugContent = true,
-            label = { (label, icon) ->
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(end = 2.dp)
-                    )
-                }
-            },
-            rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        )
-    }
 }
 
 @Composable
