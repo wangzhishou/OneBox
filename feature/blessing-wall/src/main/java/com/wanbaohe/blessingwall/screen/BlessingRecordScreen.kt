@@ -19,7 +19,6 @@
 
 package com.wanbaohe.blessingwall.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,8 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -70,6 +67,7 @@ import com.wanbaohe.base.ui.calendar.ChineseWeekdayHeader
 import com.wanbaohe.base.ui.calendar.MonthCalendarGrid
 import com.wanbaohe.base.ui.picker.ChineseYearMonthPickerDialog
 import com.wanbaohe.blessingwall.R
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkThumbnail
 import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.model.BlessingCalendarDayLabel
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
@@ -400,11 +398,10 @@ private fun DailyRecordItem(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Image(
-                            painter = painterResource(spec.coverIconRes),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(20.dp),
+                        BlessingArtworkThumbnail(
+                            type = type,
+                            scaleFactor = 1.38f,
+                            modifier = Modifier.size(24.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {

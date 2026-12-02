@@ -28,7 +28,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,9 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -93,6 +90,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
+import com.wanbaohe.blessingwall.artwork.BlessingArtworkThumbnail
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
 import com.wanbaohe.blessingwall.component.BlessingWallUiState
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
@@ -261,13 +259,10 @@ private fun BlessingGridCard(
                     .background(palette.container)
                     .padding(12.dp),
             ) {
-                Image(
-                    painter = painterResource(spec.coverIconRes),
-                    contentDescription = title,
-                    contentScale = ContentScale.Fit,
+                BlessingArtworkThumbnail(
+                    type = spec.type,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(10.dp)
                         .align(Alignment.Center),
                 )
                 if (count > 0) {

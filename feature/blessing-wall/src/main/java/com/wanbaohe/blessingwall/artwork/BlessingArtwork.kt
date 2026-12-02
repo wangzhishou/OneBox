@@ -27,24 +27,37 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import com.wanbaohe.blessingwall.model.BlessingType
 import kotlin.math.PI
 
 /**
- * 祈福墙原生 Canvas 自绘渲染器接口（参考机器人模块 AssistantAvatarRenderer 设计）。
+ * 标记当前是否处于列表封面/记录小图等静态预览态。
+ * 为 true 时 [rememberBlessingMotionSampler] 不启动任何无限动画，保证列表滚动零额外重绘开销。
+ */
+internal val LocalBlessingStaticPreview = staticCompositionLocalOf { false }
+
+/**
+ * 祈福墙原生 Canvas / SVG 渲染器接口（参考机器人模块 AssistantAvatarRenderer 设计）。
  *
  * 将“祈福形象的矢量绘制与部件级交互动画”与页面布局、点击计数、特效弹窗彻底解耦：
  * - 实现类在 `drawWithCache` 中预缓存所有几何 Path、Brush、Stroke，每帧零分配；
- * - 动画状态仅在 `onDrawBehind` 阶段采样，保证 60/120fps 运行时零 Compose 重组；
- * - 未注册自绘实现的祈福主题会自动回落到原有的静态 WebP 资源，支持渐进式迁移。
+ * - 动画状态仅在 `onDrawBehind` 阶段采样，保证 60/120fps 运行时零 Compose 重组。
  */
 @Stable
 interface BlessingArtworkRenderer {
@@ -96,6 +109,8 @@ internal class BlessingMotionSampler(
     val isTapAnimating: Boolean get() = tapProgressAnim.value in 0.001f..0.999f
 }
 
+private val StaticZeroFloatState: State<Float> = mutableFloatStateOf(0f)
+
 @Composable
 internal fun rememberBlessingMotionSampler(
     interactionTrigger: Int,
@@ -103,6 +118,16 @@ internal fun rememberBlessingMotionSampler(
     idleDurationMs: Int = 3200,
     tapDurationMs: Int = 620,
 ): BlessingMotionSampler {
+    if (LocalBlessingStaticPreview.current) {
+        return remember {
+            BlessingMotionSampler(
+                idlePhaseState = StaticZeroFloatState,
+                blinkPhaseState = StaticZeroFloatState,
+                tapProgressAnim = Animatable(0f),
+            )
+        }
+    }
+
     val transition = rememberInfiniteTransition(label = "blessingArtworkLoop")
     val idlePhase = transition.animateFloat(
         initialValue = 0f,
@@ -179,4 +204,35 @@ fun BlessingArtworkCanvas(
         colorScheme = colorScheme,
         interactive = interactive,
     )
+}
+
+/**
+ * 静态零动画矢量/SVG 缩略图，用于祈福墙首页封面与记录列表图标，
+ * 彻底替代原有的 12 张静态 WebP 图片，保持任意分辨率清晰且与详情页造型 100% 一致。
+ */
+@Composable
+fun BlessingArtworkThumbnail(
+    type: BlessingType,
+    modifier: Modifier = Modifier,
+    scaleFactor: Float = 1.24f,
+    colorScheme: ColorScheme = MaterialTheme.colorScheme,
+) {
+    val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) } ?: return
+    CompositionLocalProvider(LocalBlessingStaticPreview provides true) {
+        Box(modifier = modifier.clipToBounds()) {
+            BlessingArtworkCanvas(
+                renderer = renderer,
+                interactionTrigger = 0,
+                interactive = false,
+                colorScheme = colorScheme,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scaleFactor
+                        scaleY = scaleFactor
+                        transformOrigin = TransformOrigin(0.5f, 0.44f)
+                    },
+            )
+        }
+    }
 }
