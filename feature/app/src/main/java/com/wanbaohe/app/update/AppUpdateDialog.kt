@@ -88,7 +88,7 @@ fun AppUpdateDialogHost() {
                 answeredThisSession = true
                 showDialog.value = false
                 AppSharedStorage.saveUpdatePromptDismissed(target.tag, System.currentTimeMillis())
-                openUpdatePage(context, resolveUpdateUrl(target, appUpdateConfig))
+                openExternalUrl(context, resolveUpdateUrl(target, appUpdateConfig))
             },
             onDismiss = {
                 answeredThisSession = true

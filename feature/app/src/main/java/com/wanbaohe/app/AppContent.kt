@@ -79,6 +79,7 @@ import com.wanbaohe.app.ui.StartupTraceOverlay
 import com.wanbaohe.app.ui.GlobalToolInteractionHost
 import com.wanbaohe.app.ui.VerifyContactSheet
 import com.wanbaohe.app.ui.WebViewModalBottomSheet
+import com.wanbaohe.app.review.GithubReviewDialogHost
 import com.wanbaohe.app.update.AppUpdateDialogHost
 import com.wanbaohe.app.update.currentVersionName
 import com.wanbaohe.app.update.openSourceReleaseChecker
@@ -454,6 +455,9 @@ private fun AppOverlayHost(
 
     // 新版本弹窗提醒：仅在远程配置 appUpdate.dialogEnabled = true 时出现
     AppUpdateDialogHost()
+
+    // foss 渠道的 GitHub 点星引导（google 走 Play 托管评分层，国内 6 渠道不弹）
+    GithubReviewDialogHost()
 
 }
 

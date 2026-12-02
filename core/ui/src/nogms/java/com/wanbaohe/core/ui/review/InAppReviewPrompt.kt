@@ -22,8 +22,15 @@ package com.wanbaohe.core.ui.review
 import androidx.activity.ComponentActivity
 
 /**
- * 国内渠道无 Google Play 服务,应用内评分不可用,[maybePrompt] 为空实现。
- * 与 src/google 下的实现形成 flavor 隔离。
+ * 国内 6 渠道无 Google Play 服务,应用内评分不可用,[maybePrompt] 为空实现。
+ *
+ * 三套实现按源集隔离(见 core/ui/build.gradle.kts):
+ * - src/google:  走 Play In-App Review;
+ * - src/foss:    弹 App 自己的 GitHub 点星引导(F-Droid 分发,无 GMS);
+ * - src/nogms:   国内 6 渠道,调用即返回。
+ *
+ * 国内渠道不做任何好评引导:商店评分靠应用商店自身的评分入口,App 内再弹一层
+ * 只会打断使用,和"给高级用户做产品"的约定相反。
  */
 object InAppReviewPrompt {
 
