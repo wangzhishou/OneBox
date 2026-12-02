@@ -1750,7 +1750,7 @@
     </plurals>
     <string name="comment_close">Đóng</string>
     <string name="comment_loading">Đang tải bình luận…</string>
-    <string name="comment_empty">Chưa nhận được phản hồi, hãy để lại góp ý của bạn</string>
+    <string name="comment_empty">Gặp sự cố hoặc có góp ý? Chia sẻ tại đây.</string>
     <string name="comment_loading_more">Tải thêm…</string>
     <string name="comment_end_marker">— Đã hết —</string>
     <string name="comment_reply_count_format">%1$d trả lời</string>
@@ -1768,17 +1768,11 @@
     <string name="comment_network_error">Lỗi mạng, vui lòng thử lại sau</string>
     <string name="comment_retry">Thử lại</string>
     <string name="comment_cancel_reply">Hủy trả lời</string>
-    <string name="comment_hint">Cho AI biết vấn đề bạn gặp hoặc tính năng bạn muốn…</string>
+    <string name="comment_hint">Mô tả sự cố hoặc góp ý…</string>
     <string name="comment_too_long_format">Bình luận không được vượt quá %1$d ký tự</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="reply_hint">Trả lời %1$s…</string>
-    <string name="login_to_comment">Đăng nhập để cho AI biết bạn muốn gì</string>
-    <string name="comment_empty_eyebrow">② Nó sẽ tự tiến hóa</string>
-    <string name="comment_empty_title">Ý tưởng của bạn, có thể có trong bản cập nhật tới</string>
-    <string name="comment_empty_description">Mỗi phản hồi, AI đều phân tích nhu cầu và tạo giải pháp như một quản lý sản phẩm. Sau khi đánh giá đạt, nó sẽ được đưa vào phát triển, có thể bản cập nhật tiếp theo chính là AI tự tay thực hiện điều đó.</string>
-    <string name="comment_empty_topics">Báo lỗi · Đề xuất tính năng · Góp ý trải nghiệm</string>
-    <string name="comment_empty_cta">Đừng ngại, muốn gì cứ đề xuất ↓</string>
-    <string name="comment_empty_login_cta">Đăng nhập để cho AI biết bạn muốn gì</string>
+    <string name="login_to_comment">Đăng nhập để báo lỗi hoặc góp ý</string>
     <string name="comment_document_id_missing">Dữ liệu bình luận đang chuẩn bị, vui lòng thử lại sau</string>
     <string name="comment_add_image">Thêm ảnh</string>
     <string name="comment_max_images_format">Tối đa %1$d ảnh</string>

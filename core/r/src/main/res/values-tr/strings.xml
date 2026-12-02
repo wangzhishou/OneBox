@@ -1594,7 +1594,7 @@
         <item quantity="one">%1$d yorum</item>
         <item quantity="other">%1$d yorum</item>
     </plurals>
-    <string name="comment_hint">Yorum yaz…</string>
+    <string name="comment_hint">Bir sorun veya öneri yazın…</string>
     <string name="reply_hint">%1$s kullanıcısına yanıt ver…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Yorumlar %1$d karakteri aşamaz</string>
@@ -1606,7 +1606,7 @@
     <string name="comment_load_failed_format">Yorumlar yüklenemedi (%1$d)</string>
     <string name="comment_network_error">Ağ hatası. Lütfen tekrar deneyin.</string>
     <string name="comment_retry">Tekrar dene</string>
-    <string name="comment_empty">Henüz geri bildirim yok. Düşüncelerinizi paylaşmaktan çekinmeyin.</string>
+    <string name="comment_empty">Bir sorun mu buldunuz veya öneriniz mi var? Buraya yazın.</string>
     <string name="comment_end_marker">— Başka yok —</string>
     <string name="comment_send">Gönder</string>
     <string name="comment_send_failed">Yorum gönderilemedi</string>
@@ -1630,7 +1630,7 @@
     <string name="comment_image_upload_failed">Görsel yükleme başarısız oldu. Lütfen tekrar deneyin.</string>
     <string name="comment_text_audit_failed">Metin moderasyon hizmeti hatası. Lütfen tekrar deneyin.</string>
     <string name="comment_text_blocked">Yorumunuz politikamızı ihlal ediyor. Lütfen gözden geçirip tekrar deneyin.</string>
-    <string name="login_to_comment">Yorum yapmak için giriş yapın</string>
+    <string name="login_to_comment">Sorun bildirmek veya öneri göndermek için giriş yapın</string>
     <string name="demo_navigation_deeplink_section_home_tab">Ana sayfa sekmesi derin bağlantıları</string>
     <string name="demo_navigation_deeplink_example_home_default">Ana sayfa (varsayılan sekme)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Ana sayfa · Ajanlar sekmesi</string>
@@ -1848,12 +1848,6 @@
     <string name="ad_watch_description">Puan kazanmak için ödüllü reklamları izleyin.</string>
     <string name="ad_watch_earn_entry">Puan kazanmak için reklam izleyin</string>
     <string name="local_model_loading_hint">Yerel model %1$s yükleniyor, uygulama başlatıldıktan sonraki ilk yükleme birkaç saniye sürer…</string>
-    <string name="comment_empty_eyebrow">② Sizinle birlikte gelişir</string>
-    <string name="comment_empty_title">Fikriniz bir sonraki güncellemeye yön verebilir</string>
-    <string name="comment_empty_description">AI her geri bildirimi bir ürün yöneticisi gibi inceler: ihtiyacı analiz eder ve bir çözüm taslağı hazırlar. Onaylanan fikirler geliştirmeye alınır ve bir sonraki güncellemede AI tarafından hayata geçirilebilir.</string>
-    <string name="comment_empty_topics">Sorun bildirin · Özellik isteyin · Deneyimlerinizi paylaşın</string>
-    <string name="comment_empty_cta">Çekinmeyin—ne istediğinizi söyleyin ↓</string>
-    <string name="comment_empty_login_cta">Giriş yapın ve AI\'ya ne istediğinizi söyleyin</string>
     <string name="card_more_actions">Diğer işlemler</string>
     <string name="ad_watch_earn_subtitle">Kısa bir reklam izleyin, her gün ücretsiz puan kazanın</string>
     <string name="byok_entry_subtitle">Kendi hesabınıza bağlanır — puan harcanmaz, giriş yapmadan da çalışır</string>

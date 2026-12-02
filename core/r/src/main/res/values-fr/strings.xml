@@ -1751,7 +1751,7 @@
     </plurals>
     <string name="comment_close">Fermer</string>
     <string name="comment_loading">Chargement des commentaires…</string>
-    <string name="comment_empty">Aucun retour reçu pour le moment, n\'hésitez pas à laisser votre suggestion</string>
+    <string name="comment_empty">Un problème ou une suggestion ? Partagez-le ici.</string>
     <string name="comment_loading_more">Charger plus…</string>
     <string name="comment_end_marker">— Plus rien à afficher —</string>
     <string name="comment_reply_count_format">%1$d réponses</string>
@@ -1769,17 +1769,11 @@
     <string name="comment_network_error">Erreur réseau, veuillez réessayer plus tard</string>
     <string name="comment_retry">Réessayer</string>
     <string name="comment_cancel_reply">Annuler la réponse</string>
-    <string name="comment_hint">Dites à l\'IA le problème rencontré ou la fonctionnalité souhaitée…</string>
+    <string name="comment_hint">Décrivez un problème ou une suggestion…</string>
     <string name="comment_too_long_format">Le message ne peut pas dépasser %1$d caractères</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="reply_hint">Répondre à %1$s…</string>
-    <string name="login_to_comment">Connectez-vous pour dire à l\'IA ce que vous voulez</string>
-    <string name="comment_empty_eyebrow">② Il évolue tout seul</string>
-    <string name="comment_empty_title">Votre idée pourrait être dans la prochaine mise à jour</string>
-    <string name="comment_empty_description">Pour chaque retour, l\'IA analyse les besoins et génère des solutions comme un chef de produit. Une fois validées, elles sont planifiées pour le développement. La prochaine mise à jour pourrait bien être réalisée par l\'IA elle-même.</string>
-    <string name="comment_empty_topics">Signaler un problème · Proposer une fonctionnalité · Donner votre avis</string>
-    <string name="comment_empty_cta">N\'hésitez pas, demandez ce que vous voulez ↓</string>
-    <string name="comment_empty_login_cta">Connectez-vous pour dire à l\'IA ce que vous voulez</string>
+    <string name="login_to_comment">Connectez-vous pour signaler un problème ou une suggestion</string>
     <string name="comment_document_id_missing">Préparation des données de message, veuillez réessayer plus tard</string>
     <string name="comment_add_image">Ajouter une image</string>
     <string name="comment_max_images_format">Maximum %1$d images</string>

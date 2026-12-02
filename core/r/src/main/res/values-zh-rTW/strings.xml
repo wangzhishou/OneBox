@@ -1733,7 +1733,7 @@
     </plurals>
     <string name="comment_close">關閉</string>
     <string name="comment_loading">留言載入中…</string>
-    <string name="comment_empty">還沒有收到回饋，歡迎留下你的建議</string>
+    <string name="comment_empty">遇到問題或有建議？直接發在這裡</string>
     <string name="comment_loading_more">載入更多…</string>
     <string name="comment_end_marker">— 沒有更多了 —</string>
     <string name="comment_reply_count_format">%1$d 則回覆</string>
@@ -1751,17 +1751,11 @@
     <string name="comment_network_error">網路異常，請稍後重試</string>
     <string name="comment_retry">重試</string>
     <string name="comment_cancel_reply">取消回覆</string>
-    <string name="comment_hint">告訴 AI，你遇到的問題或想要的功能…</string>
+    <string name="comment_hint">描述遇到的問題或建議…</string>
     <string name="comment_too_long_format">留言不能超過 %1$d 字</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="reply_hint">回覆 %1$s…</string>
-    <string name="login_to_comment">登入後告訴 AI，你想要什麼</string>
-    <string name="comment_empty_eyebrow">② 它會自己進化</string>
-    <string name="comment_empty_title">你的想法，可能就在下次更新</string>
-    <string name="comment_empty_description">每一條回饋，AI 都會像產品經理一樣分析需求、生成方案。評估通過後就會排進開發，也許下一次更新，就是 AI 親手把它實現。</string>
-    <string name="comment_empty_topics">報問題 · 提功能 · 說體驗</string>
-    <string name="comment_empty_cta">別客氣，想要什麼，儘管提 ↓</string>
-    <string name="comment_empty_login_cta">登入後告訴 AI，你想要什麼</string>
+    <string name="login_to_comment">登入後回饋問題或建議</string>
     <string name="comment_document_id_missing">留言資料準備中，請稍後再試</string>
     <string name="comment_add_image">新增圖片</string>
     <string name="comment_max_images_format">最多 %1$d 張圖片</string>

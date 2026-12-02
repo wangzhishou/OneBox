@@ -1594,7 +1594,7 @@
         <item quantity="one">%1$d komento</item>
         <item quantity="other">%1$d na komento</item>
     </plurals>
-    <string name="comment_hint">Sumulat ng komento…</string>
+    <string name="comment_hint">Ilarawan ang problema o mungkahi…</string>
     <string name="reply_hint">Tumugon kay %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Ang mga komento ay hindi maaaring lumampas sa %1$d na karakter</string>
@@ -1606,7 +1606,7 @@
     <string name="comment_load_failed_format">Hindi na-load ang mga komento (%1$d)</string>
     <string name="comment_network_error">Error sa network. Pakisubukan muli.</string>
     <string name="comment_retry">Subukan muli</string>
-    <string name="comment_empty">Wala pang feedback. Malayang magbahagi ng iyong mga saloobin.</string>
+    <string name="comment_empty">May nakita kang problema o may mungkahi? Ibahagi rito.</string>
     <string name="comment_end_marker">— Wala na —</string>
     <string name="comment_send">Ipadala</string>
     <string name="comment_send_failed">Hindi naipadala ang komento</string>
@@ -1630,7 +1630,7 @@
     <string name="comment_image_upload_failed">Nabigo ang pag-upload ng larawan. Subukan muli.</string>
     <string name="comment_text_audit_failed">Error sa serbisyo ng text moderation. Subukan muli.</string>
     <string name="comment_text_blocked">Lumalabag ang iyong komento sa aming patakaran. Pakibago at subukan muli.</string>
-    <string name="login_to_comment">Mag-log in para magkomento</string>
+    <string name="login_to_comment">Mag-log in para mag-ulat ng problema o mungkahi</string>
     <string name="demo_navigation_deeplink_section_home_tab">Home tab deeplinks</string>
     <string name="demo_navigation_deeplink_example_home_default">Home (default na tab)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Home · Agents tab</string>
@@ -1848,12 +1848,6 @@
     <string name="ad_watch_description">Manood ng mga rewarded ad para makakuha ng puntos.</string>
     <string name="ad_watch_earn_entry">Manood ng mga ad para makakuha ng puntos</string>
     <string name="local_model_loading_hint">Nilo-load ang lokal na modelo %1$s, ang unang pag-load pagkatapos buksan ang app ay tumatagal ng ilang segundo…</string>
-    <string name="comment_empty_eyebrow">② Nagbabago ito kasama mo</string>
-    <string name="comment_empty_title">Maaaring hubugin ng iyong ideya ang susunod na update</string>
-    <string name="comment_empty_description">Sinusuri ng AI ang bawat feedback na parang product manager—sinusuri ang pangangailangan at gumagawa ng solusyon. Ang mga aprubadong ideya ay pumapasok sa development at maaaring gawin ng AI sa susunod na update.</string>
-    <string name="comment_empty_topics">Iulat ang mga isyu · Humiling ng feature · Ibahagi ang karanasan</string>
-    <string name="comment_empty_cta">Huwag magpigil—sabihin sa amin ang gusto mo ↓</string>
-    <string name="comment_empty_login_cta">Mag-login at sabihin sa AI ang gusto mo</string>
     <string name="card_more_actions">Higit pang aksyon</string>
     <string name="ad_watch_earn_subtitle">Manood ng maikling ad, makakuha ng libreng puntos araw-araw</string>
     <string name="byok_entry_subtitle">Kumokonekta sa sarili mong account — walang nagagastos na puntos, gumagana kahit walang sign-in</string>

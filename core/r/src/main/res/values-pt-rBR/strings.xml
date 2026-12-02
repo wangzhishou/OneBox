@@ -1594,7 +1594,7 @@
         <item quantity="one">%1$d comentário</item>
         <item quantity="other">%1$d comentários</item>
     </plurals>
-    <string name="comment_hint">Escreva um comentário…</string>
+    <string name="comment_hint">Descreva um problema ou sugestão…</string>
     <string name="reply_hint">Responder a %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Os comentários não podem exceder %1$d caracteres</string>
@@ -1606,7 +1606,7 @@
     <string name="comment_load_failed_format">Falha ao carregar comentários (%1$d)</string>
     <string name="comment_network_error">Erro de rede. Tente novamente.</string>
     <string name="comment_retry">Tentar novamente</string>
-    <string name="comment_empty">Ainda não há feedback. Sinta-se à vontade para compartilhar suas opiniões.</string>
+    <string name="comment_empty">Encontrou um problema ou tem uma sugestão? Compartilhe aqui.</string>
     <string name="comment_end_marker">— Sem mais —</string>
     <string name="comment_send">Enviar</string>
     <string name="comment_send_failed">Falha ao enviar comentário</string>
@@ -1630,7 +1630,7 @@
     <string name="comment_image_upload_failed">Falha no upload da imagem. Tente novamente.</string>
     <string name="comment_text_audit_failed">Erro no serviço de moderação de texto. Tente novamente.</string>
     <string name="comment_text_blocked">Seu comentário viola nossa política. Revise e tente novamente.</string>
-    <string name="login_to_comment">Entre para comentar</string>
+    <string name="login_to_comment">Entre para relatar um problema ou sugestão</string>
     <string name="demo_navigation_deeplink_section_home_tab">Links diretos da aba Início</string>
     <string name="demo_navigation_deeplink_example_home_default">Início (aba padrão)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Início · aba Agentes</string>
@@ -1848,12 +1848,6 @@
     <string name="ad_watch_description">Assista a anúncios recompensados para ganhar pontos.</string>
     <string name="ad_watch_earn_entry">Assista a anúncios e ganhe pontos</string>
     <string name="local_model_loading_hint">Carregando o modelo local %1$s, o primeiro carregamento após iniciar o app leva alguns segundos…</string>
-    <string name="comment_empty_eyebrow">② Ele evolui com você</string>
-    <string name="comment_empty_title">Sua ideia pode moldar a próxima atualização</string>
-    <string name="comment_empty_description">A AI analisa cada feedback como um gerente de produto—avaliando a necessidade e elaborando uma solução. As ideias aprovadas entram em desenvolvimento e podem ser construídas pela AI na próxima atualização.</string>
-    <string name="comment_empty_topics">Reporte problemas · Peça recursos · Compartilhe experiências</string>
-    <string name="comment_empty_cta">Não segure—diga o que você quer ↓</string>
-    <string name="comment_empty_login_cta">Entre e diga à AI o que você quer</string>
     <string name="card_more_actions">Mais ações</string>
     <string name="ad_watch_earn_subtitle">Assista a um anúncio curto e ganhe pontos grátis todos os dias</string>
     <string name="byok_entry_subtitle">Conecta-se à sua própria conta — não gasta pontos e funciona sem login</string>

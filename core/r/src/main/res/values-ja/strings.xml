@@ -1597,7 +1597,7 @@
     <plurals name="comments_count_format">
         <item quantity="other">%1$d件のコメント</item>
     </plurals>
-    <string name="comment_hint">コメントを書く…</string>
+    <string name="comment_hint">不具合やご提案を入力…</string>
     <string name="reply_hint">%1$sに返信…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">コメントは%1$d文字以内で入力してください</string>
@@ -1609,7 +1609,7 @@
     <string name="comment_load_failed_format">コメントの読み込みに失敗しました（%1$d）</string>
     <string name="comment_network_error">ネットワークエラー。もう一度お試しください。</string>
     <string name="comment_retry">再試行</string>
-    <string name="comment_empty">まだフィードバックはありません。ぜひご意見をお聞かせください。</string>
+    <string name="comment_empty">不具合やご提案があれば、こちらにお書きください</string>
     <string name="comment_end_marker">— これ以上ありません —</string>
     <string name="comment_send">送信</string>
     <string name="comment_send_failed">コメントの送信に失敗しました</string>
@@ -1633,7 +1633,7 @@
     <string name="comment_image_upload_failed">画像のアップロードに失敗しました。もう一度お試しください。</string>
     <string name="comment_text_audit_failed">テキストモデレーションサービスでエラーが発生しました。もう一度お試しください。</string>
     <string name="comment_text_blocked">コメントがポリシーに違反しています。修正してもう一度お試しください。</string>
-    <string name="login_to_comment">コメントするにはログインしてください</string>
+    <string name="login_to_comment">ログインして不具合やご提案を送る</string>
     <string name="demo_navigation_deeplink_section_home_tab">ホームタブのディープリンク</string>
     <string name="demo_navigation_deeplink_example_home_default">ホーム（デフォルトタブ）</string>
     <string name="demo_navigation_deeplink_example_home_agent">ホーム・エージェントタブ</string>
@@ -1841,12 +1841,6 @@
     <string name="ad_watch_description">リワード広告を視聴してポイントを獲得できます。</string>
     <string name="ad_watch_earn_entry">広告を見てポイントを獲得</string>
     <string name="local_model_loading_hint">ローカルモデル %1$s を読み込んでいます。アプリ起動後の初回読み込みには数秒かかります…</string>
-    <string name="comment_empty_eyebrow">② あなたとともに進化します</string>
-    <string name="comment_empty_title">あなたのアイデアが次のアップデートを作るかもしれません</string>
-    <string name="comment_empty_description">AIがプロダクトマネージャーのようにすべてのフィードバックを確認し、ニーズを分析して解決策を立案します。承認されたアイデアは開発に進み、次のアップデートでAIによって実装されることがあります。</string>
-    <string name="comment_empty_topics">不具合の報告 · 機能のリクエスト · 体験の共有</string>
-    <string name="comment_empty_cta">遠慮せずに、してほしいことを教えてください ↓</string>
-    <string name="comment_empty_login_cta">ログインしてAIにしてほしいことを伝える</string>
     <string name="card_more_actions">その他の操作</string>
     <string name="ad_watch_earn_subtitle">短い広告を見て、毎日無料でポイントを獲得</string>
     <string name="byok_entry_subtitle">自分のアカウントに接続します。ポイント消費なし、ログインなしでも使えます</string>

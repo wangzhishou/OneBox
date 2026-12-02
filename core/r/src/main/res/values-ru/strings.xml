@@ -1596,7 +1596,7 @@
         <item quantity="many">%1$d комментариев</item>
         <item quantity="other">%1$d комментария</item>
     </plurals>
-    <string name="comment_hint">Написать комментарий…</string>
+    <string name="comment_hint">Опишите проблему или предложение…</string>
     <string name="reply_hint">Ответить %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Комментарий не может превышать %1$d символов</string>
@@ -1608,7 +1608,7 @@
     <string name="comment_load_failed_format">Не удалось загрузить комментарии (%1$d)</string>
     <string name="comment_network_error">Ошибка сети. Попробуйте ещё раз.</string>
     <string name="comment_retry">Повторить</string>
-    <string name="comment_empty">Отзывов пока нет. Поделитесь своими мыслями.</string>
+    <string name="comment_empty">Нашли проблему или есть предложение? Напишите здесь.</string>
     <string name="comment_end_marker">— Больше нет —</string>
     <string name="comment_send">Отправить</string>
     <string name="comment_send_failed">Не удалось отправить комментарий</string>
@@ -1632,7 +1632,7 @@
     <string name="comment_image_upload_failed">Не удалось загрузить изображение. Пожалуйста, попробуйте еще раз.</string>
     <string name="comment_text_audit_failed">Ошибка сервиса модерации текста. Пожалуйста, попробуйте еще раз.</string>
     <string name="comment_text_blocked">Ваш комментарий нарушает наши правила. Пожалуйста, исправьте его и попробуйте снова.</string>
-    <string name="login_to_comment">Войдите, чтобы оставить комментарий</string>
+    <string name="login_to_comment">Войдите, чтобы сообщить о проблеме или предложении</string>
     <string name="demo_navigation_deeplink_section_home_tab">Глубокие ссылки на вкладку «Главная»</string>
     <string name="demo_navigation_deeplink_example_home_default">Главная (вкладка по умолчанию)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Главная · Вкладка «Агенты»</string>
@@ -1870,12 +1870,6 @@
     <string name="ad_watch_description">Смотрите рекламу с вознаграждением и получайте баллы.</string>
     <string name="ad_watch_earn_entry">Смотрите рекламу и получайте баллы</string>
     <string name="local_model_loading_hint">Загрузка локальной модели %1$s, первая загрузка после запуска приложения занимает несколько секунд…</string>
-    <string name="comment_empty_eyebrow">② Приложение развивается вместе с вами</string>
-    <string name="comment_empty_title">Ваша идея может войти в следующее обновление</string>
-    <string name="comment_empty_description">AI изучает каждый отзыв как продакт-менеджер: анализирует потребность и готовит решение. Одобренные идеи уходят в разработку и могут быть реализованы AI в следующем обновлении.</string>
-    <string name="comment_empty_topics">Сообщить о проблеме · Предложить функцию · Поделиться опытом</string>
-    <string name="comment_empty_cta">Не сдерживайтесь — расскажите, чего вы хотите ↓</string>
-    <string name="comment_empty_login_cta">Войдите и расскажите AI, чего вы хотите</string>
     <string name="card_more_actions">Другие действия</string>
     <string name="ad_watch_earn_subtitle">Смотрите короткую рекламу и получайте бесплатные баллы каждый день</string>
     <string name="byok_entry_subtitle">Подключается к вашему аккаунту — баллы не списываются, работает без входа</string>

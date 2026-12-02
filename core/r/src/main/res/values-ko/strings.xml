@@ -1593,7 +1593,7 @@
     <plurals name="comments_count_format">
         <item quantity="other">%1$d개의 댓글</item>
     </plurals>
-    <string name="comment_hint">댓글 작성…</string>
+    <string name="comment_hint">문제나 제안 사항을 입력하세요…</string>
     <string name="reply_hint">%1$s님에게 답글…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">댓글은 %1$d자를 초과할 수 없습니다</string>
@@ -1605,7 +1605,7 @@
     <string name="comment_load_failed_format">댓글을 불러오지 못했습니다 (%1$d)</string>
     <string name="comment_network_error">네트워크 오류. 다시 시도해 주세요.</string>
     <string name="comment_retry">재시도</string>
-    <string name="comment_empty">아직 피드백이 없습니다. 의견을 자유롭게 남겨 주세요.</string>
+    <string name="comment_empty">문제나 제안 사항이 있나요? 여기에 남겨주세요.</string>
     <string name="comment_end_marker">— 더 이상 없음 —</string>
     <string name="comment_send">보내기</string>
     <string name="comment_send_failed">댓글 전송 실패</string>
@@ -1629,7 +1629,7 @@
     <string name="comment_image_upload_failed">이미지 업로드에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="comment_text_audit_failed">텍스트 검수 서비스 오류가 발생했습니다. 다시 시도해 주세요.</string>
     <string name="comment_text_blocked">댓글이 정책을 위반했습니다. 수정 후 다시 시도해 주세요.</string>
-    <string name="login_to_comment">로그인하여 댓글 작성</string>
+    <string name="login_to_comment">로그인하여 문제나 제안 사항 남기기</string>
     <string name="demo_navigation_deeplink_section_home_tab">홈 탭 딥링크</string>
     <string name="demo_navigation_deeplink_example_home_default">홈 (기본 탭)</string>
     <string name="demo_navigation_deeplink_example_home_agent">홈 · 에이전트 탭</string>
@@ -1837,12 +1837,6 @@
     <string name="ad_watch_description">보상형 광고를 시청하고 포인트를 받으세요.</string>
     <string name="ad_watch_earn_entry">광고를 보고 포인트 받기</string>
     <string name="local_model_loading_hint">로컬 모델 %1$s 불러오는 중, 앱 실행 후 첫 로딩은 몇 초 정도 걸립니다…</string>
-    <string name="comment_empty_eyebrow">② 함께 발전합니다</string>
-    <string name="comment_empty_title">여러분의 아이디어가 다음 업데이트를 만듭니다</string>
-    <string name="comment_empty_description">AI가 기획자처럼 모든 피드백을 검토하며 필요를 분석하고 해결책을 설계합니다. 승인된 아이디어는 개발에 들어가며 다음 업데이트에서 AI가 구현할 수 있습니다.</string>
-    <string name="comment_empty_topics">문제 신고 · 기능 요청 · 경험 공유</string>
-    <string name="comment_empty_cta">주저하지 말고 원하는 것을 알려주세요 ↓</string>
-    <string name="comment_empty_login_cta">로그인하고 AI에게 원하는 것을 알려주세요</string>
     <string name="card_more_actions">추가 작업</string>
     <string name="ad_watch_earn_subtitle">짧은 광고를 보고 매일 무료 포인트 받기</string>
     <string name="byok_entry_subtitle">내 계정에 연결됩니다. 포인트가 차감되지 않고 로그인 없이도 작동합니다</string>

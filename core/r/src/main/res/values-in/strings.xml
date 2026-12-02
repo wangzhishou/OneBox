@@ -1593,7 +1593,7 @@
     <plurals name="comments_count_format">
         <item quantity="other">%1$d komentar</item>
     </plurals>
-    <string name="comment_hint">Tulis komentar…</string>
+    <string name="comment_hint">Jelaskan masalah atau saran…</string>
     <string name="reply_hint">Balas ke %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Komentar tidak boleh melebihi %1$d karakter</string>
@@ -1605,7 +1605,7 @@
     <string name="comment_load_failed_format">Gagal memuat komentar (%1$d)</string>
     <string name="comment_network_error">Kesalahan jaringan. Silakan coba lagi.</string>
     <string name="comment_retry">Coba lagi</string>
-    <string name="comment_empty">Belum ada masukan. Silakan bagikan pendapat Anda.</string>
+    <string name="comment_empty">Menemukan masalah atau punya saran? Tulis di sini.</string>
     <string name="comment_end_marker">— Tidak ada lagi —</string>
     <string name="comment_send">Kirim</string>
     <string name="comment_send_failed">Gagal mengirim komentar</string>
@@ -1629,7 +1629,7 @@
     <string name="comment_image_upload_failed">Unggah gambar gagal. Silakan coba lagi.</string>
     <string name="comment_text_audit_failed">Layanan moderasi teks bermasalah. Silakan coba lagi.</string>
     <string name="comment_text_blocked">Komentar Anda melanggar kebijakan kami. Silakan perbaiki dan coba lagi.</string>
-    <string name="login_to_comment">Masuk untuk berkomentar</string>
+    <string name="login_to_comment">Masuk untuk melaporkan masalah atau saran</string>
     <string name="demo_navigation_deeplink_section_home_tab">Tautan dalam tab Beranda</string>
     <string name="demo_navigation_deeplink_example_home_default">Beranda (tab default)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Beranda · tab Agen</string>
@@ -1837,12 +1837,6 @@
     <string name="ad_watch_description">Tonton iklan berhadiah untuk mendapatkan poin.</string>
     <string name="ad_watch_earn_entry">Tonton iklan untuk mendapat poin</string>
     <string name="local_model_loading_hint">Memuat model lokal %1$s, pemuatan pertama setelah aplikasi dimulai butuh beberapa detik…</string>
-    <string name="comment_empty_eyebrow">② Berkembang bersama Anda</string>
-    <string name="comment_empty_title">Ide Anda bisa membentuk pembaruan berikutnya</string>
-    <string name="comment_empty_description">AI meninjau setiap masukan seperti seorang manajer produk—menganalisis kebutuhan dan menyusun solusinya. Ide yang disetujui masuk ke tahap pengembangan dan mungkin dibangun oleh AI pada pembaruan berikutnya.</string>
-    <string name="comment_empty_topics">Laporkan masalah · Ajukan fitur · Bagikan pengalaman</string>
-    <string name="comment_empty_cta">Jangan ragu—beri tahu kami apa yang Anda inginkan ↓</string>
-    <string name="comment_empty_login_cta">Masuk dan beri tahu AI apa yang Anda inginkan</string>
     <string name="card_more_actions">Tindakan lainnya</string>
     <string name="ad_watch_earn_subtitle">Tonton iklan singkat, dapatkan poin gratis setiap hari</string>
     <string name="byok_entry_subtitle">Terhubung ke akun Anda sendiri — tanpa memakai poin, tetap jalan tanpa masuk</string>

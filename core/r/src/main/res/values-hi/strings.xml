@@ -1594,7 +1594,7 @@
         <item quantity="one">%1$d टिप्पणी</item>
         <item quantity="other">%1$d टिप्पणियाँ</item>
     </plurals>
-    <string name="comment_hint">टिप्पणी लिखें…</string>
+    <string name="comment_hint">समस्या या सुझाव लिखें…</string>
     <string name="reply_hint">%1$s को उत्तर दें…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">टिप्पणी %1$d अक्षरों से अधिक नहीं हो सकती</string>
@@ -1606,7 +1606,7 @@
     <string name="comment_load_failed_format">टिप्पणियाँ लोड करने में विफल (%1$d)</string>
     <string name="comment_network_error">नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।</string>
     <string name="comment_retry">पुनः प्रयास करें</string>
-    <string name="comment_empty">अभी कोई प्रतिक्रिया नहीं। अपने विचार साझा करने के लिए स्वतंत्र महसूस करें।</string>
+    <string name="comment_empty">कोई समस्या मिली या सुझाव है? यहाँ साझा करें।</string>
     <string name="comment_end_marker">— और नहीं —</string>
     <string name="comment_send">भेजें</string>
     <string name="comment_send_failed">टिप्पणी भेजने में विफल</string>
@@ -1630,7 +1630,7 @@
     <string name="comment_image_upload_failed">छवि अपलोड विफल रही। कृपया पुनः प्रयास करें।</string>
     <string name="comment_text_audit_failed">टेक्स्ट मॉडरेशन सेवा में त्रुटि। कृपया पुनः प्रयास करें।</string>
     <string name="comment_text_blocked">आपकी टिप्पणी हमारी नीति का उल्लंघन करती है। कृपया संशोधित करके पुनः प्रयास करें।</string>
-    <string name="login_to_comment">टिप्पणी करने के लिए लॉग इन करें</string>
+    <string name="login_to_comment">समस्या या सुझाव भेजने के लिए लॉग इन करें</string>
     <string name="demo_navigation_deeplink_section_home_tab">होम टैब डीपलिंक्स</string>
     <string name="demo_navigation_deeplink_example_home_default">होम (डिफ़ॉल्ट टैब)</string>
     <string name="demo_navigation_deeplink_example_home_agent">होम · एजेंट्स टैब</string>
@@ -1848,12 +1848,6 @@
     <string name="ad_watch_description">पॉइंट्स कमाने के लिए रिवॉर्डेड विज्ञापन देखें।</string>
     <string name="ad_watch_earn_entry">पॉइंट्स कमाने के लिए विज्ञापन देखें</string>
     <string name="local_model_loading_hint">लोकल मॉडल %1$s लोड हो रहा है, ऐप शुरू होने के बाद पहली लोडिंग में कुछ सेकंड लगते हैं…</string>
-    <string name="comment_empty_eyebrow">② यह आपके साथ विकसित होता है</string>
-    <string name="comment_empty_title">आपका विचार अगले अपडेट को आकार दे सकता है</string>
-    <string name="comment_empty_description">AI हर प्रतिक्रिया को एक प्रोडक्ट मैनेजर की तरह देखता है—ज़रूरत का विश्लेषण करता है और समाधान का प्रारूप तैयार करता है। स्वीकृत विचार विकास में जाते हैं और अगले अपडेट में AI द्वारा बनाए जा सकते हैं।</string>
-    <string name="comment_empty_topics">समस्याएँ बताएँ · सुविधाएँ अनुरोध करें · अनुभव साझा करें</string>
-    <string name="comment_empty_cta">झिझकें नहीं—हमें बताएँ आप क्या चाहते हैं ↓</string>
-    <string name="comment_empty_login_cta">लॉग इन करें और AI को बताएँ आप क्या चाहते हैं</string>
     <string name="card_more_actions">और कार्रवाइयाँ</string>
     <string name="ad_watch_earn_subtitle">छोटा विज्ञापन देखें, हर दिन मुफ़्त अंक पाएँ</string>
     <string name="byok_entry_subtitle">आपके अपने खाते से जुड़ता है — कोई अंक खर्च नहीं, बिना लॉगिन भी काम करता है</string>

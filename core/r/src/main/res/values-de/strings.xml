@@ -1594,7 +1594,7 @@
         <item quantity="one">%1$d Kommentar</item>
         <item quantity="other">%1$d Kommentare</item>
     </plurals>
-    <string name="comment_hint">Kommentar schreiben…</string>
+    <string name="comment_hint">Problem oder Vorschlag beschreiben…</string>
     <string name="reply_hint">Antworten auf %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">Kommentare dürfen %1$d Zeichen nicht überschreiten</string>
@@ -1606,7 +1606,7 @@
     <string name="comment_load_failed_format">Kommentare konnten nicht geladen werden (%1$d)</string>
     <string name="comment_network_error">Netzwerkfehler. Bitte versuchen Sie es erneut.</string>
     <string name="comment_retry">Erneut versuchen</string>
-    <string name="comment_empty">Noch kein Feedback. Teilen Sie gerne Ihre Gedanken.</string>
+    <string name="comment_empty">Ein Problem gefunden oder einen Vorschlag? Schreib es hier.</string>
     <string name="comment_end_marker">— Keine weiteren —</string>
     <string name="comment_send">Senden</string>
     <string name="comment_send_failed">Kommentar konnte nicht gesendet werden</string>
@@ -1630,7 +1630,7 @@
     <string name="comment_image_upload_failed">Bild-Upload fehlgeschlagen. Bitte versuchen Sie es erneut.</string>
     <string name="comment_text_audit_failed">Fehler im Textmoderationsdienst. Bitte versuchen Sie es erneut.</string>
     <string name="comment_text_blocked">Ihr Kommentar verstößt gegen unsere Richtlinien. Bitte überarbeiten Sie ihn und versuchen Sie es erneut.</string>
-    <string name="login_to_comment">Anmelden, um zu kommentieren</string>
+    <string name="login_to_comment">Anmelden, um Probleme oder Vorschläge zu melden</string>
     <string name="demo_navigation_deeplink_section_home_tab">Home-Tab Deeplinks</string>
     <string name="demo_navigation_deeplink_example_home_default">Home (Standard-Tab)</string>
     <string name="demo_navigation_deeplink_example_home_agent">Home · Agents-Tab</string>
@@ -1848,12 +1848,6 @@
     <string name="ad_watch_description">Sieh dir Werbevideos an, um Punkte zu verdienen.</string>
     <string name="ad_watch_earn_entry">Werbung ansehen und Punkte verdienen</string>
     <string name="local_model_loading_hint">Lokales Modell %1$s wird geladen. Der erste Ladevorgang nach dem App-Start dauert einige Sekunden…</string>
-    <string name="comment_empty_eyebrow">② Es entwickelt sich mit dir weiter</string>
-    <string name="comment_empty_title">Deine Idee könnte das nächste Update prägen</string>
-    <string name="comment_empty_description">AI prüft jedes Feedback wie ein Product Manager – analysiert den Bedarf und entwirft eine Lösung. Angenommene Ideen kommen in die Entwicklung und werden vielleicht schon im nächsten Update von AI umgesetzt.</string>
-    <string name="comment_empty_topics">Probleme melden · Funktionen wünschen · Erfahrungen teilen</string>
-    <string name="comment_empty_cta">Nur keine Zurückhaltung – sag uns, was du willst ↓</string>
-    <string name="comment_empty_login_cta">Melde dich an und sag AI, was du willst</string>
     <string name="card_more_actions">Weitere Aktionen</string>
     <string name="ad_watch_earn_subtitle">Kurze Werbung ansehen und täglich kostenlos Punkte erhalten</string>
     <string name="byok_entry_subtitle">Verbindet sich mit Ihrem eigenen Konto – keine Punkte, funktioniert ohne Anmeldung</string>

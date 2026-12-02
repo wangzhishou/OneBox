@@ -1695,7 +1695,7 @@
         <item quantity="many">%1$d تعليقًا</item>
         <item quantity="other">%1$d تعليق</item>
     </plurals>
-    <string name="comment_hint">أخبر الذكاء الاصطناعي بمشكلة أو ميزة تريدها…</string>
+    <string name="comment_hint">صف المشكلة أو الاقتراح…</string>
     <string name="reply_hint">الرد على %1$s…</string>
     <string name="comment_char_counter_format">%1$d / %2$d</string>
     <string name="comment_too_long_format">لا يمكن أن يتجاوز التعليق %1$d حرفًا</string>
@@ -1707,7 +1707,7 @@
     <string name="comment_load_failed_format">فشل تحميل التعليقات (%1$d)</string>
     <string name="comment_network_error">خطأ في الشبكة. يرجى المحاولة مرة أخرى.</string>
     <string name="comment_retry">إعادة المحاولة</string>
-    <string name="comment_empty">لا توجد ملاحظات بعد. شاركنا أفكارك بحرية.</string>
+    <string name="comment_empty">واجهت مشكلة أو لديك اقتراح؟ شاركه هنا.</string>
     <string name="comment_end_marker">— لا مزيد —</string>
     <string name="comment_send">إرسال</string>
     <string name="comment_send_failed">فشل إرسال التعليق</string>
@@ -1731,13 +1731,7 @@
     <string name="comment_image_upload_failed">فشل رفع الصورة. يرجى المحاولة مرة أخرى.</string>
     <string name="comment_text_audit_failed">خطأ في خدمة مراجعة النصوص. يرجى المحاولة مرة أخرى.</string>
     <string name="comment_text_blocked">تعليقك يخالف سياستنا. يرجى تعديله والمحاولة مرة أخرى.</string>
-    <string name="login_to_comment">سجّل الدخول وأخبر الذكاء الاصطناعي بما تريد</string>
-    <string name="comment_empty_eyebrow">② يتطوّر معك</string>
-    <string name="comment_empty_title">قد تُسهم فكرتك في تشكيل التحديث القادم</string>
-    <string name="comment_empty_description">يراجع الذكاء الاصطناعي كل ملاحظة كما يفعل مدير المنتج — يحلّل الحاجة ويصوغ حلًا. الأفكار المعتمدة تدخل مرحلة التطوير وقد يبنيها الذكاء الاصطناعي في التحديث القادم.</string>
-    <string name="comment_empty_topics">الإبلاغ عن المشكلات · طلب ميزات · مشاركة التجارب</string>
-    <string name="comment_empty_cta">لا تتردّد — أخبرنا بما تريد ↓</string>
-    <string name="comment_empty_login_cta">سجّل الدخول وأخبر الذكاء الاصطناعي بما تريد</string>
+    <string name="login_to_comment">سجّل الدخول للإبلاغ عن مشكلة أو اقتراح</string>
     <string name="demo_navigation_deeplink_section_home_tab">الروابط العميقة لتبويب الرئيسية</string>
     <string name="demo_navigation_deeplink_example_home_default">الرئيسية (التبويب الافتراضي)</string>
     <string name="demo_navigation_deeplink_example_home_agent">الرئيسية · تبويب الوكلاء</string>

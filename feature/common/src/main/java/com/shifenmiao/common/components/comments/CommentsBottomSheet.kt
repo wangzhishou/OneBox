@@ -23,13 +23,14 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -45,11 +46,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -93,12 +90,13 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
+import com.t8rin.imagetoolbox.core.resources.icons.Block
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
-import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReply
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
@@ -107,6 +105,9 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  * 客户端先拦截, 提交前避免无效网络请求.
  */
 const val COMMENT_CONTENT_MAX_LEN = 1000
+
+/** 达到该长度后才展示字数统计, 避免常态占行. */
+private const val COMMENT_COUNTER_SHOW_THRESHOLD = 800
 
 /** 关闭评论浮动层时, 等待收起动画播完再销毁 child 的时长. */
 private const val SHEET_DISMISS_DELAY_MS = 380L
@@ -198,53 +199,79 @@ private fun CommentsSheetContent(
     val isLoggedIn by component.isLoggedIn.collectAsState()
     val pendingImages by component.pendingImages.collectAsState()
 
-    Column(
+    val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .imePadding()
-            .navigationBarsPadding().height(666.dp)
+            .navigationBarsPadding()
+            .heightIn(max = maxSheetHeight),
     ) {
-        CommentsSheetHeader(
-            title = component.itemTitle.ifBlank {
-                AppContext.getString(com.shifenmiao.core.R.string.comments_title)
-            },
-            total = total,
-            onClose = { onRequestClose() },
-        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            CommentsSheetHeader(
+                title = component.itemTitle.ifBlank {
+                    AppContext.getString(com.shifenmiao.core.R.string.comments_title)
+                },
+                total = total,
+                onClose = { onRequestClose() },
+            )
 
-        CommentsList(
-            comments = comments,
-            isLoading = isLoading,
-            hasMore = hasMore,
-            errorMessage = errorMessage,
-            isLoggedIn = isLoggedIn,
-            isAdmin = isAdmin,
-            isMutating = isMutating,
-            focusCommentId = component.focusCommentId,
-            onLoadMore = component::loadMore,
-            onRetry = component::loadFirstPage,
-            onReply = component::setReplyTarget,
-            onCancelReply = component::clearReplyTarget,
-            onDelete = { c -> component.deleteComment(c.id) },
-            onToggleBlock = component::toggleBlock,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        )
+            CommentsList(
+                comments = comments,
+                isLoading = isLoading,
+                hasMore = hasMore,
+                errorMessage = errorMessage,
+                isAdmin = isAdmin,
+                focusCommentId = component.focusCommentId,
+                onLoadMore = component::loadMore,
+                onRetry = component::loadFirstPage,
+                onReply = component::setReplyTarget,
+                onCancelReply = component::clearReplyTarget,
+                onDelete = { c -> component.deleteComment(c.id) },
+                onToggleBlock = component::toggleBlock,
+                modifier = if (comments.isNotEmpty()) {
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                } else {
+                    Modifier.fillMaxWidth()
+                },
+            )
 
-        CommentInputBar(
-            text = inputText,
-            onTextChange = component::setInputText,
-            replyTarget = replyTarget,
-            isLoggedIn = isLoggedIn,
-            currentNickname = currentUser?.nickname.orEmpty(),
-            isSending = isSending,
-            pendingImages = pendingImages,
-            onAddImages = component::addImages,
-            onRemoveImage = component::removeImage,
-            onCancelReply = component::clearReplyTarget,
-            onSend = component::sendComment,
-        )
+            CommentInputBar(
+                text = inputText,
+                onTextChange = component::setInputText,
+                replyTarget = replyTarget,
+                isLoggedIn = isLoggedIn,
+                currentNickname = currentUser?.nickname.orEmpty(),
+                isSending = isSending,
+                pendingImages = pendingImages,
+                onRefreshUser = component::refreshCurrentUser,
+                onAddImages = component::addImages,
+                onRemoveImage = component::removeImage,
+                onCancelReply = component::clearReplyTarget,
+                onSend = component::sendComment,
+            )
+        }
+
+        if (isMutating) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .glassBackground(
+                        style = GlassStyle.Thin,
+                        color = MaterialTheme.colorScheme.surface,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    strokeWidth = 2.dp,
+                )
+            }
+        }
     }
 }
 
@@ -254,23 +281,25 @@ private fun CommentsSheetHeader(
     total: Int,
     onClose: () -> Unit,
 ) {
-    // 统一头部:DragHandle + 居中标题 + 右侧条数 + 右上角关闭
+    // 统一头部: DragHandle + 居中标题 + 有留言时右侧条数 + 右上角关闭
     EnhancedSheetHeader(
         title = title,
         onClose = onClose,
         endContent = {
-            Text(
-                text = pluralStringResource(
-                    com.shifenmiao.core.R.plurals.comments_count_format,
-                    total,
-                    total,
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.padding(end = 4.dp)
-            )
-        }
+            if (total > 0) {
+                Text(
+                    text = pluralStringResource(
+                        com.shifenmiao.core.R.plurals.comments_count_format,
+                        total,
+                        total,
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+            }
+        },
     )
 }
 
@@ -280,9 +309,7 @@ private fun CommentsList(
     isLoading: Boolean,
     hasMore: Boolean,
     errorMessage: String?,
-    isLoggedIn: Boolean,
     isAdmin: Boolean,
-    isMutating: Boolean,
     focusCommentId: Int,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
@@ -320,8 +347,7 @@ private fun CommentsList(
     }
     if (comments.isEmpty() && isLoading) {
         Box(
-            modifier = modifier.fillMaxSize()
-                .padding(32.dp),
+            modifier = modifier.padding(horizontal = 24.dp, vertical = 32.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -332,8 +358,7 @@ private fun CommentsList(
         }
     } else if (comments.isEmpty() && errorMessage != null) {
         Box(
-            modifier = modifier.fillMaxSize()
-                .padding(32.dp),
+            modifier = modifier.padding(horizontal = 24.dp, vertical = 28.dp),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -352,19 +377,15 @@ private fun CommentsList(
             }
         }
     } else if (comments.isEmpty()) {
-        EmptyFeedbackState(
-            isLoggedIn = isLoggedIn,
-            modifier = modifier,
-        )
+        EmptyFeedbackState(modifier = modifier)
     } else {
         LazyColumn(
             state = listState,
-            modifier = modifier.fillMaxSize()
-                .imePadding(),
+            modifier = modifier,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(comments, key = { it.id }) { comment ->
+            items(comments, key = { it.id }, contentType = { "comment" }) { comment ->
                 CommentRow(
                     comment = comment,
                     isAdmin = isAdmin,
@@ -376,7 +397,7 @@ private fun CommentsList(
                 )
             }
             if (isLoading && hasMore) {
-                item(key = "loading_more") {
+                item(key = "loading_more", contentType = "footer") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -392,7 +413,7 @@ private fun CommentsList(
                 }
             }
             if (!hasMore && comments.isNotEmpty()) {
-                item(key = "end_marker") {
+                item(key = "end_marker", contentType = "footer") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -409,107 +430,22 @@ private fun CommentsList(
             }
         }
     }
-    if (isMutating) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .glassBackground(
-                    style = GlassStyle.Thin,
-                    color = MaterialTheme.colorScheme.surface,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                strokeWidth = 2.dp,
-            )
-        }
-    }
 }
 
 @Composable
 private fun EmptyFeedbackState(
-    isLoggedIn: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val context = AppContext.getContext()
-
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                .glassBackground(
-                    style = GlassStyle.Thin,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                )
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = context.getString(com.shifenmiao.core.R.string.comment_empty_eyebrow),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = context.getString(com.shifenmiao.core.R.string.comment_empty_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = context.getString(com.shifenmiao.core.R.string.comment_empty_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                lineHeight = 21.sp,
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = context.getString(com.shifenmiao.core.R.string.comment_empty_topics),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = context.getString(
-                    if (isLoggedIn) {
-                        com.shifenmiao.core.R.string.comment_empty_cta
-                    } else {
-                        com.shifenmiao.core.R.string.comment_empty_login_cta
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Text(
+            text = AppContext.getString(com.shifenmiao.core.R.string.comment_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -624,18 +560,12 @@ private fun CommentRow(
             }
             Text(
                 modifier = Modifier
-                    .glassBackground(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        style = GlassStyle.Thin,
-                        borderWidth = 0.dp
-                    )
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+                    .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
                     .clickable(onClick = onReply)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 text = AppContext.getString(com.shifenmiao.core.R.string.comment_reply),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
 
@@ -655,7 +585,11 @@ private fun AdminRowActions(
     Row(verticalAlignment = Alignment.CenterVertically) {
         GlassIconButton(onClick = onToggleBlock) {
             Icon(
-                imageVector = if (blocked) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnlock else Icons.Outlined.Block,
+                imageVector = if (blocked) {
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnlock
+                } else {
+                    com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Block
+                },
                 contentDescription = AppContext.getString(
                     if (blocked) com.shifenmiao.core.R.string.comment_unblock
                     else com.shifenmiao.core.R.string.comment_block,
@@ -739,17 +673,30 @@ private fun CommentInputBar(
     currentNickname: String,
     isSending: Boolean,
     pendingImages: List<UploadingImage>,
+    onRefreshUser: () -> Unit,
     onAddImages: (List<Uri>) -> Unit,
     onRemoveImage: (UploadingImage) -> Unit,
     onCancelReply: () -> Unit,
     onSend: () -> Unit,
 ) {
     val ctx = AppContext.getContext()
+    val showCounter = text.length >= COMMENT_COUNTER_SHOW_THRESHOLD
     val remaining = COMMENT_CONTENT_MAX_LEN - text.length
-    val counterColor = when {
-        remaining < 0 -> MaterialTheme.colorScheme.onErrorContainer
-        remaining < 100 -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.outlineVariant
+    val counterColor = if (remaining < 100) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+    val inputInteractionSource = remember { MutableInteractionSource() }
+    LaunchedEffect(inputInteractionSource, isLoggedIn) {
+        if (isLoggedIn) return@LaunchedEffect
+        inputInteractionSource.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Release) {
+                ActionUtils.showLogin(source = "comment_input") {
+                    onRefreshUser()
+                }
+            }
+        }
     }
     // 不登录也保持可点: 点击时由 ActionUtils.showLogin 弹统一登录组件, 登录成功后自动继续.
     val canAddMore = pendingImages.size < COMMENT_MAX_IMAGES
@@ -761,7 +708,7 @@ private fun CommentInputBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 0.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
     ) {
         if (pendingImages.isNotEmpty()) {
             PendingImageStrip(
@@ -813,7 +760,6 @@ private fun CommentInputBar(
             }
         }
 
-
         val hint = when {
             !isLoggedIn -> AppContext.getString(com.shifenmiao.core.R.string.login_to_comment)
             replyTarget != null -> ctx.getString(
@@ -826,7 +772,6 @@ private fun CommentInputBar(
                     }
                 },
             )
-
             else -> AppContext.getString(com.shifenmiao.core.R.string.comment_hint)
         }
         GlassOutlinedTextField(
@@ -834,7 +779,9 @@ private fun CommentInputBar(
             value = text,
             onValueChange = onTextChange,
             placeholder = { Text(hint) },
-            enabled = isLoggedIn,
+            enabled = true,
+            readOnly = !isLoggedIn,
+            interactionSource = inputInteractionSource,
             singleLine = false,
             maxLines = 4,
             minLines = 1,
@@ -844,8 +791,9 @@ private fun CommentInputBar(
                     GlassIconButton(
                         onClick = {
                             // 上传需要登录 (Strapi Authenticated 角色才有 upload 权限),
-                            // 未登录先弹统一登录组件, 登录成功后自动继续打开图片选择器.
+                            // 未登录先弹统一登录组件, 登录成功后刷新状态并继续打开图片选择器.
                             ActionUtils.showLogin(source = "comment_add_image") {
+                                onRefreshUser()
                                 imagePicker.pickImage()
                             }
                         },
@@ -873,23 +821,26 @@ private fun CommentInputBar(
                     }
                 }
             },
-            supportingText = {
-                Text(
-                    text = ctx.getString(
-                        com.shifenmiao.core.R.string.comment_char_counter_format,
-                        text.length,
-                        COMMENT_CONTENT_MAX_LEN,
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = counterColor,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp, bottom = 2.dp),
-                    textAlign = TextAlign.End,
-                )
-            }
+            supportingText = if (showCounter) {
+                {
+                    Text(
+                        text = ctx.getString(
+                            com.shifenmiao.core.R.string.comment_char_counter_format,
+                            text.length,
+                            COMMENT_CONTENT_MAX_LEN,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = counterColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 2.dp, bottom = 2.dp),
+                        textAlign = TextAlign.End,
+                    )
+                }
+            } else {
+                null
+            },
         )
-
     }
 }
 
@@ -1090,6 +1041,11 @@ private fun AvatarLetter(name: String, fontSize: androidx.compose.ui.unit.TextUn
     )
 }
 
+private val commentDateFormatter = object : ThreadLocal<java.text.SimpleDateFormat>() {
+    override fun initialValue(): java.text.SimpleDateFormat =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+}
+
 private fun formatRelativeTime(epochMillis: Long): String {
     if (epochMillis <= 0) return ""
     val now = System.currentTimeMillis()
@@ -1110,9 +1066,6 @@ private fun formatRelativeTime(epochMillis: Long): String {
         day < 30 -> AppContext.getQuantityString(
             com.shifenmiao.core.R.plurals.time_days_ago_format, day.toInt(), day.toInt()
         )
-        else -> {
-            val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-            date.format(java.util.Date(epochMillis))
-        }
+        else -> commentDateFormatter.get()?.format(java.util.Date(epochMillis)).orEmpty()
     }
 }
