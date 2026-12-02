@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -105,9 +104,12 @@ import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
@@ -170,10 +172,10 @@ fun ImageStitchingContent(
     val canExport = uris.size >= 2 && !component.isSaving
 
     val onBack: () -> Unit = {
-        if (hasSelectedImages && component.haveChanges) {
-            showExitDialog = true
-        } else {
-            component.onGoBack()
+        when {
+            hasSelectedImages && activeBottomTab != null -> activeBottomTab = null
+            hasSelectedImages && component.haveChanges -> showExitDialog = true
+            else -> component.onGoBack()
         }
     }
 
@@ -275,10 +277,6 @@ fun ImageStitchingContent(
     BaseScreen(
         title = { Text(stringResource(CoreRes.string.image_stitching)) },
         onGoBack = onBack,
-        backgroundImage = {
-            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
         actions = if (!hasSelectedImages) {
@@ -292,10 +290,9 @@ fun ImageStitchingContent(
                             contentDescription = stringResource(CoreRes.string.edit),
                         )
                     }
-                    DropdownMenu(
+                    EnhancedDropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(CoreRes.string.share)) },
@@ -489,8 +486,8 @@ fun ImageStitchingContent(
                                 collapsedIcon = CoreIcons.Outlined.LineTune,
                                 collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
                                 modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 8.dp, end = 12.dp),
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 8.dp),
                             ) {
                                 if (component.previewBitmap != null) {
                                     EnhancedIconButton(
@@ -528,18 +525,12 @@ fun ImageStitchingContent(
                             onTabClick = { tabId ->
                                 activeBottomTab = if (activeBottomTab == tabId) null else tabId
                             },
-                            maxPanelHeight = 176.dp,
+                            maxPanelHeight = 260.dp,
                             trailingAction = {
                                 PrimaryButton(
                                     text = stringResource(CoreRes.string.save),
-                                    enable = !component.isSaving,
-                                    onClick = {
-                                        if (uris.size < 2) {
-                                            AppToastHost.showToast(StitchR.string.stitch_need_more_images)
-                                        } else {
-                                            showExportSheet = true
-                                        }
-                                    },
+                                    enable = canExport,
+                                    onClick = { showExportSheet = true },
                                     icon = {
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineSave,
@@ -554,18 +545,28 @@ fun ImageStitchingContent(
                                 when (tabId) {
                                     TAB_LAYOUT -> StitchLayoutPanel(component = component, uris = uris)
                                     TAB_STYLE -> StitchStylePanel(component = component)
-                                    TAB_IMAGES -> Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .verticalScroll(rememberScrollState()),
-                                    ) {
-                                        ImageReorderCarousel(
-                                            images = component.uris,
-                                            onReorder = component::updateUris,
-                                            onNeedToAddImage = addImagesImagePicker::pickImage,
-                                            onNeedToRemoveImageAt = component::removeImageAt,
-                                            onNavigate = component.onNavigate,
-                                        )
+                                    TAB_IMAGES -> {
+                                        val imagesTabLabel = stringResource(StitchR.string.stitch_tab_images, uris.size)
+                                        EditorPagedPanel(
+                                            tabs = remember(imagesTabLabel) {
+                                                listOf(EditorPanelTab(id = TAB_IMAGES, label = imagesTabLabel))
+                                            },
+                                            userScrollEnabled = false,
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .verticalScroll(rememberScrollState()),
+                                            ) {
+                                                ImageReorderCarousel(
+                                                    images = component.uris,
+                                                    onReorder = component::updateUris,
+                                                    onNeedToAddImage = addImagesImagePicker::pickImage,
+                                                    onNeedToRemoveImageAt = component::removeImageAt,
+                                                    onNavigate = component.onNavigate,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             },
@@ -583,6 +584,11 @@ private fun StitchLayoutPanel(
     uris: List<Uri>,
 ) {
     val mode = component.combiningParams.stitchMode
+    val tabLabel = stringResource(StitchR.string.stitch_tab_layout)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = TAB_LAYOUT, label = tabLabel)) },
+        userScrollEnabled = false,
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -696,12 +702,18 @@ private fun StitchLayoutPanel(
             )
         }
     }
+    }
 }
 
 @Composable
 private fun StitchStylePanel(
     component: ImageStitchingComponent,
 ) {
+    val tabLabel = stringResource(StitchR.string.stitch_tab_style)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = TAB_STYLE, label = tabLabel)) },
+        userScrollEnabled = false,
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -779,6 +791,7 @@ private fun StitchStylePanel(
             value = Color(component.combiningParams.backgroundColor),
             onValueChange = { component.updateBackgroundSelector(it.toArgb()) },
         )
+    }
     }
 }
 

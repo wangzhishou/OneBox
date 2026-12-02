@@ -27,6 +27,7 @@ package com.wanbaohe.loadnetimage.presentation
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -37,13 +38,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,11 +60,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.R as CommonR
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
@@ -88,6 +91,7 @@ import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.image.ImagesPreviewWithSelection
@@ -110,6 +114,10 @@ fun LoadNetImageContent(
     val showConfetti: () -> Unit = AppToastHost::showConfetti
 
     AutoContentBasedColors(component.bitmap)
+    val immersiveModeState = rememberImmersiveModeState()
+    val keyboardBottomPadding = with(LocalDensity.current) {
+        WindowInsets.ime.getBottom(this).toDp()
+    }
 
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_LINK) }
     var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
@@ -172,18 +180,20 @@ fun LoadNetImageContent(
     }
 
     BaseScreen(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = keyboardBottomPadding),
         title = stringResource(CoreRes.string.load_image_from_net),
-        onGoBack = component.onGoBack,
-        background = {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-            )
+        onGoBack = {
+            if (activeBottomTab != null) {
+                activeBottomTab = null
+            } else {
+                component.onGoBack()
+            }
         },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,
+        immersiveModeState = immersiveModeState,
         actions = {
             if (hasParsedImages) {
                 Box {
@@ -193,10 +203,9 @@ fun LoadNetImageContent(
                             contentDescription = stringResource(CoreRes.string.edit),
                         )
                     }
-                    DropdownMenu(
+                    EnhancedDropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(CoreRes.string.share)) },
@@ -247,6 +256,8 @@ fun LoadNetImageContent(
                     onClick = {
                         if (activeBottomTab != null && component.targetUrl.isNotEmpty()) {
                             activeBottomTab = null
+                        } else if (component.targetUrl.isNotEmpty()) {
+                            immersiveModeState.toggle()
                         }
                     },
                 ),
@@ -311,7 +322,7 @@ fun LoadNetImageContent(
                 }
             }
 
-            if (component.targetUrl.isNotEmpty()) {
+            if (component.targetUrl.isNotEmpty() && immersiveModeState.isUiVisible) {
                 CollapsibleFloatingBar(
                     expanded = floatingBarExpanded,
                     onExpandedChange = { floatingBarExpanded = it },
@@ -320,8 +331,8 @@ fun LoadNetImageContent(
                     collapsedIcon = CoreIcons.Outlined.LineTune,
                     collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 8.dp, end = 12.dp),
+                        .align(Alignment.TopCenter)
+                        .padding(top = 8.dp),
                 ) {
                     if (hasMultipleImages) {
                         Row(
@@ -387,41 +398,43 @@ fun LoadNetImageContent(
         }
 
         // 底部通栏 Glass 控制栏
-        GlassEditorBottomChrome(
-            tabs = bottomTabs,
-            activeTabId = activeBottomTab,
-            onTabClick = { tabId ->
-                when (tabId) {
-                    TAB_LINK -> activeBottomTab = if (activeBottomTab == TAB_LINK) null else TAB_LINK
-                    ACTION_SELECT_TOGGLE -> {
-                        if (isAllSelected) component.clearImagesSelection()
-                        else component.selectAllImages()
+        AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+            GlassEditorBottomChrome(
+                tabs = bottomTabs,
+                activeTabId = activeBottomTab,
+                onTabClick = { tabId ->
+                    when (tabId) {
+                        TAB_LINK -> activeBottomTab = if (activeBottomTab == TAB_LINK) null else TAB_LINK
+                        ACTION_SELECT_TOGGLE -> {
+                            if (isAllSelected) component.clearImagesSelection()
+                            else component.selectAllImages()
+                        }
+                        ACTION_SAVE_LOCATION -> showFolderSelectionDialog = true
                     }
-                    ACTION_SAVE_LOCATION -> showFolderSelectionDialog = true
-                }
-            },
-            maxPanelHeight = 160.dp,
-            trailingAction = {
-                PrimaryButton(
-                    text = stringResource(CoreRes.string.save),
-                    enable = canSave,
-                    onClick = { saveBitmaps(null) },
-                    icon = {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineSave,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.width(16.dp),
-                        )
-                    },
-                )
-            },
-            panelContent = { tabId ->
-                if (tabId == TAB_LINK) {
-                    LoadNetImageUrlTextField(component = component)
-                }
-            },
-        )
+                },
+                maxPanelHeight = 200.dp,
+                trailingAction = {
+                    PrimaryButton(
+                        text = stringResource(CoreRes.string.save),
+                        enable = canSave,
+                        onClick = { saveBitmaps(null) },
+                        icon = {
+                            Icon(
+                                imageVector = CoreIcons.Outlined.LineSave,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.width(16.dp),
+                            )
+                        },
+                    )
+                },
+                panelContent = { tabId ->
+                    if (tabId == TAB_LINK) {
+                        LoadNetImageUrlTextField(component = component)
+                    }
+                },
+            )
+        }
     }
 
     ZoomModalSheet(

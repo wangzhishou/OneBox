@@ -214,10 +214,10 @@ fun IdPhotoScreen(
     }
 
     val onBack: () -> Unit = {
-        if (selectedUris.isNotEmpty() && component.haveChanges) {
-            showExitDialog = true
-        } else {
-            appComponent.onGoBack()
+        when {
+            selectedUris.isNotEmpty() && activeBottomTab != null -> activeBottomTab = null
+            selectedUris.isNotEmpty() && component.haveChanges -> showExitDialog = true
+            else -> appComponent.onGoBack()
         }
     }
 
@@ -426,10 +426,6 @@ fun IdPhotoScreen(
     BaseScreen(
         title = { Text(stringResource(R.string.id_photo_title)) },
         onGoBack = onBack,
-        backgroundImage = {
-            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        },
-        supportGlassEffect = true,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
         actions = null,
@@ -529,8 +525,8 @@ fun IdPhotoScreen(
                             collapsedIcon = CoreIcons.Outlined.LineTune,
                             collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 8.dp, end = 12.dp),
+                                .align(Alignment.TopCenter)
+                                .padding(top = 8.dp),
                         ) {
                             if (selectedUris.size > 1) {
                                 val currentIdx = (component.currentIndex + 1).coerceIn(1, selectedUris.size)
@@ -623,6 +619,7 @@ fun IdPhotoScreen(
                     GlassEditorBottomChrome(
                         tabs = bottomTabs,
                         activeTabId = activeBottomTab,
+                        panelVisible = activeBottomTab != null && !component.isComparingOriginal,
                         onTabClick = { tabId ->
                             activeBottomTab = if (activeBottomTab == tabId) null else tabId
                         },

@@ -45,10 +45,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.ui.draw.clip
+import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
+import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -99,6 +101,9 @@ import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
+import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
@@ -169,6 +174,7 @@ fun CompareContent(
 
     var isLabelsEnabled by rememberSaveable { mutableStateOf(true) }
     var isPanelExpanded by rememberSaveable { mutableStateOf(true) }
+    var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showDiffTuneSheet by rememberSaveable { mutableStateOf(false) }
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -215,52 +221,16 @@ fun CompareContent(
                 }
             )
         },
-        onGoBack = component.onGoBack,
-        backgroundImage = {
-            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        },
-        supportGlassEffect = false,
-        showNavigationBarsPadding = false,
-        immersiveModeState = immersiveModeState,
-        actions = if (showStartScreen) {
-            null
-        } else {
-            {
-                EnhancedIconButton(onClick = component::swap) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwapHoriz,
-                        contentDescription = stringResource(CompareR.string.swap_images)
-                    )
-                }
-                EnhancedIconButton(onClick = component::rotate) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight,
-                        contentDescription = stringResource(CompareR.string.rotate_images)
-                    )
-                }
-                if (component.compareType != CompareType.PixelByPixel) {
-                    EnhancedIconButton(
-                        onClick = { isLabelsEnabled = !isLabelsEnabled },
-                        containerColor = if (isLabelsEnabled) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            Color.Transparent
-                        }
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLabel,
-                            contentDescription = stringResource(CompareR.string.toggle_image_labels)
-                        )
-                    }
-                }
-                EnhancedIconButton(onClick = { immersiveModeState.enterImmersive() }) {
-                    Icon(
-                        imageVector = Icons.Outlined.Fullscreen,
-                        contentDescription = stringResource(CompareR.string.compare_immersive)
-                    )
-                }
+        onGoBack = {
+            if (!showStartScreen && isPanelExpanded) {
+                isPanelExpanded = false
+            } else {
+                component.onGoBack()
             }
         },
+        showNavigationBarsPadding = false,
+        immersiveModeState = immersiveModeState,
+        actions = null,
         content = {
             if (showStartScreen) {
                 Box(
@@ -336,6 +306,80 @@ fun CompareContent(
                             )
                         }
 
+                        if (immersiveModeState.isUiVisible) {
+                            CollapsibleFloatingBar(
+                                expanded = floatingBarExpanded,
+                                onExpandedChange = { floatingBarExpanded = it },
+                                expandContentDescription = stringResource(R.string.edit),
+                                collapseContentDescription = stringResource(R.string.close),
+                                collapsedIcon = CoreIcons.Outlined.LineTune,
+                                collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 8.dp),
+                            ) {
+                                EnhancedIconButton(
+                                    onClick = component::swap,
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = CoreIcons.Outlined.LineSwapHoriz,
+                                        contentDescription = stringResource(CompareR.string.swap_images),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                EnhancedIconButton(
+                                    onClick = component::rotate,
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = CoreIcons.Outlined.LineRotateRight,
+                                        contentDescription = stringResource(CompareR.string.rotate_images),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                if (component.compareType != CompareType.PixelByPixel) {
+                                    EnhancedIconButton(
+                                        onClick = { isLabelsEnabled = !isLabelsEnabled },
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(ShapeDefaults.circle)
+                                            .background(
+                                                if (isLabelsEnabled) {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                } else {
+                                                    Color.Transparent
+                                                }
+                                            ),
+                                    ) {
+                                        Icon(
+                                            imageVector = CoreIcons.Outlined.LineLabel,
+                                            contentDescription = stringResource(CompareR.string.toggle_image_labels),
+                                            tint = if (isLabelsEnabled) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                EnhancedIconButton(
+                                    onClick = { immersiveModeState.enterImmersive() },
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = CoreIcons.Outlined.Fullscreen,
+                                        contentDescription = stringResource(CompareR.string.compare_immersive),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+
                         if (component.compareType == CompareType.Tap && immersiveModeState.isUiVisible) {
                             GlassSurface(
                                 style = GlassStyle.Thin,
@@ -358,7 +402,8 @@ fun CompareContent(
                     AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
                         GlassEditorBottomChrome(
                             tabs = bottomTabs,
-                            activeTabId = if (isPanelExpanded) component.compareType.id else null,
+                            activeTabId = component.compareType.id,
+                            panelVisible = isPanelExpanded,
                             onTabClick = { tabId ->
                                 val clickedType = CompareType.fromId(tabId)
                                     ?: return@GlassEditorBottomChrome
@@ -369,7 +414,7 @@ fun CompareContent(
                                     isPanelExpanded = true
                                 }
                             },
-                            maxPanelHeight = 160.dp,
+                            maxPanelHeight = 200.dp,
                             trailingAction = {
                                 ConfirmButton(
                                     text = stringResource(R.string.export),
@@ -505,7 +550,14 @@ private fun CompareParamsPanel(
     val hasSlider = compareType == CompareType.Slide ||
         compareType == CompareType.Transparency ||
         compareType == CompareType.PixelByPixel
+    val tabLabel = stringResource(compareType.title)
 
+    EditorPagedPanel(
+        tabs = remember(compareType.id, tabLabel) {
+            listOf(EditorPanelTab(id = compareType.id, label = tabLabel))
+        },
+        userScrollEnabled = false,
+    ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -533,7 +585,7 @@ private fun CompareParamsPanel(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Outlined.AutoFixHigh,
+                                imageVector = CoreIcons.Outlined.LineAutoFix,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -586,7 +638,7 @@ private fun CompareParamsPanel(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Tune,
+                                imageVector = CoreIcons.Outlined.LineTune,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -634,6 +686,7 @@ private fun CompareParamsPanel(
                 )
             }
         }
+    }
     }
 }
 

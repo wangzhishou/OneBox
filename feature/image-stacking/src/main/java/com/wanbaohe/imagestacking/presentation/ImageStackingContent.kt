@@ -48,7 +48,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -103,9 +102,12 @@ import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
@@ -174,10 +176,10 @@ fun ImageStackingContent(
     val canExport = stackImages.size >= 2 && !component.isSaving
 
     val onBack: () -> Unit = {
-        if (hasSelectedImages && component.haveChanges) {
-            showExitDialog = true
-        } else {
-            component.onGoBack()
+        when {
+            hasSelectedImages && activeBottomTab != null -> activeBottomTab = null
+            hasSelectedImages && component.haveChanges -> showExitDialog = true
+            else -> component.onGoBack()
         }
     }
 
@@ -274,10 +276,6 @@ fun ImageStackingContent(
     BaseScreen(
         title = { Text(stringResource(CoreRes.string.image_stacking)) },
         onGoBack = onBack,
-        backgroundImage = {
-            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
         actions = if (!hasSelectedImages) {
@@ -291,10 +289,9 @@ fun ImageStackingContent(
                             contentDescription = stringResource(CoreRes.string.edit),
                         )
                     }
-                    DropdownMenu(
+                    EnhancedDropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(CoreRes.string.share)) },
@@ -419,16 +416,6 @@ fun ImageStackingContent(
                             EnhancedLoadingIndicator()
                         }
 
-                        if (stackImages.size >= 2 && component.originalBaseBitmap != null && immersiveModeState.isUiVisible) {
-                            StackingCompareCapsule(
-                                isComparing = isComparingOriginal,
-                                onComparingChange = { isComparingOriginal = it },
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .padding(top = 8.dp, start = 12.dp),
-                            )
-                        }
-
                         if (immersiveModeState.isUiVisible) {
                             CollapsibleFloatingBar(
                                 expanded = floatingBarExpanded,
@@ -438,8 +425,8 @@ fun ImageStackingContent(
                                 collapsedIcon = CoreIcons.Outlined.LineTune,
                                 collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
                                 modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 8.dp, end = 12.dp),
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 8.dp),
                             ) {
                                 if (component.previewBitmap != null) {
                                     EnhancedIconButton(
@@ -465,6 +452,12 @@ fun ImageStackingContent(
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }
+                                if (stackImages.size >= 2 && component.originalBaseBitmap != null) {
+                                    StackingCompareButton(
+                                        isComparing = isComparingOriginal,
+                                        onComparingChange = { isComparingOriginal = it },
+                                    )
+                                }
                             }
                         }
                     }
@@ -474,21 +467,16 @@ fun ImageStackingContent(
                         GlassEditorBottomChrome(
                             tabs = bottomTabs,
                             activeTabId = activeBottomTab,
+                            panelVisible = activeBottomTab != null && !isComparingOriginal,
                             onTabClick = { tabId ->
                                 activeBottomTab = if (activeBottomTab == tabId) null else tabId
                             },
-                            maxPanelHeight = 172.dp,
+                            maxPanelHeight = 260.dp,
                             trailingAction = {
                                 PrimaryButton(
                                     text = stringResource(CoreRes.string.save),
-                                    enable = !component.isSaving,
-                                    onClick = {
-                                        if (stackImages.size < 2) {
-                                            AppToastHost.showToast(StackingR.string.stacking_need_more_images)
-                                        } else {
-                                            showExportSheet = true
-                                        }
-                                    },
+                                    enable = canExport,
+                                    onClick = { showExportSheet = true },
                                     icon = {
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineSave,
@@ -524,7 +512,7 @@ fun ImageStackingContent(
 }
 
 @Composable
-private fun StackingCompareCapsule(
+private fun StackingCompareButton(
     isComparing: Boolean,
     onComparingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -532,7 +520,7 @@ private fun StackingCompareCapsule(
     val containerColor = if (isComparing) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+        Color.Transparent
     }
     val contentColor = if (isComparing) {
         MaterialTheme.colorScheme.onPrimaryContainer
@@ -540,15 +528,12 @@ private fun StackingCompareCapsule(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .glassBackground(
-                style = GlassStyle.Regular,
-                shape = ShapeDefaults.circle,
-                color = containerColor,
-            )
+            .size(38.dp)
+            .clip(ShapeDefaults.circle)
+            .background(containerColor)
             .pointerInput(isComparing) {
                 detectTapGestures(
                     onPress = {
@@ -565,24 +550,13 @@ private fun StackingCompareCapsule(
                         }
                     },
                 )
-            }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            },
     ) {
         Icon(
             imageVector = CoreIcons.Outlined.LineCompare,
-            contentDescription = null,
+            contentDescription = stringResource(StackingR.string.stacking_hold_compare),
             tint = contentColor,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = if (isComparing) {
-                stringResource(StackingR.string.stacking_badge_original)
-            } else {
-                stringResource(StackingR.string.stacking_hold_compare)
-            },
-            style = MaterialTheme.typography.labelMedium,
-            color = contentColor,
-            fontWeight = if (isComparing) FontWeight.SemiBold else FontWeight.Normal,
+            modifier = Modifier.size(18.dp),
         )
     }
 }
@@ -593,6 +567,11 @@ private fun StackingModePanel(
     stackImages: List<StackImage>,
     safeSelectedIndex: Int,
 ) {
+    val tabLabel = stringResource(StackingR.string.stacking_tab_mode)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = TAB_MODE, label = tabLabel)) },
+        userScrollEnabled = false,
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -698,6 +677,7 @@ private fun StackingModePanel(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -708,6 +688,11 @@ private fun StackingImagesPanel(
     onSelectIndex: (Int) -> Unit,
     onAddImages: () -> Unit,
 ) {
+    val tabLabel = stringResource(StackingR.string.stacking_tab_images, stackImages.size)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = TAB_IMAGES, label = tabLabel)) },
+        userScrollEnabled = false,
+    ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -864,6 +849,7 @@ private fun StackingImagesPanel(
                 )
             }
         }
+    }
     }
 }
 

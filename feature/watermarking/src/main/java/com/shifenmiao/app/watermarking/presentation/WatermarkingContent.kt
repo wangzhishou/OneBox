@@ -227,12 +227,12 @@ fun WatermarkingContent(
             }
         },
         onGoBack = {
-            if (component.haveChanges) showExitDialog = true else component.onGoBack()
+            when {
+                activePanel != null -> activePanel = null
+                component.haveChanges -> showExitDialog = true
+                else -> component.onGoBack()
+            }
         },
-        backgroundImage = {
-            Spacer(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
         // 传 null 才会让 BaseScreen 走默认的 TopAppBarEmoji（主题切换按钮），

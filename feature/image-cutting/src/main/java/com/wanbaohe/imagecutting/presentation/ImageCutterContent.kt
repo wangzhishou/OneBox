@@ -28,20 +28,19 @@ package com.wanbaohe.imagecutting.presentation
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.toBitmap
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
@@ -94,6 +94,7 @@ import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
@@ -118,6 +119,7 @@ fun ImageCutterContent(
 ) {
     val showConfetti: () -> Unit = AppToastHost::showConfetti
     val isPortrait by isPortraitOrientationAsState()
+    val immersiveModeState = rememberImmersiveModeState()
 
     val imagePicker = rememberImagePicker(picker = Picker.Multiple, onSuccess = component::updateUris)
     val pickImage = imagePicker::pickImage
@@ -148,10 +150,10 @@ fun ImageCutterContent(
     val hasImages = uris.isNotEmpty()
 
     val onBack: () -> Unit = {
-        if (hasImages && component.haveChanges) {
-            showExitDialog = true
-        } else {
-            component.onGoBack()
+        when {
+            hasImages && activeBottomTab != null -> activeBottomTab = null
+            hasImages && component.haveChanges -> showExitDialog = true
+            else -> component.onGoBack()
         }
     }
 
@@ -171,16 +173,9 @@ fun ImageCutterContent(
     BaseScreen(
         title = stringResource(CoreRes.string.image_cutting),
         onGoBack = onBack,
-        background = {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-            )
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,
+        immersiveModeState = immersiveModeState,
         actions = {
             if (hasImages) {
                 Box {
@@ -190,10 +185,9 @@ fun ImageCutterContent(
                             contentDescription = stringResource(CoreRes.string.edit),
                         )
                     }
-                    DropdownMenu(
+                    EnhancedDropdownMenu(
                         expanded = showMoreMenu,
                         onDismissRequest = { showMoreMenu = false },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(CoreRes.string.share)) },
@@ -264,6 +258,8 @@ fun ImageCutterContent(
                         onClick = {
                             if (activeBottomTab != null) {
                                 activeBottomTab = null
+                            } else {
+                                immersiveModeState.toggle()
                             }
                         },
                     )
@@ -290,17 +286,18 @@ fun ImageCutterContent(
                     isLoadingFromDifferentPlace = component.isImageLoading,
                 )
 
-                CollapsibleFloatingBar(
-                    expanded = floatingBarExpanded,
-                    onExpandedChange = { floatingBarExpanded = it },
-                    expandContentDescription = stringResource(CoreRes.string.edit),
-                    collapseContentDescription = stringResource(CoreRes.string.close),
-                    collapsedIcon = CoreIcons.Outlined.LineTune,
-                    collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 8.dp, end = 12.dp),
-                ) {
+                if (immersiveModeState.isUiVisible) {
+                    CollapsibleFloatingBar(
+                        expanded = floatingBarExpanded,
+                        onExpandedChange = { floatingBarExpanded = it },
+                        expandContentDescription = stringResource(CoreRes.string.edit),
+                        collapseContentDescription = stringResource(CoreRes.string.close),
+                        collapsedIcon = CoreIcons.Outlined.LineTune,
+                        collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 8.dp),
+                    ) {
                     EnhancedIconButton(
                         onClick = { showCompareSheet = true },
                         modifier = Modifier.size(38.dp),
@@ -355,39 +352,42 @@ fun ImageCutterContent(
                         )
                     }
                 }
+                }
             }
 
             // 底部通栏 Glass 控制栏
-            GlassEditorBottomChrome(
-                tabs = bottomTabs,
-                activeTabId = activeBottomTab,
-                onTabClick = { tabId ->
-                    activeBottomTab = if (activeBottomTab == tabId) null else tabId
-                },
-                maxPanelHeight = 200.dp,
-                trailingAction = {
-                    PrimaryButton(
-                        text = stringResource(CoreRes.string.save),
-                        enable = !component.isSaving,
-                        onClick = { showExportSheet = true },
-                        icon = {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineSave,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.width(16.dp),
-                            )
-                        },
-                    )
-                },
-                panelContent = { tabId ->
-                    CutAxisPanel(
-                        isVertical = tabId == TAB_VERTICAL,
-                        value = component.params,
-                        onValueChange = component::updateParams,
-                    )
-                },
-            )
+            AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+                GlassEditorBottomChrome(
+                    tabs = bottomTabs,
+                    activeTabId = activeBottomTab,
+                    onTabClick = { tabId ->
+                        activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                    },
+                    maxPanelHeight = 240.dp,
+                    trailingAction = {
+                        PrimaryButton(
+                            text = stringResource(CoreRes.string.save),
+                            enable = !component.isSaving,
+                            onClick = { showExportSheet = true },
+                            icon = {
+                                Icon(
+                                    imageVector = CoreIcons.Outlined.LineSave,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.width(16.dp),
+                                )
+                            },
+                        )
+                    },
+                    panelContent = { tabId ->
+                        CutAxisPanel(
+                            isVertical = tabId == TAB_VERTICAL,
+                            value = component.params,
+                            onValueChange = component::updateParams,
+                        )
+                    },
+                )
+            }
         }
     }
 

@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -49,9 +50,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiError
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
-import com.wanbaohe.core.ui.widget.text.RoundedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.loadnetimage.presentation.screenLogic.LoadNetImageComponent
 
 @Composable
@@ -59,79 +62,87 @@ internal fun LoadNetImageUrlTextField(
     component: LoadNetImageComponent,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    val tabLabel = stringResource(id = CoreRes.string.image_link)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = "link", label = tabLabel)) },
+        userScrollEnabled = false,
+        modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            EnhancedChip(
-                selected = false,
-                onClick = {
-                    Clipboard.getText { text ->
-                        component.updateTargetUrl(
-                            newUrl = text,
-                            onFailure = {
-                                AppToastHost.showToast(
-                                    message = it,
-                                    icon = CoreIcons.Outlined.LineWifiError,
-                                )
-                            },
-                        )
-                    }
-                },
-                selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                label = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineContentPaste,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(stringResource(CoreRes.string.type_image_link))
-                    }
-                },
-            )
-        }
-
-        RoundedTextField(
-            value = component.targetUrl,
-            onValueChange = { str ->
-                component.updateTargetUrl(
-                    newUrl = str,
-                    onFailure = {
-                        AppToastHost.showToast(
-                            message = it,
-                            icon = CoreIcons.Outlined.LineWifiError,
-                        )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EnhancedChip(
+                    selected = false,
+                    onClick = {
+                        Clipboard.getText { text ->
+                            component.updateTargetUrl(
+                                newUrl = text,
+                                onFailure = {
+                                    AppToastHost.showToast(
+                                        message = it,
+                                        icon = CoreIcons.Outlined.LineWifiError,
+                                    )
+                                },
+                            )
+                        }
+                    },
+                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
+                    label = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = CoreIcons.Outlined.LineContentPaste,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(stringResource(CoreRes.string.type_image_link))
+                        }
                     },
                 )
-            },
-            singleLine = true,
-            label = {
-                Text(stringResource(id = CoreRes.string.image_link))
-            },
-            endIcon = {
-                AnimatedVisibility(component.targetUrl.isNotBlank()) {
-                    EnhancedIconButton(
-                        onClick = { component.updateTargetUrl("") },
-                        modifier = Modifier.padding(end = 4.dp),
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineClose,
-                            contentDescription = stringResource(CoreRes.string.cancel),
-                        )
+            }
+
+            GlassOutlinedTextField(
+                value = component.targetUrl,
+                onValueChange = { str ->
+                    component.updateTargetUrl(
+                        newUrl = str,
+                        onFailure = {
+                            AppToastHost.showToast(
+                                message = it,
+                                icon = CoreIcons.Outlined.LineWifiError,
+                            )
+                        },
+                    )
+                },
+                singleLine = true,
+                label = {
+                    Text(stringResource(id = CoreRes.string.image_link))
+                },
+                trailingIcon = {
+                    AnimatedVisibility(component.targetUrl.isNotBlank()) {
+                        EnhancedIconButton(
+                            onClick = { component.updateTargetUrl("") },
+                            modifier = Modifier.padding(end = 4.dp),
+                        ) {
+                            Icon(
+                                imageVector = CoreIcons.Outlined.LineClose,
+                                contentDescription = stringResource(CoreRes.string.cancel),
+                            )
+                        }
                     }
-                }
-            },
-        )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

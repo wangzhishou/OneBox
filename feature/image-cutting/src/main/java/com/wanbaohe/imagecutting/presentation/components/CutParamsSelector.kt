@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.SelectInverse
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBorderHorizontal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBorderVertical
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedRangeSliderItem
 import com.wanbaohe.imagecutting.domain.CutParams
@@ -66,9 +69,16 @@ internal fun CutAxisPanel(
     val currentRange = currentPair?.let { it.start..it.end } ?: 0f..1f
     val isInverse = if (isVertical) params.inverseVertical else params.inverseHorizontal
     val hasAxisChange = currentPair != null && (currentPair.start > 0f || currentPair.end < 1f) || isInverse
+    val tabId = if (isVertical) "vertical" else "horizontal"
+    val tabLabel = stringResource(if (isVertical) CoreRes.string.vertical else CoreRes.string.horizontal)
 
+    EditorPagedPanel(
+        tabs = remember(tabId, tabLabel) { listOf(EditorPanelTab(id = tabId, label = tabLabel)) },
+        userScrollEnabled = false,
+        modifier = modifier,
+    ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
@@ -157,5 +167,6 @@ internal fun CutAxisPanel(
                 )
             },
         )
+    }
     }
 }

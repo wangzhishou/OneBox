@@ -172,6 +172,14 @@ internal fun GradientCanvasStage(
                         onEmptyTap = onCanvasEmptyTap,
                         modifier = Modifier.fillMaxSize(),
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(Unit) {
+                                detectTapGestures(onTap = { onCanvasEmptyTap() })
+                            }
+                    )
                 }
             } else {
                 Box(

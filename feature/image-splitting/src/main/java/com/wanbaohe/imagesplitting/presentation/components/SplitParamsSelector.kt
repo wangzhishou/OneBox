@@ -55,9 +55,11 @@ import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePercent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableRows
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewColumn
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
-import com.wanbaohe.core.ui.widget.text.RoundedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.imagesplitting.domain.SplitParams
 import kotlin.math.roundToInt
 
@@ -80,9 +82,15 @@ internal fun SplitGridPanel(
 ) {
     var rowsCount by remember(value.rowsCount) { mutableIntStateOf(value.rowsCount) }
     var columnsCount by remember(value.columnsCount) { mutableIntStateOf(value.columnsCount) }
+    val tabLabel = stringResource(CoreRes.string.image_splitting)
 
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = "grid", label = tabLabel)) },
+        userScrollEnabled = false,
+        modifier = modifier,
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -137,9 +145,12 @@ internal fun SplitGridPanel(
             )
             EnhancedSlider(
                 value = rowsCount.toFloat(),
-                onValueChange = { rowsCount = it.roundToInt() },
-                onValueChangeFinished = {
-                    onValueChange(value.copy(rowsCount = rowsCount))
+                onValueChange = {
+                    val next = it.roundToInt()
+                    if (next != rowsCount) {
+                        rowsCount = next
+                        onValueChange(value.copy(rowsCount = next))
+                    }
                 },
                 valueRange = 1f..20f,
                 steps = 18,
@@ -172,9 +183,12 @@ internal fun SplitGridPanel(
             )
             EnhancedSlider(
                 value = columnsCount.toFloat(),
-                onValueChange = { columnsCount = it.roundToInt() },
-                onValueChangeFinished = {
-                    onValueChange(value.copy(columnsCount = columnsCount))
+                onValueChange = {
+                    val next = it.roundToInt()
+                    if (next != columnsCount) {
+                        columnsCount = next
+                        onValueChange(value.copy(columnsCount = next))
+                    }
                 },
                 valueRange = 1f..20f,
                 steps = 18,
@@ -188,6 +202,7 @@ internal fun SplitGridPanel(
             )
         }
     }
+    }
 }
 
 @Composable
@@ -196,8 +211,14 @@ internal fun SplitRatioPanel(
     onValueChange: (SplitParams) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tabLabel = stringResource(CoreRes.string.part_percents)
+    EditorPagedPanel(
+        tabs = remember(tabLabel) { listOf(EditorPanelTab(id = "ratio", label = tabLabel)) },
+        userScrollEnabled = false,
+        modifier = modifier,
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -222,6 +243,7 @@ internal fun SplitRatioPanel(
                 },
             )
         }
+    }
     }
 }
 
@@ -278,10 +300,11 @@ private fun PercentagesField(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        RoundedTextField(
+        GlassOutlinedTextField(
             value = percentages,
             onValueChange = { percentages = it },
-            hint = { Text(text = defaultHint) },
+            placeholder = { Text(text = defaultHint) },
+            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
     }

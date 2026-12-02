@@ -186,14 +186,6 @@ fun ImagePreviewContent(
             stringResource(CoreRes.string.image_preview)
         },
         onGoBack = onBack,
-        background = {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-            )
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,
         actions = {

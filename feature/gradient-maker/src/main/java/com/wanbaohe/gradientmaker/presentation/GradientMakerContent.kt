@@ -26,18 +26,19 @@
 package com.wanbaohe.gradientmaker.presentation
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,10 +53,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
@@ -85,6 +88,7 @@ import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.sheets.PickImageFromUrisSheet
@@ -111,6 +115,7 @@ fun GradientMakerContent(
 
     GradientMakerAppColorSchemeHandler(component)
 
+    val immersiveModeState = rememberImmersiveModeState()
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_STYLE) }
     var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -128,11 +133,14 @@ fun GradientMakerContent(
     }
 
     val handleBack: () -> Unit = {
-        if (component.haveChanges) {
-            showExitDialog = true
-        } else {
-            component.onGoBack()
+        when {
+            activeBottomTab != null -> activeBottomTab = null
+            component.haveChanges -> showExitDialog = true
+            else -> component.onGoBack()
         }
+    }
+    val keyboardBottomPadding = with(LocalDensity.current) {
+        WindowInsets.ime.getBottom(this).toDp()
     }
 
     val bottomTabs = listOf(
@@ -154,21 +162,17 @@ fun GradientMakerContent(
     )
 
     BaseScreen(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = keyboardBottomPadding),
         title = stringResource(
             if (component.isMeshMode) CoreRes.string.mesh_gradients
             else CoreRes.string.gradient_maker
         ),
         onGoBack = handleBack,
-        background = {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-            )
-        },
-        supportGlassEffect = false,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,
+        immersiveModeState = immersiveModeState,
         actions = {
             Box {
                 EnhancedIconButton(onClick = { showMoreMenu = true }) {
@@ -177,10 +181,9 @@ fun GradientMakerContent(
                         contentDescription = stringResource(R.string.gm_more_options),
                     )
                 }
-                DropdownMenu(
+                EnhancedDropdownMenu(
                     expanded = showMoreMenu,
                     onDismissRequest = { showMoreMenu = false },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.gm_online_collection)) },
@@ -247,22 +250,25 @@ fun GradientMakerContent(
                 onCanvasEmptyTap = {
                     if (activeBottomTab != null) {
                         activeBottomTab = null
+                    } else {
+                        immersiveModeState.toggle()
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
             )
 
-            CollapsibleFloatingBar(
-                expanded = floatingBarExpanded,
-                onExpandedChange = { floatingBarExpanded = it },
-                expandContentDescription = stringResource(R.string.gm_expand_toolbar),
-                collapseContentDescription = stringResource(R.string.gm_collapse_toolbar),
-                collapsedIcon = CoreIcons.Outlined.LineTune,
-                collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 12.dp),
-            ) {
+            if (immersiveModeState.isUiVisible) {
+                CollapsibleFloatingBar(
+                    expanded = floatingBarExpanded,
+                    onExpandedChange = { floatingBarExpanded = it },
+                    expandContentDescription = stringResource(R.string.gm_expand_toolbar),
+                    collapseContentDescription = stringResource(R.string.gm_collapse_toolbar),
+                    collapsedIcon = CoreIcons.Outlined.LineTune,
+                    collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 8.dp),
+                ) {
                 // 模式快切（标准 / 网格）
                 EnhancedIconButton(
                     onClick = { component.setMeshMode(!component.isMeshMode) },
@@ -368,45 +374,49 @@ fun GradientMakerContent(
                         )
                     }
                 }
+                }
             }
         }
 
         // 底部非模态 Glass 控制栏（自适应高度 + maxPanelHeight 上限 + Tab 切换平滑伸缩）
-        GlassEditorBottomChrome(
-            tabs = bottomTabs,
-            activeTabId = activeBottomTab,
-            onTabClick = { tabId ->
-                activeBottomTab = if (activeBottomTab == tabId) null else tabId
-            },
-            maxPanelHeight = 220.dp,
-            trailingAction = {
-                PrimaryButton(
-                    text = stringResource(R.string.gm_export_action),
-                    enable = !component.isSaving && (component.isMeshMode || component.brush != null),
-                    onClick = { showExportSheet = true },
-                    icon = {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineSave,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.width(16.dp),
-                        )
-                    },
-                )
-            },
-            panelContent = { tabId ->
-                when (tabId) {
-                    TAB_STYLE -> GradientStylePanel(component = component)
-                    TAB_COLORS -> GradientColorsPanel(component = component)
-                    TAB_CANVAS -> GradientCanvasPanel(
-                        component = component,
-                        onPickImages = replaceImagePicker::pickImage,
-                        onAddImages = addImagePicker::pickImage,
-                        onOpenImageManager = { showPickImageFromUrisSheet = true },
+        AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+            GlassEditorBottomChrome(
+                tabs = bottomTabs,
+                activeTabId = activeBottomTab,
+                panelVisible = activeBottomTab != null && !component.showOriginal,
+                onTabClick = { tabId ->
+                    activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                },
+                maxPanelHeight = 240.dp,
+                trailingAction = {
+                    PrimaryButton(
+                        text = stringResource(R.string.gm_export_action),
+                        enable = !component.isSaving && (component.isMeshMode || component.brush != null),
+                        onClick = { showExportSheet = true },
+                        icon = {
+                            Icon(
+                                imageVector = CoreIcons.Outlined.LineSave,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.width(16.dp),
+                            )
+                        },
                     )
-                }
-            },
-        )
+                },
+                panelContent = { tabId ->
+                    when (tabId) {
+                        TAB_STYLE -> GradientStylePanel(component = component)
+                        TAB_COLORS -> GradientColorsPanel(component = component)
+                        TAB_CANVAS -> GradientCanvasPanel(
+                            component = component,
+                            onPickImages = replaceImagePicker::pickImage,
+                            onAddImages = addImagePicker::pickImage,
+                            onOpenImageManager = { showPickImageFromUrisSheet = true },
+                        )
+                    }
+                },
+            )
+        }
     }
 
     GradientExportSheet(
