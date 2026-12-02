@@ -20,6 +20,7 @@
 package com.wanbaohe.devicestatus.screen
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -46,12 +48,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
@@ -60,6 +64,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.base.ui.card.TonalCardPalette
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.utils.helper.rememberRipple
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
@@ -292,23 +297,32 @@ private fun AddressCard(
         style = GlassStyle.Medium,
         colors = tintedGlassCardColors(palette.containerColor),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            Text(
-                text = row.label,
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.descriptionColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = row.value,
-                style = MaterialTheme.typography.titleLarge,
-                color = palette.titleColor,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 14.dp, end = 34.dp, bottom = 14.dp),
+            ) {
+                Text(
+                    text = row.label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.descriptionColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = row.value,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.titleColor,
+                )
+            }
+            CornerCopyIcon(
+                tint = palette.descriptionColor,
+                onClick = { Clipboard.copy(row.copyText) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 4.dp, end = 4.dp),
             )
         }
     }
@@ -326,23 +340,32 @@ private fun GridFactCard(row: FormattedRow, themeIndex: Int) {
         shape = TonalCardPaletteDefaults.shape,
         colors = tintedGlassCardColors(palette.containerColor),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-        ) {
-            Text(
-                text = row.label,
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.descriptionColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = row.value,
-                style = MaterialTheme.typography.bodyLarge,
-                color = palette.titleColor,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 14.dp, top = 12.dp, end = 32.dp, bottom = 12.dp),
+            ) {
+                Text(
+                    text = row.label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.descriptionColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = row.value,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.titleColor,
+                )
+            }
+            CornerCopyIcon(
+                tint = palette.descriptionColor,
+                onClick = { Clipboard.copy(row.copyText) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 2.dp, end = 2.dp),
             )
         }
     }
@@ -372,21 +395,54 @@ private fun SectionCard(section: FormattedSection, themeIndex: Int) {
 
 @Composable
 private fun StatusRow(row: FormattedRow, palette: TonalCardPalette) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { Clipboard.copy(row.copyText) }
             .padding(vertical = 8.dp),
     ) {
-        Text(
-            text = row.label,
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.descriptionColor,
+        Column(modifier = Modifier.padding(end = 32.dp)) {
+            Text(
+                text = row.label,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.descriptionColor,
+            )
+            Text(
+                text = row.value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.titleColor,
+            )
+        }
+        CornerCopyIcon(
+            tint = palette.descriptionColor,
+            onClick = { Clipboard.copy(row.copyText) },
+            modifier = Modifier.align(Alignment.TopEnd),
         )
-        Text(
-            text = row.value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.titleColor,
+    }
+}
+
+/** 条目右上角的小复制按钮，点按复制这一项的值。 */
+@Composable
+private fun CornerCopyIcon(
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(28.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = rememberRipple(bounded = false, radius = 14.dp),
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
+            contentDescription = stringResource(CoreR.string.copy),
+            tint = tint,
+            modifier = Modifier.size(15.dp),
         )
     }
 }
