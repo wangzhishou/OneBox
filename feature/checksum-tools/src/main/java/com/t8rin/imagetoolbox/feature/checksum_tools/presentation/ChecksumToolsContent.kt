@@ -117,22 +117,6 @@ fun ChecksumToolsContent(
         },
         onGoBack = component.onGoBack
     ) {
-        DataSelector(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppTheme.dimens.spaceLarge)
-                .padding(top = AppTheme.dimens.spaceSmall),
-            value = component.hashingType,
-            containerColor = Color.Unspecified,
-            selectedItemColor = MaterialTheme.colorScheme.secondaryContainer,
-            onValueChange = component::updateChecksumType,
-            entries = HashingType.entries,
-            title = stringResource(R.string.algorithms),
-            titleIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLabel,
-            itemContentText = {
-                it.name
-            }
-        )
         AnimatedContent(
             targetState = selectedTab,
             transitionSpec = {
@@ -149,6 +133,20 @@ fun ChecksumToolsContent(
                 verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceNormal),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                DataSelector(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = component.hashingType,
+                    containerColor = Color.Unspecified,
+                    selectedItemColor = MaterialTheme.colorScheme.secondaryContainer,
+                    onValueChange = component::updateChecksumType,
+                    entries = HashingType.entries,
+                    title = stringResource(R.string.algorithms),
+                    titleIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLabel,
+                    itemContentText = {
+                        it.name
+                    },
+                    wrapItems = true,
+                )
                 when (tab) {
                     ChecksumTab.CALCULATE -> {
                         CalculateFromUriPage(

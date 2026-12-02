@@ -26,6 +26,7 @@
 package com.wanbaohe.core.ui.widget.controls.selection
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -33,9 +34,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexAlignContent
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -99,6 +102,8 @@ fun <T : Any> DataSelector(
     selectedItemColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
     initialExpanded: Boolean = false,
     canExpand: Boolean = true,
+    // 换行铺开。横向懒列表会把视口边缘的 chip 切掉一截，算法名这类长列表用这个。
+    wrapItems: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(8.dp),
     behaveAsContainer: Boolean = true,
     titlePadding: PaddingValues = PaddingValues(
@@ -189,7 +194,35 @@ fun <T : Any> DataSelector(
             }
         }
 
-        if (canExpand) {
+        if (wrapItems) {
+            // 收起只留一整行完整 chip；放不下的换到下一行，不再从中间切开。
+            val shownEntries = if (canExpand && !expanded) {
+                entries.pinSelectedFirst(value, itemEqualityDelegate)
+            } else {
+                entries
+            }
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding)
+                    .animateContentSize(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxLines = if (canExpand && !expanded) 1 else Int.MAX_VALUE,
+            ) {
+                shownEntries.forEach { item ->
+                    ChipItem(
+                        item = item,
+                        value = value,
+                        onValueChange = onValueChange,
+                        itemContentText = itemContentText,
+                        itemContentIcon = itemContentIcon,
+                        itemEqualityDelegate = itemEqualityDelegate,
+                        selectedItemColor = selectedItemColor
+                    )
+                }
+            }
+        } else if (canExpand) {
             val state = rememberLazyStaggeredGridState()
 
             LaunchedEffect(value, entries) {
@@ -257,6 +290,20 @@ fun <T : Any> DataSelector(
                     )
                 }
             }
+        }
+    }
+}
+
+private fun <T> List<T>.pinSelectedFirst(
+    value: T,
+    equals: (T, T) -> Boolean,
+): List<T> {
+    val index = indexOfFirst { equals(value, it) }
+    if (index <= 0) return this
+    return buildList(size) {
+        add(this@pinSelectedFirst[index])
+        for (i in indices) {
+            if (i != index) add(this@pinSelectedFirst[i])
         }
     }
 }
