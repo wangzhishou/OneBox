@@ -819,19 +819,17 @@ internal class AndroidPdfManager @Inject constructor(
             shareProvider.cacheDataOrThrow(
                 filename = filename
             ) { output ->
-                var index = 0
-
                 output.outputStream().createZip { zip ->
                     document.pageIndices
                         .chunked(interval.coerceAtLeast(1))
-                        .forEach { pages ->
+                        .forEachIndexed { index, pages ->
                             createPdf { newDoc ->
                                 pages.forEach { pageIndex ->
                                     newDoc.addPage(document.getPageSafe(pageIndex))
                                 }
 
                                 zip.putEntry(
-                                    name = "${prefix}_${index++}.pdf",
+                                    name = "${prefix}_${index + 1}.pdf",
                                     write = {
                                         newDoc.save(StreamWriteable(it).shielded())
                                     }

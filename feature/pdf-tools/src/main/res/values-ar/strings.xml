@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">أدوات PDF</string>
     <string name="pdf_conversion_activity_images_to_pdf">الصور → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">تحديد الصفحات</string>
+    <string name="pdf_split_mode_interval">كل N صفحة</string>
+    <string name="pdf_split_pages_per_file">الصفحات لكل ملف</string>
+    <string name="pdf_split_interval_summary">%1$d صفحة ← %2$d ملفات PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">صفحة واحدة فقط — لا يوجد ما يتم تقسيمه</string>
 </resources>

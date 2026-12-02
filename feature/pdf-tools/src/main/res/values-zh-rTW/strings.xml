@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">PDF 工具</string>
     <string name="pdf_conversion_activity_images_to_pdf">圖片 → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">手動選頁</string>
+    <string name="pdf_split_mode_interval">按頁數拆分</string>
+    <string name="pdf_split_pages_per_file">每個檔案頁數</string>
+    <string name="pdf_split_interval_summary">共 %1$d 頁 → 拆分為 %2$d 個 PDF（ZIP）</string>
+    <string name="pdf_split_single_page_hint">僅 1 頁，無需拆分</string>
 </resources>

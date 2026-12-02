@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">Alat PDF</string>
     <string name="pdf_conversion_activity_images_to_pdf">Gambar → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Pilih halaman</string>
+    <string name="pdf_split_mode_interval">Setiap N halaman</string>
+    <string name="pdf_split_pages_per_file">Halaman per file</string>
+    <string name="pdf_split_interval_summary">%1$d halaman → %2$d file PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">Hanya 1 halaman — tidak perlu dipisah</string>
 </resources>

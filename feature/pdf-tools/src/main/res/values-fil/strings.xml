@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">Mga tool ng PDF</string>
     <string name="pdf_conversion_activity_images_to_pdf">Mga larawan → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Pumili ng mga pahina</string>
+    <string name="pdf_split_mode_interval">Bawat N pahina</string>
+    <string name="pdf_split_pages_per_file">Mga pahina bawat file</string>
+    <string name="pdf_split_interval_summary">%1$d pahina → %2$d PDF file (ZIP)</string>
+    <string name="pdf_split_single_page_hint">1 pahina lang — hindi kailangang hatiin</string>
 </resources>

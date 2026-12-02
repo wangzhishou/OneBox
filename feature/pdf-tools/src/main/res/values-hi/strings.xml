@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">PDF उपकरण</string>
     <string name="pdf_conversion_activity_images_to_pdf">छवियां → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">पृष्ठ चुनें</string>
+    <string name="pdf_split_mode_interval">हर N पृष्ठ</string>
+    <string name="pdf_split_pages_per_file">प्रति फ़ाइल पृष्ठ</string>
+    <string name="pdf_split_interval_summary">%1$d पृष्ठ → %2$d PDF फ़ाइलें (ZIP)</string>
+    <string name="pdf_split_single_page_hint">केवल 1 पृष्ठ — विभाजित करने की आवश्यकता नहीं</string>
 </resources>

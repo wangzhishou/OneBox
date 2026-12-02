@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">PDF 도구</string>
     <string name="pdf_conversion_activity_images_to_pdf">이미지 → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">페이지 선택</string>
+    <string name="pdf_split_mode_interval">페이지 수로 분할</string>
+    <string name="pdf_split_pages_per_file">파일당 페이지 수</string>
+    <string name="pdf_split_interval_summary">총 %1$d페이지 → %2$d개의 PDF 파일로 분할 (ZIP)</string>
+    <string name="pdf_split_single_page_hint">1페이지뿐이라 분할할 필요가 없습니다</string>
 </resources>

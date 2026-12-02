@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">PDFツール</string>
     <string name="pdf_conversion_activity_images_to_pdf">画像 → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">ページ選択</string>
+    <string name="pdf_split_mode_interval">ページ数で分割</string>
+    <string name="pdf_split_pages_per_file">ファイルあたりのページ数</string>
+    <string name="pdf_split_interval_summary">全 %1$d ページ → %2$d 個の PDF に分割（ZIP）</string>
+    <string name="pdf_split_single_page_hint">1 ページのみのため分割不要です</string>
 </resources>

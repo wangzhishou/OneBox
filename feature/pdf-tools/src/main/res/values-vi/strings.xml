@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">Công cụ PDF</string>
     <string name="pdf_conversion_activity_images_to_pdf">Hình ảnh → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Chọn trang</string>
+    <string name="pdf_split_mode_interval">Mỗi N trang</string>
+    <string name="pdf_split_pages_per_file">Số trang mỗi tệp</string>
+    <string name="pdf_split_interval_summary">%1$d trang → %2$d tệp PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">Chỉ có 1 trang — không cần tách</string>
 </resources>

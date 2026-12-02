@@ -35,7 +35,10 @@ import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
+import com.t8rin.imagetoolbox.core.domain.model.ExtraDataType
+import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
+import com.t8rin.imagetoolbox.core.utils.filename
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
 import com.t8rin.imagetoolbox.feature.pdf_tools.domain.PdfManager
@@ -61,6 +64,11 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
     componentContext = componentContext,
     pdfManager = pdfManager
 ) {
+    enum class SplitMode {
+        Manual,
+        ByInterval,
+    }
+
     override val _haveChanges: MutableState<Boolean> = mutableStateOf(initialUri != null)
     override val haveChanges: Boolean by _haveChanges
 
@@ -69,6 +77,29 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
 
     private val _pages: MutableState<List<Int>?> = mutableStateOf(null)
     val pages by _pages
+
+    private val _splitMode: MutableState<SplitMode> = mutableStateOf(SplitMode.Manual)
+    val splitMode: SplitMode by _splitMode
+
+    private val _pagesPerFile: MutableState<Int> = mutableStateOf(DEFAULT_PAGES_PER_FILE)
+    val pagesPerFile: Int by _pagesPerFile
+
+    private val _pagesCount: MutableState<Int> = mutableStateOf(0)
+
+    val effectivePagesPerFile: Int
+        get() = pagesPerFile.coerceIn(1, _pagesCount.value.coerceAtLeast(1))
+
+    override val mimeType: MimeType.Single
+        get() = when (splitMode) {
+            SplitMode.Manual -> MimeType.Pdf
+            SplitMode.ByInterval -> MimeType.Zip
+        }
+
+    override val extraDataType: ExtraDataType?
+        get() = when (splitMode) {
+            SplitMode.Manual -> ExtraDataType.Pdf
+            SplitMode.ByInterval -> ExtraDataType.File
+        }
 
     init {
         componentScope.launch {
@@ -81,6 +112,15 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
     }
 
     override fun getKey(): Pair<String, Uri?> = "split" to uri
+
+    override fun createTargetFilename(): String = when (splitMode) {
+        SplitMode.Manual -> super.createTargetFilename()
+        SplitMode.ByInterval -> {
+            val baseName = uri?.filename()?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
+                ?: "split"
+            "${baseName}_split_${effectivePagesPerFile}p.zip"
+        }
+    }
 
     fun setUri(uri: Uri?) {
         if (uri == null) {
@@ -100,12 +140,41 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
         _pages.update { pages }
     }
 
-    override fun saveTo(uri: Uri) {
-        doSaving {
-            val processed = pdfManager.splitPdf(
-                uri = _uri.value.toString(),
+    fun updatePagesCount(count: Int) {
+        _pagesCount.update { count.coerceAtLeast(0) }
+    }
+
+    fun updateSplitMode(mode: SplitMode) {
+        if (_splitMode.value == mode) return
+        registerChanges()
+        _splitMode.update { mode }
+    }
+
+    fun updatePagesPerFile(interval: Int) {
+        val coerced = interval.coerceAtLeast(1)
+        if (_pagesPerFile.value == coerced) return
+        registerChanges()
+        _pagesPerFile.update { coerced }
+    }
+
+    private suspend fun processPdf(): String {
+        val currentUri = _uri.value.toString()
+        return when (splitMode) {
+            SplitMode.Manual -> pdfManager.splitPdf(
+                uri = currentUri,
                 pages = pages
             )
+
+            SplitMode.ByInterval -> pdfManager.convertToZip(
+                uri = currentUri,
+                interval = effectivePagesPerFile
+            )
+        }
+    }
+
+    override fun saveTo(uri: Uri) {
+        doSaving {
+            val processed = processPdf()
 
             fileController.transferBytes(
                 fromUri = processed,
@@ -136,10 +205,7 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
             action = {
                 onSuccess(
                     listOf(
-                        pdfManager.splitPdf(
-                            uri = _uri.value.toString(),
-                            pages = pages
-                        ).toUri()
+                        processPdf().toUri()
                     )
                 )
                 registerSave()
@@ -156,5 +222,9 @@ class SplitPdfToolComponent @AssistedInject internal constructor(
             onGoBack: () -> Unit,
             onNavigate: (Screen) -> Unit,
         ): SplitPdfToolComponent
+    }
+
+    private companion object {
+        private const val DEFAULT_PAGES_PER_FILE = 10
     }
 }

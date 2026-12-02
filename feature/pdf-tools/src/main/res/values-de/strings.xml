@@ -22,4 +22,9 @@
     <string name="pdf_conversion_activity_app_title">PDF-Tools</string>
     <string name="pdf_conversion_activity_images_to_pdf">Bilder → PDF</string>
     <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Seiten auswählen</string>
+    <string name="pdf_split_mode_interval">Alle N Seiten</string>
+    <string name="pdf_split_pages_per_file">Seiten pro Datei</string>
+    <string name="pdf_split_interval_summary">%1$d Seiten → %2$d PDF-Dateien (ZIP)</string>
+    <string name="pdf_split_single_page_hint">Nur 1 Seite – nichts zum Aufteilen</string>
 </resources>

@@ -33,8 +33,11 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -42,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,27 +55,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.data.coil.PdfImageRequest
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFrames
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
-import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.Pdf
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineZip
+import com.t8rin.imagetoolbox.feature.pdf_tools.R as PdfToolsR
+import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
+import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPreviewItem
+import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.split.screenLogic.SplitPdfToolComponent
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.controls.page.PageSelectionItem
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedSliderItem
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.image.ImagesPreviewWithSelection
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
-import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
-import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPreviewItem
-import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.split.screenLogic.SplitPdfToolComponent
+import kotlin.math.roundToInt
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SplitPdfToolContent(
     component: SplitPdfToolComponent
@@ -79,6 +92,22 @@ fun SplitPdfToolContent(
     val pagesCount by rememberPdfPages(component.uri)
     val selectedPagesSize = component.pages?.size ?: 0
     val isPortrait by isPortraitOrientationAsState()
+    val isIntervalMode = component.splitMode == SplitPdfToolComponent.SplitMode.ByInterval
+    val maxInterval = pagesCount.coerceAtLeast(1)
+    val effectivePagesPerFile = component.effectivePagesPerFile
+
+    LaunchedEffect(pagesCount) {
+        component.updatePagesCount(pagesCount)
+    }
+
+    val outputFileCount = remember(pagesCount, effectivePagesPerFile) {
+        if (pagesCount <= 0) 0
+        else (pagesCount + effectivePagesPerFile - 1) / effectivePagesPerFile
+    }
+    val quickPresets = remember(maxInterval) {
+        listOf(1, 5, 10, 20, 50).filter { it <= maxInterval }
+    }
+    val splitModes = remember { SplitPdfToolComponent.SplitMode.entries }
 
     var trigger by remember { mutableIntStateOf(0) }
 
@@ -91,62 +120,74 @@ fun SplitPdfToolContent(
         isPickedAlready = component.initialUri != null,
         canShowScreenData = component.uri != null,
         title = stringResource(R.string.split_pdf),
+        shareDialogTitle = if (isIntervalMode) "ZIP" else "PDF",
+        shareDialogIcon = if (isIntervalMode) {
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineZip
+        } else {
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Pdf
+        },
         topAppBarPersistentActions = {
-            AnimatedVisibility(
-                visible = selectedPagesSize != pagesCount,
-                enter = fadeIn() + scaleIn() + expandHorizontally(),
-                exit = fadeOut() + scaleOut() + shrinkHorizontally()
-            ) {
-                EnhancedIconButton(
-                    onClick = {
-                        component.updatePages(List(pagesCount) { it })
-                        trigger++
-                    }
+            if (!isIntervalMode) {
+                AnimatedVisibility(
+                    visible = selectedPagesSize != pagesCount,
+                    enter = fadeIn() + scaleIn() + expandHorizontally(),
+                    exit = fadeOut() + scaleOut() + shrinkHorizontally()
                 ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.SelectAll,
-                        contentDescription = "Select All"
-                    )
-                }
-            }
-            AnimatedVisibility(
-                modifier = Modifier
-                    .padding(8.dp)
-                    .container(
-                        shape = ShapeDefaults.circle,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        resultPadding = 0.dp
-                    ),
-                visible = selectedPagesSize != 0
-            ) {
-                Row(
-                    modifier = Modifier.padding(start = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    selectedPagesSize.takeIf { it != 0 }?.let {
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = selectedPagesSize.toString(),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
                     EnhancedIconButton(
                         onClick = {
-                            component.updatePages(emptyList())
+                            component.updatePages(List(pagesCount) { it })
                             trigger++
                         }
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.close)
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.SelectAll,
+                            contentDescription = "Select All"
                         )
+                    }
+                }
+                AnimatedVisibility(
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .container(
+                            shape = ShapeDefaults.circle,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            resultPadding = 0.dp
+                        ),
+                    visible = selectedPagesSize != 0
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        selectedPagesSize.takeIf { it != 0 }?.let {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = selectedPagesSize.toString(),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        EnhancedIconButton(
+                            onClick = {
+                                component.updatePages(emptyList())
+                                trigger++
+                            }
+                        ) {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.close)
+                            )
+                        }
                     }
                 }
             }
         },
-        canSave = !component.pages.isNullOrEmpty(),
+        canSave = if (isIntervalMode) {
+            pagesCount > 1
+        } else {
+            !component.pages.isNullOrEmpty()
+        },
         imagePreview = {
             key(trigger, pagesCount, component.uri) {
                 ImagesPreviewWithSelection(
@@ -173,7 +214,7 @@ fun SplitPdfToolContent(
                 )
             }
         },
-        placeImagePreview = true,
+        placeImagePreview = !isIntervalMode,
         showImagePreviewAsStickyHeader = false,
         controls = {
             component.uri?.let {
@@ -184,14 +225,93 @@ fun SplitPdfToolContent(
                 Spacer(Modifier.height(16.dp))
             }
 
-            PageSelectionItem(
-                value = component.pages,
-                onValueChange = {
-                    component.updatePages(it)
-                    trigger++
-                },
-                pageCount = pagesCount
+            GlassSegmentedButtonRow(
+                options = splitModes,
+                selectedOption = component.splitMode,
+                onOptionSelected = component::updateSplitMode,
+                modifier = Modifier.fillMaxWidth(),
+                rowBorderWidth = 0.dp,
+                buttonBorderWidth = 0.dp,
+                label = { mode ->
+                    val labelRes = when (mode) {
+                        SplitPdfToolComponent.SplitMode.Manual -> PdfToolsR.string.pdf_split_mode_manual
+                        SplitPdfToolComponent.SplitMode.ByInterval -> PdfToolsR.string.pdf_split_mode_interval
+                    }
+                    Text(
+                        text = stringResource(labelRes),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             )
+
+            Spacer(Modifier.height(16.dp))
+
+            if (isIntervalMode) {
+                EnhancedSliderItem(
+                    value = effectivePagesPerFile,
+                    title = stringResource(PdfToolsR.string.pdf_split_pages_per_file),
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentCut,
+                    valueRange = 1f..maxInterval.coerceAtLeast(2).toFloat(),
+                    steps = if (maxInterval in 2..100) maxInterval - 2 else 0,
+                    internalStateTransformation = { it.roundToInt().coerceIn(1, maxInterval) },
+                    onValueChange = {
+                        component.updatePagesPerFile(it.roundToInt().coerceIn(1, maxInterval))
+                    },
+                    enabled = maxInterval > 1,
+                    additionalContent = {
+                        if (quickPresets.size > 1) {
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                quickPresets.forEach { preset ->
+                                    GlassFilterChip(
+                                        selected = effectivePagesPerFile == preset,
+                                        onClick = { component.updatePagesPerFile(preset) },
+                                        glassBorderWidth = 0.dp,
+                                        label = {
+                                            Text(text = preset.toString())
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        if (pagesCount > 0) {
+                            Text(
+                                text = if (pagesCount == 1) {
+                                    stringResource(PdfToolsR.string.pdf_split_single_page_hint)
+                                } else {
+                                    stringResource(
+                                        PdfToolsR.string.pdf_split_interval_summary,
+                                        pagesCount,
+                                        outputFileCount
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
+                            )
+                        }
+                    }
+                )
+            } else {
+                PageSelectionItem(
+                    value = component.pages,
+                    onValueChange = {
+                        component.updatePages(it)
+                        trigger++
+                    },
+                    pageCount = pagesCount
+                )
+            }
         },
         onFilledPassword = { component.setUri(component.uri) }
     )
