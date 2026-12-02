@@ -19,8 +19,10 @@
 
 package com.wanbaohe.profile.clearspace.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,15 +41,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClearCache
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.storage.StorageDirectoryUsage
 import com.wanbaohe.core.storage.StorageTier
@@ -103,6 +112,7 @@ internal fun LazyListScope.appStorageItems(
             title = stringResource(R.string.clear_space_tier_cache),
             totalBytes = snapshot.totalCacheBytes,
             actionLabel = if (snapshot.totalCacheBytes > 0L) stringResource(R.string.clear_space_action_clear) else null,
+            actionIcon = Icons.Outlined.LineDeleteOutline,
             isBusy = clearingKey == "all_caches" || clearingKey == StorageTier.CACHE.name,
             onAction = onClearAllCaches,
         )
@@ -122,6 +132,7 @@ internal fun LazyListScope.appStorageItems(
             )
 
             is CacheRow.Extra -> StorageItemRow(
+                icon = cacheBucketIcon(row.bucket),
                 title = bucketLabel(row.bucket),
                 subtitle = stringResource(R.string.clear_space_file_count_format, row.bucket.fileCount),
                 bytes = row.bucket.bytes,
@@ -139,6 +150,7 @@ internal fun LazyListScope.appStorageItems(
                 title = stringResource(R.string.clear_space_tier_resources),
                 totalBytes = snapshot.totalResourcesBytes,
                 actionLabel = stringResource(R.string.clear_space_action_clear),
+                actionIcon = Icons.Outlined.LineDeleteOutline,
                 isBusy = clearingKey == StorageTier.RESOURCES.name,
                 onAction = { onClearTier(StorageTier.RESOURCES) },
             )
@@ -163,6 +175,7 @@ internal fun LazyListScope.appStorageItems(
                 title = stringResource(R.string.clear_space_tier_models),
                 totalBytes = snapshot.totalModelsBytes,
                 actionLabel = stringResource(R.string.clear_space_action_manage),
+                actionIcon = Icons.Outlined.LineSettings,
                 isBusy = clearingKey == StorageTier.MODELS.name,
                 onAction = onOpenLocalModels,
             )
@@ -213,12 +226,23 @@ private fun AppStorageOverviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.clear_space_device_storage),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineStorage,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(R.string.clear_space_device_storage),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 if (isLoading) {
                     GlassCircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
@@ -269,8 +293,14 @@ private fun AppStorageOverviewCard(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.LineClearCache,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(
                             R.string.clear_space_action_clear_all_cache,
@@ -289,6 +319,7 @@ private fun StorageTierHeader(
     title: String,
     totalBytes: Long,
     actionLabel: String?,
+    actionIcon: ImageVector,
     isBusy: Boolean,
     onAction: () -> Unit,
 ) {
@@ -320,8 +351,14 @@ private fun StorageTierHeader(
                 onClick = onAction,
                 enabled = !isBusy,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
             ) {
+                Icon(
+                    imageVector = actionIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelMedium,
@@ -339,6 +376,7 @@ private fun StorageDirectoryRow(
     onOpen: () -> Unit,
 ) {
     StorageItemRow(
+        icon = storageItemIcon(item.directory),
         title = directoryLabel(item.directory),
         subtitle = stringResource(R.string.clear_space_file_count_format, item.fileCount),
         bytes = item.bytes,
@@ -351,6 +389,7 @@ private fun StorageDirectoryRow(
 
 @Composable
 private fun StorageItemRow(
+    icon: ImageVector,
     title: String,
     subtitle: String?,
     bytes: Long,
@@ -374,6 +413,21 @@ private fun StorageItemRow(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(19.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -420,7 +474,7 @@ private fun StorageItemRow(
                     onClick = onClear,
                     enabled = !isBusy,
                     borderWidth = 0.dp,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 ) {
                     if (isBusy) {
                         GlassCircularProgressIndicator(
@@ -428,6 +482,12 @@ private fun StorageItemRow(
                             strokeWidth = 2.dp,
                         )
                     } else {
+                        Icon(
+                            imageVector = Icons.Outlined.LineDeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.clear_space_action_clear),
                             style = MaterialTheme.typography.labelMedium,

@@ -54,8 +54,18 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeselect
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoSizeLarge
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScreenshot
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
@@ -212,6 +222,12 @@ private fun PhotoPermissionGateCard(onRequestPermission: () -> Unit) {
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineImageSearch,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.clear_space_photo_action_scan),
                     fontWeight = FontWeight.Medium,
@@ -291,6 +307,13 @@ private fun PhotoCategoryBar(
                     selected = selectedCategory == PhotoCategory.DUPLICATES,
                     onClick = { onSelectCategory(PhotoCategory.DUPLICATES) },
                     glassBorderWidth = 0.dp,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineCopy,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                     label = {
                         Text(
                             stringResource(
@@ -306,6 +329,13 @@ private fun PhotoCategoryBar(
                     selected = selectedCategory == PhotoCategory.LARGE_PHOTOS,
                     onClick = { onSelectCategory(PhotoCategory.LARGE_PHOTOS) },
                     glassBorderWidth = 0.dp,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LinePhotoSizeLarge,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                     label = {
                         Text(
                             stringResource(
@@ -321,6 +351,13 @@ private fun PhotoCategoryBar(
                     selected = selectedCategory == PhotoCategory.SCREENSHOTS,
                     onClick = { onSelectCategory(PhotoCategory.SCREENSHOTS) },
                     glassBorderWidth = 0.dp,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineScreenshot,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                     label = {
                         Text(
                             stringResource(
@@ -340,8 +377,14 @@ private fun PhotoCategoryBar(
             GlassTonalButton(
                 onClick = onSelectAll,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
             ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineDoneAll,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.clear_space_photo_select_all),
                     style = MaterialTheme.typography.labelMedium,
@@ -351,8 +394,14 @@ private fun PhotoCategoryBar(
                 GlassTonalButton(
                     onClick = onClearSelection,
                     borderWidth = 0.dp,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeselect,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.clear_space_photo_clear_selection),
                         style = MaterialTheme.typography.labelMedium,
@@ -363,8 +412,14 @@ private fun PhotoCategoryBar(
             GlassTonalButton(
                 onClick = onRescan,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
             ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineRestartAlt,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.clear_space_photo_action_rescan),
                     style = MaterialTheme.typography.labelMedium,
@@ -667,8 +722,14 @@ internal fun PhotoSelectionActionBar(
                                 modifier = Modifier.size(14.dp),
                                 strokeWidth = 2.dp,
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.LineCompress,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.clear_space_photo_action_slim),
                             maxLines = 1,
@@ -683,6 +744,12 @@ internal fun PhotoSelectionActionBar(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeleteOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.clear_space_photo_action_trash),
                         maxLines = 1,
