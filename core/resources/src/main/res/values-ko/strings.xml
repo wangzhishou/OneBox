@@ -2021,6 +2021,11 @@
     <string name="font_download">다운로드</string>
     <string name="font_downloaded">다운로드됨</string>
     <string name="font_download_failed">글꼴 다운로드에 실패했습니다. 탭하여 다시 시도하세요</string>
+    <string name="font_filter_all">전체</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">손글씨</string>
+    <string name="font_category_multilingual">다국어</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

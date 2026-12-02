@@ -63,6 +63,7 @@ import com.shifenmiao.model.pay.wechat.WechatPrepayRequest
 import com.shifenmiao.model.pay.wechat.WechatPrepayResponse
 import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.RewardPoints
+import com.shifenmiao.model.remote.FontCatalogEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
@@ -225,6 +226,12 @@ interface ApiService {
     /** 图文卡片远程纸张背景(Strapi text-card-paper,按 sort 升序) */
     @GET("api/text-card-papers?populate=image&sort=sort:asc")
     suspend fun fetchTextCardPapers(): Response<TextCardPaperListResponse>
+
+    @GET("api/fonts/catalog")
+    suspend fun fetchFontCatalog(
+        @Query("channel") channel: String,
+        @Query("region") region: String?,
+    ): Response<FontCatalogEnvelope>
 
     @GET("api/categories")
     suspend fun fetchCategories(

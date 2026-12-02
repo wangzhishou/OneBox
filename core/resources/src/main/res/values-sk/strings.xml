@@ -1037,4 +1037,9 @@
     <string name="watermark_hidden_needs_content">Pred zapnutím skrytého vodoznaku pridajte text alebo obrázok.</string>
     <string name="watermark_reset_title">Obnoviť vodoznak</string>
     <string name="watermark_preset_privacy">Skrytie súkromných údajov</string>
+    <string name="font_filter_all">Vse</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Rukopisné</string>
+    <string name="font_category_multilingual">Viacjazyčné</string>
 </resources>

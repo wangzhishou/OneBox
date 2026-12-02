@@ -176,6 +176,10 @@ enum class StorageDirectory(
         tier = StorageTier.CACHE,
         relativePath = "image",
     ),
+    FONT_CATALOG_CACHE(
+        tier = StorageTier.CACHE,
+        relativePath = "font-catalog",
+    ),
     LOGS(
         tier = StorageTier.CACHE,
         relativePath = "logs",

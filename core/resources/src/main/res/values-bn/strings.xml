@@ -210,4 +210,9 @@
     <string name="watermark_hidden_needs_content">অদৃশ্য জলছাপ চালু করার আগে টেক্সট বা ছবি যোগ করুন।</string>
     <string name="watermark_reset_title">জলছাপ রিসেট করুন</string>
     <string name="watermark_preset_privacy">গোপনীয় তথ্য আড়াল</string>
+    <string name="font_filter_all">All</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">হস্তলিখিত</string>
+    <string name="font_category_multilingual">বহুভাষিক</string>
 </resources>

@@ -602,4 +602,9 @@
     <string name="watermark_hidden_needs_content">Lisää teksti- tai kuvataso ennen näkymättömän vesileiman käyttöönottoa.</string>
     <string name="watermark_reset_title">Nollaa vesileima</string>
     <string name="watermark_preset_privacy">Yksityistietojen peittäminen</string>
+    <string name="font_filter_all">All</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Käsialaiset</string>
+    <string name="font_category_multilingual">Monikielinen</string>
 </resources>

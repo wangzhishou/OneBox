@@ -948,4 +948,9 @@
     <string name="watermark_hidden_needs_content">ਲੁਕਿਆ ਵਾਟਰਮਾਰਕ ਚਾਲੂ ਕਰਨ ਲਈ ਪਹਿਲਾਂ ਟੈਕਸਟ ਜਾਂ ਚਿੱਤਰ ਸ਼ਾਮਲ ਕਰੋ।</string>
     <string name="watermark_reset_title">ਵਾਟਰਮਾਰਕ ਰੀਸੈੱਟ ਕਰੋ</string>
     <string name="watermark_preset_privacy">ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਛੁਪਾਓ</string>
+    <string name="font_filter_all">ਸਾਰੇ</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">ਹੱਥ-ਲਿਖਤ</string>
+    <string name="font_category_multilingual">ਬਹੁਭਾਸ਼ੀ</string>
 </resources>

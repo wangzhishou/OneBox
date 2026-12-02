@@ -955,4 +955,9 @@
     <string name="watermark_hidden_needs_content">הוסיפו שכבת טקסט או תמונה לפני הפעלת סימן המים הנסתר.</string>
     <string name="watermark_reset_title">איפוס סימן המים</string>
     <string name="watermark_preset_privacy">הסתרת מידע פרטי</string>
+    <string name="font_filter_all">את כל</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">כתב יד</string>
+    <string name="font_category_multilingual">רב־לשוני</string>
 </resources>

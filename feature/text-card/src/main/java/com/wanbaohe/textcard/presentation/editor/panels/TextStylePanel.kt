@@ -83,7 +83,8 @@ import com.shifenmiao.common.components.text.withoutFullRangeColor
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
-import com.t8rin.imagetoolbox.core.settings.di.FontCatalogEntryPoint
+import com.wanbaohe.core.settings.di.FontCatalogEntryPoint
+import com.wanbaohe.core.settings.domain.model.displayName
 import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
 import com.t8rin.imagetoolbox.core.settings.domain.model.FontType
 import com.t8rin.imagetoolbox.core.settings.presentation.model.asUi
@@ -674,7 +675,7 @@ internal fun FontPickerRow(
     val blockFontName = when (val font = block.font) {
         null -> stringResource(CoreR.string.system)
         is FontType.File -> fontCatalog?.fontForFile(font.path)
-            ?.let { stringResource(it.nameRes) }
+            ?.displayName(context)
             ?: font.asUi().name
             ?: stringResource(CoreR.string.system)
         is FontType.Resource -> font.asUi().name

@@ -36,6 +36,7 @@ import com.wanbaohe.setting.ai.component.AIWorkingModelSettingsComponent
 import com.wanbaohe.setting.authcode.component.AuthCodeSettingsComponent
 import com.wanbaohe.setting.display.component.DisplaySettingsComponent
 import com.wanbaohe.setting.easter.component.EasterEggComponent
+import com.wanbaohe.setting.font.component.FontSettingsComponent
 import com.wanbaohe.setting.local.component.LocalModelManagementComponent
 import com.wanbaohe.setting.memory.component.MemoryManagementComponent
 import com.wanbaohe.setting.prompt.component.SystemPromptDetailComponent
@@ -69,6 +70,7 @@ class SettingRouterComponent @AssistedInject internal constructor(
     private val skillManagementComponentFactory: SkillManagementComponent.Factory,
     private val skillDetailComponentFactory: SkillDetailComponent.Factory,
     private val displaySettingsComponentFactory: DisplaySettingsComponent.Factory,
+    private val fontSettingsComponentFactory: FontSettingsComponent.Factory,
     private val easterEggComponentFactory: EasterEggComponent.Factory,
     private val authCodeSettingsComponentFactory: AuthCodeSettingsComponent.Factory,
     private val ttsService: TTSService,
@@ -217,6 +219,14 @@ class SettingRouterComponent @AssistedInject internal constructor(
             )
         )
 
+        is SettingsRoute.FontSettings -> SettingChild.FontSettings(
+            fontSettingsComponentFactory(
+                componentContext = componentContext.childContext("font_settings"),
+                onGoBack = onGoBack,
+                onNavigate = onNavigate,
+            )
+        )
+
         is SettingsRoute.EasterEgg -> SettingChild.EasterEgg(
             easterEggComponentFactory(
                 componentContext = componentContext.childContext("easter_egg"),
@@ -263,6 +273,7 @@ class SettingRouterComponent @AssistedInject internal constructor(
             val onGoBack: () -> Unit,
         ) : SettingChild
         class DisplaySettings(val component: DisplaySettingsComponent) : SettingChild
+        class FontSettings(val component: FontSettingsComponent) : SettingChild
         class EasterEgg(val component: EasterEggComponent) : SettingChild
         class AuthCodeSettings(val component: AuthCodeSettingsComponent) : SettingChild
         class StartEntrySettings(val onGoBack: () -> Unit) : SettingChild

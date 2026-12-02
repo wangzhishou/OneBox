@@ -948,4 +948,9 @@
     <string name="watermark_hidden_needs_content">Жасырын су таңбасын қосу үшін алдымен мәтін немесе сурет қосыңыз.</string>
     <string name="watermark_reset_title">Су таңбасын қалпына келтіру</string>
     <string name="watermark_preset_privacy">Жеке деректерді жасыру</string>
+    <string name="font_filter_all">Барлық</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Қолжазба</string>
+    <string name="font_category_multilingual">Көптілді</string>
 </resources>

@@ -1185,4 +1185,9 @@
     <string name="watermark_hidden_needs_content">Aggiungi un livello di testo o immagine prima di attivare il watermark invisibile.</string>
     <string name="watermark_reset_title">Reimposta watermark</string>
     <string name="watermark_preset_privacy">Oscuramento privacy</string>
+    <string name="font_filter_all">Tutto</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Scritti a mano</string>
+    <string name="font_category_multilingual">Multilingue</string>
 </resources>

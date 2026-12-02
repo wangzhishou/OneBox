@@ -948,4 +948,9 @@
     <string name="watermark_hidden_needs_content">يوشۇرۇن سۇ بەلگىسىنى ئېچىش ئۈچۈن ئاۋۋال تېكىست ياكى رەسىم قوشۇڭ.</string>
     <string name="watermark_reset_title">سۇ بەلگىسىنى قايتا تەڭشەش</string>
     <string name="watermark_preset_privacy">شەخسىي ئۇچۇرنى يۇشۇرۇش</string>
+    <string name="font_filter_all">ھەممىسى</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">قول يېزىق</string>
+    <string name="font_category_multilingual">كۆپ تىللىق</string>
 </resources>

@@ -2023,6 +2023,11 @@
     <string name="font_download">I-download</string>
     <string name="font_downloaded">Na-download</string>
     <string name="font_download_failed">Nabigo ang pag-download ng font, i-tap para subukan muli</string>
+    <string name="font_filter_all">Lahat</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Sulat-kamay</string>
+    <string name="font_category_multilingual">Multilingguwal</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

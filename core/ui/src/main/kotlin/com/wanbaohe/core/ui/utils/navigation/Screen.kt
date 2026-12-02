@@ -2184,6 +2184,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("FontSettings")
+    data object FontSettings : Screen(
+        id = -35,
+        title = R.string.font,
+        subtitle = 0
+    )
+
+    @Serializable
     @SerialName("StartEntrySettings")
     data object StartEntrySettings : Screen(
         id = -28,

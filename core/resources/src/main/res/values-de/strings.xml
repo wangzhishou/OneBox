@@ -2023,6 +2023,11 @@
     <string name="font_download">Herunterladen</string>
     <string name="font_downloaded">Heruntergeladen</string>
     <string name="font_download_failed">Schriftart konnte nicht heruntergeladen werden. Zum Wiederholen tippen</string>
+    <string name="font_filter_all">Alle</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Handschriftlich</string>
+    <string name="font_category_multilingual">Mehrsprachig</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

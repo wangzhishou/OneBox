@@ -1928,4 +1928,9 @@
     <string name="watermark_hidden_needs_content">Dodaj warstwę tekstu lub obrazu, aby włączyć ukryty znak wodny.</string>
     <string name="watermark_reset_title">Resetuj znak wodny</string>
     <string name="watermark_preset_privacy">Ukrywanie danych prywatnych</string>
+    <string name="font_filter_all">Wszystkie</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Odręczne</string>
+    <string name="font_category_multilingual">Wielojęzyczne</string>
 </resources>

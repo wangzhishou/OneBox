@@ -1638,6 +1638,11 @@
     <string name="font_download">Télécharger</string>
     <string name="font_downloaded">Téléchargé</string>
     <string name="font_download_failed">Échec du téléchargement de la police, appuyez pour réessayer</string>
+    <string name="font_filter_all">Tous</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Manuscrites</string>
+    <string name="font_category_multilingual">Multilingue</string>
     <string name="font_noto_sans">Source Han Sans</string>
     <string name="font_noto_serif">Source Han Serif</string>
     <string name="font_lxgw">LXGW WenKai</string>

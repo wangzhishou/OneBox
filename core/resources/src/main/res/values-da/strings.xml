@@ -950,4 +950,9 @@
     <string name="watermark_hidden_needs_content">Tilføj et tekst- eller billedlag, før du slår det skjulte vandmærke til.</string>
     <string name="watermark_reset_title">Nulstil vandmærke</string>
     <string name="watermark_preset_privacy">Skjul private data</string>
+    <string name="font_filter_all">Alle</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Håndskrevne</string>
+    <string name="font_category_multilingual">Flersproget</string>
 </resources>

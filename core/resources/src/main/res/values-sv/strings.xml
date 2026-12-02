@@ -419,4 +419,9 @@
     <string name="watermark_hidden_needs_content">Lägg till ett text- eller bildlager innan du aktiverar den osynliga vattenstämpeln.</string>
     <string name="watermark_reset_title">Återställ vattenstämpel</string>
     <string name="watermark_preset_privacy">Dölj privata uppgifter</string>
+    <string name="font_filter_all">All</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Handskrivna</string>
+    <string name="font_category_multilingual">Flerspråkig</string>
 </resources>

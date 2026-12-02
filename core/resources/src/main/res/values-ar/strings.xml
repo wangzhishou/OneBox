@@ -1636,6 +1636,11 @@
     <string name="font_download">تنزيل</string>
     <string name="font_downloaded">تم التنزيل</string>
     <string name="font_download_failed">فشل تنزيل الخط، انقر لإعادة المحاولة</string>
+    <string name="font_filter_all">الجميع</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">الكتابة اليدوية</string>
+    <string name="font_category_multilingual">متعدد اللغات</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

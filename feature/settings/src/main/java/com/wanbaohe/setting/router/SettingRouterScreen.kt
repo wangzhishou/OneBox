@@ -30,6 +30,7 @@ import com.wanbaohe.setting.authcode.screen.AuthCodeSettingsScreen
 import com.wanbaohe.setting.display.screen.DisplaySettingsScreen
 import com.wanbaohe.setting.display.screen.StartEntrySettingsScreen
 import com.wanbaohe.setting.easter.screen.EasterEggScreen
+import com.wanbaohe.setting.font.screen.FontSettingsScreen
 import com.wanbaohe.setting.memory.screen.MemoryManagementScreen
 import com.wanbaohe.setting.prompt.screen.SystemPromptDetailScreen
 import com.wanbaohe.setting.prompt.screen.SystemPromptManagementScreen
@@ -67,6 +68,7 @@ fun SettingRouterScreen(component: SettingRouterComponent) {
             onGoBack = child.onGoBack,
         )
         is SettingRouterComponent.SettingChild.DisplaySettings -> DisplaySettingsScreen(child.component)
+        is SettingRouterComponent.SettingChild.FontSettings -> FontSettingsScreen(child.component)
         is SettingRouterComponent.SettingChild.EasterEgg -> EasterEggScreen(child.component)
         is SettingRouterComponent.SettingChild.AuthCodeSettings -> AuthCodeSettingsScreen(child.component)
         is SettingRouterComponent.SettingChild.StartEntrySettings -> StartEntrySettingsScreen(

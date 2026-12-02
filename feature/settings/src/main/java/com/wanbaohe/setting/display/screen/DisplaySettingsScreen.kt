@@ -19,9 +19,6 @@
 
 package com.wanbaohe.setting.display.screen
 
-import android.app.Activity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -70,7 +67,6 @@ import com.shifenmiao.theme.AppTheme
 import com.smarttoolfactory.colordetector.util.ColorUtil.roundToTwoDigits
 import com.t8rin.imagetoolbox.core.domain.utils.trimTrailingZero
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
-import com.t8rin.imagetoolbox.core.settings.presentation.model.UiFontFamily
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -82,13 +78,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.theme.ThemeModeSelector
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
-import com.wanbaohe.core.ui.widget.controls.selection.PickFontFamilySheet
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.setting.display.component.DisplaySettingsComponent
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.Check
@@ -152,7 +144,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                         MiniProgramSettingItem()
                         Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     }
-                    FontFamilySettingSection(settingsComponent)
+                    FontFamilySettingSection()
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     FontSizeSettingSection(settingsComponent)
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
@@ -525,28 +517,8 @@ fun MiniProgramSettingItem() {
 }
 
 @Composable
-private fun FontFamilySettingSection(settingsComponent: SettingsComponent) {
-    val showFontSheet = rememberSaveable { mutableStateOf(false) }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val onFontSelected: (font: UiFontFamily) -> Unit = { font: UiFontFamily ->
-        settingsComponent.setFont(font.asDomain())
-        (context as? Activity)?.recreate()
-    }
-
-    val exportFontsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/zip"),
-        onResult = {
-            it?.let { uri ->
-                settingsComponent.exportFonts(
-                    uri = uri,
-                    onResult = settingsComponent::parseFileSaveResult
-                )
-            }
-        }
-    )
-
-    val showConfetti: () -> Unit = com.wanbaohe.core.ui.utils.helper.AppToastHost::showConfetti
-
+private fun FontFamilySettingSection() {
+    val onNavigate = LocalOnNavigate.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -568,42 +540,9 @@ private fun FontFamilySettingSection(settingsComponent: SettingsComponent) {
             text = stringResource(R.string.edit),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.clickable { showFontSheet.value = true }
+            modifier = Modifier.clickable { onNavigate(Screen.FontSettings) }
         )
     }
-
-    PickFontFamilySheet(
-        visible = showFontSheet.value,
-        onFontSelected = onFontSelected,
-        onDismiss = {
-            showFontSheet.value = false
-        },
-        onAddFont = {
-            settingsComponent.importCustomFont(
-                uri = it,
-                onSuccess = showConfetti,
-                onFailure = {
-                    com.wanbaohe.core.ui.utils.helper.AppToastHost.showToast(
-                        message = com.t8rin.imagetoolbox.core.utils.appContext.getString(com.t8rin.imagetoolbox.core.resources.R.string.wrong_font),
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText
-                    )
-                }
-            )
-        },
-        onRemoveFont = settingsComponent::removeCustomFont,
-        onExportFonts = {
-            runCatching {
-                val timeStamp = SimpleDateFormat(
-                    "yyyy-MM-dd_HH-mm-ss",
-                    Locale.getDefault()
-                ).format(Date())
-
-                exportFontsLauncher.launch("FONTS_EXPORT_$timeStamp.zip")
-            }.onFailure {
-                com.wanbaohe.core.ui.utils.helper.AppToastHost.showActivateFilesToast()
-            }
-        }
-    )
 }
 
 @Composable

@@ -1728,4 +1728,9 @@
     <string name="watermark_hidden_needs_content">Voeg eerst een tekst- of afbeeldingslaag toe voordat je het onzichtbare watermerk inschakelt.</string>
     <string name="watermark_reset_title">Watermerk resetten</string>
     <string name="watermark_preset_privacy">Privégegevens verbergen</string>
+    <string name="font_filter_all">Alle</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Handgeschreven</string>
+    <string name="font_category_multilingual">Meertalig</string>
 </resources>

@@ -41,7 +41,7 @@ import javax.inject.Singleton
  * [StorageDirectory.TEXT_CARD_PAPERS] (`noBackupFilesDir/resources/papers/`,按 URL 哈希命名,已存在不重复下载)。
  * 任一环节失败返回空表,由调用方静默降级。
  *
- * 下载用独立最小 OkHttpClient(与 FontDownloadStore 同理):
+ * 下载用独立最小 OkHttpClient(与 FontFileDownloader 同理):
  * 图片地址可能拼的是绝对 CDN/后台地址,不挂 App 鉴权拦截器。
  */
 @Singleton

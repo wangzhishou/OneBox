@@ -97,6 +97,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileTransfer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatConversion
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGame2048
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGifTools
@@ -384,6 +385,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.Survive30s -> "Survive30s"
     is Screen.Pinball -> "Pinball"
     is Screen.DisplaySettings -> "DisplaySettings"
+    is Screen.FontSettings -> "FontSettings"
     is Screen.StartEntrySettings -> "StartEntrySettings"
     is Screen.ThemeSettings -> "ThemeSettings"
     is Screen.AIFeatureSettings -> "AIFeatureSettings"
@@ -539,6 +541,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.CodeEditor -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor
     is Screen.AIFeatureSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.RobotHappy
     is Screen.LocalModelManagement -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
+    is Screen.FontSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont
     is Screen.StartEntrySettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoorFront
     is Screen.AuthCodeSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
     is Screen.CloudStorage -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudStorage

@@ -518,6 +518,10 @@ object AppNavigationRegistry {
                 aliases = listOf("display_settings", "display")
             ),
             staticScreen(
+                screen = Screen.FontSettings,
+                aliases = listOf("font_settings", "fonts", "font", "字体", "字体设置")
+            ),
+            staticScreen(
                 screen = Screen.Feedback(),
                 aliases = listOf("feedback", "issue_feedback", "bug_feedback")
             ),

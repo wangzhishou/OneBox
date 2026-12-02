@@ -36,6 +36,7 @@ sealed class SettingsRoute {
     // 「提示词与个性化」聚合入口页
     data object AIPersonalization : SettingsRoute()
     data object DisplaySettings : SettingsRoute()
+    data object FontSettings : SettingsRoute()
     data object StartEntrySettings : SettingsRoute()
     data object EasterEgg : SettingsRoute()
     data object AuthCodeSettings : SettingsRoute()

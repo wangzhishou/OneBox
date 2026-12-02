@@ -194,4 +194,9 @@
     <string name="watermark_hidden_needs_content">ගුප්ත ජල සලකුණ සක්‍රීය කිරීමට පෙර පෙළක් හෝ රූප ස්ථරයක් එක් කරන්න.</string>
     <string name="watermark_reset_title">ජල සලකුණ නැවත සකසන්න</string>
     <string name="watermark_preset_privacy">පෞද්ගලික තොරතුරු සැඟවීම</string>
+    <string name="font_filter_all">All</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">අත් ලිපි</string>
+    <string name="font_category_multilingual">බහු භාෂා</string>
 </resources>

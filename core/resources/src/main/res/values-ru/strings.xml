@@ -2023,6 +2023,11 @@
     <string name="font_download">Скачать</string>
     <string name="font_downloaded">Скачано</string>
     <string name="font_download_failed">Не удалось скачать шрифт, нажмите, чтобы повторить</string>
+    <string name="font_filter_all">Все</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Рукописные</string>
+    <string name="font_category_multilingual">Многоязычные</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

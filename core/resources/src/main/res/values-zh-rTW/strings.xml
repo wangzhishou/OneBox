@@ -1631,6 +1631,11 @@
     <string name="font_download">下載</string>
     <string name="font_downloaded">已下載</string>
     <string name="font_download_failed">字型下載失敗，點擊重試</string>
+    <string name="font_filter_all">全部</string>
+    <string name="font_category_lxgw">霞鶩系列</string>
+    <string name="font_category_noto">思源系列</string>
+    <string name="font_category_handwriting">手寫體</string>
+    <string name="font_category_multilingual">多語言</string>
     <string name="font_noto_sans">思源黑體</string>
     <string name="font_noto_serif">思源宋體</string>
     <string name="font_lxgw">霞鶩文楷體</string>

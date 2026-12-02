@@ -1638,6 +1638,11 @@
     <string name="font_download">Tải xuống</string>
     <string name="font_downloaded">Đã tải xuống</string>
     <string name="font_download_failed">Tải phông chữ thất bại, nhấn để thử lại</string>
+    <string name="font_filter_all">Tất cả</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Chữ viết tay</string>
+    <string name="font_category_multilingual">Đa ngôn ngữ</string>
     <string name="font_noto_sans">Source Han Sans</string>
     <string name="font_noto_serif">Source Han Serif</string>
     <string name="font_lxgw">LXGW WenKai</string>

@@ -2022,6 +2022,11 @@
     <string name="font_download">ダウンロード</string>
     <string name="font_downloaded">ダウンロード済み</string>
     <string name="font_download_failed">フォントのダウンロードに失敗しました。タップして再試行</string>
+    <string name="font_filter_all">すべて</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">手書き</string>
+    <string name="font_category_multilingual">多言語</string>
     <string name="font_noto_sans">Noto Sans SC</string>
     <string name="font_noto_serif">Noto Serif SC</string>
     <string name="font_lxgw">LXGW WenKai</string>

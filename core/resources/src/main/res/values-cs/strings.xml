@@ -1136,4 +1136,9 @@
     <string name="watermark_hidden_needs_content">Nejprve přidejte text nebo obrázek, teprve pak lze zapnout skrytý vodoznak.</string>
     <string name="watermark_reset_title">Obnovit vodoznak</string>
     <string name="watermark_preset_privacy">Skrytí soukromých údajů</string>
+    <string name="font_filter_all">Všechno</string>
+    <string name="font_category_lxgw">LXGW</string>
+    <string name="font_category_noto">Noto</string>
+    <string name="font_category_handwriting">Rukopisné</string>
+    <string name="font_category_multilingual">Vícejazyčné</string>
 </resources>
