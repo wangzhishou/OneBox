@@ -101,7 +101,7 @@ fun CollageTypeSelection(
     }
 
     AnimatedVisibility(
-        visible = availableFrames.size > 1
+        visible = availableFrames.isNotEmpty()
     ) {
         LazyRow(
             state = state,

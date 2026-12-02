@@ -67,10 +67,6 @@ class NoiseGenerationComponent @AssistedInject internal constructor(
     private val imageScaler: ImageScaler<Bitmap>
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    init {
-        updatePreview()
-    }
-
     private val _previewBitmap: MutableState<Bitmap?> = mutableStateOf(null)
     val previewBitmap: Bitmap? by _previewBitmap
 
@@ -232,6 +228,9 @@ class NoiseGenerationComponent @AssistedInject internal constructor(
 
     fun getFormatForFilenameSelection(): ImageFormat = imageFormat
 
+    init {
+        updatePreview()
+    }
 
     @AssistedFactory
     fun interface Factory {
