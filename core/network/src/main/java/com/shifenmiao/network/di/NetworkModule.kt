@@ -90,7 +90,7 @@ object NetworkModule {
         .connectTimeout(NetworkBuilder.getTimeOut(), TimeUnit.MINUTES)
         .readTimeout(NetworkBuilder.getTimeOut(), TimeUnit.MINUTES)
         .writeTimeout(NetworkBuilder.getTimeOut(), TimeUnit.MINUTES)
-        .addInterceptor(NetworkBuilder.provideHttpLoggingInterceptor())
+        .addInterceptor(NetworkBuilder.provideSseSafeHttpLoggingInterceptor())
         .build()
 
     @Singleton
@@ -144,7 +144,7 @@ object NetworkModule {
             chain.proceed(request)
         }
         .addInterceptor(ErrorHandlingInterceptor())
-        .addInterceptor(NetworkBuilder.provideHttpLoggingInterceptor())
+        .addInterceptor(NetworkBuilder.provideSseSafeHttpLoggingInterceptor())
         .build()
     }
 

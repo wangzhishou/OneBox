@@ -95,8 +95,6 @@
     <string name="iching_share_card">Tạo thẻ</string>
     <string name="iching_ask_followup">Hỏi tiếp</string>
     <string name="iching_regenerate_ai">Luận giải lại</string>
-    <string name="iching_all_lines_expand">Xem cả 6 hào</string>
-    <string name="iching_all_lines_collapse">Ẩn bớt hào</string>
     <string name="iching_cast_failed">Gieo quẻ thất bại, vui lòng thử lại</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">Kinh Dịch · %1$s</string>

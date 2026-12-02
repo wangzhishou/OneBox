@@ -95,8 +95,6 @@
     <string name="iching_share_card">Karte teilen</string>
     <string name="iching_ask_followup">Nachfragen</string>
     <string name="iching_regenerate_ai">Neu deuten</string>
-    <string name="iching_all_lines_expand">Alle 6 Linien zeigen</string>
-    <string name="iching_all_lines_collapse">Linien ausblenden</string>
     <string name="iching_cast_failed">Wurf fehlgeschlagen, bitte erneut versuchen</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">I Ging · %1$s</string>

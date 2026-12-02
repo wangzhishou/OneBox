@@ -95,8 +95,6 @@
     <string name="iching_share_card">कार्ड साझा करें</string>
     <string name="iching_ask_followup">आगे पूछें</string>
     <string name="iching_regenerate_ai">पुनः व्याख्या</string>
-    <string name="iching_all_lines_expand">सभी 6 रेखाएँ देखें</string>
-    <string name="iching_all_lines_collapse">रेखाएँ छिपाएँ</string>
     <string name="iching_cast_failed">असफल रहा, कृपया पुनः प्रयास करें</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">आई चिंग · %1$s</string>

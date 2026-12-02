@@ -95,8 +95,6 @@
     <string name="iching_share_card">生成籤卡</string>
     <string name="iching_ask_followup">繼續追問</string>
     <string name="iching_regenerate_ai">重新解讀</string>
-    <string name="iching_all_lines_expand">展開全部六爻</string>
-    <string name="iching_all_lines_collapse">收起全部六爻</string>
     <string name="iching_cast_failed">起卦失敗，請重試</string>
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易經六爻 · %1$s</string>

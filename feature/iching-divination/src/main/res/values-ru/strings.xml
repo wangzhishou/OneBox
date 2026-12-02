@@ -95,8 +95,6 @@
     <string name="iching_share_card">Карточка</string>
     <string name="iching_ask_followup">Уточнить</string>
     <string name="iching_regenerate_ai">Обновить</string>
-    <string name="iching_all_lines_expand">Показать все 6 линий</string>
-    <string name="iching_all_lines_collapse">Скрыть линии</string>
     <string name="iching_cast_failed">Не удалось выполнить бросок, повторите</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">И Цзин · %1$s</string>

@@ -95,8 +95,6 @@
     <string name="iching_share_card">Cartão</string>
     <string name="iching_ask_followup">Perguntar mais</string>
     <string name="iching_regenerate_ai">Regerar</string>
-    <string name="iching_all_lines_expand">Ver todas as 6 linhas</string>
-    <string name="iching_all_lines_collapse">Ocultar linhas</string>
     <string name="iching_cast_failed">Falha ao lançar, tente novamente</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>

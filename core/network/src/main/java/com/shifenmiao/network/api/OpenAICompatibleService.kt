@@ -28,6 +28,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -35,6 +36,7 @@ import retrofit2.http.Url
 interface OpenAICompatibleService {
 
     @Streaming
+    @Headers("Accept: text/event-stream")
     @POST
     fun chatWithStreaming(
         @Url url: String,
@@ -50,6 +52,7 @@ interface OpenAICompatibleService {
     ): Call<ResponseBody>
 
     @Streaming
+    @Headers("Accept: text/event-stream")
     @POST
     fun responsesWithStreaming(
         @Url url: String,

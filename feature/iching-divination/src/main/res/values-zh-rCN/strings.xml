@@ -94,8 +94,6 @@
     <string name="iching_share_card">生成签卡</string>
     <string name="iching_ask_followup">继续追问</string>
     <string name="iching_regenerate_ai">重新解读</string>
-    <string name="iching_all_lines_expand">展开全部六爻</string>
-    <string name="iching_all_lines_collapse">收起全部六爻</string>
     <string name="iching_cast_failed">起卦失败，请重试</string>
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易经六爻 · %1$s</string>

@@ -95,8 +95,6 @@
     <string name="iching_share_card">Ibahagi ang card</string>
     <string name="iching_ask_followup">Magtanong pa</string>
     <string name="iching_regenerate_ai">Ulitin</string>
-    <string name="iching_all_lines_expand">Ipakita lahat ng 6 linya</string>
-    <string name="iching_all_lines_collapse">Itago ang mga linya</string>
     <string name="iching_cast_failed">Nabigo ang paghagis, subukan muli</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>

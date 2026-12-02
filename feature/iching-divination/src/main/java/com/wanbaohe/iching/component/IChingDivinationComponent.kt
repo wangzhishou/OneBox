@@ -71,6 +71,9 @@ private const val SHAKE_COOLDOWN_MS = 1_100L
 private const val TOSS_DURATION_MS = 920L
 private const val QUICK_CAST_STEP_MS = 260L
 
+/** 流式内容刷新到 UI 的最小间隔，避免逐字触发整页 Markdown 重组 */
+private const val STREAM_UI_EMIT_INTERVAL_MS = 80L
+
 /** 第六爻落定后,先让铜钱声落地再起磬声,两声叠一起会糊 */
 private const val REVEAL_DELAY_MS = 320L
 
@@ -158,6 +161,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     private var aiJob: Job? = null
     private var tossCounter = 0
 
+    /** 当前卦象会话内各风格已生成的 AI 解读缓存(content, reasoning)，切换回已生成风格可秒切 */
+    private val styleCache = mutableMapOf<InterpretationStyle, Pair<String, String>>()
+
     @Volatile
     private var isDestroyed = false
 
@@ -217,6 +223,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                     val savedStyle = InterpretationStyle.entries.firstOrNull {
                         it.key == record.interpretationStyle
                     } ?: InterpretationStyle.CLASSICAL
+                    var applied = false
                     _uiState.update { current ->
                         // 若用户在异步加载完成前已主动开始新起卦，则不覆盖当前状态
                         if (current.page != IChingPage.CAST ||
@@ -225,6 +232,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                         ) {
                             return@update current
                         }
+                        applied = true
                         current.copy(
                             page = IChingPage.RESULT,
                             question = result.question,
@@ -236,6 +244,12 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                             currentRecordId = record.id,
                             aiPointsEstimate = estimatePoints(result),
                         )
+                    }
+                    if (applied) {
+                        styleCache.clear()
+                        if (record.aiContent.isNotBlank()) {
+                            styleCache[savedStyle] = record.aiContent to ""
+                        }
                     }
                 } else {
                     returnToPreviousScreen = false
@@ -278,8 +292,25 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     }
 
     fun selectStyle(style: InterpretationStyle) {
-        if (_uiState.value.isGeneratingAI) return
+        val state = _uiState.value
+        if (state.isGeneratingAI || state.selectedStyle == style) return
+        val cached = styleCache[style]
+        if (cached != null) {
+            _uiState.update {
+                it.copy(
+                    selectedStyle = style,
+                    aiContent = cached.first,
+                    aiReasoning = cached.second,
+                    aiError = null,
+                )
+            }
+            return
+        }
         _uiState.update { it.copy(selectedStyle = style) }
+        // 已有解读或处于错误态时，切换风格立即按新风格重新解读，避免点击无反馈
+        if (state.result != null && (state.aiContent.isNotBlank() || state.aiError != null)) {
+            generateAIInterpretation()
+        }
     }
 
     fun editQuestion() {
@@ -387,6 +418,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             } catch (_: Throwable) {
                 // 落库失败不阻断结果页展示
             }
+            styleCache.clear()
             recordActivityLog(record = record, result = result, actionType = "CAST")
             _uiState.update {
                 it.copy(
@@ -505,22 +537,35 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             _uiState.update {
                 it.copy(isGeneratingAI = true, aiError = null, aiContent = "", aiReasoning = "")
             }
+            var lastContentEmitAt = 0L
+            var lastReasoningEmitAt = 0L
+            var latestReasoning = ""
             interpretationService.interpret(
                 result = result,
                 style = style,
                 onDelta = { partial ->
                     if (isCurrentResult(recordId, result)) {
-                        _uiState.update { it.copy(aiContent = partial) }
+                        val now = System.currentTimeMillis()
+                        if (now - lastContentEmitAt >= STREAM_UI_EMIT_INTERVAL_MS) {
+                            lastContentEmitAt = now
+                            _uiState.update { it.copy(aiContent = partial) }
+                        }
                     }
                 },
                 onReasoningDelta = { partial ->
+                    latestReasoning = partial
                     if (isCurrentResult(recordId, result)) {
-                        _uiState.update { it.copy(aiReasoning = partial) }
+                        val now = System.currentTimeMillis()
+                        if (now - lastReasoningEmitAt >= STREAM_UI_EMIT_INTERVAL_MS) {
+                            lastReasoningEmitAt = now
+                            _uiState.update { it.copy(aiReasoning = partial) }
+                        }
                     }
                 },
             ).fold(
                 onSuccess = { content ->
                     if (!isCurrentResult(recordId, result)) return@fold
+                    styleCache[style] = content to latestReasoning
                     if (recordId != null) {
                         try {
                             historyRepository.updateAIContent(recordId, content, style.key)
@@ -535,7 +580,11 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                         }
                     }
                     _uiState.update {
-                        it.copy(aiContent = content, isGeneratingAI = false)
+                        it.copy(
+                            aiContent = content,
+                            aiReasoning = latestReasoning,
+                            isGeneratingAI = false,
+                        )
                     }
                 },
                 onFailure = { error ->
@@ -622,6 +671,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         initialLoadJob?.cancel()
         castingJob?.cancel()
         aiJob?.cancel()
+        styleCache.clear()
         audioPlayer.stopBackground()
         returnToPreviousScreen = false
         _uiState.update {

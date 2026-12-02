@@ -95,8 +95,6 @@
     <string name="iching_share_card">カード作成</string>
     <string name="iching_ask_followup">さらに質問</string>
     <string name="iching_regenerate_ai">再解釈</string>
-    <string name="iching_all_lines_expand">六爻をすべて表示</string>
-    <string name="iching_all_lines_collapse">六爻を閉じる</string>
     <string name="iching_cast_failed">占いに失敗しました。もう一度お試しください</string>
     <string name="iching_list_separator">、</string>
     <string name="iching_activity_cast_title">易経六爻・%1$s</string>

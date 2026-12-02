@@ -25,6 +25,7 @@ import com.shifenmiao.model.ai.openai.responses.ResponsesApiRequest
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -32,6 +33,7 @@ import retrofit2.http.Url
 interface OwnProxyAIService {
 
     @Streaming
+    @Headers("Accept: text/event-stream")
     @POST
     fun chatWithStreaming(
         @Url url: String,

@@ -95,8 +95,6 @@
     <string name="iching_share_card">Carte</string>
     <string name="iching_ask_followup">Approfondir</string>
     <string name="iching_regenerate_ai">Régénérer</string>
-    <string name="iching_all_lines_expand">Voir les 6 traits</string>
-    <string name="iching_all_lines_collapse">Masquer les 6 traits</string>
     <string name="iching_cast_failed">Échec du tirage, veuillez réessayer</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">Yi King · %1$s</string>

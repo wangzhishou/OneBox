@@ -95,8 +95,6 @@
     <string name="iching_share_card">بطاقة مشاركة</string>
     <string name="iching_ask_followup">متابعة السؤال</string>
     <string name="iching_regenerate_ai">إعادة التفسير</string>
-    <string name="iching_all_lines_expand">عرض جميع الخطوط الستة</string>
-    <string name="iching_all_lines_collapse">إخفاء الخطوط</string>
     <string name="iching_cast_failed">تعذر الرمي، يرجى المحاولة مجدداً</string>
     <string name="iching_list_separator">، </string>
     <string name="iching_activity_cast_title">إي تشينغ · %1$s</string>

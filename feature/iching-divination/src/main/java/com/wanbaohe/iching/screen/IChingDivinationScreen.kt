@@ -24,7 +24,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -54,9 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -232,6 +229,7 @@ private fun CastContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CastForm(
     question: String,
@@ -278,15 +276,14 @@ private fun CastForm(
                     .onFocusChanged { onQuestionFocusChange(it.isFocused) },
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton(
-                text = stringResource(R.string.iching_cast_button),
-                onClick = onCast,
-                icon = Icons.Outlined.TaijiBagua,
-            )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             GlassTonalButton(
                 onClick = onQuickCast,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = 44.dp),
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Icon(
@@ -294,9 +291,14 @@ private fun CastForm(
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.iching_quick_cast))
             }
+            PrimaryButton(
+                text = stringResource(R.string.iching_cast_button),
+                onClick = onCast,
+                icon = Icons.Outlined.TaijiBagua,
+            )
         }
     }
 }
@@ -338,16 +340,19 @@ private fun TossingContent(
             )
             KnowledgeTipCard(tipIndex = completed)
         }
-        PrimaryButton(
-            text = stringResource(R.string.iching_casting_status),
-            onClick = {},
-            enabled = false,
-            icon = Icons.Outlined.TaijiBagua,
-        )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            PrimaryButton(
+                text = stringResource(R.string.iching_casting_status),
+                onClick = {},
+                enabled = false,
+                icon = Icons.Outlined.TaijiBagua,
+            )
+        }
     }
 }
 
 /** 铜钱落地：按本爻真实三枚正反展示三角落定，下方自下而上累积已出爻 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LandedContent(
     lines: List<HexagramLine>,
@@ -400,26 +405,29 @@ private fun LandedContent(
             )
             last?.let { LineExplanationCard(line = it, position = lines.size) }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (!isQuickCasting && lines.size in 1..5) {
+                GlassTextButton(onClick = onEditQuestion) {
+                    Text(stringResource(R.string.iching_edit_question))
+                }
+                GlassTonalButton(
+                    onClick = onQuickFinish,
+                    modifier = Modifier.heightIn(min = 44.dp),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                ) {
+                    Text(stringResource(R.string.iching_quick_cast))
+                }
+            }
             PrimaryButton(
                 text = stringResource(R.string.iching_continue_cast),
                 onClick = onContinue,
                 enabled = !isQuickCasting,
                 icon = Icons.Outlined.TaijiBagua,
             )
-            if (!isQuickCasting && lines.size in 1..5) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    GlassTextButton(onClick = onEditQuestion) {
-                        Text(stringResource(R.string.iching_edit_question))
-                    }
-                    GlassTextButton(onClick = onQuickFinish) {
-                        Text(stringResource(R.string.iching_quick_cast))
-                    }
-                }
-            }
         }
     }
 }
@@ -504,11 +512,13 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
     ) {
         Spacer(Modifier.height(180.dp))
         Text(message, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-        PrimaryButton(
-            text = stringResource(R.string.iching_retry),
-            onClick = onRetry,
-            icon = Icons.Outlined.LineRestartAlt,
-        )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            PrimaryButton(
+                text = stringResource(R.string.iching_retry),
+                onClick = onRetry,
+                icon = Icons.Outlined.LineRestartAlt,
+            )
+        }
     }
 }
 
@@ -641,11 +651,10 @@ private fun InsightSummaryCard(primaryText: HexagramText) {
     }
 }
 
-/** 卦辞 + 动爻爻辞卡片，并支持一键展开查看本卦全部六爻原文 */
+/** 卦辞 + 全部六爻爻辞卡片，动爻高亮展示 */
 @Composable
 private fun JudgmentCard(primaryText: HexagramText, changingLineNumbers: List<Int>) {
     if (primaryText.judgment.isBlank()) return
-    var showAllLines by remember(primaryText.name) { mutableStateOf(false) }
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
@@ -658,21 +667,10 @@ private fun JudgmentCard(primaryText: HexagramText, changingLineNumbers: List<In
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(text = primaryText.judgment, style = MaterialTheme.typography.bodyMedium)
-            if (!showAllLines) {
-                changingLineNumbers.forEach { position ->
-                    val lineText = primaryText.lines.getOrNull(position - 1)
-                    if (!lineText.isNullOrBlank()) {
-                        Text(
-                            text = "${linePositionName(position)} · $lineText",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            AnimatedVisibility(visible = showAllLines) {
+            if (primaryText.lines.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     primaryText.lines.forEachIndexed { idx, lineText ->
+                        if (lineText.isBlank()) return@forEachIndexed
                         val pos = idx + 1
                         val isChanging = pos in changingLineNumbers
                         Text(
@@ -686,18 +684,6 @@ private fun JudgmentCard(primaryText: HexagramText, changingLineNumbers: List<In
                             },
                         )
                     }
-                }
-            }
-            if (primaryText.lines.isNotEmpty()) {
-                GlassTextButton(
-                    onClick = { showAllLines = !showAllLines },
-                    modifier = Modifier.align(Alignment.End),
-                ) {
-                    Text(
-                        stringResource(
-                            if (showAllLines) R.string.iching_all_lines_collapse else R.string.iching_all_lines_expand
-                        )
-                    )
                 }
             }
         }
@@ -830,13 +816,13 @@ private fun AIInterpretationSection(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (!state.isGeneratingAI) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             GlassTonalButton(
                                 onClick = onGenerate,
-                                modifier = Modifier.weight(1f),
                                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             ) {
                                 Icon(Icons.Outlined.LineRestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -845,7 +831,6 @@ private fun AIInterpretationSection(
                             }
                             GlassTonalButton(
                                 onClick = onAskFollowUp,
-                                modifier = Modifier.weight(1f),
                                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                             ) {
                                 Icon(Icons.Outlined.LineAiChat, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -867,49 +852,41 @@ private fun AIInterpretationSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ResultActionBar(
     onCopy: () -> Unit,
     onShareCard: () -> Unit,
     onReset: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            GlassTonalButton(
-                onClick = onCopy,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-            ) {
-                Icon(Icons.Outlined.LineCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.iching_copy_result))
-            }
-            GlassTonalButton(
-                onClick = onShareCard,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-            ) {
-                Icon(Icons.Outlined.LineShare, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.iching_share_card))
-            }
-        }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         GlassTonalButton(
-            onClick = onReset,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            onClick = onCopy,
+            modifier = Modifier.heightIn(min = 44.dp),
             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.LineRestartAlt,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.iching_new_cast))
+            Icon(Icons.Outlined.LineCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.iching_copy_result))
         }
+        GlassTonalButton(
+            onClick = onShareCard,
+            modifier = Modifier.heightIn(min = 44.dp),
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        ) {
+            Icon(Icons.Outlined.LineShare, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.iching_share_card))
+        }
+        PrimaryButton(
+            text = stringResource(R.string.iching_new_cast),
+            onClick = onReset,
+            icon = Icons.Outlined.LineRestartAlt,
+        )
     }
 }
 
@@ -1009,15 +986,15 @@ private fun PrimaryButton(
     GlassButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+        modifier = Modifier.heightIn(min = 44.dp),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         if (icon != null) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium)
+        Text(text)
     }
 }

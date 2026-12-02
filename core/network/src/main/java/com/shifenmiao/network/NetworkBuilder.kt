@@ -26,6 +26,7 @@ import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.storage.RemoteConfigStorage
 import okhttp3.Cache
+import okhttp3.Interceptor
 import okhttp3.logging.HttpLoggingInterceptor
 import java.io.File
 
@@ -67,6 +68,31 @@ object NetworkBuilder {
             redactHeader("Authorization")
             redactHeader("api-key")
             redactHeader("x-api-key")
+        }
+    }
+
+    /**
+     * SSE 流式安全的日志拦截器：
+     * OkHttp 的 Level.BODY 会在返回 Response 前把整个响应体缓冲完，导致 Debug 包里所有
+     * SSE 流式接口（如 AI 解读/聊天）被迫等到整段回答结束才一次性吐出。
+     * 对带 Accept: text/event-stream 的请求自动降级为 Level.HEADERS，保留实时流式输出。
+     */
+    fun provideSseSafeHttpLoggingInterceptor(): Interceptor {
+        val bodyLogger = provideHttpLoggingInterceptor()
+        val headersLogger = HttpLoggingInterceptor().apply {
+            level = if (CoreUtils.isOneBoxDebug() || CoreUtils.isGoogleDebug()) {
+                HttpLoggingInterceptor.Level.HEADERS
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+            redactHeader("Authorization")
+            redactHeader("api-key")
+            redactHeader("x-api-key")
+        }
+        return Interceptor { chain ->
+            val isSse = chain.request().header("Accept")
+                ?.contains("text/event-stream", ignoreCase = true) == true
+            if (isSse) headersLogger.intercept(chain) else bodyLogger.intercept(chain)
         }
     }
 

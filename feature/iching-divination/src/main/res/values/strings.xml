@@ -94,8 +94,6 @@
     <string name="iching_share_card">Share card</string>
     <string name="iching_ask_followup">Follow up</string>
     <string name="iching_regenerate_ai">Regenerate</string>
-    <string name="iching_all_lines_expand">Show all 6 lines</string>
-    <string name="iching_all_lines_collapse">Hide all 6 lines</string>
     <string name="iching_cast_failed">Casting failed, please try again</string>
     <string name="iching_list_separator">, </string>
     <string name="iching_activity_cast_title">I Ching · %1$s</string>
