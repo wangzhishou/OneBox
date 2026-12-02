@@ -55,16 +55,28 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.shifenmiao.common.logic.AppComponent
+import com.shifenmiao.common.robot.AssistantAvatarRegistry
+import com.shifenmiao.common.robot.AssistantBubbleMessage
+import com.shifenmiao.common.robot.ClipboardAssistantInspector
 import com.shifenmiao.common.robot.FloatingPhysicsBounds
 import com.shifenmiao.common.robot.FloatingPhysicsConfig
 import com.shifenmiao.common.robot.FloatingRobot
 import com.shifenmiao.common.robot.RobotMotion
+import com.shifenmiao.common.robot.rememberBubbleTipState
 import com.shifenmiao.common.robot.runFloatingFlingPhysics
+import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.model.ai.AIConversationEntryType
+import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.storage.AppSharedStorage
+import com.wanbaohe.common.robot.AnchoredRadialQuickMenuOverlay
+import com.wanbaohe.common.robot.AnchoredSpeechBubbleOverlay
+import com.wanbaohe.common.robot.AssistantQuickActionType
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -86,12 +98,24 @@ fun FloatingRobotDragController(
     val safeTopPx = safeInsets.getTop(density).toFloat()
     val safeBottomPx = safeInsets.getBottom(density).toFloat()
 
+    val bubbleTipState = rememberBubbleTipState()
+    val streamingPlaceholder = stringResource(id = CoreR.string.robot_bubble_streaming)
+    val hiddenToastMessage = stringResource(id = CoreR.string.robot_hidden_toast)
+    val clipboardEmptyToast = stringResource(id = CoreR.string.robot_clip_empty_toast)
+
+    var showQuickMenu by remember { mutableStateOf(false) }
+    var extraBurstMotion by remember { mutableStateOf<RobotMotion?>(null) }
+    var extraBurstToken by remember { mutableIntStateOf(0) }
+    var pendingClipboardBubble by remember { mutableStateOf<AssistantBubbleMessage?>(null) }
+    var clipboardBubbleToken by remember { mutableIntStateOf(0) }
+
     val dragState = rememberRobotDragState(
         robotState = robotState,
         safeTopPx = safeTopPx,
         safeBottomPx = safeBottomPx,
         scope = scope,
         onDragStart = {
+            showQuickMenu = false
             appComponent.setRobotIsDragging(true)
         },
         onSettlePosition = { percentX, percentY ->
@@ -104,6 +128,47 @@ fun FloatingRobotDragController(
         },
         haptic = haptic,
     )
+
+    val isStreaming = streamingMessage != null
+    val isDraggingOrFlinging = robotState.isDragging || dragState.isFlinging
+
+    LaunchedEffect(isDraggingOrFlinging, isStreaming) {
+        if (isDraggingOrFlinging || isStreaming) {
+            showQuickMenu = false
+        }
+    }
+
+    LaunchedEffect(clipboardBubbleToken) {
+        if (clipboardBubbleToken > 0) {
+            val msg = pendingClipboardBubble ?: return@LaunchedEffect
+            bubbleTipState.showCustomMessage(msg)
+        }
+    }
+
+    val openAiChatWithPrompt: (String) -> Unit = remember(appComponent) {
+        { prompt ->
+            appComponent.onNavigate(
+                Screen.AITabChatScreen(
+                    conversation = Conversation(
+                        title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
+                        template = prompt,
+                        entryType = AIConversationEntryType.ASSISTANT,
+                    ),
+                ),
+            )
+            AppSharedStorage.saveRobotClick()
+        }
+    }
+
+    val openAiChat: () -> Unit = remember(appComponent) {
+        {
+            appComponent.showAIChat()
+            AppSharedStorage.saveRobotClick()
+        }
+    }
+
+    val activeBurstMotion = dragState.bounceMotion ?: extraBurstMotion
+    val activeBurstToken = dragState.bounceToken + extraBurstToken
 
     AnimatedVisibility(
         visible = robotState.visible,
@@ -127,37 +192,74 @@ fun FloatingRobotDragController(
             if (robotState.isInitialized && robotState.hasComputedInitialPosition) {
                 val animatedOffset = dragState.animatedOffset(disableAnimation = false)
 
+                // 1. 统一径向快捷菜单浮层（位于机器人周围，与跨 App 悬浮窗完全一致）
+                AnchoredRadialQuickMenuOverlay(
+                    expanded = showQuickMenu,
+                    containerSize = dragState.containerSize,
+                    safeTopPx = safeTopPx,
+                    safeBottomPx = safeBottomPx,
+                    anchorTopLeft = animatedOffset,
+                    anchorSize = dragState.robotSize,
+                    onDismiss = { showQuickMenu = false },
+                    onAction = { actionType ->
+                        showQuickMenu = false
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        when (actionType) {
+                            AssistantQuickActionType.NOTE -> appComponent.onNavigate(Screen.CreateNote())
+                            AssistantQuickActionType.TODO -> appComponent.onNavigate(Screen.MarkTodoRouter())
+                            AssistantQuickActionType.SCAN -> appComponent.onNavigate(Screen.ScanCode)
+                            AssistantQuickActionType.TRANSLATE -> appComponent.onNavigate(Screen.Translator())
+                            AssistantQuickActionType.DAILY_WHISPER -> appComponent.onNavigate(Screen.DailyWhisper)
+                            AssistantQuickActionType.CLIPBOARD -> {
+                                val clipMsg = ClipboardAssistantInspector.inspectOnDoubleTap(
+                                    onOpenAiChat = openAiChat,
+                                    onOpenAiChatWithPrompt = openAiChatWithPrompt,
+                                )
+                                if (clipMsg != null) {
+                                    extraBurstMotion = RobotMotion.HappyJump
+                                    extraBurstToken += 1
+                                    pendingClipboardBubble = clipMsg
+                                    clipboardBubbleToken += 1
+                                } else {
+                                    scope.launch { AppToastHost.showToast(clipboardEmptyToast) }
+                                }
+                            }
+                            AssistantQuickActionType.SWITCH_SKIN -> {
+                                AssistantAvatarRegistry.cycleNext()
+                                extraBurstMotion = RobotMotion.HappyJump
+                                extraBurstToken += 1
+                            }
+                            AssistantQuickActionType.HIDE -> {
+                                appComponent.dismissRobot()
+                                scope.launch { AppToastHost.showToast(hiddenToastMessage) }
+                            }
+                        }
+                    },
+                )
+
+                // 2. 纯净的悬浮助手本体（不含气泡占位高度，四边碰撞精准贴合安全区）
                 FloatingRobot(
                     robotState = robotState,
                     isOutsideChatView = isOutsideChatView,
                     streamingMessage = streamingMessage,
-                    isDragging = robotState.isDragging || dragState.isFlinging,
+                    isDragging = isDraggingOrFlinging,
                     dragDirectionX = dragState.dragDirectionX,
                     dragDirectionY = dragState.dragDirectionY,
                     dragSpeed = dragState.dragSpeed,
-                    externalBurstMotion = dragState.bounceMotion,
-                    externalBurstToken = dragState.bounceToken,
-                    onOpenDailyWhisper = {
-                        appComponent.onNavigate(Screen.DailyWhisper)
-                    },
-                    onOpenAiChatWithPrompt = { prompt ->
-                        appComponent.onNavigate(
-                            Screen.AITabChatScreen(
-                                conversation = com.shifenmiao.model.ai.Conversation(
-                                    title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
-                                    template = prompt,
-                                    entryType = com.shifenmiao.model.ai.AIConversationEntryType.ASSISTANT,
-                                ),
-                            ),
-                        )
-                        AppSharedStorage.saveRobotClick()
-                    },
-                    onHideRobot = {
-                        appComponent.dismissRobot()
+                    externalBurstMotion = activeBurstMotion,
+                    externalBurstToken = activeBurstToken,
+                    isQuickMenuOpen = showQuickMenu,
+                    bubbleTipState = bubbleTipState,
+                    onLongPress = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showQuickMenu = !showQuickMenu
                     },
                     onRobotClick = {
-                        appComponent.showAIChat()
-                        AppSharedStorage.saveRobotClick()
+                        if (showQuickMenu) {
+                            showQuickMenu = false
+                        } else {
+                            openAiChat()
+                        }
                     },
                     modifier = Modifier
                         .offset { animatedOffset }
@@ -190,6 +292,27 @@ fun FloatingRobotDragController(
                                 },
                             )
                         },
+                )
+
+                // 3. 四向自适应独立说话气泡浮层（不受机器人宽度限制，自动上下翻转防出屏）
+                val bubbleText = when {
+                    streamingMessage == null -> bubbleTipState.currentMessage
+                    streamingMessage.isEmpty() -> streamingPlaceholder
+                    else -> streamingMessage
+                }
+                val bubbleVisible = !showQuickMenu && !isDraggingOrFlinging && (isStreaming || bubbleTipState.isVisible)
+                val bubbleOnClick = if (isStreaming) openAiChat else bubbleTipState.currentAction
+
+                AnchoredSpeechBubbleOverlay(
+                    visible = bubbleVisible,
+                    text = bubbleText,
+                    isStreaming = isStreaming,
+                    containerSize = dragState.containerSize,
+                    safeTopPx = safeTopPx,
+                    safeBottomPx = safeBottomPx,
+                    anchorTopLeft = animatedOffset,
+                    anchorSize = dragState.robotSize,
+                    onClick = bubbleOnClick,
                 )
             }
         }

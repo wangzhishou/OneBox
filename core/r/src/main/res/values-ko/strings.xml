@@ -2249,4 +2249,7 @@
     <string name="clear_space_photo_slim_skipped">선택한 사진은 이미 충분히 작습니다</string>
     <string name="clear_space_photo_trash_unsupported">일괄 휴지통 이동은 Android 11 이상에서 지원됩니다</string>
     <string name="clear_space_photo_trash_done">시스템 휴지통으로 이동했습니다</string>
+    <string name="robot_quick_clipboard">클립보드</string>
+    <string name="robot_hidden_toast">어시스턴트를 숨겼습니다. AI 어시스턴트 설정에서 다시 켤 수 있습니다.</string>
+    <string name="robot_clip_empty_toast">클립보드에 읽을 수 있는 텍스트가 없습니다</string>
 </resources>

@@ -2260,4 +2260,7 @@
     <string name="clear_space_photo_slim_skipped">Les photos sélectionnées sont déjà compactes</string>
     <string name="clear_space_photo_trash_unsupported">La corbeille par lots requiert Android 11+</string>
     <string name="clear_space_photo_trash_done">Déplacé dans la corbeille</string>
+    <string name="robot_quick_clipboard">Presse-papiers</string>
+    <string name="robot_hidden_toast">Assistant masqué. Réactivez-le dans les paramètres de l\'Assistant IA.</string>
+    <string name="robot_clip_empty_toast">Aucun texte lisible dans le presse-papiers</string>
 </resources>

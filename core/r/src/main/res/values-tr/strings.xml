@@ -2260,4 +2260,7 @@
     <string name="clear_space_photo_slim_skipped">Seçili fotoğraflar zaten yeterince küçük</string>
     <string name="clear_space_photo_trash_unsupported">Toplu çöp kutusu için Android 11+ gerekir</string>
     <string name="clear_space_photo_trash_done">Sistem çöp kutusuna taşındı</string>
+    <string name="robot_quick_clipboard">Pano</string>
+    <string name="robot_hidden_toast">Asistan gizlendi. Yapay Zeka Asistanı ayarlarından tekrar açabilirsiniz.</string>
+    <string name="robot_clip_empty_toast">Panoda okunabilir metin yok</string>
 </resources>

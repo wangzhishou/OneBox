@@ -19,13 +19,18 @@
 
 package com.wanbaohe.app.service
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
@@ -35,60 +40,38 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -102,64 +85,80 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.shifenmiao.common.robot.ActiveAssistantAvatar
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
+import com.shifenmiao.common.robot.AssistantBubbleMessage
+import com.shifenmiao.common.robot.ClipboardAssistantInspector
 import com.shifenmiao.common.robot.FloatingFlingStepResult
 import com.shifenmiao.common.robot.FloatingFlingStepper
 import com.shifenmiao.common.robot.FloatingPhysicsBounds
 import com.shifenmiao.common.robot.FloatingPhysicsConfig
 import com.shifenmiao.common.robot.RobotMotion
-import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Language
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiState
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.logger.Logger.makeLog
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.common.robot.ASSISTANT_RADIAL_MENU_SIZE_DP
+import com.wanbaohe.common.robot.AdaptiveSpeechBubble
+import com.wanbaohe.common.robot.AssistantLiveStatusBus
+import com.wanbaohe.common.robot.AssistantQuickActionType
+import com.wanbaohe.common.robot.AssistantRadialQuickMenuContent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import com.shifenmiao.core.R as CoreR
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
-
-private data class RadialQuickAction(
-    val icon: ImageVector,
-    val label: String,
-    val isDestructive: Boolean = false,
-    val onClick: () -> Unit,
-)
 
 /**
  * 悬浮窗专用 LifecycleOwner + SavedStateRegistryOwner。
- * 统一随 Service 生命周期推进并在 onDestroy 时切到 DESTROYED，避免 Compose 协程与 Recomposer 泄漏。
+ * 支持在贴边休眠或熄屏时切到 STOPPED 暂停 Compose Recomposer 帧循环，唤醒时恢复 RESUMED，显著降低待机功耗。
  */
 private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
+    private var created = false
+    private var destroyed = false
+    private var paused = false
 
     override val lifecycle: Lifecycle get() = lifecycleRegistry
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateRegistryController.savedStateRegistry
 
     fun onCreate() {
+        if (created || destroyed) return
+        created = true
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
     }
 
-    fun onDestroy() {
+    fun pauseRendering() {
+        if (!created || destroyed || paused) return
+        paused = true
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+    }
+
+    fun resumeRendering() {
+        if (!created || destroyed || !paused) return
+        paused = false
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    fun onDestroy() {
+        if (!created || destroyed) return
+        destroyed = true
+        if (!paused) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        }
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
     }
 }
@@ -167,19 +166,33 @@ private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
 /**
  * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW + specialUse 前台保活）。
  *
- * 直接复用 [ActiveAssistantAvatar] 与 [FloatingFlingStepper]：
- * - 通过 Choreographer 驱动物理惯性甩动与屏幕四边安全区（避开状态栏与导航栏）弹性反弹；
- * - 静止 5 秒自动贴边半隐藏“探头”偷看，点击或拖动立刻弹出完整形态；
- * - 单击直达 AI 对话，长按围绕机器人弹出径向快捷菜单（点外部自动收起）。
+ * 与应用内悬浮助手共享同一套视觉、手势与状态流：
+ * - 复用 [AssistantRadialQuickMenuContent]（统一 8 键 Glass 径向菜单 + 提供 LocalSettingsState 宿主 + 收起动画完成后缩窗防闪跳）；
+ * - 独立悬浮气泡窗口复用 [AdaptiveSpeechBubble]（不挤占机器人窗口尺寸，四向自适应防出屏，实时订阅 [AssistantLiveStatusBus]）；
+ * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点进对话）及熄屏/贴边严格停帧省电。
  */
 class FloatingRobotService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var robotView: View
     private lateinit var layoutParams: WindowManager.LayoutParams
 
+    /** 独立的气泡悬浮窗，与机器人窗口解耦，避免气泡推挤机器人或越界 */
+    private lateinit var bubbleView: View
+    private lateinit var bubbleLayoutParams: WindowManager.LayoutParams
+    private var bubbleMeasuredW = 0
+    private var bubbleMeasuredH = 0
+    private var bubbleArrowOnBottom by mutableStateOf(true)
+    private var bubbleArrowXFraction by mutableFloatStateOf(0.5f)
+    private var isDraggingOrFlinging by mutableStateOf(false)
+
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val physicsConfig = FloatingPhysicsConfig()
     private var overlayLifecycleOwner: OverlayLifecycleOwner? = null
+
+    /** 缓存父窗口可用安全区尺寸，仅在创建与旋屏时更新，避免 ACTION_MOVE 每帧查 WindowManager */
+    private var cachedUsableW = 1
+    private var cachedUsableH = 1
 
     private var initialX = 0
     private var initialY = 0
@@ -187,25 +200,55 @@ class FloatingRobotService : Service() {
     private var initialTouchY = 0f
     private var isMoving = false
     private var longPressTriggered = false
+    private var tappedWhilePeeked = false
     private var velocityTracker: VelocityTracker? = null
 
     private var currentMotion by mutableStateOf<RobotMotion>(RobotMotion.Idle)
     private var showQuickMenu by mutableStateOf(false)
+    private var menuWindowExpanded by mutableStateOf(false)
     private var isPeekedAtEdge by mutableStateOf(false)
     private var peekOnRightEdge = true
+    private var isScreenInteractive = true
 
-    /** 展开径向菜单前记录的机器人原始左上角坐标，收起时平滑还原 */
+    /** 跨 App 气泡状态（承载剪贴板洞察 / AI 完成提示，AI 流式进度直接来自 AssistantLiveStatusBus） */
+    private var overlayBubbleText by mutableStateOf<String?>(null)
+    private var overlayBubbleAction by mutableStateOf<(() -> Unit)?>(null)
+    private var bubbleDismissRunnable: Runnable? = null
+
+    /** 展开径向菜单前记录的机器人原始左上角坐标，收起动画结束后平滑还原 */
     private var collapsedOriginX: Int? = null
     private var collapsedOriginY: Int? = null
 
     private var flingFrameCallback: Choreographer.FrameCallback? = null
+    private var dragFrameCallback: Choreographer.FrameCallback? = null
+    private var pendingDragX: Int? = null
+    private var pendingDragY: Int? = null
+    private var peekAnimator: ValueAnimator? = null
     private var longPressRunnable: Runnable? = null
     private var idlePeekRunnable: Runnable? = null
     private var burstResetRunnable: Runnable? = null
+    private var lastCompletionToken = 0
+
+    private val screenStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    isScreenInteractive = false
+                    updateRenderingPowerState()
+                }
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    isScreenInteractive = true
+                    updateRenderingPowerState()
+                }
+            }
+        }
+    }
 
     companion object {
         const val EXTRA_QUICK_ACTION = "onebox_floating_robot_quick_action"
+        const val EXTRA_CLIPBOARD_PROMPT = "onebox_floating_robot_clipboard_prompt"
         const val ACTION_AI_CHAT = "ai_chat"
+        const val ACTION_AI_CHAT_WITH_PROMPT = "ai_chat_with_prompt"
         const val ACTION_NOTE = "note"
         const val ACTION_TODO = "todo"
         const val ACTION_SCAN = "scan"
@@ -218,9 +261,6 @@ class FloatingRobotService : Service() {
         private const val NOTIFICATION_ID = 2048
 
         private const val COLLAPSED_SIZE_DP = 104
-        private const val EXPANDED_SIZE_DP = 276
-        private const val RADIAL_RADIUS_DP = 96f
-
         private const val IDLE_PEEK_DELAY_MS = 5_000L
         private const val LONG_PRESS_TIMEOUT_MS = 450L
         private const val MOVE_SLOP_PX = 12f
@@ -248,6 +288,9 @@ class FloatingRobotService : Service() {
         }
 
         fun hasOverlayPermission(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+        fun canShowAiProgressOverlay(context: Context): Boolean =
+            isOverlaySupported(context) && hasOverlayPermission(context)
 
         /** 引导用户前往系统悬浮窗权限设置页 */
         fun requestOverlayPermission(context: Context) {
@@ -279,6 +322,13 @@ class FloatingRobotService : Service() {
             return startServiceSafely(context, intent)
         }
 
+        /** AI 聊天退后台时，若已有悬浮窗权限则优先拉起悬浮窗展示进度（不弹权限页） */
+        fun ensureRunningForAiProgress(context: Context): Boolean {
+            if (!canShowAiProgressOverlay(context)) return false
+            if (_isRunning.value) return true
+            return startServiceSafely(context, Intent(context, FloatingRobotService::class.java))
+        }
+
         /** 授权页返回 ON_RESUME 时调用：若已拿到悬浮窗权限则自动拉起服务 */
         fun resumePendingEnableIfGranted(context: Context): Boolean {
             if (!pendingEnableAfterPermission || !isOverlaySupported(context)) return false
@@ -308,7 +358,15 @@ class FloatingRobotService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        isScreenInteractive = (getSystemService(POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
+        refreshUsableParentSizeCache()
         ensureNotificationChannel()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        runCatching { registerReceiver(screenStateReceiver, filter) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -327,100 +385,371 @@ class FloatingRobotService : Service() {
 
         if (::robotView.isInitialized) {
             _isRunning.value = true
+            updateRenderingPowerState()
             return START_STICKY
         }
 
-        val (usableWidth, _) = usableParentSizePx()
+        refreshUsableParentSizeCache()
         val bounds = currentPhysicsBounds()
+        val overlayWindowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
         layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            } else {
-                @Suppress("DEPRECATION")
-                WindowManager.LayoutParams.TYPE_PHONE
-            },
+            overlayWindowType,
             baseWindowFlags(),
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (usableWidth * 0.72f).roundToInt().coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+            x = (cachedUsableW * 0.72f).roundToInt().coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
             y = (48 * resources.displayMetrics.density).roundToInt()
                 .coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
         }
 
-        val container = FrameLayout(this)
+        bubbleLayoutParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            overlayWindowType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = layoutParams.x
+            y = layoutParams.y
+        }
+
         val lifecycleOwner = OverlayLifecycleOwner().also { it.onCreate() }
         overlayLifecycleOwner = lifecycleOwner
 
-        container.setViewTreeLifecycleOwner(lifecycleOwner)
-        container.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
-
-        val composeView = ComposeView(this).apply {
+        val container = FrameLayout(this).apply {
+            setViewTreeLifecycleOwner(lifecycleOwner)
+            setViewTreeSavedStateRegistryOwner(lifecycleOwner)
+        }
+        val robotComposeView = ComposeView(this).apply {
             setContent {
-                val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-                MaterialTheme(colorScheme = colorScheme) {
-                    FloatingRobotOverlayContent(
-                        motion = currentMotion,
+                OverlayThemeHost {
+                    val liveStatus by AssistantLiveStatusBus.status.collectAsState()
+                    val isStreaming = liveStatus.isActiveOutsideChat
+                    val effectiveMotion = if (isStreaming && currentMotion == RobotMotion.Idle) {
+                        RobotMotion.Streaming
+                    } else {
+                        currentMotion
+                    }
+                    FloatingRobotBodyOrMenu(
+                        motion = effectiveMotion,
                         menuExpanded = showQuickMenu,
-                        onDismissMenu = {
-                            setQuickMenuVisible(false)
-                            scheduleIdlePeek()
-                        },
-                        onQuickAction = { actionKey ->
-                            setQuickMenuVisible(false)
-                            triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                            launchOneBoxAction(actionKey)
-                            scheduleIdlePeek()
-                        },
-                        onSwitchSkin = {
-                            AssistantAvatarRegistry.cycleNext()
-                            triggerBurstMotion(RobotMotion.HappyJump, 800L)
-                            setQuickMenuVisible(false)
-                            scheduleIdlePeek()
-                        },
-                        onCloseOverlay = {
-                            setQuickMenuVisible(false)
-                            stopSelf()
-                        },
+                        windowExpandedForMenu = menuWindowExpanded,
+                        onDismissMenu = { requestCloseQuickMenu() },
+                        onCollapseMenuFinished = { finalizeQuickMenuCollapse() },
+                        onAction = { actionType -> handleQuickAction(actionType) },
                     )
                 }
             }
         }
-
-        container.addView(composeView)
+        container.addView(robotComposeView)
         container.setOnTouchListener(createTouchListener())
         robotView = container
 
-        val added = runCatching {
-            windowManager.addView(robotView, layoutParams)
-        }.isSuccess
-        if (!added) {
+        val bubbleContainer = FrameLayout(this).apply {
+            setViewTreeLifecycleOwner(lifecycleOwner)
+            setViewTreeSavedStateRegistryOwner(lifecycleOwner)
+            visibility = View.GONE
+        }
+        val bubbleComposeView = ComposeView(this).apply {
+            setContent {
+                OverlayThemeHost {
+                    val liveStatus by AssistantLiveStatusBus.status.collectAsState()
+                    val streamingPlaceholder = stringResource(CoreR.string.robot_bubble_streaming)
+                    val isStreaming = liveStatus.isActiveOutsideChat
+                    val streamingBubbleText = when {
+                        !isStreaming -> null
+                        liveStatus.streamingMessage.isNullOrBlank() -> streamingPlaceholder
+                        else -> liveStatus.streamingMessage
+                    }
+                    val activeText = streamingBubbleText ?: overlayBubbleText
+                    val shouldShow = !menuWindowExpanded && !isDraggingOrFlinging && !activeText.isNullOrBlank()
+                    val activeClick: (() -> Unit)? = if (isStreaming) {
+                        { launchOneBoxAction(ACTION_AI_CHAT) }
+                    } else {
+                        overlayBubbleAction
+                    }
+
+                    if (shouldShow && activeText != null) {
+                        AdaptiveSpeechBubble(
+                            text = activeText,
+                            isStreaming = isStreaming,
+                            arrowOnBottom = bubbleArrowOnBottom,
+                            arrowCenterXFraction = bubbleArrowXFraction,
+                            maxWidth = 228.dp,
+                            onClick = activeClick,
+                            modifier = Modifier.onSizeChanged { size ->
+                                if (size.width != bubbleMeasuredW || size.height != bubbleMeasuredH) {
+                                    bubbleMeasuredW = size.width
+                                    bubbleMeasuredH = size.height
+                                    updateBubbleWindowLayout()
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        bubbleContainer.addView(bubbleComposeView)
+        bubbleView = bubbleContainer
+
+        val addedRobot = runCatching { windowManager.addView(robotView, layoutParams) }.isSuccess
+        if (!addedRobot) {
             stopSelf()
             return START_NOT_STICKY
         }
+        runCatching { windowManager.addView(bubbleView, bubbleLayoutParams) }
 
         _isRunning.value = true
+        observeLiveAiStatus()
         animateEntry()
+        updateBubbleWindowVisibilityAndPosition()
         scheduleIdlePeek()
 
         return START_STICKY
     }
 
+    /**
+     * 为系统悬浮窗提供完整主题与 [LocalSettingsState] 宿主，
+     * 确保 Glass 组件和 `ThemeCorners` 跨 App 渲染时绝不抛出 `UiSettingsState not present`。
+     */
+    @Composable
+    private fun OverlayThemeHost(content: @Composable () -> Unit) {
+        val syncedScheme by AssistantLiveStatusBus.activeColorScheme.collectAsState()
+        val syncedSettings by AssistantLiveStatusBus.activeSettingsState.collectAsState()
+        val fallbackScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+        val effectiveSettings = syncedSettings ?: SettingsState.Default.toUiState()
+
+        CompositionLocalProvider(LocalSettingsState provides effectiveSettings) {
+            MaterialTheme(colorScheme = syncedScheme ?: fallbackScheme) {
+                content()
+            }
+        }
+    }
+
+    @Composable
+    private fun FloatingRobotBodyOrMenu(
+        motion: RobotMotion,
+        menuExpanded: Boolean,
+        windowExpandedForMenu: Boolean,
+        onDismissMenu: () -> Unit,
+        onCollapseMenuFinished: () -> Unit,
+        onAction: (AssistantQuickActionType) -> Unit,
+    ) {
+        if (windowExpandedForMenu) {
+            AssistantRadialQuickMenuContent(
+                expanded = menuExpanded,
+                onAction = onAction,
+                onDismiss = onDismissMenu,
+                onCollapseFinished = onCollapseMenuFinished,
+                centerContent = {
+                    ActiveAssistantAvatar(
+                        motion = motion,
+                        modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
+                    )
+                },
+            )
+        } else {
+            Box(
+                modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ActiveAssistantAvatar(
+                    motion = motion,
+                    modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
+                )
+            }
+        }
+    }
+
+    private fun observeLiveAiStatus() {
+        lastCompletionToken = AssistantLiveStatusBus.status.value.completionToken
+        serviceScope.launch {
+            AssistantLiveStatusBus.status.collect { status ->
+                if (status.isActiveOutsideChat) {
+                    cancelIdlePeek()
+                    if (isPeekedAtEdge) {
+                        unpeekFromEdge(animated = isScreenInteractive)
+                    }
+                    if (showQuickMenu) {
+                        requestCloseQuickMenu()
+                    }
+                    updateBubbleWindowVisibilityAndPosition()
+                    updateRenderingPowerState()
+                } else if (status.completionToken > lastCompletionToken) {
+                    lastCompletionToken = status.completionToken
+                    if (isPeekedAtEdge) {
+                        unpeekFromEdge(animated = isScreenInteractive)
+                    }
+                    triggerBurstMotion(RobotMotion.Waving, 800L)
+                    showOverlayBubble(
+                        text = getString(CoreR.string.robot_bubble_completed),
+                        durationMs = 3000L,
+                        onClick = { launchOneBoxAction(ACTION_AI_CHAT) },
+                    )
+                } else {
+                    updateBubbleWindowVisibilityAndPosition()
+                    if (!showQuickMenu && !isMoving && overlayBubbleText == null) {
+                        scheduleIdlePeek()
+                    }
+                    updateRenderingPowerState()
+                }
+            }
+        }
+    }
+
+    private fun handleQuickAction(actionType: AssistantQuickActionType) {
+        performHaptic(HapticFeedbackConstants.CLOCK_TICK)
+        requestCloseQuickMenu()
+        when (actionType) {
+            AssistantQuickActionType.NOTE -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                launchOneBoxAction(ACTION_NOTE)
+            }
+            AssistantQuickActionType.TODO -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                launchOneBoxAction(ACTION_TODO)
+            }
+            AssistantQuickActionType.SCAN -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                launchOneBoxAction(ACTION_SCAN)
+            }
+            AssistantQuickActionType.TRANSLATE -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                launchOneBoxAction(ACTION_TRANSLATE)
+            }
+            AssistantQuickActionType.DAILY_WHISPER -> {
+                triggerBurstMotion(RobotMotion.HappyJump, 700L)
+                launchOneBoxAction(ACTION_DAILY_WHISPER)
+            }
+            AssistantQuickActionType.CLIPBOARD -> {
+                val clipMsg: AssistantBubbleMessage? = ClipboardAssistantInspector.inspectOnDoubleTap(
+                    onOpenAiChat = { launchOneBoxAction(ACTION_AI_CHAT) },
+                    onOpenAiChatWithPrompt = { prompt -> launchOneBoxWithPrompt(prompt) },
+                )
+                if (clipMsg != null) {
+                    triggerBurstMotion(RobotMotion.HappyJump, 800L)
+                    showOverlayBubble(
+                        text = clipMsg.text,
+                        durationMs = clipMsg.durationMillis,
+                        onClick = clipMsg.onClick,
+                    )
+                } else {
+                    showOverlayBubble(
+                        text = getString(CoreR.string.robot_clip_empty_toast),
+                        durationMs = 2400L,
+                        onClick = null,
+                    )
+                }
+            }
+            AssistantQuickActionType.SWITCH_SKIN -> {
+                AssistantAvatarRegistry.cycleNext()
+                triggerBurstMotion(RobotMotion.HappyJump, 800L)
+            }
+            AssistantQuickActionType.HIDE -> {
+                stopSelf()
+            }
+        }
+    }
+
+    private fun showOverlayBubble(
+        text: String,
+        durationMs: Long,
+        onClick: (() -> Unit)?,
+    ) {
+        cancelIdlePeek()
+        bubbleDismissRunnable?.let { mainHandler.removeCallbacks(it) }
+        overlayBubbleText = text
+        overlayBubbleAction = onClick
+        updateBubbleWindowVisibilityAndPosition()
+        updateRenderingPowerState()
+        val dismiss = Runnable {
+            overlayBubbleText = null
+            overlayBubbleAction = null
+            updateBubbleWindowVisibilityAndPosition()
+            if (!AssistantLiveStatusBus.status.value.isActiveOutsideChat && !showQuickMenu && !isMoving) {
+                scheduleIdlePeek()
+            }
+            updateRenderingPowerState()
+        }
+        bubbleDismissRunnable = dismiss
+        mainHandler.postDelayed(dismiss, durationMs.coerceAtLeast(1800L))
+    }
+
+    /** 独立气泡窗口四向自适应定位：不挤压机器人、贴顶自动翻转下方、贴边夹紧且箭头指向机器人中心 */
+    private fun updateBubbleWindowVisibilityAndPosition() {
+        if (!::bubbleView.isInitialized) return
+        val hasBubble = AssistantLiveStatusBus.status.value.isActiveOutsideChat || !overlayBubbleText.isNullOrBlank()
+        val visible = hasBubble && !menuWindowExpanded && !isDraggingOrFlinging
+        bubbleView.visibility = if (visible) View.VISIBLE else View.GONE
+        if (visible) {
+            updateBubbleWindowLayout()
+        }
+    }
+
+    private fun updateBubbleWindowLayout() {
+        if (!::bubbleView.isInitialized || !bubbleView.isAttachedToWindow || bubbleView.visibility != View.VISIBLE) {
+            return
+        }
+        val density = resources.displayMetrics.density
+        val robotPx = (COLLAPSED_SIZE_DP * density).roundToInt()
+        val edgeMarginPx = (10 * density).roundToInt()
+        val gapPx = (4 * density).roundToInt()
+
+        val estW = if (bubbleMeasuredW > 0) bubbleMeasuredW else (180 * density).roundToInt()
+        val estH = if (bubbleMeasuredH > 0) bubbleMeasuredH else (52 * density).roundToInt()
+
+        val robotCenterX = this@FloatingRobotService.layoutParams.x + robotPx / 2f
+        val maxBubbleX = (cachedUsableW - estW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
+        val bubbleX = (robotCenterX - estW / 2f).roundToInt().coerceIn(edgeMarginPx, maxBubbleX)
+
+        val aboveY = this@FloatingRobotService.layoutParams.y - estH - gapPx
+        val placeAbove = aboveY >= 4
+        val maxBubbleY = (cachedUsableH - estH - 4).coerceAtLeast(4)
+        val bubbleY = if (placeAbove) {
+            aboveY.coerceIn(4, maxBubbleY)
+        } else {
+            (this@FloatingRobotService.layoutParams.y + robotPx + gapPx).coerceIn(4, maxBubbleY)
+        }
+
+        bubbleArrowOnBottom = placeAbove
+        bubbleArrowXFraction = if (estW > 0) {
+            ((robotCenterX - bubbleX) / estW.toFloat()).coerceIn(0.14f, 0.86f)
+        } else {
+            0.5f
+        }
+
+        bubbleLayoutParams.x = bubbleX
+        bubbleLayoutParams.y = bubbleY
+        runCatching { windowManager.updateViewLayout(bubbleView, bubbleLayoutParams) }
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!::robotView.isInitialized) return
-        // 先取消进行中的惯性运动，防止旧边界 stepper 下一帧覆盖旋屏后的新坐标
         cancelFling()
+        cancelPeekAnimation()
+        refreshUsableParentSizeCache()
+        isDraggingOrFlinging = false
         currentMotion = RobotMotion.Idle
-        if (showQuickMenu) {
-            setQuickMenuVisible(false)
+        if (showQuickMenu || menuWindowExpanded) {
+            showQuickMenu = false
+            finalizeQuickMenuCollapse()
         }
         clampPositionToScreen()
         if (isPeekedAtEdge) {
-            applyEdgePeekPosition()
+            applyEdgePeekPosition(animated = false)
         } else {
+            updateBubbleWindowVisibilityAndPosition()
             scheduleIdlePeek()
         }
     }
@@ -428,12 +757,13 @@ class FloatingRobotService : Service() {
     private fun baseWindowFlags(): Int =
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
 
-    /**
-     * 计算 TYPE_APPLICATION_OVERLAY 父窗口的可用宽高（已扣除系统栏与刘海 inset）。
-     * 未设 FLAG_LAYOUT_IN_SCREEN 时，LayoutParams.x/y 以父窗口左上角 (safeLeft, safeTop) 为原点，
-     * 统一在父窗口坐标系内计算 [0, usableWidth - viewW] × [0, usableHeight - viewH] 即可严格贴合安全区。
-     */
-    private fun usableParentSizePx(): Pair<Int, Int> {
+    private fun refreshUsableParentSizeCache() {
+        val (w, h) = computeUsableParentSizePx()
+        cachedUsableW = w
+        cachedUsableH = h
+    }
+
+    private fun computeUsableParentSizePx(): Pair<Int, Int> {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = windowManager.currentWindowMetrics
             val bounds = metrics.bounds
@@ -454,15 +784,14 @@ class FloatingRobotService : Service() {
     }
 
     private fun currentPhysicsBounds(): FloatingPhysicsBounds {
-        val (usableW, usableH) = usableParentSizePx()
         val density = resources.displayMetrics.density
         val viewW = (COLLAPSED_SIZE_DP * density).roundToInt()
         val viewH = (COLLAPSED_SIZE_DP * density).roundToInt()
         return FloatingPhysicsBounds(
             minX = 0f,
-            maxX = (usableW - viewW).toFloat().coerceAtLeast(0f),
+            maxX = (cachedUsableW - viewW).toFloat().coerceAtLeast(0f),
             minY = 0f,
-            maxY = (usableH - viewH).toFloat().coerceAtLeast(0f),
+            maxY = (cachedUsableH - viewH).toFloat().coerceAtLeast(0f),
         )
     }
 
@@ -537,243 +866,73 @@ class FloatingRobotService : Service() {
             .build()
     }
 
-    @Composable
-    private fun FloatingRobotOverlayContent(
-        motion: RobotMotion,
-        menuExpanded: Boolean,
-        onDismissMenu: () -> Unit,
-        onQuickAction: (String) -> Unit,
-        onSwitchSkin: () -> Unit,
-        onCloseOverlay: () -> Unit,
-    ) {
-        val noteLabel = stringResource(CoreR.string.nav_notebook)
-        val todoLabel = stringResource(CoreR.string.nav_todo_list)
-        val scanLabel = stringResource(CoreR.string.nav_new_qr_code)
-        val promptLabel = stringResource(CoreR.string.prompt_create)
-        val translateLabel = stringResource(CoreR.string.translator)
-        val whisperLabel = stringResource(CoreR.string.robot_quick_daily_whisper)
-        val switchSkinLabel = stringResource(CoreR.string.robot_quick_switch_skin)
-        val hideLabel = stringResource(CoreR.string.robot_quick_hide)
+    /** 展开径向菜单：同步扩大窗口并开启外部点击监听 */
+    private fun openQuickMenu() {
+        if (showQuickMenu) return
+        cancelIdlePeek()
+        cancelPeekAnimation()
 
-        val actions = remember(
-            noteLabel,
-            todoLabel,
-            scanLabel,
-            promptLabel,
-            translateLabel,
-            whisperLabel,
-            switchSkinLabel,
-            hideLabel,
-        ) {
-            listOf(
-                RadialQuickAction(
-                    icon = Icons.Outlined.LineNote,
-                    label = noteLabel,
-                    onClick = { onQuickAction(ACTION_NOTE) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Outlined.LineSchedule,
-                    label = todoLabel,
-                    onClick = { onQuickAction(ACTION_TODO) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Outlined.LineScanQrCode,
-                    label = scanLabel,
-                    onClick = { onQuickAction(ACTION_SCAN) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Outlined.LinePrompt,
-                    label = promptLabel,
-                    onClick = { onQuickAction(ACTION_PROMPT) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Rounded.Language,
-                    label = translateLabel,
-                    onClick = { onQuickAction(ACTION_TRANSLATE) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Outlined.LineMagic,
-                    label = whisperLabel,
-                    onClick = { onQuickAction(ACTION_DAILY_WHISPER) },
-                ),
-                RadialQuickAction(
-                    icon = Icons.Outlined.LineTheme,
-                    label = switchSkinLabel,
-                    onClick = onSwitchSkin,
-                ),
-                RadialQuickAction(
-                    icon = Icons.Rounded.Close,
-                    label = hideLabel,
-                    isDestructive = true,
-                    onClick = onCloseOverlay,
-                ),
-            )
-        }
-
-        val expandProgress by animateFloatAsState(
-            targetValue = if (menuExpanded) 1f else 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-            label = "radial_menu_expand",
-        )
-
-        val density = LocalDensity.current
-        val radiusPx = with(density) { RADIAL_RADIUS_DP.dp.toPx() }
-        val containerSize = if (menuExpanded || expandProgress > 0.02f) {
-            EXPANDED_SIZE_DP.dp
-        } else {
-            COLLAPSED_SIZE_DP.dp
-        }
-
-        Box(
-            modifier = Modifier.size(containerSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (menuExpanded) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onDismissMenu,
-                        ),
-                )
-            }
-
-            if (expandProgress > 0.02f) {
-                val count = actions.size
-                actions.forEachIndexed { index, item ->
-                    val angleRad = (-90.0 + index * (360.0 / count)) * PI / 180.0
-                    val offsetX = (cos(angleRad) * radiusPx * expandProgress).roundToInt()
-                    val offsetY = (sin(angleRad) * radiusPx * expandProgress).roundToInt()
-                    RadialActionBubble(
-                        action = item,
-                        progress = expandProgress,
-                        modifier = Modifier.offset { IntOffset(offsetX, offsetY) },
-                    )
-                }
-            }
-
-            ActiveAssistantAvatar(
-                motion = motion,
-                modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
-            )
-        }
-    }
-
-    @Composable
-    private fun RadialActionBubble(
-        action: RadialQuickAction,
-        progress: Float,
-        modifier: Modifier = Modifier,
-    ) {
-        val bgColor: Color = if (action.isDestructive) {
-            MaterialTheme.colorScheme.errorContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        }
-        val contentColor: Color = if (action.isDestructive) {
-            MaterialTheme.colorScheme.onErrorContainer
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
-        val borderColor = MaterialTheme.colorScheme.outlineVariant
-
-        Column(
-            modifier = modifier
-                .scale(0.55f + 0.45f * progress)
-                .alpha(progress.coerceIn(0f, 1f))
-                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                .clickable(onClick = action.onClick)
-                .padding(2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .shadow(4.dp, CircleShape, clip = false)
-                    .clip(CircleShape)
-                    .background(bgColor)
-                    .border(0.8.dp, borderColor, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = action.icon,
-                    contentDescription = action.label,
-                    modifier = Modifier.size(20.dp),
-                    tint = contentColor,
-                )
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = action.label,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                    .background(bgColor)
-                    .padding(horizontal = 5.dp, vertical = 1.dp),
-            )
-        }
-    }
-
-    /**
-     * 切换径向菜单显隐时，同步调整悬浮窗坐标与外部点击监听，保证菜单完全落在系统栏安全区内。
-     */
-    private fun setQuickMenuVisible(visible: Boolean) {
-        if (showQuickMenu == visible) return
-        val (usableW, usableH) = usableParentSizePx()
         val density = resources.displayMetrics.density
         val collapsedPx = (COLLAPSED_SIZE_DP * density).roundToInt()
-        val expandedPx = (EXPANDED_SIZE_DP * density).roundToInt()
+        val expandedPx = (ASSISTANT_RADIAL_MENU_SIZE_DP * density).roundToInt()
         val halfDelta = (expandedPx - collapsedPx) / 2
         val marginPx = (8 * density).roundToInt()
 
-        if (visible) {
-            if (isPeekedAtEdge) {
-                unpeekFromEdge()
-            }
-            collapsedOriginX = layoutParams.x
-            collapsedOriginY = layoutParams.y
-            val maxX = (usableW - expandedPx - marginPx).coerceAtLeast(marginPx)
-            val maxY = (usableH - expandedPx - marginPx).coerceAtLeast(marginPx)
-            layoutParams.x = (layoutParams.x - halfDelta).coerceIn(marginPx, maxX)
-            layoutParams.y = (layoutParams.y - halfDelta).coerceIn(marginPx, maxY)
-            layoutParams.flags = baseWindowFlags() or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
-            showQuickMenu = true
-            safeUpdateWindowLayout()
-        } else {
-            val bounds = currentPhysicsBounds()
-            val targetX = collapsedOriginX ?: (layoutParams.x + halfDelta)
-            val targetY = collapsedOriginY ?: (layoutParams.y + halfDelta)
-            collapsedOriginX = null
-            collapsedOriginY = null
-            layoutParams.x = targetX.coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
-            layoutParams.y = targetY.coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
-            layoutParams.flags = baseWindowFlags()
-            showQuickMenu = false
-            safeUpdateWindowLayout()
+        if (isPeekedAtEdge) {
+            unpeekFromEdge(animated = false)
         }
+        collapsedOriginX = layoutParams.x
+        collapsedOriginY = layoutParams.y
+        val maxX = (cachedUsableW - expandedPx - marginPx).coerceAtLeast(marginPx)
+        val maxY = (cachedUsableH - expandedPx - marginPx).coerceAtLeast(marginPx)
+        layoutParams.x = (layoutParams.x - halfDelta).coerceIn(marginPx, maxX)
+        layoutParams.y = (layoutParams.y - halfDelta).coerceIn(marginPx, maxY)
+        layoutParams.flags = baseWindowFlags() or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        menuWindowExpanded = true
+        showQuickMenu = true
+        safeUpdateWindowLayout()
+        updateBubbleWindowVisibilityAndPosition()
+        updateRenderingPowerState()
+    }
+
+    /** 先触发菜单收起动画，等动画归零后由 [finalizeQuickMenuCollapse] 缩回窗口坐标，消除闪跳 */
+    private fun requestCloseQuickMenu() {
+        if (!showQuickMenu) return
+        showQuickMenu = false
+    }
+
+    private fun finalizeQuickMenuCollapse() {
+        if (!menuWindowExpanded || showQuickMenu) return
+        val density = resources.displayMetrics.density
+        val collapsedPx = (COLLAPSED_SIZE_DP * density).roundToInt()
+        val expandedPx = (ASSISTANT_RADIAL_MENU_SIZE_DP * density).roundToInt()
+        val halfDelta = (expandedPx - collapsedPx) / 2
+        val bounds = currentPhysicsBounds()
+        val targetX = collapsedOriginX ?: (layoutParams.x + halfDelta)
+        val targetY = collapsedOriginY ?: (layoutParams.y + halfDelta)
+        collapsedOriginX = null
+        collapsedOriginY = null
+        layoutParams.x = targetX.coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
+        layoutParams.y = targetY.coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
+        layoutParams.flags = baseWindowFlags()
+        menuWindowExpanded = false
+        safeUpdateWindowLayout()
+        updateBubbleWindowVisibilityAndPosition()
+        if (!AssistantLiveStatusBus.status.value.isActiveOutsideChat && overlayBubbleText == null) {
+            scheduleIdlePeek()
+        }
+        updateRenderingPowerState()
     }
 
     private fun createTouchListener(): View.OnTouchListener = View.OnTouchListener { _, event ->
         if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
             if (showQuickMenu) {
-                setQuickMenuVisible(false)
-                scheduleIdlePeek()
+                requestCloseQuickMenu()
             }
             return@OnTouchListener false
         }
 
-        if (showQuickMenu && event.actionMasked == MotionEvent.ACTION_DOWN) {
+        if (menuWindowExpanded && event.actionMasked == MotionEvent.ACTION_DOWN) {
             cancelIdlePeek()
             return@OnTouchListener false
         }
@@ -783,10 +942,13 @@ class FloatingRobotService : Service() {
                 cancelFling()
                 cancelIdlePeek()
                 cancelLongPress()
+                cancelPeekAnimation()
 
+                tappedWhilePeeked = isPeekedAtEdge
                 if (isPeekedAtEdge) {
-                    unpeekFromEdge()
+                    unpeekFromEdge(animated = true)
                 }
+                updateRenderingPowerState()
 
                 initialX = layoutParams.x
                 initialY = layoutParams.y
@@ -801,7 +963,8 @@ class FloatingRobotService : Service() {
                 longPressRunnable = Runnable {
                     if (!isMoving) {
                         longPressTriggered = true
-                        setQuickMenuVisible(!showQuickMenu)
+                        performHaptic(HapticFeedbackConstants.LONG_PRESS)
+                        if (showQuickMenu) requestCloseQuickMenu() else openQuickMenu()
                         triggerBurstMotion(RobotMotion.Waving, 650L)
                     }
                 }
@@ -815,9 +978,14 @@ class FloatingRobotService : Service() {
 
                 if (!isMoving && (abs(deltaX) > MOVE_SLOP_PX || abs(deltaY) > MOVE_SLOP_PX)) {
                     isMoving = true
+                    isDraggingOrFlinging = true
+                    tappedWhilePeeked = false
                     cancelLongPress()
-                    if (showQuickMenu) {
-                        setQuickMenuVisible(false)
+                    cancelPeekAnimation()
+                    updateBubbleWindowVisibilityAndPosition()
+                    if (showQuickMenu || menuWindowExpanded) {
+                        showQuickMenu = false
+                        finalizeQuickMenuCollapse()
                         initialX = layoutParams.x
                         initialY = layoutParams.y
                         initialTouchX = event.rawX
@@ -827,11 +995,11 @@ class FloatingRobotService : Service() {
 
                 if (isMoving) {
                     val bounds = currentPhysicsBounds()
-                    layoutParams.x = (initialX + (event.rawX - initialTouchX).roundToInt())
+                    val targetX = (initialX + (event.rawX - initialTouchX).roundToInt())
                         .coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
-                    layoutParams.y = (initialY + (event.rawY - initialTouchY).roundToInt())
+                    val targetY = (initialY + (event.rawY - initialTouchY).roundToInt())
                         .coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
-                    safeUpdateWindowLayout()
+                    scheduleBatchedDragUpdate(targetX, targetY)
                     currentMotion = RobotMotion.Walking(
                         direction = ((event.rawX - initialTouchX) / 60f).coerceIn(-1f, 1f),
                         speed = 1.2f,
@@ -842,6 +1010,7 @@ class FloatingRobotService : Service() {
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 cancelLongPress()
+                flushPendingDragUpdate()
                 velocityTracker?.addMovement(event)
                 velocityTracker?.computeCurrentVelocity(1000, physicsConfig.maxSpeedPx)
                 val vx = velocityTracker?.xVelocity ?: 0f
@@ -850,30 +1019,66 @@ class FloatingRobotService : Service() {
                 velocityTracker = null
 
                 if (isMoving) {
+                    isMoving = false
                     startWindowFling(vx, vy)
-                } else if (longPressTriggered) {
-                    if (!showQuickMenu) {
-                        scheduleIdlePeek()
-                    }
-                } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                    if (showQuickMenu) {
-                        setQuickMenuVisible(false)
-                        scheduleIdlePeek()
-                    } else {
-                        triggerBurstMotion(RobotMotion.Waving, 700L)
-                        launchOneBoxAction(ACTION_AI_CHAT)
-                        scheduleIdlePeek()
-                    }
                 } else {
-                    scheduleIdlePeek()
+                    if (isDraggingOrFlinging) {
+                        isDraggingOrFlinging = false
+                        updateBubbleWindowVisibilityAndPosition()
+                    }
+                    if (longPressTriggered) {
+                        if (!showQuickMenu) {
+                            scheduleIdlePeek()
+                        }
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        if (tappedWhilePeeked) {
+                            // 半隐藏态首次点击只做“探出唤醒”，不强行切回万宝盒
+                            tappedWhilePeeked = false
+                            triggerBurstMotion(RobotMotion.Waving, 600L)
+                            scheduleIdlePeek()
+                        } else if (showQuickMenu) {
+                            requestCloseQuickMenu()
+                        } else {
+                            triggerBurstMotion(RobotMotion.Waving, 700L)
+                            launchOneBoxAction(ACTION_AI_CHAT)
+                            scheduleIdlePeek()
+                        }
+                    } else {
+                        scheduleIdlePeek()
+                    }
                 }
             }
         }
         true
     }
 
+    /** 将高频 ACTION_MOVE 触摸事件按 VSYNC 帧率合批，避免每事件都触发跨进程 WindowManager IPC */
+    private fun scheduleBatchedDragUpdate(targetX: Int, targetY: Int) {
+        pendingDragX = targetX
+        pendingDragY = targetY
+        if (dragFrameCallback != null) return
+        val callback = Choreographer.FrameCallback {
+            dragFrameCallback = null
+            flushPendingDragUpdate()
+        }
+        dragFrameCallback = callback
+        Choreographer.getInstance().postFrameCallback(callback)
+    }
+
+    private fun flushPendingDragUpdate() {
+        val x = pendingDragX
+        val y = pendingDragY
+        pendingDragX = null
+        pendingDragY = null
+        if (x != null && y != null) {
+            layoutParams.x = x
+            layoutParams.y = y
+            safeUpdateWindowLayout()
+        }
+    }
+
     private fun startWindowFling(initialVx: Float, initialVy: Float) {
-        cancelFling()
+        cancelFling(restoreBubble = false)
         val bounds = currentPhysicsBounds()
 
         val stepper = FloatingFlingStepper(
@@ -890,13 +1095,16 @@ class FloatingRobotService : Service() {
                 layoutParams.x = immediate.finalX.roundToInt()
                 layoutParams.y = immediate.finalY.roundToInt()
                 safeUpdateWindowLayout()
+                isDraggingOrFlinging = false
                 currentMotion = RobotMotion.Idle
+                updateBubbleWindowVisibilityAndPosition()
                 scheduleIdlePeek()
                 return
             }
             else -> Unit
         }
 
+        isDraggingOrFlinging = true
         var lastFrameNanos = 0L
         val callback = object : Choreographer.FrameCallback {
             override fun doFrame(frameTimeNanos: Long) {
@@ -915,7 +1123,9 @@ class FloatingRobotService : Service() {
                         layoutParams.x = result.finalX.roundToInt()
                         layoutParams.y = result.finalY.roundToInt()
                         safeUpdateWindowLayout()
+                        isDraggingOrFlinging = false
                         currentMotion = RobotMotion.Idle
+                        updateBubbleWindowVisibilityAndPosition()
                         scheduleIdlePeek()
                     }
                     is FloatingFlingStepResult.Running -> {
@@ -924,6 +1134,7 @@ class FloatingRobotService : Service() {
                         safeUpdateWindowLayout()
 
                         if (result.bounceDirX != 0f || result.bounceDirY != 0f) {
+                            performHaptic(HapticFeedbackConstants.CLOCK_TICK)
                             triggerBurstMotion(
                                 RobotMotion.Bounced(result.bounceDirX, result.bounceDirY),
                                 320L,
@@ -944,37 +1155,39 @@ class FloatingRobotService : Service() {
         Choreographer.getInstance().postFrameCallback(callback)
     }
 
-    /** 静止 5 秒后自动贴近左右边缘并半隐藏“探头”偷看，不遮挡其他 App 内容 */
+    /** 静止 5 秒后平滑贴近左右边缘半隐藏“探头”，落定后暂停 Compose 帧循环省电 */
     private fun scheduleIdlePeek() {
         cancelIdlePeek()
+        if (AssistantLiveStatusBus.status.value.isActiveOutsideChat || overlayBubbleText != null) return
         idlePeekRunnable = Runnable {
-            if (!::robotView.isInitialized || showQuickMenu) return@Runnable
-            val (usableW, _) = usableParentSizePx()
+            if (!::robotView.isInitialized ||
+                showQuickMenu ||
+                menuWindowExpanded ||
+                AssistantLiveStatusBus.status.value.isActiveOutsideChat ||
+                overlayBubbleText != null
+            ) {
+                return@Runnable
+            }
             val viewW = (COLLAPSED_SIZE_DP * resources.displayMetrics.density).roundToInt()
             val centerX = layoutParams.x + viewW / 2f
-            peekOnRightEdge = centerX >= usableW / 2f
-            applyEdgePeekPosition()
+            peekOnRightEdge = centerX >= cachedUsableW / 2f
             isPeekedAtEdge = true
-            currentMotion = RobotMotion.Walking(
-                direction = if (peekOnRightEdge) -0.7f else 0.7f,
-                speed = 0.01f,
-            )
-            mainHandler.postDelayed({
-                if (isPeekedAtEdge) currentMotion = RobotMotion.Idle
-            }, 300L)
+            applyEdgePeekPosition(animated = isScreenInteractive)
+            currentMotion = RobotMotion.Idle
         }
         mainHandler.postDelayed(idlePeekRunnable!!, IDLE_PEEK_DELAY_MS)
     }
 
-    private fun applyEdgePeekPosition() {
-        val (usableW, _) = usableParentSizePx()
+    private fun applyEdgePeekPosition(animated: Boolean) {
         val viewW = (COLLAPSED_SIZE_DP * resources.displayMetrics.density).roundToInt()
-        layoutParams.x = if (peekOnRightEdge) {
-            (usableW - viewW * 0.48f).roundToInt()
+        val targetX = if (peekOnRightEdge) {
+            (cachedUsableW - viewW * 0.48f).roundToInt()
         } else {
             (-viewW * 0.52f).roundToInt()
         }
-        safeUpdateWindowLayout()
+        animateWindowX(targetX, animated) {
+            updateRenderingPowerState()
+        }
     }
 
     private fun clampPositionToScreen() {
@@ -984,20 +1197,73 @@ class FloatingRobotService : Service() {
         safeUpdateWindowLayout()
     }
 
-    private fun unpeekFromEdge() {
+    private fun unpeekFromEdge(animated: Boolean) {
         val bounds = currentPhysicsBounds()
-        layoutParams.x = if (peekOnRightEdge) {
+        val targetX = if (peekOnRightEdge) {
             bounds.maxX.roundToInt()
         } else {
             bounds.minX.roundToInt()
         }
         isPeekedAtEdge = false
-        safeUpdateWindowLayout()
+        updateRenderingPowerState()
+        animateWindowX(targetX, animated) {
+            updateBubbleWindowVisibilityAndPosition()
+        }
+    }
+
+    private fun animateWindowX(targetX: Int, animated: Boolean, onEnd: (() -> Unit)?) {
+        cancelPeekAnimation()
+        if (!animated || layoutParams.x == targetX) {
+            layoutParams.x = targetX
+            safeUpdateWindowLayout()
+            onEnd?.invoke()
+            return
+        }
+        peekAnimator = ValueAnimator.ofInt(layoutParams.x, targetX).apply {
+            duration = 240L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                layoutParams.x = anim.animatedValue as Int
+                safeUpdateWindowLayout()
+                updateBubbleWindowLayout()
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    onEnd?.invoke()
+                }
+            })
+            start()
+        }
+    }
+
+    /** 严格遵循熄屏优先原则：熄屏期间绝不恢复渲染；亮屏且贴边无活跃内容时暂停 Recomposer 省电 */
+    private fun updateRenderingPowerState() {
+        if (!isScreenInteractive) {
+            overlayLifecycleOwner?.pauseRendering()
+            return
+        }
+        val hasActiveContent = AssistantLiveStatusBus.status.value.isActiveOutsideChat ||
+            overlayBubbleText != null ||
+            showQuickMenu ||
+            menuWindowExpanded
+        val shouldPause = isPeekedAtEdge && !hasActiveContent
+        if (shouldPause) {
+            overlayLifecycleOwner?.pauseRendering()
+        } else {
+            overlayLifecycleOwner?.resumeRendering()
+        }
+    }
+
+    private fun performHaptic(feedbackConstant: Int) {
+        if (::robotView.isInitialized) {
+            runCatching { robotView.performHapticFeedback(feedbackConstant) }
+        }
     }
 
     private fun triggerBurstMotion(motion: RobotMotion, durationMs: Long) {
         burstResetRunnable?.let { mainHandler.removeCallbacks(it) }
         currentMotion = motion
+        updateRenderingPowerState()
         val reset = Runnable { currentMotion = RobotMotion.Idle }
         burstResetRunnable = reset
         mainHandler.postDelayed(reset, durationMs)
@@ -1014,15 +1280,46 @@ class FloatingRobotService : Service() {
         }
     }
 
+    private fun launchOneBoxWithPrompt(prompt: String) {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_QUICK_ACTION, ACTION_AI_CHAT_WITH_PROMPT)
+            putExtra(EXTRA_CLIPBOARD_PROMPT, prompt)
+        }
+        if (launchIntent != null) {
+            startActivity(launchIntent)
+        }
+    }
+
     private fun safeUpdateWindowLayout() {
         if (::robotView.isInitialized && robotView.isAttachedToWindow) {
             runCatching { windowManager.updateViewLayout(robotView, layoutParams) }
         }
     }
 
-    private fun cancelFling() {
+    private fun cancelFling(restoreBubble: Boolean = true) {
+        val hadFling = flingFrameCallback != null
         flingFrameCallback?.let { Choreographer.getInstance().removeFrameCallback(it) }
         flingFrameCallback = null
+        if (hadFling && !isMoving) {
+            isDraggingOrFlinging = false
+            currentMotion = RobotMotion.Idle
+            if (restoreBubble) {
+                updateBubbleWindowVisibilityAndPosition()
+            }
+        }
+    }
+
+    private fun cancelDragBatch() {
+        dragFrameCallback?.let { Choreographer.getInstance().removeFrameCallback(it) }
+        dragFrameCallback = null
+        pendingDragX = null
+        pendingDragY = null
+    }
+
+    private fun cancelPeekAnimation() {
+        peekAnimator?.cancel()
+        peekAnimator = null
     }
 
     private fun cancelLongPress() {
@@ -1049,15 +1346,23 @@ class FloatingRobotService : Service() {
     }
 
     override fun onDestroy() {
-        cancelFling()
+        runCatching { unregisterReceiver(screenStateReceiver) }
+        serviceScope.cancel()
+        cancelFling(restoreBubble = false)
+        cancelDragBatch()
+        cancelPeekAnimation()
         cancelLongPress()
         cancelIdlePeek()
         burstResetRunnable?.let { mainHandler.removeCallbacks(it) }
+        bubbleDismissRunnable?.let { mainHandler.removeCallbacks(it) }
         velocityTracker?.recycle()
         velocityTracker = null
         _isRunning.value = false
         overlayLifecycleOwner?.onDestroy()
         overlayLifecycleOwner = null
+        if (::bubbleView.isInitialized && bubbleView.isAttachedToWindow) {
+            runCatching { windowManager.removeView(bubbleView) }
+        }
         if (::robotView.isInitialized && robotView.isAttachedToWindow) {
             runCatching { windowManager.removeView(robotView) }
         }

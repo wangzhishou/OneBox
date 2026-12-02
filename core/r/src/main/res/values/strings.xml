@@ -2453,4 +2453,7 @@
     <string name="clear_space_photo_slim_skipped">Selected photos are already compact</string>
     <string name="clear_space_photo_trash_unsupported">Batch system Trash requires Android 11+</string>
     <string name="clear_space_photo_trash_done">Moved to system Trash</string>
+    <string name="robot_quick_clipboard">Clipboard</string>
+    <string name="robot_hidden_toast">Assistant hidden. Re-enable it in AI Assistant settings.</string>
+    <string name="robot_clip_empty_toast">No readable text in clipboard</string>
 </resources>

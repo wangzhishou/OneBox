@@ -2261,4 +2261,7 @@
     <string name="clear_space_photo_slim_skipped">Las fotos seleccionadas ya son compactas</string>
     <string name="clear_space_photo_trash_unsupported">La papelera por lotes requiere Android 11+</string>
     <string name="clear_space_photo_trash_done">Movido a la papelera del sistema</string>
+    <string name="robot_quick_clipboard">Portapapeles</string>
+    <string name="robot_hidden_toast">Asistente oculto. Vuelve a activarlo en ajustes de Asistente IA.</string>
+    <string name="robot_clip_empty_toast">No hay texto legible en el portapapeles</string>
 </resources>

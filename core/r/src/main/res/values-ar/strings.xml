@@ -2322,4 +2322,7 @@
     <string name="clear_space_photo_slim_skipped">الصور المحددة مضغوطة بالفعل</string>
     <string name="clear_space_photo_trash_unsupported">النقل الجماعي للمهملات يتطلب Android 11+</string>
     <string name="clear_space_photo_trash_done">تم النقل إلى سلة المهملات</string>
+    <string name="robot_quick_clipboard">الحافظة</string>
+    <string name="robot_hidden_toast">تم إخفاء المساعد. يمكنك إعادة تفعيله من إعدادات مساعد الذكاء الاصطناعي.</string>
+    <string name="robot_clip_empty_toast">لا يوجد نص مقروء في الحافظة</string>
 </resources>

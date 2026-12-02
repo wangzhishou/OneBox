@@ -201,27 +201,68 @@ private fun AppShellContent(
     robotState: com.shifenmiao.model.state.RobotState,
 ) {
     val isSystemFloatingRobotRunning by com.wanbaohe.app.service.FloatingRobotService.isRunning.collectAsState()
+    val currentColorScheme = androidx.compose.material3.MaterialTheme.colorScheme
+    val currentSettingsState = com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var isAppForeground by remember(lifecycleOwner) {
+        mutableStateOf(
+            lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+        )
+    }
 
-    // ── PiP 模式：只显示机器人，跳过所有导航 UI（若跨 App 悬浮窗已运行则保持互斥不重复渲染） ──
-    if (isInPipMode) {
-        if (!isSystemFloatingRobotRunning) {
-            val pipRobotState = robotState.copy(
-                visible = true,
-                isInitialized = true,
-                hasComputedInitialPosition = true,
-                hasBeenDragged = false,
-                offsetXPercent = 0.5f,
-                offsetYPercent = 0.7f,
-                scale = 1.0f,
-                isDragging = false
-            )
-            StreamingRobotController(
-                appComponent = appComponent,
-                robotState = pipRobotState,
-                aiChatComponent = aiChatComponent,
-                isViewingAIChat = false
-            )
+    // 监听 Activity 实际前后台状态：从聊天页按 Home 退后台时立即将 isViewingAIChat 置为 false，
+    // 保证跨 App 悬浮窗能实时承接流式进度与完成提示。
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START,
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> isAppForeground = true
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> isAppForeground = false
+                else -> Unit
+            }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // 将当前 App 主题配色与设置状态同步给跨 App 悬浮窗，确保 Glass 菜单与气泡安全渲染且视觉一致
+    LaunchedEffect(currentColorScheme) {
+        com.wanbaohe.common.robot.AssistantLiveStatusBus.updateColorScheme(currentColorScheme)
+    }
+    LaunchedEffect(currentSettingsState) {
+        com.wanbaohe.common.robot.AssistantLiveStatusBus.updateSettingsState(currentSettingsState)
+    }
+
+    // 无论是否从首页启动，都在 App 挂载后注册「AI 每日物语」气泡插件
+    LaunchedEffect(rootComponent) {
+        rootComponent.childProvider.lifeFactories.get().dailyWhisperService.registerRobotTipPlugin {
+            rootComponent.navigateTo(com.wanbaohe.core.ui.utils.navigation.Screen.DailyWhisper)
+        }
+    }
+
+    // 无条件同步 AI 流式与 Agent 工具状态到全局总线，确保跨 App 悬浮窗也能实时展示气泡进度
+    SyncAssistantLiveStatus(
+        aiChatComponent = aiChatComponent,
+        isViewingAIChat = isAppForeground && !isInPipMode && (showAIChatOverlay || isAITabChatScreen),
+    )
+
+    // ── PiP 模式（仅在无悬浮窗权限时作为兜底）：只显示机器人，跳过所有导航 UI ──
+    if (isInPipMode) {
+        val pipRobotState = robotState.copy(
+            visible = true,
+            isInitialized = true,
+            hasComputedInitialPosition = true,
+            hasBeenDragged = false,
+            offsetXPercent = 0.5f,
+            offsetYPercent = 0.65f,
+            scale = 1.0f,
+            isDragging = false
+        )
+        StreamingRobotController(
+            appComponent = appComponent,
+            robotState = pipRobotState,
+            isViewingAIChat = false
+        )
         return
     }
 
@@ -247,7 +288,6 @@ private fun AppShellContent(
             StreamingRobotController(
                 appComponent = appComponent,
                 robotState = robotState,
-                aiChatComponent = aiChatComponent,
                 isViewingAIChat = showAIChatOverlay || isAITabChatScreen
             )
         }
@@ -502,73 +542,88 @@ private fun rememberShouldAttachGlobalToolInteractionHost(
  *   为 true 时不把机器人叠加在聊天 UI 之上，也不触发强制可见逻辑。
  */
 @Composable
+private fun SyncAssistantLiveStatus(
+    aiChatComponent: AIChatComponent?,
+    isViewingAIChat: Boolean,
+) {
+    if (aiChatComponent == null) {
+        LaunchedEffect(isViewingAIChat) {
+            com.wanbaohe.common.robot.AssistantLiveStatusBus.updateChatStatus(
+                isChatActive = false,
+                isViewingChat = isViewingAIChat,
+                streamingMessage = null,
+            )
+        }
+        return
+    }
+
+    val chatUIState by aiChatComponent.chatUIState.collectAsState()
+    val streamingText by aiChatComponent.streamingAnswerText.collectAsState()
+    val agentToolCallStatus by aiChatComponent.agentToolCallStatus.collectAsState()
+
+    val isChatActiveOutsideView = chatUIState.chatActive && !isViewingAIChat
+    val agentStatusHint: String? = if (isChatActiveOutsideView && streamingText.isEmpty()) {
+        when (val s = agentToolCallStatus) {
+            is AgentToolCallUIState.WaitingUserInput ->
+                if (s.requestType == "CONFIRMATION") {
+                    stringResource(R.string.robot_hint_waiting_confirmation)
+                } else {
+                    stringResource(R.string.robot_hint_waiting_input)
+                }
+
+            is AgentToolCallUIState.Planning -> stringResource(R.string.robot_hint_planning)
+            is AgentToolCallUIState.Executing -> {
+                val toolName = s.currentToolName
+                if (toolName != null) {
+                    stringResource(AppR.string.robot_hint_executing_tool, toolName)
+                } else {
+                    stringResource(R.string.robot_hint_executing)
+                }
+            }
+
+            is AgentToolCallUIState.WaitingLLM -> stringResource(R.string.robot_hint_waiting_llm)
+            is AgentToolCallUIState.MaxIterationsReached ->
+                stringResource(R.string.robot_hint_max_iterations)
+
+            is AgentToolCallUIState.Idle -> null
+        }
+    } else null
+
+    val streamingMessage = if (isChatActiveOutsideView) {
+        streamingText.ifEmpty { agentStatusHint }
+    } else null
+
+    LaunchedEffect(chatUIState.chatActive, isViewingAIChat, streamingMessage) {
+        com.wanbaohe.common.robot.AssistantLiveStatusBus.updateChatStatus(
+            isChatActive = chatUIState.chatActive,
+            isViewingChat = isViewingAIChat,
+            streamingMessage = streamingMessage,
+        )
+    }
+}
+
+@Composable
 private fun StreamingRobotController(
     appComponent: AppComponent,
     robotState: com.shifenmiao.model.state.RobotState,
-    aiChatComponent: AIChatComponent?,
     isViewingAIChat: Boolean
 ) {
-    if (aiChatComponent != null) {
-        val chatUIState by aiChatComponent.chatUIState.collectAsState()
-        val streamingText by aiChatComponent.streamingAnswerText.collectAsState()
-        val agentToolCallStatus by aiChatComponent.agentToolCallStatus.collectAsState()
+    val liveStatus by com.wanbaohe.common.robot.AssistantLiveStatusBus.status.collectAsState()
+    val isChatActiveOutsideView = liveStatus.isChatActive && !isViewingAIChat
 
-        // 聊天活跃且用户不在聊天界面时展示流式文字；否则置 null 恢复机器人默认泡泡
-        val isChatActiveOutsideView = chatUIState.chatActive && !isViewingAIChat
-
-        // 当流式文本为空时，根据 Agent 状态派生提示文字（让用户知道发生了什么）
-        val agentStatusHint: String? = if (isChatActiveOutsideView && streamingText.isEmpty()) {
-            when (val s = agentToolCallStatus) {
-                is AgentToolCallUIState.WaitingUserInput ->
-                    if (s.requestType == "CONFIRMATION") {
-                        stringResource(R.string.robot_hint_waiting_confirmation)
-                    } else {
-                        stringResource(R.string.robot_hint_waiting_input)
-                    }
-
-                is AgentToolCallUIState.Planning -> stringResource(R.string.robot_hint_planning)
-                is AgentToolCallUIState.Executing -> {
-                    val toolName = s.currentToolName
-                    if (toolName != null) {
-                        stringResource(AppR.string.robot_hint_executing_tool, toolName)
-                    } else {
-                        stringResource(R.string.robot_hint_executing)
-                    }
-                }
-
-                is AgentToolCallUIState.WaitingLLM -> stringResource(R.string.robot_hint_waiting_llm)
-                is AgentToolCallUIState.MaxIterationsReached ->
-                    stringResource(R.string.robot_hint_max_iterations)
-
-                is AgentToolCallUIState.Idle -> null
-            }
-        } else null
-
-        val streamingMessage = if (isChatActiveOutsideView) {
-            streamingText.ifEmpty { agentStatusHint }
-        } else null
-
-        // 当 AI 流式输出进行中且用户已退出聊天界面时，强制让机器人可见。
-        LaunchedEffect(isChatActiveOutsideView) {
-            if (isChatActiveOutsideView && !robotState.disabled) {
-                appComponent.forceShowRobotForStreaming()
-            }
+    // 当 AI 流式输出进行中且用户已退出聊天界面时，强制让机器人可见。
+    LaunchedEffect(isChatActiveOutsideView) {
+        if (isChatActiveOutsideView && !robotState.disabled) {
+            appComponent.forceShowRobotForStreaming()
         }
-
-        FloatingRobotDragController(
-            appComponent = appComponent,
-            robotState = robotState,
-            isOutsideChatView = !isViewingAIChat,
-            streamingMessage = streamingMessage,
-        )
-    } else {
-        FloatingRobotDragController(
-            appComponent = appComponent,
-            robotState = robotState,
-            isOutsideChatView = !isViewingAIChat,
-            streamingMessage = null
-        )
     }
+
+    FloatingRobotDragController(
+        appComponent = appComponent,
+        robotState = robotState,
+        isOutsideChatView = !isViewingAIChat,
+        streamingMessage = if (isChatActiveOutsideView) liveStatus.streamingMessage else null,
+    )
 }
 
 @Composable

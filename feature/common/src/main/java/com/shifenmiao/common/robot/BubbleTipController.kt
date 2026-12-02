@@ -25,66 +25,58 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.shifenmiao.core.R
-import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.utils.appContext
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val COMPLETION_HINT_DURATION_MILLIS = 2400L
+private const val COMPLETION_HINT_DURATION_MILLIS = 2600L
 
 @Composable
 fun rememberBubbleTipState(): BubbleTipState {
-    val defaultMessage = remember {
-        appContext.getString(R.string.robot_bubble_hint_chat)
-    }
     val completedMessage = remember {
         appContext.getString(R.string.robot_bubble_completed)
     }
 
-    return remember(defaultMessage, completedMessage) {
-        BubbleTipState(
-            defaultMessage = defaultMessage,
-            completedMessage = completedMessage,
-            hasUserClickedInitially = AppSharedStorage.loadHasRobotClicked(),
-        )
+    return remember(completedMessage) {
+        BubbleTipState(completedMessage = completedMessage)
     }
 }
 
+/**
+ * 助手气泡状态机：
+ * 不再展示硬编码“点我”引导文案，仅承载真实语义内容（AI 每日物语、时段问候、剪贴板洞察、AI 完成提示）。
+ */
 class BubbleTipState(
-    private val defaultMessage: String,
     private val completedMessage: String,
-    hasUserClickedInitially: Boolean,
 ) {
-    private var hasUserClicked by mutableStateOf(hasUserClickedInitially)
-
-    var isVisible by mutableStateOf(!hasUserClickedInitially)
+    var isVisible by mutableStateOf(false)
         private set
 
-    var currentMessage by mutableStateOf(defaultMessage)
+    var currentMessage by mutableStateOf("")
         private set
 
     var currentAction by mutableStateOf<(() -> Unit)?>(null)
         private set
 
     fun markUserClicked() {
-        hasUserClicked = true
         hide()
     }
 
-    suspend fun showCompletedHint() {
+    suspend fun showCompletedHint(onClick: (() -> Unit)? = null) {
         currentMessage = completedMessage
-        currentAction = null
+        currentAction = onClick
         isVisible = true
         delay(COMPLETION_HINT_DURATION_MILLIS.milliseconds)
         hide()
     }
 
-    /** 展示由 [AssistantTipProvider] 插件产出的自定义消息（如天气播报、AI 每日物语） */
+    /** 展示由 [AssistantTipProvider] 插件产出的自定义消息（如 AI 每日物语、剪贴板洞察） */
     suspend fun showCustomMessage(message: AssistantBubbleMessage) {
+        if (message.text.isBlank()) return
         currentMessage = message.text
         currentAction = message.onClick
         isVisible = true
-        delay(message.durationMillis.coerceAtLeast(1200L).milliseconds)
+        delay(message.durationMillis.coerceAtLeast(1800L).milliseconds)
         hide()
     }
 

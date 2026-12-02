@@ -104,24 +104,20 @@ object RobotController {
             val appBarTop = positionInRoot.y
             val appBarRight = positionInRoot.x + coordinates.size.width
 
-            // FloatingRobot 真实布局宽高（宽 = robotState.size，高 = ROBOT_CONTAINER_HEIGHT）
+            // FloatingRobot 容器已与气泡解耦，真实布局宽高均为 robotState.size
             val robotBodySize = appComponent.robotState.value.size.toPx()
-            val robotContainerHeight = ROBOT_CONTAINER_HEIGHT.toPx()
 
             // AppBar 视觉垂直中心
             val appBarCenterY = appBarTop + currentAppBarHeightPx / 2f
+            val targetTopLeftY = appBarCenterY - robotBodySize / 2f + topOffsetPx
 
-            // RobotBody 贴底居中在 FloatingRobot 容器内，视觉中心位于容器顶部以下 (containerHeight - bodySize / 2)
-            val bodyCenterFromContainerTop = robotContainerHeight - robotBodySize / 2f
-            val targetTopLeftY = appBarCenterY - bodyCenterFromContainerTop + topOffsetPx
-
-            // 与 FloatingRobotDragController 使用完全一致的宽高映射区间，消除原先 130dp/160dp 错位
+            // 与 FloatingRobotDragController 使用完全一致的宽高映射区间
             val minX = -robotBodySize / 2f
             val maxX = screenWidth - robotBodySize / 2f
             val xRange = (maxX - minX).takeIf { it > 0f } ?: 1f
 
-            val minY = -robotContainerHeight / 2f
-            val maxY = screenHeight - robotContainerHeight / 2f
+            val minY = -robotBodySize / 2f
+            val maxY = screenHeight - robotBodySize / 2f
             val yRange = (maxY - minY).takeIf { it > 0f } ?: 1f
 
             val finalY = targetTopLeftY.coerceIn(minY, maxY)

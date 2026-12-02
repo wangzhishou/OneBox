@@ -2252,4 +2252,7 @@
     <string name="clear_space_photo_slim_skipped">所選照片已足夠精簡，無需重複壓縮</string>
     <string name="clear_space_photo_trash_unsupported">目前系統版本不支援批次回收筒確認</string>
     <string name="clear_space_photo_trash_done">已移至系統資源回收筒</string>
+    <string name="robot_quick_clipboard">剪貼簿</string>
+    <string name="robot_hidden_toast">助手已收起，可在「AI 助手」設定中重新開啟</string>
+    <string name="robot_clip_empty_toast">剪貼簿暫無可識別文字</string>
 </resources>

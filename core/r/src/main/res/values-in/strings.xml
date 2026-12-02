@@ -2249,4 +2249,7 @@
     <string name="clear_space_photo_slim_skipped">Foto terpilih sudah cukup ringkas</string>
     <string name="clear_space_photo_trash_unsupported">Sampah massal memerlukan Android 11+</string>
     <string name="clear_space_photo_trash_done">Dipindahkan ke Sampah sistem</string>
+    <string name="robot_quick_clipboard">Papan klip</string>
+    <string name="robot_hidden_toast">Asisten disembunyikan. Aktifkan kembali di pengaturan Asisten AI.</string>
+    <string name="robot_clip_empty_toast">Tidak ada teks yang dapat dibaca di papan klip</string>
 </resources>

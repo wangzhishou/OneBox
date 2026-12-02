@@ -2419,4 +2419,7 @@
     <string name="clear_space_photo_slim_skipped">所选照片已足够紧凑，无需重复压缩</string>
     <string name="clear_space_photo_trash_unsupported">当前系统版本不支持批量回收站确认</string>
     <string name="clear_space_photo_trash_done">已移入系统回收站</string>
+    <string name="robot_quick_clipboard">剪贴板</string>
+    <string name="robot_hidden_toast">助手已收起，可在「AI 助手」设置中重新开启</string>
+    <string name="robot_clip_empty_toast">剪贴板暂无可识别文本</string>
 </resources>

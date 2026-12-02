@@ -382,6 +382,23 @@ class RootComponent @AssistedInject internal constructor(
             intent.removeExtra(FloatingRobotService.EXTRA_QUICK_ACTION)
             when (floatingAction) {
                 FloatingRobotService.ACTION_AI_CHAT -> appComponent.showAIChat()
+                FloatingRobotService.ACTION_AI_CHAT_WITH_PROMPT -> {
+                    val prompt = intent.getStringExtra(FloatingRobotService.EXTRA_CLIPBOARD_PROMPT).orEmpty()
+                    intent.removeExtra(FloatingRobotService.EXTRA_CLIPBOARD_PROMPT)
+                    if (prompt.isNotBlank()) {
+                        navigateTo(
+                            Screen.AITabChatScreen(
+                                conversation = Conversation(
+                                    title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
+                                    template = prompt,
+                                    entryType = AIConversationEntryType.ASSISTANT,
+                                ),
+                            ),
+                        )
+                    } else {
+                        appComponent.showAIChat()
+                    }
+                }
                 FloatingRobotService.ACTION_NOTE -> navigateTo(Screen.CreateNote())
                 FloatingRobotService.ACTION_TODO -> navigateTo(Screen.MarkTodoRouter())
                 FloatingRobotService.ACTION_SCAN -> navigateTo(Screen.ScanCode)

@@ -155,17 +155,25 @@ class AppActivity : ComposeActivity() {
         StartupTrace.mark("AppActivity.onCreate.ready")
     }
 
+    /** 当前设备与渠道是否支持用跨 App 悬浮窗气泡承接 AI 后台进度（优先于画中画） */
+    private fun canUseOverlayForAiProgress(): Boolean =
+        com.wanbaohe.app.service.FloatingRobotService.canShowAiProgressOverlay(this)
+
     /**
      * 观察"该不该允许自动进画中画"。
      *
-     * 视频页只登记 [VideoPipState]，AI 聊天是否在进行也在这里统一看，
-     * 避免两个页面各自 setPictureInPictureParams 互相覆盖（栈里可能同时挂着
-     * 多个媒体页，后写的那个会赢，表现为退后台不进小窗）。
+     * - 视频播放始终走画中画；
+     * - AI 聊天退后台时：若已授予跨 App 悬浮窗权限且渠道支持，优先由悬浮窗气泡展示进度并禁用 AI 画中画
+     *   （彻底消除原先悬浮窗与画中画并存导致的空白小窗 Bug）；无悬浮窗权限时再降级走画中画兜底。
      */
     private fun observePictureInPicture() {
         if (!supportsPip) return
         pipScope.launch {
-            combine(videoPipState.spec, component.globalChatActive) { spec, chatActive ->
+            combine(
+                videoPipState.spec,
+                component.globalChatActive,
+                com.wanbaohe.app.service.FloatingRobotService.isRunning,
+            ) { spec, chatActive, _ ->
                 spec to chatActive
             }
                 .distinctUntilChanged()
@@ -176,6 +184,7 @@ class AppActivity : ComposeActivity() {
     }
 
     private fun applyPipParams(videoSpec: VideoPipSpec?, chatActive: Boolean) {
+        val shouldPipForChat = chatActive && !canUseOverlayForAiProgress()
         val builder = PictureInPictureParams.Builder()
         when {
             videoSpec != null -> {
@@ -183,15 +192,15 @@ class AppActivity : ComposeActivity() {
                 builder.setAspectRatio(Rational(width, height))
             }
 
-            chatActive -> builder.setAspectRatio(Rational(9, 16))
+            shouldPipForChat -> builder.setAspectRatio(Rational(9, 16))
         }
         if (videoSpec != null) {
             // 小窗里也能直接暂停/继续，不用先点开 App
             builder.setActions(listOf(pipToggleAction(isPlaying = videoSpec.isPlaying)))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // 暂停时保留动作但不自动进小窗
-            builder.setAutoEnterEnabled(videoSpec?.isPlaying == true || chatActive)
+            // 暂停时保留动作但不自动进小窗；AI 聊天在已有悬浮窗权限时不进画中画
+            builder.setAutoEnterEnabled(videoSpec?.isPlaying == true || shouldPipForChat)
         }
         runCatching { setPictureInPictureParams(builder.build()) }
     }
@@ -242,36 +251,44 @@ class AppActivity : ComposeActivity() {
     }
 
     /**
-     * API 26-30 的 PiP 兜底：只有用户主动按 Home / 最近任务离开时才触发，
-     * 锁屏、弹框等引起的 onPause 不会走到这里，避免误进 PiP。
-     *
-     * 注：API 31+ 的 setAutoEnterEnabled 监听已迁移到 [AppContent] 的 Compose 副作用中，
-     * 保证只在 AIChatComponent 被懒加载创建后才启动，避免 App 冷启动时立即初始化。
+     * 用户主动按 Home / 最近任务退后台时的协调策略：
+     * 1. 视频正在播放：优先进入视频画中画（API 26-30 手动触发，API 31+ 由 setAutoEnterEnabled 接管）；
+     * 2. AI 聊天进行中且已授予悬浮窗权限：优先拉起全局悬浮窗以气泡展示实时进度，不再进入画中画；
+     * 3. AI 聊天进行中但无悬浮窗权限：API 26-30 手动进画中画兜底（API 31+ 已由 setAutoEnterEnabled 兜底）。
      */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
-            supportsPip
-        ) {
-            // 视频正在播放时优先按视频比例进画中画；视频没有播放再看 AI 聊天是否在进行中
-            val videoSpec = videoPipState.spec.value?.takeIf { it.isPlaying }
-            if (videoSpec != null) {
+        val videoSpec = videoPipState.spec.value?.takeIf { it.isPlaying }
+        if (videoSpec != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+                supportsPip
+            ) {
                 val (width, height) = videoSpec.aspectRatio()
                 val params = PictureInPictureParams.Builder()
                     .setAspectRatio(Rational(width, height))
                     .build()
                 enterPictureInPictureMode(params)
+            }
+            return
+        }
+
+        val isAiChatActive = component.isGlobalAIChatComponentInitialized &&
+            component.globalAIChatComponent.chatUIState.value.chatActive
+        if (!isAiChatActive) return
+
+        if (canUseOverlayForAiProgress()) {
+            // 有悬浮窗权限时优先用悬浮窗气泡承接后台 AI 进度；若拉起失败则继续向下显式降级进 PiP
+            if (com.wanbaohe.app.service.FloatingRobotService.ensureRunningForAiProgress(this)) {
                 return
             }
-            if (component.isGlobalAIChatComponentInitialized &&
-                component.globalAIChatComponent.chatUIState.value.chatActive
-            ) {
-                val params = PictureInPictureParams.Builder()
-                    .setAspectRatio(Rational(9, 16))
-                    .build()
-                enterPictureInPictureMode(params)
-            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && supportsPip) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(9, 16))
+                .build()
+            runCatching { enterPictureInPictureMode(params) }
         }
     }
 

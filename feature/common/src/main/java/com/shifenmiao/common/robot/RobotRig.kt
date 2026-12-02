@@ -324,17 +324,21 @@ fun rememberRobotPoseSampler(
         label = "robotBob",
     )
 
-    val walkSpeed = (motion as? RobotMotion.Walking)?.speed?.coerceIn(0.4f, 3f) ?: 1f
-    val walkCycleMillis = (680f / walkSpeed).toInt().coerceAtLeast(220)
-    val walkPhase = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = walkCycleMillis, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "robotWalk",
-    )
+    val isWalkingOrJumping = motion is RobotMotion.Walking || motion == RobotMotion.HappyJump
+    val walkPhase = if (isWalkingOrJumping) {
+        // 使用稳定步频周期，避免拖拽速度连续变化时反复重建无限动画
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 520, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "robotWalk",
+        )
+    } else {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    }
 
     val gearDurationMillis = when (motion) {
         RobotMotion.Streaming, RobotMotion.HappyJump, is RobotMotion.Bounced -> 1500
@@ -363,15 +367,19 @@ fun rememberRobotPoseSampler(
         label = "robotBlink",
     )
 
-    val signalWave = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "robotSignal",
-    )
+    val signalWave = if (motion == RobotMotion.Streaming) {
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "robotSignal",
+        )
+    } else {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    }
 
     val chargingEmerald = Color(0xFF4ADE80)
     val targetEyeColor = when (motion) {
