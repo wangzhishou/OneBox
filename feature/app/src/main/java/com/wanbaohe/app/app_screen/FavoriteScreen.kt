@@ -142,6 +142,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTeleprompter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.Language
+import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -1076,6 +1077,7 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
     ActivityCategory.PERIOD -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
     ActivityCategory.COLOR_PALETTE -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
     ActivityCategory.BLESSING_WALL -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
+    ActivityCategory.ICHING -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     ActivityCategory.OTHER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
 }
 

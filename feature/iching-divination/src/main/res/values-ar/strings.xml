@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">التكلفة المقدّرة: ~%1$d نقطة</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">رمي سريع (6 خطوط)</string>
+    <string name="iching_edit_question">تعديل السؤال</string>
+    <string name="iching_style_classical">كلاسيكي</string>
+    <string name="iching_style_modern">حديث</string>
+    <string name="iching_style_action">عملي</string>
+    <string name="iching_summary_title">نظرة سريعة</string>
+    <string name="iching_advice_label">توجيه</string>
+    <string name="iching_copy_result">نسخ</string>
+    <string name="iching_copied">تم النسخ</string>
+    <string name="iching_share_card">بطاقة مشاركة</string>
+    <string name="iching_ask_followup">متابعة السؤال</string>
+    <string name="iching_regenerate_ai">إعادة التفسير</string>
+    <string name="iching_all_lines_expand">عرض جميع الخطوط الستة</string>
+    <string name="iching_all_lines_collapse">إخفاء الخطوط</string>
+    <string name="iching_cast_failed">تعذر الرمي، يرجى المحاولة مجدداً</string>
+    <string name="iching_list_separator">، </string>
+    <string name="iching_activity_cast_title">إي تشينغ · %1$s</string>
+    <string name="iching_followup_title">إي تشينغ · %1$s</string>
 </resources>

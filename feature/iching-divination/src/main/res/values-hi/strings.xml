@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">अनुमानित लागत: ~%1$d पॉइंट्स</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">त्वरित 6 रेखाएँ</string>
+    <string name="iching_edit_question">प्रश्न बदलें</string>
+    <string name="iching_style_classical">पारंपरिक</string>
+    <string name="iching_style_modern">आधुनिक</string>
+    <string name="iching_style_action">कार्य योजना</string>
+    <string name="iching_summary_title">संक्षिप्त सार</string>
+    <string name="iching_advice_label">मार्गदर्शन</string>
+    <string name="iching_copy_result">कॉपी</string>
+    <string name="iching_copied">कॉपी हो गया</string>
+    <string name="iching_share_card">कार्ड साझा करें</string>
+    <string name="iching_ask_followup">आगे पूछें</string>
+    <string name="iching_regenerate_ai">पुनः व्याख्या</string>
+    <string name="iching_all_lines_expand">सभी 6 रेखाएँ देखें</string>
+    <string name="iching_all_lines_collapse">रेखाएँ छिपाएँ</string>
+    <string name="iching_cast_failed">असफल रहा, कृपया पुनः प्रयास करें</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">आई चिंग · %1$s</string>
+    <string name="iching_followup_title">आई चिंग · %1$s</string>
 </resources>

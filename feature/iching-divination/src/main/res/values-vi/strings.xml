@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Dự kiến tiêu hao khoảng %1$d điểm</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Gieo nhanh (6 hào)</string>
+    <string name="iching_edit_question">Sửa câu hỏi</string>
+    <string name="iching_style_classical">Cổ điển</string>
+    <string name="iching_style_modern">Hiện đại</string>
+    <string name="iching_style_action">Hành động</string>
+    <string name="iching_summary_title">Tóm tắt</string>
+    <string name="iching_advice_label">Gợi ý</string>
+    <string name="iching_copy_result">Sao chép</string>
+    <string name="iching_copied">Đã sao chép</string>
+    <string name="iching_share_card">Tạo thẻ</string>
+    <string name="iching_ask_followup">Hỏi tiếp</string>
+    <string name="iching_regenerate_ai">Luận giải lại</string>
+    <string name="iching_all_lines_expand">Xem cả 6 hào</string>
+    <string name="iching_all_lines_collapse">Ẩn bớt hào</string>
+    <string name="iching_cast_failed">Gieo quẻ thất bại, vui lòng thử lại</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">Kinh Dịch · %1$s</string>
+    <string name="iching_followup_title">Kinh Dịch · %1$s</string>
 </resources>

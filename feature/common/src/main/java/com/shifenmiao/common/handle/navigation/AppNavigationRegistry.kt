@@ -683,9 +683,31 @@ object AppNavigationRegistry {
                 screen = Screen.A2UI,
                 aliases = listOf("a2ui", "a2ui_workbench", "生成式UI", "界面调试")
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.IChingDivination().routeKey,
+                canonicalName = Screen.IChingDivination().canonicalName,
+                title = resolveText(com.shifenmiao.core.R.string.iching_divination_title, "I Ching"),
+                description = resolveText(com.shifenmiao.core.R.string.iching_divination_description, ""),
+                aliases = listOf(
+                    "IChingDivination", "iching_divination", "iching", "i_ching",
+                    "liuyao", "yijing", "hexagram",
+                    "易经", "六爻", "易经六爻", "起卦", "摇卦", "周易"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    targetType = AppNavigationTargetType.SCREEN,
+                    routeKey = Screen.IChingDivination().routeKey,
+                ),
+                screenBuilder = { params ->
+                    val recordId = (params["record_id"] ?: params["recordId"] ?: params["id"])
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                    Screen.IChingDivination(recordId = recordId)
+                },
+            ),
             staticScreen(
                 screen = Screen.IChingHistory,
-                aliases = listOf("iching_history", "易经历史")
+                aliases = listOf("iching_history", "易经历史", "起卦记录")
             ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.SCREEN,

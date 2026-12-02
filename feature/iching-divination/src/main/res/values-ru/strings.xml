@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Примерная стоимость: ~%1$d баллов</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Быстрый бросок (6 линий)</string>
+    <string name="iching_edit_question">Изменить вопрос</string>
+    <string name="iching_style_classical">Классика</string>
+    <string name="iching_style_modern">Современный</string>
+    <string name="iching_style_action">Действия</string>
+    <string name="iching_summary_title">Кратко</string>
+    <string name="iching_advice_label">Ориентир</string>
+    <string name="iching_copy_result">Копировать</string>
+    <string name="iching_copied">Скопировано</string>
+    <string name="iching_share_card">Карточка</string>
+    <string name="iching_ask_followup">Уточнить</string>
+    <string name="iching_regenerate_ai">Обновить</string>
+    <string name="iching_all_lines_expand">Показать все 6 линий</string>
+    <string name="iching_all_lines_collapse">Скрыть линии</string>
+    <string name="iching_cast_failed">Не удалось выполнить бросок, повторите</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">И Цзин · %1$s</string>
+    <string name="iching_followup_title">И Цзин · %1$s</string>
 </resources>

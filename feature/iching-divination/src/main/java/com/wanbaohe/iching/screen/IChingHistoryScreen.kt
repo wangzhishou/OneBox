@@ -63,18 +63,21 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.iching.R
 import com.wanbaohe.iching.component.IChingHistoryComponent
 import com.wanbaohe.iching.data.IChingHistoryRecord
 import java.text.DateFormat
 import java.util.Date
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
 
 @Composable
 fun IChingHistoryScreen(component: IChingHistoryComponent) {
     val state by component.uiState.collectAsState()
     var showClearConfirm by remember { mutableStateOf(false) }
+    val localeTag = component.currentLocaleTag
+    val timeFormatter = remember(localeTag) {
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+    }
 
     BaseScreen(
         title = stringResource(R.string.iching_history_title),
@@ -112,11 +115,25 @@ fun IChingHistoryScreen(component: IChingHistoryComponent) {
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.records, key = IChingHistoryRecord::id) { record ->
+                items(
+                    items = state.records,
+                    key = IChingHistoryRecord::id,
+                    contentType = { "iching_history_record" },
+                ) { record ->
+                    val primaryName = remember(record.primaryNumber, localeTag) {
+                        component.hexagramText(record.primaryNumber).name
+                    }
+                    val changedName = remember(record.changedNumber, localeTag) {
+                        record.changedNumber?.let { component.hexagramText(it).name }
+                    }
+                    val formattedTime = remember(record.createdAt, timeFormatter) {
+                        timeFormatter.format(Date(record.createdAt))
+                    }
                     HistoryRecordCard(
                         record = record,
-                        primaryName = component.hexagramText(record.primaryNumber).name,
-                        changedName = record.changedNumber?.let { component.hexagramText(it).name },
+                        primaryName = primaryName,
+                        changedName = changedName,
+                        formattedTime = formattedTime,
                         onClick = { component.openRecord(record.id) },
                         onDelete = { component.deleteRecord(record.id) },
                     )
@@ -152,6 +169,7 @@ private fun HistoryRecordCard(
     record: IChingHistoryRecord,
     primaryName: String,
     changedName: String?,
+    formattedTime: String,
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -160,7 +178,6 @@ private fun HistoryRecordCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        borderWidth = 0.6.dp,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -182,7 +199,7 @@ private fun HistoryRecordCard(
                 )
                 Text(
                     text = buildString {
-                        append(formatHistoryTime(record.createdAt))
+                        append(formattedTime)
                         changedName?.let { append(" · ").append(it) }
                         if (record.aiContent.isNotBlank()) append(" · AI")
                     },
@@ -215,7 +232,6 @@ private fun HistoryHexagram(lineValues: List<Int>) {
         style = GlassStyle.Thin,
         shape = ThemeCorners(16.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
-        borderWidth = 0.6.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
@@ -239,7 +255,3 @@ private fun HistoryHexagram(lineValues: List<Int>) {
         }
     }
 }
-
-private fun formatHistoryTime(timestamp: Long): String =
-    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(timestamp))
-

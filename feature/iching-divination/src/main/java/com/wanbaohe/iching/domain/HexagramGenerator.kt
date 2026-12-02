@@ -28,9 +28,13 @@ import kotlin.random.Random
 class HexagramGenerator @Inject constructor() {
 
     fun tossLine(random: Random = Random.Default): HexagramLine {
-        val value = List(3) { if (random.nextBoolean()) 3 else 2 }.sum()
-        return HexagramLine(value)
+        val coins = List(3) { random.nextBoolean() }
+        val value = coins.sumOf { if (it) 3 else 2 }
+        return HexagramLine(value = value, coins = coins)
     }
+
+    fun tossAll(random: Random = Random.Default): List<HexagramLine> =
+        List(6) { tossLine(random) }
 
     fun create(question: String, lines: List<HexagramLine>): DivinationResult {
         require(lines.size == 6) { "A hexagram must contain exactly six lines" }
@@ -75,5 +79,3 @@ class HexagramGenerator @Inject constructor() {
 
     }
 }
-
-

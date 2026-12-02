@@ -20,19 +20,24 @@
 package com.wanbaohe.iching.domain
 
 import android.content.Context
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.iching.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** 单卦的本地化文本:卦名、卦辞、六爻爻辞(自下而上,不含爻位前缀) */
+/** 单卦的本地化文本:卦名、卦辞、六爻爻辞(自下而上)、现代白话速览、关键词与行动参考 */
 data class HexagramText(
     val name: String,
     val judgment: String,
     val lines: List<String>,
+    val summary: String = "",
+    val keywords: List<String> = emptyList(),
+    val advice: String = "",
 )
 
 @Serializable
@@ -41,6 +46,9 @@ private data class HexagramTextDto(
     val name: String,
     val judgment: String,
     val lines: List<String>,
+    val summary: String = "",
+    val keywords: List<String> = emptyList(),
+    val advice: String = "",
 )
 
 @Serializable
@@ -50,12 +58,13 @@ private data class IChingTextsDto(
 )
 
 /**
- * 易经文本库:64 卦卦名/卦辞/爻辞与八卦象名,从 raw 资源按当前 locale 加载并缓存
- * (res/raw 英文,res/raw-zh-rCN 中文,其余 locale 走资源回退)。加载失败降级为卦号占位,保证界面可用。
+ * 易经文本库:64 卦卦名/卦辞/爻辞/现代白话速览与八卦象名,从 raw 资源按当前 locale 加载并缓存
+ * (res/raw 英文,res/raw-zh 中文含简繁,其余 locale 走资源回退)。支持后台预热避免主线程解析。
  */
 @Singleton
 class IChingTextLibrary @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val dispatchersHolder: DispatchersHolder,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -64,18 +73,35 @@ class IChingTextLibrary @Inject constructor(
 
     /** 当前资源 locale 是否为中文(AI prompt 与占位文案据此选择语言) */
     val isChinese: Boolean
-        get() = localeTag().startsWith("zh")
+        get() = localeTag().startsWith("zh", ignoreCase = true)
+
+    val currentLocaleTag: String
+        get() = localeTag()
+
+    /** 在 IO 线程预热文本库缓存，避免首次进页或列表渲染阻塞主线程。 */
+    suspend fun warmUp() {
+        val tag = localeTag()
+        if (cache?.first == tag) return
+        withContext(dispatchersHolder.ioDispatcher) { load() }
+    }
 
     fun hexagram(number: Int): HexagramText {
         val dto = load().hexagrams.firstOrNull { it.number == number } ?: return fallback(number)
-        return HexagramText(dto.name, dto.judgment, dto.lines)
+        return HexagramText(
+            name = dto.name,
+            judgment = dto.judgment,
+            lines = dto.lines,
+            summary = dto.summary,
+            keywords = dto.keywords,
+            advice = dto.advice,
+        )
     }
 
     fun trigramName(code: Int): String =
         load().trigrams[code.toString()] ?: code.toString()
 
     private fun fallback(number: Int): HexagramText = HexagramText(
-        name = if (isChinese) "第 $number 卦" else "Hexagram $number",
+        name = context.getString(R.string.iching_hexagram_number, number),
         judgment = "",
         lines = emptyList(),
     )

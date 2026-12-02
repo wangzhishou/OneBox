@@ -945,6 +945,50 @@ class ActivityLogRecorder @Inject constructor(
         }
     }
 
+    // ── 易经六爻 ──────────────────────────────────────
+
+    /**
+     * 记录易经六爻核心写操作（成卦落库、AI 解读完成）。
+     * 同一条起卦记录按 [recordId] 去重，生成解读后自动更新摘要不刷屏。
+     */
+    suspend fun recordIChing(
+        recordId: String,
+        primaryNumber: Int,
+        actionType: String,
+        title: String,
+        description: String,
+        appTitle: String,
+        actorType: String = "USER",
+        screenRoute: String = "1098",
+        timestamp: Date = Date(),
+    ) {
+        val payload = JSONObject().apply {
+            put("recordId", recordId)
+            put("primaryNumber", primaryNumber)
+            put("actorType", actorType)
+            put("actionType", actionType)
+        }.toString()
+
+        try {
+            repository.record(
+                ActivityLogEntry(
+                    category = ActivityCategory.ICHING,
+                    title = title,
+                    appTitle = appTitle,
+                    description = description.ifEmpty { title },
+                    screenRoute = screenRoute,
+                    payload = payload,
+                    dedupKey = "iching_$recordId",
+                    createdAt = timestamp,
+                )
+            )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ActivityLogRecorder", "Could not record iching log", error)
+        }
+    }
+
     // ── 通用记录 ────────────────────────────────────
     /**
      * 通用记录方法 — 当上面没有覆盖到的类型时使用。

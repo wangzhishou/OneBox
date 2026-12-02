@@ -19,15 +19,33 @@
 
 package com.wanbaohe.iching.model
 
-/** A line produced by the three-coin method. Values are 6, 7, 8, or 9. */
-data class HexagramLine(val value: Int) {
+/**
+ * A line produced by the three-coin method. Values are 6, 7, 8, or 9.
+ *
+ * [coins] stores the three individual coin outcomes (`true` = front/face = 3, `false` = back = 2)
+ * so the landing animation and display reflect the actual random toss instead of a fixed pattern.
+ */
+data class HexagramLine(
+    val value: Int,
+    val coins: List<Boolean> = defaultCoinsFor(value),
+) {
     init {
         require(value in 6..9) { "A hexagram line must be 6, 7, 8, or 9" }
+        require(coins.size == 3 && coins.sumOf { if (it) 3 else 2 } == value) {
+            "Three coins must sum to line value $value, got $coins"
+        }
     }
 
     val isYang: Boolean get() = value == 7 || value == 9
     val isChanging: Boolean get() = value == 6 || value == 9
     val changedIsYang: Boolean get() = if (isChanging) !isYang else isYang
+
+    companion object {
+        fun defaultCoinsFor(value: Int): List<Boolean> {
+            val frontCount = (value - 6).coerceIn(0, 3)
+            return List(3) { index -> index < frontCount }
+        }
+    }
 }
 
 /**
@@ -55,3 +73,14 @@ data class DivinationResult(
         get() = lines.map { line -> HexagramLine(if (line.changedIsYang) 7 else 8) }
 }
 
+/** AI 解读风格偏好 */
+enum class InterpretationStyle(val key: String) {
+    /** 古典义理：引卦辞爻辞与易传，温和典雅 */
+    CLASSICAL("classical"),
+
+    /** 现代建议：侧重心理洞察与现实处境分析 */
+    MODERN("modern"),
+
+    /** 简明决策：直给核心判断与可执行清单 */
+    ACTION("action"),
+}

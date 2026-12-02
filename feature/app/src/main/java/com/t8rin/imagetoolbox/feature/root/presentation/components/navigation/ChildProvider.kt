@@ -1396,7 +1396,7 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
                 onOpenRecord = { recordId ->
-                    navigateTo(Screen.IChingDivination(recordId = recordId))
+                    navigateReplacingCurrent(Screen.IChingDivination(recordId = recordId))
                 }
             )
         )

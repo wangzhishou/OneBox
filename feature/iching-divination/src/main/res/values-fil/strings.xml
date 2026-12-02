@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Tinatayang gastos: ~%1$d puntos</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Mabilisang hagis (6 linya)</string>
+    <string name="iching_edit_question">I-edit ang tanong</string>
+    <string name="iching_style_classical">Klasiko</string>
+    <string name="iching_style_modern">Moderno</string>
+    <string name="iching_style_action">Aksyon</string>
+    <string name="iching_summary_title">Buod</string>
+    <string name="iching_advice_label">Gabay</string>
+    <string name="iching_copy_result">Kopyahin</string>
+    <string name="iching_copied">Nakopya</string>
+    <string name="iching_share_card">Ibahagi ang card</string>
+    <string name="iching_ask_followup">Magtanong pa</string>
+    <string name="iching_regenerate_ai">Ulitin</string>
+    <string name="iching_all_lines_expand">Ipakita lahat ng 6 linya</string>
+    <string name="iching_all_lines_collapse">Itago ang mga linya</string>
+    <string name="iching_cast_failed">Nabigo ang paghagis, subukan muli</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">I Ching · %1$s</string>
+    <string name="iching_followup_title">I Ching · %1$s</string>
 </resources>

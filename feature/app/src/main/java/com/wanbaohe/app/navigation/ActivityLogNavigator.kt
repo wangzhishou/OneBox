@@ -76,6 +76,7 @@ object ActivityLogNavigator {
             ActivityCategory.ARCHIVE -> resolveArchive(payload)
             ActivityCategory.COLOR_PALETTE -> resolveColorPalette(payload)
             ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
+            ActivityCategory.ICHING -> resolveIChing(payload)
             else -> resolveByScreenRoute(entry)
         }
     }
@@ -268,6 +269,13 @@ object ActivityLogNavigator {
         val date = payload?.optString("date")?.takeIf { it.isNotBlank() }
         val typeKey = payload?.optString("typeKey")?.takeIf { it.isNotBlank() }
         return Screen.BlessingWall(date = date, initialType = typeKey)
+    }
+
+    // ── 易经六爻 ──────────────────────────────────────
+
+    private fun resolveIChing(payload: JSONObject?): Screen {
+        val recordId = payload?.optString("recordId")?.takeIf { it.isNotBlank() }
+        return Screen.IChingDivination(recordId = recordId)
     }
 
     // ── 通用回退：根据 screenRoute 查 Screen 枚举 ──

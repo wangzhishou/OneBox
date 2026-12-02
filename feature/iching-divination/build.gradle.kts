@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.appCompat)
 
     api(projects.core.base)
+    api(projects.core.domain)
     api(projects.core.model)
     api(projects.core.theme)
     api(projects.core.storage)
@@ -38,9 +39,6 @@ dependencies {
     api(projects.feature.common)
     implementation(libs.kotlinx.serialization.json)
 
-    "arm64Api"(libs.com.tencent.mmkv)
-
     testImplementation(kotlin("test"))
     testImplementation(libs.junit)
 }
-

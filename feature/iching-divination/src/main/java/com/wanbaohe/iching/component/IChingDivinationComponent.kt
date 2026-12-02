@@ -32,6 +32,9 @@ import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.utils.BaseUtils
+import com.shifenmiao.database.activity.ActivityLogRecorder
+import com.shifenmiao.model.ai.AIConversationEntryType
+import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
 import com.shifenmiao.model.ai.event.MainShowType
@@ -40,6 +43,7 @@ import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.iching.R
 import com.wanbaohe.iching.data.IChingHistoryRecord
 import com.wanbaohe.iching.data.IChingHistoryRepository
 import com.wanbaohe.iching.data.IChingSoundSettings
@@ -48,6 +52,8 @@ import com.wanbaohe.iching.domain.IChingInterpretationService
 import com.wanbaohe.iching.domain.IChingTextLibrary
 import com.wanbaohe.iching.model.DivinationResult
 import com.wanbaohe.iching.model.HexagramLine
+import com.wanbaohe.iching.model.InterpretationStyle
+import kotlin.math.sqrt
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -60,9 +66,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val SHAKE_THRESHOLD = 15f
-private const val SHAKE_COOLDOWN_MS = 1_000L
-private const val TOSS_DURATION_MS = 700L
+private const val LINEAR_SHAKE_THRESHOLD = 11.5f
+private const val SHAKE_COOLDOWN_MS = 1_100L
+private const val TOSS_DURATION_MS = 920L
+private const val QUICK_CAST_STEP_MS = 260L
 
 /** 第六爻落定后,先让铜钱声落地再起磬声,两声叠一起会糊 */
 private const val REVEAL_DELAY_MS = 320L
@@ -81,8 +88,13 @@ enum class IChingPage { CAST, RESULT }
 sealed interface CastingStage {
     data object Idle : CastingStage
 
-    /** 铜钱在空中翻转,completed 为已落定爻数 */
-    data class Tossing(val completed: Int) : CastingStage
+    /** 铜钱在空中翻转,completed 为已落定爻数,pendingCoins 为本爻即将落定的真实三枚正反 */
+    data class Tossing(
+        val completed: Int,
+        val pendingCoins: List<Boolean>,
+        val tossId: Int,
+        val durationMs: Long = TOSS_DURATION_MS,
+    ) : CastingStage
 
     /** 铜钱落地,显示已出爻,completed 为已出爻数 */
     data class Casting(val completed: Int) : CastingStage
@@ -96,6 +108,7 @@ data class IChingUiState(
     val stage: CastingStage = CastingStage.Idle,
     val lines: List<HexagramLine> = emptyList(),
     val result: DivinationResult? = null,
+    val selectedStyle: InterpretationStyle = InterpretationStyle.CLASSICAL,
     val aiContent: String = "",
     /** 深度思考内容快照(仅展示不落库;成功后保留至重新起卦/重新生成) */
     val aiReasoning: String = "",
@@ -104,6 +117,7 @@ data class IChingUiState(
     val currentRecordId: String? = null,
     /** AI 解读积分预估(与积分闸门口径一致),供按钮旁展示成本 */
     val aiPointsEstimate: Int = 0,
+    val isQuickCasting: Boolean = false,
 )
 
 class IChingDivinationComponent @AssistedInject internal constructor(
@@ -111,11 +125,13 @@ class IChingDivinationComponent @AssistedInject internal constructor(
     @Assisted initialRecordId: String?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted private val onNavigate: (Screen) -> Unit,
-    @ApplicationContext context: Context,
+    @ApplicationContext private val appContext: Context,
     private val generator: HexagramGenerator,
     private val interpretationService: IChingInterpretationService,
     private val historyRepository: IChingHistoryRepository,
     private val textLibrary: IChingTextLibrary,
+    private val soundSettings: IChingSoundSettings,
+    private val activityLogRecorder: ActivityLogRecorder,
     private val audioPlayer: NetworkAudioPlayer,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
@@ -132,32 +148,27 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         private val ALL_SOUNDS = listOf(SOUND_SHAKE, SOUND_COIN, SOUND_REVEAL)
     }
 
-    private val initialRecord = initialRecordId?.let(historyRepository::find)
-    private val initialResult = initialRecord?.let { record ->
-        runCatching { record.toResult(generator) }.getOrNull()
-    }
-    private val _uiState = MutableStateFlow(
-        initialResult?.let { result ->
-            IChingUiState(
-                page = IChingPage.RESULT,
-                question = result.question,
-                stage = CastingStage.Success(result),
-                result = result,
-                aiContent = initialRecord?.aiContent.orEmpty(),
-                currentRecordId = initialRecord?.id,
-                aiPointsEstimate = estimatePoints(result),
-            )
-        } ?: IChingUiState()
-    )
+    private val _uiState = MutableStateFlow(IChingUiState())
     val uiState = _uiState.asStateFlow()
-    private val _soundEnabled = MutableStateFlow(IChingSoundSettings.isEnabled())
+    private val _soundEnabled = MutableStateFlow(soundSettings.isEnabled())
     val soundEnabled = _soundEnabled.asStateFlow()
-    private var returnToPreviousScreen = initialResult != null
+    private var returnToPreviousScreen = initialRecordId != null
+    private var initialLoadJob: Job? = null
     private var castingJob: Job? = null
     private var aiJob: Job? = null
+    private var tossCounter = 0
 
-    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    @Volatile
+    private var isDestroyed = false
+
+    @Volatile
+    private var isQuestionFocused = false
+
+    private val sensorManager = appContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val linearAccelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
+    private val fallbackAccelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    private val gravity = FloatArray(3)
+    private var gravityInitialized = false
     private var lastShakeMs = 0L
     private var sensorRegistered = false
 
@@ -165,22 +176,77 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
         override fun onSensorChanged(event: SensorEvent) {
-            val (x, y, z) = event.values
-            val force = kotlin.math.sqrt(x * x + y * y + z * z)
+            if (isQuestionFocused || _uiState.value.page != IChingPage.CAST) return
+            val linearForce = if (event.sensor.type == Sensor.TYPE_LINEAR_ACCELERATION) {
+                val (x, y, z) = event.values
+                sqrt(x * x + y * y + z * z)
+            } else {
+                val alpha = 0.8f
+                if (!gravityInitialized) {
+                    gravity[0] = event.values[0]
+                    gravity[1] = event.values[1]
+                    gravity[2] = event.values[2]
+                    gravityInitialized = true
+                } else {
+                    gravity[0] = alpha * gravity[0] + (1f - alpha) * event.values[0]
+                    gravity[1] = alpha * gravity[1] + (1f - alpha) * event.values[1]
+                    gravity[2] = alpha * gravity[2] + (1f - alpha) * event.values[2]
+                }
+                val lx = event.values[0] - gravity[0]
+                val ly = event.values[1] - gravity[1]
+                val lz = event.values[2] - gravity[2]
+                sqrt(lx * lx + ly * ly + lz * lz)
+            }
             val now = System.currentTimeMillis()
-            if (force > SHAKE_THRESHOLD && now - lastShakeMs > SHAKE_COOLDOWN_MS) {
+            if (linearForce > LINEAR_SHAKE_THRESHOLD && now - lastShakeMs > SHAKE_COOLDOWN_MS) {
                 lastShakeMs = now
-                if (_uiState.value.page == IChingPage.CAST) startCasting()
+                startCasting()
             }
         }
     }
 
     init {
-        // 后台预热音效(下载到本地缓存),进入页面后第一次摇卦基本已就绪
+        componentScope.launch { textLibrary.warmUp() }
         componentScope.launch { ALL_SOUNDS.forEach { audioPlayer.warmUp(it) } }
+        if (initialRecordId != null) {
+            initialLoadJob = componentScope.launch {
+                textLibrary.warmUp()
+                val record = historyRepository.findOrLoad(initialRecordId)
+                val result = record?.let { runCatching { it.toResult(generator) }.getOrNull() }
+                if (result != null && record != null && !isDestroyed) {
+                    val savedStyle = InterpretationStyle.entries.firstOrNull {
+                        it.key == record.interpretationStyle
+                    } ?: InterpretationStyle.CLASSICAL
+                    _uiState.update { current ->
+                        // 若用户在异步加载完成前已主动开始新起卦，则不覆盖当前状态
+                        if (current.page != IChingPage.CAST ||
+                            current.stage !is CastingStage.Idle ||
+                            current.lines.isNotEmpty()
+                        ) {
+                            return@update current
+                        }
+                        current.copy(
+                            page = IChingPage.RESULT,
+                            question = result.question,
+                            stage = CastingStage.Success(result),
+                            lines = result.lines,
+                            result = result,
+                            selectedStyle = savedStyle,
+                            aiContent = record.aiContent,
+                            currentRecordId = record.id,
+                            aiPointsEstimate = estimatePoints(result),
+                        )
+                    }
+                } else {
+                    returnToPreviousScreen = false
+                }
+            }
+        }
         componentContext.lifecycle.doOnStart {
             if (!sensorRegistered) {
-                accelerometer?.let {
+                val targetSensor = linearAccelerometer ?: fallbackAccelerometer
+                targetSensor?.let {
+                    gravityInitialized = false
                     sensorManager.registerListener(shakeListener, it, SensorManager.SENSOR_DELAY_GAME)
                     sensorRegistered = true
                 }
@@ -191,6 +257,8 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             sensorRegistered = false
         }
         componentContext.lifecycle.doOnDestroy {
+            isDestroyed = true
+            initialLoadJob?.cancel()
             castingJob?.cancel()
             aiJob?.cancel()
             sensorManager.unregisterListener(shakeListener)
@@ -199,62 +267,161 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         }
     }
 
+    fun setQuestionFocused(focused: Boolean) {
+        isQuestionFocused = focused
+    }
+
     fun setQuestion(value: String) {
         if (value.length <= 100 && _uiState.value.stage is CastingStage.Idle) {
             _uiState.update { it.copy(question = value) }
         }
     }
 
-    /** 摇一爻:铜钱动画落定后出一爻;满 6 爻自动生成结果进结果页 */
+    fun selectStyle(style: InterpretationStyle) {
+        if (_uiState.value.isGeneratingAI) return
+        _uiState.update { it.copy(selectedStyle = style) }
+    }
+
+    fun editQuestion() {
+        castingJob?.cancel()
+        audioPlayer.stopBackground()
+        _uiState.update {
+            it.copy(
+                stage = CastingStage.Idle,
+                lines = emptyList(),
+                isQuickCasting = false,
+            )
+        }
+    }
+
     fun startCasting() {
         val state = _uiState.value
-        if (state.stage is CastingStage.Tossing || state.lines.size >= 6) return
+        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        initialLoadJob?.cancel()
         castingJob?.cancel()
         castingJob = componentScope.launch {
             try {
-                _uiState.update {
-                    it.copy(stage = CastingStage.Tossing(it.lines.size), aiContent = "", aiReasoning = "", aiError = null)
-                }
-                // 铜钱在手里的沙沙声,贯穿整个摇卦动画
-                if (_soundEnabled.value) playSound(SOUND_SHAKE, isBackground = true)
-                delay(TOSS_DURATION_MS)
-                val lines = _uiState.value.lines + generator.tossLine()
-                _uiState.update { it.copy(lines = lines, stage = CastingStage.Casting(lines.size)) }
-                // 铜钱落桌就该收,否则摇卦声会一直循环到下一爻
-                audioPlayer.fadeOutBackground(SHAKE_FADE_OUT_MS)
-                if (_soundEnabled.value) {
-                    playSound(SOUND_COIN)
-                    if (lines.size == 6) {
-                        playSound(SOUND_REVEAL, delayMillis = REVEAL_DELAY_MS)
-                    }
-                }
-                if (lines.size == 6) {
-                    val result = generator.create(_uiState.value.question, lines)
-                    val record = IChingHistoryRecord.from(result)
-                    runCatching { historyRepository.append(record) }
-                    _uiState.update {
-                        it.copy(
-                            page = IChingPage.RESULT,
-                            stage = CastingStage.Success(result),
-                            result = result,
-                            currentRecordId = record.id,
-                            aiPointsEstimate = estimatePoints(result),
-                        )
-                    }
-                }
+                castSingleLine(durationMs = TOSS_DURATION_MS)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (throwable: Throwable) {
-                _uiState.update { it.copy(stage = CastingStage.Error(throwable.message ?: "起卦失败，请重试")) }
+                _uiState.update {
+                    it.copy(
+                        stage = CastingStage.Error(
+                            throwable.message?.takeIf(String::isNotBlank)
+                                ?: appContext.getString(R.string.iching_cast_failed)
+                        ),
+                        isQuickCasting = false,
+                    )
+                }
             }
         }
     }
 
-    /**
-     * 播放音效。播放失败静默吞掉(网络问题不该影响起卦本身能用)。
-     *
-     * [delayMillis] 用于把两记声音错开,避免铜钱声和成卦磬声糊在一起。
-     */
+    fun quickCastAll() {
+        val state = _uiState.value
+        if (state.stage is CastingStage.Tossing || state.lines.size >= 6 || state.isQuickCasting) return
+        initialLoadJob?.cancel()
+        castingJob?.cancel()
+        castingJob = componentScope.launch {
+            try {
+                _uiState.update { it.copy(isQuickCasting = true) }
+                while (_uiState.value.lines.size < 6) {
+                    castSingleLine(durationMs = 540L)
+                    if (_uiState.value.lines.size < 6) {
+                        delay(QUICK_CAST_STEP_MS)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                _uiState.update { it.copy(isQuickCasting = false) }
+                throw cancelled
+            } catch (throwable: Throwable) {
+                _uiState.update {
+                    it.copy(
+                        stage = CastingStage.Error(
+                            throwable.message?.takeIf(String::isNotBlank)
+                                ?: appContext.getString(R.string.iching_cast_failed)
+                        ),
+                        isQuickCasting = false,
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun castSingleLine(durationMs: Long) {
+        val nextLine = generator.tossLine()
+        val currentTossId = ++tossCounter
+        _uiState.update {
+            it.copy(
+                stage = CastingStage.Tossing(
+                    completed = it.lines.size,
+                    pendingCoins = nextLine.coins,
+                    tossId = currentTossId,
+                    durationMs = durationMs,
+                ),
+                aiContent = "",
+                aiReasoning = "",
+                aiError = null,
+            )
+        }
+        if (_soundEnabled.value) playSound(SOUND_SHAKE, isBackground = true)
+        delay(durationMs)
+        val lines = _uiState.value.lines + nextLine
+        _uiState.update { it.copy(lines = lines, stage = CastingStage.Casting(lines.size)) }
+        audioPlayer.fadeOutBackground(SHAKE_FADE_OUT_MS)
+        if (_soundEnabled.value) {
+            playSound(SOUND_COIN)
+            if (lines.size == 6) {
+                playSound(SOUND_REVEAL, delayMillis = REVEAL_DELAY_MS)
+            }
+        }
+        if (lines.size == 6) {
+            textLibrary.warmUp()
+            val result = generator.create(_uiState.value.question, lines)
+            val record = IChingHistoryRecord.from(result)
+            try {
+                historyRepository.append(record)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                // 落库失败不阻断结果页展示
+            }
+            recordActivityLog(record = record, result = result, actionType = "CAST")
+            _uiState.update {
+                it.copy(
+                    page = IChingPage.RESULT,
+                    stage = CastingStage.Success(result),
+                    result = result,
+                    currentRecordId = record.id,
+                    aiPointsEstimate = estimatePoints(result),
+                    isQuickCasting = false,
+                )
+            }
+        }
+    }
+
+    private fun recordActivityLog(
+        record: IChingHistoryRecord,
+        result: DivinationResult,
+        actionType: String,
+    ) {
+        componentScope.launch {
+            val primaryText = textLibrary.hexagram(result.primary.number)
+            val appTitle = appContext.getString(com.shifenmiao.core.R.string.iching_divination_title)
+            val title = appContext.getString(R.string.iching_activity_cast_title, primaryText.name)
+            val desc = result.question.ifBlank { primaryText.summary.ifBlank { primaryText.judgment } }
+            activityLogRecorder.recordIChing(
+                recordId = record.id,
+                primaryNumber = result.primary.number,
+                actionType = actionType,
+                title = title,
+                description = desc,
+                appTitle = appTitle,
+            )
+        }
+    }
+
     private fun playSound(url: String, isBackground: Boolean = false, delayMillis: Long = 0L) {
         componentScope.launch {
             runCatching {
@@ -264,10 +431,9 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 音效总开关;关掉时立刻掐掉正在响的声音 */
     fun toggleSound() {
         val enabled = !_soundEnabled.value
-        IChingSoundSettings.setEnabled(enabled)
+        soundSettings.setEnabled(enabled)
         _soundEnabled.value = enabled
         if (!enabled) {
             audioPlayer.stopBackground()
@@ -275,47 +441,63 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * AI 解读入口:先过登录+积分预估闸门(规范见 onebox-doc/AGENTS.md「AI 功能登录与积分」),
-     * 未登录弹公共登录页,登录成功后自动续跑;积分不足弹打赏浮动层(与 OCR 等模块一致)。
-     */
     fun generateAIInterpretation() {
-        val result = _uiState.value.result ?: return
-        if (_uiState.value.isGeneratingAI) return
-        withAiGate(result) { doGenerateAIInterpretation(result) }
+        val state = _uiState.value
+        val result = state.result ?: return
+        if (state.isGeneratingAI) return
+        val expectedRecordId = state.currentRecordId
+        val style = state.selectedStyle
+        withAiGate(result, expectedRecordId) {
+            doGenerateAIInterpretation(result = result, style = style)
+        }
     }
 
-    private fun withAiGate(result: DivinationResult, action: () -> Unit) {
+    private fun withAiGate(
+        result: DivinationResult,
+        expectedRecordId: String?,
+        action: () -> Unit,
+    ) {
+        if (isDestroyed || !isCurrentResult(expectedRecordId, result)) return
         if (!TokenStorage.isLogin()) {
-            ActionUtils.showLogin(source = AI_INTERPRET_SOURCE) { withAiGate(result, action) }
+            ActionUtils.showLogin(source = AI_INTERPRET_SOURCE) {
+                if (!isDestroyed && isCurrentResult(expectedRecordId, result)) {
+                    withAiGate(result, expectedRecordId, action)
+                }
+            }
             return
         }
         ActionUtils.checkPointsAndDo(
             point = estimatePoints(result),
             onFailure = {
-                AppEventBus.emit(
-                    MainClickEvent(
-                        from = MainClickEventFrom.ICHING,
-                        type = MainShowType.BUY_COFFEE,
+                if (!isDestroyed) {
+                    AppEventBus.emit(
+                        MainClickEvent(
+                            from = MainClickEventFrom.ICHING,
+                            type = MainShowType.BUY_COFFEE,
+                        )
                     )
-                )
+                }
             },
-            onSuccess = action,
+            onSuccess = {
+                if (!isDestroyed && isCurrentResult(expectedRecordId, result)) {
+                    action()
+                }
+            },
         )
     }
 
-    /** 积分预估:按输入 token 折算再乘余量,与 canConsumePoints 口径一致 */
     private fun estimatePoints(result: DivinationResult): Int =
         BaseUtils.tokenToPoints(
             StringUtils.calculateTokens(interpretationService.buildInput(result))
         ) * POINTS_ESTIMATE_MARGIN
 
-    /** 卦名/卦辞/爻辞按当前 locale 从文本库解析,供界面展示 */
     fun hexagramText(number: Int) = textLibrary.hexagram(number)
 
     fun trigramName(code: Int) = textLibrary.trigramName(code)
 
-    private fun doGenerateAIInterpretation(result: DivinationResult) {
+    val currentLocaleTag: String get() = textLibrary.currentLocaleTag
+
+    private fun doGenerateAIInterpretation(result: DivinationResult, style: InterpretationStyle) {
         val recordId = _uiState.value.currentRecordId
         val previousContent = _uiState.value.aiContent
         aiJob?.cancel()
@@ -325,8 +507,8 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             }
             interpretationService.interpret(
                 result = result,
+                style = style,
                 onDelta = { partial ->
-                    // 流式进行中切换了卦象则丢弃增量,避免串页
                     if (isCurrentResult(recordId, result)) {
                         _uiState.update { it.copy(aiContent = partial) }
                     }
@@ -339,8 +521,18 @@ class IChingDivinationComponent @AssistedInject internal constructor(
             ).fold(
                 onSuccess = { content ->
                     if (!isCurrentResult(recordId, result)) return@fold
-                    if (recordId != null) runCatching {
-                        historyRepository.updateAIContent(recordId, content)
+                    if (recordId != null) {
+                        try {
+                            historyRepository.updateAIContent(recordId, content, style.key)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Throwable) {
+                            // 落库失败不阻断界面展示
+                        }
+                        val record = historyRepository.find(recordId)
+                        if (record != null) {
+                            recordActivityLog(record = record, result = result, actionType = "AI_INTERPRET")
+                        }
                     }
                     _uiState.update {
                         it.copy(aiContent = content, isGeneratingAI = false)
@@ -352,7 +544,8 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                     _uiState.update {
                         it.copy(
                             isGeneratingAI = false,
-                            aiError = error.message ?: "AI 解读生成失败",
+                            aiError = error.message?.takeIf(String::isNotBlank)
+                                ?: appContext.getString(R.string.iching_ai_error),
                             aiContent = previousContent,
                             aiReasoning = "",
                         )
@@ -362,12 +555,73 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         }
     }
 
+    fun buildShareText(result: DivinationResult, aiContent: String = _uiState.value.aiContent): String {
+        val primary = textLibrary.hexagram(result.primary.number)
+        return buildString {
+            appendLine("${appContext.getString(R.string.iching_hexagram_number, result.primary.number)} · ${primary.name}")
+            if (result.question.isNotBlank()) {
+                appendLine("${appContext.getString(R.string.iching_question_label)}: ${result.question}")
+            }
+            if (primary.summary.isNotBlank()) {
+                appendLine()
+                appendLine(primary.summary)
+            }
+            if (primary.advice.isNotBlank()) {
+                appendLine(primary.advice)
+            }
+            if (primary.judgment.isNotBlank()) {
+                appendLine()
+                appendLine(primary.judgment)
+            }
+            result.changed?.let { changed ->
+                val changedText = textLibrary.hexagram(changed.number)
+                appendLine()
+                appendLine("${appContext.getString(R.string.iching_changed_hexagram)}: ${changedText.name}")
+            }
+            if (aiContent.isNotBlank()) {
+                appendLine()
+                append(aiContent.trim())
+            }
+        }.trim()
+    }
+
+    fun shareAsCard() {
+        val state = _uiState.value
+        val result = state.result ?: return
+        onNavigate(Screen.TextCard(initialText = buildShareText(result, state.aiContent)))
+    }
+
+    fun askFollowUp() {
+        val state = _uiState.value
+        val result = state.result ?: return
+        val primary = textLibrary.hexagram(result.primary.number)
+        val excerpt = state.aiContent.trim().take(400)
+        val contextPrompt = buildString {
+            appendLine(interpretationService.buildInput(result))
+            if (excerpt.isNotBlank()) {
+                appendLine()
+                append(excerpt)
+                if (state.aiContent.trim().length > 400) append("…")
+            }
+        }
+        onNavigate(
+            Screen.AiChatScreen(
+                conversation = Conversation(
+                    title = appContext.getString(R.string.iching_followup_title, primary.name),
+                    prompt = contextPrompt,
+                    placeholder = appContext.getString(R.string.iching_question_hint),
+                    entryType = AIConversationEntryType.CHAT,
+                )
+            )
+        )
+    }
+
     fun navigateToHistory() = onNavigate(Screen.IChingHistory)
 
     fun reset() {
+        initialLoadJob?.cancel()
         castingJob?.cancel()
         aiJob?.cancel()
-        // 摇卦中被打断时循环音必须跟着停
         audioPlayer.stopBackground()
         returnToPreviousScreen = false
         _uiState.update {
@@ -381,6 +635,7 @@ class IChingDivinationComponent @AssistedInject internal constructor(
                 isGeneratingAI = false,
                 aiError = null,
                 currentRecordId = null,
+                isQuickCasting = false,
             )
         }
     }

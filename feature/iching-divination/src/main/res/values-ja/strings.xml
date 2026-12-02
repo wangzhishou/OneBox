@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">推定コスト：約%1$dポイント</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">一括で六爻を立てる</string>
+    <string name="iching_edit_question">質問を編集</string>
+    <string name="iching_style_classical">古典義理</string>
+    <string name="iching_style_modern">現代アドバイス</string>
+    <string name="iching_style_action">行動リスト</string>
+    <string name="iching_summary_title">卦の要点</string>
+    <string name="iching_advice_label">行動のヒント</string>
+    <string name="iching_copy_result">コピー</string>
+    <string name="iching_copied">コピーしました</string>
+    <string name="iching_share_card">カード作成</string>
+    <string name="iching_ask_followup">さらに質問</string>
+    <string name="iching_regenerate_ai">再解釈</string>
+    <string name="iching_all_lines_expand">六爻をすべて表示</string>
+    <string name="iching_all_lines_collapse">六爻を閉じる</string>
+    <string name="iching_cast_failed">占いに失敗しました。もう一度お試しください</string>
+    <string name="iching_list_separator">、</string>
+    <string name="iching_activity_cast_title">易経六爻・%1$s</string>
+    <string name="iching_followup_title">易経の質問・%1$s</string>
 </resources>
