@@ -30,8 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.collage_maker"
+android.namespace = "com.wanbaohe.collagemaker"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(project(":libs:collages"))
 }

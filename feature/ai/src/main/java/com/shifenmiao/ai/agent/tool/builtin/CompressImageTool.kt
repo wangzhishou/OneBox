@@ -37,7 +37,7 @@ import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
-import com.t8rin.imagetoolbox.feature.weight_resize.domain.WeightImageScaler
+import com.wanbaohe.weightresize.domain.WeightImageScaler
 import javax.inject.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
