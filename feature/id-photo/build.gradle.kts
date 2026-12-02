@@ -35,6 +35,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.di)
     implementation(projects.core.domain)
+    implementation(projects.core.imageGeneration)
     implementation(projects.core.interfaces)
     implementation(projects.core.network)
     implementation(projects.core.resources)

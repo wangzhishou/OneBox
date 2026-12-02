@@ -20,6 +20,7 @@
 package com.shifenmiao.imagegeneration.loader
 
 import com.shifenmiao.imagegeneration.model.ImageGenerationRequest
+import com.shifenmiao.imagegeneration.model.ImageProviderConfig
 import java.io.File
 
 data class CachedGeneratedImage(
@@ -40,6 +41,13 @@ interface ImageGenerationLoader {
 
     /** 高级调用：缓存键包含所有影响生成结果的请求参数。 */
     suspend fun load(
+        request: ImageGenerationRequest,
+        forceRefresh: Boolean = false,
+    ): Result<CachedGeneratedImage>
+
+    /** 指定配置调用：与 [load] 共享同一套本地缓存与单航班互斥锁（用于回退或定向 Provider 路由）。 */
+    suspend fun loadWithConfig(
+        config: ImageProviderConfig,
         request: ImageGenerationRequest,
         forceRefresh: Boolean = false,
     ): Result<CachedGeneratedImage>

@@ -82,135 +82,46 @@
     <string name="id_photo_beauty_group_eye">تحسين العينين</string>
     <string name="id_photo_beauty_group_hair">الشعر</string>
     <string name="id_photo_beauty_group_teeth">الأسنان</string>
-    <string name="id_photo_beauty_group_body">نحت الجسم</string>
     <string name="id_photo_bp_face_smooth">التنعيم</string>
-    <string name="id_photo_bp_face_smooth_gray">تنعيم رمادي محايد</string>
-    <string name="id_photo_bp_face_smooth_fine">تنعيم عالي ومنخفض التردد</string>
-    <string name="id_photo_bp_face_smooth_new">تنعيم ملامح الوجه</string>
     <string name="id_photo_bp_skin_white">التفتيح</string>
-    <string name="id_photo_bp_skin_bright">الإشراق</string>
     <string name="id_photo_bp_skin_red">الاحمرار الوردي</string>
-    <string name="id_photo_bp_skin_sharpen">صفاء البشرة</string>
     <string name="id_photo_bp_face_color_same">توحيد لون البشرة</string>
     <string name="id_photo_bp_skin_prefer">درجة دافئة وباردة</string>
-    <string name="id_photo_bp_face_highlight">إبراز الوجه</string>
-    <string name="id_photo_bp_face_shadow">ظل الوجه</string>
     <string name="id_photo_bp_remove_face_flaw">عيوب الوجه</string>
     <string name="id_photo_bp_remove_dark_circles">الهالات السوداء</string>
-    <string name="id_photo_bp_remove_eye_around_wrinkles">تجاعيد العينين</string>
-    <string name="id_photo_bp_remove_forehead_wrinkles">تجاعيد الجبهة</string>
     <string name="id_photo_bp_remove_laugh_line">خطوط الابتسامة</string>
     <string name="id_photo_bp_remove_neck_wrinkles">تجاعيد الرقبة</string>
     <string name="id_photo_bp_remove_double_chin">الذقن المزدوج</string>
-    <string name="id_photo_bp_remove_lip_wrinkles">تجاعيد الشفاه</string>
     <string name="id_photo_bp_remove_face_glossy">لمعان الدهون</string>
     <string name="id_photo_bp_remove_face_moles">إزالة الشامات</string>
-    <string name="id_photo_bp_face_small">تصغير الوجه</string>
     <string name="id_photo_bp_face_thin">نحافة الوجه</string>
-    <string name="id_photo_bp_face_v">وجه بشكل V</string>
-    <string name="id_photo_bp_jaw_width">خط الفك</string>
-    <string name="id_photo_bp_cheekbone_width">الوجنتان</string>
-    <string name="id_photo_bp_face_width">عرض الوجه</string>
-    <string name="id_photo_bp_forehead_height">الجبهة</string>
-    <string name="id_photo_bp_chin_height">طول الذقن</string>
     <string name="id_photo_bp_face_symmetry">تماثل الوجه</string>
-    <string name="id_photo_bp_eyebrow_thickness">سماكة الحاجبين</string>
-    <string name="id_photo_bp_eyebrow_distance">المسافة بين الحاجبين</string>
-    <string name="id_photo_bp_eyebrow_height">ارتفاع الحاجبين</string>
     <string name="id_photo_bp_eye_scale">حجم العينين</string>
-    <string name="id_photo_bp_eye_distance">المسافة بين العينين</string>
-    <string name="id_photo_bp_eye_angle">زاوية العينين</string>
-    <string name="id_photo_bp_nose_scale">حجم الأنف</string>
-    <string name="id_photo_bp_nose_height">ارتفاع الأنف</string>
-    <string name="id_photo_bp_nose_bridge">جسر الأنف</string>
-    <string name="id_photo_bp_nose_wing">جناحا الأنف</string>
-    <string name="id_photo_bp_nose_tip">طرف الأنف</string>
-    <string name="id_photo_bp_mouth_scale">حجم الفم</string>
-    <string name="id_photo_bp_mouth_width">عرض الفم</string>
-    <string name="id_photo_bp_mouth_position">موضع الفم</string>
     <string name="id_photo_bp_shiny_eye">إشراق العينين</string>
-    <string name="id_photo_bp_remove_eye_streaks">احمرار العينين</string>
     <string name="id_photo_bp_fill_hair_part">تعبئة فرق الشعر</string>
-    <string name="id_photo_bp_calvaria_height">ارتفاع قمة الرأس</string>
-    <string name="id_photo_bp_hairline_height">خط الشعر</string>
     <string name="id_photo_bp_remove_white_hair">الشعر الأبيض</string>
     <string name="id_photo_bp_remove_burst_hair">الشعر المتطاير</string>
     <string name="id_photo_bp_teeth_white">تبييض الأسنان</string>
-    <string name="id_photo_bp_teeth_repair">إصلاح الأسنان</string>
-    <string name="id_photo_bp_ai_body_thin">نحت الجسم بالذكاء الاصطناعي</string>
-    <string name="id_photo_bp_body_thin">تنحيف الجسم</string>
-    <string name="id_photo_bp_head_small">تصغير الرأس</string>
-    <string name="id_photo_bp_neck_length">طول الرقبة</string>
-    <string name="id_photo_bp_neck_thin">تنحيف الرقبة</string>
-    <string name="id_photo_bp_arm_thin">تنحيف الذراعين</string>
-    <string name="id_photo_bp_waist_thin">تنحيف الخصر</string>
-    <string name="id_photo_bp_leg_thin">تنحيف الساقين</string>
-    <string name="id_photo_bp_leg_long">إطالة الساقين</string>
-    <string name="id_photo_bp_body_heighten">زيادة الطول</string>
     <string name="id_photo_bp_desc_face_smooth">كلما زادت القيمة زاد نعومة البشرة وترطيبها</string>
-    <string name="id_photo_bp_desc_face_smooth_gray">كلما زادت القيمة زاد توحيد سطوع البشرة</string>
-    <string name="id_photo_bp_desc_face_smooth_fine">كلما زادت القيمة زادت نعومة البشرة</string>
-    <string name="id_photo_bp_desc_face_smooth_new">كلما زادت القيمة زادت نعومة ملامح الوجه ونعومتها</string>
     <string name="id_photo_bp_desc_skin_white">كلما زادت القيمة زاد بياض البشرة</string>
-    <string name="id_photo_bp_desc_skin_bright">كلما زادت القيمة زاد إشراق البشرة</string>
     <string name="id_photo_bp_desc_skin_red">كلما زادت القيمة زاد تورد البشرة</string>
-    <string name="id_photo_bp_desc_skin_sharpen">كلما زادت القيمة زاد وضوح ملمس البشرة</string>
     <string name="id_photo_bp_desc_face_color_same">كلما زادت القيمة زاد توحيد لون بشرة الوجه</string>
-    <string name="id_photo_bp_desc_skin_prefer">القيمة السالبة أبرد والموجبة أدفأ</string>
-    <string name="id_photo_bp_desc_face_highlight">كلما زادت القيمة زاد إبراز الوجه</string>
-    <string name="id_photo_bp_desc_face_shadow">كلما زادت القيمة زاد عمق ظل الوجه</string>
+    <string name="id_photo_bp_desc_skin_prefer">ضبط درجة البشرة لتكون أكثر برودة أو دفئًا</string>
     <string name="id_photo_bp_desc_remove_face_flaw">كلما زادت القيمة زادت إزالة عيوب البشرة</string>
     <string name="id_photo_bp_desc_remove_dark_circles">كلما زادت القيمة خفّت الهالات السوداء</string>
-    <string name="id_photo_bp_desc_remove_eye_around_wrinkles">كلما زادت القيمة خفّت تجاعيد محيط العينين</string>
-    <string name="id_photo_bp_desc_remove_forehead_wrinkles">كلما زادت القيمة خفّت تجاعيد الجبهة</string>
     <string name="id_photo_bp_desc_remove_laugh_line">كلما زادت القيمة خفّت خطوط الابتسامة</string>
     <string name="id_photo_bp_desc_remove_neck_wrinkles">كلما زادت القيمة زادت إزالة تجاعيد الرقبة</string>
     <string name="id_photo_bp_desc_remove_double_chin">كلما زادت القيمة قلّ ظهور الذقن المزدوج</string>
-    <string name="id_photo_bp_desc_remove_lip_wrinkles">كلما زادت القيمة خفّت تجاعيد الشفاه</string>
     <string name="id_photo_bp_desc_remove_face_glossy">كلما زادت القيمة قلّ لمعان الدهون</string>
     <string name="id_photo_bp_desc_remove_face_moles">شغّله لإزالة شامات الوجه</string>
-    <string name="id_photo_bp_desc_face_small">كلما زادت القيمة صغر الوجه</string>
     <string name="id_photo_bp_desc_face_thin">كلما زادت القيمة زادت نحافة الوجه</string>
-    <string name="id_photo_bp_desc_face_v">كلما زادت القيمة زاد حدة خط V</string>
-    <string name="id_photo_bp_desc_jaw_width">كلما زادت القيمة زادت نحافة خط الفك</string>
-    <string name="id_photo_bp_desc_cheekbone_width">كلما زادت القيمة قلّ بروز الوجنتين</string>
-    <string name="id_photo_bp_desc_face_width">كلما زادت القيمة زاد اتساع الوجه</string>
-    <string name="id_photo_bp_desc_forehead_height">كلما زادت القيمة زاد ارتفاع الجبهة</string>
-    <string name="id_photo_bp_desc_chin_height">أعلى = ذقن أطول</string>
     <string name="id_photo_bp_desc_face_symmetry">أعلى = وجه أكثر تناسقًا</string>
-    <string name="id_photo_bp_desc_eyebrow_thickness">أعلى = حواجب أكثر كثافة</string>
-    <string name="id_photo_bp_desc_eyebrow_distance">أعلى = تباعد أوسع بين الحاجبين</string>
-    <string name="id_photo_bp_desc_eyebrow_height">أعلى = حواجب أعلى</string>
     <string name="id_photo_bp_desc_eye_scale">أعلى = عينان أكبر</string>
-    <string name="id_photo_bp_desc_eye_distance">أعلى = تباعد أوسع بين العينين</string>
-    <string name="id_photo_bp_desc_eye_angle">أعلى = زوايا عين أكثر ارتفاعًا</string>
-    <string name="id_photo_bp_desc_nose_scale">أعلى = أنف أكبر</string>
-    <string name="id_photo_bp_desc_nose_height">أعلى = أنف أطول</string>
-    <string name="id_photo_bp_desc_nose_bridge">أعلى = جسر أنف أعلى</string>
-    <string name="id_photo_bp_desc_nose_wing">أعلى = جانبا أنف أوسع</string>
-    <string name="id_photo_bp_desc_nose_tip">أعلى = طرف أنف أكبر</string>
-    <string name="id_photo_bp_desc_mouth_scale">أعلى = فم أكبر</string>
-    <string name="id_photo_bp_desc_mouth_width">أعلى = فم أوسع</string>
-    <string name="id_photo_bp_desc_mouth_position">أعلى = موضع فم أعلى</string>
     <string name="id_photo_bp_desc_shiny_eye">أعلى = عينان أكثر إشراقًا</string>
-    <string name="id_photo_bp_desc_remove_eye_streaks">أعلى = إزالة أقوى لعروق العين الحمراء</string>
     <string name="id_photo_bp_desc_fill_hair_part">أعلى = تعبئة أقوى لفرق الشعر</string>
-    <string name="id_photo_bp_desc_calvaria_height">أعلى = قمة رأس أعلى</string>
-    <string name="id_photo_bp_desc_hairline_height">أعلى = خط شعر أعلى</string>
     <string name="id_photo_bp_desc_remove_white_hair">أعلى = إزالة أقوى للشعر الأبيض</string>
     <string name="id_photo_bp_desc_remove_burst_hair">أعلى = إزالة أقوى للشعر المتطاير</string>
     <string name="id_photo_bp_desc_teeth_white">أعلى = أسنان أكثر بياضًا</string>
-    <string name="id_photo_bp_desc_teeth_repair">فعّلها لإصلاح عيوب الأسنان</string>
-    <string name="id_photo_bp_desc_ai_body_thin">أعلى = جسم أنحف (الذكاء الاصطناعي)</string>
-    <string name="id_photo_bp_desc_body_thin">أعلى = جسم أنحف</string>
-    <string name="id_photo_bp_desc_head_small">أعلى = رأس أصغر</string>
-    <string name="id_photo_bp_desc_neck_length">أعلى = رقبة أطول</string>
-    <string name="id_photo_bp_desc_neck_thin">أعلى = رقبة أنحف</string>
-    <string name="id_photo_bp_desc_arm_thin">أعلى = ذراعان أنحف</string>
-    <string name="id_photo_bp_desc_waist_thin">أعلى = خصر أنحف</string>
-    <string name="id_photo_bp_desc_leg_thin">أعلى = ساقان أنحف</string>
-    <string name="id_photo_bp_desc_leg_long">أعلى = ساقان أطول</string>
-    <string name="id_photo_bp_desc_body_heighten">أعلى = قامة أطول</string>
     <!-- 预置尺寸名称（按语言环境预置的当地规格） -->
     <string name="id_photo_preset_ar_4x6">صورة 4×6</string>
     <string name="id_photo_preset_ar_4x6_desc">صورة شائعة للهوية والتأشيرة في الخليج ومصر، 4 × 6 سم</string>
@@ -338,4 +249,33 @@
     <string name="id_photo_face_guide">دليل الوجه</string>
     <string name="id_photo_size_range_error">أدخل نطاقًا صالحًا: 50–4096 px / 5–300 mm</string>
     <string name="id_photo_local_cutout">قص محلي</string>
+
+    <!-- AI 生成式美化（光影/正装/眼镜/语义档位） -->
+    <string name="id_photo_beauty_group_studio">الإضاءة والزي</string>
+    <string name="id_photo_bp_attire">زي رسمي</string>
+    <string name="id_photo_bp_desc_attire">استبدال الملابس بزي رسمي متناسق</string>
+    <string name="id_photo_bp_choice_keep">الأصلي</string>
+    <string name="id_photo_bp_attire_dark_suit">بدلة داكنة</string>
+    <string name="id_photo_bp_attire_white_shirt">قميص أبيض</string>
+    <string name="id_photo_bp_attire_business_casual">زي عمل</string>
+    <string name="id_photo_bp_studio_lighting">إضاءة استوديو</string>
+    <string name="id_photo_bp_desc_studio_lighting">إعادة الإضاءة بشكل متوازن واحترافي</string>
+    <string name="id_photo_bp_lighting_soft_even">ناعمة متوازنة</string>
+    <string name="id_photo_bp_lighting_studio_dimensional">إضاءة استوديو</string>
+    <string name="id_photo_bp_glasses">النظارات</string>
+    <string name="id_photo_bp_desc_glasses">إزالة انعكاس العدسات أو إزالة النظارات</string>
+    <string name="id_photo_bp_glasses_remove_glare">إزالة الوهج</string>
+    <string name="id_photo_bp_glasses_remove_glasses">إزالة النظارات</string>
+    <string name="id_photo_bp_remove_wrinkles">الخطوط الدقيقة</string>
+    <string name="id_photo_bp_desc_remove_wrinkles">تخفيف تجاعيد العينين والجبهة</string>
+    <string name="id_photo_bp_posture_straighten">تعديل الوضعية</string>
+    <string name="id_photo_bp_desc_posture_straighten">موازنة ميل الرأس والكتفين بلطف</string>
+    <string name="id_photo_bp_eye_gaze_center">توجيه النظر</string>
+    <string name="id_photo_bp_desc_eye_gaze_center">توجيه النظر بشكل طبيعي نحو الكاميرا</string>
+    <string name="id_photo_bp_level_off">إيقاف</string>
+    <string name="id_photo_bp_level_subtle">خفيف</string>
+    <string name="id_photo_bp_level_moderate">متوسط</string>
+    <string name="id_photo_bp_level_strong">قوي</string>
+    <string name="id_photo_bp_tone_cool">بارد</string>
+    <string name="id_photo_bp_tone_warm">دافئ</string>
 </resources>

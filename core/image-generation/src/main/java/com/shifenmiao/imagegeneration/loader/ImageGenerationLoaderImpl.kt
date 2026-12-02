@@ -82,11 +82,23 @@ class ImageGenerationLoaderImpl private constructor(
         request: ImageGenerationRequest,
         forceRefresh: Boolean,
     ): Result<CachedGeneratedImage> {
+        val config = manager.getActiveConfig()
+            ?: return Result.failure(IllegalStateException("No active image provider config"))
+        return loadWithConfig(
+            config = config,
+            request = request,
+            forceRefresh = forceRefresh,
+        )
+    }
+
+    override suspend fun loadWithConfig(
+        config: ImageProviderConfig,
+        request: ImageGenerationRequest,
+        forceRefresh: Boolean,
+    ): Result<CachedGeneratedImage> {
         if (request.prompt.isBlank()) {
             return Result.failure(IllegalArgumentException("prompt must not be blank"))
         }
-        val config = manager.getActiveConfig()
-            ?: return Result.failure(IllegalStateException("No active image provider config"))
         val cacheKey = createCacheKey(config, request)
         val mutex = keyLocksGuard.withLock { keyLocks.getOrPut(cacheKey, ::Mutex) }
         return try {

@@ -21,6 +21,8 @@ package com.wanbaohe.idphoto.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,68 +40,78 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.model.imageprocess.RetouchParams
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.wanbaohe.idphoto.R
+import com.wanbaohe.idphoto.domain.BeautyControl
 import com.wanbaohe.idphoto.domain.BeautyParamGroup
 import com.wanbaohe.idphoto.domain.BeautyParamSpec
-import java.util.Locale
-import kotlin.math.roundToInt
-
-/** 单项步进调节的步长 */
-private const val DRAFT_STEP = 0.1f
+import com.wanbaohe.idphoto.domain.IdPhotoBeautyParams
 
 /**
  * 美化参数分组面板：
- * 卡片自适应内容宽高，避免标题截断与底部步进控件被裁切。
+ * 支持离散强度（关闭/轻度/适中/明显）、双向调节（冷/暖）、开关以及单选枚举（换正装/棚拍打光/眼镜处理）。
  */
 @Composable
 fun BeautyGroupPanel(
     group: BeautyParamGroup,
-    draft: RetouchParams,
+    draft: IdPhotoBeautyParams,
     isProcessing: Boolean,
-    onValueChange: (BeautyParamSpec, Float?) -> Unit,
-    modifier: Modifier = Modifier
+    onLevelChange: (BeautyParamSpec, Int) -> Unit,
+    onSwitchChange: (BeautyParamSpec, Boolean) -> Unit,
+    onChoiceChange: (BeautyParamSpec, String?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items(
             items = group.specs,
             key = { it.key },
-            contentType = { if (it.isSwitch) "beauty_switch" else "beauty_stepper" },
+            contentType = { it.control::class.simpleName ?: "beauty_item" },
         ) { spec ->
             BeautyParamCard(
                 spec = spec,
-                value = draft[spec.key],
+                draft = draft,
                 enabled = !isProcessing,
-                onValueChange = { onValueChange(spec, it) }
+                onLevelChange = { onLevelChange(spec, it) },
+                onSwitchChange = { onSwitchChange(spec, it) },
+                onChoiceChange = { onChoiceChange(spec, it) },
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BeautyParamCard(
     spec: BeautyParamSpec,
-    value: Float?,
+    draft: IdPhotoBeautyParams,
     enabled: Boolean,
-    onValueChange: (Float?) -> Unit
+    onLevelChange: (Int) -> Unit,
+    onSwitchChange: (Boolean) -> Unit,
+    onChoiceChange: (String?) -> Unit,
 ) {
+    val cardWidthModifier = when (spec.control) {
+        is BeautyControl.SingleChoice -> Modifier.widthIn(min = 216.dp, max = 300.dp)
+        else -> Modifier.widthIn(min = 180.dp, max = 236.dp)
+    }
+
     GlassSurface(
-        modifier = Modifier.widthIn(min = 180.dp, max = 236.dp),
-        shape = MaterialTheme.shapes.medium
+        modifier = cardWidthModifier,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Text(
                 text = stringResource(spec.labelRes),
@@ -111,82 +123,146 @@ private fun BeautyParamCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (spec.isSwitch) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    GlassSwitch(
-                        checked = value == 1f,
-                        onCheckedChange = { onValueChange(if (it) 1f else null) },
-                        enabled = enabled
+            when (val control = spec.control) {
+                BeautyControl.Switch -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        GlassSwitch(
+                            checked = draft.isEnabled(spec.key),
+                            onCheckedChange = onSwitchChange,
+                            enabled = enabled,
+                        )
+                    }
+                }
+
+                BeautyControl.Intensity -> {
+                    val level = draft.level(spec.key).coerceIn(
+                        IdPhotoBeautyParams.LEVEL_OFF,
+                        IdPhotoBeautyParams.LEVEL_STRONG,
+                    )
+                    val label = stringResource(
+                        when (level) {
+                            IdPhotoBeautyParams.LEVEL_SUBTLE -> R.string.id_photo_bp_level_subtle
+                            IdPhotoBeautyParams.LEVEL_MODERATE -> R.string.id_photo_bp_level_moderate
+                            IdPhotoBeautyParams.LEVEL_STRONG -> R.string.id_photo_bp_level_strong
+                            else -> R.string.id_photo_bp_level_off
+                        }
+                    )
+                    DiscreteStepperRow(
+                        value = level,
+                        min = IdPhotoBeautyParams.LEVEL_OFF,
+                        max = IdPhotoBeautyParams.LEVEL_STRONG,
+                        label = label,
+                        isActive = level != IdPhotoBeautyParams.LEVEL_OFF,
+                        enabled = enabled,
+                        onValueChange = onLevelChange,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
-            } else {
-                StepperRow(
-                    value = value ?: 0f,
-                    min = spec.min,
-                    max = spec.max,
-                    enabled = enabled,
-                    onValueChange = onValueChange,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+
+                is BeautyControl.Bipolar -> {
+                    val level = draft.level(spec.key).coerceIn(
+                        IdPhotoBeautyParams.TONE_COOL,
+                        IdPhotoBeautyParams.TONE_WARM,
+                    )
+                    val label = stringResource(
+                        when {
+                            level < 0 -> control.negativeLabelRes
+                            level > 0 -> control.positiveLabelRes
+                            else -> control.neutralLabelRes
+                        }
+                    )
+                    DiscreteStepperRow(
+                        value = level,
+                        min = IdPhotoBeautyParams.TONE_COOL,
+                        max = IdPhotoBeautyParams.TONE_WARM,
+                        label = label,
+                        isActive = level != IdPhotoBeautyParams.TONE_NEUTRAL,
+                        enabled = enabled,
+                        onValueChange = onLevelChange,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+
+                is BeautyControl.SingleChoice -> {
+                    val selectedId = draft.choice(spec.key)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                    ) {
+                        control.options.forEach { option ->
+                            GlassFilterChip(
+                                selected = selectedId == option.id,
+                                onClick = { onChoiceChange(option.id) },
+                                enabled = enabled,
+                                label = {
+                                    Text(
+                                        text = stringResource(option.labelRes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StepperRow(
-    value: Float,
-    min: Float,
-    max: Float,
+private fun DiscreteStepperRow(
+    value: Int,
+    min: Int,
+    max: Int,
+    label: String,
+    isActive: Boolean,
     enabled: Boolean,
-    onValueChange: (Float?) -> Unit,
-    modifier: Modifier = Modifier
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    fun stepped(delta: Float) {
-        val next = ((value + delta) * 100).roundToInt() / 100f
-        onValueChange(if (next == 0f) null else next.coerceIn(min, max))
-    }
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         GlassTonalIconButton(
-            onClick = { stepped(-DRAFT_STEP) },
+            onClick = { onValueChange((value - 1).coerceIn(min, max)) },
             enabled = enabled && value > min,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(28.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineMinus,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(14.dp),
             )
         }
         Text(
-            text = String.format(Locale.US, "%.1f", value),
+            text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
-            color = if (value == 0f) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
+            color = if (isActive) {
                 MaterialTheme.colorScheme.onPrimaryContainer
-            }
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
         GlassTonalIconButton(
-            onClick = { stepped(DRAFT_STEP) },
+            onClick = { onValueChange((value + 1).coerceIn(min, max)) },
             enabled = enabled && value < max,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(28.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.Add,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(14.dp),
             )
         }
     }

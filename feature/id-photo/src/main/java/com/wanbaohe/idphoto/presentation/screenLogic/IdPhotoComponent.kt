@@ -34,7 +34,6 @@ import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.imageprocess.ImageProcessOp
-import com.shifenmiao.model.imageprocess.RetouchParams
 import com.shifenmiao.network.repository.BaiduImageProcessRepository
 import com.smarttoolfactory.cropper.model.AspectRatio
 import com.smarttoolfactory.cropper.model.OutlineType
@@ -58,8 +57,10 @@ import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.idphoto.R
 import com.wanbaohe.idphoto.domain.BeautyParamSpec
 import com.wanbaohe.idphoto.domain.IdPhotoBackground
+import com.wanbaohe.idphoto.domain.IdPhotoBeautyParams
 import com.wanbaohe.idphoto.domain.IdPhotoExportConfig
 import com.wanbaohe.idphoto.domain.IdPhotoSize
+import com.wanbaohe.idphoto.service.IdPhotoBeautyService
 import com.wanbaohe.idphoto.service.toDomain
 import com.wanbaohe.idphoto.service.toSpec
 import com.wanbaohe.interfaces.idphoto.IdPhotoService
@@ -91,6 +92,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
     @Assisted val initialUris: List<Uri>?,
     @Assisted val initialPresetId: String?,
     private val idPhotoService: IdPhotoService,
+    private val idPhotoBeautyService: IdPhotoBeautyService,
     private val localCutoutService: LocalCutoutService,
     private val fileController: FileController,
     private val imageCompressor: ImageCompressor<Bitmap>,
@@ -221,12 +223,12 @@ class IdPhotoComponent @AssistedInject internal constructor(
     private val segmentForegroundCache = IdentityHashMap<Bitmap, Bitmap>()
 
     /** 当前美化参数,空表示未美化 */
-    private val _beautyParams: MutableState<RetouchParams> = mutableStateOf(RetouchParams.EMPTY)
-    val beautyParams: RetouchParams by _beautyParams
+    private val _beautyParams: MutableState<IdPhotoBeautyParams> = mutableStateOf(IdPhotoBeautyParams.EMPTY)
+    val beautyParams: IdPhotoBeautyParams by _beautyParams
 
-    /** 编辑中的美化参数草稿:分组 tab 里的加减只改草稿,「应用」才发起修图调用 */
-    private val _beautyDraft: MutableState<RetouchParams> = mutableStateOf(RetouchParams.EMPTY)
-    val beautyDraft: RetouchParams by _beautyDraft
+    /** 编辑中的美化参数草稿:分组 tab 里的调节只改草稿,「应用」才发起生成式图片编辑调用 */
+    private val _beautyDraft: MutableState<IdPhotoBeautyParams> = mutableStateOf(IdPhotoBeautyParams.EMPTY)
+    val beautyDraft: IdPhotoBeautyParams by _beautyDraft
 
     /** AI 美化进行中 */
     private val _isBeautifying: MutableState<Boolean> = mutableStateOf(false)
@@ -298,19 +300,19 @@ class IdPhotoComponent @AssistedInject internal constructor(
         }
     }
 
-    fun setBeautyDraftValue(spec: BeautyParamSpec, value: Float?) {
-        var draft = _beautyDraft.value.withValue(spec.key, value)
-        if (value == null) {
-            spec.companions.keys.forEach { draft = draft.withValue(it, null) }
-        } else {
-            spec.companions.forEach { (key, companionValue) ->
-                draft = draft.withValue(key, companionValue)
-            }
-        }
-        _beautyDraft.update { draft }
+    fun setBeautyDraftLevel(spec: BeautyParamSpec, level: Int) {
+        _beautyDraft.update { it.withLevel(spec.key, level) }
     }
 
-    fun setBeautyDraft(params: RetouchParams) {
+    fun setBeautyDraftSwitch(spec: BeautyParamSpec, enabled: Boolean) {
+        _beautyDraft.update { it.withSwitch(spec.key, enabled) }
+    }
+
+    fun setBeautyDraftChoice(spec: BeautyParamSpec, choiceId: String?) {
+        _beautyDraft.update { it.withChoice(spec.key, choiceId) }
+    }
+
+    fun setBeautyDraft(params: IdPhotoBeautyParams) {
         _beautyDraft.update { params }
     }
 
@@ -318,15 +320,18 @@ class IdPhotoComponent @AssistedInject internal constructor(
         _beautyDraft.update { _beautyParams.value }
     }
 
-    fun applyBeauty(params: RetouchParams) {
+    /** 当前美颜编辑路由是否需要走平台代理计费（用户自备 API Key 直连免登录与积分） */
+    fun beautyRequiresProxyPoints(): Boolean = idPhotoBeautyService.requiresProxyPoints()
+
+    fun applyBeauty(params: IdPhotoBeautyParams) {
         val origin = originBitmap ?: return
         beautyJob?.cancel()
         beautyJob = componentScope.launch {
             _isBeautifying.update { true }
             try {
-                val result = imageProcessRepository.retouch(origin, params)
-                val bitmap = result.getOrNull()
-                if (bitmap == null) {
+                val result = idPhotoBeautyService.beautify(origin, params)
+                val editResult = result.getOrNull()
+                if (editResult == null) {
                     val failure = result.exceptionOrNull()
                     if (failure is CancellationException) throw failure
                     AppToastHost.showFailureToast(
@@ -335,15 +340,17 @@ class IdPhotoComponent @AssistedInject internal constructor(
                     )
                     return@launch
                 }
-                beautifiedBitmap = bitmap
+                beautifiedBitmap = editResult.bitmap
                 _beautyParams.update { params }
                 _beautyDraft.update { params }
                 _hasUserEdits.update { true }
                 registerChanges()
-                consumeAiPoints(AppContext.getContext().getString(R.string.id_photo_beauty))
+                if (editResult.isProxyRoute && !editResult.fromCache) {
+                    consumeAiPoints(AppContext.getContext().getString(R.string.id_photo_beauty))
+                }
                 if (!currentBackground.isOriginal) {
                     recomposePreview()
-                    launchSegment(bitmap, chargePoints = false)
+                    launchSegment(editResult.bitmap, chargePoints = false)
                 } else {
                     recomposePreview()
                 }
@@ -356,8 +363,8 @@ class IdPhotoComponent @AssistedInject internal constructor(
     fun restoreBeauty() {
         if (_isBeautifying.value) return
         beautifiedBitmap = null
-        _beautyParams.update { RetouchParams.EMPTY }
-        _beautyDraft.update { RetouchParams.EMPTY }
+        _beautyParams.update { IdPhotoBeautyParams.EMPTY }
+        _beautyDraft.update { IdPhotoBeautyParams.EMPTY }
         _isComparingOriginal.update { false }
         _hasUserEdits.update { true }
         registerChanges()
@@ -476,8 +483,8 @@ class IdPhotoComponent @AssistedInject internal constructor(
         originBitmap = null
         beautifiedBitmap = null
         segmentForegroundCache.clear()
-        _beautyParams.update { RetouchParams.EMPTY }
-        _beautyDraft.update { RetouchParams.EMPTY }
+        _beautyParams.update { IdPhotoBeautyParams.EMPTY }
+        _beautyDraft.update { IdPhotoBeautyParams.EMPTY }
         _isComparingOriginal.update { false }
     }
 

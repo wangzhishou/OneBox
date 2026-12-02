@@ -666,15 +666,17 @@ fun IdPhotoScreen(
                                         GlassTonalButton(
                                             onClick = {
                                                 val draft = component.beautyDraft
-                                                if (draft.isEmpty()) {
-                                                    component.restoreBeauty()
-                                                } else {
-                                                    ActionUtils.ensureLoginAndCheckPoints(
-                                                        source = AI_POINTS_SOURCE,
-                                                        point = aiImageProcessPointsCost(),
-                                                    ) {
-                                                        component.applyBeauty(draft)
+                                                when {
+                                                    draft.isEmpty() -> component.restoreBeauty()
+                                                    component.beautyRequiresProxyPoints() -> {
+                                                        ActionUtils.ensureLoginAndCheckPoints(
+                                                            source = AI_POINTS_SOURCE,
+                                                            point = aiImageProcessPointsCost(),
+                                                        ) {
+                                                            component.applyBeauty(draft)
+                                                        }
                                                     }
+                                                    else -> component.applyBeauty(draft)
                                                 }
                                             },
                                             enabled = !isAiProcessing,
@@ -786,7 +788,11 @@ fun IdPhotoScreen(
                                             BeautyPanel(
                                                 beautyDraft = component.beautyDraft,
                                                 isProcessing = isAiProcessing,
-                                                pointsCost = aiImageProcessPointsCost(),
+                                                pointsCost = if (component.beautyRequiresProxyPoints()) {
+                                                    aiImageProcessPointsCost()
+                                                } else {
+                                                    null
+                                                },
                                                 onLevelSelected = { level ->
                                                     component.setBeautyDraft(level.params)
                                                 },
@@ -799,7 +805,9 @@ fun IdPhotoScreen(
                                                     group = group,
                                                     draft = component.beautyDraft,
                                                     isProcessing = isAiProcessing,
-                                                    onValueChange = component::setBeautyDraftValue,
+                                                    onLevelChange = component::setBeautyDraftLevel,
+                                                    onSwitchChange = component::setBeautyDraftSwitch,
+                                                    onChoiceChange = component::setBeautyDraftChoice,
                                                     modifier = Modifier.fillMaxWidth(),
                                                 )
                                             }
