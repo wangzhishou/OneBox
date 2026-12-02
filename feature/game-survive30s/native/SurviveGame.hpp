@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game-survive30s/native/SurviveComponents.hpp"
+#include "SurviveComponents.hpp"
 #include "onebox/core/Game.hpp"
 
 namespace onebox::survive30s {

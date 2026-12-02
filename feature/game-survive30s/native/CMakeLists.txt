@@ -1,6 +1,6 @@
 add_library(onebox_game_survive30s OBJECT
-    SurviveGame.cpp
-    SurviveSystems.cpp
+        SurviveGame.cpp
+        SurviveSystems.cpp
 )
 
 target_include_directories(onebox_game_survive30s PUBLIC ${ONEBOX_PROJECT_ROOT})

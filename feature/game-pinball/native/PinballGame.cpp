@@ -1,4 +1,4 @@
-#include "game-pinball/native/PinballGame.hpp"
+#include "PinballGame.hpp"
 
 #include <algorithm>
 #include <array>
@@ -7,7 +7,7 @@
 #include <memory>
 #include <string_view>
 
-#include "game-pinball/native/PinballSystems.hpp"
+#include "PinballSystems.hpp"
 #include "onebox/core/EngineContext.hpp"
 
 namespace onebox::pinball {

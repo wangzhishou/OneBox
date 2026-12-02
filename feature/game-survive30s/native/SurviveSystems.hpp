@@ -1,7 +1,7 @@
 #pragma once
 
 #include "onebox/core/EngineContext.hpp"
-#include "game-survive30s/native/SurviveComponents.hpp"
+#include "SurviveComponents.hpp"
 
 namespace onebox::survive30s {
 

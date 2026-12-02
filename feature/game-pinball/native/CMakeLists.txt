@@ -1,6 +1,6 @@
 add_library(onebox_game_pinball OBJECT
-    PinballGame.cpp
-    PinballSystems.cpp
+        PinballGame.cpp
+        PinballSystems.cpp
 )
 
 target_include_directories(onebox_game_pinball PUBLIC ${ONEBOX_PROJECT_ROOT})

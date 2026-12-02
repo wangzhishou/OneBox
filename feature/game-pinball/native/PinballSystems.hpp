@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game-pinball/native/PinballComponents.hpp"
+#include "PinballComponents.hpp"
 #include "onebox/core/EngineContext.hpp"
 
 namespace onebox::pinball {

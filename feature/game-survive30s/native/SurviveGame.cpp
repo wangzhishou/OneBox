@@ -1,11 +1,11 @@
-#include "game-survive30s/native/SurviveGame.hpp"
+#include "SurviveGame.hpp"
 
 #include <algorithm>
 #include <cstring>
 #include <memory>
 #include <random>
 
-#include "game-survive30s/native/SurviveSystems.hpp"
+#include "SurviveSystems.hpp"
 #include "onebox/core/EngineContext.hpp"
 
 namespace onebox::survive30s {

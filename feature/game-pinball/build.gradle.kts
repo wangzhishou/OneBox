@@ -14,6 +14,6 @@ plugins {
 android.namespace = "com.wanbaohe.pinball"
 
 dependencies {
-    api(projects.engineAndroid)
+    api(projects.feature.engineAndroid)
     api(projects.feature.common)
 }

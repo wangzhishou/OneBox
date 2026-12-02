@@ -1,4 +1,4 @@
-#include "game-pinball/native/PinballSystems.hpp"
+#include "PinballSystems.hpp"
 
 #include <algorithm>
 #include <array>

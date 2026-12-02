@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(onebox_engine_android LANGUAGES CXX)
 
-get_filename_component(ONEBOX_PROJECT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+get_filename_component(ONEBOX_PROJECT_ROOT "../../../../.." ABSOLUTE)
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/engine-core" "${CMAKE_BINARY_DIR}/engine-core")
 
 file(GLOB ONEBOX_GAME_MANIFESTS CONFIGURE_DEPENDS "${ONEBOX_PROJECT_ROOT}/game-*/native/CMakeLists.txt")
@@ -17,9 +17,9 @@ find_package(oboe REQUIRED CONFIG)
 find_package(games-frame-pacing REQUIRED CONFIG)
 
 add_library(onebox_engine SHARED
-    EngineAndroid.cpp
-    GlRenderer.cpp
-    OboeAudio.cpp
+        EngineAndroid.cpp
+        GlRenderer.cpp
+        OboeAudio.cpp
 )
 
 target_include_directories(onebox_engine PRIVATE ${ONEBOX_PROJECT_ROOT})

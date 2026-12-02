@@ -1,4 +1,4 @@
-#include "game-survive30s/native/SurviveSystems.hpp"
+#include "SurviveSystems.hpp"
 
 #include <algorithm>
 #include <array>
