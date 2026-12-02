@@ -495,7 +495,7 @@
     <string name="local_models_import_section">从文件导入</string>
     <string name="local_models_import_supporting">从存储中选择 .litertlm 模型文件，拷贝到本地模型目录。</string>
     <string name="local_models_import_button">选择模型文件</string>
-    <string name="local_models_empty">还没有模型，从上方下载或导入一个文件吧。</string>
+    <string name="local_models_empty">还没有模型，可从上方导入文件，或从下方下载推荐模型。</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">阿里出品的小参数多语言聊天模型，中端机型也能流畅运行。</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -533,4 +533,12 @@
     <string name="tts_voice_trait_zh_male">中文男</string>
     <string name="tts_voice_trait_en_female">英文女</string>
     <string name="tts_voice_trait_en_male">英文男</string>
+    <string name="ai_working_model_status_local">当前链路：端侧离线可用</string>
+    <string name="ai_engine_manage_action">管理</string>
+    <string name="local_models_import_invalid_format">仅支持导入 .litertlm 格式的模型文件</string>
+    <string name="local_models_import_insufficient_space">本机存储空间不足，无法导入该模型</string>
+    <string name="local_models_import_activate_message">「%1$s」已导入并登记到本地模型，是否立即设为默认对话模型？</string>
+    <string name="local_models_role_chat">对话</string>
+    <string name="local_models_role_translation">翻译</string>
+    <string name="local_models_role_cutout">抠图</string>
 </resources>

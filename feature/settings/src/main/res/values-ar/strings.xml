@@ -421,7 +421,7 @@
     <string name="local_models_import_section">استيراد من ملف</string>
     <string name="local_models_import_supporting">اختر ملف نموذج بامتداد .litertlm من التخزين لنسخه إلى دليل النماذج على الجهاز.</string>
     <string name="local_models_import_button">اختيار ملف نموذج</string>
-    <string name="local_models_empty">لا توجد نماذج بعد. نزّل أحدها من الأعلى أو استورد ملفاً.</string>
+    <string name="local_models_empty">لا توجد نماذج بعد. استورد ملفًا من الأعلى أو نزّل نموذجًا موصى به من الأسفل.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">نموذج دردشة مدمج متعدد اللغات من علي بابا. سريع حتى على الهواتف المتوسطة.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -486,4 +486,12 @@
     <string name="tts_voice_trait_zh_male">صينية، ذكر</string>
     <string name="tts_voice_trait_en_female">إنجليزية، أنثى</string>
     <string name="tts_voice_trait_en_male">إنجليزية، ذكر</string>
+    <string name="ai_working_model_status_local">المسار الحالي: محلي على الجهاز (دون اتصال)</string>
+    <string name="ai_engine_manage_action">إدارة</string>
+    <string name="local_models_import_invalid_format">يتم دعم ملفات النماذج بصيغة .litertlm فقط</string>
+    <string name="local_models_import_insufficient_space">لا توجد مساحة تخزين كافية لاستيراد هذا النموذج</string>
+    <string name="local_models_import_activate_message">تم استيراد \"%1$s\". هل تريد تعيينه كنموذج الدردشة الافتراضي الآن؟</string>
+    <string name="local_models_role_chat">دردشة</string>
+    <string name="local_models_role_translation">ترجمة</string>
+    <string name="local_models_role_cutout">قص</string>
 </resources>

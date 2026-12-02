@@ -425,7 +425,7 @@
     <string name="local_models_import_section">Nhập từ tệp</string>
     <string name="local_models_import_supporting">Chọn tệp mô hình .litertlm từ bộ nhớ, sao chép vào thư mục mô hình cục bộ.</string>
     <string name="local_models_import_button">Chọn tệp mô hình</string>
-    <string name="local_models_empty">Chưa có mô hình, hãy tải xuống hoặc nhập một tệp từ phía trên.</string>
+    <string name="local_models_empty">Chưa có mô hình nào. Nhập tệp ở trên hoặc tải mô hình đề xuất ở dưới.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Mô hình trò chuyện đa ngôn ngữ tham số nhỏ của Alibaba, máy tầm trung cũng chạy mượt.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -486,4 +486,12 @@
     <string name="tts_voice_trait_zh_male">Tiếng Trung, nam</string>
     <string name="tts_voice_trait_en_female">Tiếng Anh, nữ</string>
     <string name="tts_voice_trait_en_male">Tiếng Anh, nam</string>
+    <string name="ai_working_model_status_local">Kết nối hiện tại: trên thiết bị (ngoại tuyến)</string>
+    <string name="ai_engine_manage_action">Quản lý</string>
+    <string name="local_models_import_invalid_format">Chỉ hỗ trợ nhập tệp mô hình .litertlm</string>
+    <string name="local_models_import_insufficient_space">Không đủ dung lượng lưu trữ để nhập mô hình này</string>
+    <string name="local_models_import_activate_message">Đã nhập \"%1$s\". Đặt làm mô hình trò chuyện mặc định ngay bây giờ?</string>
+    <string name="local_models_role_chat">Trò chuyện</string>
+    <string name="local_models_role_translation">Dịch</string>
+    <string name="local_models_role_cutout">Tách nền</string>
 </resources>

@@ -423,7 +423,7 @@
     <string name="local_models_import_section">फ़ाइल से आयात करें</string>
     <string name="local_models_import_supporting">स्टोरेज से .litertlm मॉडल फ़ाइल चुनें ताकि यह डिवाइस के मॉडल फ़ोल्डर में कॉपी हो जाए।</string>
     <string name="local_models_import_button">मॉडल फ़ाइल चुनें</string>
-    <string name="local_models_empty">अभी कोई मॉडल नहीं। ऊपर से एक डाउनलोड करें या फ़ाइल आयात करें।</string>
+    <string name="local_models_empty">अभी कोई मॉडल नहीं है। ऊपर से फ़ाइल आयात करें या नीचे से अनुशंसित मॉडल डाउनलोड करें।</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba का छोटा बहुभाषी चैट मॉडल। मध्यम दर्जे के फ़ोन पर भी तेज़।</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">चीनी, पुरुष</string>
     <string name="tts_voice_trait_en_female">अंग्रेज़ी, महिला</string>
     <string name="tts_voice_trait_en_male">अंग्रेज़ी, पुरुष</string>
+    <string name="ai_working_model_status_local">वर्तमान मार्ग: डिवाइस पर ऑफ़लाइन उपलब्ध</string>
+    <string name="ai_engine_manage_action">प्रबंधित करें</string>
+    <string name="local_models_import_invalid_format">केवल .litertlm मॉडल फ़ाइलें समर्थित हैं</string>
+    <string name="local_models_import_insufficient_space">इस मॉडल को आयात करने के लिए पर्याप्त स्टोरेज स्थान नहीं है</string>
+    <string name="local_models_import_activate_message">\"%1$s\" आयात हो गया है। क्या इसे अभी डिफ़ॉल्ट चैट मॉडल के रूप में सेट करें?</string>
+    <string name="local_models_role_chat">चैट</string>
+    <string name="local_models_role_translation">अनुवाद</string>
+    <string name="local_models_role_cutout">कटआउट</string>
 </resources>

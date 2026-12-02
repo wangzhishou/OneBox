@@ -2257,4 +2257,5 @@
     <string name="robot_quick_clipboard">Pano</string>
     <string name="robot_hidden_toast">Asistan gizlendi. Yapay Zeka Asistanı ayarlarından tekrar açabilirsiniz.</string>
     <string name="robot_clip_empty_toast">Panoda okunabilir metin yok</string>
+    <string name="ai_model_tag_local">Yerel</string>
 </resources>

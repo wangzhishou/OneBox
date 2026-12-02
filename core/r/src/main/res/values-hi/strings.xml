@@ -2257,4 +2257,5 @@
     <string name="robot_quick_clipboard">क्लिपबोर्ड</string>
     <string name="robot_hidden_toast">सहायक छिपाया गया। AI सहायक सेटिंग्स से फिर चालू करें।</string>
     <string name="robot_clip_empty_toast">क्लिपबोर्ड में कोई पठनीय टेक्स्ट नहीं है</string>
+    <string name="ai_model_tag_local">लोकल</string>
 </resources>

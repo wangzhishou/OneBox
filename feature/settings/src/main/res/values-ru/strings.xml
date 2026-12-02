@@ -423,7 +423,7 @@
     <string name="local_models_import_section">Импорт из файла</string>
     <string name="local_models_import_supporting">Выберите файл модели .litertlm в хранилище, чтобы скопировать его в папку моделей на устройстве.</string>
     <string name="local_models_import_button">Выбрать файл модели</string>
-    <string name="local_models_empty">Моделей пока нет. Скачайте одну выше или импортируйте файл.</string>
+    <string name="local_models_empty">Моделей пока нет. Импортируйте файл выше или загрузите рекомендуемую модель ниже.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Компактная многоязычная модель чата от Alibaba. Быстрая даже на телефонах среднего класса.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">Китайский, мужской</string>
     <string name="tts_voice_trait_en_female">Английский, женский</string>
     <string name="tts_voice_trait_en_male">Английский, мужской</string>
+    <string name="ai_working_model_status_local">Текущий маршрут: локально на устройстве (офлайн)</string>
+    <string name="ai_engine_manage_action">Управление</string>
+    <string name="local_models_import_invalid_format">Поддерживаются только файлы моделей .litertlm</string>
+    <string name="local_models_import_insufficient_space">Недостаточно свободного места для импорта этой модели</string>
+    <string name="local_models_import_activate_message">Модель «%1$s» импортирована. Сделать её основной моделью для чата сейчас?</string>
+    <string name="local_models_role_chat">Чат</string>
+    <string name="local_models_role_translation">Перевод</string>
+    <string name="local_models_role_cutout">Вырезание</string>
 </resources>

@@ -22,6 +22,9 @@ package com.shifenmiao.ai.request
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -32,6 +35,8 @@ import kotlinx.coroutines.flow.flow
  */
 @Singleton
 class UnsupportedLocalLlmRuntime @Inject constructor() : LocalLlmRuntime {
+
+    override val loadedModelId: StateFlow<String?> = MutableStateFlow<String?>(null).asStateFlow()
 
     override suspend fun prepare(model: LocalLlmModelSpec): LocalLlmPrepareResult =
         LocalLlmPrepareResult.Failure(

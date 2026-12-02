@@ -88,28 +88,46 @@ data class AiEngineEntity(
      */
     fun toAiEngine(model: AiModel? = null): AiEngine {
         val provider = getProviderByName(name)
-        val defaultEngine = AiEngine.builtInEngine(provider)
         val normalizedProtocol = AiRequestProtocol.fromValue(requestProtocol)
+        val isLocalOnDevice = normalizedProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
+        val defaultEngine = if (isLocalOnDevice) null else AiEngine.builtInEngine(provider)
         val resolvedModel = model
             ?.takeIf { it.engineName.equals(name, ignoreCase = true) }
             ?.takeIf { selectedModelName.isBlank() || it.name == selectedModelName }
-            ?: AiModel.getDefaultModelForProvider(provider).copy(engineName = name)
+            ?: if (isLocalOnDevice) {
+                AiModel(
+                    name = selectedModelName,
+                    title = selectedModelName,
+                    provider = AiProvider.Local,
+                    engineName = name,
+                    canEdit = true,
+                    free = true,
+                    supportToolCalls = false,
+                    contextWindowTokens = 4096,
+                )
+            } else {
+                AiModel.getDefaultModelForProvider(provider).copy(engineName = name)
+            }
 
         return AiEngine(
             name = name,
-            title = title.ifEmpty { defaultEngine.title },
-            description = description.ifEmpty { defaultEngine.description },
-            requestUrl = requestUrl.ifEmpty { defaultEngine.requestUrl },
-            requestPath = requestPath.ifEmpty { defaultEngine.requestPath },
-            proxyUrl = proxyUrl,
-            proxyPath = proxyPath,
-            authorizationCode = normalizeAuthorizationCode(authorizationCode)
-                .ifEmpty { normalizeAuthorizationCode(defaultEngine.authorizationCode) },
+            title = title.ifEmpty { defaultEngine?.title ?: name },
+            description = description.ifEmpty { defaultEngine?.description.orEmpty() },
+            requestUrl = if (isLocalOnDevice) "" else requestUrl.ifEmpty { defaultEngine?.requestUrl.orEmpty() },
+            requestPath = if (isLocalOnDevice) "" else requestPath.ifEmpty { defaultEngine?.requestPath.orEmpty() },
+            proxyUrl = if (isLocalOnDevice) "" else proxyUrl,
+            proxyPath = if (isLocalOnDevice) "" else proxyPath,
+            authorizationCode = if (isLocalOnDevice) {
+                ""
+            } else {
+                normalizeAuthorizationCode(authorizationCode)
+                    .ifEmpty { normalizeAuthorizationCode(defaultEngine?.authorizationCode) }
+            },
             model = resolvedModel,
             requestProtocol = normalizedProtocol,
             authType = AuthType.resolve(authType, normalizedProtocol),
             stream = stream,
-            isUrlError = isUrlError,
+            isUrlError = if (isLocalOnDevice) false else isUrlError,
             isDetestPassed = isDetestPassed,
             apiCanSet = apiCanSet,
             iconName = iconName,

@@ -2257,4 +2257,5 @@
     <string name="robot_quick_clipboard">Clipboard</string>
     <string name="robot_hidden_toast">Nakatago ang assistant. I-enable muli sa mga setting ng AI Assistant.</string>
     <string name="robot_clip_empty_toast">Walang mababasang teksto sa clipboard</string>
+    <string name="ai_model_tag_local">Lokal</string>
 </resources>

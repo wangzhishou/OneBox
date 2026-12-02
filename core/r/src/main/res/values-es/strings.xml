@@ -2258,4 +2258,5 @@
     <string name="robot_quick_clipboard">Portapapeles</string>
     <string name="robot_hidden_toast">Asistente oculto. Vuelve a activarlo en ajustes de Asistente IA.</string>
     <string name="robot_clip_empty_toast">No hay texto legible en el portapapeles</string>
+    <string name="ai_model_tag_local">Local</string>
 </resources>

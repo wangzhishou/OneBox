@@ -387,7 +387,7 @@
     <string name="local_models_downloaded">已下載</string>
     <string name="local_models_downloaded_section">已下載</string>
     <string name="local_models_downloaded_supporting">儲存在本機的模型檔案，可設為聊天模型或刪除。</string>
-    <string name="local_models_empty">尚無模型，從上方下載或匯入一個檔案吧。</string>
+    <string name="local_models_empty">還沒有模型，可從上方匯入檔案，或從下方下載推薦模型。</string>
     <string name="local_models_engine_title">本機模型</string>
     <string name="local_models_import_button">選擇模型檔案</string>
     <string name="local_models_import_failed">匯入失敗</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">中文男</string>
     <string name="tts_voice_trait_en_female">英文女</string>
     <string name="tts_voice_trait_en_male">英文男</string>
+    <string name="ai_working_model_status_local">當前鏈路：端側離線可用</string>
+    <string name="ai_engine_manage_action">管理</string>
+    <string name="local_models_import_invalid_format">僅支援匯入 .litertlm 格式的模型檔案</string>
+    <string name="local_models_import_insufficient_space">本機儲存空間不足，無法匯入此模型</string>
+    <string name="local_models_import_activate_message">「%1$s」已匯入並登記至本機模型，是否立即設為預設對話模型？</string>
+    <string name="local_models_role_chat">對話</string>
+    <string name="local_models_role_translation">翻譯</string>
+    <string name="local_models_role_cutout">去背</string>
 </resources>

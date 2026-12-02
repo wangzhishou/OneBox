@@ -350,12 +350,14 @@ fun AIEngineSettingsDetailScreen(
             else component.onGoBack()
         },
         actions = {
-            IconButton(onClick = component::beginAddLocalModel) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.ai_engine_add_model),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+            if (draftEngine?.requestProtocol != AiRequestProtocol.LOCAL_ON_DEVICE) {
+                IconButton(onClick = component::beginAddLocalModel) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.ai_engine_add_model),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
             }
         },
         showNavigationBarsPadding = false,
@@ -405,9 +407,10 @@ fun AIEngineSettingsDetailScreen(
                     onTitleChange = component::updateTitle,
                 )
 
-                // 渠道能力(如 Google 全量放开)或远程开关开放时, 展示服务器/Token 设置
+                val isLocalOnDevice = engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
+                // 渠道能力(如 Google 全量放开)或远程开关开放时, 展示服务器/Token 设置（端侧本地不走网络，不展示）
                 val capabilities = AiEngineConfig.getCapabilities()
-                if (capabilities.canEditToken || RemoteConfigStorage.getRemoteConfig().canSetAiToken == true) {
+                if (!isLocalOnDevice && (capabilities.canEditToken || RemoteConfigStorage.getRemoteConfig().canSetAiToken == true)) {
                     val canEditApiSettings = capabilities.canEditUrl || engine.apiCanSet || LoginUtils.isAdmin()
                     ServerConnectivityCard(
                         engine = engine,
@@ -463,7 +466,7 @@ fun AIEngineSettingsDetailScreen(
                     },
                 )
 
-                if (!engine.requestProtocol.isNonChat) {
+                if (!engine.requestProtocol.isNonChat && !isLocalOnDevice) {
                     ParameterCard(
                         engine = engine,
                         cloudConnections = component.cloudConnections,
@@ -586,18 +589,19 @@ fun AIEngineSettingsDetailScreen(
             },
             onSave = {
                 val engine = draftEngine ?: return@BottomSaveCancelBar
-                val isJev = engine.requestProtocol.isNonChat
+                val skipUrlValidation = engine.requestProtocol.isNonChat ||
+                    engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
                 // 保存前再规范化一次, 防止用户没移开焦点就点保存
-                val normalizedUrl = StringUtils.normalizeApiBaseUrl(engine.requestUrl)
-                val normalizedPath = StringUtils.normalizeApiPath(engine.requestPath)
+                val normalizedUrl = if (skipUrlValidation) engine.requestUrl else StringUtils.normalizeApiBaseUrl(engine.requestUrl)
+                val normalizedPath = if (skipUrlValidation) engine.requestPath else StringUtils.normalizeApiPath(engine.requestPath)
                 if (normalizedUrl != engine.requestUrl) {
                     component.updateRequestUrl(normalizedUrl)
                 }
                 if (normalizedPath != engine.requestPath) {
                     component.updateRequestPath(normalizedPath)
                 }
-                val isUrlInvalid = !isJev && !StringUtils.isValidUrl(normalizedUrl)
-                if (isUrlInvalid || (!isJev && normalizedPath.isBlank())) {
+                val isUrlInvalid = !skipUrlValidation && !StringUtils.isValidUrl(normalizedUrl)
+                if (isUrlInvalid || (!skipUrlValidation && normalizedPath.isBlank())) {
                     component.updateUrlValidation(isUrlInvalid)
                     coroutineScope.launch {
                         AppToastHost.showFailureToast(
@@ -1022,6 +1026,7 @@ private fun ModelSelectionCard(
     // 直连引擎(含用户自带 token)才有意义: 代理中转链路的 token 在服务端,
     // 客户端直接请求服务商只会 401, 这条链路的模型由服务端下发, 不露出入口
     val canLoadRemote = !engine.requestProtocol.isNonChat &&
+            engine.requestProtocol != AiRequestProtocol.LOCAL_ON_DEVICE &&
             !engine.usesProxyRoute() &&
             (AiEngineConfig.getCapabilities().canLoadRemoteModels ||
             loginState.vipLevel == 10) &&

@@ -35,13 +35,21 @@ sealed interface LocalModelDownloadState {
 }
 
 sealed interface LocalModelImportResult {
-    data object Success : LocalModelImportResult
+    data class Success(val fileInfo: LocalModelFileInfo) : LocalModelImportResult
     data class AlreadyExists(val fileName: String) : LocalModelImportResult
+    data class InvalidFormat(val fileName: String) : LocalModelImportResult
+    data object InsufficientSpace : LocalModelImportResult
     data object Failed : LocalModelImportResult
 }
 
 interface LocalModelRepository {
     val downloads: Flow<Map<String, LocalModelDownloadState>>
+
+    /** 删除模型文件成功后发出被删除的 modelName（去扩展名），供运行时即时释放内存权重。 */
+    val deletedModelEvents: Flow<String>
+
+    /** 已安装模型列表发生变化（导入或删除）时发出信号，供所有页面实例同步刷新。 */
+    val installedModelsChanged: Flow<Unit>
 
     suspend fun listInstalledModels(): List<LocalModelFileInfo>
 

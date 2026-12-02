@@ -2257,4 +2257,5 @@
     <string name="robot_quick_clipboard">Zwischenablage</string>
     <string name="robot_hidden_toast">Assistent ausgeblendet. In den KI-Assistent-Einstellungen wieder aktivierbar.</string>
     <string name="robot_clip_empty_toast">Kein lesbarer Text in der Zwischenablage</string>
+    <string name="ai_model_tag_local">Lokal</string>
 </resources>

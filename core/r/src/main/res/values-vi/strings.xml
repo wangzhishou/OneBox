@@ -2244,4 +2244,5 @@
     <string name="robot_quick_clipboard">Bảng nhớ tạm</string>
     <string name="robot_hidden_toast">Đã ẩn trợ lý. Bật lại trong cài đặt Trợ lý AI.</string>
     <string name="robot_clip_empty_toast">Không có văn bản đọc được trong bảng nhớ tạm</string>
+    <string name="ai_model_tag_local">Cục bộ</string>
 </resources>

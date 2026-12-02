@@ -34,6 +34,8 @@ import com.wanbaohe.base.ui.icon.OpenAiBrandIcon
 import com.wanbaohe.base.ui.icon.OpenRouterBrandIcon
 import com.wanbaohe.base.ui.icon.QwenBrandIcon
 import com.wanbaohe.base.ui.icon.XiaomiBrandIcon
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.wanbaohe.base.ui.icon.ZhipuBrandIcon
 
 /**
@@ -45,6 +47,7 @@ import com.wanbaohe.base.ui.icon.ZhipuBrandIcon
 /** 按 AiProvider.value 解析品牌图标;未知厂商返回 null(走 monogram 回退) */
 fun providerBrandIcon(providerValue: String): ImageVector? =
     when (providerValue.trim().lowercase()) {
+        "local", "on-device" -> Icons.Outlined.LineStorage
         "openai" -> OpenAiBrandIcon
         "gemini" -> GeminiBrandIcon
         "claude" -> ClaudeBrandIcon

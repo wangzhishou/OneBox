@@ -425,7 +425,7 @@
     <string name="local_models_import_section">Importer depuis un fichier</string>
     <string name="local_models_import_supporting">Sélectionnez un fichier de modèle .litertlm dans le stockage et copiez-le dans le répertoire des modèles locaux.</string>
     <string name="local_models_import_button">Sélectionner un fichier de modèle</string>
-    <string name="local_models_empty">Aucun modèle pour l\'instant, téléchargez-en un ci-dessus ou importez un fichier.</string>
+    <string name="local_models_empty">Aucun modèle pour l\'instant. Importez un fichier ci-dessus ou téléchargez un modèle recommandé ci-dessous.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Modèle de chat multilingue à petits paramètres d\'Alibaba, fluide même sur les appareils de milieu de gamme.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -486,4 +486,12 @@
     <string name="tts_voice_trait_zh_male">Chinois, homme</string>
     <string name="tts_voice_trait_en_female">Anglais, femme</string>
     <string name="tts_voice_trait_en_male">Anglais, homme</string>
+    <string name="ai_working_model_status_local">Liaison actuelle : sur l\'appareil (hors ligne)</string>
+    <string name="ai_engine_manage_action">Gérer</string>
+    <string name="local_models_import_invalid_format">Seuls les fichiers de modèle .litertlm sont pris en charge</string>
+    <string name="local_models_import_insufficient_space">Espace de stockage insuffisant pour importer ce modèle</string>
+    <string name="local_models_import_activate_message">« %1$s » a été importé. Le définir maintenant comme modèle de discussion par défaut ?</string>
+    <string name="local_models_role_chat">Discussion</string>
+    <string name="local_models_role_translation">Traduction</string>
+    <string name="local_models_role_cutout">Détourage</string>
 </resources>

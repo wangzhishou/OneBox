@@ -484,6 +484,10 @@ private fun ModelMetaRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        if (engine.requestProtocol == com.shifenmiao.model.ai.AiRequestProtocol.LOCAL_ON_DEVICE) {
+            ModelBadge(text = stringResource(R.string.ai_model_tag_local))
+            return
+        }
         if (engine.usesProxyRoute()) {
             ModelBadge(text = model.pointsMultiplierText())
         }

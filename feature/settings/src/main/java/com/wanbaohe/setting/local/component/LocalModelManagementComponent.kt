@@ -53,12 +53,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
+enum class LocalModelRole {
+    CHAT,
+    TRANSLATION,
+    CUTOUT,
+}
+
+internal fun resolveLocalModelRole(fileName: String): LocalModelRole = when {
+    fileName.endsWith(".tflite", ignoreCase = true) -> LocalModelRole.CUTOUT
+    fileName.equals(LocalTranslationModel.FILE_NAME, ignoreCase = true) ||
+        fileName.equals(LocalTranslationModel.LEGACY_FILE_NAME, ignoreCase = true) ->
+        LocalModelRole.TRANSLATION
+
+    else -> LocalModelRole.CHAT
+}
+
 data class LocalModelFile(
     val fileName: String,
     val sizeBytes: Long,
 ) {
     val modelName: String get() = fileName.substringBeforeLast('.')
-    val supportsChat: Boolean get() = fileName.endsWith(".litertlm")
+    val role: LocalModelRole get() = resolveLocalModelRole(fileName)
+    val supportsChat: Boolean
+        get() = role == LocalModelRole.CHAT && fileName.endsWith(".litertlm", ignoreCase = true)
 }
 
 data class ModelDownloadUiState(
@@ -73,7 +90,9 @@ data class RecommendedLocalModel(
     val fileName: String,
     val url: String,
     val sizeLabel: String,
-)
+) {
+    val role: LocalModelRole get() = resolveLocalModelRole(fileName)
+}
 
 class LocalModelManagementComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -134,8 +153,10 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     val currentAIEngine = aiEngineManager.currentAIEngine
 
     sealed interface ImportResult {
-        data object Success : ImportResult
+        data class Success(val model: LocalModelFile) : ImportResult
         data class AlreadyExists(val fileName: String) : ImportResult
+        data class InvalidFormat(val fileName: String) : ImportResult
+        data object InsufficientSpace : ImportResult
         data object Failed : ImportResult
     }
 
@@ -163,6 +184,11 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                     state?.let { model.fileName to it }
                 }.toMap()
                 if (shouldRefreshInstalledModels) updateDownloadedModels()
+            }
+        }
+        componentScope.launch {
+            localModelRepository.installedModelsChanged.collect {
+                updateDownloadedModels()
             }
         }
     }
@@ -195,13 +221,27 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             _isImporting.value = true
             val result = try {
                 when (val imported = localModelRepository.importModel(uri, overwrite)) {
-                    LocalModelImportResult.Success -> {
+                    is LocalModelImportResult.Success -> {
+                        val file = LocalModelFile(
+                            fileName = imported.fileInfo.fileName,
+                            sizeBytes = imported.fileInfo.sizeBytes,
+                        )
+                        if (file.supportsChat) {
+                            ensureLocalEngine()
+                            upsertModelRecord(file)
+                        }
                         updateDownloadedModels()
-                        ImportResult.Success
+                        ImportResult.Success(file)
                     }
 
                     is LocalModelImportResult.AlreadyExists ->
                         ImportResult.AlreadyExists(imported.fileName)
+
+                    is LocalModelImportResult.InvalidFormat ->
+                        ImportResult.InvalidFormat(imported.fileName)
+
+                    LocalModelImportResult.InsufficientSpace ->
+                        ImportResult.InsufficientSpace
 
                     LocalModelImportResult.Failed -> ImportResult.Failed
                 }
@@ -212,7 +252,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
         }
     }
 
-    /** onComplete(success, revertedChatModel)。 */
+    /** onComplete(success, revertedAnySlot)。 */
     fun deleteModel(model: LocalModelFile, onComplete: (Boolean, Boolean) -> Unit) {
         componentScope.launch(ioDispatcher) {
             if (!localModelRepository.deleteModel(model.fileName)) {
@@ -220,21 +260,28 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                 return@launch
             }
             if (model.supportsChat) removeLocalModelRecord(model)
-            val current = aiEngineManager.getCurrentAiEngine()
-            val reverted = model.supportsChat &&
-                current.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE &&
-                current.model.name.equals(model.modelName, ignoreCase = true)
-            if (reverted) {
-                val fallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.DEFAULT).engineName
-                val fallback = aiEngineCatalogManager.getEngineByName(fallbackName) ?: AiEngine.defaultEngine()
-                aiEngineManager.switchEngine(fallback)
-            }
+            val defaultFallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.DEFAULT).engineName
+            val fastFallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.FAST).engineName
+            val defaultFallback = aiEngineCatalogManager.getEngineByName(defaultFallbackName) ?: AiEngine.defaultEngine()
+            val fastFallback = aiEngineCatalogManager.getEngineByName(fastFallbackName) ?: AiEngine.fastEngine()
+            val reverted = model.supportsChat && aiEngineManager.onLocalModelDeleted(
+                modelName = model.modelName,
+                defaultFallback = defaultFallback,
+                fastFallback = fastFallback,
+            )
             updateDownloadedModels()
+            if (model.supportsChat && _downloadedModels.value.none { it.supportsChat }) {
+                removeEmptyLocalEngine()
+            }
             withContext(uiDispatcher) { onComplete(true, reverted) }
         }
     }
 
     fun setAsChatModel(model: LocalModelFile, onComplete: (Boolean) -> Unit) {
+        if (!model.supportsChat) {
+            onComplete(false)
+            return
+        }
         componentScope.launch {
             val engine = ensureLocalEngine()
             val modelRecord = if (engine != null) upsertModelRecord(model) else null
@@ -260,6 +307,9 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                     title = context.getString(R.string.local_models_engine_title),
                     requestProtocol = AiRequestProtocol.LOCAL_ON_DEVICE,
                     authType = AuthType.NONE,
+                    requestUrl = "",
+                    requestPath = "",
+                    authorizationCode = "",
                     stream = true,
                 ),
                 onComplete = { success -> continuation.resume(success) },
@@ -277,7 +327,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             aiEngineCatalogManager.upsertLocalModel(
                 aiEngineCatalogManager.createLocalModelDraft(LOCAL_ENGINE_NAME).copy(
                     name = model.modelName,
-                    title = model.fileName,
+                    title = model.modelName,
                     provider = AiProvider.Local,
                     supportToolCalls = false,
                     free = true,
@@ -294,11 +344,23 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             aiEngineCatalogManager.deleteLocalModel(
                 model = aiEngineCatalogManager.createLocalModelDraft(LOCAL_ENGINE_NAME).copy(
                     name = model.modelName,
-                    title = model.fileName,
+                    title = model.modelName,
                 ),
                 engineRequestProtocol = AiRequestProtocol.LOCAL_ON_DEVICE,
                 onComplete = { _, _ -> continuation.resume(Unit) },
             )
+        }
+    }
+
+    private suspend fun removeEmptyLocalEngine() {
+        val engine = aiEngineCatalogManager.getEngineByNameAndProtocol(
+            name = LOCAL_ENGINE_NAME,
+            requestProtocol = AiRequestProtocol.LOCAL_ON_DEVICE.name,
+        ) ?: return
+        suspendCancellableCoroutine { continuation ->
+            aiEngineCatalogManager.deleteLocalEngine(engine) {
+                continuation.resume(Unit)
+            }
         }
     }
 

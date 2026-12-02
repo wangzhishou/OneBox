@@ -84,13 +84,21 @@ fun AIWorkingModelSettingsScreen(
     if (selectingSlot != null && slotEngine != null) {
         val selectedEngine = slotEngine
         val selectedSlot = selectingSlot!!
+        val slotTitle = stringResource(
+            when (selectedSlot) {
+                AIWorkingModelSettingsComponent.WorkingModelSlot.DEFAULT -> R.string.ai_working_model_default_title
+                AIWorkingModelSettingsComponent.WorkingModelSlot.FAST -> R.string.ai_working_model_fast_title
+                AIWorkingModelSettingsComponent.WorkingModelSlot.DUEL_A -> R.string.ai_working_model_duel_a_title
+                AIWorkingModelSettingsComponent.WorkingModelSlot.DUEL_B -> R.string.ai_working_model_duel_b_title
+            }
+        )
         AIModelsPickerBottomSheet(
             visible = true,
             allEngines = allEngines,
             modelsByProvider = modelsByProvider,
             selectedEngineName = selectedEngine.identityKey(),
             selectedModelName = selectedEngine.model.name,
-            title = stringResource(R.string.ai_working_model_picker_title, selectedEngine.title),
+            title = stringResource(R.string.ai_working_model_picker_title, slotTitle),
             onSelected = { engine, model ->
                 component.switchModel(selectedSlot, engine, model)
                 selectingSlot = null
@@ -207,9 +215,12 @@ private fun WorkingEngineSummaryCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    val routeAvailable = engine.hasAvailableChatRoute()
+                    val routeAvailable = engine.hasAvailableChatRoute() && !engine.isUrlError
                     val statusText = stringResource(
                         when {
+                            engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE ->
+                                if (routeAvailable) R.string.ai_working_model_status_local
+                                else R.string.ai_working_model_status_unavailable
                             engine.canChatDirectly() -> R.string.ai_working_model_status_direct
                             // Jev/Pikafish 的中转链路是内置基础设施, 不暴露"代理"概念, 仅显示可用
                             engine.requestProtocol.isNonChat &&

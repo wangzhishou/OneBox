@@ -401,6 +401,44 @@ class AIEngineManager @Inject constructor(
         }
     }
 
+    /**
+     * 当某个端侧本地模型被删除时，联动检查全部 4 个工作槽位（默认 / 快速 / 互聊 A / 互聊 B）。
+     * 凡指向该已删除本地模型的槽位均回退到对应兜底引擎，避免留下孤儿引用。
+     */
+    fun onLocalModelDeleted(
+        modelName: String,
+        defaultFallback: AiEngine = fallbackDefaultEngine,
+        fastFallback: AiEngine = fallbackFastEngine,
+    ): Boolean {
+        fun AiEngine.matchesDeletedLocalModel(): Boolean {
+            return requestProtocol == com.shifenmiao.model.ai.AiRequestProtocol.LOCAL_ON_DEVICE &&
+                model.name.equals(modelName, ignoreCase = true)
+        }
+
+        var revertedAny = false
+        if (_currentAIEngine.value.matchesDeletedLocalModel()) {
+            applyDefaultEngine(engine = defaultFallback, markUserSelection = false)
+            AiConfigVersionStorage.setHasUserSetDefault(false)
+            revertedAny = true
+        }
+        if (_fastAIEngine.value.matchesDeletedLocalModel()) {
+            applyFastEngine(engine = fastFallback, markUserSelection = false)
+            AiConfigVersionStorage.setHasUserSetFast(false)
+            revertedAny = true
+        }
+        if (_duelEngineA.value.matchesDeletedLocalModel()) {
+            applyDuelEngineA(engine = defaultFallback, markUserSelection = false)
+            AiConfigVersionStorage.setHasUserSetDuelA(false)
+            revertedAny = true
+        }
+        if (_duelEngineB.value.matchesDeletedLocalModel()) {
+            applyDuelEngineB(engine = fastFallback, markUserSelection = false)
+            AiConfigVersionStorage.setHasUserSetDuelB(false)
+            revertedAny = true
+        }
+        return revertedAny
+    }
+
     private fun applyDefaultEngine(engine: AiEngine, markUserSelection: Boolean) {
         _currentAIEngine.value = engine
         _currentAIModel.value = engine.model

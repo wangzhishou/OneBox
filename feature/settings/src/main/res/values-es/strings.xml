@@ -430,7 +430,7 @@
     <string name="local_models_import_section">Importar desde archivo</string>
     <string name="local_models_import_supporting">Elige un archivo de modelo .litertlm del almacenamiento para copiarlo al directorio de modelos del dispositivo.</string>
     <string name="local_models_import_button">Elegir archivo de modelo</string>
-    <string name="local_models_empty">Aún no hay modelos. Descarga uno arriba o importa un archivo.</string>
+    <string name="local_models_empty">Aún no hay modelos. Importa un archivo arriba o descarga un modelo recomendado abajo.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">El modelo de chat multilingüe y compacto de Alibaba. Rápido incluso en móviles de gama media.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -495,4 +495,12 @@
     <string name="tts_voice_trait_zh_male">Chino, hombre</string>
     <string name="tts_voice_trait_en_female">Inglés, mujer</string>
     <string name="tts_voice_trait_en_male">Inglés, hombre</string>
+    <string name="ai_working_model_status_local">Ruta actual: en el dispositivo (sin conexión)</string>
+    <string name="ai_engine_manage_action">Gestionar</string>
+    <string name="local_models_import_invalid_format">Solo se admiten archivos de modelo .litertlm</string>
+    <string name="local_models_import_insufficient_space">No hay suficiente espacio de almacenamiento para importar este modelo</string>
+    <string name="local_models_import_activate_message">Se importó \"%1$s\". ¿Establecerlo ahora como modelo de chat predeterminado?</string>
+    <string name="local_models_role_chat">Chat</string>
+    <string name="local_models_role_translation">Traducción</string>
+    <string name="local_models_role_cutout">Recorte</string>
 </resources>

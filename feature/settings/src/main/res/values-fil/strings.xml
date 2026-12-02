@@ -423,7 +423,7 @@
     <string name="local_models_import_section">I-import mula sa File</string>
     <string name="local_models_import_supporting">Pumili ng .litertlm model file mula sa storage para kopyahin ito sa on-device na direktoryo ng model.</string>
     <string name="local_models_import_button">Pumili ng model file</string>
-    <string name="local_models_empty">Wala pang model. Mag-download sa itaas o mag-import ng file.</string>
+    <string name="local_models_empty">Wala pang modelo. Mag-import ng file sa itaas o mag-download ng inirerekomendang modelo sa ibaba.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Ang compact at multilingual na chat model ng Alibaba. Mabilis ito\'t gumagana kahit sa mid-range na phone.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">Tsino, lalaki</string>
     <string name="tts_voice_trait_en_female">Ingles, babae</string>
     <string name="tts_voice_trait_en_male">Ingles, lalaki</string>
+    <string name="ai_working_model_status_local">Kasalukuyang ruta: lokal sa device (offline)</string>
+    <string name="ai_engine_manage_action">Pamahalaan</string>
+    <string name="local_models_import_invalid_format">Mga .litertlm model file lang ang sinusuportahan</string>
+    <string name="local_models_import_insufficient_space">Walang sapat na storage space para i-import ang modelong ito</string>
+    <string name="local_models_import_activate_message">Na-import na ang \"%1$s\". Itakda ito bilang default na chat model ngayon?</string>
+    <string name="local_models_role_chat">Chat</string>
+    <string name="local_models_role_translation">Pagsasalin</string>
+    <string name="local_models_role_cutout">Cutout</string>
 </resources>

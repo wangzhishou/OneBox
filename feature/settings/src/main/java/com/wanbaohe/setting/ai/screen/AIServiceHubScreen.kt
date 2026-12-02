@@ -180,6 +180,11 @@ fun AIServiceHubScreen(
                             modifier = Modifier.fillMaxSize(),
                             // Jev/Pikafish 是决策/引擎类，不混进普通聊天引擎列表；模型选择面板也不出它们的筛选 tab
                             engineFilter = { !it.requestProtocol.isNonChat },
+                            onManageLocalModels = if (localModelComponent != null) {
+                                { selectedTab = AIServiceHubTab.Local }
+                            } else {
+                                null
+                            },
                         )
 
                         AIServiceHubTab.Jev -> AIEngineSettingsContent(

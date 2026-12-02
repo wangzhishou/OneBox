@@ -2291,4 +2291,5 @@
     <string name="robot_quick_clipboard">Буфер обмена</string>
     <string name="robot_hidden_toast">Ассистент скрыт. Включите снова в настройках ИИ-ассистента.</string>
     <string name="robot_clip_empty_toast">В буфере обмена нет текста для анализа</string>
+    <string name="ai_model_tag_local">Локальный</string>
 </resources>

@@ -423,7 +423,7 @@
     <string name="local_models_import_section">파일에서 가져오기</string>
     <string name="local_models_import_supporting">저장 공간에서 .litertlm 모델 파일을 선택해 기기 내 모델 디렉터리로 복사합니다.</string>
     <string name="local_models_import_button">모델 파일 선택</string>
-    <string name="local_models_empty">아직 모델이 없습니다. 위에서 다운로드하거나 파일을 가져오세요.</string>
+    <string name="local_models_empty">아직 모델이 없습니다. 위에서 파일을 가져오거나 아래 추천 모델을 다운로드하세요.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba의 소형 다국어 채팅 모델입니다. 중급 스마트폰에서도 빠릅니다.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">중국어 남성</string>
     <string name="tts_voice_trait_en_female">영어 여성</string>
     <string name="tts_voice_trait_en_male">영어 남성</string>
+    <string name="ai_working_model_status_local">현재 경로: 온디바이스 오프라인 사용 가능</string>
+    <string name="ai_engine_manage_action">관리</string>
+    <string name="local_models_import_invalid_format">.litertlm 형식의 모델 파일만 가져올 수 있습니다</string>
+    <string name="local_models_import_insufficient_space">저장 공간이 부족하여 이 모델을 가져올 수 없습니다</string>
+    <string name="local_models_import_activate_message">「%1$s」을(를) 가져왔습니다. 지금 기본 채팅 모델로 설정할까요?</string>
+    <string name="local_models_role_chat">채팅</string>
+    <string name="local_models_role_translation">번역</string>
+    <string name="local_models_role_cutout">누끼</string>
 </resources>

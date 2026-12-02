@@ -2319,4 +2319,5 @@
     <string name="robot_quick_clipboard">الحافظة</string>
     <string name="robot_hidden_toast">تم إخفاء المساعد. يمكنك إعادة تفعيله من إعدادات مساعد الذكاء الاصطناعي.</string>
     <string name="robot_clip_empty_toast">لا يوجد نص مقروء في الحافظة</string>
+    <string name="ai_model_tag_local">محلي</string>
 </resources>

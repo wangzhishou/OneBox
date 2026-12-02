@@ -140,6 +140,7 @@ fun AIEngineSettingsContent(
     modifier: Modifier = Modifier,
     engineFilter: (AiEngine) -> Boolean = { true },
     emptyMessageRes: Int = R.string.ai_engine_list_empty,
+    onManageLocalModels: (() -> Unit)? = null,
 ) {
     val allEngines by component.allEngines.collectAsState()
     val currentAIEngine by component.currentAIEngine.collectAsState()
@@ -196,20 +197,27 @@ fun AIEngineSettingsContent(
                 }
             } else {
                 visibleEngines.forEach { engine ->
+                    val isLocalOnDevice = engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
                     EngineListCard(
                         engine = engine,
                         isDefault = currentAIEngine.identityKey() == engine.identityKey(),
                         isFast = fastAIEngine.identityKey() == engine.identityKey(),
-                        isLocalOwned = localOwnedEngineKeys.contains(engine.identityKey()),
+                        // 端侧本地模型统一在「本地」页管理文件与生命周期，避免误删 DB 行而残留磁盘权重
+                        isLocalOwned = !isLocalOnDevice && localOwnedEngineKeys.contains(engine.identityKey()),
                         onClick = {
-                            component.onNavigate(
-                                Screen.AISettings(
-                                    Screen.AISettings.Type.EngineDetail(
-                                        engineName = engine.name,
-                                        requestProtocol = engine.requestProtocol.name,
+                            if (isLocalOnDevice) {
+                                onManageLocalModels?.invoke()
+                                    ?: component.onNavigate(Screen.LocalModelManagement)
+                            } else {
+                                component.onNavigate(
+                                    Screen.AISettings(
+                                        Screen.AISettings.Type.EngineDetail(
+                                            engineName = engine.name,
+                                            requestProtocol = engine.requestProtocol.name,
+                                        )
                                     )
                                 )
-                            )
+                            }
                         },
                         onDelete = { pendingDeleteEngine = engine },
                     )
@@ -398,6 +406,7 @@ private fun EngineListCard(
                         EngineBadge(text = stringResource(R.string.ai_engine_local_badge))
                     }
                     }
+                    val isLocalOnDevice = engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                         contentDescription = null,
@@ -405,7 +414,10 @@ private fun EngineListCard(
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = stringResource(R.string.ai_engine_edit_action),
+                        text = stringResource(
+                            if (isLocalOnDevice) R.string.ai_engine_manage_action
+                            else R.string.ai_engine_edit_action
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         maxLines = 1,

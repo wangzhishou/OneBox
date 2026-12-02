@@ -2416,4 +2416,5 @@
     <string name="robot_quick_clipboard">剪贴板</string>
     <string name="robot_hidden_toast">助手已收起，可在「AI 助手」设置中重新开启</string>
     <string name="robot_clip_empty_toast">剪贴板暂无可识别文本</string>
+    <string name="ai_model_tag_local">本地</string>
 </resources>

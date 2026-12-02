@@ -120,9 +120,11 @@ data class AiEngine(
     }
 
     fun hasAvailableChatRoute(): Boolean {
-        return requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE ||
-            canChatDirectly() ||
-            hasProxyRouteConfigured()
+        if (requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE) {
+            return model.name.isNotBlank() &&
+                com.shifenmiao.model.channel.OnDeviceAiCapabilities.fromFlavor().isLocalChatSupported
+        }
+        return canChatDirectly() || hasProxyRouteConfigured()
     }
 
     companion object {

@@ -2257,4 +2257,5 @@
     <string name="robot_quick_clipboard">Presse-papiers</string>
     <string name="robot_hidden_toast">Assistant masqué. Réactivez-le dans les paramètres de l\'Assistant IA.</string>
     <string name="robot_clip_empty_toast">Aucun texte lisible dans le presse-papiers</string>
+    <string name="ai_model_tag_local">Local</string>
 </resources>

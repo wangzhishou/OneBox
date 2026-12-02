@@ -2450,4 +2450,5 @@
     <string name="robot_quick_clipboard">Clipboard</string>
     <string name="robot_hidden_toast">Assistant hidden. Re-enable it in AI Assistant settings.</string>
     <string name="robot_clip_empty_toast">No readable text in clipboard</string>
+    <string name="ai_model_tag_local">Local</string>
 </resources>

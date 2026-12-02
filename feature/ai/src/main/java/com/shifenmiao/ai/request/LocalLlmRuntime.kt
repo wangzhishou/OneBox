@@ -21,6 +21,7 @@ package com.shifenmiao.ai.request
 
 import com.shifenmiao.model.ai.unified.LlmMessage
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * 端侧本地 LLM 推理抽象。
@@ -35,6 +36,9 @@ import kotlinx.coroutines.flow.Flow
  * - native 推理循环未必响应协程取消，cancel() 必须显式打断 native 线程。
  */
 interface LocalLlmRuntime {
+
+    /** 当前已加载在内存中的 modelId，作为会话管理的单一真值来源。 */
+    val loadedModelId: StateFlow<String?>
 
     /**
      * 准备 / 加载模型。

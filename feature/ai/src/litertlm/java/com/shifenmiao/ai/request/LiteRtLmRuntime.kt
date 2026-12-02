@@ -38,6 +38,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -75,9 +78,11 @@ class LiteRtLmRuntime @Inject constructor(
 ) : LocalLlmRuntime {
 
     private val mutex = Mutex()
+    private val prepareMutex = Mutex()
     private val inferenceMutex = Mutex()
     private var engine: Engine? = null
-    private var loadedModelId: String? = null
+    private val _loadedModelId = MutableStateFlow<String?>(null)
+    override val loadedModelId: StateFlow<String?> = _loadedModelId.asStateFlow()
 
     /** 当前 Engine 是否为 GPU 后端。部分设备(如模拟器)GPU 初始化延迟到首次推理才失败,
      *  generate 捕获到首批 token 之前的失败时据此做一次 CPU 回退重试。 */
@@ -92,33 +97,33 @@ class LiteRtLmRuntime @Inject constructor(
         if (model.modelPath.isBlank() || !File(model.modelPath).isFile) {
             return LocalLlmPrepareResult.Failure(LocalLlmError.ModelFileMissing)
         }
-        // 锁内只做缓存命中判断:目标模型已加载直接复用
-        val cached = mutex.withLock { engine?.takeIf { loadedModelId == model.id } }
-        if (cached != null) return LocalLlmPrepareResult.Success(loadedModelId = model.id)
+        return prepareMutex.withLock {
+            // 锁内只做缓存命中判断:目标模型已加载直接复用
+            val cached = mutex.withLock { engine?.takeIf { _loadedModelId.value == model.id } }
+            if (cached != null) return@withLock LocalLlmPrepareResult.Success(loadedModelId = model.id)
 
-        // Engine 创建与 initialize(大模型可达数秒)在锁外进行,不堵 cancel / releaseAll
-        val created = createEngine(model, Backend.GPU())?.let { it to true }
-            ?: createEngine(model, Backend.CPU())?.let { it to false }
-            ?: return LocalLlmPrepareResult.Failure(LocalLlmError.RuntimeLoadFailed)
-        val (newEngine, isGpu) = created
+            // Engine 创建与 initialize(大模型可达数秒)在状态锁外进行,不堵 cancel / releaseAll
+            val created = createEngine(model, Backend.GPU())?.let { it to true }
+                ?: createEngine(model, Backend.CPU())?.let { it to false }
+                ?: return@withLock LocalLlmPrepareResult.Failure(LocalLlmError.RuntimeLoadFailed)
+            val (newEngine, isGpu) = created
 
-        // 回锁内存放。若锁外期间别的 prepare 已加载同一模型(race),复用已有的、
-        // 关掉自己新建的;否则释放旧 Engine(切换模型或锁外被 releaseAll 清空),安放新 Engine
-        var engineToClose: Engine? = null
-        mutex.withLock {
-            val existing = engine
-            if (existing != null && loadedModelId == model.id) {
-                engineToClose = newEngine
-            } else {
-                engineToClose = existing
-                engine = newEngine
-                loadedModelId = model.id
-                currentBackendIsGpu = isGpu
+            var engineToClose: Engine? = null
+            mutex.withLock {
+                val existing = engine
+                if (existing != null && _loadedModelId.value == model.id) {
+                    engineToClose = newEngine
+                } else {
+                    engineToClose = existing
+                    engine = newEngine
+                    _loadedModelId.value = model.id
+                    currentBackendIsGpu = isGpu
+                }
             }
+            // 释放权重耗时,同样放在锁外
+            engineToClose?.let { closeEngine(it) }
+            LocalLlmPrepareResult.Success(loadedModelId = model.id)
         }
-        // 释放权重耗时,同样放在锁外
-        engineToClose?.let { closeEngine(it) }
-        return LocalLlmPrepareResult.Success(loadedModelId = model.id)
     }
 
     override fun generate(request: LocalLlmGenerateRequest): Flow<LocalLlmGenerateEvent> = flow {
@@ -130,7 +135,7 @@ class LiteRtLmRuntime @Inject constructor(
 
         inferenceMutex.withLock {
             val prepared = mutex.withLock {
-                engine?.takeIf { loadedModelId == request.model.id }
+                engine?.takeIf { _loadedModelId.value == request.model.id }
             }
             if (prepared == null) {
                 emit(LocalLlmGenerateEvent.Failed("Local model is not prepared: ${request.model.id}"))
@@ -179,7 +184,7 @@ class LiteRtLmRuntime @Inject constructor(
                         val stale = mutex.withLock {
                             val e = engine
                             engine = null
-                            loadedModelId = null
+                            _loadedModelId.value = null
                             currentBackendIsGpu = false
                             e
                         }
@@ -240,19 +245,25 @@ class LiteRtLmRuntime @Inject constructor(
         if (alreadyCancelled) runCatching { conversation.cancelProcess() }
 
         try {
+            val activeStops = request.stop.filter { it.isNotEmpty() }
+            val maxStopLen = activeStops.maxOfOrNull { it.length } ?: 0
             val fullText = StringBuilder()
             conversation.sendMessageAsync(outgoing, maxOutputToken = maxOutputToken)
                 .collect { chunk ->
                     val delta = chunk.text()
                     if (delta.isEmpty()) return@collect
+                    val prevLen = fullText.length
                     fullText.append(delta)
-                    val stopIndex = request.stop
-                        .filter { it.isNotEmpty() }
-                        .mapNotNull { s -> fullText.indexOf(s).takeIf { it >= 0 } }
-                        .minOrNull()
+                    val stopIndex = if (activeStops.isEmpty()) {
+                        null
+                    } else {
+                        val searchFrom = (prevLen - maxStopLen + 1).coerceAtLeast(0)
+                        activeStops
+                            .mapNotNull { s -> fullText.indexOf(s, searchFrom).takeIf { it >= 0 } }
+                            .minOrNull()
+                    }
                     if (stopIndex != null) {
                         // 命中 stop 串:只发截断后的增量,随后打断 native 推理
-                        val prevLen = fullText.length - delta.length
                         if (stopIndex > prevLen) {
                             onDelta(fullText.substring(prevLen, stopIndex))
                         }
@@ -286,7 +297,7 @@ class LiteRtLmRuntime @Inject constructor(
             cancelledSessionIds.clear()
             val e = engine
             engine = null
-            loadedModelId = null
+            _loadedModelId.value = null
             currentBackendIsGpu = false
             convs to e
         }

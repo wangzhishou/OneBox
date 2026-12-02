@@ -22,10 +22,12 @@ package com.shifenmiao.ai.request
 import android.app.ActivityManager
 import android.content.Context
 import androidx.core.content.getSystemService
+import com.shifenmiao.common.localmodel.LocalModelRepository
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.t8rin.logger.makeLog
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +58,7 @@ class LocalLlmSessionManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val runtime: LocalLlmRuntime,
     private val modelRegistry: LocalLlmModelRegistry,
+    localModelRepository: LocalModelRepository,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -63,24 +66,49 @@ class LocalLlmSessionManager @Inject constructor(
     private val _loadingModelName = MutableStateFlow<String?>(null)
     val loadingModelName: StateFlow<String?> = _loadingModelName
 
-    /** 已确认加载成功的 modelId;[releaseAll] 后清空。 */
     @Volatile
-    private var loadedModelId: String? = null
+    private var loadingModelId: String? = null
+    private val deletedWhileLoading = ConcurrentHashMap.newKeySet<String>()
+
     private var releaseJob: Job? = null
 
-    /** prepare 唯一入口:维护加载状态与 loadedModelId 缓存,并取消待执行的延迟释放。 */
+    init {
+        // 本地模型被删除时：已加载则立即释放；正在加载中则打标，待 prepare 完成后立即释放避免竞态泄漏
+        scope.launch {
+            localModelRepository.deletedModelEvents.collect { deletedModelName ->
+                val normalized = deletedModelName.lowercase()
+                if (loadingModelId.equals(deletedModelName, ignoreCase = true)) {
+                    deletedWhileLoading.add(normalized)
+                }
+                if (runtime.loadedModelId.value.equals(deletedModelName, ignoreCase = true)) {
+                    makeLog { "LocalLlmSessionManager: releasing deleted model=$deletedModelName" }
+                    releaseAll()
+                }
+            }
+        }
+    }
+
+    /** prepare 唯一入口:直接以 runtime.loadedModelId 为单一真值来源，避免双份缓存漂移。 */
     suspend fun prepare(spec: LocalLlmModelSpec): LocalLlmPrepareResult {
         releaseJob?.cancel()
         releaseJob = null
-        if (loadedModelId == spec.id) return LocalLlmPrepareResult.Success(spec.id)
+        if (runtime.loadedModelId.value == spec.id) return LocalLlmPrepareResult.Success(spec.id)
+        val normalizedId = spec.id.lowercase()
+        deletedWhileLoading.remove(normalizedId)
+        loadingModelId = spec.id
         _loadingModelName.value = spec.displayName
-        val result = runCatching { runtime.prepare(spec) }
-            .getOrElse { LocalLlmPrepareResult.Failure(LocalLlmError.Unknown(it.message ?: "prepare failed")) }
-        // 并发 prepare(预热 + 首次发送)时只清自己设的状态;仅成功才更新 loadedModelId,
-        // 失败保持旧值(runtime 里可能仍持有旧模型)
-        _loadingModelName.compareAndSet(spec.displayName, null)
-        if (result is LocalLlmPrepareResult.Success) {
-            loadedModelId = result.loadedModelId
+        val result = try {
+            runCatching { runtime.prepare(spec) }
+                .getOrElse { LocalLlmPrepareResult.Failure(LocalLlmError.Unknown(it.message ?: "prepare failed")) }
+        } finally {
+            if (loadingModelId == spec.id) loadingModelId = null
+            _loadingModelName.compareAndSet(spec.displayName, null)
+        }
+        // 若在加载窗口内该模型被删除，立即释放刚加载的引擎并返回文件缺失错误
+        if (deletedWhileLoading.remove(normalizedId)) {
+            makeLog { "LocalLlmSessionManager: model deleted during prepare, releasing model=${spec.id}" }
+            releaseAll()
+            return LocalLlmPrepareResult.Failure(LocalLlmError.ModelFileMissing)
         }
         return result
     }
@@ -89,7 +117,7 @@ class LocalLlmSessionManager @Inject constructor(
     fun maybeWarmUp(engine: AiEngine) {
         if (engine.requestProtocol != AiRequestProtocol.LOCAL_ON_DEVICE) return
         val modelName = engine.model.name.takeIf { it.isNotBlank() } ?: return
-        if (loadedModelId == modelName || _loadingModelName.value != null) return
+        if (runtime.loadedModelId.value == modelName || _loadingModelName.value != null) return
         if (totalRamBytes() < WARM_UP_MIN_TOTAL_RAM_BYTES) {
             makeLog { "LocalLlmSessionManager: skip warm-up, total RAM below threshold" }
             return
@@ -103,7 +131,7 @@ class LocalLlmSessionManager @Inject constructor(
 
     /** 离开聊天页延迟释放;[delayMillis] 内再次 prepare(重回聊天 / 发消息)会取消。 */
     fun scheduleRelease(delayMillis: Long = RELEASE_DELAY_MILLIS) {
-        if (loadedModelId == null && _loadingModelName.value == null) return
+        if (runtime.loadedModelId.value == null && _loadingModelName.value == null) return
         releaseJob?.cancel()
         releaseJob = scope.launch {
             delay(delayMillis)
@@ -116,7 +144,6 @@ class LocalLlmSessionManager @Inject constructor(
     suspend fun releaseAll() {
         releaseJob?.cancel()
         releaseJob = null
-        loadedModelId = null
         _loadingModelName.value = null
         runtime.releaseAll()
     }

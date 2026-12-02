@@ -21,6 +21,7 @@ package com.shifenmiao.common.localmodel
 
 import android.content.Context
 import android.net.Uri
+import android.os.StatFs
 import android.provider.OpenableColumns
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.remote.LocalCutoutModel
@@ -39,6 +40,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -50,6 +53,10 @@ class DefaultLocalModelRepository @Inject constructor(
     private val storageRegistry: AppStorageRegistry,
 ) : LocalModelRepository {
     private val capabilities = OnDeviceAiCapabilities.fromFlavor()
+    private val _deletedModelEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    override val deletedModelEvents: Flow<String> = _deletedModelEvents.asSharedFlow()
+    private val _installedModelsChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    override val installedModelsChanged: Flow<Unit> = _installedModelsChanged.asSharedFlow()
 
     override val downloads: Flow<Map<String, LocalModelDownloadState>> =
         backgroundDownloadService.downloads.map { states ->
@@ -77,10 +84,10 @@ class DefaultLocalModelRepository @Inject constructor(
             val llmDir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
             val cutoutDir = storageRegistry.prepare(StorageDirectory.CUTOUT_MODELS)
             val llmModels = llmDir.listFiles()
-                ?.filter { it.isFile && it.extension == MODEL_EXTENSION }
+                ?.filter { it.isFile && it.extension.equals(MODEL_EXTENSION, ignoreCase = true) }
                 .orEmpty()
             val cutoutModels = cutoutDir.listFiles()
-                ?.filter { it.isFile && it.extension == CUTOUT_MODEL_EXTENSION }
+                ?.filter { it.isFile && it.extension.equals(CUTOUT_MODEL_EXTENSION, ignoreCase = true) }
                 .orEmpty()
             (llmModels + cutoutModels)
                 .sortedBy { it.name.lowercase() }
@@ -90,18 +97,30 @@ class DefaultLocalModelRepository @Inject constructor(
     override fun findInstalledModel(modelName: String): LocalModelFileInfo? {
         if (!capabilities.isLocalModelManagementSupported) return null
         if (modelName.contains('/') || modelName.contains('\\')) return null
-        return storageRegistry
+        // 快路径：精确匹配小写扩展名
+        storageRegistry
             .resolveExistingFile(StorageDirectory.LLM_MODELS, "$modelName.$MODEL_EXTENSION")
+            ?.toFileInfo()
+            ?.let { return it }
+        // 兼容历史或外部放入的大小写混合扩展名/文件名
+        val dir = storageRegistry.dir(StorageDirectory.LLM_MODELS)
+        return dir.listFiles()
+            ?.firstOrNull { file ->
+                file.isFile &&
+                    file.extension.equals(MODEL_EXTENSION, ignoreCase = true) &&
+                    file.nameWithoutExtension.equals(modelName, ignoreCase = true)
+            }
             ?.toFileInfo()
     }
 
     override fun startDownload(fileName: String, defaultUrl: String, title: String) {
         if (!capabilities.isLocalModelManagementSupported) return
+        val targetDir = modelDirectory(fileName).apply { mkdirs() }
         backgroundDownloadService.start(
             BackgroundDownloadRequest(
                 id = modelDownloadId(fileName),
                 url = resolveDownloadUrl(fileName, defaultUrl),
-                destination = File(modelDirectory(fileName), fileName),
+                destination = File(targetDir, fileName),
                 title = title,
             )
         )
@@ -116,25 +135,78 @@ class DefaultLocalModelRepository @Inject constructor(
             if (!capabilities.isLocalModelManagementSupported) {
                 return@withContext LocalModelImportResult.Failed
             }
+            var tempFile: File? = null
+            var backupFile: File? = null
             try {
                 val dir = storageRegistry.prepare(StorageDirectory.LLM_MODELS)
-                val fileName = resolveDisplayName(uri)
-                    ?: return@withContext LocalModelImportResult.Failed
+                val (rawFileName, declaredSize) = resolveFileMeta(uri)
+                if (rawFileName.isNullOrBlank()) {
+                    return@withContext LocalModelImportResult.Failed
+                }
+                if (!rawFileName.endsWith(".$MODEL_EXTENSION", ignoreCase = true)) {
+                    return@withContext LocalModelImportResult.InvalidFormat(rawFileName)
+                }
+                // 统一规范化扩展名为小写 .litertlm，避免大小写混用导致运行时查找不到模型
+                val fileName = "${rawFileName.substringBeforeLast('.')}.$MODEL_EXTENSION"
                 val destination = File(dir, fileName)
                 if (destination.exists() && !overwrite) {
                     return@withContext LocalModelImportResult.AlreadyExists(fileName)
                 }
+                if (declaredSize != null && declaredSize > 0L && !hasEnoughSpace(dir, declaredSize)) {
+                    return@withContext LocalModelImportResult.InsufficientSpace
+                }
                 val input = context.contentResolver.openInputStream(uri)
                     ?: return@withContext LocalModelImportResult.Failed
+                val tmp = File(dir, "$fileName.importing.tmp")
+                tempFile = tmp
+                tmp.delete()
                 input.use { source ->
-                    destination.outputStream().use { target -> source.copyTo(target) }
+                    tmp.outputStream().use { target -> source.copyTo(target) }
                 }
+                if (!tmp.isFile || tmp.length() <= 0L) {
+                    tmp.delete()
+                    return@withContext LocalModelImportResult.Failed
+                }
+                // 覆盖替换采用备份 + 原子重命名 + 失败回滚，避免 rename 失败时旧模型丢失
+                if (destination.exists()) {
+                    val backup = File(dir, "$fileName.backup.tmp")
+                    backup.delete()
+                    if (!destination.renameTo(backup)) {
+                        tmp.delete()
+                        return@withContext LocalModelImportResult.Failed
+                    }
+                    backupFile = backup
+                }
+                if (!tmp.renameTo(destination)) {
+                    backupFile?.let { backup ->
+                        if (backup.exists()) backup.renameTo(destination)
+                    }
+                    backupFile = null
+                    tmp.delete()
+                    return@withContext LocalModelImportResult.Failed
+                }
+                tempFile = null
+                backupFile?.delete()
+                backupFile = null
                 File(destination.absolutePath + DOWNLOAD_METADATA_SUFFIX).delete()
-                LocalModelImportResult.Success
+                val info = destination.toFileInfo()
+                    ?: return@withContext LocalModelImportResult.Failed
+                _installedModelsChanged.tryEmit(Unit)
+                LocalModelImportResult.Success(info)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 LocalModelImportResult.Failed
+            } finally {
+                tempFile?.delete()
+                // 若异常发生在备份后但未恢复前，尝试回滚旧文件
+                backupFile?.let { backup ->
+                    if (backup.exists()) {
+                        val originalName = backup.name.removeSuffix(".backup.tmp")
+                        val dest = File(backup.parentFile, originalName)
+                        if (!dest.exists()) backup.renameTo(dest)
+                    }
+                }
             }
         }
 
@@ -144,12 +216,18 @@ class DefaultLocalModelRepository @Inject constructor(
             val dir = storageRegistry.prepare(storageDirectory(fileName))
             val deleted = File(dir, fileName).delete()
             File(dir, "$fileName.part").delete()
+            File(dir, "$fileName.importing.tmp").delete()
+            File(dir, "$fileName.backup.tmp").delete()
             File(dir, "$fileName.sha256").delete()
             File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX").delete()
             File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX.tmp").delete()
             backgroundDownloadService.clear(modelDownloadId(fileName))
-            if (deleted && fileName.endsWith(".$MODEL_EXTENSION")) {
-                clearInferenceCaches(fileName)
+            if (deleted) {
+                if (fileName.endsWith(".$MODEL_EXTENSION", ignoreCase = true)) {
+                    clearInferenceCaches(fileName)
+                    _deletedModelEvents.tryEmit(fileName.substringBeforeLast('.'))
+                }
+                _installedModelsChanged.tryEmit(Unit)
             }
             deleted
         }
@@ -181,20 +259,35 @@ class DefaultLocalModelRepository @Inject constructor(
         }
     }
 
-    private fun resolveDisplayName(uri: Uri): String? {
-        val fromProvider = runCatching {
+    private fun resolveFileMeta(uri: Uri): Pair<String?, Long?> {
+        var displayName: String? = null
+        var size: Long? = null
+        runCatching {
             context.contentResolver.query(
-                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null,
             )?.use { cursor ->
-                if (!cursor.moveToFirst()) return@use null
-                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0) cursor.getString(index) else null
+                if (!cursor.moveToFirst()) return@use
+                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (nameIndex >= 0) displayName = cursor.getString(nameIndex)
+                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex)
             }
-        }.getOrNull()
-        return (fromProvider ?: uri.lastPathSegment)
+        }
+        val cleanName = (displayName ?: uri.lastPathSegment)
             ?.substringAfterLast('/')
             ?.substringAfterLast('\\')
             ?.takeIf { it.isNotBlank() }
+        return cleanName to size
+    }
+
+    private fun hasEnoughSpace(dir: File, requiredBytes: Long): Boolean {
+        val available = runCatching { StatFs(dir.absolutePath).availableBytes }.getOrNull() ?: return true
+        val safetyMargin = maxOf(requiredBytes / 10L, 16L * 1024 * 1024)
+        return available >= requiredBytes + safetyMargin
     }
 
     private fun File.toFileInfo(): LocalModelFileInfo? =
@@ -207,7 +300,7 @@ class DefaultLocalModelRepository @Inject constructor(
         }
 
     private fun storageDirectory(fileName: String): StorageDirectory =
-        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
+        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION", ignoreCase = true)) {
             StorageDirectory.CUTOUT_MODELS
         } else {
             StorageDirectory.LLM_MODELS
@@ -216,7 +309,7 @@ class DefaultLocalModelRepository @Inject constructor(
     private fun modelDirectory(fileName: String): File = storageRegistry.dir(storageDirectory(fileName))
 
     private fun modelDownloadId(fileName: String) =
-        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
+        if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION", ignoreCase = true)) {
             LocalCutoutModel.downloadId(fileName)
         } else {
             "$MODEL_DOWNLOAD_PREFIX$fileName"

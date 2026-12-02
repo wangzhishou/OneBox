@@ -2250,4 +2250,5 @@
     <string name="robot_quick_clipboard">クリップボード</string>
     <string name="robot_hidden_toast">アシスタントを非表示にしました。AIアシスタント設定から再表示できます。</string>
     <string name="robot_clip_empty_toast">クリップボードに読み取れるテキストがありません</string>
+    <string name="ai_model_tag_local">ローカル</string>
 </resources>

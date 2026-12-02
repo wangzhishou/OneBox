@@ -423,7 +423,7 @@
     <string name="local_models_import_section">ファイルからインポート</string>
     <string name="local_models_import_supporting">ストレージから .litertlm モデルファイルを選び、端末内のモデルディレクトリにコピーします。</string>
     <string name="local_models_import_button">モデルファイルを選択</string>
-    <string name="local_models_empty">モデルがまだありません。上からダウンロードするか、ファイルをインポートしてください。</string>
+    <string name="local_models_empty">モデルがまだありません。上からファイルをインポートするか、下のおすすめモデルをダウンロードしてください。</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Alibaba の小型多言語チャットモデル。ミドルレンジのスマートフォンでも高速に動作します。</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -489,4 +489,12 @@
     <string name="tts_voice_trait_zh_male">中国語・男性</string>
     <string name="tts_voice_trait_en_female">英語・女性</string>
     <string name="tts_voice_trait_en_male">英語・男性</string>
+    <string name="ai_working_model_status_local">現在のルート: オンデバイス（オフライン利用可）</string>
+    <string name="ai_engine_manage_action">管理</string>
+    <string name="local_models_import_invalid_format">.litertlm 形式のモデルファイルのみインポートできます</string>
+    <string name="local_models_import_insufficient_space">ストレージ容量が不足しているため、このモデルをインポートできません</string>
+    <string name="local_models_import_activate_message">「%1$s」をインポートしました。今すぐデフォルトのチャットモデルに設定しますか？</string>
+    <string name="local_models_role_chat">チャット</string>
+    <string name="local_models_role_translation">翻訳</string>
+    <string name="local_models_role_cutout">切り抜き</string>
 </resources>

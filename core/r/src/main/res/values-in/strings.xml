@@ -2246,4 +2246,5 @@
     <string name="robot_quick_clipboard">Papan klip</string>
     <string name="robot_hidden_toast">Asisten disembunyikan. Aktifkan kembali di pengaturan Asisten AI.</string>
     <string name="robot_clip_empty_toast">Tidak ada teks yang dapat dibaca di papan klip</string>
+    <string name="ai_model_tag_local">Lokal</string>
 </resources>

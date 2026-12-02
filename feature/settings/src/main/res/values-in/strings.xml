@@ -423,7 +423,7 @@
     <string name="local_models_import_section">Impor dari File</string>
     <string name="local_models_import_supporting">Pilih file model .litertlm dari penyimpanan untuk menyalinnya ke direktori model di perangkat.</string>
     <string name="local_models_import_button">Pilih file model</string>
-    <string name="local_models_empty">Belum ada model. Unduh salah satu di atas atau impor file.</string>
+    <string name="local_models_empty">Belum ada model. Impor file di atas atau unduh model rekomendasi di bawah.</string>
     <string name="local_model_qwen3_name">Qwen3 0.6B</string>
     <string name="local_model_qwen3_desc">Model obrolan multibahasa ringkas dari Alibaba. Cepat bahkan di ponsel kelas menengah.</string>
     <string name="local_model_gemma3_name">Gemma 3 1B</string>
@@ -488,4 +488,12 @@
     <string name="tts_voice_trait_zh_male">Mandarin, pria</string>
     <string name="tts_voice_trait_en_female">Inggris, wanita</string>
     <string name="tts_voice_trait_en_male">Inggris, pria</string>
+    <string name="ai_working_model_status_local">Rute saat ini: lokal di perangkat (offline)</string>
+    <string name="ai_engine_manage_action">Kelola</string>
+    <string name="local_models_import_invalid_format">Hanya file model .litertlm yang didukung</string>
+    <string name="local_models_import_insufficient_space">Ruang penyimpanan tidak cukup untuk mengimpor model ini</string>
+    <string name="local_models_import_activate_message">\"%1$s\" telah diimpor. Jadikan sebagai model obrolan default sekarang?</string>
+    <string name="local_models_role_chat">Obrolan</string>
+    <string name="local_models_role_translation">Terjemahan</string>
+    <string name="local_models_role_cutout">Potong</string>
 </resources>
