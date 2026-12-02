@@ -30,9 +30,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.wanbaohe.base.ui.button.SmallClickableWithIconAndText
@@ -52,9 +52,8 @@ fun RegistrationBottomSheet(
     onNavigateToAuthenticatedRoute: () -> Unit
 ) {
 
-    val registrationState by remember {
-        loginComponent.registrationState
-    }
+    val registrationState by loginComponent.registrationState.collectAsState()
+    val loginState by loginComponent.loginState.collectAsState()
 
     if (registrationState.isRegistrationSuccessful) {
         LaunchedEffect(key1 = true) {
@@ -106,6 +105,7 @@ fun RegistrationBottomSheet(
                      */
                     RegistrationInputs(
                         registrationState = registrationState,
+                        enabled = !registrationState.isSubmitting && !loginState.isLoggingIn,
                         onEmailIdChange = { inputString ->
                             loginComponent.onRegistrationUiEvent(
                                 registrationUiEvent = RegistrationUiEvent.EmailChanged(

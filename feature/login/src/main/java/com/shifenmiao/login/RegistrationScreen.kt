@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,9 +55,8 @@ fun RegistrationScreen(
     onGoBack: () -> Unit = {},
     onLoginSuccess: () -> Unit = {}
 ) {
-    val registrationState by remember {
-        loginComponent.registrationState
-    }
+    val registrationState by loginComponent.registrationState.collectAsState()
+    val loginState by loginComponent.loginState.collectAsState()
 
     val isUserAgreementChecked = remember { mutableStateOf(false) }
 
@@ -93,6 +93,7 @@ fun RegistrationScreen(
                  */
                 RegistrationInputs(
                     registrationState = registrationState,
+                    enabled = !registrationState.isSubmitting && !loginState.isLoggingIn,
                     onEmailIdChange = { inputString ->
                         loginComponent.onRegistrationUiEvent(
                             registrationUiEvent = RegistrationUiEvent.EmailChanged(

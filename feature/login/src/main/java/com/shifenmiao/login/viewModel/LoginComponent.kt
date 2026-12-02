@@ -174,8 +174,11 @@ class LoginComponent @AssistedInject internal constructor(
 
     val loginState: StateFlow<LoginState> = loginStateHolder.loginState
 
-    var registrationState = mutableStateOf(RegistrationState())
-        private set
+    val registrationState: StateFlow<RegistrationState> = loginStateHolder.registrationState
+
+    private fun updateRegistrationState(block: (RegistrationState) -> RegistrationState) {
+        loginStateHolder.updateRegistrationState(block)
+    }
 
     var forgotPasswordState = mutableStateOf(ForgotPasswordState())
         private set
@@ -570,37 +573,6 @@ class LoginComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun register(
-        username: String,
-        email: String,
-        password: String,
-        onSuccess: (str: Response<Login>) -> Unit = { _ -> },
-        onFail: (str: String) -> Unit = { _ -> }
-    ) {
-        CoroutineScope(defaultDispatcher).launch {
-            startLogin(LoginMethod.REGISTER)
-            val response = NetworkUtils.safeApiCall(
-                onError = { errorMsg ->
-                    onFail(errorMsg)
-                    endLogin()
-                }
-            ) {
-                apiService.register(
-                    loginRequest = RegisterRequest(
-                        username,
-                        email,
-                        password
-                    )
-                )
-            }
-            if (response == null) {
-                endLogin()
-                return@launch
-            }
-            responseHandle(response, onSuccess, onFail)
-        }
-    }
-
     /**
      * 邮箱注册不再要求用户单独填写用户名：
      * 用邮箱前缀生成候选用户名，若与已有用户重名则追加随机数字后缀自动重试。
@@ -610,32 +582,62 @@ class LoginComponent @AssistedInject internal constructor(
         email: String,
         password: String,
         onSuccess: (str: Response<Login>) -> Unit = { _ -> },
-        onFail: (str: String) -> Unit = { _ -> },
-        attempt: Int = 0
+        onFail: (str: String) -> Unit = { _ -> }
     ) {
-        val baseUsername = email.substringBefore('@')
-            .replace(Regex("[^A-Za-z0-9_]"), "")
-            .ifBlank { DEFAULT_USERNAME_PREFIX }
-        val username = if (attempt == 0) {
-            baseUsername
-        } else {
-            "$baseUsername${(1000..9999).random()}"
-        }
-        register(
-            username = username,
-            email = email,
-            password = password,
-            onSuccess = onSuccess,
-            onFail = { error ->
-                if (attempt < MAX_USERNAME_RETRY &&
-                    error.contains("Username already taken", ignoreCase = true)
-                ) {
-                    registerWithEmail(email, password, onSuccess, onFail, attempt + 1)
-                } else {
-                    onFail(error)
+        if (!loginStateHolder.tryStartRegistration()) return
+        startLogin(LoginMethod.REGISTER)
+
+        CoroutineScope(defaultDispatcher).launch {
+            try {
+                val baseUsername = email.substringBefore('@')
+                    .replace(Regex("[^A-Za-z0-9_]"), "")
+                    .ifBlank { DEFAULT_USERNAME_PREFIX }
+
+                for (attempt in 0..MAX_USERNAME_RETRY) {
+                    val username = if (attempt == 0) {
+                        baseUsername
+                    } else {
+                        "$baseUsername${(1000..9999).random()}"
+                    }
+                    var networkError = ""
+                    val response = NetworkUtils.safeApiCall(
+                        onError = { networkError = it }
+                    ) {
+                        apiService.register(
+                            loginRequest = RegisterRequest(
+                                username,
+                                email,
+                                password
+                            )
+                        )
+                    }
+                    if (response == null) {
+                        onFail(networkError)
+                        return@launch
+                    }
+                    if (!response.isSuccessful) {
+                        var errorMessage = ""
+                        NetworkUtils.handleErrorResponse(
+                            response,
+                            onFriendlyErrorTip = { errorMessage = it }
+                        )
+                        if (attempt < MAX_USERNAME_RETRY &&
+                            errorMessage.contains("Username already taken", ignoreCase = true)
+                        ) {
+                            continue
+                        }
+                        onFail(errorMessage)
+                        callbackHolder.invokeFailOnce(response)
+                        return@launch
+                    }
+                    responseHandle(response, onSuccess, onFail)
+                    return@launch
                 }
+            } finally {
+                loginStateHolder.finishRegistration()
+                endLogin()
             }
-        )
+        }
     }
 
     private fun forgotPassword(email: String) {
@@ -1128,6 +1130,7 @@ class LoginComponent @AssistedInject internal constructor(
 
     fun loginExit() {
         loginStateHolder.clearLoginState()
+        loginStateHolder.resetRegistration()
         onSuccessHandle = {}
         onFailHandle = {}
     }
@@ -1154,79 +1157,87 @@ class LoginComponent @AssistedInject internal constructor(
 
             // Email id changed event
             is RegistrationUiEvent.EmailChanged -> {
-                registrationState.value = registrationState.value.copy(
-                    emailId = registrationUiEvent.inputValue,
-                    errorState = registrationState.value.errorState.copy(
-                        emailIdErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
-                            // Email id empty state
-                            emailEmptyErrorState
-                        } else {
-                            // Valid state
-                            ErrorState()
-                        }
+                updateRegistrationState { state ->
+                    state.copy(
+                        emailId = registrationUiEvent.inputValue,
+                        errorState = state.errorState.copy(
+                            emailIdErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
+                                // Email id empty state
+                                emailEmptyErrorState
+                            } else {
+                                // Valid state
+                                ErrorState()
+                            }
 
+                        )
                     )
-                )
+                }
             }
 
             // User Name changed event
             is RegistrationUiEvent.UsernameChanged -> {
-                registrationState.value = registrationState.value.copy(
-                    username = registrationUiEvent.inputValue,
-                    errorState = registrationState.value.errorState.copy(
-                        usernameErrorState = if (registrationUiEvent.inputValue.trim()
-                                .isEmpty()
-                        ) {
-                            // Mobile Number Empty state
-                            userNameEmptyErrorState
-                        } else {
-                            // Valid state
-                            ErrorState()
-                        }
+                updateRegistrationState { state ->
+                    state.copy(
+                        username = registrationUiEvent.inputValue,
+                        errorState = state.errorState.copy(
+                            usernameErrorState = if (registrationUiEvent.inputValue.trim()
+                                    .isEmpty()
+                            ) {
+                                // Mobile Number Empty state
+                                userNameEmptyErrorState
+                            } else {
+                                // Valid state
+                                ErrorState()
+                            }
 
+                        )
                     )
-                )
+                }
             }
 
             // Password changed event
             is RegistrationUiEvent.PasswordChanged -> {
-                registrationState.value = registrationState.value.copy(
-                    password = registrationUiEvent.inputValue,
-                    errorState = registrationState.value.errorState.copy(
-                        passwordErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
-                            // Password Empty state
-                            passwordEmptyErrorState
-                        } else {
-                            // Valid state
-                            ErrorState()
-                        }
+                updateRegistrationState { state ->
+                    state.copy(
+                        password = registrationUiEvent.inputValue,
+                        errorState = state.errorState.copy(
+                            passwordErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
+                                // Password Empty state
+                                passwordEmptyErrorState
+                            } else {
+                                // Valid state
+                                ErrorState()
+                            }
 
+                        )
                     )
-                )
+                }
             }
 
             // Confirm Password changed event
             is RegistrationUiEvent.ConfirmPasswordChanged -> {
-                registrationState.value = registrationState.value.copy(
-                    confirmPassword = registrationUiEvent.inputValue,
-                    errorState = registrationState.value.errorState.copy(
-                        confirmPasswordErrorState = when {
+                updateRegistrationState { state ->
+                    state.copy(
+                        confirmPassword = registrationUiEvent.inputValue,
+                        errorState = state.errorState.copy(
+                            confirmPasswordErrorState = when {
 
-                            // Empty state of confirm password
-                            registrationUiEvent.inputValue.trim().isEmpty() -> {
-                                confirmPasswordEmptyErrorState
+                                // Empty state of confirm password
+                                registrationUiEvent.inputValue.trim().isEmpty() -> {
+                                    confirmPasswordEmptyErrorState
+                                }
+
+                                // Password is different than the confirm password
+                                state.password.trim() != registrationUiEvent.inputValue -> {
+                                    passwordMismatchErrorState
+                                }
+
+                                // Valid state
+                                else -> ErrorState()
                             }
-
-                            // Password is different than the confirm password
-                            registrationState.value.password.trim() != registrationUiEvent.inputValue -> {
-                                passwordMismatchErrorState
-                            }
-
-                            // Valid state
-                            else -> ErrorState()
-                        }
+                        )
                     )
-                )
+                }
             }
 
 
@@ -1238,16 +1249,16 @@ class LoginComponent @AssistedInject internal constructor(
                         email = registrationState.value.emailId.trim(),
                         password = registrationState.value.confirmPassword,
                         onSuccess = {
-                            registrationState.value =
-                                registrationState.value.copy(isRegistrationSuccessful = true)
+                            updateRegistrationState { it.copy(isRegistrationSuccessful = true) }
                         },
                         onFail = {
-                            registrationState.value = registrationState.value.copy(
-                                errorState = RegistrationErrorState(
-                                    emailIdErrorState = emailOrUsernameAlreadyTakenErrorState
+                            updateRegistrationState {
+                                it.copy(
+                                    errorState = RegistrationErrorState(
+                                        emailIdErrorState = emailOrUsernameAlreadyTakenErrorState
+                                    )
                                 )
-                            )
-
+                            }
                         }
                     )
                 }
@@ -1262,57 +1273,65 @@ class LoginComponent @AssistedInject internal constructor(
      * @return false -> inputs are invalid
      */
     private fun validateRegistrationInputs(): Boolean {
-        val emailString = registrationState.value.emailId.trim()
-        val passwordString = registrationState.value.password.trim()
-        val confirmPasswordString = registrationState.value.confirmPassword.trim()
+        val state = registrationState.value
+        val emailString = state.emailId.trim()
+        val passwordString = state.password.trim()
+        val confirmPasswordString = state.confirmPassword.trim()
 
         return when {
 
             // Email empty
             emailString.isEmpty() -> {
-                registrationState.value = registrationState.value.copy(
-                    errorState = RegistrationErrorState(
-                        emailIdErrorState = emailEmptyErrorState
+                updateRegistrationState {
+                    it.copy(
+                        errorState = RegistrationErrorState(
+                            emailIdErrorState = emailEmptyErrorState
+                        )
                     )
-                )
+                }
                 false
             }
 
             //Password Empty
             passwordString.isEmpty() -> {
-                registrationState.value = registrationState.value.copy(
-                    errorState = RegistrationErrorState(
-                        passwordErrorState = passwordEmptyErrorState
+                updateRegistrationState {
+                    it.copy(
+                        errorState = RegistrationErrorState(
+                            passwordErrorState = passwordEmptyErrorState
+                        )
                     )
-                )
+                }
                 false
             }
 
             //Confirm Password Empty
             confirmPasswordString.isEmpty() -> {
-                registrationState.value = registrationState.value.copy(
-                    errorState = RegistrationErrorState(
-                        confirmPasswordErrorState = confirmPasswordEmptyErrorState
+                updateRegistrationState {
+                    it.copy(
+                        errorState = RegistrationErrorState(
+                            confirmPasswordErrorState = confirmPasswordEmptyErrorState
+                        )
                     )
-                )
+                }
                 false
             }
 
             // Password and Confirm Password are different
             passwordString != confirmPasswordString -> {
-                registrationState.value = registrationState.value.copy(
-                    errorState = RegistrationErrorState(
-                        confirmPasswordErrorState = passwordMismatchErrorState
+                updateRegistrationState {
+                    it.copy(
+                        errorState = RegistrationErrorState(
+                            confirmPasswordErrorState = passwordMismatchErrorState
+                        )
                     )
-                )
+                }
                 false
             }
 
             // No errors
             else -> {
                 // Set default error state
-                registrationState.value =
-                    registrationState.value.copy(errorState = RegistrationErrorState())
+                updateRegistrationState { it.copy(errorState = RegistrationErrorState()) }
                 true
             }
         }
@@ -1322,6 +1341,7 @@ class LoginComponent @AssistedInject internal constructor(
         CoroutineScope(defaultDispatcher).launch {
             if (!loginState.value.isLogin) {
                 loginStateHolder.update { LoginState() }
+                loginStateHolder.resetRegistration()
             }
         }
     }

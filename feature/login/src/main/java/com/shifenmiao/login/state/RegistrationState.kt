@@ -31,6 +31,7 @@ data class RegistrationState(
     val password: String = "",
     val confirmPassword: String = "",
     val errorState: RegistrationErrorState = RegistrationErrorState(),
+    val isSubmitting: Boolean = false,
     val isRegistrationSuccessful: Boolean = false
 )
 

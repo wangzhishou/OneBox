@@ -37,6 +37,7 @@ import com.shifenmiao.core.R
 @Composable
 fun RegistrationInputs(
     registrationState: RegistrationState,
+    enabled: Boolean,
     onEmailIdChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
@@ -90,6 +91,7 @@ fun RegistrationInputs(
                 .padding(top = AppTheme.dimens.paddingExtraLarge)
                 .requiredHeight(AppTheme.dimens.normalButtonHeight),
             text = stringResource(id = R.string.registration_button_text),
+            enable = enabled,
             onClick = onSubmit
         )
 

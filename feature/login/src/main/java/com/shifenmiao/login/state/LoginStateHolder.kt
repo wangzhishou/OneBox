@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,6 +48,10 @@ class LoginStateHolder @Inject constructor(
 
     private val _loginState = MutableStateFlow(LoginState())
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
+
+    private val _registrationState = MutableStateFlow(RegistrationState())
+    val registrationState: StateFlow<RegistrationState> = _registrationState.asStateFlow()
+    private val registrationInFlight = AtomicBoolean(false)
 
     /** 已经处理过的微信授权 code（code 一次性，replay 时用于去重） */
     private val handledWechatCodes: MutableSet<String> =
@@ -133,12 +138,11 @@ class LoginStateHolder @Inject constructor(
     }
 
     fun showLoginModal() {
-        // 重新打开登录框时顺手复位 loading：任何流程（微信/Google/网络）中断都可能
-        // 把 isLoggingIn 留在 true，导致下次进来整屏表单都是灰的、像卡死。
+        // 重新打开登录框时复位已中断的 loading；仍在执行的注册请求要继续保留状态。
         _loginState.update {
             it.copy(
                 showLogin = true,
-                loggingInMethod = null,
+                loggingInMethod = if (registrationInFlight.get()) LoginMethod.REGISTER else null,
                 isAwaitingWechatAuth = false,
             )
         }
@@ -148,7 +152,7 @@ class LoginStateHolder @Inject constructor(
         _loginState.update {
             it.copy(
                 showLogin = false,
-                loggingInMethod = null,
+                loggingInMethod = if (registrationInFlight.get()) LoginMethod.REGISTER else null,
                 isAwaitingWechatAuth = false,
             )
         }
@@ -169,6 +173,27 @@ class LoginStateHolder @Inject constructor(
                 loggingInMethod = method,
                 isAwaitingWechatAuth = method == LoginMethod.WECHAT,
             )
+        }
+    }
+
+    fun tryStartRegistration(): Boolean {
+        if (!registrationInFlight.compareAndSet(false, true)) return false
+        _registrationState.update { it.copy(isSubmitting = true) }
+        return true
+    }
+
+    fun finishRegistration() {
+        registrationInFlight.set(false)
+        _registrationState.update { it.copy(isSubmitting = false) }
+    }
+
+    fun updateRegistrationState(block: (RegistrationState) -> RegistrationState) {
+        _registrationState.update(block)
+    }
+
+    fun resetRegistration() {
+        if (!registrationInFlight.get()) {
+            _registrationState.value = RegistrationState()
         }
     }
 
