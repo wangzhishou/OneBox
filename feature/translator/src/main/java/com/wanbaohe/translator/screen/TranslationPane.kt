@@ -22,6 +22,7 @@ package com.wanbaohe.translator.screen
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -46,15 +50,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,9 +82,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.translator.R
@@ -85,14 +95,14 @@ import com.wanbaohe.translator.component.TranslatorUiState
 import com.wanbaohe.translator.domain.TranslationLanguage
 import com.wanbaohe.translator.domain.TranslationModelMode
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import java.text.Collator
+import java.util.Locale
 
 
 @Composable
 internal fun TranslationPane(
     state: TranslatorUiState,
     onInputChange: (String) -> Unit,
-    onSourceLanguage: (TranslationLanguage) -> Unit,
-    onTargetLanguage: (TranslationLanguage) -> Unit,
     onSwap: () -> Unit,
     onTranslate: () -> Unit,
     onModelSelect: (TranslationModelMode) -> Unit,
@@ -102,6 +112,7 @@ internal fun TranslationPane(
     onSpeak: () -> Unit,
     onFavorite: () -> Unit,
     onOpenLocalModels: () -> Unit,
+    onOpenLanguagePicker: (LanguagePickerRequest) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -118,8 +129,9 @@ internal fun TranslationPane(
         ) {
             LanguageSelector(
                 selected = state.sourceLanguage,
-                includeAuto = true,
-                onSelect = onSourceLanguage,
+                onClick = {
+                    onOpenLanguagePicker(LanguagePickerRequest(state.sourceLanguage, isSource = true))
+                },
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onSwap, enabled = !state.isTranslating) {
@@ -131,8 +143,9 @@ internal fun TranslationPane(
             }
             LanguageSelector(
                 selected = state.targetLanguage,
-                includeAuto = false,
-                onSelect = onTargetLanguage,
+                onClick = {
+                    onOpenLanguagePicker(LanguagePickerRequest(state.targetLanguage, isSource = false))
+                },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -460,17 +473,20 @@ private fun ModelSelector(
     }
 }
 
+internal data class LanguagePickerRequest(
+    val selected: TranslationLanguage,
+    val isSource: Boolean,
+)
+
 @Composable
 private fun LanguageSelector(
     selected: TranslationLanguage,
-    includeAuto: Boolean,
-    onSelect: (TranslationLanguage) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
         GlassCard(
-            onClick = { expanded = true },
+            onClick = onClick,
             style = GlassStyle.Thin,
             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             modifier = Modifier.fillMaxWidth(),
@@ -486,33 +502,108 @@ private fun LanguageSelector(
                     .padding(horizontal = 8.dp, vertical = 12.dp),
             )
         }
-        EnhancedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.matchParentSize(),
-            maxWidth = 240.dp,
-            maxHeight = 420.dp,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        ) {
-            TranslationLanguage.entries
-                .filter { includeAuto || it != TranslationLanguage.AUTO }
-                .forEach { language ->
-                    DropdownMenuItem(
-                        text = {
+    }
+}
+
+private data class LocalizedLanguage(
+    val language: TranslationLanguage,
+    val label: String,
+)
+
+@Composable
+internal fun LanguagePickerDialog(
+    selected: TranslationLanguage,
+    includeAuto: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (TranslationLanguage) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val locales = LocalConfiguration.current.locales
+    val locale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+    val languages = remember(includeAuto, locale) {
+        val collator = Collator.getInstance(locale)
+        TranslationLanguage.entries
+            .filter { includeAuto || it != TranslationLanguage.AUTO }
+            .map { LocalizedLanguage(it, context.getString(it.labelRes())) }
+            .sortedWith(
+                compareBy<LocalizedLanguage> { it.language != TranslationLanguage.AUTO }
+                    .thenComparator { first, second -> collator.compare(first.label, second.label) }
+            )
+    }
+    val selectedIndex = languages.indexOfFirst { it.language == selected }.coerceAtLeast(0)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    LaunchedEffect(query) {
+        if (query.isNotBlank()) listState.scrollToItem(0)
+    }
+    val filteredLanguages = remember(languages, query) {
+        val search = query.trim()
+        if (search.isEmpty()) {
+            languages
+        } else {
+            languages.filter {
+                it.label.contains(search, ignoreCase = true) ||
+                    it.language.promptName.contains(search, ignoreCase = true) ||
+                    it.language.code.contains(search, ignoreCase = true)
+            }
+        }
+    }
+
+    EnhancedAlertDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.translation_select_language)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                GlassOutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.translation_search_language_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(
+                    state = listState,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 160.dp, max = 360.dp),
+                ) {
+                    items(
+                        items = filteredLanguages,
+                        key = { it.language.name },
+                        contentType = { "language" },
+                    ) { item ->
+                        val language = item.language
+                        val isSelected = language == selected
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+                                .then(
+                                    if (isSelected) {
+                                        Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                                .clickable { onSelect(language) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
                             Text(
-                                text = stringResource(language.labelRes()),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (language == selected) {
+                                text = item.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (isSelected) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
-                        },
-                        trailingIcon = {
-                            if (language == selected) {
+                            if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
@@ -521,15 +612,27 @@ private fun LanguageSelector(
                             } else {
                                 Spacer(Modifier.size(24.dp))
                             }
-                        },
-                        onClick = {
-                            onSelect(language)
-                            expanded = false
-                        },
-                    )
+                        }
+                    }
+                    if (filteredLanguages.isEmpty()) {
+                        item(key = "empty", contentType = "empty") {
+                            Text(
+                                text = stringResource(R.string.translation_language_search_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(24.dp),
+                            )
+                        }
+                    }
                 }
-        }
-    }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(com.shifenmiao.core.R.string.close))
+            }
+        },
+    )
 }
 
 @Composable

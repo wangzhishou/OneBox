@@ -359,7 +359,7 @@ data class RemoteConfig(
      */
     val localChatQwen3ModelUrl: String? = null,
 
-    /** 翻译页腾讯 Hy-MT2 端侧模型下载地址；未下发或为空时回退 [LocalTranslationModel.DEFAULT_DOWNLOAD_URL]（R2 镜像）。 */
+    /** 旧版翻译页腾讯 Hy-MT2 端侧模型下载地址；新版本保留此字段供旧客户端使用。 */
     val localTranslationModelUrl: String? = null,
 
     /**
@@ -393,7 +393,14 @@ data class RemoteConfig(
      * 页面帮助/动态内容文章的 Strapi documentId，key 为页面标识。
      * 页面可提供本地默认值；远程值优先，空字符串用于隐藏入口。必须追加在 Parcelable 末尾。
      */
-    val helpBlogDocumentIds: Map<String, String>? = null
+    val helpBlogDocumentIds: Map<String, String>? = null,
+
+    /**
+     * Hy-MT3 端侧翻译模型下载地址。与旧版 [localTranslationModelUrl] 分离，避免旧客户端
+     * 把新模型下载成 Hy-MT2 文件名；未下发或为空时回退 [LocalTranslationModel.DEFAULT_DOWNLOAD_URL]。
+     * 必须追加在 Parcelable 末尾。
+     */
+    val localTranslationModelV3Url: String? = null
 ) : Parcelable {
 
     /**
@@ -474,7 +481,8 @@ data class RemoteConfig(
         voiceInput = mergeField(net.voiceInput, voiceInput),
         appUpdate = mergeField(net.appUpdate, appUpdate),
         litertOcrModel = mergeField(net.litertOcrModel, litertOcrModel),
-        litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel)
+        litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel),
+        localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() }
     )
 
     /**
@@ -545,7 +553,8 @@ data class RemoteConfig(
                 voiceInput == other.voiceInput &&
                 appUpdate == other.appUpdate &&
                 litertOcrModel == other.litertOcrModel &&
-                litertCutoutModel == other.litertCutoutModel
+                litertCutoutModel == other.litertCutoutModel &&
+                localTranslationModelV3Url == other.localTranslationModelV3Url
     }
 
     override fun hashCode(): Int {
@@ -602,7 +611,8 @@ data class RemoteConfig(
             voiceInput,
             appUpdate,
             litertOcrModel,
-            litertCutoutModel
+            litertCutoutModel,
+            localTranslationModelV3Url
         )
     }
 }

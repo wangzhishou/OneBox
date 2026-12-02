@@ -225,7 +225,7 @@ class LiteRtLmRuntime @Inject constructor(
             systemInstruction = systemText.takeIf { it.isNotBlank() }?.let(Contents::of),
             initialMessages = nonSystem.dropLast(1).map { it.toLiteRtMessage() },
             samplerConfig = SamplerConfig(
-                topK = DEFAULT_TOP_K,
+                topK = request.topK.coerceAtLeast(1),
                 topP = request.topP.coerceIn(0.0, 1.0),
                 temperature = request.temperature.coerceAtLeast(0.0),
             ),
@@ -307,7 +307,7 @@ class LiteRtLmRuntime @Inject constructor(
                     modelPath = model.modelPath,
                     backend = backend,
                     maxNumTokens = model.contextWindowTokens,
-                    // 推理编译/权重缓存(GPU mldrift + XNNPack,单模型可达 ~1.2GB)落 noBackupFilesDir:
+                    // 推理编译/权重缓存(GPU mldrift + XNNPack,单模型可达 ~1.8GB)落 noBackupFilesDir:
                     // 既避免被 installd 按 cacheDir 配额随时清空(S23 Ultra 实测 45s 即 purge)，
                     // 又自动排除出 Android 云备份，且可由 AppStorageRegistry 统一统计与清理
                     cacheDir = inferenceCacheDir().absolutePath,
@@ -346,8 +346,4 @@ class LiteRtLmRuntime @Inject constructor(
         contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
 
     private class StopSequenceReached : Exception()
-
-    private companion object {
-        const val DEFAULT_TOP_K = 40
-    }
 }

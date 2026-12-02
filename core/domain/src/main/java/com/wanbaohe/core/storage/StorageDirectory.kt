@@ -121,7 +121,7 @@ enum class StorageDirectory(
     ),
 
     /**
-     * LiteRT GPU/XNNPack 编译缓存（单模型可达 ~1.2GB）。
+     * LiteRT GPU/XNNPack 编译缓存（单模型可达 ~1.8GB）。
      * 必须落 `noBackupFilesDir` 而非 `cacheDir`：避免被系统 `installd` 按配额秒清，
      * 同时自动排除出 Android 云备份。
      */

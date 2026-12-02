@@ -106,8 +106,8 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             sizeLabel = "~615MB",
         ),
         RecommendedLocalModel(
-            displayNameRes = R.string.local_model_hy_mt2_name,
-            descriptionRes = R.string.local_model_hy_mt2_desc,
+            displayNameRes = R.string.local_model_hy_mt3_name,
+            descriptionRes = R.string.local_model_hy_mt3_desc,
             fileName = LocalTranslationModel.FILE_NAME,
             url = LocalTranslationModel.DEFAULT_DOWNLOAD_URL,
             sizeLabel = "~1.83GB",

@@ -37,6 +37,7 @@ data class OnDeviceLlmRequest(
     val messages: List<LlmMessage>,
     val temperature: Double = 0.7,
     val topP: Double = 0.9,
+    val topK: Int = 40,
     val maxTokens: Int = 1024,
     val stop: List<String>? = null,
 )
@@ -104,6 +105,7 @@ class DefaultOnDeviceLlmService @Inject constructor(
             messages = request.messages,
             temperature = request.temperature,
             topP = request.topP,
+            topK = request.topK,
             maxTokens = maxTokens,
             stop = request.stop ?: spec.chatTemplate.stopTokens,
         )

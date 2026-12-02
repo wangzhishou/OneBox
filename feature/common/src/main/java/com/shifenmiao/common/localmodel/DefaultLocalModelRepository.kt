@@ -159,7 +159,8 @@ class DefaultLocalModelRepository @Inject constructor(
         val configuredUrl = when (fileName) {
             "gemma3-1b-it-int4.litertlm" -> config.localChatGemma3ModelUrl
             "Qwen3-0.6B.litertlm" -> config.localChatQwen3ModelUrl
-            LocalTranslationModel.FILE_NAME -> config.localTranslationModelUrl
+            LocalTranslationModel.FILE_NAME -> config.localTranslationModelV3Url
+            LocalTranslationModel.LEGACY_FILE_NAME -> config.localTranslationModelUrl
             else -> if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
                 LocalCutoutModel.resolve(config.litertCutoutModel).downloadUrl
             } else {

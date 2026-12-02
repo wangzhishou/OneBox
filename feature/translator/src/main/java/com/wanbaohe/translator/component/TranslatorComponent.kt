@@ -151,17 +151,29 @@ class TranslatorComponent @AssistedInject constructor(
         }
     }
 
+    private fun refreshLocalModelState() {
+        _uiState.update {
+            it.copy(
+                isLocalModelInstalled = translationService.isLocalModelInstalled(),
+                modelNames = it.modelNames + (
+                    TranslationModelMode.LOCAL to translationService.modelName(TranslationModelMode.LOCAL)
+                ),
+            )
+        }
+    }
+
     fun selectModel(mode: TranslationModelMode) {
+        if (mode == TranslationModelMode.LOCAL) refreshLocalModelState()
         _uiState.update {
             it.copy(
                 modelMode = mode,
-                isLocalModelInstalled = translationService.isLocalModelInstalled(),
                 errorRes = null,
             )
         }
     }
 
     fun translate() {
+        if (_uiState.value.modelMode == TranslationModelMode.LOCAL) refreshLocalModelState()
         val snapshot = _uiState.value
         val input = snapshot.inputText.trim()
         if (snapshot.isTranslating) return
@@ -174,7 +186,7 @@ class TranslatorComponent @AssistedInject constructor(
                 TranslationModelMode.LOCAL !in snapshot.supportedModelModes ->
                     R.string.translation_local_model_unsupported
 
-                !translationService.isLocalModelInstalled() -> R.string.translation_local_model_missing
+                !snapshot.isLocalModelInstalled -> R.string.translation_local_model_missing
                 else -> null
             }
             if (errorRes != null) {

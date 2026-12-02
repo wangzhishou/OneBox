@@ -164,6 +164,7 @@ data class LocalLlmGenerateRequest(
     val messages: List<LlmMessage>,
     val temperature: Double = 0.7,
     val topP: Double = 0.9,
+    val topK: Int = 40,
     val maxTokens: Int = 1024,
     val stop: List<String> = emptyList(),
 )
