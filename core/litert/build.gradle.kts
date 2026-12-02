@@ -24,13 +24,14 @@ plugins {
 
 android.namespace = "com.wanbaohe.litert"
 
-// LiteRT CompiledModel 运行时按渠道隔离：
-//   - google 渠道：         src/google + Google Play services LiteRT（动态共享系统运行时，APK 增量 ~0 MB）
-//   - foss + 国内 6 渠道：  src/standalone + 官方 Maven 独立 LiteRT（含 GPU 约 ~8 MB，满足 F-Droid 合规）
+// LiteRT CompiledModel 全渠道统一使用随包独立运行时：端侧聊天依赖的 litertlm-android
+// 已传递依赖同版本 litert 2.4.0 + litert-gpu，Google 渠道无需再走 play-services-litert
+// 向 GMS 申请共享环境——旧版 GMS 下 LiteRt.initialize().await() 会永久挂起（抠图一直 loading）。
+val litertFlavors = listOf("google", "foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei")
+
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
-        getByName("google").kotlin.directories.add("src/google/java")
-        listOf("foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+        litertFlavors.forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/standalone/java")
         }
     }
@@ -39,10 +40,7 @@ androidComponents.finalizeDsl { android ->
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    "googleApi"(libs.play.services.litert)
-    "googleImplementation"(libs.kotlinx.coroutines.play.services)
-
-    listOf("foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+    litertFlavors.forEach { flavor ->
         "${flavor}Api"(libs.litert.runtime)
         "${flavor}Implementation"(libs.litert.gpu)
     }

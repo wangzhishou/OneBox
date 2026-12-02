@@ -25,8 +25,8 @@ import com.google.ai.edge.litert.Environment
 /**
  * LiteRT CompiledModel 运行时环境提供者。
  *
- * - `google` 渠道通过 Google Play services 异步初始化共享运行时（`play-services-litert`）；
- * - `foss` 与国内 6 渠道通过独立 LiteRT 运行时同步创建。
+ * - 全渠道（含 Google Play）统一通过随包独立 LiteRT 运行时同步创建，
+ *   避免低版本 GMS 下 `LiteRt.initialize()` 永久 pending 导致上层推理一直 loading。
  *
  * 上层视觉推理引擎（抠图、OCR 等）统一依赖本接口，无需关心渠道差异。
  */
