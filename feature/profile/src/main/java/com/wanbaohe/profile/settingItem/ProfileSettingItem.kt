@@ -403,18 +403,21 @@ fun ProfileSettingItem(
                     val openStore = {
                         val packageName = context.packageName
                         val flavor = com.wanbaohe.profile.BuildConfig.FLAVOR
-                        val uris = buildList {
-                            when (flavor) {
-                                "huawei" -> add("appmarket://details?id=$packageName")
-                                "xiaomi" -> add("mimarket://details?id=$packageName")
-                                "oppo" -> add("oppomarket://details?packagename=$packageName")
-                                "vivo" -> add("vivomarket://details?id=$packageName")
-                                "yyb" -> add("tmast://appdetails?pname=$packageName")
-                                // foss 上架 F-Droid, 不上 Play 商店
-                                "foss" -> add("https://f-droid.org/packages/$packageName")
-                            }
-                            add("market://details?id=$packageName")
-                            if (flavor != "foss") {
+                        val uris = if (flavor == "foss") {
+                            // foss 上架 F-Droid, 不上 Play 商店, 且与 Play 版签名不同:
+                            // 一旦落到 market:// 被 Play 接管, 用户点"更新"必然装不上
+                            // (INSTALL_FAILED_UPDATE_INCOMPATIBLE), 所以这条分支只给 F-Droid 页面
+                            listOf("https://f-droid.org/packages/$packageName")
+                        } else {
+                            buildList {
+                                when (flavor) {
+                                    "huawei" -> add("appmarket://details?id=$packageName")
+                                    "xiaomi" -> add("mimarket://details?id=$packageName")
+                                    "oppo" -> add("oppomarket://details?packagename=$packageName")
+                                    "vivo" -> add("vivomarket://details?id=$packageName")
+                                    "yyb" -> add("tmast://appdetails?pname=$packageName")
+                                }
+                                add("market://details?id=$packageName")
                                 add("https://play.google.com/store/apps/details?id=$packageName")
                             }
                         }
