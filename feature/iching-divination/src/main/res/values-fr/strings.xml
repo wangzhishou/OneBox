@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Consommation estimée : environ %1$d points</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Tirage rapide (6 traits)</string>
+    <string name="iching_edit_question">Modifier la question</string>
+    <string name="iching_style_classical">Classique</string>
+    <string name="iching_style_modern">Moderne</string>
+    <string name="iching_style_action">Action</string>
+    <string name="iching_summary_title">En un coup d\'œil</string>
+    <string name="iching_advice_label">Conseil</string>
+    <string name="iching_copy_result">Copier</string>
+    <string name="iching_copied">Copié</string>
+    <string name="iching_share_card">Carte</string>
+    <string name="iching_ask_followup">Approfondir</string>
+    <string name="iching_regenerate_ai">Régénérer</string>
+    <string name="iching_all_lines_expand">Voir les 6 traits</string>
+    <string name="iching_all_lines_collapse">Masquer les 6 traits</string>
+    <string name="iching_cast_failed">Échec du tirage, veuillez réessayer</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">Yi King · %1$s</string>
+    <string name="iching_followup_title">Yi King · %1$s</string>
 </resources>

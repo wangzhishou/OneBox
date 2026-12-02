@@ -97,6 +97,9 @@ enum class ActivityCategory {
     /** 祈福墙（心愿保存、祈福海报分享） */
     BLESSING_WALL,
 
+    /** 易经六爻（起卦、AI 解读） */
+    ICHING,
+
     /** 其他 / 通用 */
     OTHER;
 

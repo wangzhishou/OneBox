@@ -19,6 +19,7 @@
 
 package com.wanbaohe.iching.domain
 
+import android.content.Context
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AIPromptResult
@@ -26,11 +27,15 @@ import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.database.chat_prompt.dao.PromptDao
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
+import com.wanbaohe.iching.R
 import com.wanbaohe.iching.model.DivinationResult
+import com.wanbaohe.iching.model.InterpretationStyle
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 
 class IChingInterpretationService @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val executor: AIPromptExecutor,
     private val promptDao: PromptDao,
     private val textLibrary: IChingTextLibrary,
@@ -41,6 +46,7 @@ class IChingInterpretationService @Inject constructor(
      */
     suspend fun interpret(
         result: DivinationResult,
+        style: InterpretationStyle = InterpretationStyle.CLASSICAL,
         onDelta: (String) -> Unit = {},
         onReasoningDelta: (String) -> Unit = {},
     ): Result<String> = try {
@@ -48,7 +54,7 @@ class IChingInterpretationService @Inject constructor(
             run {
                 val input = buildInput(result)
                 val response = executor.executeStreaming(
-                    systemPrompt = systemPrompt(),
+                    systemPrompt = systemPrompt(style),
                     input = input,
                     onDelta = onDelta,
                     onReasoningDelta = onReasoningDelta,
@@ -56,7 +62,8 @@ class IChingInterpretationService @Inject constructor(
                     billing = AIPromptExecutor.PromptBilling.EXTERNAL,
                 )
                 check(response.isSuccess && response.content.isNotBlank()) {
-                    response.errorMessage?.takeIf(String::isNotBlank) ?: "AI 解读生成失败"
+                    response.errorMessage?.takeIf(String::isNotBlank)
+                        ?: context.getString(R.string.iching_ai_error)
                 }
                 chargePoints(response, input)
                 response.content.trim()
@@ -69,7 +76,7 @@ class IChingInterpretationService @Inject constructor(
     }
 
     /**
-     * 解读请求输入文本(请求体与积分预估共用,保持一致口径)。
+     * 解读请求输入文本(请求体、积分预估与追问上下文共用,保持一致口径)。
      * 语言跟随当前资源 locale;附上卦辞与动爻爻辞原文,让解读有所依据。
      */
     fun buildInput(result: DivinationResult): String =
@@ -135,31 +142,59 @@ class IChingInterpretationService @Inject constructor(
         runCatching {
             BaseUtils.consumePoints(
                 degree = BaseUtils.tokenToPoints(tokens),
-                desc = "易经AI解读",
+                desc = context.getString(R.string.iching_ai_title),
                 source = response.engineName.ifBlank { "iching" },
             )
         }
     }
 
-    /** 优先读「系统提示词管理」中的预置提示词,取不到时按应用语言回退到内置默认值 */
-    private suspend fun systemPrompt(): String =
-        promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_ICHING_INTERPRETATION)
+    /**
+     * 优先读「系统提示词管理」中的预置提示词,取不到时按应用语言回退到内置默认值。
+     * 无论走预置还是回退，非中文界面均统一追加界面语言指令，避免 14 种非中英语言用户在未填问题时拿到英文。
+     */
+    private suspend fun systemPrompt(style: InterpretationStyle): String {
+        val base = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_ICHING_INTERPRETATION)
             ?.prompt
             ?.trim()
             ?.takeIf(String::isNotBlank)
-            ?: if (textLibrary.isChinese) {
-                DEFAULT_SYSTEM_PROMPT
-            } else {
-                // 卦辞原文只有中/英两版, 但白话解读应当跟随界面语言:
-                // 以前非中文一律给英文解读, 土耳其语用户拿到的就是英文。
-                DEFAULT_SYSTEM_PROMPT_EN + "\n\n" + AiLanguagePrompt.outputInCurrentLanguage(
-                    "the interpretation and its Markdown section headings"
+            ?: if (textLibrary.isChinese) DEFAULT_SYSTEM_PROMPT else DEFAULT_SYSTEM_PROMPT_EN
+
+        val styleAddon = styleInstruction(style, textLibrary.isChinese)
+        return buildString {
+            append(base)
+            if (styleAddon.isNotBlank()) {
+                append("\n\n")
+                append(styleAddon)
+            }
+            if (!textLibrary.isChinese) {
+                append("\n\n")
+                append(
+                    AiLanguagePrompt.outputInCurrentLanguage(
+                        "the interpretation and its Markdown section headings"
+                    )
                 )
             }
+        }
+    }
+
+    private fun styleInstruction(style: InterpretationStyle, isChinese: Boolean): String =
+        when (style) {
+            InterpretationStyle.CLASSICAL -> ""
+            InterpretationStyle.MODERN -> if (isChinese) {
+                "风格要求（现代建议）：弱化古文堆砌，用现代心理学与现实生活语言解读卦象意象，开头先用一句加粗的话点出核心洞察，再分小节给出温暖、接地气的处境分析与心态建议。"
+            } else {
+                "Style preference (Modern Advice): Translate the classical imagery into clear modern psychology and practical life reflection. Open with one bold takeaway sentence, then offer warm, grounded insight in each section."
+            }
+            InterpretationStyle.ACTION -> if (isChinese) {
+                "风格要求（简明决策）：以高效决策为主，开头直接给出「核心判断」与 3 条可执行的「宜 / 忌」清单（使用无序列表），其余小节各浓缩为 1~2 句要点，直截了当不绕弯。"
+            } else {
+                "Style preference (Action Checklist): Focus on crisp decision-making. Start with a bold core verdict and 3 concrete Do / Avoid bullet points, then keep each remaining section to 1–2 direct sentences."
+            }
+        }
 
     private companion object {
         const val DEFAULT_SYSTEM_PROMPT = """你是一位严谨、温和的《易经》文化解读助手。请基于用户所问事项、本卦和变爻,用简体中文给出参考性解读,输出 Markdown 格式,依次包含"卦象总述""事业""感情""财运""健康"小节,各部分简洁清晰、紧扣所问。不得声称能预测确定未来,不得替代医疗、法律或投资专业意见。"""
 
-        const val DEFAULT_SYSTEM_PROMPT_EN = """You are a rigorous and gentle I Ching cultural interpretation assistant. Based on the user's question, the primary hexagram, and the changing lines, give a reference interpretation in English, in Markdown, with the sections "Overview", "Career", "Relationships", "Finances", and "Health" — each concise, clear, and tied to the question. Never claim to predict a certain future, and never replace professional medical, legal, or investment advice."""
+        const val DEFAULT_SYSTEM_PROMPT_EN = """You are a rigorous and gentle I Ching cultural interpretation assistant. Based on the user's question, the primary hexagram, and the changing lines, give a reference interpretation in Markdown, with the sections "Overview", "Career", "Relationships", "Finances", and "Health" — each concise, clear, and tied to the question. Never claim to predict a certain future, and never replace professional medical, legal, or investment advice."""
     }
 }

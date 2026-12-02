@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Tahmini maliyet: ~%1$d puan</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Hızlı atış (6 çizgi)</string>
+    <string name="iching_edit_question">Soruyu düzenle</string>
+    <string name="iching_style_classical">Klasik</string>
+    <string name="iching_style_modern">Modern</string>
+    <string name="iching_style_action">Eylem</string>
+    <string name="iching_summary_title">Özet</string>
+    <string name="iching_advice_label">Yönlendirme</string>
+    <string name="iching_copy_result">Kopyala</string>
+    <string name="iching_copied">Kopyalandı</string>
+    <string name="iching_share_card">Kart paylaş</string>
+    <string name="iching_ask_followup">Devam sor</string>
+    <string name="iching_regenerate_ai">Yeniden yorumla</string>
+    <string name="iching_all_lines_expand">Tüm 6 çizgiyi göster</string>
+    <string name="iching_all_lines_collapse">Çizgileri gizle</string>
+    <string name="iching_cast_failed">Atış başarısız, lütfen tekrar deneyin</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">I Ching · %1$s</string>
+    <string name="iching_followup_title">I Ching · %1$s</string>
 </resources>

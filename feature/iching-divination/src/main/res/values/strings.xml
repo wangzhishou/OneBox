@@ -82,5 +82,23 @@
     <string name="iching_ai_points_estimate">Estimated cost: ~%1$d points</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Quick cast (6 lines)</string>
+    <string name="iching_edit_question">Edit question</string>
+    <string name="iching_style_classical">Classical</string>
+    <string name="iching_style_modern">Modern</string>
+    <string name="iching_style_action">Action</string>
+    <string name="iching_summary_title">At a glance</string>
+    <string name="iching_advice_label">Guidance</string>
+    <string name="iching_copy_result">Copy</string>
+    <string name="iching_copied">Copied</string>
+    <string name="iching_share_card">Share card</string>
+    <string name="iching_ask_followup">Follow up</string>
+    <string name="iching_regenerate_ai">Regenerate</string>
+    <string name="iching_all_lines_expand">Show all 6 lines</string>
+    <string name="iching_all_lines_collapse">Hide all 6 lines</string>
+    <string name="iching_cast_failed">Casting failed, please try again</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">I Ching · %1$s</string>
+    <string name="iching_followup_title">I Ching · %1$s</string>
 </resources>
 

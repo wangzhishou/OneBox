@@ -51,7 +51,10 @@ class IChingHistoryComponent @AssistedInject internal constructor(
     )
     val uiState = _uiState.asStateFlow()
 
+    val currentLocaleTag: String get() = textLibrary.currentLocaleTag
+
     init {
+        componentScope.launch { textLibrary.warmUp() }
         componentScope.launch {
             historyRepository.records.collect { records ->
                 _uiState.update { it.copy(records = records) }
@@ -64,9 +67,13 @@ class IChingHistoryComponent @AssistedInject internal constructor(
     /** 卦名/卦辞/爻辞按当前 locale 从文本库解析(历史记录只存卦号) */
     fun hexagramText(number: Int) = textLibrary.hexagram(number)
 
-    fun deleteRecord(id: String) = historyRepository.remove(id)
+    fun deleteRecord(id: String) {
+        componentScope.launch { historyRepository.remove(id) }
+    }
 
-    fun clearHistory() = historyRepository.clear()
+    fun clearHistory() {
+        componentScope.launch { historyRepository.clear() }
+    }
 
     @AssistedFactory
     interface Factory {
@@ -77,4 +84,3 @@ class IChingHistoryComponent @AssistedInject internal constructor(
         ): IChingHistoryComponent
     }
 }
-

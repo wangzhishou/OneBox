@@ -98,6 +98,11 @@ enum class StorageDirectory(
         relativePath = "ai_detect_thumbs",
         includedInUserBackup = true,
     ),
+    ICHING_HISTORY(
+        tier = StorageTier.USER_DATA,
+        relativePath = "iching",
+        includedInUserBackup = true,
+    ),
 
     /** 预留给私密空间（加密相册），与 FileProvider 隔离且默认不进明文自动备份。 */
     PRIVATE_VAULT(

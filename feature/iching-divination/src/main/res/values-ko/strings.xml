@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">예상 소모: 약 %1$d포인트</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">한 번에 6효 뽑기</string>
+    <string name="iching_edit_question">질문 수정</string>
+    <string name="iching_style_classical">고전 해석</string>
+    <string name="iching_style_modern">현대 조언</string>
+    <string name="iching_style_action">실천 요약</string>
+    <string name="iching_summary_title">핵심 요약</string>
+    <string name="iching_advice_label">행동 가이드</string>
+    <string name="iching_copy_result">복사</string>
+    <string name="iching_copied">복사됨</string>
+    <string name="iching_share_card">카드 공유</string>
+    <string name="iching_ask_followup">추가 질문</string>
+    <string name="iching_regenerate_ai">다시 해석</string>
+    <string name="iching_all_lines_expand">6효 전체 보기</string>
+    <string name="iching_all_lines_collapse">6효 접기</string>
+    <string name="iching_cast_failed">점을 치지 못했습니다. 다시 시도해 주세요</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">주역 육효 · %1$s</string>
+    <string name="iching_followup_title">주역 질문 · %1$s</string>
 </resources>

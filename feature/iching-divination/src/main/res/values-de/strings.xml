@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Geschätzte Kosten: ~%1$d Punkte</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Schnellwurf (6 Linien)</string>
+    <string name="iching_edit_question">Frage ändern</string>
+    <string name="iching_style_classical">Klassisch</string>
+    <string name="iching_style_modern">Modern</string>
+    <string name="iching_style_action">Aktion</string>
+    <string name="iching_summary_title">Auf einen Blick</string>
+    <string name="iching_advice_label">Hinweis</string>
+    <string name="iching_copy_result">Kopieren</string>
+    <string name="iching_copied">Kopiert</string>
+    <string name="iching_share_card">Karte teilen</string>
+    <string name="iching_ask_followup">Nachfragen</string>
+    <string name="iching_regenerate_ai">Neu deuten</string>
+    <string name="iching_all_lines_expand">Alle 6 Linien zeigen</string>
+    <string name="iching_all_lines_collapse">Linien ausblenden</string>
+    <string name="iching_cast_failed">Wurf fehlgeschlagen, bitte erneut versuchen</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">I Ging · %1$s</string>
+    <string name="iching_followup_title">I Ging · %1$s</string>
 </resources>

@@ -19,13 +19,18 @@
 
 package com.wanbaohe.iching.data
 
-import com.tencent.mmkv.MMKV
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.iching.domain.HexagramGenerator
 import com.wanbaohe.iching.model.DivinationResult
 import com.wanbaohe.iching.model.HexagramLine
+import com.wanbaohe.iching.model.InterpretationStyle
+import java.io.File
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.util.UUID
 
 @Serializable
 data class IChingHistoryRecord(
@@ -37,12 +42,22 @@ data class IChingHistoryRecord(
     val changedNumber: Int? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val aiContent: String = "",
+    /** Optional per-line three-coin outcomes (`true` = face, `false` = back) for authentic replay. */
+    val coinFaces: List<List<Boolean>>? = null,
+    /** AI interpretation style key used when generating [aiContent]. */
+    val interpretationStyle: String = InterpretationStyle.CLASSICAL.key,
 ) {
     val isValid: Boolean
         get() = id.isNotBlank() && lineValues.size == 6 && lineValues.all { it in 6..9 }
 
-    fun toResult(generator: HexagramGenerator): DivinationResult =
-        generator.create(question, lineValues.map(::HexagramLine))
+    fun toResult(generator: HexagramGenerator): DivinationResult {
+        val lines = lineValues.mapIndexed { index, value ->
+            val faces = coinFaces?.getOrNull(index)
+                ?.takeIf { it.size == 3 && it.sumOf { face -> if (face) 3 else 2 } == value }
+            if (faces != null) HexagramLine(value = value, coins = faces) else HexagramLine(value)
+        }
+        return generator.create(question, lines)
+    }
 
     companion object {
         /** 卦名不落库,展示时由 IChingTextLibrary 按 number 按当前 locale 解析 */
@@ -51,6 +66,7 @@ data class IChingHistoryRecord(
             lineValues = result.lines.map(HexagramLine::value),
             primaryNumber = result.primary.number,
             changedNumber = result.changed?.number,
+            coinFaces = result.lines.map(HexagramLine::coins),
         )
     }
 }
@@ -86,22 +102,32 @@ internal object IChingHistoryOperations {
         current: List<IChingHistoryRecord>,
         id: String,
         content: String,
+        styleKey: String? = null,
     ): List<IChingHistoryRecord> = current.map { record ->
-        if (record.id == id) record.copy(aiContent = content) else record
+        if (record.id == id) {
+            record.copy(
+                aiContent = content,
+                interpretationStyle = styleKey ?: record.interpretationStyle,
+            )
+        } else record
     }
 
     fun remove(current: List<IChingHistoryRecord>, id: String): List<IChingHistoryRecord> =
         current.filterNot { it.id == id }
 }
 
-/** Thread-safe, single-process MMKV history storage. */
-object IChingHistoryStorage {
-    private const val STORAGE_ID = "iching_divination"
-    private const val KEY_HISTORY = "history_v1"
-    const val MAX_HISTORY = 100
-
+/**
+ * 易经起卦历史持久化存储：落盘至 [StorageDirectory.ICHING_HISTORY]（自动纳入用户备份），
+ * 首次读取若尚无文件则尝试一次性从历史 MMKV 平滑迁移。所有磁盘操作应由调用方在 IO 调度器执行。
+ */
+@Singleton
+class IChingHistoryStorage @Inject constructor(
+    private val storageRegistry: AppStorageRegistry,
+) {
     private val lock = Any()
-    private val mmkv: MMKV by lazy { MMKV.mmkvWithID(STORAGE_ID) }
+
+    @Volatile
+    private var legacyMigrated = false
 
     fun loadHistory(): List<IChingHistoryRecord> = synchronized(lock) {
         loadInternal()
@@ -113,9 +139,13 @@ object IChingHistoryStorage {
         updated
     }
 
-    fun updateAIContent(id: String, content: String): List<IChingHistoryRecord> = synchronized(lock) {
+    fun updateAIContent(
+        id: String,
+        content: String,
+        styleKey: String? = null,
+    ): List<IChingHistoryRecord> = synchronized(lock) {
         val current = loadInternal()
-        val updated = IChingHistoryOperations.updateAIContent(current, id, content)
+        val updated = IChingHistoryOperations.updateAIContent(current, id, content, styleKey)
         if (updated != current) saveInternal(updated)
         updated
     }
@@ -127,15 +157,61 @@ object IChingHistoryStorage {
     }
 
     fun clear() = synchronized(lock) {
-        mmkv.removeValueForKey(KEY_HISTORY)
+        val file = historyFile()
+        if (file.exists()) file.delete()
     }
 
-    private fun loadInternal(): List<IChingHistoryRecord> =
-        IChingHistoryCodec.decode(mmkv.decodeString(KEY_HISTORY).orEmpty())
+    private fun historyFile(): File {
+        val dir = storageRegistry.dir(StorageDirectory.ICHING_HISTORY)
+        if (!dir.exists()) dir.mkdirs()
+        return File(dir, FILE_NAME)
+    }
+
+    private fun loadInternal(): List<IChingHistoryRecord> {
+        val file = historyFile()
+        if (!file.exists() && !legacyMigrated) {
+            legacyMigrated = true
+            val legacyRaw = readLegacyMmkvHistory()
+            if (!legacyRaw.isNullOrBlank()) {
+                val migrated = IChingHistoryCodec.decode(legacyRaw)
+                if (migrated.isNotEmpty()) {
+                    saveInternal(migrated)
+                    return migrated
+                }
+            }
+        }
+        if (!file.exists()) return emptyList()
+        return runCatching { IChingHistoryCodec.decode(file.readText(Charsets.UTF_8)) }
+            .getOrDefault(emptyList())
+    }
 
     private fun saveInternal(records: List<IChingHistoryRecord>) {
-        if (records.isEmpty()) mmkv.removeValueForKey(KEY_HISTORY)
-        else mmkv.encode(KEY_HISTORY, IChingHistoryCodec.encode(records))
+        val file = historyFile()
+        if (records.isEmpty()) {
+            if (file.exists()) file.delete()
+            return
+        }
+        val tmp = File(file.parentFile, "$FILE_NAME.tmp")
+        tmp.writeText(IChingHistoryCodec.encode(records), Charsets.UTF_8)
+        if (!tmp.renameTo(file)) {
+            file.writeText(IChingHistoryCodec.encode(records), Charsets.UTF_8)
+            tmp.delete()
+        }
+    }
+
+    /** 通过反射尝试读取历史 MMKV 数据，避免模块强绑 arm64 专属原生库依赖。 */
+    private fun readLegacyMmkvHistory(): String? = runCatching {
+        val mmkvClass = Class.forName("com.tencent.mmkv.MMKV")
+        val mmkvWithId = mmkvClass.getMethod("mmkvWithID", String::class.java)
+        val instance = mmkvWithId.invoke(null, LEGACY_MMKV_ID) ?: return@runCatching null
+        val decodeString = mmkvClass.getMethod("decodeString", String::class.java)
+        decodeString.invoke(instance, LEGACY_KEY_HISTORY) as? String
+    }.getOrNull()
+
+    companion object {
+        private const val FILE_NAME = "history_v1.json"
+        private const val LEGACY_MMKV_ID = "iching_divination"
+        private const val LEGACY_KEY_HISTORY = "history_v1"
+        const val MAX_HISTORY = 100
     }
 }
-

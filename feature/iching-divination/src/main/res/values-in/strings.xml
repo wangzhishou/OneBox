@@ -83,4 +83,22 @@
     <string name="iching_ai_points_estimate">Perkiraan biaya: ~%1$d poin</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">Lempar cepat (6 garis)</string>
+    <string name="iching_edit_question">Ubah pertanyaan</string>
+    <string name="iching_style_classical">Klasik</string>
+    <string name="iching_style_modern">Modern</string>
+    <string name="iching_style_action">Aksi</string>
+    <string name="iching_summary_title">Ringkasan</string>
+    <string name="iching_advice_label">Panduan</string>
+    <string name="iching_copy_result">Salin</string>
+    <string name="iching_copied">Disalin</string>
+    <string name="iching_share_card">Kartu berbagi</string>
+    <string name="iching_ask_followup">Tanya lanjut</string>
+    <string name="iching_regenerate_ai">Ulangi</string>
+    <string name="iching_all_lines_expand">Lihat semua 6 garis</string>
+    <string name="iching_all_lines_collapse">Sembunyikan garis</string>
+    <string name="iching_cast_failed">Gagal melempar, silakan coba lagi</string>
+    <string name="iching_list_separator">, </string>
+    <string name="iching_activity_cast_title">I Ching · %1$s</string>
+    <string name="iching_followup_title">I Ching · %1$s</string>
 </resources>

@@ -19,33 +19,73 @@
 
 package com.wanbaohe.iching.data
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Singleton
-class IChingHistoryRepository @Inject constructor() {
-    private val _records = MutableStateFlow(IChingHistoryStorage.loadHistory())
+class IChingHistoryRepository @Inject constructor(
+    private val storage: IChingHistoryStorage,
+    private val dispatchersHolder: DispatchersHolder,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + dispatchersHolder.ioDispatcher)
+    private val initialLoad = CompletableDeferred<Unit>()
+
+    private val _records = MutableStateFlow<List<IChingHistoryRecord>>(emptyList())
     val records = _records.asStateFlow()
+
+    init {
+        scope.launch {
+            runCatching { storage.loadHistory() }
+                .onSuccess { _records.value = it }
+            initialLoad.complete(Unit)
+        }
+    }
 
     fun find(id: String): IChingHistoryRecord? = _records.value.firstOrNull { it.id == id }
 
-    fun append(record: IChingHistoryRecord) {
-        _records.value = IChingHistoryStorage.append(record)
+    /** 等待首次异步加载完成后查找记录，避免冷启动深链读到空列表。 */
+    suspend fun findOrLoad(id: String): IChingHistoryRecord? {
+        initialLoad.await()
+        return _records.value.firstOrNull { it.id == id }
     }
 
-    fun updateAIContent(id: String, content: String) {
-        _records.value = IChingHistoryStorage.updateAIContent(id, content)
+    suspend fun append(record: IChingHistoryRecord) {
+        initialLoad.await()
+        val updated = withContext(dispatchersHolder.ioDispatcher) {
+            storage.append(record)
+        }
+        _records.value = updated
     }
 
-    fun remove(id: String) {
-        _records.value = IChingHistoryStorage.remove(id)
+    suspend fun updateAIContent(id: String, content: String, styleKey: String? = null) {
+        initialLoad.await()
+        val updated = withContext(dispatchersHolder.ioDispatcher) {
+            storage.updateAIContent(id, content, styleKey)
+        }
+        _records.value = updated
     }
 
-    fun clear() {
-        IChingHistoryStorage.clear()
+    suspend fun remove(id: String) {
+        initialLoad.await()
+        val updated = withContext(dispatchersHolder.ioDispatcher) {
+            storage.remove(id)
+        }
+        _records.value = updated
+    }
+
+    suspend fun clear() {
+        initialLoad.await()
+        withContext(dispatchersHolder.ioDispatcher) {
+            storage.clear()
+        }
         _records.value = emptyList()
     }
 }
-

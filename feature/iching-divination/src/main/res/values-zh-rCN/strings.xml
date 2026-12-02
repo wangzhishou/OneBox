@@ -82,5 +82,23 @@
     <string name="iching_ai_points_estimate">预估消耗约 %1$d 积分</string>
     <string name="iching_marker_changing_yang">○</string>
     <string name="iching_marker_changing_yin">×</string>
+    <string name="iching_quick_cast">一键成卦</string>
+    <string name="iching_edit_question">修改问题</string>
+    <string name="iching_style_classical">古典义理</string>
+    <string name="iching_style_modern">现代建议</string>
+    <string name="iching_style_action">简明决策</string>
+    <string name="iching_summary_title">卦象速览</string>
+    <string name="iching_advice_label">行动参考</string>
+    <string name="iching_copy_result">复制</string>
+    <string name="iching_copied">已复制</string>
+    <string name="iching_share_card">生成签卡</string>
+    <string name="iching_ask_followup">继续追问</string>
+    <string name="iching_regenerate_ai">重新解读</string>
+    <string name="iching_all_lines_expand">展开全部六爻</string>
+    <string name="iching_all_lines_collapse">收起全部六爻</string>
+    <string name="iching_cast_failed">起卦失败，请重试</string>
+    <string name="iching_list_separator">、</string>
+    <string name="iching_activity_cast_title">易经六爻 · %1$s</string>
+    <string name="iching_followup_title">易经追问 · %1$s</string>
 </resources>
 
