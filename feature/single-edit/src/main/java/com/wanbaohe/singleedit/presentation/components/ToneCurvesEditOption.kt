@@ -33,9 +33,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
@@ -63,7 +61,6 @@ import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
-import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 
@@ -120,21 +117,10 @@ fun ToneCurvesEditOption(
             },
             useScaffold = useScaffold,
             controls = { },
-            fabButtons = if (useScaffold) {
-                {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .offset(y = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TopAppBarEmoji()
-                    }
-                }
-            } else {
-                {
-                    actions()
-                }
+            // 主题切换统一收进顶栏，编辑页底部不再放该入口。
+            // 横屏的 fabButtons 是 reset / 显示原图，与主题无关，保留。
+            fabButtons = if (useScaffold) null else {
+                { actions() }
             },
             scaffoldState = scaffoldState,
             actions = {
