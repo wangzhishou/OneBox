@@ -41,6 +41,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
@@ -173,8 +174,16 @@ internal fun TranslationPane(
                 .fillMaxWidth()
                 .weight(1f),
         ) {
+            val maxLengthTransformation = remember {
+                InputTransformation {
+                    if (length > TranslatorComponent.MAX_INPUT_LENGTH) {
+                        replace(TranslatorComponent.MAX_INPUT_LENGTH, length, "")
+                    }
+                }
+            }
             BasicTextField(
                 state = inputState,
+                inputTransformation = maxLengthTransformation,
                 enabled = !state.isTranslating && !state.isRecognizingImage,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
