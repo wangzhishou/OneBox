@@ -59,6 +59,8 @@ import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
@@ -138,9 +140,10 @@ fun WatermarkingContent(
         activePanel != WatermarkPanel.TOOLS &&
         !isComparing &&
         displayBitmap != null
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = component.imageFormat,
-        quality = component.quality.qualityValue,
+        quality = component.quality,
+    ).copy(
         metadataPolicy = when {
             !component.keepExif -> ImageExportMetadataPolicy.RemoveAll
             component.stripLocationMetadata -> ImageExportMetadataPolicy.KeepWithoutLocation
@@ -391,6 +394,7 @@ fun WatermarkingContent(
             supportsSaveLocation = true,
             supportsBackgroundColor = component.document.mount == null && exportBitmap?.hasAlpha() == true,
             metadataPolicies = ImageExportMetadataPolicy.entries,
+            respectOverwriteLock = true,
         ),
         summary = ImageExportSummary(
             itemCount = exportItemCount,
@@ -513,17 +517,7 @@ fun WatermarkingContent(
 
 private fun WatermarkingComponent.updateImageExportConfig(config: ImageExportConfig) {
     if (imageFormat != config.format) setImageFormat(config.format)
-    val currentQuality = quality
-    val updatedQuality = when {
-        config.format is ImageFormat.Png.Lossy && currentQuality is Quality.PngLossy -> {
-            currentQuality.copy(compressionLevel = config.quality)
-        }
-        (config.format is ImageFormat.Tif || config.format is ImageFormat.Tiff) &&
-            currentQuality is Quality.Tiff -> {
-            currentQuality.copy(compressionScheme = config.quality)
-        }
-        else -> Quality.Base(config.quality)
-    }.coerceIn(config.format)
+    val updatedQuality = config.toQuality()
     if (quality != updatedQuality) setQuality(updatedQuality)
 
     val keepExif = config.metadataPolicy != ImageExportMetadataPolicy.RemoveAll

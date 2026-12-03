@@ -28,6 +28,7 @@ import com.t8rin.imagetoolbox.core.domain.image.ImageScaler
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
+import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
@@ -72,6 +73,12 @@ class CropComponent @AssistedInject internal constructor(
     private val _imageFormat = mutableStateOf<ImageFormat>(ImageFormat.Png.Lossless)
     val imageFormat by _imageFormat
 
+    private val _quality = mutableStateOf<Quality>(Quality.Base())
+    val quality: Quality by _quality
+
+    private val _keepExif = mutableStateOf(false)
+    val keepExif: Boolean by _keepExif
+
     private val _isSaving: MutableState<Boolean> = mutableStateOf(false)
     val isSaving: Boolean by _isSaving
 
@@ -91,6 +98,15 @@ class CropComponent @AssistedInject internal constructor(
 
     fun setImageFormat(imageFormat: ImageFormat) {
         _imageFormat.value = imageFormat
+        _quality.value = _quality.value.coerceIn(imageFormat)
+    }
+
+    fun setQuality(quality: Quality) {
+        _quality.value = quality.coerceIn(imageFormat)
+    }
+
+    fun setKeepExif(keepExif: Boolean) {
+        _keepExif.value = keepExif
     }
 
     private var savingJob: Job? by smartJob {
@@ -101,14 +117,16 @@ class CropComponent @AssistedInject internal constructor(
         savingJob = componentScope.launch {
             _isSaving.value = true
             bitmap?.let { localBitmap ->
+                val info = ImageInfo(
+                    originalUri = _uri.value.toString(),
+                    imageFormat = imageFormat,
+                    quality = quality,
+                    width = localBitmap.width,
+                    height = localBitmap.height,
+                )
                 val byteArray = imageCompressor.compressAndTransform(
                     image = localBitmap,
-                    imageInfo = ImageInfo(
-                        originalUri = _uri.value.toString(),
-                        imageFormat = imageFormat,
-                        width = localBitmap.width,
-                        height = localBitmap.height,
-                    ),
+                    imageInfo = info,
                 )
                 val decoded = imageGetter.getImage(data = byteArray)
                 _bitmap.value = decoded
@@ -116,17 +134,12 @@ class CropComponent @AssistedInject internal constructor(
                 onComplete(
                     fileController.save(
                         saveTarget = ImageSaveTarget(
-                            imageInfo = ImageInfo(
-                                originalUri = _uri.value.toString(),
-                                imageFormat = imageFormat,
-                                width = localBitmap.width,
-                                height = localBitmap.height,
-                            ),
+                            imageInfo = info,
                             originalUri = _uri.value.toString(),
                             sequenceNumber = null,
                             data = byteArray,
                         ),
-                        keepOriginalMetadata = false,
+                        keepOriginalMetadata = keepExif,
                         oneTimeSaveLocationUri = oneTimeSaveLocationUri,
                     ),
                 )
@@ -160,6 +173,7 @@ class CropComponent @AssistedInject internal constructor(
                     imageInfo = ImageInfo(
                         originalUri = _uri.value.toString(),
                         imageFormat = imageFormat,
+                        quality = quality,
                         width = localBitmap.width,
                         height = localBitmap.height,
                     ),
@@ -189,6 +203,7 @@ class CropComponent @AssistedInject internal constructor(
                     imageInfo = ImageInfo(
                         originalUri = _uri.value.toString(),
                         imageFormat = imageFormat,
+                        quality = quality,
                         width = image.width,
                         height = image.height,
                     ),

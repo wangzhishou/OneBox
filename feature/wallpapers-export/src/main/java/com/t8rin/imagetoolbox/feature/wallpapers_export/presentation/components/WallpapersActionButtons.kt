@@ -36,11 +36,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.t8rin.imagetoolbox.feature.wallpapers_export.presentation.screenLogic.WallpapersExportComponent
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
@@ -59,9 +66,10 @@ internal fun WallpapersActionButtons(
         )
     }
 
-    var showFolderSelectionDialog by rememberSaveable {
+    var showExportSheet by rememberSaveable {
         mutableStateOf(false)
     }
+    val saveLocation = rememberExportSaveLocationState()
     var editSheetData by remember {
         mutableStateOf(listOf<Uri>())
     }
@@ -86,20 +94,50 @@ internal fun WallpapersActionButtons(
             }
         },
         onPrimaryButtonClick = {
-            saveBitmap(null)
+            showExportSheet = true
         },
         onPrimaryButtonLongClick = {
-            showFolderSelectionDialog = true
+            showExportSheet = true
         },
         actions = {
             if (isPortrait) actions()
         }
     )
-    OneTimeSaveLocationSelectionDialog(
-        visible = showFolderSelectionDialog,
-        onDismiss = { showFolderSelectionDialog = false },
-        onSaveRequest = saveBitmap,
-        formatForFilenameSelection = component.getFormatForFilenameSelection()
+    ImageExportSheet(
+        visible = showExportSheet,
+        config = imageExportConfigOf(
+            format = component.imageFormat,
+            quality = component.quality,
+        ),
+        capabilities = ImageExportCapabilities(
+            formats = ImageFormat.entries,
+            supportsSaveLocation = true,
+        ),
+        summary = ImageExportSummary(
+            itemCount = component.selectedImages.size.coerceAtLeast(1),
+        ),
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = { updated ->
+            if (updated.format != component.imageFormat) {
+                component.setImageFormat(updated.format)
+            }
+            val nextQuality = updated.toQuality()
+            if (nextQuality != component.quality) {
+                component.setQuality(nextQuality)
+            }
+        },
+        onDismiss = { showExportSheet = false },
+        onSave = {
+            showExportSheet = false
+            saveBitmap(saveLocation.uri)
+        },
+        onShare = {
+            showExportSheet = false
+            component.performSharing(AppToastHost::showConfetti)
+        },
+        saveEnabled = !component.isSaving && component.selectedImages.isNotEmpty(),
+        shareEnabled = !component.isSaving && component.selectedImages.isNotEmpty(),
     )
 
     ProcessImagesPreferenceSheet(

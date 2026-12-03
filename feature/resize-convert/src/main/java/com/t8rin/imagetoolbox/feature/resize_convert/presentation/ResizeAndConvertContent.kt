@@ -51,6 +51,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.data.utils.fileSize
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ImageReset
@@ -67,18 +73,16 @@ import com.wanbaohe.core.ui.widget.buttons.ShowOriginalButton
 import com.wanbaohe.core.ui.widget.buttons.ZoomButton
 import com.wanbaohe.core.ui.widget.controls.ImageTransformBar
 import com.wanbaohe.core.ui.widget.controls.ResizeImageField
-import com.wanbaohe.core.ui.widget.controls.SaveExifWidget
 import com.wanbaohe.core.ui.widget.controls.resize_group.ResizeTypeSelector
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
 import com.wanbaohe.core.ui.widget.controls.selection.PresetSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeSelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.ImageContainer
 import com.wanbaohe.core.ui.widget.image.ImageCounter
@@ -143,6 +147,8 @@ fun ResizeAndConvertContent(
 
     var showZoomSheet by rememberSaveable { mutableStateOf(false) }
     var showCompareSheet by rememberSaveable { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(false) }
+    val saveLocation = rememberExportSaveLocationState()
 
     CompareSheet(
         data = component.bitmap to component.previewBitmap,
@@ -284,39 +290,12 @@ fun ResizeAndConvertContent(
                 onValueChange = component::updatePreset
             )
             Spacer(Modifier.size(8.dp))
-            AnimatedVisibility(
-                visible = component.uris?.size != 1,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column {
-                    SaveExifWidget(
-                        imageFormat = component.imageInfo.imageFormat,
-                        checked = component.keepExif,
-                        onCheckedChange = component::setKeepExif
-                    )
-                    Spacer(Modifier.size(8.dp))
-                }
-            }
             ResizeImageField(
                 imageInfo = imageInfo,
                 originalSize = component.originalSize,
                 onHeightChange = component::updateHeight,
                 onWidthChange = component::updateWidth,
                 showWarning = component.showWarning
-            )
-            if (imageInfo.imageFormat.canChangeCompressionValue) {
-                Spacer(Modifier.height(8.dp))
-            }
-            QualitySelector(
-                imageFormat = imageInfo.imageFormat,
-                quality = imageInfo.quality,
-                onQualityChange = component::setQuality
-            )
-            Spacer(Modifier.height(8.dp))
-            ImageFormatSelector(
-                value = imageInfo.imageFormat,
-                onValueChange = component::setImageFormat
             )
             Spacer(Modifier.height(8.dp))
             ResizeTypeSelector(
@@ -331,9 +310,6 @@ fun ResizeAndConvertContent(
             )
         },
         buttons = { actions ->
-            var showFolderSelectionDialog by rememberSaveable {
-                mutableStateOf(false)
-            }
             var showOneTimeImagePickingDialog by rememberSaveable {
                 mutableStateOf(false)
             }
@@ -341,10 +317,10 @@ fun ResizeAndConvertContent(
                 isNoData = component.uris.isNullOrEmpty(),
                 onPickImage = pickImage,
                 onSave = {
-                    saveBitmaps(null)
+                    showExportSheet = true
                 },
                 onSaveLongClick = {
-                    showFolderSelectionDialog = true
+                    showExportSheet = true
                 },
                 onPickImageLongClick = {
                     showOneTimeImagePickingDialog = true
@@ -352,12 +328,6 @@ fun ResizeAndConvertContent(
                 extraActions = {
                     if (isPortrait) actions()
                 }
-            )
-            OneTimeSaveLocationSelectionDialog(
-                visible = showFolderSelectionDialog,
-                onDismiss = { showFolderSelectionDialog = false },
-                onSaveRequest = saveBitmaps,
-                formatForFilenameSelection = component.getFormatForFilenameSelection()
             )
             OneTimeImagePickingDialog(
                 onDismiss = { showOneTimeImagePickingDialog = false },
@@ -386,6 +356,65 @@ fun ResizeAndConvertContent(
                 ImageNotPickedWidget(onPickImage = pickImage)
             }
         }
+    )
+
+    val exportItemCount = component.uris?.size?.coerceAtLeast(1) ?: 1
+    val exportConfig = imageExportConfigOf(
+        format = component.imageInfo.imageFormat,
+        quality = component.imageInfo.quality,
+        keepExif = component.keepExif,
+    )
+    ImageExportSheet(
+        visible = showExportSheet,
+        config = exportConfig,
+        capabilities = ImageExportCapabilities(
+            formats = ImageFormat.entries,
+            supportsSaveLocation = true,
+            metadataPolicies = if (exportItemCount > 1) {
+                listOf(
+                    ImageExportMetadataPolicy.RemoveAll,
+                    ImageExportMetadataPolicy.KeepAll,
+                )
+            } else {
+                emptyList()
+            },
+            respectOverwriteLock = true,
+        ),
+        summary = ImageExportSummary(
+            itemCount = exportItemCount,
+            width = (component.imageInfo.width.takeIf { it > 0 } ?: component.originalSize?.width)
+                .takeIf { exportItemCount == 1 },
+            height = (component.imageInfo.height.takeIf { it > 0 } ?: component.originalSize?.height)
+                .takeIf { exportItemCount == 1 },
+            sourceSizeBytes = component.selectedUri?.fileSize(context)?.takeIf { exportItemCount == 1 },
+        ),
+        estimateBitmap = component.previewBitmap.takeIf { exportItemCount == 1 },
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = { updated ->
+            if (updated.format != component.imageInfo.imageFormat) {
+                component.setImageFormat(updated.format)
+            }
+            val nextQuality = updated.toQuality()
+            if (nextQuality != component.imageInfo.quality) {
+                component.setQuality(nextQuality)
+            }
+            val keepExif = updated.metadataPolicy == ImageExportMetadataPolicy.KeepAll
+            if (keepExif != component.keepExif) {
+                component.setKeepExif(keepExif)
+            }
+        },
+        onDismiss = { showExportSheet = false },
+        onSave = {
+            showExportSheet = false
+            saveBitmaps(saveLocation.uri)
+        },
+        onShare = {
+            showExportSheet = false
+            component.performSharing(showConfetti)
+        },
+        saveEnabled = !component.isSaving,
+        shareEnabled = !component.isSaving,
     )
 
     ResetDialog(

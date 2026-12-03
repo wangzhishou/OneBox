@@ -55,20 +55,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.data.coil.PdfImageRequest
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFrames
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.controls.page.PageSelectionItem
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
 import com.wanbaohe.core.ui.widget.controls.selection.PresetSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.image.ImagesPreviewWithSelection
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
@@ -95,9 +100,10 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
             oneTimeSaveLocationUri = it
         )
     }
-    var showFolderSelectionDialog by rememberSaveable {
+    var showExportSheet by rememberSaveable {
         mutableStateOf(false)
     }
+    val saveLocation = rememberExportSaveLocationState()
 
 
     BasePdfToolContent(
@@ -224,33 +230,54 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
                     }
                 }
             )
-            if (component.imageInfo.imageFormat.canChangeCompressionValue) {
-                Spacer(Modifier.height(8.dp))
-            }
-            QualitySelector(
-                imageFormat = component.imageInfo.imageFormat,
-                quality = component.imageInfo.quality,
-                onQualityChange = component::setQuality
-            )
-            Spacer(Modifier.height(8.dp))
-            ImageFormatSelector(
-                value = component.imageInfo.imageFormat,
-                onValueChange = component::updateImageFormat,
-                quality = component.imageInfo.quality,
-            )
         },
         onFilledPassword = {
             component.setUri(component.uri)
         },
-        onPrimaryButtonClick = { savePdfToImages(null) },
-        onPrimaryButtonLongClick = { showFolderSelectionDialog = true },
+        onPrimaryButtonClick = { showExportSheet = true },
+        onPrimaryButtonLongClick = { showExportSheet = true },
         shareDialogTitle = stringResource(R.string.image),
         shareDialogIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
     )
 
-    OneTimeSaveLocationSelectionDialog(
-        visible = showFolderSelectionDialog,
-        onDismiss = { showFolderSelectionDialog = false },
-        onSaveRequest = savePdfToImages
+    ImageExportSheet(
+        visible = showExportSheet,
+        config = imageExportConfigOf(
+            format = component.imageInfo.imageFormat,
+            quality = component.imageInfo.quality,
+        ),
+        capabilities = ImageExportCapabilities(
+            formats = ImageFormat.entries,
+            supportsSaveLocation = true,
+            respectOverwriteLock = true,
+        ),
+        summary = ImageExportSummary(
+            itemCount = selectedPagesSize.coerceAtLeast(1),
+        ),
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = { updated ->
+            if (updated.format != component.imageInfo.imageFormat) {
+                component.updateImageFormat(updated.format)
+            }
+            val nextQuality = updated.toQuality()
+            if (nextQuality != component.imageInfo.quality) {
+                component.setQuality(nextQuality)
+            }
+        },
+        onDismiss = { showExportSheet = false },
+        onSave = {
+            showExportSheet = false
+            savePdfToImages(saveLocation.uri)
+        },
+        onShare = {
+            showExportSheet = false
+            component.performSharing(
+                onSuccess = AppToastHost::showConfetti,
+                onFailure = AppToastHost::showFailureToast,
+            )
+        },
+        saveEnabled = !component.isSaving && selectedPagesSize > 0,
+        shareEnabled = !component.isSaving && selectedPagesSize > 0,
     )
 }

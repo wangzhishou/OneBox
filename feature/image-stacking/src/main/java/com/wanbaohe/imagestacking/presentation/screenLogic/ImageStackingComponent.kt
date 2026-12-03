@@ -40,6 +40,7 @@ import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.BlendingMode
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
@@ -198,20 +199,10 @@ class ImageStackingComponent @AssistedInject internal constructor(
     }
 
     fun updateExportConfig(config: ImageExportConfig) {
-        val updatedQuality = when {
-            config.format is ImageFormat.Png.Lossy && imageInfo.quality is Quality.PngLossy -> {
-                (imageInfo.quality as Quality.PngLossy).copy(compressionLevel = config.quality)
-            }
-            (config.format is ImageFormat.Tif || config.format is ImageFormat.Tiff) &&
-                imageInfo.quality is Quality.Tiff -> {
-                (imageInfo.quality as Quality.Tiff).copy(compressionScheme = config.quality)
-            }
-            else -> Quality.Base(config.quality)
-        }.coerceIn(config.format)
         _imageInfo.update {
             it.copy(
                 imageFormat = config.format,
-                quality = updatedQuality,
+                quality = config.toQuality(),
             )
         }
     }

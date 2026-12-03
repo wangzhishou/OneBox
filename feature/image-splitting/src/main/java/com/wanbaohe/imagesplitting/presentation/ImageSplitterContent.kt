@@ -71,8 +71,8 @@ import coil3.toBitmap
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
-import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
@@ -421,9 +421,9 @@ fun ImageSplitterContent(
         }
     }
 
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = component.params.imageFormat,
-        quality = component.params.quality.qualityValue,
+        quality = component.params.quality,
     )
 
     ImageExportSheet(
@@ -432,6 +432,7 @@ fun ImageSplitterContent(
         capabilities = ImageExportCapabilities(
             formats = ImageFormat.entries,
             supportsSaveLocation = true,
+            respectOverwriteLock = true,
         ),
         summary = ImageExportSummary(
             itemCount = component.uris.size.coerceAtLeast(

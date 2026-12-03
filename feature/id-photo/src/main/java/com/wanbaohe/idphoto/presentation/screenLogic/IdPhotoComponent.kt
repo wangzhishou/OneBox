@@ -47,12 +47,13 @@ import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.wanbaohe.core.ui.utils.ImageBaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.idphoto.R
 import com.wanbaohe.idphoto.domain.BeautyParamSpec
 import com.wanbaohe.idphoto.domain.IdPhotoBackground
 import com.wanbaohe.idphoto.domain.IdPhotoBeautyParams
-import com.wanbaohe.idphoto.domain.IdPhotoExportConfig
 import com.wanbaohe.idphoto.domain.IdPhotoSize
 import com.wanbaohe.idphoto.service.IdPhotoBeautyService
 import com.wanbaohe.idphoto.service.toDomain
@@ -127,9 +128,9 @@ class IdPhotoComponent @AssistedInject internal constructor(
     val allSizes: StateFlow<List<IdPhotoSize>> = _allSizes.asStateFlow()
 
     /** 导出配置 */
-    private val _exportConfig: MutableState<IdPhotoExportConfig> =
-        mutableStateOf(IdPhotoExportConfig())
-    val exportConfig: IdPhotoExportConfig by _exportConfig
+    private val _exportConfig: MutableState<ImageExportConfig> =
+        mutableStateOf(ImageExportConfig(format = ImageFormat.Jpg, quality = 95))
+    val exportConfig: ImageExportConfig by _exportConfig
 
 
     /** 裁剪后的 Bitmap */
@@ -591,7 +592,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
     // ========== 导出配置 ==========
 
-    fun updateExportConfig(config: IdPhotoExportConfig) {
+    fun updateExportConfig(config: ImageExportConfig) {
         _exportConfig.update { config }
     }
 
@@ -611,7 +612,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 imageFormat = exportConfig.format,
                 width = currentSize.widthPx,
                 height = currentSize.heightPx,
-                quality = exportConfig.quality.toQuality()
+                quality = exportConfig.toQuality()
             )
 
             val result = fileController.save(
@@ -662,7 +663,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 imageFormat = exportConfig.format,
                 width = currentSize.widthPx,
                 height = currentSize.heightPx,
-                quality = exportConfig.quality.toQuality()
+                quality = exportConfig.toQuality()
             )
 
             val results = mutableListOf<SaveResult>()
@@ -746,8 +747,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
     }
 
 
-    private fun Int.toQuality(): Quality = Quality.Base(this)
-
     override fun getFormatForFilenameSelection(): ImageFormat = exportConfig.format
 
     override fun resetState() {
@@ -757,7 +756,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
         _croppedBitmap.update { null }
         _originalImageSize.update { null }
         _hasUserEdits.update { false }
-        _exportConfig.update { IdPhotoExportConfig() }
+        _exportConfig.update { ImageExportConfig(format = ImageFormat.Jpg, quality = 95) }
         resetAiPipeline()
     }
 

@@ -48,6 +48,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.toBitmap
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.BrokenImageAlt
 import com.wanbaohe.core.ui.theme.takeUnless
@@ -61,11 +64,10 @@ import com.wanbaohe.core.ui.widget.AdaptiveLayoutScreen
 import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.buttons.ZoomButton
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
+import com.wanbaohe.core.ui.widget.export.ImageFormatExportSection
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
@@ -209,18 +211,22 @@ fun Base64ToolsContent(
             Base64ToolsTiles(component)
             Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
             if (component.uri != null) {
-                if (component.imageFormat.canChangeCompressionValue) {
-                    Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
-                }
-                QualitySelector(
-                    imageFormat = component.imageFormat,
-                    quality = component.quality,
-                    onQualityChange = component::setQuality
-                )
-                Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
-                ImageFormatSelector(
-                    value = component.imageFormat,
-                    onValueChange = component::setImageFormat
+                ImageFormatExportSection(
+                    config = imageExportConfigOf(
+                        format = component.imageFormat,
+                        quality = component.quality,
+                    ),
+                    formats = ImageFormat.entries,
+                    respectOverwriteLock = true,
+                    onConfigChange = { updated ->
+                        if (updated.format != component.imageFormat) {
+                            component.setImageFormat(updated.format)
+                        }
+                        val nextQuality = updated.toQuality()
+                        if (nextQuality != component.quality) {
+                            component.setQuality(nextQuality)
+                        }
+                    },
                 )
             } else {
                 InfoContainer(

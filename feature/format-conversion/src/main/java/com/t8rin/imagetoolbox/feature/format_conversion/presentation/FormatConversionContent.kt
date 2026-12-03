@@ -47,6 +47,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.data.utils.fileSize
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
@@ -57,13 +61,12 @@ import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
 import com.wanbaohe.core.ui.widget.buttons.CompareButton
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.buttons.ZoomButton
-import com.wanbaohe.core.ui.widget.controls.SaveExifWidget
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
+import com.wanbaohe.core.ui.widget.export.ImageExportMetadataSection
+import com.wanbaohe.core.ui.widget.export.ImageFormatExportSection
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.ImageContainer
 import com.wanbaohe.core.ui.widget.image.ImageCounter
@@ -197,6 +200,11 @@ fun FormatConversionContent(
         },
         controls = {
             val imageInfo = component.imageInfo
+            val exportConfig = imageExportConfigOf(
+                format = imageInfo.imageFormat,
+                quality = imageInfo.quality,
+                keepExif = component.keepExif,
+            )
             ImageCounter(
                 imageCount = component.uris?.size?.takeIf { it > 1 },
                 onRepick = {
@@ -204,32 +212,42 @@ fun FormatConversionContent(
                 }
             )
             Spacer(Modifier.size(AppTheme.dimens.spaceSmall))
+            ImageFormatExportSection(
+                config = exportConfig,
+                formats = ImageFormat.entries,
+                respectOverwriteLock = true,
+                onConfigChange = { updated ->
+                    if (updated.format != imageInfo.imageFormat) {
+                        component.setImageFormat(updated.format)
+                    }
+                    val nextQuality = updated.toQuality()
+                    if (nextQuality != imageInfo.quality) {
+                        component.setQuality(nextQuality)
+                    }
+                },
+            )
             AnimatedVisibility(
                 visible = component.uris?.size != 1,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Column {
-                    SaveExifWidget(
-                        imageFormat = component.imageInfo.imageFormat,
-                        checked = component.keepExif,
-                        onCheckedChange = component::setKeepExif
-                    )
                     Spacer(Modifier.size(AppTheme.dimens.spaceSmall))
+                    ImageExportMetadataSection(
+                        config = exportConfig,
+                        metadataPolicies = listOf(
+                            ImageExportMetadataPolicy.RemoveAll,
+                            ImageExportMetadataPolicy.KeepAll,
+                        ),
+                        onConfigChange = { updated ->
+                            val keepExif = updated.metadataPolicy == ImageExportMetadataPolicy.KeepAll
+                            if (keepExif != component.keepExif) {
+                                component.setKeepExif(keepExif)
+                            }
+                        },
+                    )
                 }
             }
-            ImageFormatSelector(
-                value = imageInfo.imageFormat,
-                onValueChange = component::setImageFormat
-            )
-            if (imageInfo.imageFormat.canChangeCompressionValue) {
-                Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
-            }
-            QualitySelector(
-                imageFormat = imageInfo.imageFormat,
-                quality = imageInfo.quality,
-                onQualityChange = component::setQuality
-            )
         },
         buttons = { actions ->
             var showFolderSelectionDialog by rememberSaveable {

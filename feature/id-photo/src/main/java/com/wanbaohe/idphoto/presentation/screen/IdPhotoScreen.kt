@@ -20,8 +20,6 @@
 package com.wanbaohe.idphoto.presentation.screen
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -74,6 +72,9 @@ import com.shifenmiao.common.ui.ImagePickerList
 import com.shifenmiao.common.ui.rememberAddImagePickerState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.withFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
@@ -83,15 +84,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAspectRatio
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace5
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatColorFill
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.utils.getString
-import com.wanbaohe.base.ui.button.CancelButton
-import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
@@ -108,6 +106,9 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.export.ImageExportSection
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
@@ -120,8 +121,6 @@ import com.wanbaohe.idphoto.presentation.components.BackgroundPanel
 import com.wanbaohe.idphoto.presentation.components.BeautyGroupPanel
 import com.wanbaohe.idphoto.presentation.components.BeautyPanel
 import com.wanbaohe.idphoto.presentation.components.IdPhotoCropper
-import com.wanbaohe.idphoto.presentation.components.IdPhotoExportConfigPanel
-import com.wanbaohe.idphoto.presentation.components.IdPhotoExportInfoRow
 import com.wanbaohe.idphoto.presentation.components.IdPhotoHomeContent
 import com.wanbaohe.idphoto.presentation.components.SizeCustomizer
 import com.wanbaohe.idphoto.presentation.components.SizeEditor
@@ -155,13 +154,7 @@ fun IdPhotoScreen(
     var editingSize by remember { mutableStateOf<IdPhotoSize?>(null) }
     var showExportConfig by remember { mutableStateOf(false) }
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
-    var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
-
-    val saveLocationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        saveLocationUri = uri?.toString() ?: saveLocationUri
-    }
+    val saveLocation = rememberExportSaveLocationState()
 
     val initialImagePicker = rememberImagePicker(
         picker = Picker.Multiple,
@@ -238,105 +231,89 @@ fun IdPhotoScreen(
         }
     }
 
-    if (showExportConfig) {
-        val dismissExportConfig = {
+    ImageExportSheet(
+        visible = showExportConfig,
+        title = stringResource(R.string.id_photo_export_settings),
+        config = component.exportConfig,
+        capabilities = ImageExportCapabilities(
+            formats = listOf(
+                ImageFormat.Jpg,
+                ImageFormat.Png.Lossless,
+                ImageFormat.Webp.Lossy,
+            ),
+            supportsSaveLocation = true,
+            supportsSharing = false,
+            respectOverwriteLock = true,
+        ),
+        summary = ImageExportSummary(
+            itemCount = 1,
+            width = component.currentSize.widthPx,
+            height = component.currentSize.heightPx,
+        ),
+        estimateBitmap = component.previewBitmap,
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = component::updateExportConfig,
+        onDismiss = {
             showExportConfig = false
             pendingSaveLocationUri = null
-        }
-        EnhancedModalBottomSheet(
-            visible = showExportConfig,
-            onDismiss = { dismissExportConfig() },
-            title = stringResource(R.string.id_photo_export_settings),
-            onClose = dismissExportConfig,
-            confirmButton = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+        },
+        saveText = stringResource(CommonR.string.common_save),
+        onSave = {
+            pendingSaveLocationUri = saveLocation.uri
+            showExportConfig = false
+            startCropSave(false)
+        },
+        secondaryActionText = if (selectedUris.size > 1) {
+            stringResource(R.string.id_photo_save_all, selectedUris.size)
+        } else {
+            null
+        },
+        onSecondaryAction = if (selectedUris.size > 1) {
+            {
+                pendingSaveLocationUri = saveLocation.uri
+                showExportConfig = false
+                startCropSave(true)
+            }
+        } else {
+            null
+        },
+        saveEnabled = !component.isSaving,
+        secondaryActionEnabled = !component.isSaving,
+        content = {
+            if (resolutionTip.isNotEmpty()) {
+                GlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ShapeDefaults.extraLarge,
+                    color = if (component.isResolutionSufficient == true) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer
+                    },
                 ) {
-                    CancelButton(
-                        text = stringResource(CommonR.string.common_cancel),
-                        onClick = dismissExportConfig,
-                    )
-                    if (selectedUris.size > 1) {
-                        GlassTonalButton(
-                            onClick = {
-                                pendingSaveLocationUri = saveLocationUri
-                                showExportConfig = false
-                                startCropSave(true)
-                            },
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.id_photo_save_all, selectedUris.size),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                    ConfirmButton(
-                        text = stringResource(CommonR.string.common_save),
-                        onClick = {
-                            pendingSaveLocationUri = saveLocationUri
-                            showExportConfig = false
-                            startCropSave(false)
+                    Text(
+                        text = resolutionTip,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        color = if (component.isResolutionSufficient == true) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer
                         },
                     )
                 }
-            },
-            enableBackHandler = true,
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                IdPhotoExportInfoRow(
-                    targetWidth = component.currentSize.widthPx,
-                    targetHeight = component.currentSize.heightPx,
-                    sourceSize = component.originalImageSize,
-                    estimateBitmap = component.previewBitmap,
-                    format = component.exportConfig.format,
-                    quality = component.exportConfig.quality,
-                )
-                IdPhotoExportConfigPanel(
-                    config = component.exportConfig,
-                    onConfigChanged = component::updateExportConfig,
-                    resolutionTip = resolutionTip,
-                    isResolutionSufficient = component.isResolutionSufficient,
-                )
-                GlassSurface(
-                    onClick = { saveLocationLauncher.launch(null) },
-                    style = GlassStyle.Regular,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineFolder,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            text = formatFolderDisplayName(saveLocationUri)
-                                ?: stringResource(CoreRes.string.folder),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
             }
-        }
-    }
+        },
+        advancedContent = {
+            ImageExportSection(title = stringResource(R.string.id_photo_print_info)) {
+                Text(
+                    text = stringResource(R.string.id_photo_print_info_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 
     if (showSizeCustomizer) {
         EnhancedModalBottomSheet(
@@ -741,9 +718,7 @@ fun IdPhotoScreen(
                                                 component.applyLocalCutout()
                                                 if (component.exportConfig.format == ImageFormat.Jpg) {
                                                     component.updateExportConfig(
-                                                        component.exportConfig.copy(
-                                                            format = ImageFormat.Png.Lossy
-                                                        )
+                                                        component.exportConfig.withFormat(ImageFormat.Png.Lossless)
                                                     )
                                                 }
                                             },
@@ -755,9 +730,7 @@ fun IdPhotoScreen(
                                                         component.exportConfig.format == ImageFormat.Jpg
                                                     ) {
                                                         component.updateExportConfig(
-                                                            component.exportConfig.copy(
-                                                                format = ImageFormat.Png.Lossy
-                                                            )
+                                                            component.exportConfig.withFormat(ImageFormat.Png.Lossless)
                                                         )
                                                     }
                                                 }
@@ -862,15 +835,4 @@ fun IdPhotoScreen(
         onCancelLoading = component::cancelAiProcessing,
         isForSaving = false,
     )
-}
-
-/** 友好解析 SAF DocumentTree URI 的目录显示名 */
-private fun formatFolderDisplayName(uriString: String?): String? {
-    if (uriString.isNullOrBlank()) return null
-    val decoded = runCatching { Uri.decode(Uri.parse(uriString).lastPathSegment.orEmpty()) }
-        .getOrDefault("")
-    return decoded
-        .substringAfterLast(':')
-        .trim('/')
-        .takeIf { it.isNotBlank() }
 }

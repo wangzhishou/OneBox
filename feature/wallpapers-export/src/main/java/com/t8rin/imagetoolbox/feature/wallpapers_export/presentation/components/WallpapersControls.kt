@@ -53,8 +53,6 @@ import com.wanbaohe.core.ui.utils.helper.ContextUtils.manageAppAllFilesIntent
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.preferences.PreferenceItem
 import com.t8rin.imagetoolbox.feature.wallpapers_export.domain.model.Permission
@@ -73,25 +71,7 @@ fun WallpapersControls(component: WallpapersExportComponent) {
         modifier = Modifier.fillMaxWidth()
     ) { state ->
         when (state) {
-            is WallpapersResult.Success -> {
-                Column {
-                    if (isPortrait) {
-                        Spacer(Modifier.height(AppTheme.dimens.spaceLarge))
-                    }
-                    QualitySelector(
-                        imageFormat = component.imageFormat,
-                        quality = component.quality,
-                        onQualityChange = component::setQuality
-                    )
-                    if (component.imageFormat.canChangeCompressionValue) {
-                        Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
-                    }
-                    ImageFormatSelector(
-                        value = component.imageFormat,
-                        onValueChange = component::setImageFormat
-                    )
-                }
-            }
+            is WallpapersResult.Success -> Unit
 
             is WallpapersResult.Failed.NoPermissions -> {
                 Column(

@@ -20,10 +20,13 @@
 package com.t8rin.imagetoolbox.core.domain.image.export
 
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 
 data class ImageExportConfig(
     val format: ImageFormat = ImageFormat.Jpg,
     val quality: Int = 90,
+    val pngLossyMaxColors: Int = 512,
+    val tiffCompressionScheme: Int = 5,
     val resolution: ImageExportResolution = ImageExportResolution.Original,
     val customWidth: Int = 0,
     val customHeight: Int = 0,
@@ -57,6 +60,7 @@ data class ImageExportCapabilities(
     val supportsSharing: Boolean = true,
     val supportsBackgroundColor: Boolean = false,
     val metadataPolicies: List<ImageExportMetadataPolicy> = emptyList(),
+    val respectOverwriteLock: Boolean = false,
 )
 
 data class ImageExportSummary(
@@ -65,6 +69,75 @@ data class ImageExportSummary(
     val height: Int? = null,
     val sourceSizeBytes: Long? = null,
 )
+
+fun imageExportConfigOf(
+    format: ImageFormat,
+    quality: Quality = Quality.Base(90),
+    keepExif: Boolean = false,
+): ImageExportConfig {
+    val pngLossy = quality as? Quality.PngLossy
+    val tiff = quality as? Quality.Tiff
+    return ImageExportConfig(
+        format = format,
+        quality = when (format) {
+            is ImageFormat.Png.Lossy -> pngLossy?.compressionLevel ?: Quality.PngLossy().compressionLevel
+            is ImageFormat.Tif, is ImageFormat.Tiff -> tiff?.compressionScheme ?: Quality.Tiff().compressionScheme
+            else -> quality.qualityValue
+        },
+        pngLossyMaxColors = pngLossy?.maxColors ?: Quality.PngLossy().maxColors,
+        tiffCompressionScheme = tiff?.compressionScheme ?: Quality.Tiff().compressionScheme,
+        metadataPolicy = if (keepExif && format.canWriteExif) {
+            ImageExportMetadataPolicy.KeepAll
+        } else {
+            ImageExportMetadataPolicy.RemoveAll
+        },
+    )
+}
+
+fun ImageExportConfig.toQuality(): Quality = when (format) {
+    is ImageFormat.Png.Lossy -> Quality.PngLossy(
+        maxColors = pngLossyMaxColors,
+        compressionLevel = quality,
+    )
+    is ImageFormat.Tif, is ImageFormat.Tiff -> Quality.Tiff(
+        compressionScheme = tiffCompressionScheme,
+    )
+    else -> Quality.Base(quality)
+}.coerceIn(format)
+
+fun ImageFormat.isSmallRangeCompression(): Boolean =
+    this is ImageFormat.Png.Lossy || this is ImageFormat.Tif || this is ImageFormat.Tiff
+
+fun ImageExportConfig.withFormat(
+    newFormat: ImageFormat,
+    fallbackPercentageQuality: Int = 90,
+): ImageExportConfig {
+    val wasSmallRangeFormat = format.isSmallRangeCompression()
+    val resolvedQuality = when (newFormat) {
+        is ImageFormat.Png.Lossy -> if (format is ImageFormat.Png.Lossy) {
+            quality.coerceIn(0..9)
+        } else {
+            Quality.PngLossy().compressionLevel
+        }
+        is ImageFormat.Tif, is ImageFormat.Tiff -> tiffCompressionScheme.coerceIn(0..9)
+        else -> {
+            val range = newFormat.compressionTypes.firstOrNull()?.compressionRange ?: 0..100
+            val base = if (wasSmallRangeFormat) fallbackPercentageQuality else quality
+            base.coerceIn(range)
+        }
+    }
+    return copy(
+        format = newFormat,
+        quality = resolvedQuality,
+        pngLossyMaxColors = pngLossyMaxColors.coerceIn(2..1024),
+        tiffCompressionScheme = tiffCompressionScheme.coerceIn(0..9),
+        metadataPolicy = if (newFormat.canWriteExif) {
+            metadataPolicy
+        } else {
+            ImageExportMetadataPolicy.RemoveAll
+        },
+    )
+}
 
 fun ImageExportConfig.targetDimensions(
     sourceWidth: Int,

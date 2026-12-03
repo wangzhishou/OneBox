@@ -85,6 +85,7 @@ internal fun GradientExportSheet(
     val capabilities = ImageExportCapabilities(
         formats = ImageFormat.entries,
         supportsSaveLocation = true,
+        respectOverwriteLock = component.hasOverlayImage,
         metadataPolicies = if (component.hasOverlayImage) {
             listOf(
                 ImageExportMetadataPolicy.RemoveAll,

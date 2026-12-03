@@ -54,7 +54,14 @@ import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.text.TopAppBarTitle
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.components.GifToolsControls
@@ -202,6 +209,10 @@ fun GifToolsContent(
             var showFolderSelectionDialog by rememberSaveable {
                 mutableStateOf(false)
             }
+            var showExportSheet by rememberSaveable {
+                mutableStateOf(false)
+            }
+            val saveLocation = rememberExportSaveLocationState()
             var showOneTimeImagePickingDialog by rememberSaveable {
                 mutableStateOf(false)
             }
@@ -217,12 +228,18 @@ fun GifToolsContent(
                 },
                 isPrimaryButtonVisible = component.canSave,
                 onPrimaryButtonClick = {
-                    saveBitmaps(null)
+                    if (component.type is Screen.GifTools.Type.GifToImage) {
+                        showExportSheet = true
+                    } else {
+                        saveBitmaps(null)
+                    }
                 },
                 onPrimaryButtonLongClick = {
-                    if (component.type is Screen.GifTools.Type.ImageToGif) {
-                        saveBitmaps(null)
-                    } else showFolderSelectionDialog = true
+                    when (component.type) {
+                        is Screen.GifTools.Type.GifToImage -> showExportSheet = true
+                        is Screen.GifTools.Type.ImageToGif -> saveBitmaps(null)
+                        else -> showFolderSelectionDialog = true
+                    }
                 },
                 actions = {
                     if (isPortrait) urls()
@@ -233,6 +250,46 @@ fun GifToolsContent(
                         showOneTimeImagePickingDialog = true
                     }
                 } else null
+            )
+
+            ImageExportSheet(
+                visible = showExportSheet,
+                config = imageExportConfigOf(
+                    format = component.imageFormat,
+                    quality = component.params.quality,
+                ),
+                capabilities = ImageExportCapabilities(
+                    formats = ImageFormat.entries,
+                    supportsSaveLocation = true,
+                    respectOverwriteLock = true,
+                ),
+                summary = ImageExportSummary(
+                    itemCount = component.gifFrames.getFramePositions(
+                        component.convertedImageUris.size
+                    ).size.coerceAtLeast(1),
+                ),
+                saveLocation = saveLocation.displayName,
+                onChooseSaveLocation = saveLocation.choose,
+                onConfigChange = { updated ->
+                    if (updated.format != component.imageFormat) {
+                        component.setImageFormat(updated.format)
+                    }
+                    val nextQuality = updated.toQuality()
+                    if (nextQuality != component.params.quality) {
+                        component.setQuality(nextQuality)
+                    }
+                },
+                onDismiss = { showExportSheet = false },
+                onSave = {
+                    showExportSheet = false
+                    saveBitmaps(saveLocation.uri)
+                },
+                onShare = {
+                    showExportSheet = false
+                    component.performSharing(showConfetti)
+                },
+                saveEnabled = !component.isSaving && component.canSave,
+                shareEnabled = !component.isSaving && component.canSave,
             )
 
             OneTimeSaveLocationSelectionDialog(

@@ -71,8 +71,9 @@ import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
 import com.t8rin.imagetoolbox.core.data.utils.fileSize
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
-import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
@@ -425,9 +426,9 @@ fun SingleEditContent(
         }
     }
 
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = imageInfo.imageFormat,
-        quality = imageInfo.quality.qualityValue,
+        quality = imageInfo.quality,
     )
 
     ImageExportSheet(
@@ -436,6 +437,7 @@ fun SingleEditContent(
         capabilities = ImageExportCapabilities(
             formats = ImageFormat.entries,
             supportsSaveLocation = true,
+            respectOverwriteLock = true,
         ),
         summary = ImageExportSummary(
             itemCount = 1,
@@ -452,18 +454,8 @@ fun SingleEditContent(
             if (updated.format != imageInfo.imageFormat) {
                 component.setImageFormat(updated.format)
             }
-            val currentQuality = imageInfo.quality
-            val newQuality = when {
-                updated.format is ImageFormat.Png.Lossy && currentQuality is Quality.PngLossy -> {
-                    currentQuality.copy(compressionLevel = updated.quality)
-                }
-                (updated.format is ImageFormat.Tif || updated.format is ImageFormat.Tiff) &&
-                    currentQuality is Quality.Tiff -> {
-                    currentQuality.copy(compressionScheme = updated.quality)
-                }
-                else -> Quality.Base(updated.quality)
-            }.coerceIn(updated.format)
-            if (newQuality != currentQuality) {
+            val newQuality = updated.toQuality()
+            if (newQuality != imageInfo.quality) {
                 component.setQuality(newQuality)
             }
         },

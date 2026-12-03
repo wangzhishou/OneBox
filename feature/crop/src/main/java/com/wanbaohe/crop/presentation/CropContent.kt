@@ -15,15 +15,12 @@
 package com.wanbaohe.crop.presentation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,11 +32,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
-import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormatGroup
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.image.model.alphaContainedEntries
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.ImageReset
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.core.crop.model.CropMaskSpec
 import com.wanbaohe.core.crop.ui.CropEditorExtraTab
@@ -50,19 +54,18 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 
 @Composable
 fun CropContent(component: CropComponent) {
@@ -74,20 +77,14 @@ fun CropContent(component: CropComponent) {
 
     var showExitDialog by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
-    var showFormatDialog by rememberSaveable { mutableStateOf(false) }
-    var showFolderDialog by rememberSaveable { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showImagePickingDialog by rememberSaveable { mutableStateOf(false) }
     var alphaMaskSelected by remember { mutableStateOf(false) }
     var editSheetData by remember { mutableStateOf(listOf<Uri>()) }
+    val saveLocation = rememberExportSaveLocationState()
     val source = component.bitmap
     val onBack = {
         if (component.isBitmapChanged) showExitDialog = true else component.onGoBack()
-    }
-    val saveBitmap: (String?) -> Unit = { location ->
-        component.saveBitmap(
-            oneTimeSaveLocationUri = location,
-            onComplete = component::parseSaveResult,
-        )
     }
 
     if (source == null) {
@@ -108,7 +105,6 @@ fun CropContent(component: CropComponent) {
             imageCropService = component.imageCropService,
             onCancel = onBack,
             onConfirmBitmap = component::updateBitmap,
-
             onSessionSpecChange = { alphaMaskSelected = it.mask != CropMaskSpec.Rect },
             topBarActions = {
                 ShareButton(
@@ -119,12 +115,10 @@ fun CropContent(component: CropComponent) {
                     },
                     onCopy = { component.cacheCurrentImage(Clipboard::copy) },
                 )
-
             },
             bottomTrailingAction = {
                 EnhancedIconButton(
-                    onClick = { saveBitmap(null) },
-                    onLongClick = { showFolderDialog = true },
+                    onClick = { showExportSheet = true },
                     enabled = component.isBitmapChanged,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
@@ -143,7 +137,6 @@ fun CropContent(component: CropComponent) {
                     CropPropertiesPanel(
                         onPickImage = imagePicker::pickImage,
                         onPickImageLong = { showImagePickingDialog = true },
-                        onFormat = { showFormatDialog = true },
                         onReset = { showResetDialog = true },
                         resetEnabled = component.isBitmapChanged,
                     )
@@ -152,23 +145,60 @@ fun CropContent(component: CropComponent) {
         )
     }
 
-    if (showFormatDialog) {
-        AlertDialog(
-            onDismissRequest = { showFormatDialog = false },
-            confirmButton = {
-                TextButton(onClick = { showFormatDialog = false }) {
-                    Text(stringResource(R.string.ok))
-                }
-            },
-            text = {
-                ImageFormatSelector(
-                    entries = if (alphaMaskSelected) ImageFormatGroup.alphaContainedEntries else ImageFormatGroup.entries,
-                    value = component.imageFormat,
-                    onValueChange = component::setImageFormat,
-                )
-            },
-        )
-    }
+    val exportConfig = imageExportConfigOf(
+        format = component.imageFormat,
+        quality = component.quality,
+        keepExif = component.keepExif,
+    )
+    ImageExportSheet(
+        visible = showExportSheet,
+        config = exportConfig,
+        capabilities = ImageExportCapabilities(
+            formats = if (alphaMaskSelected) ImageFormat.alphaContainedEntries else ImageFormat.entries,
+            supportsSaveLocation = true,
+            metadataPolicies = listOf(
+                ImageExportMetadataPolicy.RemoveAll,
+                ImageExportMetadataPolicy.KeepAll,
+            ),
+            respectOverwriteLock = true,
+        ),
+        summary = ImageExportSummary(
+            itemCount = 1,
+            width = source?.width,
+            height = source?.height,
+        ),
+        estimateBitmap = component.previewBitmap ?: source,
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = { updated ->
+            if (updated.format != component.imageFormat) {
+                component.setImageFormat(updated.format)
+            }
+            val nextQuality = updated.toQuality()
+            if (nextQuality != component.quality) {
+                component.setQuality(nextQuality)
+            }
+            val keepExif = updated.metadataPolicy == ImageExportMetadataPolicy.KeepAll
+            if (keepExif != component.keepExif) {
+                component.setKeepExif(keepExif)
+            }
+        },
+        onDismiss = { showExportSheet = false },
+        onSave = {
+            showExportSheet = false
+            component.saveBitmap(
+                oneTimeSaveLocationUri = saveLocation.uri,
+                onComplete = component::parseSaveResult,
+            )
+        },
+        onShare = {
+            showExportSheet = false
+            component.shareBitmap(AppToastHost::showConfetti)
+        },
+        saveEnabled = !component.isSaving,
+        shareEnabled = !component.isSaving,
+    )
+
     ProcessImagesPreferenceSheet(
         uris = editSheetData,
         visible = editSheetData.isNotEmpty(),
@@ -184,12 +214,6 @@ fun CropContent(component: CropComponent) {
         onExit = component.onGoBack,
         onDismiss = { showExitDialog = false },
         visible = showExitDialog,
-    )
-    OneTimeSaveLocationSelectionDialog(
-        visible = showFolderDialog,
-        onDismiss = { showFolderDialog = false },
-        onSaveRequest = saveBitmap,
-        formatForFilenameSelection = component.getFormatForFilenameSelection(),
     )
     OneTimeImagePickingDialog(
         onDismiss = { showImagePickingDialog = false },
@@ -208,7 +232,6 @@ fun CropContent(component: CropComponent) {
 private fun CropPropertiesPanel(
     onPickImage: () -> Unit,
     onPickImageLong: () -> Unit,
-    onFormat: () -> Unit,
     onReset: () -> Unit,
     resetEnabled: Boolean,
 ) {
@@ -219,13 +242,6 @@ private fun CropPropertiesPanel(
                 label = stringResource(R.string.add_image),
                 onLongClick = onPickImageLong,
                 onClick = onPickImage,
-            )
-        }
-        item(key = "format", contentType = "property_action") {
-            CropPanelButton(
-                icon = Icons.Outlined.LineTune,
-                label = stringResource(R.string.image_format),
-                onClick = onFormat,
             )
         }
         item(key = "reset", contentType = "property_action") {

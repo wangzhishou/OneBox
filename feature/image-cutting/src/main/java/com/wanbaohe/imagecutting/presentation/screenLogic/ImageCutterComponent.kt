@@ -41,6 +41,7 @@ import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.image.ImagePreviewCreator
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
@@ -115,18 +116,8 @@ class ImageCutterComponent @AssistedInject internal constructor(
     }
 
     fun updateExportConfig(config: ImageExportConfig) {
-        val updatedQuality = when {
-            config.format is ImageFormat.Png.Lossy && quality is Quality.PngLossy -> {
-                (quality as Quality.PngLossy).copy(compressionLevel = config.quality)
-            }
-            (config.format is ImageFormat.Tif || config.format is ImageFormat.Tiff) &&
-                quality is Quality.Tiff -> {
-                (quality as Quality.Tiff).copy(compressionScheme = config.quality)
-            }
-            else -> Quality.Base(config.quality)
-        }.coerceIn(config.format)
         _imageFormat.value = config.format
-        _quality.value = updatedQuality
+        _quality.value = config.toQuality()
         registerChanges()
     }
 

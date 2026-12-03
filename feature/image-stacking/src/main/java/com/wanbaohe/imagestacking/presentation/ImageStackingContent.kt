@@ -74,8 +74,8 @@ import com.shifenmiao.common.ui.ImagePreviewBox
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
-import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
@@ -209,9 +209,9 @@ fun ImageStackingContent(
         onNavigate = component.onNavigate,
     )
 
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = component.imageInfo.imageFormat,
-        quality = component.imageInfo.quality.qualityValue,
+        quality = component.imageInfo.quality,
     )
 
     ImageExportSheet(

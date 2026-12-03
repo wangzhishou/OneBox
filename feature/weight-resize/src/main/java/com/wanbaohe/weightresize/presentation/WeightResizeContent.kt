@@ -104,7 +104,6 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
-import com.wanbaohe.core.ui.widget.controls.SaveExifWidget
 import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeSelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
@@ -459,6 +458,7 @@ fun WeightResizeContent(
                 ImageExportMetadataPolicy.RemoveAll,
                 ImageExportMetadataPolicy.KeepAll,
             ),
+            respectOverwriteLock = true,
         ),
         summary = ImageExportSummary(
             itemCount = uris.size.coerceAtLeast(1),
@@ -586,37 +586,27 @@ private fun WeightModePanel(
     component: WeightResizeComponent,
 ) {
     val scaleLabel = stringResource(CoreRes.string.scale_mode)
-    val settingsLabel = stringResource(CoreRes.string.settings)
-    val subTabs = remember(scaleLabel, settingsLabel) {
+    val subTabs = remember(scaleLabel) {
         listOf(
             EditorPanelTab(id = "scale", label = scaleLabel),
-            EditorPanelTab(id = "settings", label = settingsLabel),
         )
     }
     EditorPagedPanel(
         tabs = subTabs,
         userScrollEnabled = false,
-    ) { page ->
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            when (page) {
-                0 -> ScaleModeSelector(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = component.imageScaleMode,
-                    onValueChange = component::setImageScaleMode,
-                    title = {},
-                )
-                else -> SaveExifWidget(
-                    modifier = Modifier.fillMaxWidth(),
-                    imageFormat = component.imageFormat,
-                    checked = component.keepExif,
-                    onCheckedChange = component::setKeepExif,
-                )
-            }
+            ScaleModeSelector(
+                modifier = Modifier.fillMaxWidth(),
+                value = component.imageScaleMode,
+                onValueChange = component::setImageScaleMode,
+                title = {},
+            )
         }
     }
 }

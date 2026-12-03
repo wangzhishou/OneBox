@@ -20,19 +20,16 @@
 package com.wanbaohe.core.ui.widget.export
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,21 +37,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,12 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,32 +63,35 @@ import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportResolution
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.isSmallRangeCompression
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormatGroup
 import com.t8rin.imagetoolbox.core.domain.image.model.alphaContainedEntries
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.base.ui.button.SecondaryButton
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.math.max
 import kotlin.math.roundToInt
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+
+private const val ESTIMATE_DEBOUNCE_MS = 180L
+private const val ESTIMATE_MAX_EDGE = 512
 
 @Composable
 fun ImageExportSheet(
@@ -119,8 +108,12 @@ fun ImageExportSheet(
     saveLocation: String? = null,
     onChooseSaveLocation: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    saveText: String? = null,
     saveEnabled: Boolean = true,
     shareEnabled: Boolean = true,
+    secondaryActionText: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
+    secondaryActionEnabled: Boolean = true,
     blockingMessage: String? = null,
     onFixBlocking: (() -> Unit)? = null,
     backgroundColor: Color = Color(config.backgroundColor),
@@ -129,8 +122,21 @@ fun ImageExportSheet(
     advancedContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
-    val hasAdvanced = capabilities.formats.size > 3 ||
-        capabilities.supportsTargetFileSize ||
+    var lastPercentageQuality by rememberSaveable {
+        mutableIntStateOf(
+            if (!config.format.isSmallRangeCompression() && config.format.canChangeCompressionValue) {
+                config.quality.coerceIn(0..100)
+            } else {
+                90
+            }
+        )
+    }
+    LaunchedEffect(config.format, config.quality) {
+        if (!config.format.isSmallRangeCompression() && config.format.canChangeCompressionValue) {
+            lastPercentageQuality = config.quality.coerceIn(0..100)
+        }
+    }
+    val hasAdvanced = capabilities.supportsTargetFileSize ||
         capabilities.metadataPolicies.isNotEmpty() ||
         capabilities.supportsBackgroundColor ||
         advancedContent != null
@@ -153,7 +159,7 @@ fun ImageExportSheet(
                         enable = shareEnabled && blockingMessage == null,
                         icon = {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
+                                imageVector = Icons.Outlined.LineShare,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -161,8 +167,15 @@ fun ImageExportSheet(
                         onClick = onShare,
                     )
                 }
+                if (secondaryActionText != null && onSecondaryAction != null) {
+                    SecondaryButton(
+                        text = secondaryActionText,
+                        enable = secondaryActionEnabled && blockingMessage == null,
+                        onClick = onSecondaryAction,
+                    )
+                }
                 PrimaryButton(
-                    text = if (summary.itemCount > 1) {
+                    text = saveText ?: if (summary.itemCount > 1) {
                         stringResource(R.string.image_export_save_count, summary.itemCount)
                     } else {
                         stringResource(R.string.image_export_save)
@@ -170,7 +183,7 @@ fun ImageExportSheet(
                     enable = saveEnabled && blockingMessage == null,
                     icon = {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+                            imageVector = Icons.Outlined.LineSave,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -194,18 +207,13 @@ fun ImageExportSheet(
                 estimateBitmap = estimateBitmap,
             )
             content?.invoke(this)
-            ImageExportSection(title = stringResource(R.string.image_export_format)) {
-                PrimaryFormatSelector(
-                    config = config,
-                    capabilities = capabilities,
-                    onConfigChange = onConfigChange,
-                )
-                Spacer(Modifier.height(12.dp))
-                QualityControl(
-                    config = config,
-                    onConfigChange = onConfigChange,
-                )
-            }
+            ImageFormatExportSection(
+                config = config,
+                formats = capabilities.formats,
+                onConfigChange = onConfigChange,
+                respectOverwriteLock = capabilities.respectOverwriteLock,
+                rememberedPercentageQuality = lastPercentageQuality,
+            )
             if (capabilities.supportsResize) {
                 ImageExportSection(title = stringResource(R.string.image_export_size)) {
                     DimensionControl(
@@ -228,11 +236,6 @@ fun ImageExportSheet(
                 )
                 AnimatedVisibility(visible = showAdvanced) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AdvancedFormatSelector(
-                            config = config,
-                            capabilities = capabilities,
-                            onConfigChange = onConfigChange,
-                        )
                         if (capabilities.supportsTargetFileSize) {
                             CompressionControl(
                                 config = config,
@@ -240,9 +243,9 @@ fun ImageExportSheet(
                             )
                         }
                         if (capabilities.metadataPolicies.isNotEmpty()) {
-                            MetadataControl(
+                            ImageExportMetadataSection(
                                 config = config,
-                                capabilities = capabilities,
+                                metadataPolicies = capabilities.metadataPolicies,
                                 onConfigChange = onConfigChange,
                             )
                         }
@@ -311,13 +314,12 @@ private fun ImageExportSummaryCard(
             value = null
             return@produceState
         }
-        delay(180)
+        delay(ESTIMATE_DEBOUNCE_MS)
         value = withContext(Dispatchers.Default) {
             estimateEncodedSize(
                 bitmap = bitmap,
                 format = config.format,
                 quality = config.quality,
-                backgroundColor = config.backgroundColor,
                 targetWidth = width,
                 targetHeight = height,
                 itemCount = summary.itemCount,
@@ -394,135 +396,6 @@ private fun SummaryItem(
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-private fun PrimaryFormatSelector(
-    config: ImageExportConfig,
-    capabilities: ImageExportCapabilities,
-    onConfigChange: (ImageExportConfig) -> Unit,
-) {
-    val primaryFormats = listOf(
-        ImageFormat.Jpg,
-        ImageFormat.Png.Lossless,
-        ImageFormat.Webp.Lossy,
-    ).filter { primary ->
-        capabilities.formats.any { it.family() == primary.family() }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        primaryFormats.forEach { format ->
-            val selected = config.format.family() == format.family()
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 68.dp)
-                    .glassBackground(
-                        style = if (selected) GlassStyle.Medium else GlassStyle.Regular,
-                        shape = ShapeDefaults.large,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        },
-                    )
-                    .semantics {
-                        role = Role.Tab
-                        this.selected = selected
-                    }
-                    .clickable { onConfigChange(config.withFormat(format)) }
-                    .padding(horizontal = 6.dp, vertical = 10.dp),
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = format.familyTitle(),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Outlined.Check,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .size(16.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = stringResource(
-                        when (format) {
-                            ImageFormat.Jpg -> R.string.image_export_jpg_sub
-                            is ImageFormat.Png -> R.string.image_export_png_sub
-                            else -> R.string.image_export_webp_sub
-                        }
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun QualityControl(
-    config: ImageExportConfig,
-    onConfigChange: (ImageExportConfig) -> Unit,
-) {
-    val compression = config.format.compressionTypes.firstOrNull()
-    if (!config.format.canChangeCompressionValue || compression == null) {
-        Text(
-            text = stringResource(R.string.image_export_lossless),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-    if (config.compressionControl == ImageExportCompressionControl.TargetFileSize) {
-        Text(
-            text = stringResource(R.string.image_export_target_size_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-    val range = compression.compressionRange
-    val isQuality = compression is ImageFormat.CompressionType.Quality
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(if (isQuality) R.string.image_export_quality else R.string.effort),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Spacer(Modifier.weight(1f))
-        Text(
-            text = if (isQuality) "${config.quality}%" else config.quality.toString(),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
-    EnhancedSlider(
-        value = config.quality.coerceIn(range).toFloat(),
-        onValueChange = {
-            onConfigChange(config.copy(quality = it.roundToInt().coerceIn(range)))
-        },
-        valueRange = range.first.toFloat()..range.last.toFloat(),
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Text(
-        text = stringResource(R.string.image_export_quality_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
@@ -620,7 +493,7 @@ private fun SaveLocationRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.FolderOpen, contentDescription = null)
+            Icon(Icons.Outlined.LineFolder, contentDescription = null)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -635,7 +508,7 @@ private fun SaveLocationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight, contentDescription = null)
+            Icon(Icons.Outlined.LineKeyboardArrowRight, contentDescription = null)
         }
     }
 }
@@ -658,51 +531,10 @@ private fun AdvancedHeader(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
+            imageVector = Icons.Outlined.LineExpandMore,
             contentDescription = null,
             modifier = Modifier.rotate(if (expanded) 180f else 0f),
         )
-    }
-}
-
-@Composable
-private fun AdvancedFormatSelector(
-    config: ImageExportConfig,
-    capabilities: ImageExportCapabilities,
-    onConfigChange: (ImageExportConfig) -> Unit,
-) {
-    val primaryFormats = setOf(
-        ImageFormat.Jpg,
-        ImageFormat.Png.Lossless,
-        ImageFormat.Webp.Lossy,
-    )
-    val formats = capabilities.formats.filterNot { it in primaryFormats }
-    if (formats.isEmpty()) return
-    ImageExportSection(title = stringResource(R.string.image_export_more_formats)) {
-        if (config.format !in primaryFormats) {
-            Text(
-                text = stringResource(R.string.image_export_current_encoder, config.format.title),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-        FlexBox(
-            config = {
-                wrap(FlexWrap.Wrap)
-                columnGap(8.dp)
-                rowGap(8.dp)
-            },
-        ) {
-            formats.forEach { format ->
-                EnhancedChip(
-                    selected = config.format == format,
-                    onClick = { onConfigChange(config.withFormat(format)) },
-                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                    label = { Text(format.title) },
-                )
-            }
-        }
     }
 }
 
@@ -756,19 +588,23 @@ private fun CompressionControl(
 }
 
 @Composable
-private fun MetadataControl(
+fun ImageExportMetadataSection(
     config: ImageExportConfig,
-    capabilities: ImageExportCapabilities,
+    metadataPolicies: List<ImageExportMetadataPolicy>,
     onConfigChange: (ImageExportConfig) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(config.format, capabilities.metadataPolicies) {
-        if ((!config.format.canWriteExif || config.metadataPolicy !in capabilities.metadataPolicies) &&
+    LaunchedEffect(config.format, metadataPolicies) {
+        if ((!config.format.canWriteExif || config.metadataPolicy !in metadataPolicies) &&
             config.metadataPolicy != ImageExportMetadataPolicy.RemoveAll
         ) {
             onConfigChange(config.copy(metadataPolicy = ImageExportMetadataPolicy.RemoveAll))
         }
     }
-    ImageExportSection(title = stringResource(R.string.image_export_metadata)) {
+    ImageExportSection(
+        title = stringResource(R.string.image_export_metadata),
+        modifier = modifier,
+    ) {
         if (!config.format.canWriteExif) {
             Text(
                 text = stringResource(R.string.image_export_metadata_unsupported),
@@ -777,7 +613,7 @@ private fun MetadataControl(
             )
         } else {
             GlassSegmentedButtonRow(
-                options = capabilities.metadataPolicies,
+                options = metadataPolicies,
                 selectedOption = config.metadataPolicy,
                 onOptionSelected = { onConfigChange(config.copy(metadataPolicy = it)) },
                 label = { policy ->
@@ -815,9 +651,13 @@ private fun MetadataControl(
 @Composable
 fun ImageExportSection(
     title: String?,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassCard(shape = ShapeDefaults.extraLarge) {
+    GlassCard(
+        modifier = modifier,
+        shape = ShapeDefaults.extraLarge,
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             if (title != null) {
                 Text(
@@ -831,51 +671,57 @@ fun ImageExportSection(
     }
 }
 
-private fun ImageExportConfig.withFormat(format: ImageFormat): ImageExportConfig {
-    val range = format.compressionTypes.firstOrNull()?.compressionRange ?: 10..100
-    return copy(
-        format = format,
-        quality = quality.coerceIn(range),
-        metadataPolicy = if (format.canWriteExif) {
-            metadataPolicy
-        } else {
-            ImageExportMetadataPolicy.RemoveAll
-        },
-    )
-}
+private fun ImageFormat.familyTitle(): String = ImageFormatGroup.fromFormat(this).displayTitle()
 
-private fun ImageFormat.family(): ImageFormat = when (this) {
-    is ImageFormat.Png -> ImageFormat.Png.Lossless
-    is ImageFormat.Webp -> ImageFormat.Webp.Lossy
-    ImageFormat.Jpg, ImageFormat.Jpeg, ImageFormat.MozJpeg, ImageFormat.Jpegli -> ImageFormat.Jpg
-    else -> this
-}
-
-private fun ImageFormat.familyTitle(): String = when (val group = ImageFormatGroup.fromFormat(this)) {
-    ImageFormatGroup.Jpeg2000 -> "JPEG 2000"
-    else -> group.title
-}
-
+@Suppress("DEPRECATION")
 private fun estimateEncodedSize(
     bitmap: Bitmap,
     format: ImageFormat,
     quality: Int,
-    backgroundColor: Int,
     targetWidth: Int,
     targetHeight: Int,
     itemCount: Int,
 ): Long? = runCatching {
     if (bitmap.isRecycled || targetWidth <= 0 || targetHeight <= 0) return null
-    ByteArrayOutputStream().use { output ->
-        val compressFormat = when (format) {
-            is ImageFormat.Png -> Bitmap.CompressFormat.PNG
-            is ImageFormat.Webp -> Bitmap.CompressFormat.WEBP
-            else -> Bitmap.CompressFormat.JPEG
+    val compressFormat = when (format) {
+        ImageFormat.Jpg, ImageFormat.Jpeg, ImageFormat.MozJpeg, ImageFormat.Jpegli ->
+            Bitmap.CompressFormat.JPEG
+        ImageFormat.Png.Lossless -> Bitmap.CompressFormat.PNG
+        ImageFormat.Webp.Lossy -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            Bitmap.CompressFormat.WEBP
         }
-        if (!bitmap.compress(compressFormat, quality.coerceIn(0, 100), output)) return null
-        val pixels = bitmap.width.toLong() * bitmap.height
-        if (pixels <= 0) return null
-        val bytesPerPixel = output.size().toDouble() / pixels
-        (bytesPerPixel * targetWidth * targetHeight * itemCount.coerceAtLeast(1)).toLong()
+        ImageFormat.Webp.Lossless -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSLESS
+        } else {
+            Bitmap.CompressFormat.WEBP
+        }
+        // 非 Android 原生快速编码格式（TIFF/BMP/JP2/QOI/ICO/GIF/PNG Lossy）不误用 JPEG 估算
+        else -> return null
+    }
+    // 下采样到 <= 512px 缩略图编码，保证拖动质量滑块无卡顿
+    val maxEdge = max(bitmap.width, bitmap.height)
+    val sampleBitmap = if (maxEdge > ESTIMATE_MAX_EDGE) {
+        val scale = ESTIMATE_MAX_EDGE.toFloat() / maxEdge
+        Bitmap.createScaledBitmap(
+            bitmap,
+            (bitmap.width * scale).roundToInt().coerceAtLeast(1),
+            (bitmap.height * scale).roundToInt().coerceAtLeast(1),
+            true,
+        )
+    } else {
+        bitmap
+    }
+    try {
+        ByteArrayOutputStream().use { output ->
+            if (!sampleBitmap.compress(compressFormat, quality.coerceIn(0, 100), output)) return null
+            val pixels = sampleBitmap.width.toLong() * sampleBitmap.height
+            if (pixels <= 0) return null
+            val bytesPerPixel = output.size().toDouble() / pixels
+            (bytesPerPixel * targetWidth * targetHeight * itemCount.coerceAtLeast(1)).toLong()
+        }
+    } finally {
+        if (sampleBitmap !== bitmap) sampleBitmap.recycle()
     }
 }.getOrNull()

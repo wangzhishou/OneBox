@@ -128,7 +128,9 @@ internal class AndroidImageCompressor @Inject constructor(
                 }
         } else currentImage = onImageReadyToCompressInterceptor(image)
 
-        val extension = imageInfo.originalUri?.let { imageGetter.getExtension(it) }
+        val extension = imageInfo.originalUri
+            ?.let { imageGetter.getExtension(it) }
+            ?.takeIf { it.isNotBlank() }
 
         val imageFormat = if (settingsState.overwriteFiles && extension != null) {
             ImageFormat[extension]

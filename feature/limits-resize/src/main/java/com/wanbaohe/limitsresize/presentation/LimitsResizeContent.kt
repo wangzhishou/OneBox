@@ -71,9 +71,10 @@ import com.shifenmiao.common.ui.ZoomableImagePreview
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
-import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
@@ -96,7 +97,6 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.controls.ResizeImageField
-import com.wanbaohe.core.ui.widget.controls.SaveExifWidget
 import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeSelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
@@ -410,14 +410,10 @@ fun LimitsResizeContent(
         }
     }
 
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = component.imageFormat,
-        quality = component.imageInfo.quality.qualityValue,
-        metadataPolicy = if (component.keepExif) {
-            ImageExportMetadataPolicy.KeepAll
-        } else {
-            ImageExportMetadataPolicy.RemoveAll
-        },
+        quality = component.imageInfo.quality,
+        keepExif = component.keepExif,
     )
     val exportDimensions = component.originalSize?.let { size ->
         component.resizeType.calculateOutputSize(
@@ -438,6 +434,7 @@ fun LimitsResizeContent(
                 ImageExportMetadataPolicy.RemoveAll,
                 ImageExportMetadataPolicy.KeepAll,
             ),
+            respectOverwriteLock = true,
         ),
         summary = ImageExportSummary(
             itemCount = uris.size.coerceAtLeast(1),
@@ -453,18 +450,8 @@ fun LimitsResizeContent(
             if (updated.format != component.imageFormat) {
                 component.setImageFormat(updated.format)
             }
-            val currentQuality = component.imageInfo.quality
-            val newQuality = when {
-                updated.format is ImageFormat.Png.Lossy && currentQuality is Quality.PngLossy -> {
-                    currentQuality.copy(compressionLevel = updated.quality)
-                }
-                (updated.format is ImageFormat.Tif || updated.format is ImageFormat.Tiff) &&
-                    currentQuality is Quality.Tiff -> {
-                    currentQuality.copy(compressionScheme = updated.quality)
-                }
-                else -> Quality.Base(updated.quality)
-            }.coerceIn(updated.format)
-            if (newQuality != currentQuality) {
+            val newQuality = updated.toQuality()
+            if (newQuality != component.imageInfo.quality) {
                 component.setQuality(newQuality)
             }
             val keepExif = updated.metadataPolicy == ImageExportMetadataPolicy.KeepAll
@@ -570,37 +557,27 @@ private fun LimitsResizeModePanel(
     component: LimitsResizeComponent,
 ) {
     val scaleLabel = stringResource(CoreRes.string.scale_mode)
-    val settingsLabel = stringResource(CoreRes.string.settings)
-    val subTabs = remember(scaleLabel, settingsLabel) {
+    val subTabs = remember(scaleLabel) {
         listOf(
             EditorPanelTab(id = "scale", label = scaleLabel),
-            EditorPanelTab(id = "settings", label = settingsLabel),
         )
     }
     EditorPagedPanel(
         tabs = subTabs,
         userScrollEnabled = false,
-    ) { page ->
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            when (page) {
-                0 -> ScaleModeSelector(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = component.imageInfo.imageScaleMode,
-                    onValueChange = component::setImageScaleMode,
-                    title = {},
-                )
-                else -> SaveExifWidget(
-                    modifier = Modifier.fillMaxWidth(),
-                    imageFormat = component.imageFormat,
-                    checked = component.keepExif,
-                    onCheckedChange = component::setKeepExif,
-                )
-            }
+            ScaleModeSelector(
+                modifier = Modifier.fillMaxWidth(),
+                value = component.imageInfo.imageScaleMode,
+                onValueChange = component::setImageScaleMode,
+                title = {},
+            )
         }
     }
 }

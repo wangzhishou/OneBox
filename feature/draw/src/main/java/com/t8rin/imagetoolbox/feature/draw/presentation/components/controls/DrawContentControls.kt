@@ -54,11 +54,9 @@ import com.t8rin.imagetoolbox.core.domain.model.Pt
 import com.t8rin.imagetoolbox.core.domain.model.pt
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
-import com.wanbaohe.core.ui.widget.controls.SaveExifWidget
 import com.wanbaohe.core.ui.widget.controls.selection.AlphaSelector
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
 import com.wanbaohe.core.ui.widget.controls.selection.HelperGridParamsSelector
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
 import com.wanbaohe.core.ui.widget.controls.selection.MagnifierEnabledSelector
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
@@ -254,20 +252,10 @@ internal fun DrawContentControls(
             modifier = Modifier.fillMaxWidth()
         )
         MagnifierEnabledSelector(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding(),
             shape = ShapeDefaults.extraLarge,
-        )
-        SaveExifWidget(
-            modifier = Modifier.fillMaxWidth(),
-            checked = component.saveExif,
-            imageFormat = component.imageFormat,
-            onCheckedChange = component::setSaveExif
-        )
-        ImageFormatSelector(
-            modifier = Modifier.navigationBarsPadding(),
-            forceEnabled = component.drawBehavior is DrawBehavior.Background,
-            value = component.imageFormat,
-            onValueChange = component::setImageFormat
         )
     }
 

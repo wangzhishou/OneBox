@@ -86,8 +86,9 @@ import com.smarttoolfactory.extendedcolors.util.roundToTwoDigits
 import com.t8rin.collages.Collage
 import com.t8rin.collages.CollageTypeSelection
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
-import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.domain.image.model.alphaContainedEntries
@@ -580,9 +581,9 @@ fun CollageMakerContent(
             ImageFormat.entries
         }
     }
-    val exportConfig = ImageExportConfig(
+    val exportConfig = imageExportConfigOf(
         format = component.imageFormat,
-        quality = component.quality.qualityValue,
+        quality = component.quality,
     )
 
     ImageExportSheet(
@@ -603,18 +604,8 @@ fun CollageMakerContent(
             if (updated.format != component.imageFormat) {
                 component.setImageFormat(updated.format)
             }
-            val currentQuality = component.quality
-            val newQuality = when {
-                updated.format is ImageFormat.Png.Lossy && currentQuality is Quality.PngLossy -> {
-                    currentQuality.copy(compressionLevel = updated.quality)
-                }
-                (updated.format is ImageFormat.Tif || updated.format is ImageFormat.Tiff) &&
-                    currentQuality is Quality.Tiff -> {
-                    currentQuality.copy(compressionScheme = updated.quality)
-                }
-                else -> Quality.Base(updated.quality)
-            }.coerceIn(updated.format)
-            if (newQuality != currentQuality) {
+            val newQuality = updated.toQuality()
+            if (newQuality != component.quality) {
                 component.setQuality(newQuality)
             }
         },

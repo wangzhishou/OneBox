@@ -71,7 +71,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormatGroup
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.image.model.alphaContainedEntries
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Webp
@@ -87,13 +92,13 @@ import com.wanbaohe.core.ui.widget.AdaptiveLayoutScreen
 import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.controls.ImageReorderCarousel
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
@@ -287,21 +292,7 @@ fun WebpToolsContent(
         autoClearFocus = false,
         controls = {
             when (val type = component.type) {
-                is Screen.WebpTools.Type.WebpToImage -> {
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.spaceLarge))
-                    ImageFormatSelector(
-                        value = component.imageFormat,
-                        onValueChange = component::setImageFormat,
-                        entries = ImageFormatGroup.alphaContainedEntries
-                    )
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.spaceSmall))
-                    QualitySelector(
-                        imageFormat = component.imageFormat,
-                        quality = component.params.quality,
-                        onQualityChange = component::setQuality
-                    )
-                    Spacer(modifier = Modifier.height(AppTheme.dimens.spaceLarge))
-                }
+                is Screen.WebpTools.Type.WebpToImage -> Unit
 
                 is Screen.WebpTools.Type.ImageToWebp -> {
                     val addImagesToPdfPicker =
@@ -341,6 +332,10 @@ fun WebpToolsContent(
             var showFolderSelectionDialog by rememberSaveable {
                 mutableStateOf(false)
             }
+            var showExportSheet by rememberSaveable {
+                mutableStateOf(false)
+            }
+            val saveLocation = rememberExportSaveLocationState()
             var showOneTimeImagePickingDialog by rememberSaveable {
                 mutableStateOf(false)
             }
@@ -354,10 +349,18 @@ fun WebpToolsContent(
                 },
                 isPrimaryButtonVisible = component.canSave,
                 onPrimaryButtonClick = {
-                    saveBitmaps(null)
+                    if (component.type is Screen.WebpTools.Type.WebpToImage) {
+                        showExportSheet = true
+                    } else {
+                        saveBitmaps(null)
+                    }
                 },
                 onPrimaryButtonLongClick = {
-                    showFolderSelectionDialog = true
+                    if (component.type is Screen.WebpTools.Type.WebpToImage) {
+                        showExportSheet = true
+                    } else {
+                        showFolderSelectionDialog = true
+                    }
                 },
                 actions = {
                     if (isPortrait) function()
@@ -368,6 +371,45 @@ fun WebpToolsContent(
                         showOneTimeImagePickingDialog = true
                     }
                 } else null
+            )
+            ImageExportSheet(
+                visible = showExportSheet,
+                config = imageExportConfigOf(
+                    format = component.imageFormat,
+                    quality = component.params.quality,
+                ),
+                capabilities = ImageExportCapabilities(
+                    formats = ImageFormat.alphaContainedEntries,
+                    supportsSaveLocation = true,
+                    respectOverwriteLock = true,
+                ),
+                summary = ImageExportSummary(
+                    itemCount = component.imageFrames.getFramePositions(
+                        component.convertedImageUris.size
+                    ).size.coerceAtLeast(1),
+                ),
+                saveLocation = saveLocation.displayName,
+                onChooseSaveLocation = saveLocation.choose,
+                onConfigChange = { updated ->
+                    if (updated.format != component.imageFormat) {
+                        component.setImageFormat(updated.format)
+                    }
+                    val nextQuality = updated.toQuality()
+                    if (nextQuality != component.params.quality) {
+                        component.setQuality(nextQuality)
+                    }
+                },
+                onDismiss = { showExportSheet = false },
+                onSave = {
+                    showExportSheet = false
+                    saveBitmaps(saveLocation.uri)
+                },
+                onShare = {
+                    showExportSheet = false
+                    component.performSharing(showConfetti)
+                },
+                saveEnabled = !component.isSaving && component.canSave,
+                shareEnabled = !component.isSaving && component.canSave,
             )
             OneTimeSaveLocationSelectionDialog(
                 visible = showFolderSelectionDialog,

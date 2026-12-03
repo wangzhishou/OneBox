@@ -55,6 +55,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.MusicAdd
@@ -64,12 +69,11 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.AdaptiveLayoutScreen
 import com.wanbaohe.core.ui.widget.buttons.BottomButtonsBlock
 import com.wanbaohe.core.ui.widget.buttons.ShareButton
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
-import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.FileNotPickedWidget
 import com.wanbaohe.core.ui.widget.image.UrisPreview
@@ -241,20 +245,7 @@ fun AudioCoverExtractorContent(
                 text = stringResource(R.string.pick_audio_to_start)
             )
         },
-        controls = {
-            ImageFormatSelector(
-                value = component.imageFormat,
-                onValueChange = component::setImageFormat
-            )
-            if (component.imageFormat.canChangeCompressionValue) {
-                Spacer(Modifier.height(AppTheme.dimens.spaceSmall))
-            }
-            QualitySelector(
-                imageFormat = component.imageFormat,
-                quality = component.quality,
-                onQualityChange = component::setQuality
-            )
-        },
+        controls = {},
         buttons = { urls ->
             val save: (oneTimeSaveLocationUri: String?) -> Unit = {
                 component.save(
@@ -262,9 +253,10 @@ fun AudioCoverExtractorContent(
                     onResult = component::parseSaveResults
                 )
             }
-            var showFolderSelectionDialog by rememberSaveable {
+            var showExportSheet by rememberSaveable {
                 mutableStateOf(false)
             }
+            val saveLocation = rememberExportSaveLocationState()
 
             val canSave by remember(covers) {
                 derivedStateOf {
@@ -280,19 +272,51 @@ fun AudioCoverExtractorContent(
                 secondaryButtonIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.MusicAdd,
                 secondaryButtonText = stringResource(R.string.pick_audio),
                 onPrimaryButtonClick = {
-                    save(null)
+                    showExportSheet = true
                 },
                 onPrimaryButtonLongClick = {
-                    showFolderSelectionDialog = true
+                    showExportSheet = true
                 },
                 actions = {
                     if (isPortrait) urls()
                 },
             )
-            OneTimeSaveLocationSelectionDialog(
-                visible = showFolderSelectionDialog,
-                onDismiss = { showFolderSelectionDialog = false },
-                onSaveRequest = save
+            ImageExportSheet(
+                visible = showExportSheet,
+                config = imageExportConfigOf(
+                    format = component.imageFormat,
+                    quality = component.quality,
+                ),
+                capabilities = ImageExportCapabilities(
+                    formats = ImageFormat.entries,
+                    supportsSaveLocation = true,
+                    respectOverwriteLock = true,
+                ),
+                summary = ImageExportSummary(
+                    itemCount = covers.size.coerceAtLeast(1),
+                ),
+                saveLocation = saveLocation.displayName,
+                onChooseSaveLocation = saveLocation.choose,
+                onConfigChange = { updated ->
+                    if (updated.format != component.imageFormat) {
+                        component.setImageFormat(updated.format)
+                    }
+                    val nextQuality = updated.toQuality()
+                    if (nextQuality != component.quality) {
+                        component.setQuality(nextQuality)
+                    }
+                },
+                onDismiss = { showExportSheet = false },
+                onSave = {
+                    showExportSheet = false
+                    save(saveLocation.uri)
+                },
+                onShare = {
+                    showExportSheet = false
+                    component.performSharing(showConfetti)
+                },
+                saveEnabled = canSave && !component.isSaving,
+                shareEnabled = canSave && !component.isSaving,
             )
         },
         canShowScreenData = covers.isNotEmpty()

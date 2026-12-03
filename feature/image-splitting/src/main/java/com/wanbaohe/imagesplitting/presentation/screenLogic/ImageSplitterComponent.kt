@@ -35,6 +35,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageInfo
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
@@ -143,21 +144,10 @@ class ImageSplitterComponent @AssistedInject internal constructor(
     }
 
     fun updateExportConfig(config: ImageExportConfig) {
-        val currentQuality = params.quality
-        val updatedQuality = when {
-            config.format is ImageFormat.Png.Lossy && currentQuality is Quality.PngLossy -> {
-                currentQuality.copy(compressionLevel = config.quality)
-            }
-            (config.format is ImageFormat.Tif || config.format is ImageFormat.Tiff) &&
-                currentQuality is Quality.Tiff -> {
-                currentQuality.copy(compressionScheme = config.quality)
-            }
-            else -> Quality.Base(config.quality)
-        }.coerceIn(config.format)
         updateParams(
             params.copy(
                 imageFormat = config.format,
-                quality = updatedQuality,
+                quality = config.toQuality(),
             )
         )
     }

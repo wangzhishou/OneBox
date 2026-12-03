@@ -60,6 +60,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.dynamic.theme.LocalDynamicThemeState
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
+import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
+import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
+import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
+import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.model.coerceIn
 import com.t8rin.imagetoolbox.core.domain.model.pt
 import com.t8rin.imagetoolbox.core.resources.R
@@ -78,8 +84,9 @@ import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
-import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.export.ImageExportSheet
+import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.other.DrawLockScreenOrientation
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.wanbaohe.core.ui.widget.saver.ColorSaver
@@ -206,6 +213,10 @@ fun DrawContent(
     var showOneTimeImagePickingDialog by rememberSaveable {
         mutableStateOf(false)
     }
+    var showExportSheet by rememberSaveable {
+        mutableStateOf(false)
+    }
+    val saveLocation = rememberExportSaveLocationState()
     AdaptiveBottomScaffoldLayoutScreen(
         title = {
             TopAppBarTitle(
@@ -332,9 +343,6 @@ fun DrawContent(
             )
         },
         buttons = {
-            var showFolderSelectionDialog by rememberSaveable {
-                mutableStateOf(false)
-            }
             OneBoxImageScreenBottomBar(
                 isNoData = component.drawBehavior is DrawBehavior.None,
                 onPickImage = pickImage,
@@ -342,21 +350,15 @@ fun DrawContent(
                     showOneTimeImagePickingDialog = true
                 },
                 onSave = {
-                    saveBitmap(null)
+                    showExportSheet = true
                 },
                 onSaveLongClick = {
-                    showFolderSelectionDialog = true
+                    showExportSheet = true
                 },
                 isSaveVisible = component.drawBehavior !is DrawBehavior.None,
                 extraActions = {
                     if (isPortrait) it()
                 }
-            )
-            OneTimeSaveLocationSelectionDialog(
-                visible = showFolderSelectionDialog,
-                onDismiss = { showFolderSelectionDialog = false },
-                onSaveRequest = saveBitmap,
-                formatForFilenameSelection = component.getFormatForFilenameSelection()
             )
             OneTimeImagePickingDialog(
                 onDismiss = { showOneTimeImagePickingDialog = false },
@@ -375,6 +377,62 @@ fun DrawContent(
         canShowScreenData = component.drawBehavior !is DrawBehavior.None,
         showActionsInTopAppBar = false,
         mainContentWeight = 0.65f
+    )
+
+    val isBackgroundDraw = component.drawBehavior is DrawBehavior.Background
+    val exportConfig = imageExportConfigOf(
+        format = component.imageFormat,
+        quality = component.quality,
+        keepExif = component.saveExif,
+    )
+    ImageExportSheet(
+        visible = showExportSheet,
+        config = exportConfig,
+        capabilities = ImageExportCapabilities(
+            formats = ImageFormat.entries,
+            supportsSaveLocation = true,
+            metadataPolicies = if (!isBackgroundDraw) {
+                listOf(
+                    ImageExportMetadataPolicy.RemoveAll,
+                    ImageExportMetadataPolicy.KeepAll,
+                )
+            } else {
+                emptyList()
+            },
+            respectOverwriteLock = !isBackgroundDraw,
+        ),
+        summary = ImageExportSummary(
+            itemCount = 1,
+            width = bitmap.width,
+            height = bitmap.height,
+        ),
+        estimateBitmap = bitmap,
+        saveLocation = saveLocation.displayName,
+        onChooseSaveLocation = saveLocation.choose,
+        onConfigChange = { updated ->
+            if (updated.format != component.imageFormat) {
+                component.setImageFormat(updated.format)
+            }
+            val nextQuality = updated.toQuality()
+            if (nextQuality != component.quality) {
+                component.setQuality(nextQuality)
+            }
+            val saveExif = updated.metadataPolicy == ImageExportMetadataPolicy.KeepAll
+            if (saveExif != component.saveExif) {
+                component.setSaveExif(saveExif)
+            }
+        },
+        onDismiss = { showExportSheet = false },
+        onSave = {
+            showExportSheet = false
+            saveBitmap(saveLocation.uri)
+        },
+        onShare = {
+            showExportSheet = false
+            component.shareBitmap(showConfetti)
+        },
+        saveEnabled = !component.isSaving,
+        shareEnabled = !component.isSaving,
     )
 
     LoadingDialog(

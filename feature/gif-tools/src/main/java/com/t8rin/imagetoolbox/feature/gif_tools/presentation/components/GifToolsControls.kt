@@ -34,7 +34,6 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.controls.ImageReorderCarousel
-import com.wanbaohe.core.ui.widget.controls.selection.ImageFormatSelector
 import com.wanbaohe.core.ui.widget.controls.selection.QualitySelector
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
 import com.shifenmiao.theme.AppTheme
@@ -42,20 +41,7 @@ import com.shifenmiao.theme.AppTheme
 @Composable
 internal fun GifToolsControls(component: GifToolsComponent) {
     when (val type = component.type) {
-        is Screen.GifTools.Type.GifToImage -> {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.spaceLarge))
-            ImageFormatSelector(
-                value = component.imageFormat,
-                onValueChange = component::setImageFormat
-            )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.spaceSmall))
-            QualitySelector(
-                imageFormat = component.imageFormat,
-                quality = component.params.quality,
-                onQualityChange = component::setQuality
-            )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.spaceLarge))
-        }
+        is Screen.GifTools.Type.GifToImage -> Unit
 
         is Screen.GifTools.Type.ImageToGif -> {
             val addImagesToGifPicker =
