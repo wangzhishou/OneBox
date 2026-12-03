@@ -291,6 +291,321 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWoman
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWriting
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+// ── 补齐 Line 图标库（未注册的图标，key 取去掉 Line 前缀名）──
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddToHome
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAir
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlbum
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAppShortcut
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAquarius
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAreaChart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAries
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowCircleRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAspectRatio
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAssistant
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAtEmail
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioFile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoAwesomeMosaic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoStories
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutumn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAvatarDefault
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBackspace
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlender
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurLinear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkRemove
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBorderHorizontal
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBorderVertical
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalculate
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendarAlert
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCallMade
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCancer
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCapricorn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCasino
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatBaby
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatBeauty
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatBulky
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatClothing
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatMedicine
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCatSmallStuff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCenterFocusStrong
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClearCache
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDone
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCold
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCommon
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompareArrows
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContact
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPasteGo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContrast
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCreateNewFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboardCustomize
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDatasetLinked
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDensitySmall
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeselect
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDiamond
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDisabledVisible
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDog
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDonate
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownloadForOffline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrafts
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragon
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragonBoat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerOpen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiEvents
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiFace
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiFood
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiNature
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiObjects
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiPeople
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiSymbols
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmojiTransportation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventAvailable
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventRepeat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExitToApp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposure
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposurePlus1
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtensionOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace5
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFace6
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileDownloadOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilePresent
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilterFrames
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFingerprint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFirstPage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFitScreen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolderOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatBold
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatColorFill
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatItalic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatLineSpacing
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatStrikethrough
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatUnderlined
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFrontHand
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFrost
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFunctions
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGoat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsNotFixed
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGrid4x4
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroupWork
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHealing
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHeat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHighQuality
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistoryEdu
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHoliday
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHorse
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHourglass
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImportExport
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInsights
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInvertColors
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboard
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabor
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLantern
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLastPage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLaunchEntry
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLeo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLibra
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLibrariesInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLibraryDetails
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLightMode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLineWeight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLinearScale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLinkOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLiveHelp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocalCafe
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocalDrink
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocalPharmacy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogin
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMan
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMediaPicker
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMerge
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMergeType
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMeshGradients
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMidAutumn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMonkey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMotionPhotos
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNationalDay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNavigation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNetworkCell
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewLabel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewReleases
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewYear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNoSignal
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNumbers
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenWith
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOutputDir
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOx
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePadding
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePassword
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePause
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePedalBike
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePercent
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodAcne
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodAppetite
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodBackPain
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodBreastTender
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodCramps
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodEdema
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodFatigue
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodHeadache
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodInsomnia
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodMoodSwings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePeriodNausea
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePets
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoCameraBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoSizeLarge
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoSizeSmall
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePieChart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePig
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinEnd
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePisces
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlace
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQq
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQueryStats
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuestionMark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRabbit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioChecked
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRain
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRampLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRectangle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRename
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineReorder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRepeatOne
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineReply
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRooster
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotate90
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRoundedCorner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSagittarius
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSaveAs
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSavings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScience
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScorpio
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScreenRotation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSendToMobile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsEthernet
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsSuggest
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldOpen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShortText
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSms
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnake
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnow
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsBar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSportsEsports
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpring
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSquareFoot
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStickerEmoji
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStickyNote
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStopCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStraighten
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStream
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSummer
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSunny
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwipeVertical
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwitchAccess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSyncAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSyncProblem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableChart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableRows
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTaurus
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextRotation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextSnippet
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineThermostat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTiger
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimelapse
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimerEdit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineToday
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineToggle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTombSweeping
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTopic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUpcoming
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerticalAlignBottom
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerticalAlignTop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVibration
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideogame
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewColumn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVirgo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisualAutomation
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaves
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWechat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiError
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWinter
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkModels
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOutMap
 
 /**
  * 图标注册表
@@ -477,6 +792,321 @@ object IconRegistry {
         "MiniMax" to { MiniMaxBrandIcon },
         "OpenRouter" to { OpenRouterBrandIcon },
         "Baidu" to { BaiduBrandIcon },
+        // ── 补齐 Line 图标库（key 取去掉 Line 前缀名）──
+        "AddAiChat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat },
+        "AddToHome" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddToHome },
+        "Air" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAir },
+        "Album" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAlbum },
+        "Analytics" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAnalytics },
+        "AppShortcut" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAppShortcut },
+        "Aquarius" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAquarius },
+        "AreaChart" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAreaChart },
+        "Aries" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAries },
+        "ArrowCircleRight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowCircleRight },
+        "ArrowDownward" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDownward },
+        "AspectRatio" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAspectRatio },
+        "Assistant" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAssistant },
+        "AtEmail" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAtEmail },
+        "AudioFile" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAudioFile },
+        "AutoAwesomeMosaic" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutoAwesomeMosaic },
+        "AutoFix" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutoFix },
+        "AutoStories" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutoStories },
+        "Autumn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAutumn },
+        "AvatarDefault" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAvatarDefault },
+        "Backspace" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBackspace },
+        "BarChart" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBarChart },
+        "Blender" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlender },
+        "BlurLinear" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlurLinear },
+        "BlurOn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlurOn },
+        "BookmarkBorder" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmarkBorder },
+        "BookmarkRemove" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmarkRemove },
+        "BorderHorizontal" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBorderHorizontal },
+        "BorderVertical" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBorderVertical },
+        "Brush" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBrush },
+        "BugReport" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBugReport },
+        "Calculate" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalculate },
+        "CalendarAlert" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendarAlert },
+        "CallMade" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCallMade },
+        "Cancer" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCancer },
+        "Capricorn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCapricorn },
+        "Casino" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCasino },
+        "CatBaby" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatBaby },
+        "CatBeauty" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatBeauty },
+        "CatBulky" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatBulky },
+        "CatClothing" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatClothing },
+        "CatMedicine" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatMedicine },
+        "CatSmallStuff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCatSmallStuff },
+        "Celebration" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCelebration },
+        "CenterFocusStrong" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCenterFocusStrong },
+        "ChangeCircle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChangeCircle },
+        "ChangeHistory" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChangeHistory },
+        "ChatBubble" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChatBubble },
+        "CheckBoxBlank" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckBoxBlank },
+        "CheckCircleOutline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline },
+        "Circle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCircle },
+        "Clear" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClear },
+        "ClearCache" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClearCache },
+        "CloudDone" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudDone },
+        "Cold" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCold },
+        "Common" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCommon },
+        "CompareArrows" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompareArrows },
+        "Compress" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompress },
+        "Contact" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContact },
+        "ContentPasteGo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPasteGo },
+        "Contrast" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContrast },
+        "Copy" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy },
+        "CreateNewFolder" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCreateNewFolder },
+        "DarkMode" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode },
+        "DashboardCustomize" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDashboardCustomize },
+        "DatasetLinked" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDatasetLinked },
+        "DeleteForever" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteForever },
+        "DeleteOutline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline },
+        "DensitySmall" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDensitySmall },
+        "Deselect" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeselect },
+        "Devices" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDevices },
+        "Diamond" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiamond },
+        "DisabledVisible" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDisabledVisible },
+        "Dog" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDog },
+        "Donate" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDonate },
+        "DoneAll" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoneAll },
+        "DoneOutline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoneOutline },
+        "DoorBack" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoorBack },
+        "DoorFront" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoorFront },
+        "DownloadForOffline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownloadForOffline },
+        "Drafts" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrafts },
+        "DragHandle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDragHandle },
+        "Dragon" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDragon },
+        "DragonBoat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDragonBoat },
+        "DrawerClose" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerClose },
+        "DrawerOpen" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerOpen },
+        "EmojiEvents" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiEvents },
+        "EmojiFace" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiFace },
+        "EmojiFood" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiFood },
+        "EmojiNature" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiNature },
+        "EmojiObjects" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiObjects },
+        "EmojiPeople" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiPeople },
+        "EmojiSymbols" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiSymbols },
+        "EmojiTransportation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmojiTransportation },
+        "EventAvailable" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventAvailable },
+        "EventRepeat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventRepeat },
+        "ExitToApp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExitToApp },
+        "ExpandLess" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess },
+        "ExpandMore" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore },
+        "Exposure" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExposure },
+        "ExposurePlus1" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExposurePlus1 },
+        "ExtensionOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExtensionOff },
+        "Face5" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFace5 },
+        "Face6" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFace6 },
+        "FavoriteFilled" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavoriteFilled },
+        "File" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFile },
+        "FileDownloadOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileDownloadOff },
+        "FilePresent" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFilePresent },
+        "FilterFrames" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFilterFrames },
+        "Fingerprint" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFingerprint },
+        "FirstPage" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFirstPage },
+        "FitScreen" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFitScreen },
+        "Flight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlight },
+        "Flip" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlip },
+        "FolderOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolderOff },
+        "Font" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont },
+        "FormatBold" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatBold },
+        "FormatClear" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatClear },
+        "FormatColorFill" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatColorFill },
+        "FormatItalic" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatItalic },
+        "FormatLineSpacing" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatLineSpacing },
+        "FormatStrikethrough" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatStrikethrough },
+        "FormatUnderlined" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatUnderlined },
+        "FrontHand" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFrontHand },
+        "Frost" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFrost },
+        "Functions" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFunctions },
+        "Goat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGoat },
+        "GpsFixed" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsFixed },
+        "GpsNotFixed" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed },
+        "GraphicEq" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq },
+        "Grid4x4" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGrid4x4 },
+        "GroupWork" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGroupWork },
+        "Healing" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHealing },
+        "Heat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHeat },
+        "HighQuality" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHighQuality },
+        "HistoryEdu" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistoryEdu },
+        "Holiday" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHoliday },
+        "Horse" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHorse },
+        "Hourglass" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHourglass },
+        "ImageSearch" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageSearch },
+        "ImportExport" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImportExport },
+        "Insights" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInsights },
+        "InvertColors" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInvertColors },
+        "Key" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey },
+        "Keyboard" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboard },
+        "KeyboardArrowDown" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown },
+        "KeyboardArrowLeft" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowLeft },
+        "KeyboardArrowRight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight },
+        "KeyboardArrowUp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp },
+        "Labor" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLabor },
+        "Lantern" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLantern },
+        "LastPage" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLastPage },
+        "LaunchEntry" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLaunchEntry },
+        "Leo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLeo },
+        "Libra" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLibra },
+        "LibrariesInfo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLibrariesInfo },
+        "LibraryDetails" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLibraryDetails },
+        "LightMode" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLightMode },
+        "LineWeight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLineWeight },
+        "LinearScale" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLinearScale },
+        "LinkOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLinkOff },
+        "LiveHelp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLiveHelp },
+        "LocalCafe" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLocalCafe },
+        "LocalDrink" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLocalDrink },
+        "LocalPharmacy" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLocalPharmacy },
+        "LocationOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLocationOff },
+        "Login" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLogin },
+        "Man" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMan },
+        "ManageSearch" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineManageSearch },
+        "Medal" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal },
+        "MediaPicker" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMediaPicker },
+        "Memory" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMemory },
+        "Merge" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMerge },
+        "MergeType" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMergeType },
+        "MeshGradients" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMeshGradients },
+        "Mic" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMic },
+        "MidAutumn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMidAutumn },
+        "Monkey" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMonkey },
+        "MotionPhotos" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMotionPhotos },
+        "NationalDay" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNationalDay },
+        "Navigation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNavigation },
+        "NetworkCell" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNetworkCell },
+        "NewLabel" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNewLabel },
+        "NewReleases" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNewReleases },
+        "NewYear" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNewYear },
+        "NoSignal" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNoSignal },
+        "Note" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNote },
+        "Numbers" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNumbers },
+        "OpenInBrowser" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenInBrowser },
+        "OpenWith" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenWith },
+        "OutputDir" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOutputDir },
+        "Ox" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOx },
+        "Padding" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePadding },
+        "Password" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePassword },
+        "Pause" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePause },
+        "PauseBars" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePauseBars },
+        "Pdf" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf },
+        "PedalBike" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePedalBike },
+        "Percent" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePercent },
+        "PeriodAcne" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodAcne },
+        "PeriodAppetite" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodAppetite },
+        "PeriodBackPain" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodBackPain },
+        "PeriodBreastTender" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodBreastTender },
+        "PeriodCramps" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodCramps },
+        "PeriodEdema" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodEdema },
+        "PeriodFatigue" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodFatigue },
+        "PeriodHeadache" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodHeadache },
+        "PeriodInsomnia" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodInsomnia },
+        "PeriodMoodSwings" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodMoodSwings },
+        "PeriodNausea" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePeriodNausea },
+        "Pets" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePets },
+        "PhotoCameraBack" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhotoCameraBack },
+        "PhotoSizeLarge" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhotoSizeLarge },
+        "PhotoSizeSmall" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhotoSizeSmall },
+        "PieChart" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePieChart },
+        "Pig" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePig },
+        "PinEnd" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePinEnd },
+        "Pisces" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePisces },
+        "Pix" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePix },
+        "Place" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlace },
+        "Print" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePrint },
+        "Public" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePublic },
+        "Qq" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQq },
+        "QrScanner" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner },
+        "QueryStats" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQueryStats },
+        "QuestionMark" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuestionMark },
+        "Rabbit" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRabbit },
+        "RadioChecked" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioChecked },
+        "RadioUnchecked" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioUnchecked },
+        "Rain" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRain },
+        "RampLeft" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRampLeft },
+        "Rat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRat },
+        "RecordVoiceOver" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver },
+        "Rectangle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRectangle },
+        "Redo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo },
+        "Rename" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRename },
+        "Reorder" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineReorder },
+        "RepeatOne" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRepeatOne },
+        "Replay" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineReplay },
+        "Reply" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineReply },
+        "RestartAlt" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRestartAlt },
+        "Rooster" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRooster },
+        "Rotate90" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotate90 },
+        "RotateLeft" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateLeft },
+        "RotateRight" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight },
+        "RoundedCorner" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRoundedCorner },
+        "Sagittarius" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSagittarius },
+        "SaveAs" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSaveAs },
+        "Savings" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSavings },
+        "Scan" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan },
+        "Science" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScience },
+        "Scorpio" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScorpio },
+        "ScreenRotation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScreenRotation },
+        "SearchOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearchOff },
+        "SendToMobile" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSendToMobile },
+        "ServerModels" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineServerModels },
+        "SettingsEthernet" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsEthernet },
+        "SettingsSuggest" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettingsSuggest },
+        "ShieldKey" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey },
+        "ShieldOpen" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldOpen },
+        "ShoppingCheckout" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout },
+        "ShortText" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShortText },
+        "Sms" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSms },
+        "Snake" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSnake },
+        "Snow" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSnow },
+        "SportsBar" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSportsBar },
+        "SportsEsports" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSportsEsports },
+        "Spring" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpring },
+        "SquareFoot" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSquareFoot },
+        "Start" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStart },
+        "StickerEmoji" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStickerEmoji },
+        "StickyNote" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStickyNote },
+        "StopCircle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStopCircle },
+        "Straighten" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStraighten },
+        "Stream" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStream },
+        "Summer" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSummer },
+        "Sunny" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSunny },
+        "SwipeVertical" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwipeVertical },
+        "SwitchAccess" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwitchAccess },
+        "SyncAlt" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSyncAlt },
+        "SyncProblem" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSyncProblem },
+        "TableChart" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTableChart },
+        "TableRows" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTableRows },
+        "Taurus" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTaurus },
+        "TextRotation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextRotation },
+        "TextSnippet" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextSnippet },
+        "Thermostat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineThermostat },
+        "Tiger" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTiger },
+        "Timelapse" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTimelapse },
+        "TimerEdit" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTimerEdit },
+        "Today" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToday },
+        "Toggle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle },
+        "TombSweeping" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTombSweeping },
+        "Topic" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTopic },
+        "TouchApp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp },
+        "TrendingDown" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTrendingDown },
+        "TrendingUp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTrendingUp },
+        "Undo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo },
+        "Upcoming" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUpcoming },
+        "UploadFile" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile },
+        "VerticalAlignBottom" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerticalAlignBottom },
+        "VerticalAlignTop" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerticalAlignTop },
+        "Vibration" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVibration },
+        "Videogame" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVideogame },
+        "ViewColumn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewColumn },
+        "Virgo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVirgo },
+        "VisualAutomation" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisualAutomation },
+        "Waves" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWaves },
+        "Wechat" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWechat },
+        "WifiError" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWifiError },
+        "Winter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWinter },
+        "WorkModels" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkModels },
+        "WorkspacePremium" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium },
+        "ZoomOutMap" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineZoomOutMap },
     )
 
     // ── Material 标准图标 ──────────────────────────────────────
