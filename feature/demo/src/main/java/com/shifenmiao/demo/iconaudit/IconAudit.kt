@@ -55,7 +55,7 @@ enum class IconAuditIssue(
     EXCEEDS_SAFE_AREA("超出 22×22 安全区", "超安全区", 2),
     TOO_SMALL("尺寸偏小 (<15.5)", "偏小", 3),
     OFF_CENTER("明显偏心 (>1.0)", "偏心", 4),
-    STROKE_TOO_THIN("线条偏细 (<0.9)", "偏细", 5),
+    STROKE_TOO_THIN("线条偏细 (<0.78)", "偏细", 5),
     STROKE_TOO_THICK("线条过粗/实心", "过粗/实心", 6),
     NON_LINE_STYLE("非 Line 来源", "非Line", 7),
 }
@@ -107,6 +107,7 @@ data class AuditedIcon(
 private const val RASTER_SCALE = 4f
 private const val RASTER_SIZE = (24 * RASTER_SCALE).toInt()
 private const val PATH_APPROX_ERROR_24 = 0.04f
+private val BRAND_ICON_NAMES = setOf("Qq", "DshWhale", "Github", "Box")
 
 /**
  * 复用光栅化缓冲，批量审查数百个图标时避免重复分配 Bitmap/ByteArray。
@@ -296,15 +297,13 @@ private fun auditWithScratch(
     val centerOffsetX24 = if (width24 > 0f) (left + right) / 2f - 12f else 0f
     val centerOffsetY24 = if (height24 > 0f) (top + bottom) / 2f - 12f else 0f
 
-    // 读取光栅化 Alpha 统计真实墨量面积（免疫 EvenOdd / 重叠路径 / 描边）
+    // 按抗锯齿 Alpha 精确积分统计真实墨量面积，避免硬阈值裁掉细线/虚线边缘亚像素
     scratch.bitmap.copyPixelsToBuffer(ByteBuffer.wrap(scratch.pixels))
-    var filledPixels = 0
+    var alphaSum = 0L
     for (b in scratch.pixels) {
-        if ((b.toInt() and 0xFF) >= 128) {
-            filledPixels++
-        }
+        alphaSum += (b.toInt() and 0xFF).toLong()
     }
-    val inkArea24 = filledPixels / (RASTER_SCALE * RASTER_SCALE)
+    val inkArea24 = (alphaSum / 255f) / (RASTER_SCALE * RASTER_SCALE)
     val inkRatio = inkArea24 / (24f * 24f)
 
     // 填充型线性图标用 2*Area/Perimeter 估算等效线宽；纯描边或以描边为主的图标直接取描边宽
@@ -317,6 +316,8 @@ private fun auditWithScratch(
 
     val minMargin24 = minOf(left, top, marginRight24, marginBottom24)
     val maxCenterOffset24 = maxOf(abs(centerOffsetX24), abs(centerOffsetY24))
+    val isBrandIcon = vector.name.startsWith("Brand.") || shortVectorName in BRAND_ICON_NAMES
+    val isIntentionalFilled = shortVectorName.endsWith("Filled")
     val isLineStyle = shortVectorName.startsWith("Line")
 
     val issues = buildList {
@@ -336,14 +337,16 @@ private fun auditWithScratch(
         if (width24 > 0f && height24 > 0f && maxCenterOffset24 > 1.0f) {
             add(IconAuditIssue.OFF_CENTER)
         }
-        if (effectiveStroke24 in 0.01f..<0.90f) {
+        if (!isBrandIcon && effectiveStroke24 in 0.01f..<0.78f) {
             add(IconAuditIssue.STROKE_TOO_THIN)
         }
-        // 避免 QR 码/键盘等密集细线图标因墨量偏高误报：高墨量需同时伴随较粗等效线宽
-        if (effectiveStroke24 > 1.95f || (inkRatio > 0.48f && effectiveStroke24 > 1.60f)) {
+        // 品牌 Logo 与显式 Filled 实心选中态豁免空心线宽检测；密集细线图标需高墨量与较粗线宽同时成立
+        if (!isBrandIcon && !isIntentionalFilled &&
+            (effectiveStroke24 > 1.95f || (inkRatio > 0.48f && effectiveStroke24 > 1.60f))
+        ) {
             add(IconAuditIssue.STROKE_TOO_THICK)
         }
-        if (!isLineStyle) {
+        if (!isLineStyle && !isBrandIcon) {
             add(IconAuditIssue.NON_LINE_STYLE)
         }
     }.sortedBy { it.severity }
@@ -354,7 +357,7 @@ private fun auditWithScratch(
     if (IconAuditIssue.EXCEEDS_SAFE_AREA in issues) score += (1.0f - minMargin24).coerceAtLeast(0f) * 50f
     if (IconAuditIssue.TOO_SMALL in issues) score += (15.5f - maxOf(width24, height24)).coerceAtLeast(0f) * 6f
     if (IconAuditIssue.OFF_CENTER in issues) score += maxCenterOffset24 * 15f
-    if (IconAuditIssue.STROKE_TOO_THIN in issues) score += (0.90f - effectiveStroke24) * 40f
+    if (IconAuditIssue.STROKE_TOO_THIN in issues) score += (0.78f - effectiveStroke24) * 40f
     if (IconAuditIssue.STROKE_TOO_THICK in issues) {
         score += maxOf((effectiveStroke24 - 1.95f).coerceAtLeast(0f) * 15f, (inkRatio - 0.38f).coerceAtLeast(0f) * 100f)
     }
