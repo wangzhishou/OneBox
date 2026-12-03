@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
+import com.shifenmiao.demo.iconaudit.AllProjectIcons
+import com.shifenmiao.demo.iconaudit.IconAuditScreen
 import com.shifenmiao.demo.screenLogic.DemoComponent
 import com.shifenmiao.model.ai.AIGCInfo
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -112,6 +114,7 @@ fun DemoScreen(
     var showDeeplinkHelp by remember { mutableStateOf(false) }
     var showGlassShowcase by remember { mutableStateOf(false) }
     var showA2uiGallery by remember { mutableStateOf(false) }
+    var showIconAudit by remember { mutableStateOf(false) }
     var showNativeRichTextEditorDemo by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf(false)
     }
@@ -145,6 +148,15 @@ fun DemoScreen(
                 demoComponent = demoComponent,
                 onDismiss = { showA2uiGallery = false }
             )
+        }
+    )
+
+    EnhancedModalBottomSheet(
+        visible = showIconAudit,
+        title = "图标规范审查",
+        onDismiss = { showIconAudit = false },
+        sheetContent = {
+            IconAuditScreen(icons = AllProjectIcons.icons)
         }
     )
 
@@ -194,6 +206,14 @@ fun DemoScreen(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDashboardCustomize,
                     emphasized = true,
                     onClick = { showA2uiGallery = true }
+                )
+            }
+            item {
+                DemoActionButton(
+                    title = "图标规范审查",
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGrid4x4,
+                    emphasized = true,
+                    onClick = { showIconAudit = true }
                 )
             }
             item {
