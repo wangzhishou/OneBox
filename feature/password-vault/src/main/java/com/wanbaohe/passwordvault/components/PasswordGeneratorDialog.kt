@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
@@ -63,7 +63,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  * 密码生成器对话框。
  * - 生成结果明文展示:重新生成在 leadingIcon,复制在 trailingIcon
  * - 长度 EnhancedSlider (8-32),选项变更自动重新生成
- * - 字符集 4 个 GlassCheckbox,"排除易混淆字符" EnhancedSwitch
+ * - 字符集 4 个 TaskCheckbox,"排除易混淆字符" EnhancedSwitch
  * - "使用此密码"按钮回填
  */
 @Composable
@@ -217,7 +217,7 @@ private fun CharsetToggle(
             .height(36.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassCheckbox(
+        TaskCheckbox(
             checked = checked,
             onCheckedChange = onCheckedChange,
         )

@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.MaterialTheme
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -196,7 +194,7 @@ private fun ListItemRow(
             else -> Modifier.alignByBaseline()
         }
         if (taskListItem) {
-            Checkbox(
+            TaskCheckbox(
                 checked = checked,
                 onCheckedChange = null,
                 modifier = Modifier.width(markerWidth)
@@ -204,11 +202,7 @@ private fun ListItemRow(
                     .padding(end = TaskListMarkerGap)
                     .size(TaskListCheckboxSize)
                     .then(if (startsWithText) Modifier.alignBy { it.measuredHeight / 2 } else alignment),
-                colors = CheckboxDefaults.colors(
-                    checkedColor = theme.colors.taskChecked,
-                    checkmarkColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    uncheckedColor = theme.colors.taskUnchecked,
-                ),
+                tint = if (checked) theme.colors.taskChecked else theme.colors.taskUnchecked,
             )
         } else {
             BasicText(

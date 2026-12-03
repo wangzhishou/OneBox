@@ -48,7 +48,7 @@ import com.shifenmiao.model.DataItem
 import com.shifenmiao.model.wechat.Wechat
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 
@@ -131,7 +131,7 @@ fun MiniProgramScreen(
                         }
                         Spacer(modifier = Modifier.padding(AppTheme.dimens.paddingNormal))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            GlassCheckbox(
+                            TaskCheckbox(
                                 checked = rememberChoice,
                                 onCheckedChange = {
                                     rememberChoice = it

@@ -28,7 +28,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
@@ -127,7 +127,7 @@ internal object SessionCheckBox : A2uiBasicCatalogV1.CheckBox {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlassCheckbox(checked = value, onCheckedChange = null, enabled = enabled)
+                TaskCheckbox(checked = value, onCheckedChange = null, enabled = enabled)
                 Text(label)
             }
             CheckMessage(failure)

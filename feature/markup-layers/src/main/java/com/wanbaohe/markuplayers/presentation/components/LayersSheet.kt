@@ -101,7 +101,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.enhanced.press
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -497,7 +497,7 @@ private fun LayerRow(
             .clickable(enabled = !locked, onClick = onSelect)
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        GlassCheckbox(
+        TaskCheckbox(
             checked = isSelected,
             enabled = !locked,
             onCheckedChange = { onToggleSelection() },

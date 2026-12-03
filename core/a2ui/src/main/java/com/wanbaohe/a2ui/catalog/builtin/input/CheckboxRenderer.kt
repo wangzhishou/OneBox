@@ -26,7 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.a2ui.catalog.A2uiComponentRenderer
 import com.wanbaohe.a2ui.catalog.A2uiRenderContext
 import com.wanbaohe.a2ui.domain.model.A2uiComponent
@@ -54,7 +54,7 @@ class CheckboxRenderer @Inject constructor() : A2uiComponentRenderer {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GlassCheckbox(
+            TaskCheckbox(
                 checked = checked,
                 onCheckedChange = { newValue ->
                     pointerPath?.let { context.updateDataModel(it, JsonPrimitive(newValue)) }

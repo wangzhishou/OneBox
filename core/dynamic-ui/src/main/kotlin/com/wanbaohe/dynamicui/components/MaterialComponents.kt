@@ -94,7 +94,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassBadgedBox
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassFilledIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
@@ -435,7 +435,7 @@ private fun SwitchRenderer(node: UiNode, scope: UiStateScope, ctx: RenderContext
 private fun CheckboxRenderer(node: UiNode, scope: UiStateScope, ctx: RenderContext, itemContext: Map<String, Any?> = emptyMap(),) {
     val checked = rememberResolvedBool(node.props["checked"], scope, itemContext)
     val validationError = node.id?.let { scope.getByPath(DynamicUiInternalState.validationErrorKey(it))?.toString() }
-    GlassCheckbox(
+    TaskCheckbox(
         checked = checked,
         onCheckedChange = { newVal ->
             val action = node.actions["onCheckedChange"]
@@ -447,7 +447,7 @@ private fun CheckboxRenderer(node: UiNode, scope: UiStateScope, ctx: RenderConte
             node.id?.let { scope.setByPath(DynamicUiInternalState.validationErrorKey(it), null) }
         },
         modifier = ctx.modifierPipeline.build(node.modifier),
-        checkedGlassColor = if (validationError != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primaryContainer,
+        tint = if (validationError != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primaryContainer,
     )
 }
 

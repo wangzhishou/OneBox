@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.ai.agent.tool.AgentQuestionType
 import com.shifenmiao.ai.agent.tool.AgentUserQuestionItem
 import com.shifenmiao.ai.agent.tool.AgentUserQuestionRequest
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTextFieldVisualPreset
 
@@ -267,7 +267,7 @@ private fun MultipleChoiceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        GlassCheckbox(
+        TaskCheckbox(
             checked = selected,
             onCheckedChange = { onToggle() }
         )

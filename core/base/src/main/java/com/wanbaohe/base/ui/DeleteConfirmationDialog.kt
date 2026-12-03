@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.manager.DeleteConfirmationManager
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.wanbaohe.core.ui.widget.glass.GlassCheckbox
+import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 
 /**
  * 高级删除确认对话框，支持"不再提示"选项
@@ -108,7 +108,7 @@ fun AdvancedDeleteConfirmDialog(
                     Row(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        GlassCheckbox(
+                        TaskCheckbox(
                             checked = doNotAskAgain,
                             onCheckedChange = { doNotAskAgain = it }
                         )
