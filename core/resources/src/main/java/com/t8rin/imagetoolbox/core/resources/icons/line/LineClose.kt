@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.ImageVector.Builder
+import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -41,6 +42,9 @@ val Icons.Outlined.LineClose: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
         viewportWidth = 24f,
         viewportHeight = 24f
     ).apply {
+        // 收窄到 18×18 槽位：原 path 实测绘制区 22×22，系数 18/22=0.8182
+        // 与 M3 Close（约 17.8×17.9）视觉尺寸对齐，避免替换后 X 显大
+        group(pivotX = 12f, pivotY = 12f, scaleX = 0.8182f, scaleY = 0.8182f) {
         path(fill = SolidColor(Color.Black)) {
             moveTo(2.65f, 1.07f)
             curveTo(2.85f, 1.16f, 2.99f, 1.3f, 3.14f, 1.45f)
@@ -276,6 +280,7 @@ val Icons.Outlined.LineClose: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
             curveTo(1.02f, 1.85f, 1.1f, 1.62f, 1.34f, 1.37f)
             curveTo(1.72f, 1.03f, 2.15f, 0.92f, 2.65f, 1.07f)
             close()
+        }
         }
     }.build()
 }
