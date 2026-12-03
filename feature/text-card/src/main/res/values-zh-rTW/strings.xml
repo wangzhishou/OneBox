@@ -86,8 +86,6 @@
     <string name="textcard_edit_text_title">編輯文字</string>
     <string name="textcard_edit_title_hint">標題</string>
     <string name="textcard_edit_body_hint">內文</string>
-    <string name="textcard_default_title">每一天，\n都是新的開始</string>
-    <string name="textcard_default_body">不念過去，不畏將來，\n用心感受當下的美好，\n生活會回饋給你溫柔與驚喜。</string>
     <string name="textcard_save_failed">儲存失敗</string>
     <string name="textcard_add_image_layer">AI 生成圖片</string>
     <string name="textcard_generate_image_hint">描述想要生成的圖片，如：一隻在月球上彈吉他的貓</string>
@@ -126,10 +124,7 @@
     <string name="textcard_select_text_first">請先選取文字</string>
     <string name="textcard_text_size_decrease">減小字號</string>
     <string name="textcard_text_size_increase">增大字號</string>
-    <string name="textcard_home_hint">將文字變成精美卡片</string>
-    <string name="textcard_home_subtitle">先輸入內容，自動完成排版與分頁</string>
     <string name="textcard_home_input_hint">貼上或輸入語錄、書摘、公告或長文章…</string>
-    <string name="textcard_create">建立卡片</string>
     <string name="textcard_recent_projects">近期作品</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d 頁 · %2$s</item>
@@ -139,7 +134,6 @@
     <string name="textcard_delete_project">刪除作品</string>
     <string name="textcard_delete_project_hint">確定要刪除「%1$s」嗎？此操作無法復原。</string>
     <string name="textcard_custom_size_hint">單邊支援 256–4096 px，匯出前會顯示實際尺寸。</string>
-    <string name="textcard_templates">範本</string>
     <string name="textcard_template_quote">清新語錄</string>
     <string name="textcard_template_quote_desc">柔和漸層，適合語錄與短句</string>
     <string name="textcard_template_notes">橫線筆記</string>
@@ -185,8 +179,6 @@
     <string name="textcard_canvas_screen">螢幕大小</string>
     <string name="textcard_canvas_screen_desc">9:16 全螢幕畫布</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">我儲存的文字與背景樣式</string>
-    <string name="textcard_delete_template">刪除模板</string>
     <string name="textcard_duplicate_project">複製作品</string>
     <string name="textcard_export_again">再次匯出</string>
     <string name="textcard_export_all_pages">全部頁面</string>
@@ -206,8 +198,6 @@
     <string name="textcard_share_failed">分享失敗</string>
     <string name="textcard_share_images">分享圖片</string>
     <string name="textcard_template_name">模板名稱</string>
-    <string name="textcard_template_saved">模板已儲存</string>
-    <string name="textcard_try_sample">範例</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">含頁內標註時，長圖依分頁結果拼接，保留標註位置。</string>
@@ -253,4 +243,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">樣式</string>
     <string name="textcard_tab_effects">特效</string>
+    <string name="textcard_canvas_follow_stationery">跟隨信紙</string>
+    <string name="textcard_canvas_follow_stationery_desc">使用目前信紙的原始尺寸</string>
+    <string name="textcard_category_all">全部</string>
+    <string name="textcard_basic_papers">基礎紙張</string>
+    <string name="textcard_gallery_image">相簿圖片</string>
+    <string name="textcard_stationery_download_failed">信紙下載失敗，請檢查網路後重試</string>
 </resources>

@@ -86,8 +86,6 @@
     <string name="textcard_edit_text_title">تعديل النص</string>
     <string name="textcard_edit_title_hint">العنوان</string>
     <string name="textcard_edit_body_hint">المتن</string>
-    <string name="textcard_default_title">كل يوم\nبداية جديدة</string>
-    <string name="textcard_default_body">عش اللحظة،\nوتذوّق الجمال من حولك،\nوستكافئك الحياة بلطف.</string>
     <string name="textcard_save_failed">فشل الحفظ</string>
     <string name="textcard_add_image_layer">إنشاء صورة (AI)</string>
     <string name="textcard_generate_image_hint">صِف الصورة، مثل قطة تعزف الغيتار على القمر</string>
@@ -126,10 +124,7 @@
     <string name="textcard_select_text_first">حدد كتلة نصية أولاً</string>
     <string name="textcard_text_size_decrease">تصغير حجم النص</string>
     <string name="textcard_text_size_increase">تكبير حجم النص</string>
-    <string name="textcard_home_hint">حوّل النص إلى بطاقات جميلة</string>
-    <string name="textcard_home_subtitle">أدخل المحتوى أولاً، وسيتم تنسيقه وتقسيمه إلى صفحات تلقائيًا</string>
     <string name="textcard_home_input_hint">الصق أو أدخل اقتباسًا أو مقتطفًا من كتاب أو إعلانًا أو مقالًا طويلاً…</string>
-    <string name="textcard_create">إنشاء بطاقة</string>
     <string name="textcard_recent_projects">المشاريع الأخيرة</string>
     <plurals name="textcard_project_meta">
         <item quantity="zero">%1$d صفحة · %2$s</item>
@@ -144,7 +139,6 @@
     <string name="textcard_delete_project">حذف المشروع</string>
     <string name="textcard_delete_project_hint">هل تريد حذف «%1$s»؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="textcard_custom_size_hint">يتراوح طول كل جانب بين 256 و4096 بكسل، وسيظهر المقاس الفعلي قبل التصدير.</string>
-    <string name="textcard_templates">القوالب</string>
     <string name="textcard_template_quote">اقتباس أنيق</string>
     <string name="textcard_template_quote_desc">تدرّج لطيف للاقتباسات والملاحظات القصيرة</string>
     <string name="textcard_template_notes">ملاحظات مسطّرة</string>
@@ -190,8 +184,6 @@
     <string name="textcard_canvas_screen">الشاشة</string>
     <string name="textcard_canvas_screen_desc">لوحة بنسبة 9:16 بملء الشاشة</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">نمط النص والخلفية المحفوظ لدي</string>
-    <string name="textcard_delete_template">حذف القالب</string>
     <string name="textcard_duplicate_project">تكرار المشروع</string>
     <string name="textcard_export_again">تصدير مرة أخرى</string>
     <string name="textcard_export_all_pages">كل الصفحات</string>
@@ -211,8 +203,6 @@
     <string name="textcard_share_failed">فشلت المشاركة</string>
     <string name="textcard_share_images">مشاركة الصور</string>
     <string name="textcard_template_name">اسم القالب</string>
-    <string name="textcard_template_saved">تم حفظ القالب</string>
-    <string name="textcard_try_sample">مثال</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">عند وجود تعليقات داخل الصفحة، تُدمج الصورة الطويلة وفق نتائج التقسيم مع الحفاظ على مواضع التعليقات.</string>
@@ -258,4 +248,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">النمط</string>
     <string name="textcard_tab_effects">التأثيرات</string>
+    <string name="textcard_canvas_follow_stationery">مطابقة القرطاسية</string>
+    <string name="textcard_canvas_follow_stationery_desc">استخدام الحجم الأصلي للقرطاسية المحددة</string>
+    <string name="textcard_category_all">الكل</string>
+    <string name="textcard_basic_papers">أوراق أساسية</string>
+    <string name="textcard_gallery_image">صورة من المعرض</string>
+    <string name="textcard_stationery_download_failed">فشل تنزيل القرطاسية. تحقق من الاتصال وحاول مرة أخرى.</string>
 </resources>

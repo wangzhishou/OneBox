@@ -22,12 +22,14 @@ package com.wanbaohe.textcard.presentation.editor
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,24 +59,35 @@ fun TextCardExportSheet(
         mutableStateOf(false)
     }
     val pages = component.layout?.pages.orEmpty()
-    val stitchedHeight = component.layout?.longImageRequiredHeight ?: 0
+    val stitchedLongImage = component.document.outputMode == TextCardOutputMode.LongImage &&
+        component.document.requiresStitchedLongImage
+    val stitchedHeight = if (stitchedLongImage) {
+        pages.sumOf { it.canvas.height }
+    } else {
+        component.layout?.longImage?.canvas?.height
+            ?: component.layout?.longImageRequiredHeight ?: 0
+    }
     val stitchedWithinBudget = component.document.canvas.width.toLong() * stitchedHeight <=
         TextCardDocument.MAX_LONG_IMAGE_PIXELS && stitchedHeight <= TextCardDocument.MAX_LONG_IMAGE_SIDE
     val canExport = component.document.hasContent && component.isLayoutCurrent && when (component.document.outputMode) {
         TextCardOutputMode.Pages -> pages.isNotEmpty()
-        TextCardOutputMode.LongImage -> if (component.document.annotations.isNotEmpty()) {
+        TextCardOutputMode.LongImage -> if (component.document.requiresStitchedLongImage) {
             pages.isNotEmpty() && stitchedWithinBudget
         } else {
             component.layout?.longImage != null
         }
     }
     val layoutPending = component.isLayoutComputing || !component.isLayoutCurrent
-    val outputWidth = if (component.document.outputMode == TextCardOutputMode.LongImage) {
+    val outputWidth = if (stitchedLongImage) {
+        pages.firstOrNull()?.canvas?.width
+    } else if (component.document.outputMode == TextCardOutputMode.LongImage) {
         component.layout?.longImage?.canvas?.width ?: component.document.canvas.width
     } else {
         pages.firstOrNull()?.canvas?.width
     }
-    val outputHeight = if (component.document.outputMode == TextCardOutputMode.LongImage) {
+    val outputHeight = if (stitchedLongImage) {
+        stitchedHeight.takeIf { it > 0 }
+    } else if (component.document.outputMode == TextCardOutputMode.LongImage) {
         component.layout?.longImage?.canvas?.height ?: stitchedHeight.takeIf { it > 0 }
     } else {
         pages.firstOrNull()?.canvas?.height
@@ -88,6 +101,21 @@ fun TextCardExportSheet(
         format = component.document.exportFormat.toImageFormat(),
         quality = component.document.exportQuality,
     )
+    val estimateBitmap by produceState<android.graphics.Bitmap?>(
+        initialValue = null,
+        visible,
+        component.currentPage,
+        component.document.outputMode,
+        component.layout,
+    ) {
+        value = if (visible) {
+            runCatching { component.renderExportEstimate() }.getOrNull()
+        } else null
+    }
+    DisposableEffect(estimateBitmap) {
+        val bitmap = estimateBitmap
+        onDispose { bitmap?.recycle() }
+    }
 
     ImageExportSheet(
         visible = visible,
@@ -99,6 +127,7 @@ fun TextCardExportSheet(
             width = outputWidth,
             height = outputHeight,
         ),
+        estimateBitmap = estimateBitmap,
         onConfigChange = { updated ->
             component.updateExportSettings(
                 format = updated.format.toTextCardExportFormat(),
@@ -122,10 +151,8 @@ fun TextCardExportSheet(
         content = {
             if (layoutPending) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
+                    EnhancedLoadingIndicator(
                         modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = stringResource(R.string.textcard_export_preparing),

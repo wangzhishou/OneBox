@@ -56,7 +56,8 @@ class AndroidTextCardExportService @Inject internal constructor(
         layout: TextCardLayout,
         pageIndices: Set<Int>?,
     ): TextCardExportResult {
-        val states = selectStates(document, layout.withAnnotations(document), pageIndices)
+        val annotatedLayout = layout.withAnnotations(document)
+        val states = selectStates(document, annotatedLayout, pageIndices)
         val format = document.exportFormat.toImageFormat()
         val timestamp = System.currentTimeMillis()
         val saved = mutableListOf<SavedTextCardImage>()
@@ -66,34 +67,38 @@ class AndroidTextCardExportService @Inject internal constructor(
             val index = indexedState.index
             val page = index + 1
             try {
-                val rendered = render(document, layout, indexedState)
-                val imageInfo = ImageInfo(
-                    width = rendered.width,
-                    height = rendered.height,
-                    quality = Quality.Base(document.exportQuality),
-                    imageFormat = format
-                )
-                val bytes = imageCompressor.compressAndTransform(rendered, imageInfo)
-                val result = fileController.save(
-                    saveTarget = ImageSaveTarget(
-                        imageInfo = imageInfo,
-                        originalUri = "text_card",
-                        sequenceNumber = position.takeIf { states.size > 1 },
-                        filename = "TextCard_${timestamp}_p${page.toString().padStart(2, '0')}",
-                        data = bytes
-                    ),
-                    keepOriginalMetadata = false,
-                    oneTimeSaveLocationUri = null
-                )
-                if (result is SaveResult.Success) {
-                    saved += SavedTextCardImage(
-                        page = page,
-                        uri = result.fileUri.orEmpty(),
-                        fileName = result.fileName.orEmpty(),
-                        savingPath = result.savingPath.orEmpty()
+                val rendered = render(document, annotatedLayout, indexedState)
+                try {
+                    val imageInfo = ImageInfo(
+                        width = rendered.width,
+                        height = rendered.height,
+                        quality = Quality.Base(document.exportQuality),
+                        imageFormat = format,
                     )
-                } else {
-                    failed += page
+                    val bytes = imageCompressor.compressAndTransform(rendered, imageInfo)
+                    val result = fileController.save(
+                        saveTarget = ImageSaveTarget(
+                            imageInfo = imageInfo,
+                            originalUri = "text_card",
+                            sequenceNumber = position.takeIf { states.size > 1 },
+                            filename = "TextCard_${timestamp}_p${page.toString().padStart(2, '0')}",
+                            data = bytes,
+                        ),
+                        keepOriginalMetadata = false,
+                        oneTimeSaveLocationUri = null,
+                    )
+                    if (result is SaveResult.Success) {
+                        saved += SavedTextCardImage(
+                            page = page,
+                            uri = result.fileUri.orEmpty(),
+                            fileName = result.fileName.orEmpty(),
+                            savingPath = result.savingPath.orEmpty(),
+                        )
+                    } else {
+                        failed += page
+                    }
+                } finally {
+                    rendered.recycle()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -109,22 +114,27 @@ class AndroidTextCardExportService @Inject internal constructor(
         layout: TextCardLayout,
         pageIndices: Set<Int>?,
     ) {
-        val states = selectStates(document, layout.withAnnotations(document), pageIndices)
+        val annotatedLayout = layout.withAnnotations(document)
+        val states = selectStates(document, annotatedLayout, pageIndices)
         val format = document.exportFormat.toImageFormat()
         val timestamp = System.currentTimeMillis()
         val uris = states.map { indexedState ->
             coroutineContext.ensureActive()
-            val rendered = render(document, layout, indexedState)
-            shareProvider.cacheImage(
-                image = rendered,
-                imageInfo = ImageInfo(
-                    width = rendered.width,
-                    height = rendered.height,
-                    quality = Quality.Base(document.exportQuality),
-                    imageFormat = format
-                ),
-                filename = "TextCard_${timestamp}_p${indexedState.index + 1}"
-            ) ?: error("Could not cache card for sharing")
+            val rendered = render(document, annotatedLayout, indexedState)
+            try {
+                shareProvider.cacheImage(
+                    image = rendered,
+                    imageInfo = ImageInfo(
+                        width = rendered.width,
+                        height = rendered.height,
+                        quality = Quality.Base(document.exportQuality),
+                        imageFormat = format,
+                    ),
+                    filename = "TextCard_${timestamp}_p${indexedState.index + 1}",
+                ) ?: error("Could not cache card for sharing")
+            } finally {
+                rendered.recycle()
+            }
         }
         shareProvider.shareUris(uris)
     }
@@ -134,7 +144,7 @@ class AndroidTextCardExportService @Inject internal constructor(
         layout: TextCardLayout,
         state: IndexedValue<TextCardRenderState>,
     ): Bitmap = if (document.outputMode == TextCardOutputMode.LongImage &&
-        document.annotations.isNotEmpty()
+        document.requiresStitchedLongImage
     ) {
         renderStitchedPages(layout.pages)
     } else {
@@ -145,15 +155,24 @@ class AndroidTextCardExportService @Inject internal constructor(
         val width = pages.first().canvas.width
         val height = pages.sumOf { it.canvas.height }
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        var offsetY = 0
-        pages.forEach { page ->
-            coroutineContext.ensureActive()
-            val rendered = exportRenderer.render(page)
-            canvas.drawBitmap(rendered, 0f, offsetY.toFloat(), null)
-            offsetY += rendered.height
+        try {
+            val canvas = android.graphics.Canvas(bitmap)
+            var offsetY = 0
+            pages.forEach { page ->
+                coroutineContext.ensureActive()
+                val rendered = exportRenderer.render(page)
+                try {
+                    canvas.drawBitmap(rendered, 0f, offsetY.toFloat(), null)
+                    offsetY += rendered.height
+                } finally {
+                    rendered.recycle()
+                }
+            }
+            return bitmap
+        } catch (failure: Throwable) {
+            bitmap.recycle()
+            throw failure
         }
-        return bitmap
     }
 
     private fun selectStates(
@@ -162,7 +181,7 @@ class AndroidTextCardExportService @Inject internal constructor(
         pageIndices: Set<Int>?,
     ) = when (document.outputMode) {
         TextCardOutputMode.Pages -> layout.pages
-        TextCardOutputMode.LongImage -> if (document.annotations.isNotEmpty()) {
+        TextCardOutputMode.LongImage -> if (document.requiresStitchedLongImage) {
             val height = layout.pages.sumOf { it.canvas.height }
             val width = layout.pages.firstOrNull()?.canvas?.width ?: 0
             if (height > TextCardDocument.MAX_LONG_IMAGE_SIDE ||

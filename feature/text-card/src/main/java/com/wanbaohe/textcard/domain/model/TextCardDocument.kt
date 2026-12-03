@@ -64,8 +64,9 @@ data class TextCardDocument(
         alpha = 0.72f
     ),
     val canvas: CanvasSpec = CanvasSpec.Portrait,
-    val background: BackgroundSpec = GradientPresets.default,
+    val background: BackgroundSpec = BackgroundSpec.Paper(PaperKind.Letter),
     val backgroundOpacity: Float = 1f,
+    val userCustomizedTextColor: Boolean = false,
     val templateId: String = "quote_gradient",
     val showPageNumber: Boolean = true,
     val outputMode: TextCardOutputMode = TextCardOutputMode.Pages,
@@ -78,6 +79,11 @@ data class TextCardDocument(
 
     val hasContent: Boolean
         get() = textBlocks.any { it.content.isNotBlank() } || annotations.isNotEmpty()
+
+    val requiresStitchedLongImage: Boolean
+        get() = annotations.isNotEmpty() ||
+            (background as? BackgroundSpec.Stationery)?.longImageMode != LongImageMode.Tile &&
+            background is BackgroundSpec.Stationery
 
     fun block(role: TextCardRole): TextBlock = when (role) {
         TextCardRole.Title -> title
@@ -100,6 +106,22 @@ data class TextCardDocument(
         }
         return document.copy(
             annotations = document.adjustAnnotationAnchors(role, previous.content, updated.content)
+        )
+    }
+
+    fun emptyBodySegment(): TextCardSegment {
+        val insets = background.contentInsets
+        val top = (canvas.height * insets.top).coerceAtMost(canvas.height * 0.3f)
+        val contentWidthRatio = (1f - insets.left - insets.right).coerceAtLeast(0.1f)
+        return TextCardSegment(
+            block = body.copy(
+                baseTopRatio = top / canvas.width,
+                widthRatio = body.widthRatio.coerceAtMost(contentWidthRatio),
+                widthManuallySet = true,
+            ),
+            role = TextCardRole.Body,
+            sourceStart = 0,
+            sourceEnd = 0,
         )
     }
 

@@ -34,6 +34,8 @@ import com.wanbaohe.textcard.domain.TextCardProjectSummary
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CanvasSpec
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
+import com.wanbaohe.textcard.domain.model.ContentInsets
+import com.wanbaohe.textcard.domain.model.LongImageMode
 import com.wanbaohe.textcard.domain.model.MeshPoint
 import com.wanbaohe.textcard.domain.model.PaperKind
 import com.wanbaohe.textcard.domain.model.TextBlock
@@ -64,7 +66,7 @@ class TextCardProjectFormatException(message: String, cause: Throwable? = null) 
 
 internal object TextCardDocumentCodec {
 
-    const val SchemaVersion: Int = 2
+    const val SchemaVersion: Int = 3
 
     fun encode(document: TextCardDocument): String = obj(
         "schemaVersion" to json(SchemaVersion),
@@ -86,6 +88,7 @@ internal object TextCardDocumentCodec {
             "canvas" to encodeCanvas(document.canvas),
             "background" to encodeBackground(document.background),
             "backgroundOpacity" to json(document.backgroundOpacity),
+            "userCustomizedTextColor" to json(document.userCustomizedTextColor),
             "templateId" to json(document.templateId),
             "showPageNumber" to json(document.showPageNumber),
             "outputMode" to json(document.outputMode.name),
@@ -104,7 +107,7 @@ internal object TextCardDocumentCodec {
                 "backgroundOpacity", "templateId", "showPageNumber", "outputMode",
                 "exportFormat", "exportQuality"
             ),
-            optional = setOf("shareAfterSave", "annotations")
+            optional = setOf("shareAfterSave", "annotations", "userCustomizedTextColor")
         )
         return TextCardDocument(
             title = decodeTextBlock(value.getValue("title")),
@@ -114,6 +117,7 @@ internal object TextCardDocumentCodec {
             canvas = decodeCanvas(value.getValue("canvas")),
             background = decodeBackground(value.getValue("background")),
             backgroundOpacity = value.float("backgroundOpacity").unitRange("Background opacity"),
+            userCustomizedTextColor = value["userCustomizedTextColor"]?.booleanValue() ?: false,
             templateId = value.string("templateId"),
             showPageNumber = value.boolean("showPageNumber"),
             outputMode = enumValue(value.string("outputMode")),
@@ -472,6 +476,12 @@ internal object TextCardDocumentCodec {
         CanvasSpec.Portrait -> obj("type" to json("portrait"))
         CanvasSpec.Square -> obj("type" to json("square"))
         CanvasSpec.Screen -> obj("type" to json("screen"))
+        is CanvasSpec.Stationery -> obj(
+            "type" to json("stationery"),
+            "paperId" to json(canvas.paperId),
+            "width" to json(canvas.stationeryWidth),
+            "height" to json(canvas.stationeryHeight),
+        )
         is CanvasSpec.Custom -> obj(
             "type" to json("custom"),
             "width" to json(canvas.customWidth),
@@ -493,6 +503,20 @@ internal object TextCardDocumentCodec {
             "screen" -> {
                 value.objectWith("type")
                 CanvasSpec.Screen
+            }
+            "stationery" -> {
+                value.objectWith("type", "paperId", "width", "height")
+                CanvasSpec.Stationery(
+                    paperId = value.string("paperId").also {
+                        if (it.isBlank()) invalid("Blank stationery ID")
+                    },
+                    stationeryWidth = value.int("width").also {
+                        if (it <= 0) invalid("Canvas width must be positive")
+                    },
+                    stationeryHeight = value.int("height").also {
+                        if (it <= 0) invalid("Canvas height must be positive")
+                    },
+                )
             }
             "custom" -> {
                 value.objectWith("type", "width", "height")
@@ -518,6 +542,21 @@ internal object TextCardDocumentCodec {
         is BackgroundSpec.Gradient -> obj(
             "type" to json("gradient"),
             "points" to array(background.points) { row -> array(row, ::encodeMeshPoint) },
+        )
+        is BackgroundSpec.Stationery -> obj(
+            "type" to json("stationery"),
+            "paperId" to json(background.paperId),
+            "title" to json(background.title),
+            "localPath" to nullable(background.localPath, ::json),
+            "imageUrl" to json(background.imageUrl),
+            "thumbnailUrl" to json(background.thumbnailUrl),
+            "nativeWidth" to json(background.nativeWidth),
+            "nativeHeight" to json(background.nativeHeight),
+            "updatedAt" to json(background.updatedAt),
+            "insets" to encodeInsets(background.insets),
+            "defaultTextColor" to json(background.defaultTextColor),
+            "isDark" to json(background.isDark),
+            "longImageMode" to json(background.longImageMode.name),
         )
         is BackgroundSpec.Image -> obj(
             "type" to json("image"),
@@ -548,6 +587,35 @@ internal object TextCardDocumentCodec {
                     }
                 }
             }
+            "stationery" -> {
+                value.objectWith(
+                    "type", "paperId", "title", "localPath", "imageUrl", "thumbnailUrl",
+                    "nativeWidth", "nativeHeight", "updatedAt", "insets", "defaultTextColor",
+                    "isDark", "longImageMode"
+                )
+                BackgroundSpec.Stationery(
+                    paperId = value.string("paperId").also {
+                        if (it.isBlank()) invalid("Blank stationery ID")
+                    },
+                    title = value.string("title"),
+                    localPath = value.optional("localPath") { it.stringValue() },
+                    imageUrl = value.string("imageUrl").also {
+                        if (it.isBlank()) invalid("Blank stationery URL")
+                    },
+                    thumbnailUrl = value.string("thumbnailUrl"),
+                    nativeWidth = value.int("nativeWidth").also {
+                        if (it <= 0) invalid("Stationery width must be positive")
+                    },
+                    nativeHeight = value.int("nativeHeight").also {
+                        if (it <= 0) invalid("Stationery height must be positive")
+                    },
+                    updatedAt = value.string("updatedAt"),
+                    insets = decodeInsets(value.getValue("insets")),
+                    defaultTextColor = value.long("defaultTextColor"),
+                    isDark = value.boolean("isDark"),
+                    longImageMode = enumValue(value.string("longImageMode")),
+                )
+            }
             "image" -> {
                 value.objectWith("type", "uri", "offsetX", "offsetY")
                 BackgroundSpec.Image(
@@ -558,6 +626,27 @@ internal object TextCardDocumentCodec {
             }
             else -> invalid("Unknown background type")
         }
+    }
+
+    private fun encodeInsets(insets: ContentInsets): JsonObject = obj(
+        "top" to json(insets.top),
+        "bottom" to json(insets.bottom),
+        "left" to json(insets.left),
+        "right" to json(insets.right),
+    )
+
+    private fun decodeInsets(element: JsonElement): ContentInsets {
+        val value = element.objectWith("top", "bottom", "left", "right")
+        return ContentInsets(
+            top = value.float("top").inset(),
+            bottom = value.float("bottom").inset(),
+            left = value.float("left").inset(),
+            right = value.float("right").inset(),
+        )
+    }
+
+    private fun Float.inset(): Float = also {
+        if (it !in 0.03f..0.35f) invalid("Content inset must be between 0.03 and 0.35")
     }
 
     private fun encodeMeshPoint(point: MeshPoint): JsonObject = obj(

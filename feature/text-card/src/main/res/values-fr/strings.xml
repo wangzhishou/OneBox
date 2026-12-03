@@ -86,8 +86,6 @@
     <string name="textcard_edit_text_title">Modifier le texte</string>
     <string name="textcard_edit_title_hint">Titre</string>
     <string name="textcard_edit_body_hint">Corps</string>
-    <string name="textcard_default_title">Chaque jour,\nest un nouveau départ</string>
-    <string name="textcard_default_body">Ne pas regretter le passé, ne pas craindre l\'avenir,\nressentir la beauté du présent,\nla vie vous offrira douceur et surprises.</string>
     <string name="textcard_save_failed">Échec de l\'enregistrement</string>
     <string name="textcard_add_image_layer">Image générée par IA</string>
     <string name="textcard_generate_image_hint">Décrivez l\'image souhaitée, ex. : un chat jouant de la guitare sur la lune</string>
@@ -126,10 +124,7 @@
     <string name="textcard_select_text_first">Sélectionnez d\'abord un bloc de texte</string>
     <string name="textcard_text_size_decrease">Réduire la taille du texte</string>
     <string name="textcard_text_size_increase">Augmenter la taille du texte</string>
-    <string name="textcard_home_hint">Transformez vos textes en belles cartes</string>
-    <string name="textcard_home_subtitle">Saisissez d\'abord votre contenu. La mise en page et la pagination sont automatiques.</string>
     <string name="textcard_home_input_hint">Collez ou saisissez une citation, un extrait, une annonce ou un long article…</string>
-    <string name="textcard_create">Créer une carte</string>
     <string name="textcard_recent_projects">Projets récents</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d page · %2$s</item>
@@ -140,7 +135,6 @@
     <string name="textcard_delete_project">Supprimer le projet</string>
     <string name="textcard_delete_project_hint">Supprimer « %1$s » ? Cette action est irréversible.</string>
     <string name="textcard_custom_size_hint">256–4096 px par côté. La taille réelle est indiquée avant export.</string>
-    <string name="textcard_templates">Modèles</string>
     <string name="textcard_template_quote">Citation pleine de fraîcheur</string>
     <string name="textcard_template_quote_desc">Dégradé doux pour citations et notes brèves</string>
     <string name="textcard_template_notes">Notes lignées</string>
@@ -186,8 +180,6 @@
     <string name="textcard_canvas_screen">Écran</string>
     <string name="textcard_canvas_screen_desc">Canevas plein écran 9:16</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Mon style de texte et d’arrière-plan enregistré</string>
-    <string name="textcard_delete_template">Supprimer le modèle</string>
     <string name="textcard_duplicate_project">Dupliquer le projet</string>
     <string name="textcard_export_again">Exporter à nouveau</string>
     <string name="textcard_export_all_pages">Toutes les pages</string>
@@ -207,8 +199,6 @@
     <string name="textcard_share_failed">Échec du partage</string>
     <string name="textcard_share_images">Partager les images</string>
     <string name="textcard_template_name">Nom du modèle</string>
-    <string name="textcard_template_saved">Modèle enregistré</string>
-    <string name="textcard_try_sample">Exemple</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Avec des annotations dans la page, l\'image longue est assemblée selon les résultats de pagination, en conservant la position des annotations.</string>
@@ -254,4 +244,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Style</string>
     <string name="textcard_tab_effects">Effets</string>
+    <string name="textcard_canvas_follow_stationery">Suivre le papier</string>
+    <string name="textcard_canvas_follow_stationery_desc">Utiliser la taille d’origine du papier sélectionné</string>
+    <string name="textcard_category_all">Tous</string>
+    <string name="textcard_basic_papers">Papiers de base</string>
+    <string name="textcard_gallery_image">Image de la galerie</string>
+    <string name="textcard_stationery_download_failed">Échec du téléchargement du papier. Vérifiez la connexion et réessayez.</string>
 </resources>

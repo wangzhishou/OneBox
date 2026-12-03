@@ -29,6 +29,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,9 +38,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.FormatClear
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +68,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -108,6 +107,7 @@ import com.wanbaohe.core.ui.widget.text.OutlinedText
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
+import com.wanbaohe.textcard.domain.model.LongImageMode
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardDocument
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
@@ -173,7 +173,7 @@ internal fun CardCanvasPreview(
         }
     }
     val segmentBlocks = segments.associate { it.block.id to it.block }
-    val renderState = state.copy(
+    val baseRenderState = state.copy(
         background = liveDocument?.background ?: state.background,
         backgroundOpacity = liveDocument?.backgroundOpacity ?: state.backgroundOpacity,
         textBlocks = state.textBlocks.map { segmentBlocks[it.id] ?: it },
@@ -182,6 +182,18 @@ internal fun CardCanvasPreview(
             liveDocument?.annotations?.firstOrNull { it.id == annotation.id } ?: annotation
         }
     )
+    val needsEmptyBodySegment = liveDocument?.hasContent == false ||
+        (editingSession?.role == TextCardRole.Body && editingSession.pageIndex == pageIndex &&
+            state.segments.none { it.role == TextCardRole.Body })
+    val emptyBodySegment = if (interactive && liveDocument != null && needsEmptyBodySegment) {
+        liveDocument.emptyBodySegment()
+    } else null
+    val renderState = if (emptyBodySegment != null) {
+        baseRenderState.copy(
+            textBlocks = baseRenderState.textBlocks + emptyBodySegment.block,
+            segments = baseRenderState.segments + emptyBodySegment,
+        )
+    } else baseRenderState
     val annotationMode = annotationEditor?.isActive == true
     BoxWithConstraints(
         modifier = modifier
@@ -212,14 +224,21 @@ internal fun CardCanvasPreview(
                 editingSession?.block?.id == block.id &&
                 editingSession.pageIndex == pageIndex &&
                 editingState != null
-            if (block.content.isNotBlank() || isEditing) {
+            val placeholder = if (
+                block.id == TextCardDocument.ROLE_BODY && liveDocument?.hasContent == false && !isEditing
+            ) {
+                stringResource(R.string.textcard_empty_text_hint)
+            } else null
+            if (block.content.isNotBlank() || isEditing || placeholder != null) {
                 CardTextElement(
                     block = block,
+                    placeholder = placeholder,
                     segment = segment,
                     isSelected = !annotationMode && interactive &&
                         segment != null && segment.role == selectedRole,
                     editingSession = editingSession.takeIf { isEditing },
                     editingState = editingState.takeIf { isEditing },
+                    contentInsets = renderState.background.contentInsets,
                     canvasWidthPx = canvasWidthPx,
                     canvasHeightPx = canvasHeightPx,
                     interactive = interactive && !annotationMode,
@@ -327,6 +346,37 @@ private fun BackgroundLayerContent(
                             translationY = background.offsetY * canvasHeightPx
                         }
                 )
+                is BackgroundSpec.Stationery -> if (
+                    background.longImageMode == LongImageMode.Tile
+                ) {
+                    val tileHeightPx = canvasWidthPx *
+                        background.nativeHeight.toFloat() / background.nativeWidth
+                    val tileCount = kotlin.math.ceil(canvasHeightPx / tileHeightPx)
+                        .toInt().coerceAtLeast(1)
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        repeat(tileCount) {
+                            Picture(
+                                model = background.previewModel,
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+                                showTransparencyChecker = false,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(
+                                        background.nativeWidth.toFloat() / background.nativeHeight
+                                    ),
+                            )
+                        }
+                    }
+                } else {
+                    Picture(
+                        model = background.previewModel,
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        showTransparencyChecker = false,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }
@@ -335,10 +385,12 @@ private fun BackgroundLayerContent(
 @Composable
 private fun CardTextElement(
     block: TextBlock,
+    placeholder: String?,
     segment: TextCardSegment?,
     isSelected: Boolean,
     editingSession: CanvasTextEditSession?,
     editingState: TextFieldState?,
+    contentInsets: com.wanbaohe.textcard.domain.model.ContentInsets,
     canvasWidthPx: Float,
     canvasHeightPx: Float,
     interactive: Boolean,
@@ -367,7 +419,7 @@ private fun CardTextElement(
         if (!changing) localBlock = block
     }
 
-    val paddingPx = canvasWidthPx * CardLayout.CONTENT_PADDING_RATIO
+    val paddingPx = (canvasWidthPx * contentInsets.left).coerceAtMost(canvasWidthPx * 0.3f)
     val leftPx = paddingPx + localBlock.offsetX * canvasWidthPx
     val topPx = canvasWidthPx * localBlock.baseTopRatio + localBlock.offsetY * canvasHeightPx
     val widthDp = with(density) { (canvasWidthPx * localBlock.widthRatio).toDp() }
@@ -453,6 +505,7 @@ private fun CardTextElement(
         } else {
             CardText(
                 block = localBlock,
+                placeholder = placeholder,
                 baseSizePx = canvasWidthPx * localBlock.baseSizeRatio,
                 canvasWidthPx = canvasWidthPx,
                 onTextLayout = { textLayout = it },
@@ -650,6 +703,7 @@ internal fun InPlaceTextEditor(
 @Composable
 internal fun CardText(
     block: TextBlock,
+    placeholder: String? = null,
     baseSizePx: Float,
     canvasWidthPx: Float,
     onTextLayout: (TextLayoutResult) -> Unit,
@@ -666,11 +720,13 @@ internal fun CardText(
         )
     } else null
     OutlinedText(
-        text = block.buildAnnotatedContent(),
+        text = placeholder?.let(::AnnotatedString) ?: block.buildAnnotatedContent(),
         outlineParams = outlineParams,
         style = cardTextStyle(block, baseSizePx),
         onTextLayout = onTextLayout,
-        modifier = modifier.graphicsLayer { alpha = block.alpha.coerceIn(0f, 1f) }
+        modifier = modifier.graphicsLayer {
+            alpha = block.alpha.coerceIn(0f, 1f) * if (placeholder == null) 1f else 0.65f
+        }
     )
 }
 
@@ -681,16 +737,24 @@ internal fun cardTextStyle(
 ): TextStyle {
     val density = LocalDensity.current
     val fontSize = with(density) { (baseSizePx * block.sizeScale).toSp() }
-    val metrics = android.text.TextPaint().apply {
-        textSize = baseSizePx * block.sizeScale
-        val base = runCatching { block.font.toTypeface() }.getOrNull()
-            ?: android.graphics.Typeface.DEFAULT
-        val style = (if (block.isBold) android.graphics.Typeface.BOLD else 0) or
-            (if (block.isItalic) android.graphics.Typeface.ITALIC else 0)
-        typeface = if (style != 0) {
-            android.graphics.Typeface.create(base, style)
-        } else base
-    }.fontMetrics
+    val metrics = remember(
+        block.font,
+        block.isBold,
+        block.isItalic,
+        baseSizePx,
+        block.sizeScale,
+    ) {
+        android.text.TextPaint().apply {
+            textSize = baseSizePx * block.sizeScale
+            val base = runCatching { block.font.toTypeface() }.getOrNull()
+                ?: android.graphics.Typeface.DEFAULT
+            val style = (if (block.isBold) android.graphics.Typeface.BOLD else 0) or
+                (if (block.isItalic) android.graphics.Typeface.ITALIC else 0)
+            typeface = if (style != 0) {
+                android.graphics.Typeface.create(base, style)
+            } else base
+        }.fontMetrics
+    }
     val lineHeight = with(density) {
         ((metrics.descent - metrics.ascent) * block.lineSpacingMultiplier).toSp()
     }

@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">Text bearbeiten</string>
     <string name="textcard_edit_title_hint">Titel</string>
     <string name="textcard_edit_body_hint">Text</string>
-    <string name="textcard_default_title">Jeder Tag\nist ein neuer Anfang</string>
-    <string name="textcard_default_body">Lebe im Moment,\nspüre die Schönheit um dich,\nund das Leben belohnt dich sanft.</string>
     <string name="textcard_save_failed">Speichern fehlgeschlagen</string>
     <string name="textcard_add_image_layer">Bild mit KI generieren</string>
     <string name="textcard_generate_image_hint">Beschreibe das Bild, z. B. eine Katze, die auf dem Mond Gitarre spielt</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">Wähle zuerst einen Textblock aus</string>
     <string name="textcard_text_size_decrease">Schriftgröße verkleinern</string>
     <string name="textcard_text_size_increase">Schriftgröße vergrößern</string>
-    <string name="textcard_home_hint">Verwandle Text in schöne Karten</string>
-    <string name="textcard_home_subtitle">Gib zuerst Text ein. Layout und Seitenumbruch erfolgen automatisch.</string>
     <string name="textcard_home_input_hint">Zitat, Buchauszug, Ankündigung oder langen Artikel eingeben oder einfügen…</string>
-    <string name="textcard_create">Karte erstellen</string>
     <string name="textcard_recent_projects">Letzte Projekte</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d Seite · %2$s</item>
@@ -138,7 +133,6 @@
     <string name="textcard_delete_project">Projekt löschen</string>
     <string name="textcard_delete_project_hint">„%1$s“ löschen? Das kann nicht rückgängig gemacht werden.</string>
     <string name="textcard_custom_size_hint">256–4096 px pro Seite. Die tatsächliche Größe wird vor dem Export angezeigt.</string>
-    <string name="textcard_templates">Vorlagen</string>
     <string name="textcard_template_quote">Frisches Zitat</string>
     <string name="textcard_template_quote_desc">Sanfter Farbverlauf für Zitate und kurze Notizen</string>
     <string name="textcard_template_notes">Linierte Notizen</string>
@@ -184,8 +178,6 @@
     <string name="textcard_canvas_screen">Bildschirm</string>
     <string name="textcard_canvas_screen_desc">Vollbild-Leinwand 9:16</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Mein gespeicherter Text- und Hintergrundstil</string>
-    <string name="textcard_delete_template">Vorlage löschen</string>
     <string name="textcard_duplicate_project">Projekt duplizieren</string>
     <string name="textcard_export_again">Erneut exportieren</string>
     <string name="textcard_export_all_pages">Alle Seiten</string>
@@ -205,8 +197,6 @@
     <string name="textcard_share_failed">Teilen fehlgeschlagen</string>
     <string name="textcard_share_images">Bilder teilen</string>
     <string name="textcard_template_name">Vorlagenname</string>
-    <string name="textcard_template_saved">Vorlage gespeichert</string>
-    <string name="textcard_try_sample">Beispiel</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Bei Seitenanmerkungen wird das lange Bild gemäß der Seitenaufteilung zusammengesetzt; die Positionen der Anmerkungen bleiben erhalten.</string>
@@ -252,4 +242,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Stil</string>
     <string name="textcard_tab_effects">Effekte</string>
+    <string name="textcard_canvas_follow_stationery">An Briefpapier anpassen</string>
+    <string name="textcard_canvas_follow_stationery_desc">Originalgröße des ausgewählten Briefpapiers verwenden</string>
+    <string name="textcard_category_all">Alle</string>
+    <string name="textcard_basic_papers">Basis-Papiere</string>
+    <string name="textcard_gallery_image">Galeriebild</string>
+    <string name="textcard_stationery_download_failed">Briefpapier konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
 </resources>

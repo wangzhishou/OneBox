@@ -53,11 +53,18 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
         val canvas = document.canvas
         val width = canvas.width
         val height = canvas.height
-        val padding = width * CardLayout.CONTENT_PADDING_RATIO
-        val contentWidth = (width - padding * 2).toInt().coerceAtLeast(1)
-        val pageNumberSpace = if (document.showPageNumber) width * 0.045f else 0f
-        val top = padding
-        val bottom = height - padding - pageNumberSpace
+        val insets = document.background.contentInsets
+        val paddingLeft = (width * insets.left).coerceAtMost(width * 0.3f)
+        val paddingRight = (width * insets.right).coerceAtMost(width * 0.3f)
+        val paddingTop = (height * insets.top).coerceAtMost(height * 0.3f)
+        val paddingBottom = (height * insets.bottom).coerceAtMost(height * 0.3f)
+        val contentWidth = (width - paddingLeft - paddingRight).toInt().coerceAtLeast(1)
+        val availableHeight = height - paddingTop - paddingBottom
+        val pageNumberSpace = if (document.showPageNumber) {
+            (width * 0.045f).coerceAtMost(availableHeight / 3f)
+        } else 0f
+        val top = paddingTop
+        val bottom = height - paddingBottom - pageNumberSpace
         require(bottom - top > 1f) { "Canvas height is too small for the current width" }
         val pages = mutableListOf<MutableList<TextCardSegment>>()
         var current = mutableListOf<TextCardSegment>()
@@ -173,7 +180,9 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
                     id = "${TextCardDocument.ROLE_PAGE_NUMBER}_$index",
                     content = "${index + 1} / ${pages.size}",
                     baseSizeRatio = 0.021f,
-                    baseTopRatio = (height - padding - width * 0.032f) / width,
+                    baseTopRatio = (
+                        height - paddingBottom - min(width * 0.032f, pageNumberSpace * 0.8f)
+                        ) / width,
                     widthRatio = contentWidth.toFloat() / width,
                     widthManuallySet = true,
                     heightRatio = 0f,
@@ -190,10 +199,14 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
     private fun layoutLongImage(document: TextCardDocument): TextCardRenderState {
         val canvas = document.canvas
         val width = canvas.width
-        val padding = width * CardLayout.CONTENT_PADDING_RATIO
-        val contentWidth = (width - padding * 2).toInt().coerceAtLeast(1)
+        val insets = document.background.contentInsets
+        val paddingLeft = (width * insets.left).coerceAtMost(width * 0.3f)
+        val paddingRight = (width * insets.right).coerceAtMost(width * 0.3f)
+        val paddingTop = (canvas.height * insets.top).coerceAtMost(canvas.height * 0.3f)
+        val paddingBottom = (canvas.height * insets.bottom).coerceAtMost(canvas.height * 0.3f)
+        val contentWidth = (width - paddingLeft - paddingRight).toInt().coerceAtLeast(1)
         val blocks = mutableListOf<TextCardSegment>()
-        var y = padding
+        var y = paddingTop
         var segmentIndex = 0
 
         TextCardRole.entries.forEachIndexed { roleIndex, role ->
@@ -231,7 +244,7 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
             y += height
         }
 
-        val requiredHeight = max(canvas.height, ceil(y + padding).toInt())
+        val requiredHeight = max(canvas.height, ceil(y + paddingBottom).toInt())
         val pixels = width.toLong() * requiredHeight
         if (requiredHeight > TextCardDocument.MAX_LONG_IMAGE_SIDE ||
             pixels > TextCardDocument.MAX_LONG_IMAGE_PIXELS

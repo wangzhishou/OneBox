@@ -24,6 +24,7 @@ package com.wanbaohe.textcard.presentation.editor.panels
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -41,11 +42,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
-import androidx.compose.material.icons.automirrored.outlined.FormatAlignRight
-import androidx.compose.material.icons.outlined.FormatAlignCenter
-import androidx.compose.material.icons.outlined.FormatAlignJustify
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -381,18 +377,11 @@ private fun LayoutTabPage(
                                 component.updateTextBlock(blockId) { it.copy(alignment = alignment) }
                             },
                     ) {
-                        Icon(
-                            imageVector = when (alignment) {
-                                CardTextAlignment.Left -> MaterialIcons.AutoMirrored.Outlined.FormatAlignLeft
-                                CardTextAlignment.Center -> MaterialIcons.Outlined.FormatAlignCenter
-                                CardTextAlignment.Right -> MaterialIcons.AutoMirrored.Outlined.FormatAlignRight
-                                CardTextAlignment.Justify -> MaterialIcons.Outlined.FormatAlignJustify
-                            },
-                            contentDescription = null,
-                            tint = if (selected) {
+                        AlignmentGlyph(
+                            alignment = alignment,
+                            color = if (selected) {
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             } else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -575,6 +564,43 @@ private fun EffectsTabPage(
                     onValueChangeFinished = component::endContinuousEdit,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AlignmentGlyph(alignment: CardTextAlignment, color: Color) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        for (index in 0 until 4) {
+            val fraction = when (alignment) {
+                CardTextAlignment.Left, CardTextAlignment.Right -> when (index) {
+                    0 -> 1f
+                    1 -> 0.72f
+                    2 -> 0.9f
+                    else -> 0.56f
+                }
+                CardTextAlignment.Center -> when (index) {
+                    0 -> 0.9f
+                    1 -> 0.64f
+                    2 -> 1f
+                    else -> 0.72f
+                }
+                CardTextAlignment.Justify -> 1f
+            }
+            val lineWidth = size.width * fraction
+            val x = when (alignment) {
+                CardTextAlignment.Center -> (size.width - lineWidth) / 2f
+                CardTextAlignment.Right -> size.width - lineWidth
+                else -> 0f
+            }
+            val y = size.height * (index + 1) / 5f
+            drawLine(
+                color = color,
+                start = androidx.compose.ui.geometry.Offset(x, y),
+                end = androidx.compose.ui.geometry.Offset(x + lineWidth, y),
+                strokeWidth = 1.5.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            )
         }
     }
 }

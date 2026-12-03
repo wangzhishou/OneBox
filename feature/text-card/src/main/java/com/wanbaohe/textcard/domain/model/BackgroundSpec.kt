@@ -27,6 +27,9 @@ import com.wanbaohe.textcard.R
  */
 sealed interface BackgroundSpec {
 
+    val contentInsets: ContentInsets
+        get() = (this as? Stationery)?.insets ?: ContentInsets.Default
+
     /** 无背景:卡片保持纯白底 */
     data object None : BackgroundSpec
 
@@ -40,6 +43,24 @@ sealed interface BackgroundSpec {
     data class Gradient(
         val points: List<List<MeshPoint>>,
     ) : BackgroundSpec
+
+    /** 运营信纸：保持完整构图，不与可拖动的相册图共用渲染分支。 */
+    data class Stationery(
+        val paperId: String,
+        val title: String,
+        val localPath: String?,
+        val imageUrl: String,
+        val thumbnailUrl: String = "",
+        val nativeWidth: Int,
+        val nativeHeight: Int,
+        val updatedAt: String = "",
+        val insets: ContentInsets = ContentInsets.Default,
+        val defaultTextColor: Long = 0xFF1F1F1F,
+        val isDark: Boolean = false,
+        val longImageMode: LongImageMode = LongImageMode.PaginateOnly,
+    ) : BackgroundSpec {
+        val previewModel: String get() = localPath ?: thumbnailUrl.ifBlank { imageUrl }
+    }
 
     /** 相册自定义图片,居中裁剪铺满;offset 为归一化拖动偏移(X 相对画布宽、Y 相对画布高) */
     data class Image(

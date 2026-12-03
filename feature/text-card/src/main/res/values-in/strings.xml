@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">Edit Teks</string>
     <string name="textcard_edit_title_hint">Judul</string>
     <string name="textcard_edit_body_hint">Isi</string>
-    <string name="textcard_default_title">Setiap hari\nadalah awal yang baru</string>
-    <string name="textcard_default_body">Hiduplah saat ini,\nrasakan keindahan di sekitarmu,\ndan hidup akan membalasmu dengan lembut.</string>
     <string name="textcard_save_failed">Gagal menyimpan</string>
     <string name="textcard_add_image_layer">Buat Gambar (AI)</string>
     <string name="textcard_generate_image_hint">Deskripsikan gambar, mis. kucing bermain gitar di bulan</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">Pilih blok teks terlebih dahulu</string>
     <string name="textcard_text_size_decrease">Perkecil ukuran teks</string>
     <string name="textcard_text_size_increase">Perbesar ukuran teks</string>
-    <string name="textcard_home_hint">Ubah teks menjadi kartu yang menarik</string>
-    <string name="textcard_home_subtitle">Masukkan konten terlebih dahulu. Tata letak dan pembagian halaman akan dilakukan otomatis.</string>
     <string name="textcard_home_input_hint">Tempel atau masukkan kutipan, cuplikan buku, pengumuman, atau artikel panjang…</string>
-    <string name="textcard_create">Buat kartu</string>
     <string name="textcard_recent_projects">Proyek terbaru</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d halaman · %2$s</item>
@@ -137,7 +132,6 @@
     <string name="textcard_delete_project">Hapus proyek</string>
     <string name="textcard_delete_project_hint">Hapus “%1$s”? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="textcard_custom_size_hint">Setiap sisi mendukung 256–4096 px. Ukuran sebenarnya akan ditampilkan sebelum diekspor.</string>
-    <string name="textcard_templates">Template</string>
     <string name="textcard_template_quote">Kutipan segar</string>
     <string name="textcard_template_quote_desc">Gradien lembut untuk kutipan dan catatan singkat</string>
     <string name="textcard_template_notes">Catatan bergaris</string>
@@ -183,8 +177,6 @@
     <string name="textcard_canvas_screen">Layar</string>
     <string name="textcard_canvas_screen_desc">Kanvas layar penuh 9:16</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Gaya teks dan latar tersimpan saya</string>
-    <string name="textcard_delete_template">Hapus template</string>
     <string name="textcard_duplicate_project">Duplikat proyek</string>
     <string name="textcard_export_again">Ekspor lagi</string>
     <string name="textcard_export_all_pages">Semua halaman</string>
@@ -204,8 +196,6 @@
     <string name="textcard_share_failed">Gagal membagikan</string>
     <string name="textcard_share_images">Bagikan gambar</string>
     <string name="textcard_template_name">Nama template</string>
-    <string name="textcard_template_saved">Template tersimpan</string>
-    <string name="textcard_try_sample">Contoh</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Jika ada anotasi dalam halaman, gambar panjang digabung sesuai hasil pemisahan halaman, posisi anotasi dipertahankan.</string>
@@ -251,4 +241,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Gaya</string>
     <string name="textcard_tab_effects">Efek</string>
+    <string name="textcard_canvas_follow_stationery">Ikuti kertas</string>
+    <string name="textcard_canvas_follow_stationery_desc">Gunakan ukuran asli kertas yang dipilih</string>
+    <string name="textcard_category_all">Semua</string>
+    <string name="textcard_basic_papers">Kertas dasar</string>
+    <string name="textcard_gallery_image">Gambar galeri</string>
+    <string name="textcard_stationery_download_failed">Gagal mengunduh kertas. Periksa koneksi lalu coba lagi.</string>
 </resources>

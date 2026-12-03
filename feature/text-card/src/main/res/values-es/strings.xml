@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">Editar texto</string>
     <string name="textcard_edit_title_hint">Título</string>
     <string name="textcard_edit_body_hint">Cuerpo</string>
-    <string name="textcard_default_title">Cada día\nes un nuevo comienzo</string>
-    <string name="textcard_default_body">Vive el momento,\nsiente la belleza que te rodea,\ny la vida te recompensará con dulzura.</string>
     <string name="textcard_save_failed">Error al guardar</string>
     <string name="textcard_add_image_layer">Generar imagen con IA</string>
     <string name="textcard_generate_image_hint">Describe la imagen, p. ej., un gato tocando la guitarra en la luna</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">Selecciona primero un bloque de texto</string>
     <string name="textcard_text_size_decrease">Reducir tamaño del texto</string>
     <string name="textcard_text_size_increase">Aumentar tamaño del texto</string>
-    <string name="textcard_home_hint">Convierte texto en tarjetas atractivas</string>
-    <string name="textcard_home_subtitle">Escribe primero el contenido. El diseño y la paginación son automáticos.</string>
     <string name="textcard_home_input_hint">Pega o escribe una cita, un extracto, un anuncio o un artículo largo…</string>
-    <string name="textcard_create">Crear tarjeta</string>
     <string name="textcard_recent_projects">Proyectos recientes</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d página · %2$s</item>
@@ -138,7 +133,6 @@
     <string name="textcard_delete_project">Eliminar proyecto</string>
     <string name="textcard_delete_project_hint">¿Eliminar “%1$s”? Esta acción no se puede deshacer.</string>
     <string name="textcard_custom_size_hint">Cada lado admite 256–4096 px. El tamaño real se muestra antes de exportar.</string>
-    <string name="textcard_templates">Plantillas</string>
     <string name="textcard_template_quote">Cita fresca</string>
     <string name="textcard_template_quote_desc">Degradado suave para citas y notas cortas</string>
     <string name="textcard_template_notes">Notas pautadas</string>
@@ -184,8 +178,6 @@
     <string name="textcard_canvas_screen">Pantalla</string>
     <string name="textcard_canvas_screen_desc">Lienzo 9:16 a pantalla completa</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Mi estilo guardado de texto y fondo</string>
-    <string name="textcard_delete_template">Eliminar plantilla</string>
     <string name="textcard_duplicate_project">Duplicar proyecto</string>
     <string name="textcard_export_again">Exportar de nuevo</string>
     <string name="textcard_export_all_pages">Todas las páginas</string>
@@ -205,8 +197,6 @@
     <string name="textcard_share_failed">Error al compartir</string>
     <string name="textcard_share_images">Compartir imágenes</string>
     <string name="textcard_template_name">Nombre de la plantilla</string>
-    <string name="textcard_template_saved">Plantilla guardada</string>
-    <string name="textcard_try_sample">Ejemplo</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Con anotaciones en la página, la imagen larga se une según el resultado de paginación, conservando la posición de las anotaciones.</string>
@@ -252,4 +242,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Estilo</string>
     <string name="textcard_tab_effects">Efectos</string>
+    <string name="textcard_canvas_follow_stationery">Seguir papel</string>
+    <string name="textcard_canvas_follow_stationery_desc">Usar el tamaño original del papel seleccionado</string>
+    <string name="textcard_category_all">Todo</string>
+    <string name="textcard_basic_papers">Papeles básicos</string>
+    <string name="textcard_gallery_image">Imagen de galería</string>
+    <string name="textcard_stationery_download_failed">No se pudo descargar el papel. Comprueba la conexión e inténtalo de nuevo.</string>
 </resources>

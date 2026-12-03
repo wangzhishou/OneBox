@@ -35,19 +35,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CropSquare
-import androidx.compose.material.icons.outlined.DragIndicator
-import androidx.compose.material.icons.outlined.Draw
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,10 +135,10 @@ internal fun BoxScope.AnnotationToolRail(
         )
     } else {
         listOf(
-            EditorRailTool("text", Icons.Outlined.TextFields, stringResource(R.string.textcard_add_text)),
+            EditorRailTool("text", Icons.Outlined.LineText, stringResource(R.string.textcard_add_text)),
             EditorRailTool("draw", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDraw, stringResource(R.string.textcard_draw)),
-            EditorRailTool("shape", Icons.Outlined.CropSquare, stringResource(R.string.textcard_add_shape)),
-            EditorRailTool("layers", Icons.Outlined.Layers, stringResource(R.string.textcard_tab_layers)),
+            EditorRailTool("shape", Icons.Outlined.LineCheckBoxBlank, stringResource(R.string.textcard_add_shape)),
+            EditorRailTool("layers", Icons.Outlined.LineMarkupLayers, stringResource(R.string.textcard_tab_layers)),
         )
     }
     val activeId = when {
@@ -448,7 +442,7 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                             if (component.layout?.needsReview(annotation) == true) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Outlined.ErrorOutline,
+                                        imageVector = Icons.Outlined.LineError,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(14.dp),
@@ -466,7 +460,7 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                                 imageVector = if (annotation.transform.locked) {
                                     com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
                                 } else {
-                                    Icons.Outlined.LockOpen
+                                    Icons.Outlined.LineUnlock
                                 },
                                 contentDescription = stringResource(R.string.textcard_layer_toggle_locked),
                             )
@@ -478,7 +472,7 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                                 .then(dragModifier),
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.DragIndicator,
+                                imageVector = Icons.Outlined.LineDragHandle,
                                 contentDescription = stringResource(R.string.textcard_layers_reorder_hint),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

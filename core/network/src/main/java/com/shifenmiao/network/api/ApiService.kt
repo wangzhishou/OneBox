@@ -48,7 +48,7 @@ import com.shifenmiao.model.aidetect.AiDetectTextRequest
 import com.shifenmiao.model.aidetect.AiDetectTextResponse
 import com.shifenmiao.model.common.AnnouncementItem
 import com.shifenmiao.model.common.DataList
-import com.shifenmiao.network.model.textcard.TextCardPaperListResponse
+import com.shifenmiao.network.model.textcard.TextCardStationeryListResponse
 import com.shifenmiao.model.common.DataObject
 import com.shifenmiao.model.common.Status
 import com.shifenmiao.model.moderation.SensitiveWordCheckRequest
@@ -223,9 +223,15 @@ interface ApiService {
         @Query("filters[versionCode][\$gt]") versionCode: Int = 100
     ): Response<UpdateLogs>
 
-    /** 图文卡片远程纸张背景(Strapi text-card-paper,按 sort 升序) */
-    @GET("api/text-card-papers?populate=image&sort=sort:asc")
-    suspend fun fetchTextCardPapers(): Response<TextCardPaperListResponse>
+    @GET("api/text-card-stationery")
+    suspend fun fetchTextCardStationery(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 50,
+        @Query("category") category: String? = null,
+        @Query("updatedAfter") updatedAfter: String? = null,
+        @Query("sort") sort: String = "sort:asc",
+        @Query("populate") populate: String = "image",
+    ): Response<TextCardStationeryListResponse>
 
     @GET("api/fonts/catalog")
     suspend fun fetchFontCatalog(

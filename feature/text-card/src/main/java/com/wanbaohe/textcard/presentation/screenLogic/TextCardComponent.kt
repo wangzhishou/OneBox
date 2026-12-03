@@ -46,8 +46,6 @@ import com.t8rin.imagetoolbox.core.utils.appContext
 import com.t8rin.logger.makeLog
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.CustomCanvasStore
-import com.wanbaohe.textcard.domain.CustomTextCardTemplateStore
-import com.wanbaohe.textcard.domain.StoredTextCardTemplate
 import com.wanbaohe.textcard.domain.TextCardImportService
 import com.wanbaohe.textcard.domain.TextCardExportRenderer
 import com.wanbaohe.textcard.domain.TextCardExportResult
@@ -57,7 +55,7 @@ import com.wanbaohe.textcard.domain.TextCardProjectStore
 import com.wanbaohe.textcard.domain.TextCardProjectSummary
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CanvasSpec
-import com.wanbaohe.textcard.domain.model.RemotePaper
+import com.wanbaohe.textcard.domain.model.StationeryPaper
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardDocument
 import com.wanbaohe.textcard.domain.model.TextCardFontSpan
@@ -67,7 +65,6 @@ import com.wanbaohe.textcard.domain.model.TextCardRole
 import com.wanbaohe.textcard.domain.model.TextCardSegment
 import com.wanbaohe.textcard.domain.model.TextCardSourceAnchor
 import com.wanbaohe.textcard.domain.model.TextCardSourceSelection
-import com.wanbaohe.textcard.domain.model.TextCardTemplate
 import com.wanbaohe.textcard.domain.model.TextStyleSpan
 import com.wanbaohe.textcard.domain.model.clearSourceRangeStyles
 import com.wanbaohe.textcard.domain.model.normalizedAnchor
@@ -76,6 +73,7 @@ import com.wanbaohe.textcard.domain.model.replaceSourceFonts
 import com.wanbaohe.textcard.domain.model.replaceSourceStyles
 import com.wanbaohe.textcard.domain.model.replaceSourceText
 import com.wanbaohe.textcard.domain.model.withAnnotations
+import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
 import dagger.assisted.Assisted
@@ -87,10 +85,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.UUID
 
 enum class EditorPanel {
-    Content, Typography, Layout, Annotation
+    Stationery, Content, Layout, Annotation
 }
 
 enum class TextCardProjectSaveStatus {
@@ -113,7 +112,6 @@ class TextCardComponent @AssistedInject internal constructor(
     private val layoutEngine: TextCardLayoutEngine,
     private val paperRepository: TextCardPaperRepository,
     private val customCanvasStore: CustomCanvasStore,
-    private val customTemplateStore: CustomTextCardTemplateStore,
     private val importService: TextCardImportService,
     private val projectStore: TextCardProjectStore,
     private val shareProvider: ImageShareProvider<Bitmap>,
@@ -126,17 +124,6 @@ class TextCardComponent @AssistedInject internal constructor(
 
     private val _isEditing = mutableStateOf(false)
     val isEditing: Boolean by _isEditing
-
-    private val _pendingCanvas = mutableStateOf<CanvasSpec>(CanvasSpec.Portrait)
-    val pendingCanvas: CanvasSpec by _pendingCanvas
-    private var pendingCanvasExplicitlySelected = false
-
-    private val _pendingTemplate = mutableStateOf(TextCardTemplate.all.first())
-    val pendingTemplate: TextCardTemplate by _pendingTemplate
-
-    private val _customTemplates = mutableStateOf<List<TextCardTemplate>>(emptyList())
-    val customTemplates: List<TextCardTemplate> by _customTemplates
-    val allTemplates: List<TextCardTemplate> get() = TextCardTemplate.all + customTemplates
 
     private val _lastCustomCanvas = mutableStateOf<CanvasSpec.Custom?>(
         customCanvasStore.lastCustom()?.let { (width, height) -> CanvasSpec.Custom(width, height) }
@@ -182,9 +169,6 @@ class TextCardComponent @AssistedInject internal constructor(
 
     val projects = projectStore.projects
 
-    private val _homeInputText = mutableStateOf(initialText)
-    val homeInputText: String by _homeInputText
-
     private val _isProjectSaving = mutableStateOf(false)
     val isProjectSaving: Boolean by _isProjectSaving
 
@@ -217,6 +201,7 @@ class TextCardComponent @AssistedInject internal constructor(
 
     private var projectId: String? = null
     private var projectName: String = ""
+    private var backgroundExplicitlySelected = false
     private var documentRevision by mutableStateOf(0L)
     private var currentAnchor = TextCardSourceAnchor()
     private var completedLayoutRevision by mutableStateOf(-1L)
@@ -267,12 +252,19 @@ class TextCardComponent @AssistedInject internal constructor(
         get() = selectedTextBlockId.takeIf { contentEditSession }
     val longImageRequiredHeight: Int? get() = layout?.longImageRequiredHeight
 
+    private val _stationeryPapers = mutableStateOf<List<StationeryPaper>>(emptyList())
+    val stationeryPapers: List<StationeryPaper> by _stationeryPapers
+    private val _downloadingStationeryIds = mutableStateOf<Set<String>>(emptySet())
+    val downloadingStationeryIds: Set<String> by _downloadingStationeryIds
+    private var papersJob: Job? = null
+    private val _stationeryRefreshing = mutableStateOf(false)
+    val stationeryRefreshing: Boolean by _stationeryRefreshing
+
     init {
         componentScope.launch {
             runCatching { projectStore.refresh() }
                 .onFailure { it.makeLog("TextCardProjects") }
         }
-        refreshCustomTemplates()
         componentScope.launch {
             backgroundHandoffBus.result.collect { result ->
                 val requestId = activeHandoffId
@@ -290,7 +282,7 @@ class TextCardComponent @AssistedInject internal constructor(
                 }
             }
         }
-        recomputeLayout(immediate = true)
+        startEditing(initialText)
         lifecycle.doOnStop {
             if (_isEditing.value) saveProject()
         }
@@ -298,23 +290,17 @@ class TextCardComponent @AssistedInject internal constructor(
 
     override fun resetState() = Unit
 
-    fun updateHomeInputText(text: String) {
-        _homeInputText.value = text
-    }
-
-    fun fillHomeWithSample() {
-        _homeInputText.value = listOf(
-            appContext.getString(R.string.textcard_default_title),
-            appContext.getString(R.string.textcard_default_body)
-        ).joinToString("\n")
-    }
-
-    fun importHomeText(uri: String) {
+    fun importBodyText(uri: String, onImported: () -> Unit) {
         if (_isLoadingProject.value) return
         componentScope.launch {
             _isLoadingProject.value = true
             runCatching { importService.readText(uri) }
-                .onSuccess { _homeInputText.value = it }
+                .onSuccess { text ->
+                    mutateDocument { current ->
+                        current.updateBlock(TextCardRole.Body) { it.copy(content = text) }
+                    }
+                    onImported()
+                }
                 .onFailure(AppToastHost::showFailureToast)
             _isLoadingProject.value = false
         }
@@ -347,6 +333,7 @@ class TextCardComponent @AssistedInject internal constructor(
         }
         projectId = UUID.randomUUID().toString()
         projectName = newDocument.displayName()
+        backgroundExplicitlySelected = false
         history.clear()
         refreshHistoryFlags()
         contentEditSession = false
@@ -365,13 +352,13 @@ class TextCardComponent @AssistedInject internal constructor(
         _currentPage.value = 0
         _selectedRole.value = null
         _pageSelection.value = null
-        _activePanel.value = null
+        _activePanel.value = EditorPanel.Stationery
         _isEditing.value = true
         _contentResetVersion.update { it + 1 }
         registerChangesCleared()
         recomputeLayout(immediate = true)
         scheduleAutosave()
-        loadRemotePapers()
+        loadStationeryPapers()
     }
 
     fun openProject(id: String, openExport: Boolean = false) {
@@ -387,6 +374,7 @@ class TextCardComponent @AssistedInject internal constructor(
                 .onSuccess { stored ->
                     projectId = id
                     projectName = stored.summary.name
+                    backgroundExplicitlySelected = true
                     _document.value = stored.document
                     currentAnchor = TextCardSourceAnchor()
                     documentRevision++
@@ -409,7 +397,8 @@ class TextCardComponent @AssistedInject internal constructor(
                     canvasTextSnapshotTaken = false
                     registerChangesCleared()
                     recomputeLayout(immediate = true)
-                    loadRemotePapers()
+                    loadStationeryPapers()
+                    ensureCurrentStationeryOriginal()
                 }
                 .onFailure(AppToastHost::showFailureToast)
             _isLoadingProject.value = false
@@ -460,6 +449,7 @@ class TextCardComponent @AssistedInject internal constructor(
         _pageSelection.value = null
         saveProject {
             _isEditing.value = false
+            onGoBack()
         }
     }
 
@@ -513,6 +503,11 @@ class TextCardComponent @AssistedInject internal constructor(
             block = segment.block,
             previousText = segment.block.content
         )
+    }
+
+    fun beginEmptyBodyEdit(pageIndex: Int = currentPage) {
+        if (document.hasContent) return
+        beginCanvasTextEdit(document.emptyBodySegment(), pageIndex, cursor = 0)
     }
 
     fun endCanvasTextEdit(recompute: Boolean = true) {
@@ -577,7 +572,8 @@ class TextCardComponent @AssistedInject internal constructor(
         val sourceEnd = session.sourceStart + content.length
 
         mutateDocument(recordHistory = !textChanged || !canvasTextSnapshotTaken) { current ->
-            current.updateBlock(session.role) { whole ->
+            val previousColors = current.block(session.role).styleSpans.map { it.color }
+            val result = current.updateBlock(session.role) { whole ->
                 val updatedWhole = if (textChanged) {
                     val sourceChangeStart = session.sourceStart + prefix
                     val sourceChangeEnd = session.sourceStart + oldLocalEnd
@@ -605,6 +601,9 @@ class TextCardComponent @AssistedInject internal constructor(
                     }
                 )
             }
+            val updatedColors = result.block(session.role).styleSpans.map { it.color }
+            if (previousColors != updatedColors) result.copy(userCustomizedTextColor = true)
+            else result
         }
         if (textChanged) canvasTextSnapshotTaken = true
         _canvasTextEditSession.value = session.copy(
@@ -713,14 +712,26 @@ class TextCardComponent @AssistedInject internal constructor(
             refreshHistoryFlags()
         }
         mutateDocument(recordHistory = false) { document ->
-            document.updateBlock(role) { it.copy(content = content, styleSpans = spans) }
+            val result = document.updateBlock(role) { it.copy(content = content, styleSpans = spans) }
+            val previousColors = current.styleSpans.map { it.color }
+            val updatedColors = result.block(role).styleSpans.map { it.color }
+            if (previousColors != updatedColors) result.copy(userCustomizedTextColor = true)
+            else result
         }
     }
 
     fun updateTextBlock(id: String, transform: (TextBlock) -> TextBlock) {
         if (annotationEditor.updateTextBlock(id, transform)) return
         val role = TextCardRole.entries.firstOrNull { document.block(it).id == id } ?: return
-        mutateDocument { current -> current.updateBlock(role, transform) }
+        val previous = document.block(role)
+        val updated = transform(previous)
+        mutateDocument { current ->
+            current.updateBlock(role) { updated }.let { result ->
+                if (updated.color != previous.color ||
+                    updated.styleSpans.map { it.color } != previous.styleSpans.map { it.color }
+                ) result.copy(userCustomizedTextColor = true) else result
+            }
+        }
     }
 
     fun updateTextBlockTransform(id: String, transformed: TextBlock) {
@@ -752,87 +763,28 @@ class TextCardComponent @AssistedInject internal constructor(
         continuousEditSnapshotTaken = false
     }
 
-    fun applyTemplate(template: TextCardTemplate) {
-        endContinuousEdit()
-        endCanvasTextEdit()
-        val canvas = document.canvas
-        mutateDocument { template.applyTo(it).copy(canvas = canvas) }
-        _pendingTemplate.value = template
-        _pendingCanvas.value = canvas
-    }
-
-    fun saveCurrentTemplate(name: String) {
-        val normalized = name.trim()
-        if (normalized.isEmpty()) return
-        val id = "custom_${UUID.randomUUID()}"
-        val styleDocument = document.copy(
-            title = document.title.copy(content = "", styleSpans = emptyList(), fontSpans = emptyList()),
-            body = document.body.copy(content = "", styleSpans = emptyList(), fontSpans = emptyList()),
-            author = document.author.copy(content = "", styleSpans = emptyList(), fontSpans = emptyList()),
-            source = document.source.copy(content = "", styleSpans = emptyList(), fontSpans = emptyList()),
-            templateId = id
-        )
-        val stored = StoredTextCardTemplate(id = id, name = normalized, document = styleDocument)
-        componentScope.launch {
-            runCatching { customTemplateStore.save(stored) }
-                .onSuccess {
-                    refreshCustomTemplates()
-                    AppToastHost.showToast(R.string.textcard_template_saved)
-                }
-                .onFailure(AppToastHost::showFailureToast)
-        }
-    }
-
-    fun deleteCustomTemplate(template: TextCardTemplate) {
-        componentScope.launch {
-            runCatching { customTemplateStore.delete(template.id) }
-                .onSuccess {
-                    if (pendingTemplate.id == template.id) {
-                        _pendingTemplate.value = TextCardTemplate.all.first()
-                    }
-                    refreshCustomTemplates()
-                }
-                .onFailure(AppToastHost::showFailureToast)
-        }
-    }
-
-    private fun refreshCustomTemplates() {
-        componentScope.launch {
-            runCatching { customTemplateStore.list() }
-                .onSuccess { stored -> _customTemplates.value = stored.map(::toTemplate) }
-                .onFailure { it.makeLog("TextCardCustomTemplates") }
-        }
-    }
-
-    private fun toTemplate(stored: StoredTextCardTemplate): TextCardTemplate {
-        fun TextBlock.withStyleOf(source: TextBlock): TextBlock = source.copy(
-            id = id,
-            content = content,
-            styleSpans = styleSpans,
-            fontSpans = fontSpans
-        )
-        return TextCardTemplate(
-            id = stored.id,
-            customTitle = stored.name,
-            customDescription = appContext.getString(R.string.textcard_custom_template_desc),
-            applyStyle = {
-                copy(
-                    canvas = stored.document.canvas,
-                    background = stored.document.background,
-                    backgroundOpacity = stored.document.backgroundOpacity,
-                    title = title.withStyleOf(stored.document.title),
-                    body = body.withStyleOf(stored.document.body),
-                    author = author.withStyleOf(stored.document.author),
-                    source = source.withStyleOf(stored.document.source),
-                    templateId = stored.id
-                )
-            }
-        )
-    }
-
     fun updateBackground(spec: BackgroundSpec) {
         endContinuousEdit()
-        mutateDocument { it.copy(background = spec) }
+        backgroundExplicitlySelected = true
+        mutateDocument {
+            it.copy(
+                background = spec,
+                canvas = if (spec !is BackgroundSpec.Stationery &&
+                    it.canvas is CanvasSpec.Stationery
+                ) CanvasSpec.Portrait else it.canvas,
+            )
+        }
+    }
+
+    fun followSelectedStationery() {
+        val stationery = document.background as? BackgroundSpec.Stationery ?: return
+        updateCanvas(
+            CanvasSpec.Stationery(
+                paperId = stationery.paperId,
+                stationeryWidth = stationery.nativeWidth,
+                stationeryHeight = stationery.nativeHeight,
+            )
+        )
     }
 
     fun updateBackgroundOpacity(opacity: Float) {
@@ -846,8 +798,14 @@ class TextCardComponent @AssistedInject internal constructor(
         mutateDocument { current ->
             current.copy(
                 background = image.copy(
-                    offsetX = (image.offsetX + dx).coerceIn(-0.075f, 0.075f),
-                    offsetY = (image.offsetY + dy).coerceIn(-0.075f, 0.075f)
+                    offsetX = (image.offsetX + dx).coerceIn(
+                        -CardLayout.BACKGROUND_IMAGE_MAX_OFFSET,
+                        CardLayout.BACKGROUND_IMAGE_MAX_OFFSET
+                    ),
+                    offsetY = (image.offsetY + dy).coerceIn(
+                        -CardLayout.BACKGROUND_IMAGE_MAX_OFFSET,
+                        CardLayout.BACKGROUND_IMAGE_MAX_OFFSET
+                    )
                 )
             )
         }
@@ -915,7 +873,7 @@ class TextCardComponent @AssistedInject internal constructor(
     }
 
     fun setActivePanel(panel: EditorPanel?) {
-        if (panel != null && panel != EditorPanel.Typography && annotationEditor.isActive) {
+        if (panel != null && annotationEditor.isActive) {
             annotationEditor.finish()
         }
         _activePanel.value = panel
@@ -1051,54 +1009,67 @@ class TextCardComponent @AssistedInject internal constructor(
             return
         }
         autosaveJob?.cancel()
-        val id = projectId ?: return
+        if (!document.hasContent && _lastSavedAt.value == null) {
+            onComplete()
+            return
+        }
+        val id = projectId ?: run {
+            onComplete()
+            return
+        }
         val snapshot = document
         val revision = documentRevision
         val name = projectName.ifBlank { snapshot.displayName() }
         val cachedLayout = layout?.takeIf { completedLayoutRevision == revision }
         projectSaveJob = componentScope.launch {
-            projectWriteMutex.withLock {
-                _isProjectSaving.value = true
-                _savingRevision.value = revision
-                try {
-                    val thumbnail = cachedLayout?.pages?.firstOrNull()?.let { page ->
-                        try {
-                            withContext(defaultDispatcher) { exportRenderer.render(page) }
-                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                            throw cancelled
-                        } catch (failure: Throwable) {
-                            failure.makeLog("TextCardProjectThumbnail")
-                            null
+            try {
+                projectWriteMutex.withLock {
+                    if (revision != documentRevision) return@withLock
+                    _isProjectSaving.value = true
+                    _savingRevision.value = revision
+                    var thumbnail: Bitmap? = null
+                    try {
+                        thumbnail = cachedLayout?.pages?.firstOrNull()?.let { page ->
+                            try {
+                                exportRenderer.renderThumbnail(page)
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (failure: Throwable) {
+                                failure.makeLog("TextCardProjectThumbnail")
+                                null
+                            }
                         }
+                        val durable = projectStore.save(
+                            id = id,
+                            name = name,
+                            document = snapshot,
+                            pageCount = cachedLayout?.pages?.size,
+                            thumbnail = thumbnail,
+                        )
+                        _savedRevision.value = revision
+                        _projectSaveError.value = null
+                        _lastSavedAt.value = System.currentTimeMillis()
+                        if (revision == documentRevision) {
+                            _document.value = durable
+                            registerSave()
+                        } else {
+                            scheduleAutosave()
+                        }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (error: Throwable) {
+                        error.makeLog("TextCardProjectSave")
+                        _projectSaveError.value = error.message
+                            ?: appContext.getString(R.string.textcard_save_failed)
+                        AppToastHost.showFailureToast(error)
+                    } finally {
+                        thumbnail?.recycle()
+                        _savingRevision.value = -1L
+                        _isProjectSaving.value = false
                     }
-                    val durable = projectStore.save(
-                        id = id,
-                        name = name,
-                        document = snapshot,
-                        pageCount = cachedLayout?.pages?.size,
-                        thumbnail = thumbnail
-                    )
-                    _savedRevision.value = revision
-                    _projectSaveError.value = null
-                    _lastSavedAt.value = System.currentTimeMillis()
-                    if (revision == documentRevision) {
-                        _document.value = durable
-                        registerSave()
-                        onComplete()
-                    } else {
-                        scheduleAutosave()
-                    }
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (error: Throwable) {
-                    error.makeLog("TextCardProjectSave")
-                    _projectSaveError.value = error.message
-                        ?: appContext.getString(R.string.textcard_save_failed)
-                    AppToastHost.showFailureToast(error)
-                } finally {
-                    _savingRevision.value = -1L
-                    _isProjectSaving.value = false
                 }
+            } finally {
+                onComplete()
             }
         }
     }
@@ -1110,10 +1081,11 @@ class TextCardComponent @AssistedInject internal constructor(
         exportJob = componentScope.launch {
             _isSaving.value = true
             runCatching {
+                val exportDocument = requireDownloadedStationery(snapshot)
                 val currentLayout = withContext(defaultDispatcher) {
-                    layoutEngine.layout(snapshot).withAnnotations(snapshot)
+                    layoutEngine.layout(exportDocument).withAnnotations(exportDocument)
                 }
-                exportService.export(snapshot, currentLayout, pageIndices)
+                exportService.export(exportDocument, currentLayout, pageIndices)
             }.onSuccess { result ->
                 if (result.saved.isNotEmpty()) {
                     val first = result.saved.first()
@@ -1204,10 +1176,11 @@ class TextCardComponent @AssistedInject internal constructor(
         exportJob = componentScope.launch {
             _isSaving.value = true
             runCatching {
+                val exportDocument = requireDownloadedStationery(snapshot)
                 val currentLayout = withContext(defaultDispatcher) {
-                    layoutEngine.layout(snapshot).withAnnotations(snapshot)
+                    layoutEngine.layout(exportDocument).withAnnotations(exportDocument)
                 }
-                exportService.share(snapshot, currentLayout, pageIndices)
+                exportService.share(exportDocument, currentLayout, pageIndices)
             }.onFailure {
                 AppToastHost.showFailureToast(appContext.getString(R.string.textcard_share_failed))
             }
@@ -1236,14 +1209,18 @@ class TextCardComponent @AssistedInject internal constructor(
                     layoutEngine.layout(document).pages.first().copy(textBlocks = emptyList())
                 }
                 val rendered = withContext(defaultDispatcher) { exportRenderer.render(state) }
-                shareProvider.cacheImage(
-                    image = rendered,
-                    imageInfo = ImageInfo(
-                        width = rendered.width,
-                        height = rendered.height,
-                        imageFormat = com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat.Png.Lossless
-                    )
-                ) ?: error("Could not cache the background")
+                try {
+                    shareProvider.cacheImage(
+                        image = rendered,
+                        imageInfo = ImageInfo(
+                            width = rendered.width,
+                            height = rendered.height,
+                            imageFormat = com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat.Png.Lossless
+                        )
+                    ) ?: error("Could not cache the background")
+                } finally {
+                    rendered.recycle()
+                }
             }.onSuccess { uri ->
                 val request = BackgroundHandoffBus.Request(
                     id = UUID.randomUUID().toString(),
@@ -1261,27 +1238,111 @@ class TextCardComponent @AssistedInject internal constructor(
         }
     }
 
-    private val _remotePapers = mutableStateOf<List<RemotePaper>>(emptyList())
-    val remotePapers: List<RemotePaper> by _remotePapers
-    private var papersJob: Job? by smartJob()
-    private val _remotePapersRefreshing = mutableStateOf(false)
-    val remotePapersRefreshing: Boolean by _remotePapersRefreshing
-
-    fun loadRemotePapers() {
-        if (papersJob != null || _remotePapers.value.isNotEmpty()) return
-        papersJob = componentScope.launch {
-            _remotePapers.value = paperRepository.loadLocalPapers()
+    fun selectStationery(paper: StationeryPaper, notifyOnFailure: Boolean = true) {
+        endContinuousEdit()
+        endCanvasTextEdit()
+        backgroundExplicitlySelected = true
+        val stationery = paper.toBackground()
+        mutateDocument { current ->
+            val applyDefaultColor = !current.userCustomizedTextColor
+            current.copy(
+                canvas = CanvasSpec.Stationery(
+                    paperId = paper.documentId,
+                    stationeryWidth = paper.width,
+                    stationeryHeight = paper.height,
+                ),
+                background = stationery,
+                title = if (applyDefaultColor) {
+                    current.title.copy(color = paper.defaultTextColor)
+                } else current.title,
+                body = if (applyDefaultColor) {
+                    current.body.copy(color = paper.defaultTextColor)
+                } else current.body,
+                author = if (applyDefaultColor) {
+                    current.author.copy(color = paper.defaultTextColor)
+                } else current.author,
+                source = if (applyDefaultColor) {
+                    current.source.copy(color = paper.defaultTextColor)
+                } else current.source,
+            )
+        }
+        if (paper.documentId in downloadingStationeryIds) return
+        _downloadingStationeryIds.update { it + paper.documentId }
+        componentScope.launch {
+            val path = runCatching { paperRepository.ensureOriginal(stationery) }
+                .onFailure { it.makeLog("TextCardStationeryDownload") }
+                .getOrNull()
+            if (path != null) {
+                updateStationeryPath(paper.documentId, path)
+            } else if (notifyOnFailure) {
+                AppToastHost.showToast(R.string.textcard_stationery_download_failed)
+            }
+            _downloadingStationeryIds.update { it - paper.documentId }
         }
     }
 
-    fun refreshRemotePapers() {
-        if (papersJob != null) return
+    fun loadStationeryPapers() {
+        if (papersJob?.isActive == true || _stationeryPapers.value.isNotEmpty()) return
         papersJob = componentScope.launch {
-            _remotePapersRefreshing.value = true
-            val papers = paperRepository.loadLocalPapers()
-            if (papers.isNotEmpty()) _remotePapers.value = papers
-            _remotePapersRefreshing.value = false
+            val cached = runCatching { paperRepository.loadCachedPapers() }
+                .onFailure { it.makeLog("TextCardStationeryCache") }
+                .getOrDefault(emptyList())
+            if (cached.isNotEmpty()) {
+                _stationeryPapers.value = cached
+                selectDefaultStationery()
+            }
+            refreshStationeryPapersInternal()
         }
+    }
+
+    fun refreshStationeryPapers() {
+        if (papersJob?.isActive == true) return
+        papersJob = componentScope.launch { refreshStationeryPapersInternal() }
+    }
+
+    private suspend fun refreshStationeryPapersInternal() {
+        _stationeryRefreshing.value = true
+        val refreshed = runCatching { paperRepository.refreshPapers() }
+            .onFailure { it.makeLog("TextCardStationeryRefresh") }
+            .getOrDefault(_stationeryPapers.value)
+        _stationeryPapers.value = refreshed
+        selectDefaultStationery()
+        _stationeryRefreshing.value = false
+    }
+
+    private fun selectDefaultStationery() {
+        if (backgroundExplicitlySelected || document.background is BackgroundSpec.Stationery) return
+        stationeryPapers.firstOrNull()?.let { selectStationery(it, notifyOnFailure = false) }
+    }
+
+    private fun ensureCurrentStationeryOriginal() {
+        val stationery = document.background as? BackgroundSpec.Stationery ?: return
+        componentScope.launch {
+            val path = runCatching { paperRepository.ensureOriginal(stationery) }.getOrNull()
+            if (path != null) updateStationeryPath(stationery.paperId, path)
+        }
+    }
+
+    private fun updateStationeryPath(paperId: String, path: String) {
+        val current = document.background as? BackgroundSpec.Stationery ?: return
+        if (current.paperId != paperId || current.localPath == path) return
+        mutateDocument(recordHistory = false) {
+            it.copy(background = current.copy(localPath = path))
+        }
+    }
+
+    private suspend fun requireDownloadedStationery(
+        snapshot: TextCardDocument,
+    ): TextCardDocument {
+        val stationery = snapshot.background as? BackgroundSpec.Stationery ?: return snapshot
+        val path = paperRepository.ensureOriginal(stationery)
+            ?: throw IOException("Could not download stationery")
+        return snapshot.copy(background = stationery.copy(localPath = path))
+    }
+
+    suspend fun renderExportEstimate(): android.graphics.Bitmap? {
+        val state = layout?.pages?.getOrNull(currentPage) ?: layout?.pages?.firstOrNull()
+        return state?.let { exportRenderer.renderThumbnail(it, maxSide = 512) }
     }
 
     @AssistedFactory
