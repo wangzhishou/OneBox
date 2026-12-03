@@ -56,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -88,7 +89,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Block
@@ -109,16 +109,13 @@ const val COMMENT_CONTENT_MAX_LEN = 1000
 /** 达到该长度后才展示字数统计, 避免常态占行. */
 private const val COMMENT_COUNTER_SHOW_THRESHOLD = 800
 
-/** 关闭评论浮动层时, 等待收起动画播完再销毁 child 的时长. */
-private const val SHEET_DISMISS_DELAY_MS = 380L
-
 /**
  * 评论浮动层的"宿主" Composable.
  *
  * - [component] 由父级 Decompose 组件通过 childSlot 创建并持有生命周期;
  *   本函数只负责 EnhancedModalBottomSheet 的开/关动画与内容渲染.
- * - 关闭动画结束后调用 [onDismissed], 父级应从 childSlot 中移除该 child,
- *   Component 随 DESTROY 自动取消 componentScope 里的协程.
+ * - 关闭动画结束后通过 [EnhancedModalBottomSheet] 的 `onHidden` 调用 [onDismissed],
+ *   父级应从 childSlot 中移除该 child, Component 随 DESTROY 自动取消协程.
  *
  * 用法:
  * ```
@@ -126,7 +123,7 @@ private const val SHEET_DISMISS_DELAY_MS = 380L
  * commentsSlot.child?.instance?.let { child ->
  *     CommentsHost(
  *         component = child.component,
- *         onDismissed = parentComponent::dismissComments,
+ *         onDismissed = { parentComponent.dismissComments(child.component) },
  *     )
  * }
  * ```
@@ -137,43 +134,34 @@ fun CommentsHost(
     onDismissed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 只要 CommentsHost 还在 composition, 说明 Decompose slot 里存在 child,
-    // 底部弹层应当处于打开状态; 关闭动画结束后再通过 onDismissed 移除 slot.
-    //
-    // 状态必须按 [component] 重置: 同一个宿主会连续承载多次 activate (例如关闭动画
-    // 还没结束用户又点了另一个条目的评论入口), 若沿用上一份 component 的
-    // visible=false / 已挂起的关闭任务, 新弹层会立刻被"上一次的关闭"杀掉.
-    var sheetVisible by remember(component) { mutableStateOf(true) }
+    // 用 key(component) 强制隔离每次 activate 对应的弹层子树:
+    // Decompose childSlot 从 Child A 直接切换到 Child B 时不会经过 null,
+    // 若不加 key, Compose 会原地复用旧的 EnhancedModalBottomSheet / sheetState /
+    // FullscreenPopup, 在快速「点空白关闭 -> 点下一个评论入口」时导致 visible 仍为 true
+    // 而不触发 show(), 甚至在旧弹层回调到来时误关新弹层.
+    key(component) {
+        var sheetVisible by remember { mutableStateOf(true) }
+        val dismiss = { sheetVisible = false }
 
-    val dismiss = { sheetVisible = false }
-
-    // 关闭动画 (~300ms) 结束后再通知父级销毁 child, 让收起动画播完.
-    // 用 LaunchedEffect 而不是手动 Job: component 变更或宿主离场时自动取消,
-    // 不会出现"旧 component 的延时任务关掉新弹层"的问题.
-    LaunchedEffect(component, sheetVisible) {
-        if (!sheetVisible) {
-            delay(SHEET_DISMISS_DELAY_MS)
-            onDismissed()
-        }
+        EnhancedModalBottomSheet(
+            visible = sheetVisible,
+            // EnhancedModalBottomSheet 的 onDismiss 参数是"新的 visible 状态",
+            // 用户下滑/点遮罩/返回键关闭时传入 false, 此时应触发 dismiss 流程.
+            onDismiss = { visible ->
+                if (!visible) {
+                    dismiss()
+                }
+            },
+            onHidden = onDismissed,
+            dragHandle = {},
+            sheetContent = {
+                CommentsSheetContent(
+                    component = component,
+                    onRequestClose = dismiss,
+                )
+            },
+        )
     }
-
-    EnhancedModalBottomSheet(
-        visible = sheetVisible,
-        // EnhancedModalBottomSheet 的 onDismiss 参数是"新的 visible 状态",
-        // 用户下滑/点遮罩/返回键关闭时传入 false, 此时应触发 dismiss 流程.
-        onDismiss = { visible ->
-            if (!visible) {
-                dismiss()
-            }
-        },
-        dragHandle = {},
-        sheetContent = {
-            CommentsSheetContent(
-                component = component,
-                onRequestClose = dismiss,
-            )
-        },
-    )
 }
 
 // ──────────────────────────────────────────────────────────────

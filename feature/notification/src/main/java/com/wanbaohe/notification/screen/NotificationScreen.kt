@@ -137,7 +137,7 @@ fun NotificationScreen(component: NotificationComponent) {
     commentsSlot.child?.instance?.let { child ->
         CommentsHost(
             component = child.component,
-            onDismissed = component::dismissComments,
+            onDismissed = { component.dismissComments(child.component) },
         )
     }
 }

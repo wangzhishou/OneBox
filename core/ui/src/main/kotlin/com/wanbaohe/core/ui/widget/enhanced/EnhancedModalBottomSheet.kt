@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +66,6 @@ import com.wanbaohe.core.ui.widget.modifier.only
 import com.t8rin.modalsheet.ModalBottomSheetValue
 import com.t8rin.modalsheet.ModalSheet
 import com.t8rin.modalsheet.rememberModalBottomSheetState
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun EnhancedModalBottomSheet(
@@ -75,6 +74,7 @@ fun EnhancedModalBottomSheet(
     dragHandle: @Composable ColumnScope.() -> Unit = { EnhancedModalSheetDragHandle() },
     visible: Boolean,
     onDismiss: (Boolean) -> Unit,
+    onHidden: (() -> Unit)? = null,
     sheetContent: @Composable ColumnScope.() -> Unit,
 ) {
     EnhancedModalSheetImpl(
@@ -83,6 +83,7 @@ fun EnhancedModalBottomSheet(
         dragHandle = dragHandle,
         visible = visible,
         onVisibleChange = onDismiss,
+        onHidden = onHidden,
         content = sheetContent
     )
 }
@@ -334,6 +335,7 @@ fun EnhancedModalBottomSheet(
 private fun EnhancedModalSheetImpl(
     visible: Boolean,
     onVisibleChange: (Boolean) -> Unit,
+    onHidden: (() -> Unit)? = null,
     enableGlass: Boolean = true,
     modifier: Modifier = Modifier,
     dragHandle: @Composable ColumnScope.() -> Unit = { EnhancedModalSheetDragHandle() },
@@ -384,9 +386,19 @@ private fun EnhancedModalSheetImpl(
         },
     )
     var isAnimating by remember { mutableStateOf(false) }
+    // 标记是否至少启动过一次 show(): 用来区分「首次入场尚未开始展开」与「用户点遮罩/下滑收起完成」,
+    // 从而无需靠 delay(600ms) 猜测首帧展开时机.
+    var hasAttemptedShow by remember { mutableStateOf(false) }
+    var hasNotifiedHidden by remember { mutableStateOf(false) }
+    val currentOnVisibleChange by rememberUpdatedState(onVisibleChange)
+    val currentOnHidden by rememberUpdatedState(onHidden)
 
     LaunchedEffect(visible, cancelable, dragToDismissEnabled) {
         internalCancelable.value = !visible || (cancelable && dragToDismissEnabled)
+        if (visible) {
+            hasAttemptedShow = true
+            hasNotifiedHidden = false
+        }
         isAnimating = true
         try {
             if (visible) sheetState.show() else sheetState.hide()
@@ -395,12 +407,27 @@ private fun EnhancedModalSheetImpl(
         }
     }
 
-    LaunchedEffect(sheetState.currentValue, sheetState.targetValue, sheetState.progress) {
-        delay(600.milliseconds)
-        if (sheetState.progress == 1f && sheetState.currentValue == sheetState.targetValue) {
-            val newVisible = sheetState.isVisible
-            if (newVisible != visible) {
-                onVisibleChange(newVisible)
+    LaunchedEffect(
+        visible,
+        isAnimating,
+        hasAttemptedShow,
+        sheetState.currentValue,
+        sheetState.targetValue,
+        sheetState.progress,
+        sheetState.isAnimationRunning,
+    ) {
+        val settled = sheetState.progress == 1f &&
+            sheetState.currentValue == sheetState.targetValue &&
+            !sheetState.isAnimationRunning
+        if (!settled || isAnimating) return@LaunchedEffect
+
+        if (!sheetState.isVisible && hasAttemptedShow) {
+            if (visible) {
+                // 用户点遮罩或下拉收起完成后立即同步 visible=false, 消除 600ms 状态脱节窗口.
+                currentOnVisibleChange(false)
+            } else if (!hasNotifiedHidden) {
+                hasNotifiedHidden = true
+                currentOnHidden?.invoke()
             }
         }
     }

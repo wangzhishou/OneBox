@@ -243,7 +243,7 @@ fun SearchResults(
     commentsSlot.child?.instance?.let { child ->
         CommentsHost(
             component = child.component,
-            onDismissed = itemListComponent::dismissComments,
+            onDismissed = { itemListComponent.dismissComments(child.component) },
         )
     }
 }

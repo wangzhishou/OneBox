@@ -204,7 +204,10 @@ class NotificationComponent @AssistedInject internal constructor(
         )
     }
 
-    fun dismissComments() {
+    fun dismissComments(component: CommentsComponent? = null) {
+        if (component != null && commentsSlot.value.child?.instance?.component !== component) {
+            return
+        }
         commentsNavigation.dismiss()
     }
 
