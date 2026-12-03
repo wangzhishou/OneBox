@@ -6,15 +6,15 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.textcard.data.render
@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import com.shifenmiao.model.editor.LayerTransform
+import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.wanbaohe.core.ui.widget.editor.drawEditorShape
 import com.wanbaohe.core.ui.widget.editor.renderEditorStrokesBitmap
@@ -36,7 +37,10 @@ import com.wanbaohe.core.ui.widget.modifier.PointData
 import com.wanbaohe.core.ui.widget.modifier.drawMeshGradient
 import com.wanbaohe.textcard.domain.TextCardExportRenderer
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
+import com.wanbaohe.textcard.domain.model.CanvasSpec
+import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.ElementTransform
+import com.wanbaohe.textcard.domain.model.LongImageMode
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardAnnotation
 import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
@@ -45,28 +49,51 @@ import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
 import com.wanbaohe.textcard.domain.render.toPointPairs
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 class AndroidTextCardExportRenderer @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val imageGetter: ImageGetter<Bitmap>,
+    private val dispatchersHolder: DispatchersHolder,
 ) : TextCardExportRenderer {
 
-    override suspend fun render(state: TextCardRenderState): Bitmap {
-        val width = state.canvas.width
-        val height = state.canvas.height
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(CardLayout.CARD_BASE_COLOR.toInt())
-        if (state.backgroundVisible) drawBackground(canvas, state, width, height)
-        state.textBlocks.forEach { block -> drawTextBlock(canvas, block, width, height) }
-        state.annotations.forEach { annotation -> drawAnnotation(canvas, annotation, width, height) }
-        return bitmap
+    override suspend fun render(state: TextCardRenderState): Bitmap = renderScaled(state, 1f)
+
+    override suspend fun renderThumbnail(state: TextCardRenderState, maxSide: Int): Bitmap {
+        val longest = maxOf(state.canvas.width, state.canvas.height).coerceAtLeast(1)
+        val scale = (maxSide.coerceAtLeast(1).toFloat() / longest).coerceAtMost(1f)
+        return renderScaled(state, scale)
     }
 
-    private fun drawBackground(
+    private suspend fun renderScaled(
+        state: TextCardRenderState,
+        scale: Float,
+    ): Bitmap = withContext(dispatchersHolder.defaultDispatcher) {
+        val width = (state.canvas.width * scale).roundToInt().coerceAtLeast(1)
+        val height = (state.canvas.height * scale).roundToInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(CardLayout.CARD_BASE_COLOR.toInt())
+            val outputState = state.copy(canvas = CanvasSpec.Custom(width, height))
+            if (state.backgroundVisible) drawBackground(canvas, outputState, width, height)
+            outputState.textBlocks.forEach { block ->
+                drawTextBlock(canvas, block, width, height, outputState.background.contentInsets)
+            }
+            outputState.annotations.forEach { annotation ->
+                drawAnnotation(canvas, annotation, width, height)
+            }
+            bitmap
+        } catch (failure: Throwable) {
+            bitmap.recycle()
+            throw failure
+        }
+    }
+
+    private suspend fun drawBackground(
         canvas: Canvas,
         state: TextCardRenderState,
         width: Int,
@@ -74,19 +101,31 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
     ) {
         val alpha = (state.backgroundOpacity.coerceIn(0f, 1f) * 255).toInt()
         if (alpha == 0) return
-        canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), alpha)
+        val checkpoint = canvas.saveLayerAlpha(
+            0f,
+            0f,
+            width.toFloat(),
+            height.toFloat(),
+            alpha,
+        )
         when (val background = state.background) {
             BackgroundSpec.None -> Unit
             is BackgroundSpec.Paper -> PaperTexturePainter.draw(
                 canvas = canvas,
                 kind = background.kind,
                 width = width.toFloat(),
-                height = height.toFloat()
+                height = height.toFloat(),
             )
             is BackgroundSpec.Gradient -> drawGradient(canvas, background, width, height)
             is BackgroundSpec.Image -> drawImageBackground(canvas, background, width, height)
+            is BackgroundSpec.Stationery -> drawStationeryBackground(
+                canvas,
+                background,
+                width,
+                height,
+            )
         }
-        canvas.restore()
+        canvas.restoreToCount(checkpoint)
     }
 
     private fun drawGradient(
@@ -96,36 +135,34 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         height: Int,
     ) {
         val imageBitmap = ImageBitmap(width, height)
-        val composeCanvas = androidx.compose.ui.graphics.Canvas(imageBitmap)
-        composeCanvas.drawMeshGradient(
-            pointData = PointData(
-                points = gradient.toPointPairs(),
-                stepsX = MESH_RESOLUTION,
-                stepsY = MESH_RESOLUTION
-            ),
-            size = Size(width.toFloat(), height.toFloat()),
-            alpha = 1f
-        )
-        canvas.drawBitmap(
-            imageBitmap.asAndroidBitmap(),
-            0f,
-            0f,
-            Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        )
+        val androidBitmap = imageBitmap.asAndroidBitmap()
+        try {
+            val composeCanvas = androidx.compose.ui.graphics.Canvas(imageBitmap)
+            composeCanvas.drawMeshGradient(
+                pointData = PointData(
+                    points = gradient.toPointPairs(),
+                    stepsX = MESH_RESOLUTION,
+                    stepsY = MESH_RESOLUTION,
+                ),
+                size = Size(width.toFloat(), height.toFloat()),
+                alpha = 1f,
+            )
+            canvas.drawBitmap(androidBitmap, 0f, 0f, BitmapPaint)
+        } finally {
+            androidBitmap.recycle()
+        }
     }
 
-    private fun drawImageBackground(
+    private suspend fun drawImageBackground(
         canvas: Canvas,
         image: BackgroundSpec.Image,
         width: Int,
         height: Int,
     ) {
-        val source = runBlocking {
-            imageGetter.getImage(data = image.uri, size = maxOf(width, height))
-        } ?: return
+        val source = imageGetter.getImage(data = image.uri, size = maxOf(width, height)) ?: return
         val scale = maxOf(
             width.toFloat() / source.width,
-            height.toFloat() / source.height
+            height.toFloat() / source.height,
         ) * CardLayout.BACKGROUND_IMAGE_OVERSCAN
         val drawWidth = source.width * scale
         val drawHeight = source.height * scale
@@ -135,9 +172,50 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
             (width - drawWidth) / 2f + shiftX,
             (height - drawHeight) / 2f + shiftY,
             (width + drawWidth) / 2f + shiftX,
-            (height + drawHeight) / 2f + shiftY
+            (height + drawHeight) / 2f + shiftY,
         )
-        canvas.drawBitmap(source, null, dest, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        canvas.drawBitmap(source, null, dest, BitmapPaint)
+    }
+
+    private suspend fun drawStationeryBackground(
+        canvas: Canvas,
+        stationery: BackgroundSpec.Stationery,
+        width: Int,
+        height: Int,
+    ) {
+        val source = imageGetter.getImage(
+            data = stationery.localPath ?: stationery.imageUrl,
+            size = maxOf(width, height),
+        ) ?: return
+        if (stationery.longImageMode == LongImageMode.Tile) {
+            val scale = width.toFloat() / source.width
+            val tileHeight = source.height * scale
+            var top = 0f
+            while (top < height) {
+                canvas.drawBitmap(
+                    source,
+                    null,
+                    RectF(0f, top, width.toFloat(), top + tileHeight),
+                    BitmapPaint,
+                )
+                top += tileHeight
+            }
+            return
+        }
+        val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
+        val drawWidth = source.width * scale
+        val drawHeight = source.height * scale
+        canvas.drawBitmap(
+            source,
+            null,
+            RectF(
+                (width - drawWidth) / 2f,
+                (height - drawHeight) / 2f,
+                (width + drawWidth) / 2f,
+                (height + drawHeight) / 2f,
+            ),
+            BitmapPaint,
+        )
     }
 
     private fun drawTextBlock(
@@ -145,11 +223,12 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         block: TextBlock,
         width: Int,
         height: Int,
+        insets: ContentInsets,
     ) {
         if (block.content.isBlank()) return
-        val padding = width * CardLayout.CONTENT_PADDING_RATIO
+        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f)
         val maxContentWidth = (width * block.widthRatio).toInt().coerceAtLeast(1)
-        val left = padding + block.offsetX * width
+        val left = leftInset + block.offsetX * width
         val top = width * block.baseTopRatio + block.offsetY * height
         val paint = block.createTextPaint(width)
         var layoutWidthUsed = maxContentWidth
@@ -179,7 +258,7 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
                     layout.getLineTop(line).toFloat(),
                     layout.getLineRight(line),
                     layout.getLineBottom(line).toFloat(),
-                    bgPaint
+                    bgPaint,
                 )
             }
         }
@@ -209,56 +288,61 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
             0f,
             width.toFloat(),
             height.toFloat(),
-            (annotation.transform.alpha.coerceIn(0f, 1f) * 255).toInt()
+            (annotation.transform.alpha.coerceIn(0f, 1f) * 255).toInt(),
         )
         canvas.applyAnnotationTransform(annotation.transform, width, height)
         when (val type = annotation.type) {
-            is TextCardAnnotationType.Text -> {
-                val block = type.block
-                val contentWidth = width * block.widthRatio
-                val layoutWidth = contentWidth.toInt().coerceAtLeast(1)
-                val layout = block.createTextLayout(width, layoutWidth)
-                canvas.translate(-contentWidth / 2f, -layout.height / 2f)
-                if (block.backgroundColor != 0L) {
-                    val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = block.backgroundColor.toInt()
-                    }
-                    for (line in 0 until layout.lineCount) {
-                        canvas.drawRect(
-                            layout.getLineLeft(line),
-                            layout.getLineTop(line).toFloat(),
-                            layout.getLineRight(line),
-                            layout.getLineBottom(line).toFloat(),
-                            backgroundPaint,
-                        )
-                    }
-                }
-                if (block.outlineWidthRatio > 0f) {
-                    val outlinePaint = TextPaint(layout.paint).apply {
-                        color = block.outlineColor.toInt()
-                        style = Paint.Style.STROKE
-                        strokeWidth = block.outlineWidthRatio * width
-                        strokeJoin = Paint.Join.ROUND
-                        strokeCap = Paint.Cap.ROUND
-                    }
-                    block.createTextLayout(width, layoutWidth, outlinePaint).draw(canvas)
-                }
-                layout.draw(canvas)
-            }
+            is TextCardAnnotationType.Text -> drawTextAnnotation(canvas, type.block, width)
             is TextCardAnnotationType.Draw -> {
                 val layerBitmap = renderEditorStrokesBitmap(type.strokes, width, height)
-                canvas.drawBitmap(
-                    layerBitmap,
-                    null,
-                    RectF(-width / 2f, -height / 2f, width / 2f, height / 2f),
-                    Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-                )
+                try {
+                    canvas.drawBitmap(
+                        layerBitmap,
+                        null,
+                        RectF(-width / 2f, -height / 2f, width / 2f, height / 2f),
+                        BitmapPaint,
+                    )
+                } finally {
+                    layerBitmap.recycle()
+                }
             }
             is TextCardAnnotationType.Shape -> {
                 drawEditorShape(canvas, type.spec, width.toFloat(), height.toFloat())
             }
         }
         canvas.restoreToCount(checkpoint)
+    }
+
+    private fun drawTextAnnotation(canvas: Canvas, block: TextBlock, width: Int) {
+        val contentWidth = width * block.widthRatio
+        val layoutWidth = contentWidth.toInt().coerceAtLeast(1)
+        val layout = block.createTextLayout(width, layoutWidth)
+        canvas.translate(-contentWidth / 2f, -layout.height / 2f)
+        if (block.backgroundColor != 0L) {
+            val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = block.backgroundColor.toInt()
+            }
+            for (line in 0 until layout.lineCount) {
+                canvas.drawRect(
+                    layout.getLineLeft(line),
+                    layout.getLineTop(line).toFloat(),
+                    layout.getLineRight(line),
+                    layout.getLineBottom(line).toFloat(),
+                    backgroundPaint,
+                )
+            }
+        }
+        if (block.outlineWidthRatio > 0f) {
+            val outlinePaint = TextPaint(layout.paint).apply {
+                color = block.outlineColor.toInt()
+                style = Paint.Style.STROKE
+                strokeWidth = block.outlineWidthRatio * width
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
+            }
+            block.createTextLayout(width, layoutWidth, outlinePaint).draw(canvas)
+        }
+        layout.draw(canvas)
     }
 
     private fun Canvas.applyAnnotationTransform(
@@ -285,5 +369,9 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         if (transform.rotation != 0f) rotate(transform.rotation)
         if (transform.scale != 1f) scale(transform.scale, transform.scale)
         translate(-centerX, -centerY)
+    }
+
+    private companion object {
+        val BitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     }
 }

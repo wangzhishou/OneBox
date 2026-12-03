@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">I-edit ang Teksto</string>
     <string name="textcard_edit_title_hint">Pamagat</string>
     <string name="textcard_edit_body_hint">Nilalaman</string>
-    <string name="textcard_default_title">Bawat araw\nay bagong simula</string>
-    <string name="textcard_default_body">Mabuhay sa kasalukuyan,\nramdam ang ganda sa paligid,\nat gantimpalahan ka ng buhay nang dahan-dahan.</string>
     <string name="textcard_save_failed">Nabigo ang pag-save</string>
     <string name="textcard_add_image_layer">Bumuo ng Larawan (AI)</string>
     <string name="textcard_generate_image_hint">Ilarawan ang larawan, hal. pusang nag-gitara sa buwan</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">Pumili muna ng text block</string>
     <string name="textcard_text_size_decrease">Paliitin ang teksto</string>
     <string name="textcard_text_size_increase">Palakihin ang teksto</string>
-    <string name="textcard_home_hint">Gawing magagandang card ang iyong teksto</string>
-    <string name="textcard_home_subtitle">Maglagay muna ng content. Awtomatiko ang layout at pagination.</string>
     <string name="textcard_home_input_hint">Mag-paste o maglagay ng quote, excerpt, anunsyo, o mahabang artikulo…</string>
-    <string name="textcard_create">Gumawa ng card</string>
     <string name="textcard_recent_projects">Mga kamakailang proyekto</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d pahina · %2$s</item>
@@ -138,7 +133,6 @@
     <string name="textcard_delete_project">Burahin ang proyekto</string>
     <string name="textcard_delete_project_hint">Burahin ang “%1$s”? Hindi na ito maibabalik.</string>
     <string name="textcard_custom_size_hint">256–4096 px bawat dimensyon. Ipapakita ang aktwal na laki bago i-export.</string>
-    <string name="textcard_templates">Mga template</string>
     <string name="textcard_template_quote">Fresh na quote</string>
     <string name="textcard_template_quote_desc">Soft gradient para sa mga quote at maiikling note</string>
     <string name="textcard_template_notes">Mga notang may guhit</string>
@@ -184,8 +178,6 @@
     <string name="textcard_canvas_screen">Screen</string>
     <string name="textcard_canvas_screen_desc">Full-screen 9:16 canvas</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Aking naka-save na estilo ng teksto at background</string>
-    <string name="textcard_delete_template">Tanggalin ang template</string>
     <string name="textcard_duplicate_project">Kopyahin ang proyekto</string>
     <string name="textcard_export_again">I-export muli</string>
     <string name="textcard_export_all_pages">Lahat ng page</string>
@@ -205,8 +197,6 @@
     <string name="textcard_share_failed">Nabigong ibahagi</string>
     <string name="textcard_share_images">I-share ang mga larawan</string>
     <string name="textcard_template_name">Pangalan ng template</string>
-    <string name="textcard_template_saved">Nai-save ang template</string>
-    <string name="textcard_try_sample">Halimbawa</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Kapag may mga anotasyon sa loob ng pahina, ang mahabang larawan ay pinagsasama ayon sa resulta ng pag-pahina, pinapanatili ang posisyon ng mga anotasyon.</string>
@@ -252,4 +242,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Istilo</string>
     <string name="textcard_tab_effects">Mga Effect</string>
+    <string name="textcard_canvas_follow_stationery">Sundan ang papel</string>
+    <string name="textcard_canvas_follow_stationery_desc">Gamitin ang orihinal na laki ng napiling papel</string>
+    <string name="textcard_category_all">Lahat</string>
+    <string name="textcard_basic_papers">Mga pangunahing papel</string>
+    <string name="textcard_gallery_image">Larawan mula sa gallery</string>
+    <string name="textcard_stationery_download_failed">Hindi na-download ang papel. Suriin ang koneksyon at subukang muli.</string>
 </resources>

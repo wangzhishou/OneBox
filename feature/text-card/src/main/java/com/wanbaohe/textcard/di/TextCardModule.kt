@@ -21,14 +21,12 @@ package com.wanbaohe.textcard.di
 
 import com.wanbaohe.textcard.data.canvas.PrefsCustomCanvasStore
 import com.wanbaohe.textcard.data.export.AndroidTextCardExportService
-import com.wanbaohe.textcard.data.paper.RemotePaperRepository
+import com.wanbaohe.textcard.data.paper.StationeryRepository
 import com.wanbaohe.textcard.data.project.AndroidTextCardProjectStore
 import com.wanbaohe.textcard.data.render.AndroidTextCardExportRenderer
 import com.wanbaohe.textcard.data.render.AndroidTextCardLayoutEngine
-import com.wanbaohe.textcard.data.template.PrefsCustomTextCardTemplateStore
 import com.wanbaohe.textcard.data.textimport.AndroidTextCardImportService
 import com.wanbaohe.textcard.domain.CustomCanvasStore
-import com.wanbaohe.textcard.domain.CustomTextCardTemplateStore
 import com.wanbaohe.textcard.domain.TextCardImportService
 import com.wanbaohe.textcard.domain.TextCardExportRenderer
 import com.wanbaohe.textcard.domain.TextCardExportService
@@ -51,18 +49,13 @@ internal interface TextCardModule {
 
     @Binds
     fun paperRepository(
-        impl: RemotePaperRepository
+        impl: StationeryRepository
     ): TextCardPaperRepository
 
     @Binds
     fun customCanvasStore(
         impl: PrefsCustomCanvasStore
     ): CustomCanvasStore
-
-    @Binds
-    fun customTemplateStore(
-        impl: PrefsCustomTextCardTemplateStore
-    ): CustomTextCardTemplateStore
 
     @Binds
     fun importService(

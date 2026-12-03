@@ -29,4 +29,6 @@ import com.wanbaohe.textcard.domain.model.TextCardRenderState
 interface TextCardExportRenderer {
 
     suspend fun render(state: TextCardRenderState): Bitmap
+
+    suspend fun renderThumbnail(state: TextCardRenderState, maxSide: Int = 640): Bitmap
 }

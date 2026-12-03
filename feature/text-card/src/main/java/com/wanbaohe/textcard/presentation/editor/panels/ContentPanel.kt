@@ -20,6 +20,7 @@
 package com.wanbaohe.textcard.presentation.editor.panels
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,8 +58,9 @@ import com.wanbaohe.textcard.domain.model.manualPageBreaks
 @Composable
 fun ContentPanel(
     states: Map<TextCardRole, TextFieldState>,
-    selectedRole: TextCardRole?,
     onFocusRole: (TextCardRole) -> Unit,
+    onPaste: () -> Unit,
+    onImport: () -> Unit,
 ) {
     val role = TextCardRole.Body
     val state = states.getValue(role)
@@ -72,24 +74,48 @@ fun ContentPanel(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        BasicTextField(
-            state = state,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 84.dp, max = 148.dp)
-                .onFocusChanged { focus ->
-                    if (focus.hasFocus) onFocusRole(role)
-                }
                 .glassBackground(
                     style = GlassStyle.Thin,
                     shape = ShapeDefaults.default
                 )
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-        )
+        ) {
+            if (state.text.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.textcard_home_input_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            }
+            BasicTextField(
+                state = state,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { focus ->
+                        if (focus.hasFocus) onFocusRole(role)
+                    }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            TextButton(onClick = onPaste) {
+                Text(stringResource(R.string.textcard_paste_clipboard))
+            }
+            TextButton(onClick = onImport) {
+                Text(stringResource(R.string.textcard_import_text))
+            }
+        }
         state.text.toString().manualPageBreaks().forEachIndexed { index, pageBreak ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,

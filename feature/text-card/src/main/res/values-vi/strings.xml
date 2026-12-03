@@ -86,8 +86,6 @@
     <string name="textcard_edit_text_title">Chỉnh sửa văn bản</string>
     <string name="textcard_edit_title_hint">Tiêu đề</string>
     <string name="textcard_edit_body_hint">Nội dung</string>
-    <string name="textcard_default_title">Mỗi ngày,\nđều là khởi đầu mới</string>
-    <string name="textcard_default_body">Không nuối tiếc quá khứ, không sợ hãi tương lai,\ncảm nhận vẻ đẹp hiện tại bằng trái tim,\ncuộc sống sẽ đáp lại bạn bằng sự dịu dàng và bất ngờ.</string>
     <string name="textcard_save_failed">Lưu thất bại</string>
     <string name="textcard_add_image_layer">AI tạo ảnh</string>
     <string name="textcard_generate_image_hint">Mô tả ảnh muốn tạo, ví dụ: một con mèo chơi guitar trên mặt trăng</string>
@@ -126,10 +124,7 @@
     <string name="textcard_select_text_first">Hãy chọn khối văn bản trước</string>
     <string name="textcard_text_size_decrease">Giảm cỡ chữ</string>
     <string name="textcard_text_size_increase">Tăng cỡ chữ</string>
-    <string name="textcard_home_hint">Biến văn bản thành những tấm thẻ đẹp</string>
-    <string name="textcard_home_subtitle">Nhập nội dung trước, bố cục và phân trang sẽ tự động hoàn tất.</string>
     <string name="textcard_home_input_hint">Dán hoặc nhập trích dẫn, đoạn sách, thông báo hay bài viết dài…</string>
-    <string name="textcard_create">Tạo thẻ</string>
     <string name="textcard_recent_projects">Dự án gần đây</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d trang · %2$s</item>
@@ -139,7 +134,6 @@
     <string name="textcard_delete_project">Xóa dự án</string>
     <string name="textcard_delete_project_hint">Bạn có chắc muốn xóa “%1$s”? Không thể hoàn tác thao tác này.</string>
     <string name="textcard_custom_size_hint">Mỗi cạnh hỗ trợ 256–4096 px. Kích thước thực tế sẽ hiển thị trước khi xuất.</string>
-    <string name="textcard_templates">Mẫu</string>
     <string name="textcard_template_quote">Trích dẫn tươi mới</string>
     <string name="textcard_template_quote_desc">Chuyển sắc nhẹ nhàng cho trích dẫn và ghi chú ngắn</string>
     <string name="textcard_template_notes">Ghi chú kẻ ngang</string>
@@ -185,8 +179,6 @@
     <string name="textcard_canvas_screen">Màn hình</string>
     <string name="textcard_canvas_screen_desc">Khung vẽ toàn màn hình 9:16</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Kiểu văn bản và nền tôi đã lưu</string>
-    <string name="textcard_delete_template">Xóa mẫu</string>
     <string name="textcard_duplicate_project">Nhân bản dự án</string>
     <string name="textcard_export_again">Xuất lại</string>
     <string name="textcard_export_all_pages">Tất cả trang</string>
@@ -206,8 +198,6 @@
     <string name="textcard_share_failed">Chia sẻ thất bại</string>
     <string name="textcard_share_images">Chia sẻ hình ảnh</string>
     <string name="textcard_template_name">Tên mẫu</string>
-    <string name="textcard_template_saved">Đã lưu mẫu</string>
-    <string name="textcard_try_sample">Ví dụ</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">Khi có chú thích trong trang, ảnh dài được ghép theo kết quả phân trang, giữ nguyên vị trí chú thích.</string>
@@ -253,4 +243,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Kiểu</string>
     <string name="textcard_tab_effects">Hiệu ứng</string>
+    <string name="textcard_canvas_follow_stationery">Theo khổ giấy</string>
+    <string name="textcard_canvas_follow_stationery_desc">Dùng kích thước gốc của giấy đã chọn</string>
+    <string name="textcard_category_all">Tất cả</string>
+    <string name="textcard_basic_papers">Giấy cơ bản</string>
+    <string name="textcard_gallery_image">Ảnh thư viện</string>
+    <string name="textcard_stationery_download_failed">Không thể tải giấy xuống. Kiểm tra kết nối rồi thử lại.</string>
 </resources>

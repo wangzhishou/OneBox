@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">Редактировать текст</string>
     <string name="textcard_edit_title_hint">Заголовок</string>
     <string name="textcard_edit_body_hint">Основной текст</string>
-    <string name="textcard_default_title">Каждый день —\nэто новое начало</string>
-    <string name="textcard_default_body">Живи настоящим,\nчувствуй красоту вокруг,\nи жизнь ответит тебе добром.</string>
     <string name="textcard_save_failed">Не удалось сохранить</string>
     <string name="textcard_add_image_layer">Создать изображение (ИИ)</string>
     <string name="textcard_generate_image_hint">Опишите изображение, например кот, играющий на гитаре на Луне</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">Сначала выберите текстовый блок</string>
     <string name="textcard_text_size_decrease">Уменьшить размер текста</string>
     <string name="textcard_text_size_increase">Увеличить размер текста</string>
-    <string name="textcard_home_hint">Создавайте красивые карточки из текста</string>
-    <string name="textcard_home_subtitle">Сначала введите текст. Вёрстка и разбивка на страницы выполняются автоматически.</string>
     <string name="textcard_home_input_hint">Вставьте или введите цитату, отрывок из книги, объявление или длинную статью…</string>
-    <string name="textcard_create">Создать карточку</string>
     <string name="textcard_recent_projects">Недавние проекты</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d стр. · %2$s</item>
@@ -140,7 +135,6 @@
     <string name="textcard_delete_project">Удалить проект</string>
     <string name="textcard_delete_project_hint">Удалить «%1$s»? Это действие нельзя отменить.</string>
     <string name="textcard_custom_size_hint">Каждая сторона: 256–4096 px. Фактический размер будет показан перед экспортом.</string>
-    <string name="textcard_templates">Шаблоны</string>
     <string name="textcard_template_quote">Лёгкая цитата</string>
     <string name="textcard_template_quote_desc">Нежный градиент для цитат и коротких заметок</string>
     <string name="textcard_template_notes">Заметки в линейку</string>
@@ -186,8 +180,6 @@
     <string name="textcard_canvas_screen">Экран</string>
     <string name="textcard_canvas_screen_desc">Полноэкранный холст 9:16</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">Мой сохранённый стиль текста и фона</string>
-    <string name="textcard_delete_template">Удалить шаблон</string>
     <string name="textcard_duplicate_project">Дублировать проект</string>
     <string name="textcard_export_again">Экспортировать снова</string>
     <string name="textcard_export_all_pages">Все страницы</string>
@@ -207,8 +199,6 @@
     <string name="textcard_share_failed">Не удалось поделиться</string>
     <string name="textcard_share_images">Поделиться изображениями</string>
     <string name="textcard_template_name">Название шаблона</string>
-    <string name="textcard_template_saved">Шаблон сохранён</string>
-    <string name="textcard_try_sample">Пример</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">При наличии встроенных пометок длинное изображение собирается по результатам разбиения на страницы с сохранением позиций пометок.</string>
@@ -254,4 +244,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Стиль</string>
     <string name="textcard_tab_effects">Эффекты</string>
+    <string name="textcard_canvas_follow_stationery">По размеру бумаги</string>
+    <string name="textcard_canvas_follow_stationery_desc">Использовать исходный размер выбранной бумаги</string>
+    <string name="textcard_category_all">Все</string>
+    <string name="textcard_basic_papers">Базовая бумага</string>
+    <string name="textcard_gallery_image">Изображение из галереи</string>
+    <string name="textcard_stationery_download_failed">Не удалось загрузить бумагу. Проверьте соединение и повторите попытку.</string>
 </resources>

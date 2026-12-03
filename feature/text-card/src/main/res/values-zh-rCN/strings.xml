@@ -90,8 +90,6 @@
     <string name="textcard_edit_text_title">编辑文字</string>
     <string name="textcard_edit_title_hint">标题</string>
     <string name="textcard_edit_body_hint">正文</string>
-    <string name="textcard_default_title">每一天，\n都是新的开始</string>
-    <string name="textcard_default_body">不念过去，不畏将来，\n用心感受当下的美好，\n生活会回馈给你温柔与惊喜。</string>
     <string name="textcard_save_failed">保存失败</string>
     <string name="textcard_add_image_layer">AI 生成图片</string>
     <string name="textcard_generate_image_hint">描述想要生成的图片,如:一只在月球上弹吉他的猫</string>
@@ -125,10 +123,7 @@
     <string name="textcard_select_text_first">请先选中文字</string>
     <string name="textcard_text_size_decrease">减小字号</string>
     <string name="textcard_text_size_increase">增大字号</string>
-    <string name="textcard_home_hint">把一段文字变成好看的卡片</string>
-    <string name="textcard_home_subtitle">先输入内容，自动完成排版与分页</string>
     <string name="textcard_home_input_hint">粘贴或输入语录、书摘、公告或长文章…</string>
-    <string name="textcard_create">生成卡片</string>
     <string name="textcard_recent_projects">最近作品</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d 页 · %2$s</item>
@@ -138,7 +133,6 @@
     <string name="textcard_delete_project">删除作品</string>
     <string name="textcard_delete_project_hint">确定删除“%1$s”吗？此操作无法撤销。</string>
     <string name="textcard_custom_size_hint">单边支持 256–4096 px，导出前会显示实际尺寸。</string>
-    <string name="textcard_templates">模板</string>
     <string name="textcard_template_quote">清新语录</string>
     <string name="textcard_template_quote_desc">柔和渐变，适合语录与短句</string>
     <string name="textcard_template_notes">横线笔记</string>
@@ -180,7 +174,6 @@
     <string name="textcard_export_pages_success">已保存 %1$d 页到 OneBox 文件夹</string>
     <string name="textcard_export_partial_failure">%1$d 页导出失败</string>
     <string name="textcard_layout_error">当前画布无法容纳文字样式，请调整画布尺寸或文字大小。</string>
-    <string name="textcard_try_sample">示例</string>
     <string name="textcard_paste_clipboard">粘贴</string>
     <string name="textcard_import_text">导入</string>
     <string name="textcard_hide_options">收起</string>
@@ -207,9 +200,6 @@
     <string name="textcard_export_again">再次导出</string>
     <string name="textcard_save_as_template">保存当前样式为我的模板</string>
     <string name="textcard_template_name">模板名称</string>
-    <string name="textcard_custom_template_desc">我保存的文字与背景样式</string>
-    <string name="textcard_template_saved">模板已保存</string>
-    <string name="textcard_delete_template">删除模板</string>
     <string name="textcard_more_actions">更多操作</string>
     <string name="textcard_scale_text">缩放标注</string>
     <string name="textcard_rotate_text">旋转标注</string>
@@ -248,4 +238,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">样式</string>
     <string name="textcard_tab_effects">特效</string>
+    <string name="textcard_canvas_follow_stationery">跟随信纸</string>
+    <string name="textcard_canvas_follow_stationery_desc">使用当前信纸的原生尺寸</string>
+    <string name="textcard_category_all">全部</string>
+    <string name="textcard_basic_papers">基础纸张</string>
+    <string name="textcard_gallery_image">相册图</string>
+    <string name="textcard_stationery_download_failed">信纸下载失败，请检查网络后重试</string>
 </resources>

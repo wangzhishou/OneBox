@@ -90,8 +90,6 @@
     <string name="textcard_edit_text_title">Edit Text</string>
     <string name="textcard_edit_title_hint">Title</string>
     <string name="textcard_edit_body_hint">Body</string>
-    <string name="textcard_default_title">Every day\nis a new beginning</string>
-    <string name="textcard_default_body">Live in the moment,\nfeel the beauty around you,\nand life will reward you gently.</string>
     <string name="textcard_save_failed">Save failed</string>
     <string name="textcard_add_image_layer">Generate Image (AI)</string>
     <string name="textcard_generate_image_hint">Describe the image, e.g. a cat playing guitar on the moon</string>
@@ -125,10 +123,7 @@
     <string name="textcard_select_text_first">Select a text block first</string>
     <string name="textcard_text_size_decrease">Decrease text size</string>
     <string name="textcard_text_size_increase">Increase text size</string>
-    <string name="textcard_home_hint">Turn text into beautiful cards</string>
-    <string name="textcard_home_subtitle">Enter your text first. Layout and pagination are automatic.</string>
     <string name="textcard_home_input_hint">Paste or enter a quote, excerpt, announcement, or long article…</string>
-    <string name="textcard_create">Create card</string>
     <string name="textcard_recent_projects">Recent projects</string>
     <plurals name="textcard_project_meta">
         <item quantity="one">%1$d page · %2$s</item>
@@ -139,7 +134,6 @@
     <string name="textcard_delete_project">Delete project</string>
     <string name="textcard_delete_project_hint">Delete “%1$s”? This cannot be undone.</string>
     <string name="textcard_custom_size_hint">Use 256–4096 px per side. Review the actual size before export.</string>
-    <string name="textcard_templates">Templates</string>
     <string name="textcard_template_quote">Fresh quote</string>
     <string name="textcard_template_quote_desc">Soft gradient for quotes and short notes</string>
     <string name="textcard_template_notes">Lined notes</string>
@@ -181,7 +175,6 @@
     <string name="textcard_export_pages_success">%1$d pages saved to the OneBox folder</string>
     <string name="textcard_export_partial_failure">%1$d page(s) failed to export</string>
     <string name="textcard_layout_error">This canvas cannot fit the current text style. Adjust the canvas or text size.</string>
-    <string name="textcard_try_sample">Sample</string>
     <string name="textcard_paste_clipboard">Paste</string>
     <string name="textcard_import_text">Import</string>
     <string name="textcard_hide_options">Hide</string>
@@ -208,9 +201,6 @@
     <string name="textcard_export_again">Export again</string>
     <string name="textcard_save_as_template">Save current style as my template</string>
     <string name="textcard_template_name">Template name</string>
-    <string name="textcard_custom_template_desc">My saved text and background style</string>
-    <string name="textcard_template_saved">Template saved</string>
-    <string name="textcard_delete_template">Delete template</string>
     <string name="textcard_more_actions">More actions</string>
     <string name="textcard_scale_text">Scale annotation</string>
     <string name="textcard_rotate_text">Rotate annotation</string>
@@ -249,4 +239,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">Style</string>
     <string name="textcard_tab_effects">Effects</string>
+    <string name="textcard_canvas_follow_stationery">Follow stationery</string>
+    <string name="textcard_canvas_follow_stationery_desc">Use the selected stationery’s original size</string>
+    <string name="textcard_category_all">All</string>
+    <string name="textcard_basic_papers">Basic papers</string>
+    <string name="textcard_gallery_image">Gallery image</string>
+    <string name="textcard_stationery_download_failed">Stationery download failed. Check your connection and try again.</string>
 </resources>

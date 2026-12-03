@@ -6,29 +6,27 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.textcard.presentation.editor.panels
 
 import android.net.Uri
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,213 +37,149 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.image.Picture
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.GradientPresets
 import com.wanbaohe.textcard.domain.model.PaperKind
+import com.wanbaohe.textcard.domain.model.StationeryPaper
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
 import com.wanbaohe.textcard.domain.render.toPointPairs
 import com.wanbaohe.textcard.presentation.editor.drawPaperTexture
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import kotlin.math.roundToInt
 
-/**
- * 紧凑非模态背景面板：子胶囊切换「纸张 / 渐变 / 自定义」，单行横向滚动预览 + 底部单行不透明度滑杆，
- * 避免纵向堆叠 4 个区块遮挡卡片预览。
- */
+private data class StationeryCategory(val key: String, val label: String)
+
 @Composable
-fun BackgroundPanel(component: TextCardComponent) {
+fun StationeryPanel(component: TextCardComponent) {
     val background = component.background
     val imagePicker = rememberImagePicker { uri: Uri ->
         component.updateBackground(BackgroundSpec.Image(uri.toString()))
     }
-    var categoryIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedCategory by rememberSaveable { mutableStateOf(CategoryAll) }
+    val allLabel = stringResource(R.string.textcard_category_all)
+    val basicLabel = stringResource(R.string.textcard_basic_papers)
+    val gradientLabel = stringResource(R.string.textcard_gradient)
+    val galleryLabel = stringResource(R.string.textcard_gallery_image)
+    val categories = remember(
+        component.stationeryPapers,
+        allLabel,
+        basicLabel,
+        gradientLabel,
+        galleryLabel,
+    ) {
+        buildList {
+            add(StationeryCategory(CategoryAll, allLabel))
+            component.stationeryPapers.forEach { paper ->
+                val key = "remote:${paper.category}"
+                if (none { it.key == key }) {
+                    add(StationeryCategory(key, paper.categoryLabel))
+                }
+            }
+            add(StationeryCategory(CategoryBasic, basicLabel))
+            add(StationeryCategory(CategoryGradient, gradientLabel))
+            add(StationeryCategory(CategoryGallery, galleryLabel))
+        }
+    }
+    LaunchedEffect(categories) {
+        if (categories.none { it.key == selectedCategory }) selectedCategory = CategoryAll
+    }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-        ) {
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_tab_background),
-                selected = categoryIndex == 0,
-                onClick = { categoryIndex = 0 },
-            )
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_gradient),
-                selected = categoryIndex == 1,
-                onClick = { categoryIndex = 1 },
-            )
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_custom),
-                selected = categoryIndex == 2,
-                onClick = { categoryIndex = 2 },
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+            ) {
+                categories.forEach { category ->
+                    TextCardOptionPill(
+                        label = category.label,
+                        selected = selectedCategory == category.key,
+                        onClick = { selectedCategory = category.key },
+                    )
+                }
+            }
+            EnhancedIconButton(
+                onClick = component::refreshStationeryPapers,
+                enabled = !component.stationeryRefreshing,
+                modifier = Modifier.size(36.dp),
+            ) {
+                if (component.stationeryRefreshing) {
+                    EnhancedLoadingIndicator(
+                        modifier = Modifier.size(16.dp),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.LineSync,
+                        contentDescription = stringResource(R.string.textcard_refresh_papers),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
         }
 
-        when (categoryIndex) {
-            0 -> {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    item(key = "none", contentType = "paper") {
-                        PaperCell(
-                            label = stringResource(R.string.textcard_paper_none),
-                            selected = background is BackgroundSpec.None,
-                            onClick = { component.updateBackground(BackgroundSpec.None) },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Block,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    items(
-                        items = PaperKind.entries,
-                        key = { "builtin_$it" },
-                        contentType = { "paper" },
-                    ) { kind ->
-                        PaperCell(
-                            label = stringResource(kind.labelRes),
-                            selected = background == BackgroundSpec.Paper(kind),
-                            onClick = { component.updateBackground(BackgroundSpec.Paper(kind)) },
-                        ) {
-                            Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind) }
-                        }
-                    }
-                    items(
-                        items = component.remotePapers,
-                        key = { "remote_${it.localPath}" },
-                        contentType = { "remote_paper" },
-                    ) { paper ->
-                        PaperCell(
-                            label = paper.title,
-                            selected = (background as? BackgroundSpec.Image)?.uri == paper.localPath,
-                            onClick = { component.updateBackground(BackgroundSpec.Image(paper.localPath)) },
-                        ) {
-                            Picture(
-                                model = paper.localPath,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                showTransparencyChecker = false,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
-                }
-            }
-
-            1 -> {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    items(
-                        items = GradientPresets.all,
-                        key = { it.hashCode() },
-                        contentType = { "gradient" },
-                    ) { preset ->
-                        SelectableCell(
-                            selected = background == preset,
-                            onClick = { component.updateBackground(preset) },
-                            modifier = Modifier.width(88.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .meshGradient(
-                                        points = preset.toPointPairs(),
-                                        resolutionX = MESH_RESOLUTION,
-                                        resolutionY = MESH_RESOLUTION,
-                                    )
-                            )
-                        }
-                    }
-                }
-            }
-
-            else -> {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    PaperCell(
-                        label = stringResource(R.string.textcard_pick_from_gallery),
-                        selected = background is BackgroundSpec.Image,
-                        onClick = { imagePicker.pickImage() },
-                    ) {
-                        if (background is BackgroundSpec.Image) {
-                            Picture(
-                                model = background.uri,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                showTransparencyChecker = false,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.Add,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    PaperCell(
-                        label = stringResource(R.string.textcard_edit_background_advanced),
-                        selected = false,
-                        onClick = component::startBackgroundHandoff,
-                        labelMaxLines = 1,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+        when {
+            selectedCategory == CategoryBasic -> BasicPaperRow(component)
+            selectedCategory == CategoryGradient -> GradientRow(component)
+            selectedCategory == CategoryGallery -> GalleryRow(
+                component = component,
+                onPick = { imagePicker.pickImage() },
+            )
+            else -> AllStationeryRow(
+                component = component,
+                papers = component.stationeryPapers.filter { paper ->
+                    selectedCategory == CategoryAll ||
+                        selectedCategory == "remote:${paper.category}"
+                },
+                includeBuiltIn = selectedCategory == CategoryAll,
+            )
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(38.dp),
+                .height(36.dp),
         ) {
             Text(
                 text = stringResource(R.string.textcard_opacity),
@@ -259,7 +193,10 @@ fun BackgroundPanel(component: TextCardComponent) {
                 onValueChange = component::updateBackgroundOpacity,
                 onValueChangeFinished = { component.endContinuousEdit() },
                 valueRange = 0f..1f,
-                modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                enabled = background !is BackgroundSpec.None,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 6.dp),
             )
             Text(
                 text = "${(component.backgroundOpacity * 100).roundToInt()}%",
@@ -274,69 +211,242 @@ fun BackgroundPanel(component: TextCardComponent) {
 }
 
 @Composable
-internal fun PanelTitle(titleRes: Int, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleSmall,
-        modifier = modifier.padding(vertical = 8.dp)
-    )
-}
-
-@Composable
-private fun PaperCell(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    labelMaxLines: Int = 1,
-    content: @Composable () -> Unit,
+private fun AllStationeryRow(
+    component: TextCardComponent,
+    papers: List<StationeryPaper>,
+    includeBuiltIn: Boolean,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(84.dp)) {
-        SelectableCell(selected = selected, onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+    StationeryRow {
+        remoteStationeryItems(component, papers)
+        if (includeBuiltIn) {
+            basicPaperItems(component, includeNone = false)
+            gradientItems(component)
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = labelMaxLines,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp)
-        )
     }
 }
 
 @Composable
-private fun SelectableCell(
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+private fun BasicPaperRow(component: TextCardComponent) {
+    StationeryRow { basicPaperItems(component, includeNone = true) }
+}
+
+@Composable
+private fun GradientRow(component: TextCardComponent) {
+    StationeryRow { gradientItems(component) }
+}
+
+@Composable
+private fun StationeryRow(content: LazyListScope.() -> Unit) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth(),
+        content = content,
+    )
+}
+
+private fun LazyListScope.remoteStationeryItems(
+    component: TextCardComponent,
+    papers: List<StationeryPaper>,
 ) {
-    Box(modifier = modifier.aspectRatio(4f / 3f)) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                .border(
-                    width = if (selected) 2.dp else 1.dp,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else MaterialTheme.colorScheme.outlineVariant,
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-                )
-                .clickable(onClick = onClick)
-        ) { content() }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Outlined.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(16.dp)
+    items(
+        items = papers,
+        key = { "stationery:${it.documentId}" },
+        contentType = { "stationery" },
+    ) { paper ->
+        StationeryCell(
+            label = paper.title,
+            meta = "${paper.width}×${paper.height}",
+            selected = (component.background as? BackgroundSpec.Stationery)?.paperId ==
+                paper.documentId,
+            loading = paper.documentId in component.downloadingStationeryIds,
+            onClick = { component.selectStationery(paper) },
+        ) {
+            Picture(
+                model = paper.thumbnailUrl,
+                contentDescription = paper.title,
+                contentScale = ContentScale.Crop,
+                showTransparencyChecker = false,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
+
+private fun LazyListScope.basicPaperItems(
+    component: TextCardComponent,
+    includeNone: Boolean,
+) {
+    if (includeNone) {
+        item(key = "none", contentType = "paper") {
+            StationeryCell(
+                label = stringResource(R.string.textcard_paper_none),
+                selected = component.background is BackgroundSpec.None,
+                onClick = { component.updateBackground(BackgroundSpec.None) },
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineClose,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    items(
+        items = PaperKind.entries,
+        key = { "paper:${it.name}" },
+        contentType = { "paper" },
+    ) { kind ->
+        StationeryCell(
+            label = stringResource(kind.labelRes),
+            selected = component.background == BackgroundSpec.Paper(kind),
+            onClick = { component.updateBackground(BackgroundSpec.Paper(kind)) },
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind) }
+        }
+    }
+}
+
+private fun LazyListScope.gradientItems(
+    component: TextCardComponent,
+) {
+    items(
+        items = GradientPresets.all,
+        key = { "gradient:${it.hashCode()}" },
+        contentType = { "gradient" },
+    ) { preset ->
+        StationeryCell(
+            label = stringResource(R.string.textcard_gradient),
+            selected = component.background == preset,
+            onClick = { component.updateBackground(preset) },
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .meshGradient(
+                        points = preset.toPointPairs(),
+                        resolutionX = MESH_RESOLUTION,
+                        resolutionY = MESH_RESOLUTION,
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+private fun GalleryRow(component: TextCardComponent, onPick: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        StationeryCell(
+            label = stringResource(R.string.textcard_pick_from_gallery),
+            selected = component.background is BackgroundSpec.Image,
+            onClick = onPick,
+        ) {
+            val image = component.background as? BackgroundSpec.Image
+            if (image != null) {
+                Picture(
+                    model = image.uri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    showTransparencyChecker = false,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Outlined.LineAddCircleOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        StationeryCell(
+            label = stringResource(R.string.textcard_edit_background_advanced),
+            selected = false,
+            onClick = component::startBackgroundHandoff,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineMagic,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StationeryCell(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    meta: String? = null,
+    loading: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(88.dp),
+    ) {
+        GlassCard(
+            onClick = onClick,
+            shape = ShapeDefaults.default,
+            style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
+            colors = if (selected) {
+                tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
+            } else null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+        ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                content()
+                if (selected) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .size(18.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineCheckCircleOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+                if (loading) {
+                    EnhancedLoadingIndicator(
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 3.dp),
+        )
+        if (meta != null) {
+            Text(
+                text = meta,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+private const val CategoryAll = "all"
+private const val CategoryBasic = "basic"
+private const val CategoryGradient = "gradient"
+private const val CategoryGallery = "gallery"

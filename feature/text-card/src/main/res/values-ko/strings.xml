@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">텍스트 편집</string>
     <string name="textcard_edit_title_hint">제목</string>
     <string name="textcard_edit_body_hint">본문</string>
-    <string name="textcard_default_title">매일이\n새로운 시작입니다</string>
-    <string name="textcard_default_body">지금 이 순간을 살고,\n주변의 아름다움을 느껴보세요.\n삶은 부드럽게 보답할 거예요.</string>
     <string name="textcard_save_failed">저장 실패</string>
     <string name="textcard_add_image_layer">AI로 이미지 생성</string>
     <string name="textcard_generate_image_hint">생성할 이미지를 설명하세요. 예: 달에서 기타를 치는 고양이</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">텍스트 블록을 먼저 선택하세요</string>
     <string name="textcard_text_size_decrease">텍스트 크기 줄이기</string>
     <string name="textcard_text_size_increase">텍스트 크기 늘리기</string>
-    <string name="textcard_home_hint">텍스트를 멋진 카드로 만들기</string>
-    <string name="textcard_home_subtitle">내용을 먼저 입력하면 레이아웃과 페이지 나누기가 자동으로 완료됩니다</string>
     <string name="textcard_home_input_hint">인용문, 책 발췌, 공지 또는 긴 글을 붙여넣거나 입력하세요…</string>
-    <string name="textcard_create">카드 만들기</string>
     <string name="textcard_recent_projects">최근 프로젝트</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d페이지 · %2$s</item>
@@ -137,7 +132,6 @@
     <string name="textcard_delete_project">프로젝트 삭제</string>
     <string name="textcard_delete_project_hint">“%1$s” 프로젝트를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
     <string name="textcard_custom_size_hint">각 변은 256–4096 px로 설정할 수 있습니다. &#xB0B4;&#xBCF4;&#xB0B4;&#xAE30; 전에 실제 크기를 확인하세요.</string>
-    <string name="textcard_templates">템플릿</string>
     <string name="textcard_template_quote">산뜻한 인용구</string>
     <string name="textcard_template_quote_desc">인용구와 짧은 메모에 어울리는 부드러운 그라데이션</string>
     <string name="textcard_template_notes">줄노트</string>
@@ -183,8 +177,6 @@
     <string name="textcard_canvas_screen">화면 크기</string>
     <string name="textcard_canvas_screen_desc">9:16 전체 화면 캔버스</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">저장한 텍스트와 배경 스타일</string>
-    <string name="textcard_delete_template">템플릿 삭제</string>
     <string name="textcard_duplicate_project">작품 복제</string>
     <string name="textcard_export_again">다시 &#xB0B4;&#xBCF4;&#xB0B4;&#xAE30;</string>
     <string name="textcard_export_all_pages">모든 페이지</string>
@@ -204,8 +196,6 @@
     <string name="textcard_share_failed">공유 실패</string>
     <string name="textcard_share_images">이미지 공유</string>
     <string name="textcard_template_name">템플릿 이름</string>
-    <string name="textcard_template_saved">템플릿 저장됨</string>
-    <string name="textcard_try_sample">예제</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">페이지 내 주석이 포함된 경우 긴 이미지를 페이지 분할 결과대로 이어 붙이고 주석 위치를 유지합니다.</string>
@@ -251,4 +241,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">스타일</string>
     <string name="textcard_tab_effects">효과</string>
+    <string name="textcard_canvas_follow_stationery">용지에 맞춤</string>
+    <string name="textcard_canvas_follow_stationery_desc">선택한 용지의 원래 크기 사용</string>
+    <string name="textcard_category_all">전체</string>
+    <string name="textcard_basic_papers">기본 용지</string>
+    <string name="textcard_gallery_image">갤러리 이미지</string>
+    <string name="textcard_stationery_download_failed">용지를 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
 </resources>

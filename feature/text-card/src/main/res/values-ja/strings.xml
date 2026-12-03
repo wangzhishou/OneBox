@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">テキストを編集</string>
     <string name="textcard_edit_title_hint">タイトル</string>
     <string name="textcard_edit_body_hint">本文</string>
-    <string name="textcard_default_title">毎日が、\n新しい始まり</string>
-    <string name="textcard_default_body">今を大切に生き、\nまわりの美しさを感じよう。\n人生はやさしく報いてくれる。</string>
     <string name="textcard_save_failed">保存に失敗しました</string>
     <string name="textcard_add_image_layer">AI で画像生成</string>
     <string name="textcard_generate_image_hint">生成したい画像を説明してください。例:月でギターを弾く猫</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">テキストブロックを先に選択してください</string>
     <string name="textcard_text_size_decrease">文字サイズを小さく</string>
     <string name="textcard_text_size_increase">文字サイズを大きく</string>
-    <string name="textcard_home_hint">テキストを美しいカードに</string>
-    <string name="textcard_home_subtitle">内容を入力するだけで、レイアウトとページ分割を自動で行います</string>
     <string name="textcard_home_input_hint">引用、書籍の抜粋、お知らせ、長文などを貼り付けまたは入力…</string>
-    <string name="textcard_create">カードを作成</string>
     <string name="textcard_recent_projects">最近の作品</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d ページ · %2$s</item>
@@ -137,7 +132,6 @@
     <string name="textcard_delete_project">作品を削除</string>
     <string name="textcard_delete_project_hint">「%1$s」を削除しますか？この操作は元に戻せません。</string>
     <string name="textcard_custom_size_hint">各辺は256～4096 pxで指定できます。書き出し前に実際のサイズを確認できます。</string>
-    <string name="textcard_templates">テンプレート</string>
     <string name="textcard_template_quote">軽やかな引用</string>
     <string name="textcard_template_quote_desc">引用や短いメモに合う柔らかなグラデーション</string>
     <string name="textcard_template_notes">罫線ノート</string>
@@ -183,8 +177,6 @@
     <string name="textcard_canvas_screen">画面サイズ</string>
     <string name="textcard_canvas_screen_desc">9:16 全画面キャンバス</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">保存したテキストと背景のスタイル</string>
-    <string name="textcard_delete_template">テンプレートを削除</string>
     <string name="textcard_duplicate_project">作品を複製</string>
     <string name="textcard_export_again">再度書き出す</string>
     <string name="textcard_export_all_pages">すべてのページ</string>
@@ -204,8 +196,6 @@
     <string name="textcard_share_failed">共有に失敗しました</string>
     <string name="textcard_share_images">画像を共有</string>
     <string name="textcard_template_name">テンプレート名</string>
-    <string name="textcard_template_saved">テンプレートを保存しました</string>
-    <string name="textcard_try_sample">サンプル</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">ページ内注釈を含む場合、長い画像はページ分割結果に従って結合され、注釈の位置が保持されます。</string>
@@ -251,4 +241,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">スタイル</string>
     <string name="textcard_tab_effects">エフェクト</string>
+    <string name="textcard_canvas_follow_stationery">用紙に合わせる</string>
+    <string name="textcard_canvas_follow_stationery_desc">選択した用紙の元のサイズを使用</string>
+    <string name="textcard_category_all">すべて</string>
+    <string name="textcard_basic_papers">基本用紙</string>
+    <string name="textcard_gallery_image">ギャラリー画像</string>
+    <string name="textcard_stationery_download_failed">用紙をダウンロードできませんでした。接続を確認して再試行してください。</string>
 </resources>

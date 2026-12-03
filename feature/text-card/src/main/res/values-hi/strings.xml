@@ -78,8 +78,6 @@
     <string name="textcard_edit_text_title">टेक्स्ट संपादित करें</string>
     <string name="textcard_edit_title_hint">शीर्षक</string>
     <string name="textcard_edit_body_hint">मुख्य भाग</string>
-    <string name="textcard_default_title">हर दिन\nएक नई शुरुआत है</string>
-    <string name="textcard_default_body">पल-पल जियो,\nआसपास की सुंदरता महसूस करो,\nऔर जीवन तुम्हें प्यार से इनाम देगा।</string>
     <string name="textcard_save_failed">सहेजना विफल</string>
     <string name="textcard_add_image_layer">AI से छवि बनाएं</string>
     <string name="textcard_generate_image_hint">छवि का वर्णन करें, जैसे चंद्रमा पर गिटार बजाती एक बिल्ली</string>
@@ -124,10 +122,7 @@
     <string name="textcard_select_text_first">पहले कोई टेक्स्ट ब्लॉक चुनें</string>
     <string name="textcard_text_size_decrease">टेक्स्ट का आकार छोटा करें</string>
     <string name="textcard_text_size_increase">टेक्स्ट का आकार बड़ा करें</string>
-    <string name="textcard_home_hint">टेक्स्ट को खूबसूरत कार्ड में बदलें</string>
-    <string name="textcard_home_subtitle">पहले अपनी सामग्री दर्ज करें। लेआउट और पेजिंग अपने आप हो जाएगी।</string>
     <string name="textcard_home_input_hint">उद्धरण, पुस्तक अंश, घोषणा या लंबा लेख पेस्ट करें या दर्ज करें…</string>
-    <string name="textcard_create">कार्ड बनाएं</string>
     <string name="textcard_recent_projects">हालिया प्रोजेक्ट</string>
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d पेज · %2$s</item>
@@ -137,7 +132,6 @@
     <string name="textcard_delete_project">प्रोजेक्ट हटाएं</string>
     <string name="textcard_delete_project_hint">क्या आप “%1$s” को हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।</string>
     <string name="textcard_custom_size_hint">प्रत्येक भुजा 256–4096 px हो सकती है। एक्सपोर्ट से पहले वास्तविक आकार दिखेगा।</string>
-    <string name="textcard_templates">टेम्पलेट</string>
     <string name="textcard_template_quote">फ्रेश उद्धरण</string>
     <string name="textcard_template_quote_desc">उद्धरणों और छोटे नोट के लिए मुलायम ग्रेडिएंट</string>
     <string name="textcard_template_notes">लाइन वाले नोट्स</string>
@@ -183,8 +177,6 @@
     <string name="textcard_canvas_screen">स्क्रीन</string>
     <string name="textcard_canvas_screen_desc">फुल-स्क्रीन 9:16 कैनवास</string>
     <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
-    <string name="textcard_custom_template_desc">मेरी सहेजी हुई टेक्स्ट और बैकग्राउंड शैली</string>
-    <string name="textcard_delete_template">टेम्पलेट हटाएं</string>
     <string name="textcard_duplicate_project">प्रोजेक्ट डुप्लिकेट करें</string>
     <string name="textcard_export_again">फिर से निर्यात करें</string>
     <string name="textcard_export_all_pages">सभी पेज</string>
@@ -204,8 +196,6 @@
     <string name="textcard_share_failed">साझा करने में विफल</string>
     <string name="textcard_share_images">चित्र साझा करें</string>
     <string name="textcard_template_name">टेम्पलेट नाम</string>
-    <string name="textcard_template_saved">टेम्पलेट सहेजा गया</string>
-    <string name="textcard_try_sample">नमूना</string>
 
     <!-- i18n-fill: feature/text-card -->
     <string name="textcard_annotated_long_image_hint">पेज के अंदर एनोटेशन होने पर, लंबी छवि पेजिनेशन परिणाम के अनुसार जोड़ी जाती है, एनोटेशन की स्थिति सुरक्षित रहती है।</string>
@@ -251,4 +241,10 @@
     <!-- 非模态分页面板标题 -->
     <string name="textcard_tab_style">स्टाइल</string>
     <string name="textcard_tab_effects">इफ़ेक्ट्स</string>
+    <string name="textcard_canvas_follow_stationery">स्टेशनरी के अनुसार</string>
+    <string name="textcard_canvas_follow_stationery_desc">चुनी गई स्टेशनरी का मूल आकार उपयोग करें</string>
+    <string name="textcard_category_all">सभी</string>
+    <string name="textcard_basic_papers">मूल कागज़</string>
+    <string name="textcard_gallery_image">गैलरी छवि</string>
+    <string name="textcard_stationery_download_failed">स्टेशनरी डाउनलोड नहीं हो सकी। कनेक्शन जांचें और फिर प्रयास करें।</string>
 </resources>

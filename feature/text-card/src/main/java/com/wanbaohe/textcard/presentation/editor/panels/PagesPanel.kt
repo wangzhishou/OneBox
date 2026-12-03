@@ -19,7 +19,6 @@
 
 package com.wanbaohe.textcard.presentation.editor.panels
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -35,10 +34,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,9 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
-import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
@@ -68,68 +60,24 @@ import com.wanbaohe.textcard.domain.model.TextCardRenderState
 import com.wanbaohe.textcard.domain.model.startsAtManualPageBreak
 import com.wanbaohe.textcard.presentation.editor.CardCanvasPreview
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
-import com.wanbaohe.textcard.presentation.selection.CustomSizeDialog
+import com.wanbaohe.textcard.presentation.editor.CustomSizeDialog
 
-/**
- * 非模态「版面与背景」双页面板（复用 [EditorPagedPanel]）：
- * - 页 1「页面」：横向画布比例卡 + 紧凑「多页/长图 + 页码开关」单行 + 多页缩略图横滚条；
- * - 页 2「背景」：紧凑分类背景条 + 不透明度滑杆，右侧头部附带在线纸张刷新按钮。
- */
 @Composable
 fun PagesPanel(
     component: TextCardComponent,
     modifier: Modifier = Modifier,
 ) {
-    val pagesLabel = stringResource(R.string.textcard_tab_pages)
-    val bgLabel = stringResource(R.string.textcard_tab_background)
-    val tabs = remember(pagesLabel, bgLabel) {
-        listOf(
-            EditorPanelTab(id = "pages", label = pagesLabel),
-            EditorPanelTab(id = "background", label = bgLabel),
-        )
-    }
-
-    EditorPagedPanel(
-        tabs = tabs,
-        pageHeight = 196.dp,
-        userScrollEnabled = false,
-        modifier = modifier,
-        trailingHeaderContent = {
-            EnhancedIconButton(
-                onClick = component::refreshRemotePapers,
-                enabled = !component.remotePapersRefreshing,
-                modifier = Modifier.size(34.dp),
-            ) {
-                if (component.remotePapersRefreshing) {
-                    CircularProgressIndicator(
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(16.dp),
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.Refresh,
-                        contentDescription = stringResource(R.string.textcard_refresh_papers),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        },
-    ) { page ->
-        when (page) {
-            0 -> CanvasPagesPanel(component)
-            else -> BackgroundPanel(component)
-        }
-    }
+    CanvasPagesPanel(component, modifier)
 }
 
 @Composable
-private fun CanvasPagesPanel(component: TextCardComponent) {
+private fun CanvasPagesPanel(component: TextCardComponent, modifier: Modifier = Modifier) {
     var showCustomSizeDialog by remember { mutableStateOf(false) }
     val layout = component.layout
 
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
@@ -137,6 +85,23 @@ private fun CanvasPagesPanel(component: TextCardComponent) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
+            (component.document.background as? com.wanbaohe.textcard.domain.model.BackgroundSpec.Stationery)
+                ?.let { stationery ->
+                    item(key = "follow_stationery", contentType = "canvas") {
+                        CanvasCell(
+                            canvas = CanvasSpec.Stationery(
+                                paperId = stationery.paperId,
+                                stationeryWidth = stationery.nativeWidth,
+                                stationeryHeight = stationery.nativeHeight,
+                            ),
+                            document = component.document,
+                            title = stringResource(R.string.textcard_canvas_follow_stationery),
+                            ratioLabel = "${stationery.nativeWidth}×${stationery.nativeHeight}",
+                            selected = component.document.canvas is CanvasSpec.Stationery,
+                            onClick = component::followSelectedStationery,
+                        )
+                    }
+                }
             items(
                 items = CanvasSpec.builtIn,
                 key = { it.ratioLabel },
@@ -197,16 +162,23 @@ private fun CanvasPagesPanel(component: TextCardComponent) {
         }
 
         if (component.document.outputMode == TextCardOutputMode.LongImage) {
-            val requiredHeight = layout?.longImageRequiredHeight ?: 0
+            val pagesHeight = layout?.pages?.sumOf { it.canvas.height } ?: 0
+            val requiredHeight = if (component.document.requiresStitchedLongImage) {
+                pagesHeight
+            } else {
+                layout?.longImage?.canvas?.height ?: layout?.longImageRequiredHeight ?: 0
+            }
             val overBudget = requiredHeight > TextCardDocument.MAX_LONG_IMAGE_SIDE ||
                 component.document.canvas.width.toLong() * requiredHeight >
                 TextCardDocument.MAX_LONG_IMAGE_PIXELS
-            if (layout?.longImage == null && (component.document.annotations.isEmpty() || overBudget)) {
+            val unavailable = if (component.document.requiresStitchedLongImage) {
+                pagesHeight == 0 || overBudget
+            } else {
+                layout?.longImage == null
+            }
+            if (unavailable) {
                 Text(
-                    text = stringResource(
-                        R.string.textcard_long_image_too_large,
-                        layout?.longImageRequiredHeight ?: 0,
-                    ),
+                    text = stringResource(R.string.textcard_long_image_too_large, requiredHeight),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -291,9 +263,6 @@ private fun CanvasCell(
         shape = ThemeCorners(14.dp),
         colors = if (selected) {
             tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
-        } else null,
-        border = if (selected) {
-            BorderStroke(1.5.dp, MaterialTheme.colorScheme.onPrimaryContainer)
         } else null,
         modifier = Modifier.width(96.dp),
     ) {

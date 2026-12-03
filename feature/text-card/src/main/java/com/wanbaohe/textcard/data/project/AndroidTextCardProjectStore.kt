@@ -30,6 +30,8 @@ import android.system.OsConstants
 import android.util.AtomicFile
 import android.util.Log
 import android.webkit.MimeTypeMap
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.textcard.domain.StoredTextCardProject
 import com.wanbaohe.textcard.domain.TextCardProjectStore
 import com.wanbaohe.textcard.domain.TextCardProjectSummary
@@ -67,6 +69,7 @@ import kotlinx.coroutines.withContext
 @Singleton
 internal class AndroidTextCardProjectStore @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
 ) : TextCardProjectStore {
 
     private val mutex = Mutex()
@@ -107,7 +110,8 @@ internal class AndroidTextCardProjectStore @Inject constructor(
         if (bytes.size > MaxProjectBytes) throw IOException("Project JSON exceeds the size limit")
         cancellation.ensureActive()
         atomicWrite(file, bytes, cancellation)
-        publishProjects(directories, cancellation)
+        mutableProjects.value = (mutableProjects.value.filterNot { it.id == id } + project.summary)
+            .sortedWith(ProjectSummaryOrdering)
         durable
     }
 
@@ -154,6 +158,7 @@ internal class AndroidTextCardProjectStore @Inject constructor(
             throw IOException("Could not delete project $id")
         }
         syncDirectory(directories.projects)
+        cleanupOrphanAssets(directories, cancellation)
         publishProjects(directories, cancellation)
     }
 
@@ -371,9 +376,40 @@ internal class AndroidTextCardProjectStore @Inject constructor(
                 Log.w(LogTag, "Skipping unreadable text card project $id", failure)
                 null
             }
-        }.sortedWith(compareByDescending<TextCardProjectSummary> { it.updatedAt }.thenBy { it.id })
+        }.sortedWith(ProjectSummaryOrdering)
         cancellation.ensureActive()
         mutableProjects.value = summaries
+    }
+
+    private fun cleanupOrphanAssets(
+        directories: Directories,
+        cancellation: CoroutineContext,
+    ) {
+        val projectFiles = directories.projects.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".json") }
+            ?: return
+        val referenced = mutableSetOf<String>()
+        for (file in projectFiles) {
+            cancellation.ensureActive()
+            val id = file.name.removeSuffix(".json")
+            val project = try {
+                readProject(id, directories, cancellation)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return
+            }
+            (project.document.background as? BackgroundSpec.Image)?.let {
+                referenced += it.uri
+            }
+            project.summary.thumbnailPath?.let(referenced::add)
+        }
+        var deleted = false
+        directories.assets.listFiles()?.forEach { asset ->
+            cancellation.ensureActive()
+            if (asset.isFile && asset.path !in referenced && asset.delete()) deleted = true
+        }
+        if (deleted) syncDirectory(directories.assets)
     }
 
     private fun readProject(
@@ -453,9 +489,8 @@ internal class AndroidTextCardProjectStore @Inject constructor(
         }
     }
 
-    private fun directories(): Directories {
-        val files = context.filesDir.canonicalFile
-        val root = childDirectory(files, "text-card")
+    private suspend fun directories(): Directories {
+        val root = storageRegistry.prepare(StorageDirectory.TEXT_CARD_PROJECTS).canonicalFile
         return Directories(
             projects = childDirectory(root, "projects"),
             assets = childDirectory(root, "assets"),
@@ -551,6 +586,8 @@ internal class AndroidTextCardProjectStore @Inject constructor(
         const val MaxProjectBytes = 32 * 1024 * 1024
         const val ThumbnailSide = 640
         const val LogTag = "TextCardProjectStore"
+        val ProjectSummaryOrdering = compareByDescending<TextCardProjectSummary> { it.updatedAt }
+            .thenBy { it.id }
         val ExtensionPattern = Regex("[a-z0-9]{1,10}")
         val AssetPattern = Regex("[a-f0-9]{64}\\.[a-z0-9]{1,10}")
     }

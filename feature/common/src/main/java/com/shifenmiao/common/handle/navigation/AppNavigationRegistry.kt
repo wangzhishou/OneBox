@@ -170,7 +170,19 @@ object AppNavigationRegistry {
             ),
             staticScreen(
                 screen = Screen.TextCard(),
-                aliases = listOf("textcard", "text_card", "文字卡片", "图文卡片")
+                aliases = listOf(
+                    "textcard", "text_card", "text card", "stationery card", "quote card",
+                    "文字卡片", "图文卡片", "信纸卡片"
+                )
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.TextCard(
+                        initialText = (
+                            params["initialText"] ?: params["initial_text"]
+                                ?: params["text"] ?: params["q"]
+                            ).orEmpty()
+                    )
+                }
             ),
             staticScreen(
                 screen = Screen.Crop(),
