@@ -57,7 +57,7 @@ import coil3.compose.AsyncImage
 import com.shifenmiao.common.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 图片选择列表
@@ -207,7 +207,7 @@ private fun ImageThumbnail(
             )
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.common_delete),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)

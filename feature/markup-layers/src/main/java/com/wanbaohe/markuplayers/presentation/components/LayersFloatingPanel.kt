@@ -55,8 +55,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Visibility
-import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnfoldMore
 import com.wanbaohe.core.ui.widget.enhanced.longPress
 import com.wanbaohe.core.ui.widget.enhanced.press
@@ -72,6 +70,8 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import kotlin.math.roundToInt
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
 /**
  * 画布右侧浮动图层小面板(设计稿「图片创作」主界面):
@@ -273,8 +273,8 @@ private fun CompactLayerRow(
     ) {
         LayerIconButton(
             icon = if (layer.transform.visible) {
-                Icons.Outlined.Visibility
-            } else Icons.Outlined.VisibilityOff,
+                Icons.Outlined.LineVisibility
+            } else Icons.Outlined.LineVisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
             tint = if (layer.transform.visible) {
@@ -318,8 +318,8 @@ private fun CompactBackgroundRow(
     ) {
         LayerIconButton(
             icon = if (visible) {
-                Icons.Outlined.Visibility
-            } else Icons.Outlined.VisibilityOff,
+                Icons.Outlined.LineVisibility
+            } else Icons.Outlined.LineVisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = component::toggleBaseVisible
         )

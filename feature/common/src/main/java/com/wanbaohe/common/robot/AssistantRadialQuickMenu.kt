@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
@@ -76,6 +75,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /** 统一的 AI 助手长按径向快捷动作枚举（应用内与跨 App 悬浮窗完全一致） */
 enum class AssistantQuickActionType {
@@ -173,7 +173,7 @@ fun AssistantRadialQuickMenuContent(
             ),
             RadialQuickActionItem(
                 type = AssistantQuickActionType.HIDE,
-                icon = Icons.Rounded.Close,
+                icon = Icons.Outlined.LineClose,
                 label = hideLabel,
                 isDestructive = true,
             ),

@@ -54,7 +54,6 @@ import com.t8rin.imagetoolbox.core.domain.model.ColorPalette
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
@@ -70,6 +69,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 选色面板里的「我的调色板」：在「最近使用 / 收藏」之外，多一组用户自己配好的颜色。
@@ -343,7 +343,7 @@ private fun PaletteColorCell(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.palette_remove_color),
                     modifier = Modifier.size(12.dp),
                     tint = MaterialTheme.colorScheme.onErrorContainer

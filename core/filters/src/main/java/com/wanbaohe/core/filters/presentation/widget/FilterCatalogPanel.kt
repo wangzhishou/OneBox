@@ -86,8 +86,6 @@ import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFil
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExtension
@@ -108,6 +106,9 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 /**
  * 方案 A 公共横向滤镜目录面板：直接嵌入底部非模态编辑面板，画布全程实时可见。
@@ -263,7 +264,7 @@ fun FilterCatalogPanel(
                         modifier = Modifier.size(34.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.ArrowBack,
+                            imageVector = Icons.Outlined.LineChevronLeft,
                             contentDescription = stringResource(R.string.close),
                             modifier = Modifier.size(18.dp)
                         )
@@ -306,7 +307,7 @@ fun FilterCatalogPanel(
                             modifier = Modifier.size(34.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Close,
+                                imageVector = Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.close),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -399,7 +400,7 @@ fun FilterCatalogPanel(
                         modifier = Modifier.size(34.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Search,
+                            imageVector = Icons.Outlined.LineSearch,
                             contentDescription = stringResource(R.string.search_here),
                             modifier = Modifier.size(18.dp)
                         )

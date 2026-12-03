@@ -50,6 +50,7 @@ import com.wanbaohe.camera.R
 import com.wanbaohe.core.ui.widget.glass.GlassFilledIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 internal fun PhotoConfirmScreen(
@@ -70,7 +71,7 @@ internal fun PhotoConfirmScreen(
         CameraTopBar(
             title = stringResource(R.string.camera_confirm_title),
             onBack = onBack,
-            backIcon = Icons.Outlined.ArrowBack,
+            backIcon = Icons.Outlined.LineChevronLeft,
             actions = {
                 GlassFilledIconButton(
                     onClick = onConfirm,

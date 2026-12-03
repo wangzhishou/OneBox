@@ -77,6 +77,8 @@ import com.wanbaohe.dsh.wire.model.SessionEvent
 import kotlinx.serialization.json.Json
 import java.util.Locale
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 
 
 /**
@@ -244,9 +246,9 @@ private fun TurnHeaderRow(
     ) {
         Icon(
             imageVector = if (collapsed) {
-                Icons.Default.KeyboardArrowRight
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight
             } else {
-                Icons.Default.KeyboardArrowDown
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown
             },
             contentDescription = stringResource(
                 if (collapsed) R.string.dsh_node_expand else R.string.dsh_node_collapse

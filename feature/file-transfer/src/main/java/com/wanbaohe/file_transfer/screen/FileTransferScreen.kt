@@ -50,7 +50,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -124,6 +123,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSendToMobile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiOff
 
 
 @Composable
@@ -532,7 +532,7 @@ fun NetworkStatusCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = if (isWifiConnected) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWifi else Icons.Default.WifiOff,
+                imageVector = if (isWifiConnected) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWifi else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWifiOff,
                 contentDescription = null,
                 tint = if (isWifiConnected)
                     MaterialTheme.colorScheme.onPrimaryContainer

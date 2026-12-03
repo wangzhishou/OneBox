@@ -31,7 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +57,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioFile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 
 enum class NativeEditorInsertKind(
     @StringRes val labelRes: Int,
@@ -239,7 +239,7 @@ fun NativeEditorInsertSheet(
 @Composable
 private fun NativeEditorInsertKind.icon() = when (this) {
     NativeEditorInsertKind.Link -> OneBoxIcons.Outlined.LineLink
-    NativeEditorInsertKind.Image -> Icons.Outlined.Image
+    NativeEditorInsertKind.Image -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
     NativeEditorInsertKind.Audio -> OneBoxIcons.Outlined.LineAudioFile
     NativeEditorInsertKind.Video -> Icons.Outlined.PlayCircle
 }

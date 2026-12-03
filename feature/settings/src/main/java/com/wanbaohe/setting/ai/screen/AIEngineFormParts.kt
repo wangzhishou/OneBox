@@ -51,7 +51,6 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.openai.OpenAIModelItem
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.base.ui.ClearTextFieldTrailingIcon
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -64,6 +63,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.settings.R
 import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 // 分组卡片容器(无标题分组), 模型服务新增/编辑页共用
 @Composable
@@ -245,7 +245,7 @@ internal fun ProviderModelsPickerDialog(
                         singleLine = true,
                         leadingIcon = {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

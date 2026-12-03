@@ -104,6 +104,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 /**
  * 日历分享定制页。
@@ -255,7 +256,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
             navigationIcon = {
                 IconButton(onClick = { component.onGoBack() }) {
                     Icon(
-                        imageVector = Icons.Rounded.ArrowBack,
+                        imageVector = Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.back_button)
                     )
                 }

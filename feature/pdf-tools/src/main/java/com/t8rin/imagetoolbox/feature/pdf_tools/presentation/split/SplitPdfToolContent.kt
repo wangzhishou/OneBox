@@ -62,8 +62,6 @@ import com.t8rin.imagetoolbox.core.data.coil.PdfImageRequest
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFrames
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Pdf
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZip
@@ -83,6 +81,8 @@ import com.wanbaohe.core.ui.widget.image.ImagesPreviewWithSelection
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -124,7 +124,7 @@ fun SplitPdfToolContent(
         shareDialogIcon = if (isIntervalMode) {
             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineZip
         } else {
-            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Pdf
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf
         },
         topAppBarPersistentActions = {
             if (!isIntervalMode) {
@@ -175,7 +175,7 @@ fun SplitPdfToolContent(
                             }
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.close)
                             )
                         }

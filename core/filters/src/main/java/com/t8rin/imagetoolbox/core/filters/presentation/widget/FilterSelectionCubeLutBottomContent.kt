@@ -100,14 +100,15 @@ import com.wanbaohe.core.ui.widget.preferences.PreferenceItemOverload
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import com.wanbaohe.core.ui.widget.text.TitleItem
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTableChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 internal fun FilterSelectionCubeLutBottomContent(
@@ -236,7 +237,7 @@ internal fun FilterSelectionCubeLutBottomContent(
                                         modifier = Modifier.padding(start = 4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                             contentDescription = stringResource(R.string.exit),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -255,7 +256,7 @@ internal fun FilterSelectionCubeLutBottomContent(
                                             modifier = Modifier.padding(end = 4.dp)
                                         ) {
                                             Icon(
-                                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                                 contentDescription = stringResource(R.string.close),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -279,7 +280,7 @@ internal fun FilterSelectionCubeLutBottomContent(
                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer
                             ) {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                                     contentDescription = stringResource(R.string.search_here)
                                 )
                             }

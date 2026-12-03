@@ -65,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
@@ -75,6 +74,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 // ── 面板主色 ─────────────────────────────────────────────────────────────
@@ -292,7 +292,7 @@ fun PlayerControlPanel(
                         }
                         if (onExit != null) {
                             OutlinedPanelButton(
-                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 label = stringResource(R.string.common_player_exit).uppercase(),
                                 onClick = onExit,
                                 modifier = Modifier.weight(1f),

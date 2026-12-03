@@ -71,10 +71,10 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextSnippet
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * A reusable wrapper composable that provides long-press context actions for its content:
@@ -303,7 +303,7 @@ private fun SelectionModeDoneChip(
         },
         leadingIcon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = null,
                 modifier = Modifier.size(AssistChipDefaults.IconSize)
             )

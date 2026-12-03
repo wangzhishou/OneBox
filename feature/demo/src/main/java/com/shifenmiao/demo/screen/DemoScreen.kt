@@ -57,7 +57,6 @@ import com.shifenmiao.model.ai.AIGCInfo
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.model.plus
 import com.t8rin.imagetoolbox.core.resources.icons.BrokenImageAlt
-import com.t8rin.imagetoolbox.core.resources.icons.Compass
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.DshWhale
 import com.t8rin.imagetoolbox.core.resources.icons.ImageToText
@@ -102,6 +101,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.shifenmiao.demo.R as DemoR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 
 @Composable
 fun DemoScreen(
@@ -746,7 +746,7 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry("亲戚关系 Demo", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalculate) {
         Screen.UnitConverter(initialTab = "relative")
     },
-    DemoNavigationEntry("指南针", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Compass) { Screen.Compass },
+    DemoNavigationEntry("指南针", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass) { Screen.Compass },
     DemoNavigationEntry("万年历", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Calendar() },
     DemoNavigationEntry("日程中心", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar) { Screen.Schedule() },
     DemoNavigationEntry("屏幕坏点检测", com.t8rin.imagetoolbox.core.resources.Icons.Rounded.BrokenImageAlt) { Screen.DeadPixelTest },

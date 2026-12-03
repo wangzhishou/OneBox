@@ -95,6 +95,7 @@ import kotlinx.coroutines.launch
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 import com.wanbaohe.boardgame.ui.dangerTextButtonColors
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun ChessGameScreen(component: ChessGameComponent, modifier: Modifier = Modifier, showChrome: Boolean = true) {
@@ -454,7 +455,7 @@ private fun GameActions(component: ChessGameComponent, onExport: () -> Unit) {
                 onClick = { immersive?.toggle() },
             ),
             BoardGameAction(
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 contentDescription = stringResource(R.string.chess_setup_action),
                 enabled = component.canSetup,
                 onClick = component::beginSetup,

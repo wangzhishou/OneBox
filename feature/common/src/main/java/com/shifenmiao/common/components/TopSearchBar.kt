@@ -55,7 +55,8 @@ import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun TopSearchBar(
@@ -116,7 +117,7 @@ fun TopSearchBar(
                     modifier = Modifier.padding(start = 4.dp)
                 ) {
                     Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         null
                     )
                 }
@@ -137,7 +138,7 @@ fun TopSearchBar(
                         .width(16.dp)
                         .height(16.dp)
                 ) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close, null)
+                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose, null)
                 }
             }
         },

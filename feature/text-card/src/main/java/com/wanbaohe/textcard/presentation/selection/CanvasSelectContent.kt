@@ -99,6 +99,8 @@ import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import java.text.DateFormat
 import java.util.Date
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 
 
 @Composable
@@ -180,14 +182,14 @@ fun CanvasSelectContent(component: TextCardComponent) {
                             )
                             HomeActionButton(
                                 text = stringResource(R.string.textcard_paste_clipboard),
-                                icon = Icons.Outlined.ContentPaste,
+                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPaste,
                                 onClick = {
                                     clipboard.getText()?.text?.let(component::updateHomeInputText)
                                 }
                             )
                             HomeActionButton(
                                 text = stringResource(R.string.textcard_import_text),
-                                icon = Icons.Outlined.UploadFile,
+                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUploadFile,
                                 onClick = {
                                     importLauncher.launch(
                                         arrayOf("text/plain", "text/markdown", "text/x-markdown")

@@ -114,6 +114,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxNumberStepperField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlinx.coroutines.flow.StateFlow
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 
 @Composable
 fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
@@ -828,7 +829,7 @@ private fun WhisperHistoryCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
                         Icon(
-                            imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            imageVector = if (item.isFavorite) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite else Icons.Filled.FavoriteBorder,
                             contentDescription = stringResource(CoreR.string.ai_whisper_action_favorite),
                             tint = if (item.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),

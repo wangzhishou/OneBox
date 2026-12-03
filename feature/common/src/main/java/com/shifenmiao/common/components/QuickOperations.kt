@@ -37,9 +37,9 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.RobotController
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerOpen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 
 @Composable
@@ -66,7 +66,7 @@ fun QuickOperations(
         },
     ) {
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
             contentDescription = stringResource(R.string.search),
             tint = MaterialTheme.colorScheme.onSurface
         )

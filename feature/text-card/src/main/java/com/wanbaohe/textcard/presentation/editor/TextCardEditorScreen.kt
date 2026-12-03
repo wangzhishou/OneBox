@@ -100,6 +100,7 @@ import com.wanbaohe.textcard.presentation.screenLogic.EditorPanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardProjectSaveStatus
 import kotlinx.coroutines.flow.drop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 
 @Composable
 fun TextCardEditorScreen(component: TextCardComponent) {
@@ -908,7 +909,7 @@ private fun LayoutStatus(component: TextCardComponent) {
 
 private fun EditorPanel.icon(): ImageVector = when (this) {
     EditorPanel.Content -> Icons.Outlined.TextFields
-    EditorPanel.Typography -> Icons.Outlined.Tune
+    EditorPanel.Typography -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune
     EditorPanel.Layout -> Icons.Outlined.CropSquare
     EditorPanel.Annotation -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkupLayers
 }

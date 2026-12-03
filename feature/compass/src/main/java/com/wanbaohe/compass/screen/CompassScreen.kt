@@ -57,7 +57,7 @@ import com.wanbaohe.compass.ui.DialPages
 import kotlinx.coroutines.launch
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWarning
-import com.t8rin.imagetoolbox.core.resources.icons.Compass
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 
 /**
  * 电子罗盘主屏幕（ViewPager 多表盘架构）
@@ -201,7 +201,7 @@ private fun SensorUnavailableCard(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Compass,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)

@@ -23,11 +23,10 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 import com.wanbaohe.compass.component.CompassUiState
 import com.wanbaohe.compass.ui.luopan.LuopanPage
-import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.icons.Compass
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 
 /**
  * 一个仪表盘页面：底部导航 label + 图标 + 页面内容。
@@ -48,7 +47,7 @@ class DialPage(
 val DialPages: List<DialPage> = listOf(
     DialPage(
         titleRes = CoreR.string.compass_tab_luopan,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Compass
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass
     ) { heading, uiState ->
         LuopanPage(heading = heading, uiState = uiState)
     },

@@ -96,6 +96,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun EasterEggScreen(component: EasterEggComponent) {
@@ -148,7 +149,7 @@ fun EasterEggScreen(component: EasterEggComponent) {
                     onClick = component.onGoBack
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(R.string.exit)
                     )
                 }

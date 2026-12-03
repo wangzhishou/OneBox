@@ -77,6 +77,9 @@ import com.wanbaohe.dsh.wire.model.SubagentListEntry
 import com.wanbaohe.dsh.wire.model.SubagentModeContinuable
 import com.wanbaohe.dsh.wire.model.entryTitle
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 
 /**
  * subagent 目录弹层(对齐 Flutter subagent_catalog.dart,DSH-PROTOCOL §3 subagent 组):
@@ -327,9 +330,9 @@ private fun CatalogEntryRow(
             if (entry.hasChildren) {
                 Icon(
                     imageVector = if (expanded) {
-                        Icons.Default.KeyboardArrowDown
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown
                     } else {
-                        Icons.Default.KeyboardArrowRight
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight
                     },
                     contentDescription = stringResource(
                         if (expanded) R.string.dsh_node_collapse else R.string.dsh_node_expand
@@ -574,7 +577,7 @@ private fun SubagentTranscriptView(
                     enabled = input.isNotBlank() && !busy
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSend,
                         contentDescription = stringResource(R.string.dsh_send),
                         tint = if (input.isNotBlank() && !busy) {
                             AppTheme.colors.getPrimaryColor()

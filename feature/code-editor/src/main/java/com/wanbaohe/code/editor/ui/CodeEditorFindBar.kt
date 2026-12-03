@@ -54,6 +54,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons as MaterialIcons
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 
 /** 查找栏：查询词、命中计数、上一个/下一个、关闭。 */
 @Composable
@@ -134,7 +135,7 @@ private fun FindBarNavigation(
         onClick = onNext,
     )
     FindBarButton(
-        icon = MaterialIcons.Filled.KeyboardArrowDown,
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
         label = stringResource(R.string.code_editor_find_close),
         tint = colorScheme.onSurfaceVariant,
         onClick = onClose,

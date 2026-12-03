@@ -61,7 +61,6 @@ import com.t8rin.imagetoolbox.core.filters.domain.model.params.AsciiParams
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiAsciiFilter
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Save
 import com.t8rin.imagetoolbox.core.settings.presentation.model.asUi
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSimpleSettingsInteractor
@@ -78,6 +77,7 @@ import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 
 @Composable
 internal fun AsciiParamsItem(
@@ -197,7 +197,7 @@ internal fun AsciiParamsItem(
                                             modifier = Modifier.padding(end = 4.dp)
                                         ) {
                                             Icon(
-                                                imageVector = if (saved) com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Delete else com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Save,
+                                                imageVector = if (saved) com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Delete else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                                                 contentDescription = if (saved) "delete" else "add"
                                             )
                                         }

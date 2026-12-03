@@ -90,8 +90,8 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 data class CardAction(
     val icon: ImageVector,
@@ -247,7 +247,7 @@ private fun ActionGridOverlay(
                     .size(40.dp)
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(com.shifenmiao.core.R.string.close),
                     tint = buttonContentColor.copy(alpha = CARD_CHROME_ICON_ALPHA),
                     modifier = Modifier.size(24.dp)

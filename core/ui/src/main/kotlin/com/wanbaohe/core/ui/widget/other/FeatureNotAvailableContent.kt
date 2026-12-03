@@ -59,6 +59,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.image.SourceNotPickedWidget
 import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun FeatureNotAvailableContent(
@@ -80,7 +81,7 @@ fun FeatureNotAvailableContent(
                         onClick = onGoBack
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                             contentDescription = stringResource(R.string.exit)
                         )
                     }

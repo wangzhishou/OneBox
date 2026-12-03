@@ -121,6 +121,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 internal fun MediaImagePager(
@@ -367,7 +368,7 @@ internal fun MediaImagePager(
                                     onClick = onDismiss
                                 ) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit),
                                         tint = White
                                     )

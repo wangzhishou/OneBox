@@ -112,8 +112,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun PagingDataItemScreen(
@@ -446,7 +446,7 @@ private fun CategoryFilterChip(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = closeLabel,
                         tint = selectedContent,
                         modifier = Modifier.size(16.dp),

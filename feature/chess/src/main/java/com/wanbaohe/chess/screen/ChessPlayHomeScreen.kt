@@ -62,6 +62,7 @@ import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.chess.router.screenLogic.ChessRouterComponent
 import com.wanbaohe.chess.ui.ChessOpponentPicker
 import com.wanbaohe.chess.ui.board.ChessBoard
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Modifier) {
@@ -133,7 +134,7 @@ fun ChessPlayHomeScreen(component: ChessRouterComponent, modifier: Modifier = Mo
             val barEnabled = state.isLoaded && !state.isUpdating
             BoardGamePillButton(
                 label = stringResource(R.string.chess_setup_action),
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 onClick = component::beginPreparationSetup,
                 enabled = barEnabled,
                 compact = true,

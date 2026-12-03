@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.search.SuggestionModel
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.glassRegular
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 @Composable
@@ -113,7 +113,7 @@ fun CancelableChip(
                 .size(16.dp)
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 tint = textColor,
                 contentDescription = null
             )

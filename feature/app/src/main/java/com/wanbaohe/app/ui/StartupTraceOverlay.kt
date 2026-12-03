@@ -61,7 +61,7 @@ import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.core.ui.widget.glass.liquidGlassThick
 import kotlin.math.roundToInt
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun StartupTraceOverlay(
@@ -152,7 +152,7 @@ fun StartupTraceOverlay(
                     ),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.close),
                         modifier = Modifier.size(22.dp),
                     )

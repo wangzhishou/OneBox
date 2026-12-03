@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Refresh
@@ -117,6 +116,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWarning
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDateRange
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 
 @Composable
 fun DocConvertTaskListScreen(
@@ -311,7 +311,7 @@ fun DocConvertTaskListScreen(
         actions = {
             IconButton(onClick = { isGridMode = !isGridMode }) {
                 Icon(
-                    imageVector = if (isGridMode) Icons.AutoMirrored.Filled.ViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+                    imageVector = if (isGridMode) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
                     contentDescription = stringResource(com.shifenmiao.feature.ocr.document.R.string.switch_layout)
                 )
             }

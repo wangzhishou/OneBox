@@ -116,7 +116,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
@@ -129,6 +128,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCodeEditor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /** 内容卡片最小高度 */
 private val ContentCardMinHeight = 280.dp
@@ -601,7 +601,7 @@ private fun InputSection(
                         colors = AppTheme.colors.filledTonalButtonColors(),
                     ) {
                         Icon(
-                            com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = null,
                             modifier = Modifier.size(24.dp)
                         )

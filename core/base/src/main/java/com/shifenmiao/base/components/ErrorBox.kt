@@ -55,6 +55,7 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun ErrorItem(
@@ -158,7 +159,7 @@ fun ErrorBox(
                 },
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     modifier = Modifier.size(12.dp),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer

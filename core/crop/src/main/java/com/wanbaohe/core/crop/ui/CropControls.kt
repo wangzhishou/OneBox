@@ -14,7 +14,6 @@ package com.wanbaohe.core.crop.ui
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -39,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -63,7 +61,6 @@ import com.shifenmiao.core.R as SharedR
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
-import com.t8rin.imagetoolbox.core.resources.icons.ImageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
@@ -81,11 +78,11 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
 
 private const val TAB_RATIO = "ratio"
 private const val TAB_ROTATE = "rotate"
@@ -422,7 +419,7 @@ private fun FreeCornersPanel(state: CropEditorState) {
         }
         item(key = "magnifier", contentType = "corner_option") {
             CropPanelButton(
-                icon = Icons.Rounded.ImageSearch,
+                icon = Icons.Outlined.LineImageSearch,
                 label = stringResource(R.string.magnifier),
                 selected = state.magnifierEnabled,
             ) {

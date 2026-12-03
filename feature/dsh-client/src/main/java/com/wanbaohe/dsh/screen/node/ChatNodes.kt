@@ -94,6 +94,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoneAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 
 
 /**
@@ -177,7 +182,7 @@ private fun UserBubble(node: ChatNode.UserMessage) {
                         )
                         Spacer(Modifier.width(3.dp))
                         Icon(
-                            imageVector = Icons.Outlined.DoneAll,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDoneAll,
                             contentDescription = stringResource(R.string.dsh_message_delivered),
                             modifier = Modifier.size(13.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
@@ -242,7 +247,7 @@ private fun ImageRefRow(images: List<ImageAttachmentRef>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Image,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
                     contentDescription = stringResource(R.string.dsh_image_attachment),
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -302,9 +307,9 @@ private fun ThinkRow(node: ChatNode.Think) {
             Spacer(Modifier.width(2.dp))
             Icon(
                 imageVector = if (expanded) {
-                    Icons.Default.KeyboardArrowUp
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp
                 } else {
-                    Icons.Default.KeyboardArrowDown
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown
                 },
                 contentDescription = stringResource(
                     if (expanded) R.string.dsh_node_collapse else R.string.dsh_node_expand
@@ -472,7 +477,7 @@ private fun ToolCard(node: ChatNode.Tool) {
                 modifier = Modifier.padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                NodeLabelIcon(icon = Icons.Outlined.Folder)
+                NodeLabelIcon(icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(
@@ -813,9 +818,9 @@ private fun UnknownRow(node: ChatNode.Unknown) {
             )
             Icon(
                 imageVector = if (expanded) {
-                    Icons.Default.KeyboardArrowUp
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp
                 } else {
-                    Icons.Default.KeyboardArrowDown
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown
                 },
                 contentDescription = stringResource(
                     if (expanded) R.string.dsh_node_collapse else R.string.dsh_node_expand

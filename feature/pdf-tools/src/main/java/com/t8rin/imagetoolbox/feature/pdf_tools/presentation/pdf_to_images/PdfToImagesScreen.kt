@@ -59,8 +59,6 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageFrames
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberPdfPages
@@ -77,6 +75,8 @@ import com.wanbaohe.core.ui.widget.modifier.container
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.BasePdfToolContent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.common.PdfPreviewItem
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.pdf_to_images.screenLogic.ExtractPagesPdfToolComponent
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 
 @Composable
 fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
@@ -159,7 +159,7 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
                         }
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.close)
                         )
                     }
@@ -245,7 +245,7 @@ fun PdfToImagesScreen(component: ExtractPagesPdfToolComponent) {
         onPrimaryButtonClick = { savePdfToImages(null) },
         onPrimaryButtonLongClick = { showFolderSelectionDialog = true },
         shareDialogTitle = stringResource(R.string.image),
-        shareDialogIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Image
+        shareDialogIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
     )
 
     OneTimeSaveLocationSelectionDialog(

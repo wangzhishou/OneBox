@@ -56,6 +56,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun BaseScreen(
@@ -76,7 +77,7 @@ fun BaseScreen(
                 onGoBack()
             }
         ) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_button))
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = stringResource(R.string.back_button))
         }
     },
     actions: @Composable (RowScope.() -> Unit?)? = null,
@@ -154,7 +155,7 @@ fun BaseScreen(
                 onGoBack()
             }
         ) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_button))
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = stringResource(R.string.back_button))
         }
     },
     backgroundImage: @Composable (() -> Unit)? = null,

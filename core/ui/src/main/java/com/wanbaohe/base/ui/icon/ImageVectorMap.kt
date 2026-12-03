@@ -290,6 +290,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineToothbrush
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWoman
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWriting
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 图标注册表
@@ -499,7 +500,7 @@ object IconRegistry {
         "Category" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCategory },
         "Check" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check },
         "CheckCircle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle },
-        "Close" to { com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close },
+        "Close" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose },
         "Cloud" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudStorage },
         "Code" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor },
         "ContentCopy" to { com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentCopy },
@@ -597,7 +598,7 @@ object IconRegistry {
         "TravelExplore" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTravelExplore },
         "Psychology" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePsychology },
         // Navigation
-        "ArrowBack" to { com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack },
+        "ArrowBack" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft },
         "ArrowForward" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos },
         "ArrowDropDown" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDropDown },
         "ArrowDropUp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowDropUp },

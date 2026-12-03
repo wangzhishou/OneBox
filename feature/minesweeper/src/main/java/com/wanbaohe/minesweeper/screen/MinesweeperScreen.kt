@@ -79,7 +79,6 @@ import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
-import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
@@ -103,6 +102,7 @@ import com.wanbaohe.minesweeper.logic.Cell
 import com.wanbaohe.minesweeper.logic.GameState
 import kotlinx.coroutines.launch
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 
 /**
@@ -453,7 +453,7 @@ private fun BottomBar(
         )
         BarIconButton(
             onClick = onShare,
-            imageVector = Icons.Outlined.Share,
+            imageVector = Icons.Outlined.LineShare,
             contentDescription = stringResource(R.string.minesweeper_share)
         )
     }

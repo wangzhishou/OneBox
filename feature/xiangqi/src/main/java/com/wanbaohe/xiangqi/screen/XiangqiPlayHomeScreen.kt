@@ -63,6 +63,7 @@ import com.wanbaohe.xiangqi.router.screenLogic.XiangqiRouterComponent
 import com.wanbaohe.xiangqi.ui.XiangqiOpponentPicker
 import com.wanbaohe.xiangqi.ui.board.XiangqiBoard
 import com.wanbaohe.xiangqi.ui.board.xiangqiBoardAspectRatio
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier = Modifier) {
@@ -147,7 +148,7 @@ fun XiangqiPlayHomeScreen(component: XiangqiRouterComponent, modifier: Modifier 
             val barEnabled = state.isLoaded && !state.isUpdating
             BoardGamePillButton(
                 label = stringResource(R.string.xiangqi_setup_action),
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 onClick = component::beginPreparationSetup,
                 enabled = barEnabled,
                 compact = true,

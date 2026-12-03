@@ -19,19 +19,19 @@
 
 package com.wanbaohe.recordcenter.registry.definitions
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordField
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAir
 
 /** 血氧记录 */
 object BloodOxygenRecordType : RecordTypeDefinition {
     override val key: String = "blood_oxygen"
     override val titleRes: Int = R.string.record_center_type_blood_oxygen_title
     override val descriptionRes: Int = R.string.record_center_type_blood_oxygen_desc
-    override val icon: ImageVector = Icons.Filled.Air
+    override val icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAir
     override val fields: List<RecordField> = listOf(
         RecordField(
             key = "value",

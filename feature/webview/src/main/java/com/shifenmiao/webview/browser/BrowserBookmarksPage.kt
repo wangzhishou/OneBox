@@ -62,13 +62,13 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.webview.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 private data class BookmarkFolderItem(
@@ -353,7 +353,7 @@ private fun HistoryItemRow(
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.browser_delete),
                 modifier = Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)

@@ -68,11 +68,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTextFieldContainer
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 private enum class GlassShowcaseMode(
     @StringRes val titleRes: Int,
@@ -428,7 +428,7 @@ fun GlassComponentShowcaseSheet() {
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                     contentDescription = null,
                     tint = colorScheme.onSurfaceVariant,
                 )

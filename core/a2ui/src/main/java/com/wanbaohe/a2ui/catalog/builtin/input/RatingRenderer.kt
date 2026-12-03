@@ -32,14 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.wanbaohe.a2ui.catalog.A2uiComponentRenderer
 import com.wanbaohe.a2ui.catalog.A2uiRenderContext
 import com.wanbaohe.a2ui.domain.model.A2uiComponent
 import com.wanbaohe.a2ui.domain.model.DynamicValue
-import kotlinx.serialization.json.JsonPrimitive
 import javax.inject.Inject
-import com.t8rin.imagetoolbox.core.resources.icons.Star
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * 星级评分：横向一排星星，点击第 N 颗即评为 N 分（再点当前分值清零），
@@ -74,7 +73,7 @@ class RatingRenderer @Inject constructor() : A2uiComponentRenderer {
                 val selected = index <= value
                 Icon(
                     imageVector = if (selected) {
-                        com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Star
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar
                     } else {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar
                     },

@@ -92,12 +92,10 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
@@ -153,6 +151,12 @@ import com.wanbaohe.file.browser.ui.SearchEmptyState
 import com.wanbaohe.file.browser.utils.MediaExtensionUtils
 import kotlinx.coroutines.launch
 import java.io.File
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCreateNewFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 /**
  * File browser main screen
@@ -305,7 +309,7 @@ fun FileBrowserScreen(
                 }
             ) {
                 Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(
                         if (selectionMode != FileBrowserComponent.SelectionMode.NONE) R.string.cd_exit_selection
                         else R.string.cd_back_button
@@ -323,7 +327,7 @@ fun FileBrowserScreen(
                 }
                 IconButton(onClick = fileBrowserComponent::exitSelectionMode) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.cd_exit_selection)
                     )
                 }
@@ -351,7 +355,7 @@ fun FileBrowserScreen(
                 }
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                     contentDescription = stringResource(
                         if (isSearchMode.value) R.string.cd_close_search else R.string.cd_open_search
                     )
@@ -376,7 +380,7 @@ fun FileBrowserScreen(
                             text = { Text(stringResource(R.string.action_new_folder)) },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.CreateNewFolder,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCreateNewFolder,
                                     contentDescription = null
                                 )
                             },
@@ -467,7 +471,7 @@ fun FileBrowserScreen(
                     if (searchQuery.value.isNotEmpty()) {
                         IconButton(onClick = { searchQuery.value = "" }) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.cd_clear_search)
                             )
                         }
@@ -941,7 +945,7 @@ private fun BatchRenameUndoBar(
             }
             IconButton(onClick = onDismiss) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.dialog_cancel),
                     modifier = Modifier.size(16.dp)
                 )
@@ -1487,7 +1491,7 @@ private fun SelectionActionBar(
             )
             SelectionToolItem(
                 label = stringResource(R.string.action_share),
-                icon = Icons.Outlined.Share,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
                 enabled = canShare,
                 onClick = onShare
             )
@@ -1499,7 +1503,7 @@ private fun SelectionActionBar(
             )
             SelectionToolItem(
                 label = stringResource(R.string.action_details),
-                icon = Icons.Outlined.Info,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInfo,
                 enabled = canShowDetails,
                 onClick = onDetails
             )

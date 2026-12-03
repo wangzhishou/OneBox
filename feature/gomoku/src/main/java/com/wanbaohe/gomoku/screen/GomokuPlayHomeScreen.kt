@@ -62,6 +62,7 @@ import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
 import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.ui.board.GomokuBoard
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = Modifier) {
@@ -131,7 +132,7 @@ fun GomokuPlayHomeScreen(component: GomokuRouterComponent, modifier: Modifier = 
             val barEnabled = state.isLoaded && !state.isUpdating
             BoardGamePillButton(
                 label = stringResource(R.string.gomoku_setup_action),
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 onClick = component::beginPreparationSetup,
                 enabled = barEnabled,
                 compact = true,

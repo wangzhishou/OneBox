@@ -60,8 +60,8 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 internal fun RowScope.GifToolsTopAppBarActions(component: GifToolsComponent) {
@@ -113,7 +113,7 @@ internal fun RowScope.GifToolsTopAppBarActions(component: GifToolsComponent) {
                 onClick = component::clearConvertedImagesSelection
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.close)
                 )
             }

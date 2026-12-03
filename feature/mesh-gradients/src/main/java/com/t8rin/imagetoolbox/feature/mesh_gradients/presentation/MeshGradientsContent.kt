@@ -69,6 +69,7 @@ import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.t8rin.imagetoolbox.feature.mesh_gradients.presentation.screenLogic.MeshGradientsComponent
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun MeshGradientsContent(
@@ -102,7 +103,7 @@ fun MeshGradientsContent(
                         onClick = component.onGoBack
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                             contentDescription = null
                         )
                     }

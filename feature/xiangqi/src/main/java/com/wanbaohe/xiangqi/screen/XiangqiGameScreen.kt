@@ -128,6 +128,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 import com.wanbaohe.boardgame.ui.dangerTextButtonColors
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 
 @Composable
@@ -975,7 +976,7 @@ private fun ActionBar(
                 onClick = onToggleFullscreen,
             ),
             BoardGameAction(
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 contentDescription = stringResource(R.string.xiangqi_setup_action),
                 enabled = setupEnabled,
                 onClick = onSetup,

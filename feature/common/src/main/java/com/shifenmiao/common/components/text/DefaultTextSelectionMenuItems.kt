@@ -27,15 +27,13 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ListItemType
 import com.t8rin.imagetoolbox.core.resources.Icons
-// 与 AI 聊天底部操作栏保持同一套系统 Outline 语义图标(项目自绘线条)，
-// 避免同一功能在两处出现不同造型
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
-import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 /**
  * 选中文字后的标准四项动作:复制、分享、图片、笔记。
@@ -61,13 +59,13 @@ fun defaultTextSelectionMenuItems(
         TextSelectionMenuItem(
             key = "share",
             label = stringResource(R.string.share_url),
-            icon = Icons.Outlined.Share,
+            icon = Icons.Outlined.LineShare,
             onSelected = { text -> appComponent.shareText(text) },
         ),
         TextSelectionMenuItem(
             key = "image",
             label = stringResource(R.string.button_export_image),
-            icon = Icons.Outlined.Image,
+            icon = Icons.Outlined.LineImage,
             onSelected = { text ->
                 onNavigate(Screen.TextCard(initialText = text))
             },

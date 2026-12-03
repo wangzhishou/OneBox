@@ -45,6 +45,7 @@ import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun ForgotPasswordBottomSheet(
@@ -74,7 +75,7 @@ fun ForgotPasswordBottomSheet(
                 .padding(horizontal = AppTheme.dimens.paddingLarge)
                 .padding(top = AppTheme.dimens.paddingLarge),
             iconContentDescription = stringResource(id = R.string.navigate_back),
-            iconVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+            iconVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
             text = stringResource(id = R.string.back_to_login),
             onClick = onNavigateBack
         )

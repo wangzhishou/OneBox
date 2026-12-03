@@ -55,8 +55,9 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @ExperimentalAnimationApi
 @Composable
@@ -88,7 +89,7 @@ fun SearchBar(
                     keyboardController?.hide()
                     onBack()
                 }) {
-                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack, contentDescription = null)
+                Icon(imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = null)
             }
         }
 
@@ -162,7 +163,7 @@ fun SearchTextField(
                 if (query.text.isNotEmpty()) {
                     IconButton(onClick = onClearQuery) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

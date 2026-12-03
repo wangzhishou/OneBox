@@ -105,6 +105,11 @@ import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
 @Composable
 internal fun BoxScope.AnnotationToolRail(
@@ -115,7 +120,7 @@ internal fun BoxScope.AnnotationToolRail(
     val drawSession = editor.drawSession
     val tools = if (drawSession != null) {
         listOf(
-            EditorRailTool("settings", Icons.Outlined.Tune, stringResource(R.string.textcard_brush_settings)),
+            EditorRailTool("settings", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune, stringResource(R.string.textcard_brush_settings)),
             EditorRailTool(
                 "eraser",
                 com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Eraser,
@@ -137,7 +142,7 @@ internal fun BoxScope.AnnotationToolRail(
     } else {
         listOf(
             EditorRailTool("text", Icons.Outlined.TextFields, stringResource(R.string.textcard_add_text)),
-            EditorRailTool("draw", Icons.Outlined.Draw, stringResource(R.string.textcard_draw)),
+            EditorRailTool("draw", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDraw, stringResource(R.string.textcard_draw)),
             EditorRailTool("shape", Icons.Outlined.CropSquare, stringResource(R.string.textcard_add_shape)),
             EditorRailTool("layers", Icons.Outlined.Layers, stringResource(R.string.textcard_tab_layers)),
         )
@@ -426,9 +431,9 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                         IconButton(onClick = { editor.toggleVisible(annotation.id) }) {
                             Icon(
                                 imageVector = if (annotation.transform.visible) {
-                                    Icons.Outlined.Visibility
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
                                 } else {
-                                    Icons.Outlined.VisibilityOff
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibilityOff
                                 },
                                 contentDescription = stringResource(R.string.textcard_layer_toggle_visible),
                             )
@@ -459,7 +464,7 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                         IconButton(onClick = { editor.toggleLocked(annotation.id) }) {
                             Icon(
                                 imageVector = if (annotation.transform.locked) {
-                                    Icons.Outlined.Lock
+                                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
                                 } else {
                                     Icons.Outlined.LockOpen
                                 },

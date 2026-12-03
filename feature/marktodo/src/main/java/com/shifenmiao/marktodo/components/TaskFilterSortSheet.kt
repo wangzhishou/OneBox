@@ -69,7 +69,6 @@ import com.shifenmiao.marktodo.theme.priorityColor
 import com.shifenmiao.marktodo.theme.tagAccentColor
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
@@ -89,6 +88,7 @@ import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.system.SelectorField
 import java.text.DateFormat
 import java.util.Date
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 筛选与排序浮层。
@@ -593,7 +593,7 @@ private fun DueRangeField(
                 ) {
                     if (value != null) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
+                            imageVector = Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.p1_clear_condition),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),

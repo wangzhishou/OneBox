@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,7 @@ import com.wanbaohe.textcard.domain.render.CardLayout
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
 
 @Composable
 internal fun BoxScope.TextBlockTransformHandles(
@@ -149,7 +149,7 @@ internal fun BoxScope.TextBlockTransformHandles(
                 .background(MaterialTheme.colorScheme.primaryContainer)
         ) {
             Icon(
-                imageVector = Icons.Outlined.RotateRight,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp)

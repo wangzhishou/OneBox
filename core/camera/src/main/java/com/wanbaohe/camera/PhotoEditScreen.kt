@@ -32,9 +32,6 @@ import androidx.compose.foundation.layout.padding
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Flip
-import com.t8rin.imagetoolbox.core.resources.icons.RotateRight
-import com.t8rin.imagetoolbox.core.resources.icons.Undo
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +59,10 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassFilledIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 
 @Composable
 internal fun PhotoEditScreen(
@@ -103,7 +104,7 @@ internal fun PhotoEditScreen(
         CameraTopBar(
             title = stringResource(R.string.camera_crop_title),
             onBack = onBack,
-            backIcon = Icons.Outlined.ArrowBack,
+            backIcon = Icons.Outlined.LineChevronLeft,
             actions = {
                 GlassFilledIconButton(
                     onClick = {
@@ -177,19 +178,19 @@ internal fun PhotoEditScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 EditAction(
-                    icon = Icons.Outlined.RotateRight,
+                    icon = Icons.Outlined.LineRotateRight,
                     label = stringResource(R.string.camera_rotate),
                     enabled = !isProcessing && !cropRequested,
                     onClick = onRotate
                 )
                 EditAction(
-                    icon = Icons.Outlined.Flip,
+                    icon = Icons.Outlined.LineFlip,
                     label = stringResource(R.string.camera_flip),
                     enabled = !isProcessing && !cropRequested,
                     onClick = onFlip
                 )
                 EditAction(
-                    icon = Icons.Outlined.Undo,
+                    icon = Icons.Outlined.LineUndo,
                     label = stringResource(R.string.camera_reset),
                     enabled = !isProcessing && !cropRequested,
                     onClick = onReset

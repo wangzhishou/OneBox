@@ -66,7 +66,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPasteGo
@@ -97,6 +96,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.system.SelectorField
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 「调色板」页：采用自适应 [LazyVerticalGrid]（手机 2 列，平板自动扩展多列），
@@ -615,7 +615,7 @@ private fun PaletteColorBlock(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = Icons.Outlined.LineClose,
                     contentDescription = stringResource(CoreR.string.palette_remove_color),
                     modifier = Modifier.size(16.dp),
                     tint = badgeContent

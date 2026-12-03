@@ -50,7 +50,6 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.CropSmall
 import com.t8rin.imagetoolbox.core.resources.icons.Curve
-import com.t8rin.imagetoolbox.core.resources.icons.Draw
 import com.t8rin.imagetoolbox.core.resources.icons.Exif
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.mixedContainer
@@ -64,6 +63,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
 
 @Composable
 fun ImageTransformBar(
@@ -206,7 +206,7 @@ fun ImageExtraTransformBar(
                 onClick = onDraw
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Draw,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDraw,
                     contentDescription = stringResource(R.string.draw)
                 )
             }

@@ -92,6 +92,7 @@ import com.wanbaohe.survive30s.component.Survive30sUiState
 import com.wanbaohe.survive30s.component.SurviveThemeColors
 import com.wanbaohe.survive30s.component.SurvivalPhase
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun Survive30sScreen(
@@ -209,7 +210,7 @@ fun Survive30sScreen(
                 glassBorderWidth = 0.dp,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.survive_30s_back),
                     modifier = Modifier.size(24.dp),
                 )
@@ -523,7 +524,7 @@ private fun GameDialog(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     icon = {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )

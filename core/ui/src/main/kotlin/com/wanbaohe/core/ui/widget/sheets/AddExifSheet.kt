@@ -85,12 +85,13 @@ import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRemove
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 fun AddExifSheet(
@@ -171,7 +172,7 @@ fun AddExifSheet(
                                     modifier = Modifier.padding(start = 4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -190,7 +191,7 @@ fun AddExifSheet(
                                         modifier = Modifier.padding(end = 4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                             contentDescription = stringResource(R.string.close),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -214,7 +215,7 @@ fun AddExifSheet(
                             containerColor = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                                 contentDescription = stringResource(R.string.search_here)
                             )
                         }

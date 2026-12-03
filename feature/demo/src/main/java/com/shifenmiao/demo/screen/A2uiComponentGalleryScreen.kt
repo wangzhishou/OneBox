@@ -73,6 +73,7 @@ import com.wanbaohe.a2ui.ui.A2uiViewerContext
 import kotlinx.serialization.json.Json
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 private val PrettyJson = Json {
     prettyPrint = true
@@ -116,7 +117,7 @@ fun A2uiComponentGalleryScreen(
                         }
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                             contentDescription = "Back",
                         )
                     }

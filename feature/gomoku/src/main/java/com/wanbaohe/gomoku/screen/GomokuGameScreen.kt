@@ -96,6 +96,7 @@ import kotlinx.coroutines.launch
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
 import com.wanbaohe.boardgame.ui.dangerTextButtonColors
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 fun GomokuGameScreen(component: GomokuGameComponent, modifier: Modifier = Modifier, showChrome: Boolean = true) {
@@ -428,7 +429,7 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
                 onClick = { immersive?.toggle() },
             ),
             BoardGameAction(
-                icon = Icons.Outlined.GridOn,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                 contentDescription = stringResource(R.string.gomoku_setup_action),
                 enabled = component.canSetup,
                 onClick = component::beginSetup,

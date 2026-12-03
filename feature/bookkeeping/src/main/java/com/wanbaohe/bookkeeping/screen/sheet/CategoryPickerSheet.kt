@@ -53,8 +53,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.bookkeeping.R
 import com.wanbaohe.bookkeeping.model.CategoriesGrouped
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 分类筛选底部弹出表单。
@@ -100,7 +100,7 @@ internal fun CategoryPickerSheet(
                     onClick = onDismiss,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                 ) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close, contentDescription = null)
+                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose, contentDescription = null)
                 }
             }
         },

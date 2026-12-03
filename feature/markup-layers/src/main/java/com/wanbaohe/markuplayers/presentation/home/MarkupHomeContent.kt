@@ -68,9 +68,7 @@ import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.AutoFixHigh
-import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.ImageOverlay
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.Transparency
@@ -101,6 +99,9 @@ import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
 import java.text.DateFormat
 import java.util.Date
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 
 
 /** New images, durable editable projects, and recent image files are separate entry points. */
@@ -144,7 +145,7 @@ fun MarkupHomeContent(
         navigationIcon = {
             EnhancedIconButton(onClick = component.onGoBack) {
                 Icon(
-                    imageVector = Icons.Outlined.ArrowBack,
+                    imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.markup_back)
                 )
             }
@@ -175,12 +176,12 @@ fun MarkupHomeContent(
                             onImportClick = galleryPicker::pickImage,
                             entries = {
                                 ImportEntry(
-                                    icon = Icons.Outlined.Image,
+                                    icon = Icons.Outlined.LineImage,
                                     label = stringResource(R.string.markup_entry_gallery),
                                     onClick = galleryPicker::pickImage
                                 )
                                 ImportEntry(
-                                    icon = Icons.Outlined.CameraAlt,
+                                    icon = Icons.Outlined.LineCameraAlt,
                                     label = stringResource(R.string.markup_entry_camera),
                                     onClick = cameraPicker::pickImage
                                 )
@@ -292,7 +293,7 @@ private fun ImportCard(
                 .padding(horizontal = 24.dp, vertical = 40.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.Image,
+                imageVector = Icons.Outlined.LineImage,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(56.dp)

@@ -55,7 +55,6 @@ import com.wanbaohe.base.ui.icon.IconSelectorDisplayMode
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.BottomSaveCancelBar
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeAddEventComponent
 import com.shifenmiao.lifetime.domain.model.FrequencyEvent
@@ -69,6 +68,7 @@ import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 @Composable
 fun LifeTimeAddEventScreen(
     component: LifeTimeAddEventComponent
@@ -306,7 +306,7 @@ private fun EventForm(
             // BaseScreen 已处理导航栏内边距，这里再叠一层会多出一条缝
             applyNavigationBarsPadding = false,
             primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             onCancel = onCancel,
             onSave = {
                 hasSubmitted = true

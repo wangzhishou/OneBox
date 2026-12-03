@@ -32,7 +32,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.FilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.FileType
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 @Composable
@@ -54,7 +54,7 @@ fun rememberImageUploader(
         onFailure = remember(localActivity) {
             {
                 AppToastHost.showToast(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     message = localActivity.getString(R.string.upload_cancel),
                 )
             }
@@ -62,7 +62,7 @@ fun rememberImageUploader(
     ) { files ->
         if (files.size > maxFiles) {
             AppToastHost.showToast(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 message = localActivity.getString(R.string.upload_max_files, maxFiles.toString()),
             )
             return@rememberFilePicker

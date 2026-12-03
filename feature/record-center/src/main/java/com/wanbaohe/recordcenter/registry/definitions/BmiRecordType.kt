@@ -19,19 +19,19 @@
 
 package com.wanbaohe.recordcenter.registry.definitions
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordField
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStraighten
 
 /** BMI 记录 */
 object BmiRecordType : RecordTypeDefinition {
     override val key: String = "bmi"
     override val titleRes: Int = R.string.record_center_type_bmi_title
     override val descriptionRes: Int = R.string.record_center_type_bmi_desc
-    override val icon: ImageVector = Icons.Filled.Straighten
+    override val icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStraighten
     override val fields: List<RecordField> = listOf(
         RecordField(
             key = "value",

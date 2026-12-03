@@ -30,8 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Search
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 /**
  * 毛玻璃风格搜索输入框。
@@ -60,7 +61,7 @@ fun GlassSearchTextField(
         placeholder = { Text(text = resolvedPlaceholder) },
         leadingIcon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
@@ -69,7 +70,7 @@ fun GlassSearchTextField(
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )

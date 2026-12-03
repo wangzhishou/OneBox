@@ -99,7 +99,6 @@ import com.wanbaohe.unitconverter.domain.UnitConverterTab
 import com.wanbaohe.unitconverter.domain.UnitData
 import com.wanbaohe.unitconverter.domain.UnitItem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalculate
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
@@ -113,6 +112,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSyncAlt
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 @Composable
@@ -1233,7 +1233,7 @@ private fun UnitPickerContent(
                     colors = AppTheme.colors.iconButtonColors(),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.unit_converter_close)
                     )
                 }

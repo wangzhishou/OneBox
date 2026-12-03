@@ -58,9 +58,9 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.file_transfer.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAttachFile
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun ChatTabContent(
@@ -343,7 +343,7 @@ private fun ChatComposer(
         onFailure = remember( localActivity) {
             {
                 AppToastHost.showToast(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     message = localActivity.getString(R.string.cancel),
                 )
             }

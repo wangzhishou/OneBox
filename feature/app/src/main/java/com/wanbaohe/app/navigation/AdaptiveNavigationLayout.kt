@@ -105,6 +105,7 @@ import com.wanbaohe.app.components.NavigationRailBar
 import com.wanbaohe.app.ui.MainBackHandler
 import kotlinx.coroutines.launch
 import java.util.Date
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 // 横屏助手栏宽度: 随窗口宽度按比例伸缩, 窄横屏不至于把内容挤没, 大平板上又能读得开
 private const val AssistantPaneWidthRatio = 0.38f
@@ -698,7 +699,7 @@ private fun AIAssistantPaneContent(
             ) {
                 Icon(
                     imageVector = if (chatUIState.showHistory) {
-                        com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft
                     } else {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
                     },

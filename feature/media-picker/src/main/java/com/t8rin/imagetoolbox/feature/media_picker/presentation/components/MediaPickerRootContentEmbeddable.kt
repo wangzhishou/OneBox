@@ -75,6 +75,7 @@ import com.wanbaohe.core.ui.widget.text.marquee
 import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
 import com.t8rin.imagetoolbox.feature.media_picker.presentation.screenLogic.MediaPickerComponent
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun MediaPickerRootContentEmbeddable(
@@ -218,7 +219,7 @@ fun MediaPickerRootContentEmbeddable(
                                 containerColor = Color.Transparent
                             ) {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                     contentDescription = stringResource(R.string.close)
                                 )
                             }

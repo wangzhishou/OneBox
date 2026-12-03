@@ -110,6 +110,7 @@ import com.wanbaohe.markuplayers.presentation.tools.filter.FilterPanel
 import com.wanbaohe.markuplayers.presentation.tools.mask.EffectMaskSheet
 import com.wanbaohe.markuplayers.presentation.tools.mask.MaskToolSheet
 import com.wanbaohe.markuplayers.presentation.tools.shape.ShapeToolSheet
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 /**
  * 主编辑界面(设计稿「图片创作」):基于 BaseScreen,背景槽为画布背景
@@ -371,7 +372,7 @@ fun EditorScaffold(
         navigationIcon = {
             EnhancedIconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.Outlined.ArrowBack,
+                    imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.markup_back)
                 )
             }

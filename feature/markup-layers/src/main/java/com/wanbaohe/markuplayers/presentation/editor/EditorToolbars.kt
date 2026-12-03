@@ -62,7 +62,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.Eraser
 import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.Gradient
-import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBurstMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
@@ -88,6 +87,7 @@ import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import com.wanbaohe.markuplayers.presentation.tools.EditorTool
 import com.wanbaohe.markuplayers.presentation.tools.EditorTools
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 @Composable
 internal fun EditorTopBarActions(
@@ -180,7 +180,7 @@ internal fun EditorTopBarActions(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.markup_menu_share)) },
-                leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.LineShare, contentDescription = null) },
                 onClick = {
                     menuExpanded = false
                     component.shareBitmap(AppToastHost::showConfetti)

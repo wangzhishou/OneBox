@@ -38,7 +38,6 @@ import com.shifenmiao.common.voice.ui.VoiceInputSheet
 import com.shifenmiao.common.voice.ui.rememberVoiceInputLauncher
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.History
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.wanbaohe.core.ui.utils.content_pickers.ImagePickerMode
@@ -54,6 +53,7 @@ import com.wanbaohe.translator.component.TranslatorComponent
 import com.wanbaohe.translator.component.TranslatorTab
 import com.wanbaohe.translator.domain.TranslationLanguage
 import com.wanbaohe.translator.domain.TranslationModelMode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 
 @Composable
 fun TranslatorScreen(component: TranslatorComponent) {
@@ -135,7 +135,7 @@ fun TranslatorScreen(component: TranslatorComponent) {
                     BottomNavItem(
                         id = TranslatorTab.HISTORY.name,
                         label = stringResource(R.string.translation_history),
-                        icon = Icons.Outlined.History,
+                        icon = Icons.Outlined.LineHistory,
                     ),
                 ),
                 selectedItemId = state.currentTab.name,

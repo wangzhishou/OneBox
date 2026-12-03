@@ -83,6 +83,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun CreateNoteScreen(
@@ -414,7 +415,7 @@ fun CreateNoteScreen(
             ) {
                 OneBoxDangerButton(
                     text = stringResource(CommonR.string.note_discard_and_exit),
-                    leadingIcon = MaterialIcons.Filled.Close,
+                    leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         showExitDialog.value = false
