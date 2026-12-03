@@ -37,6 +37,6 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
-    implementation(libs.onebox.cropper)
+    implementation(projects.core.crop)
     implementation(projects.core.r)
 }

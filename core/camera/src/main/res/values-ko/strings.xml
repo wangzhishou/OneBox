@@ -37,9 +37,6 @@
     <string name="camera_retake">다시 촬영</string>
     <string name="camera_edit">편집</string>
     <string name="camera_use_photo">사진 사용</string>
-    <string name="camera_rotate">회전</string>
-    <string name="camera_flip">뒤집기</string>
-    <string name="camera_reset">초기화</string>
     <string name="camera_done">완료</string>
     <string name="camera_capture_failed">사진을 촬영하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="camera_unavailable">이 기기에서 카메라를 열 수 없습니다.</string>

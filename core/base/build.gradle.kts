@@ -48,7 +48,6 @@ dependencies {
     implementation(libs.coilSvg)
 
     //Modules
-    implementation(libs.onebox.cropper)
     implementation(projects.libs.dynamicTheme)
     implementation(libs.onebox.colordetector)
     implementation(libs.onebox.beforeafter)

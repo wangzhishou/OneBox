@@ -35,13 +35,7 @@ import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.imageprocess.ImageProcessOp
 import com.shifenmiao.network.repository.BaiduImageProcessRepository
-import com.smarttoolfactory.cropper.model.AspectRatio
-import com.smarttoolfactory.cropper.model.OutlineType
-import com.smarttoolfactory.cropper.model.RectCropShape
-import com.smarttoolfactory.cropper.settings.CropDefaults
-import com.smarttoolfactory.cropper.settings.CropOutlineProperty
-import com.smarttoolfactory.cropper.settings.CropProperties
-import com.smarttoolfactory.cropper.settings.CropType
+
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
@@ -137,17 +131,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
         mutableStateOf(IdPhotoExportConfig())
     val exportConfig: IdPhotoExportConfig by _exportConfig
 
-    /** 默认裁剪轮廓 */
-    private val defaultCropOutline = CropOutlineProperty(
-        OutlineType.Rect,
-        RectCropShape(id = 0, title = OutlineType.Rect.name)
-    )
-
-    /** 裁剪属性 */
-    private val _cropProperties: MutableState<CropProperties> = mutableStateOf(
-        buildCropProperties(currentSize.aspectRatio)
-    )
-    val cropProperties: CropProperties by _cropProperties
 
     /** 裁剪后的 Bitmap */
     private val _croppedBitmap: MutableState<Bitmap?> = mutableStateOf(null)
@@ -511,7 +494,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
 
     fun setSize(size: IdPhotoSize, markEdited: Boolean = true) {
         _currentSize.update { size }
-        _cropProperties.update { buildCropProperties(size.aspectRatio) }
         if (markEdited && _selectedUris.value.isNotEmpty()) {
             _hasUserEdits.update { true }
             registerChanges()
@@ -763,18 +745,6 @@ class IdPhotoComponent @AssistedInject internal constructor(
         return Bitmap.createBitmap(source, left, top, cropWidth, cropHeight)
     }
 
-    private fun buildCropProperties(aspectRatio: Float): CropProperties = CropDefaults.properties(
-        cropType = CropType.Static,
-        cropOutlineProperty = defaultCropOutline,
-        aspectRatio = AspectRatio(aspectRatio),
-        fixedAspectRatio = true,
-        handleSize = 0f,
-        middleHandleSize = 0f,
-        pannable = true,
-        zoomable = true,
-        maxZoom = 5f,
-        fling = true
-    )
 
     private fun Int.toQuality(): Quality = Quality.Base(this)
 

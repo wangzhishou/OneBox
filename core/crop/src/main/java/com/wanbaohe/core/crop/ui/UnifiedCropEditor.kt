@@ -168,8 +168,8 @@ private fun UnifiedCropEditorContent(
     processing: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val state = remember(bitmap, previewBitmap, initialSpec) {
-        CropEditorState(initialSpec, bitmap.width, bitmap.height)
+    val state = remember(bitmap, previewBitmap, initialSpec, capabilities.aspectRatioPresets) {
+        CropEditorState(initialSpec, bitmap.width, bitmap.height, capabilities.aspectRatioPresets)
     }
     LaunchedEffect(state.spec) {
         onSessionSpecChange(state.spec)

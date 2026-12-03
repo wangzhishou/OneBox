@@ -482,7 +482,7 @@ fun IdPhotoScreen(
                     if (safeImageBitmap != null) {
                         IdPhotoCropper(
                             bitmap = safeImageBitmap,
-                            cropProperties = component.cropProperties,
+                            aspectRatio = component.currentSize.aspectRatio,
                             isTransparentBackground = !component.isComparingOriginal &&
                                 component.currentBackground.isTransparent,
                             showFaceGuide = showFaceGuide,

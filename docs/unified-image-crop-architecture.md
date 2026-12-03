@@ -53,8 +53,8 @@ OneBox 在演进过程中，图片裁剪逐步分化出了多套独立实现，�
 ### 2.2 模块与包名落点
 
 - **新代码统一使用 `com.wanbaohe.*` 包名**，禁止在 `com.t8rin.*` 下继续扩展。
-- **实际落点**：新建轻量共享模块 `core/crop`（`com.wanbaohe.core.crop`），状态模型、无 UI 渲染服务、公共 Compose UI 与手势引擎内聚在同一模块，由 `feature:markup-layers`、`feature:single-edit`、`feature:crop` 共同依赖。
-- **依赖收益**：新引擎 100% 基于 Compose + Android SDK（`Matrix`、`Canvas`、`Path`、`PorterDuff`），迁移后移除 `libs.onebox.ucrop`（含 `libucrop.so`）。`libs.onebox.cropper` 仍由相机和证件照使用，本期保留，不做越界删除。
+- **实际落点**：新建轻量共享模块 `core/crop`（`com.wanbaohe.core.crop`），状态模型、无 UI 渲染服务（`ImageCropService` / `CropBitmapRenderer`）、公共 Compose UI 与手势引擎内聚在同一模块，由 `feature:markup-layers`、`feature:single-edit`、`feature:crop`、`core:camera` 共同依赖。
+- **依赖收益**：新引擎 100% 基于 Compose + Android SDK（`Matrix`、`Canvas`、`Path`、`PorterDuff`）；在同步完成 `AspectRatioSelector`、`core:camera`（`PhotoEditScreen`）与 `feature:id-photo`（`IdPhotoCropper`）纯 Compose 迁移后，已彻底移除 `libs.onebox.ucrop`（含 `libucrop.so`）及 `libs.onebox.cropper`，零第三方裁剪库依赖。
 
 ### 2.3 核心数据契约设计
 
@@ -216,8 +216,8 @@ data class CropCapabilities(
   - 改造 `CropContent.kt` 并迁包名至 `com.wanbaohe.crop`，保留选图、导出格式选择、保存/分享与 `ActivityLogRecorder` / DeepLink 支持；
   - 彻底清理旧 `Cropper.kt`、`FreeCornersCropToggle.kt`、`CropRotationSelector.kt`、`CropMaskSelection.kt` 等废弃文件。
 - **Phase 4：依赖瘦身与收尾验证**
-  - 排查全仓剩余引用（如 `core/camera/PhotoEditScreen.kt` 是否顺带迁移）；
-  - 从 `core/ui/build.gradle.kts` 与版本目录移除已无调用方的 `libs.onebox.ucrop`（释放 `libucrop.so` 包体）；`libs.onebox.cropper` 因相机与证件照仍在使用而保留；
+  - 完成 `AspectRatioSelector`、`core/camera/PhotoEditScreen.kt`、`feature/id-photo/IdPhotoCropper.kt` 去第三方化迁移；
+  - 从全仓及版本目录彻底移除 `libs.onebox.ucrop`（释放 `libucrop.so` 包体）与 `libs.onebox.cropper`，并删除废弃的 `libs/cropper` 目录、`dimens.xml` 与 `FreeCornersCropper.kt`；
   - 执行编译验证：`./gradlew :app:assembleGoogleArm64Debug` 与 `./gradlew :app:assembleFossArm64Debug`。
 
 ---

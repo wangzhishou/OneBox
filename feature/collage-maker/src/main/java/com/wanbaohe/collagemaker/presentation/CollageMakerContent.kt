@@ -713,7 +713,7 @@ private fun CollageLayoutPanel(
             else -> {
                 AspectRatioSelector(
                     selectedAspectRatio = component.aspectRatio,
-                    onAspectRatioChange = { aspect, _ ->
+                    onAspectRatioChange = { aspect ->
                         component.setAspectRatio(aspect)
                     },
                     unselectedCardColor = MaterialTheme.colorScheme.surfaceContainerLowest,

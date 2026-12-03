@@ -10,7 +10,6 @@
 
 package com.wanbaohe.core.crop.ui
 
-
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +21,7 @@ import com.wanbaohe.core.crop.model.CropMaskSpec
 import com.wanbaohe.core.crop.model.CropSpec
 import com.wanbaohe.core.crop.model.NormalizedRect
 import com.wanbaohe.core.crop.model.PerspectiveQuad
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Stable
@@ -29,10 +29,13 @@ internal class CropEditorState(
     initialSpec: CropSpec,
     private val sourceWidth: Int,
     private val sourceHeight: Int,
+    presets: List<CropAspectPreset> = emptyList(),
 ) {
     var spec by mutableStateOf(initialSpec)
         private set
-    var aspectPresetId by mutableStateOf("free")
+    var aspectPresetId by mutableStateOf(
+        resolveInitialAspectPresetId(initialSpec, presets, sourceWidth, sourceHeight),
+    )
         private set
     var zoom by mutableStateOf(1f)
     var pan by mutableStateOf(Offset.Zero)
@@ -40,10 +43,9 @@ internal class CropEditorState(
     var coercePointsToImage by mutableStateOf(true)
     var magnifierEnabled by mutableStateOf(true)
 
-
     val totalDegrees: Float get() = spec.rotationSteps * 90f + spec.freeRotation
     val outputSpec: CropSpec get() = spec.copy(cropRect = outputCropRect)
-    val hasChanges: Boolean get() = outputSpec != CropSpec() || aspectPresetId != "free"
+    val hasChanges: Boolean get() = outputSpec != CropSpec() || aspectPresetId != CropAspectPreset.Free.id
 
     fun setAspect(preset: CropAspectPreset) {
         aspectPresetId = preset.id
@@ -117,8 +119,26 @@ internal class CropEditorState(
 
     fun reset() {
         spec = CropSpec()
-        aspectPresetId = "free"
-
+        aspectPresetId = CropAspectPreset.Free.id
         resetViewport()
     }
+}
+
+private fun resolveInitialAspectPresetId(
+    initialSpec: CropSpec,
+    presets: List<CropAspectPreset>,
+    sourceWidth: Int,
+    sourceHeight: Int,
+): String {
+    val targetRatio = initialSpec.aspectRatio ?: return CropAspectPreset.Free.id
+    val swapped = initialSpec.rotationSteps % 2 != 0
+    val sourceRatio = if (swapped) {
+        sourceHeight.toFloat() / sourceWidth.coerceAtLeast(1)
+    } else {
+        sourceWidth.toFloat() / sourceHeight.coerceAtLeast(1)
+    }
+    return presets.firstOrNull { preset ->
+        val presetRatio = if (preset.useSourceRatio) sourceRatio else preset.ratio
+        presetRatio != null && abs(presetRatio - targetRatio) < 0.005f
+    }?.id ?: CropAspectPreset.Free.id
 }

@@ -37,9 +37,6 @@
     <string name="camera_retake">Yeniden çek</string>
     <string name="camera_edit">Düzenle</string>
     <string name="camera_use_photo">Fotoğrafı kullan</string>
-    <string name="camera_rotate">Döndür</string>
-    <string name="camera_flip">Aynala</string>
-    <string name="camera_reset">Sıfırla</string>
     <string name="camera_done">Tamam</string>
     <string name="camera_capture_failed">Fotoğraf çekilemedi. Lütfen tekrar deneyin.</string>
     <string name="camera_unavailable">Bu cihazda kamera açılamadı.</string>

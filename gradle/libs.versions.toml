@@ -208,7 +208,6 @@ zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", ve
 capturable = { module = "dev.shreyaspatil:capturable", version.ref = "capturable" }
 
 toolbox-logger = { module = "com.github.T8RIN:Logger", version.ref = "logger" }
-onebox-cropper = { module = "com.wanbaohe.libs:cropper", version.ref = "oneBoxLibs" }
 onebox-colordetector = { module = "com.wanbaohe.libs:colordetector", version.ref = "oneBoxLibs" }
 onebox-beforeafter = { module = "com.wanbaohe.libs:beforeafter", version.ref = "oneBoxLibs" }
 onebox-image = { module = "com.wanbaohe.libs:image", version.ref = "oneBoxLibs" }

@@ -37,9 +37,6 @@
     <string name="camera_retake">重拍</string>
     <string name="camera_edit">編輯</string>
     <string name="camera_use_photo">使用照片</string>
-    <string name="camera_rotate">旋轉</string>
-    <string name="camera_flip">翻轉</string>
-    <string name="camera_reset">還原</string>
     <string name="camera_done">完成並儲存</string>
     <string name="camera_capture_failed">拍照失敗，請重試。</string>
     <string name="camera_unavailable">無法開啟此裝置的相機。</string>

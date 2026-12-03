@@ -89,7 +89,6 @@ include(":libs:modalsheet")
 include(":libs:collages")
 include(":libs:snowfall")
 
-//include(":libs:cropper")
 include(":libs:dynamic-theme")
 include(":libs:latex")
 include(":libs:diagram")

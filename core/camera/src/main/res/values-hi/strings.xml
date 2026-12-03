@@ -37,9 +37,6 @@
     <string name="camera_retake">फिर से फ़ोटो लें</string>
     <string name="camera_edit">संपादित करें</string>
     <string name="camera_use_photo">फ़ोटो इस्तेमाल करें</string>
-    <string name="camera_rotate">घुमाएँ</string>
-    <string name="camera_flip">पलटें</string>
-    <string name="camera_reset">रीसेट करें</string>
     <string name="camera_done">हो गया</string>
     <string name="camera_capture_failed">फ़ोटो नहीं ली जा सकी। कृपया फिर से कोशिश करें।</string>
     <string name="camera_unavailable">इस डिवाइस पर कैमरा नहीं खोला जा सका।</string>

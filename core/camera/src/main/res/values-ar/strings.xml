@@ -37,9 +37,6 @@
     <string name="camera_retake">إعادة الالتقاط</string>
     <string name="camera_edit">تعديل</string>
     <string name="camera_use_photo">استخدام الصورة</string>
-    <string name="camera_rotate">تدوير</string>
-    <string name="camera_flip">قلب</string>
-    <string name="camera_reset">إعادة ضبط</string>
     <string name="camera_done">تم</string>
     <string name="camera_capture_failed">تعذّر التقاط الصورة. حاول مرة أخرى.</string>
     <string name="camera_unavailable">تعذّر فتح الكاميرا على هذا الجهاز.</string>

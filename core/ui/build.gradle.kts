@@ -96,7 +96,6 @@ dependencies {
 
     //Modules
 
-    api(libs.onebox.cropper)
     api(projects.libs.dynamicTheme)
     api(libs.onebox.colordetector)
     api(projects.libs.gesture)

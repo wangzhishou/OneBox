@@ -37,9 +37,6 @@
     <string name="camera_retake">Tirar novamente</string>
     <string name="camera_edit">Editar</string>
     <string name="camera_use_photo">Usar foto</string>
-    <string name="camera_rotate">Girar</string>
-    <string name="camera_flip">Espelhar</string>
-    <string name="camera_reset">Redefinir</string>
     <string name="camera_done">Concluir</string>
     <string name="camera_capture_failed">Não foi possível tirar a foto. Tente novamente.</string>
     <string name="camera_unavailable">Não foi possível abrir a câmera neste dispositivo.</string>

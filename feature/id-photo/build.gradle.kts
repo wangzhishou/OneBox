@@ -44,9 +44,6 @@ dependencies {
     implementation(projects.core.utils)
     implementation(projects.feature.common)
 
-    // 裁剪相关依赖
-    implementation(libs.onebox.cropper)
-    implementation(projects.feature.crop)
 
 
     ksp(libs.dagger.hilt.compiler)

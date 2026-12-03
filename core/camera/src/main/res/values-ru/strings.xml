@@ -37,9 +37,6 @@
     <string name="camera_retake">Переснять</string>
     <string name="camera_edit">Редактировать</string>
     <string name="camera_use_photo">Использовать фото</string>
-    <string name="camera_rotate">Повернуть</string>
-    <string name="camera_flip">Отразить</string>
-    <string name="camera_reset">Сбросить</string>
     <string name="camera_done">Готово</string>
     <string name="camera_capture_failed">Не удалось сделать фото. Попробуйте ещё раз.</string>
     <string name="camera_unavailable">Не удалось открыть камеру на этом устройстве.</string>

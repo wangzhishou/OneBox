@@ -57,9 +57,6 @@ internal class PhotoFileProcessor(context: Context) {
         }
     }
 
-    fun discardWorkingCopy(originalUri: Uri, workingUri: Uri) {
-        if (originalUri != workingUri) discard(null, workingUri)
-    }
 
     fun close() {
         sessionFiles.forEach(File::delete)
@@ -70,31 +67,6 @@ internal class PhotoFileProcessor(context: Context) {
         decodeBitmap(uri)
     }
 
-    suspend fun transform(
-        sourceUri: Uri,
-        rotationDegrees: Int = 0,
-        flipHorizontal: Boolean = false
-    ): Uri = withContext(Dispatchers.IO) {
-        val source = decodeBitmap(sourceUri)
-        val matrix = Matrix().apply {
-            if (rotationDegrees != 0) postRotate(rotationDegrees.toFloat())
-            if (flipHorizontal) postScale(-1f, 1f)
-        }
-        val transformed = Bitmap.createBitmap(
-            source,
-            0,
-            0,
-            source.width,
-            source.height,
-            matrix,
-            true
-        )
-        val target = File(sessionDirectory, "edit-${UUID.randomUUID()}.jpg").also(sessionFiles::add)
-        target.outputStream().buffered().use { output ->
-            check(transformed.compress(Bitmap.CompressFormat.JPEG, 95, output))
-        }
-        Uri.fromFile(target)
-    }
 
     suspend fun export(
         sourceUri: Uri,

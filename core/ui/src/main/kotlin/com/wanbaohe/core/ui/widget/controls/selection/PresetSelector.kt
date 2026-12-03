@@ -191,7 +191,7 @@ fun PresetSelector(
                                     }
                                 }
                             }.value,
-                            onAspectRatioChange = { domainAspectRatio, _ ->
+                            onAspectRatioChange = { domainAspectRatio ->
                                 if (value is Preset.AspectRatio) {
                                     onValueChange(
                                         value.copy(ratio = domainAspectRatio.value)

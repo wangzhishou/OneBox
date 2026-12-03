@@ -37,9 +37,6 @@
     <string name="camera_retake">Neu aufnehmen</string>
     <string name="camera_edit">Bearbeiten</string>
     <string name="camera_use_photo">Foto verwenden</string>
-    <string name="camera_rotate">Drehen</string>
-    <string name="camera_flip">Spiegeln</string>
-    <string name="camera_reset">Zurücksetzen</string>
     <string name="camera_done">Fertig</string>
     <string name="camera_capture_failed">Das Foto konnte nicht aufgenommen werden. Bitte erneut versuchen.</string>
     <string name="camera_unavailable">Die Kamera kann auf diesem Gerät nicht geöffnet werden.</string>

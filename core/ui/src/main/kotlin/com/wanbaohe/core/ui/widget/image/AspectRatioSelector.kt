@@ -33,18 +33,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,24 +58,24 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.smarttoolfactory.cropper.model.AspectRatio
-import com.smarttoolfactory.cropper.model.CropAspectRatio
-import com.smarttoolfactory.cropper.util.createRectShape
-import com.smarttoolfactory.cropper.widget.AspectRatioSelectionCard
 import com.t8rin.imagetoolbox.core.domain.model.DomainAspectRatio
 import com.t8rin.imagetoolbox.core.domain.utils.ifCasts
 import com.t8rin.imagetoolbox.core.domain.utils.trimTrailingZero
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.wanbaohe.core.ui.theme.outlineVariant
-import com.wanbaohe.core.ui.theme.takeColorFromScheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboardCustomize
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.clearFocusOnTap
@@ -82,9 +83,6 @@ import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import kotlin.math.abs
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboardCustomize
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
 
 @Composable
 fun AspectRatioSelector(
@@ -114,7 +112,7 @@ fun AspectRatioSelector(
         )
     },
     enableFadingEdges: Boolean = true,
-    onAspectRatioChange: (DomainAspectRatio, AspectRatio) -> Unit,
+    onAspectRatioChange: (DomainAspectRatio) -> Unit,
     color: Color = Color.Unspecified,
     shape: Shape = ShapeDefaults.extraLarge,
     aspectRatios: List<DomainAspectRatio> = aspectRatios()
@@ -143,50 +141,39 @@ fun AspectRatioSelector(
         ) {
             itemsIndexed(
                 items = aspectRatios,
-                key = { _, a ->
-                    a.toCropAspectRatio(
-                        original = "0",
-                        free = "1",
-                        custom = "2"
-                    ).title
-                }
+                key = { _, a -> a.aspectRatioKey() },
+                contentType = { _, a -> a.isNumericAspectRatio() }
             ) { index, item ->
                 val selected = (item == selectedAspectRatio)
                     .or(
                         item is DomainAspectRatio.Custom && selectedAspectRatio is DomainAspectRatio.Custom
                     )
-                val cropAspectRatio = item.toCropAspectRatio(
+                val itemTitle = item.aspectRatioTitle(
                     original = stringResource(R.string.original),
                     free = stringResource(R.string.free),
                     custom = stringResource(R.string.custom)
                 )
                 val isNumeric by remember(item) {
-                    derivedStateOf {
-                        item != DomainAspectRatio.Original && item != DomainAspectRatio.Free && item !is DomainAspectRatio.Custom
-                    }
+                    derivedStateOf { item.isNumericAspectRatio() }
+                }
+                val cardColor by animateColorAsState(
+                    targetValue = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else unselectedCardColor,
+                    label = "aspectRatioCardColor"
+                )
+                val contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 if (isNumeric) {
-                    AspectRatioSelectionCard(
-                        modifier = Modifier
-                            .width(90.dp)
-                            .container(
-                                resultPadding = 0.dp,
-                                color = animateColorAsState(
-                                    targetValue = if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else unselectedCardColor,
-                                ).value
-                            )
-                            .hapticsClickable {
-                                onAspectRatioChange(
-                                    aspectRatios[index],
-                                    cropAspectRatio.aspectRatio
-                                )
-                            }
-                            .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 2.dp),
-                        contentColor = Color.Transparent,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        cropAspectRatio = cropAspectRatio
+                    NumericAspectRatioCard(
+                        title = itemTitle,
+                        ratio = item.value,
+                        cardColor = cardColor,
+                        contentColor = contentColor,
+                        onClick = { onAspectRatioChange(aspectRatios[index]) }
                     )
                 } else {
                     Box(
@@ -194,18 +181,11 @@ fun AspectRatioSelector(
                             .height(106.dp)
                             .container(
                                 resultPadding = 0.dp,
-                                color = animateColorAsState(
-                                    targetValue = if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    } else unselectedCardColor,
-                                ).value
+                                color = cardColor
                             )
                             .hapticsClickable {
                                 if (!item::class.isInstance(selectedAspectRatio)) {
-                                    onAspectRatioChange(
-                                        aspectRatios[index],
-                                        cropAspectRatio.aspectRatio
-                                    )
+                                    onAspectRatioChange(aspectRatios[index])
                                 }
                             }
                             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -217,29 +197,34 @@ fun AspectRatioSelector(
                             when (item) {
                                 is DomainAspectRatio.Original -> {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
-                                        contentDescription = null
+                                        imageVector = Icons.Outlined.LineImage,
+                                        contentDescription = null,
+                                        tint = contentColor
                                     )
                                 }
 
                                 is DomainAspectRatio.Free -> {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCrop,
-                                        contentDescription = null
+                                        imageVector = Icons.Outlined.LineCrop,
+                                        contentDescription = null,
+                                        tint = contentColor
                                     )
                                 }
 
                                 else -> {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDashboardCustomize,
-                                        contentDescription = null
+                                        imageVector = Icons.Outlined.LineDashboardCustomize,
+                                        contentDescription = null,
+                                        tint = contentColor
                                     )
                                 }
                             }
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                text = cropAspectRatio.title,
+                                text = itemTitle,
                                 fontSize = 14.sp,
-                                lineHeight = 14.sp
+                                lineHeight = 14.sp,
+                                color = contentColor
                             )
                         }
                     }
@@ -269,13 +254,7 @@ fun AspectRatioSelector(
 
                         selectedAspectRatio.ifCasts<DomainAspectRatio.Custom> { aspect ->
                             onAspectRatioChange(
-                                aspect.copy(
-                                    widthProportion = width
-                                ),
-                                AspectRatio(
-                                    (width / aspect.heightProportion).takeIf { !it.isNaN() }
-                                        ?: 1f
-                                )
+                                aspect.copy(widthProportion = width)
                             )
                         }
                     },
@@ -303,13 +282,7 @@ fun AspectRatioSelector(
 
                         selectedAspectRatio.ifCasts<DomainAspectRatio.Custom> { aspect ->
                             onAspectRatioChange(
-                                aspect.copy(
-                                    heightProportion = height
-                                ),
-                                AspectRatio(
-                                    (aspect.widthProportion / height).takeIf { !it.isNaN() }
-                                        ?: 1f
-                                )
+                                aspect.copy(heightProportion = height)
                             )
                         }
                     },
@@ -334,46 +307,79 @@ fun AspectRatioSelector(
     }
 }
 
-fun DomainAspectRatio.toCropAspectRatio(
+@Composable
+private fun NumericAspectRatioCard(
+    title: String,
+    ratio: Float,
+    cardColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    val safeRatio = ratio.coerceIn(0.25f, 4f)
+    val maxBox = 44f
+    val (boxWidth, boxHeight) = if (safeRatio >= 1f) {
+        maxBox to (maxBox / safeRatio).coerceAtLeast(14f)
+    } else {
+        (maxBox * safeRatio).coerceAtLeast(14f) to maxBox
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .width(90.dp)
+            .height(106.dp)
+            .container(
+                resultPadding = 0.dp,
+                color = cardColor
+            )
+            .hapticsClickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(48.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = boxWidth.dp, height = boxHeight.dp)
+                    .drawBehind {
+                        drawRect(
+                            color = contentColor,
+                            style = Stroke(width = 1.75.dp.toPx())
+                        )
+                    }
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = title,
+            fontSize = 14.sp,
+            lineHeight = 14.sp,
+            color = contentColor,
+            maxLines = 1
+        )
+    }
+}
+
+private fun DomainAspectRatio.isNumericAspectRatio(): Boolean =
+    this != DomainAspectRatio.Original && this != DomainAspectRatio.Free && this !is DomainAspectRatio.Custom
+
+private fun DomainAspectRatio.aspectRatioKey(): String = when (this) {
+    is DomainAspectRatio.Original -> "original"
+    is DomainAspectRatio.Free -> "free"
+    is DomainAspectRatio.Custom -> "custom"
+    else -> "${widthProportion.toString().trimTrailingZero()}:${heightProportion.toString().trimTrailingZero()}"
+}
+
+private fun DomainAspectRatio.aspectRatioTitle(
     original: String,
     free: String,
-    custom: String
-): CropAspectRatio = when (this) {
-    is DomainAspectRatio.Original -> {
-        CropAspectRatio(
-            title = original,
-            shape = createRectShape(AspectRatio.Original),
-            aspectRatio = AspectRatio.Original
-        )
-    }
-
-    is DomainAspectRatio.Free -> {
-        CropAspectRatio(
-            title = free,
-            shape = createRectShape(AspectRatio.Original),
-            aspectRatio = AspectRatio.Original
-        )
-    }
-
-    is DomainAspectRatio.Custom -> {
-        CropAspectRatio(
-            title = custom,
-            shape = createRectShape(AspectRatio(value)),
-            aspectRatio = AspectRatio(value)
-        )
-    }
-
-    else -> {
-        val width = widthProportion.toString()
-            .trimTrailingZero()
-        val height = heightProportion.toString()
-            .trimTrailingZero()
-        CropAspectRatio(
-            title = "$width:$height",
-            shape = createRectShape(AspectRatio(value)),
-            aspectRatio = AspectRatio(value)
-        )
-    }
+    custom: String,
+): String = when (this) {
+    is DomainAspectRatio.Original -> original
+    is DomainAspectRatio.Free -> free
+    is DomainAspectRatio.Custom -> custom
+    else -> "${widthProportion.toString().trimTrailingZero()}:${heightProportion.toString().trimTrailingZero()}"
 }
 
 val DomainAspectRatio.Companion.Saver by lazy {

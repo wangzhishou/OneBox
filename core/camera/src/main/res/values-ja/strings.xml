@@ -37,9 +37,6 @@
     <string name="camera_retake">撮り直す</string>
     <string name="camera_edit">編集</string>
     <string name="camera_use_photo">この写真を使う</string>
-    <string name="camera_rotate">回転</string>
-    <string name="camera_flip">反転</string>
-    <string name="camera_reset">リセット</string>
     <string name="camera_done">完了</string>
     <string name="camera_capture_failed">写真を撮影できませんでした。もう一度お試しください。</string>
     <string name="camera_unavailable">このデバイスでカメラを起動できません。</string>

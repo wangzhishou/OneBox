@@ -104,21 +104,7 @@ internal fun CameraCaptureFlow(
         }
     }
 
-    fun transformPhoto(rotation: Int = 0, flip: Boolean = false) {
-        val source = workingUri ?: return
-        if (isProcessing) return
-        scope.launch {
-            isProcessing = true
-            try {
-                val transformed = processor.transform(source, rotation, flip)
-                workingUriString = transformed.toString()
-            } catch (_: Throwable) {
-                showError(R.string.camera_image_failed)
-            } finally {
-                isProcessing = false
-            }
-        }
-    }
+
 
     fun exportCropped(cropped: Bitmap) {
         scope.launch {
@@ -246,24 +232,12 @@ internal fun CameraCaptureFlow(
                     bitmap = photo,
                     aspectRatio = editRatio,
                     isProcessing = isProcessing,
-                    onAspectRatioChange = { editRatio = it },
-                    onRotate = { transformPhoto(rotation = 90) },
-                    onFlip = { transformPhoto(flip = true) },
-                    onReset = {
-                        val original = originalUri
-                        val working = workingUri
-                        if (original != null && working != null) {
-                            processor.discardWorkingCopy(original, working)
-                            workingUriString = original.toString()
-                            editRatio = if (captureRatio == CameraAspectRatio.ORIGINAL || captureRatio == CameraAspectRatio.FULL_SCREEN) {
-                                CameraAspectRatio.FREE
-                            } else {
-                                captureRatio
-                            }
-                        }
-                    },
                     onCropStart = { isProcessing = true },
                     onCropped = ::exportCropped,
+                    onError = {
+                        isProcessing = false
+                        showError(R.string.camera_image_failed)
+                    },
                     onBack = ::retake
                 )
             }
