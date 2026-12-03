@@ -47,11 +47,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -130,7 +132,7 @@ fun EmojiSelectionSheet(
     }
 
     val emojiEnabled by remember(selectedEmojiIndex) {
-        derivedStateOf {
+        computedStateOf {
             selectedEmojiIndex != -1
         }
     }
@@ -173,7 +175,7 @@ fun EmojiSelectionSheet(
         }
     ) {
         val alphaState by remember(emojiEnabled) {
-            derivedStateOf {
+            computedStateOf {
                 if (emojiEnabled) 1f else 0.4f
             }
         }
@@ -184,7 +186,7 @@ fun EmojiSelectionSheet(
                 mutableStateOf(0.dp)
             }
             val contentPadding by remember(topPadding) {
-                derivedStateOf {
+                computedStateOf {
                     PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
@@ -206,12 +208,16 @@ fun EmojiSelectionSheet(
                     } else ""
                 )
             }
+            val cacheWindow = remember {
+                LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f)
+            }
 
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyVerticalGrid(
                     state = state,
+                    cacheWindow = cacheWindow,
                     columns = GridCells.Adaptive(55.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -236,7 +242,7 @@ fun EmojiSelectionSheet(
                             key = icon.name
                         ) {
                             val expanded by remember(title, expandedCategories) {
-                                derivedStateOf {
+                                computedStateOf {
                                     title in expandedCategories
                                 }
                             }
@@ -295,7 +301,7 @@ fun EmojiSelectionSheet(
                                         }
                                     }
                                     val selected by remember(index, selectedEmojiIndex) {
-                                        derivedStateOf {
+                                        computedStateOf {
                                             index == selectedEmojiIndex
                                         }
                                     }

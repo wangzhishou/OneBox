@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -107,8 +108,8 @@ fun BitmapDrawer(
     val scope = rememberCoroutineScope()
 
     val settingsState = LocalSettingsState.current
-    val magnifierEnabled by remember(zoomState.scale, settingsState.magnifierEnabled) {
-        derivedStateOf {
+    val magnifierEnabled by remember(zoomState, panEnabled, settingsState.magnifierEnabled) {
+        computedStateOf {
             zoomState.scale <= 3f && !panEnabled && settingsState.magnifierEnabled
         }
     }
