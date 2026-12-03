@@ -31,8 +31,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +54,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.EngineFilterChip
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -185,6 +194,13 @@ fun LocalModelManagementContent(
                                 runCatching { importLauncher.launch(arrayOf("*/*")) }
                             }
                         },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.LineUploadFile,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
                     )
                 }
             }
@@ -279,6 +295,7 @@ fun LocalModelManagementContent(
             confirmButton = {
                 OnePrimaryButton(
                     text = stringResource(R.string.local_models_set_as_chat_model),
+                    leadingIcon = Icons.Outlined.LineCheckCircleOutline,
                     onClick = {
                         component.setAsChatModel(model) { success ->
                             AppToastHost.showToast(
@@ -293,6 +310,7 @@ fun LocalModelManagementContent(
             dismissButton = {
                 OneSecondaryButton(
                     text = stringResource(R.string.ai_engine_set_default_later),
+                    leadingIcon = Icons.Outlined.LineClose,
                     onClick = { pendingActivateModel = null },
                 )
             },
@@ -321,6 +339,12 @@ fun LocalModelManagementContent(
                         deletingModel = null
                     }
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeleteOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(
                         text = stringResource(CoreR.string.button_confirm),
                         color = MaterialTheme.colorScheme.onErrorContainer,
@@ -329,6 +353,12 @@ fun LocalModelManagementContent(
             },
             dismissButton = {
                 TextButton(onClick = { deletingModel = null }) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClose,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(text = stringResource(CoreR.string.button_cancel))
                 }
             },
@@ -353,11 +383,23 @@ fun LocalModelManagementContent(
                         pendingOverwriteUri = null
                     }
                 ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineUploadFile,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(text = stringResource(CoreR.string.button_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingOverwriteUri = null }) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClose,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(text = stringResource(CoreR.string.button_cancel))
                 }
             },
@@ -439,6 +481,12 @@ private fun RecommendedModelCard(
                 )
 
                 downloadState?.isDownloading == true -> TextButton(onClick = onCancel) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClose,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
                     Text(text = stringResource(R.string.local_models_cancel))
                 }
 
@@ -446,12 +494,26 @@ private fun RecommendedModelCard(
                     text = stringResource(R.string.local_models_retry),
                     isSelected = false,
                     onClick = onDownload,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineRestartAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                 )
 
                 else -> EngineFilterChip(
                     text = stringResource(R.string.local_models_download),
                     isSelected = false,
                     onClick = onDownload,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
                 )
             }
         }
@@ -545,11 +607,24 @@ private fun DownloadedModelCard(
                         text = stringResource(R.string.local_models_set_as_chat_model),
                         isSelected = false,
                         onClick = onSetAsChatModel,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.LineCheckCircleOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
                     )
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }
             TextButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Outlined.LineDeleteOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.size(6.dp))
                 Text(
                     text = stringResource(R.string.local_models_delete),
                     color = MaterialTheme.colorScheme.onErrorContainer,
