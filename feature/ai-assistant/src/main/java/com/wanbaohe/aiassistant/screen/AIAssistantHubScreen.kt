@@ -27,7 +27,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,13 +48,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -80,9 +74,9 @@ import com.shifenmiao.common.robot.RobotMotion
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.common.robot.AdaptiveSpeechBubble
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
@@ -91,7 +85,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMessage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsSuggest
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.wanbaohe.aiassistant.R
 import com.wanbaohe.aiassistant.component.AIAssistantHubComponent
 import com.wanbaohe.aiassistant.component.AIAssistantHubUiState
@@ -99,10 +92,9 @@ import com.wanbaohe.aiassistant.model.AIAssistantTab
 import com.wanbaohe.aiassistant.model.DailyWhisper
 import com.wanbaohe.aiassistant.model.WhisperMood
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
-import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
@@ -114,7 +106,6 @@ import com.wanbaohe.core.ui.widget.system.OneBoxNumberStepperField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlinx.coroutines.flow.StateFlow
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 
 @Composable
 fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
@@ -136,16 +127,6 @@ fun AIAssistantHubScreen(component: AIAssistantHubComponent) {
     BaseScreen(
         title = stringResource(R.string.ai_assistant_hub_title),
         onGoBack = component.onGoBack,
-        actions = {
-            if (!uiState.helpDocumentId.isNullOrBlank()) {
-                IconButton(onClick = component::openHelp) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                        contentDescription = stringResource(CoreR.string.button_help),
-                    )
-                }
-            }
-        },
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
     ) {
@@ -256,28 +237,10 @@ private fun AssistantWhisperTab(
                 isGenerating = uiState.isGenerating,
                 errorMessage = uiState.errorMessage,
                 onSelectAvatarSkin = component::selectAvatarSkin,
+                showAddAvatar = !uiState.helpDocumentId.isNullOrBlank(),
+                onAddAvatar = component::openHelp,
                 onGenerate = component::generateNewWhisper,
-                onShareCard = component::openTextCard,
-                onChatAbout = component::chatAboutWhisper,
             )
-        }
-
-        item(key = "mood_chips", contentType = "mood_chips") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                WhisperMood.entries.forEach { mood ->
-                    GlassFilterChip(
-                        selected = uiState.selectedMood == mood,
-                        onClick = { component.selectMood(mood) },
-                        label = { Text(text = stringResource(mood.labelRes)) },
-                        style = GlassStyle.Regular,
-                    )
-                }
-            }
         }
 
         item(key = "history_header", contentType = "history_header") {
@@ -294,22 +257,12 @@ private fun AssistantWhisperTab(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GlassFilterChip(
-                        selected = uiState.showFavoritesOnly,
-                        onClick = component::toggleFavoritesFilter,
-                        label = { Text(stringResource(CoreR.string.ai_whisper_filter_favorites)) },
-                        style = GlassStyle.Regular,
-                    )
-                    if (uiState.history.any { !it.isFavorite }) {
-                        GlassTextButton(onClick = component::clearNonFavoriteHistory) {
-                            Text(stringResource(CoreR.string.ai_whisper_clear_non_favorites))
-                        }
-                    }
-                }
+                WhisperHistoryFilterMoreMenu(
+                    showFavoritesOnly = uiState.showFavoritesOnly,
+                    canClearNonFavorites = uiState.history.any { !it.isFavorite },
+                    onToggleFavoritesFilter = component::toggleFavoritesFilter,
+                    onClearNonFavoriteHistory = component::clearNonFavoriteHistory,
+                )
             }
         }
 
@@ -593,17 +546,18 @@ private fun WhisperHeroCard(
     isGenerating: Boolean,
     errorMessage: String?,
     onSelectAvatarSkin: (String) -> Unit,
+    showAddAvatar: Boolean,
+    onAddAvatar: () -> Unit,
     onGenerate: () -> Unit,
-    onShareCard: (DailyWhisper) -> Unit,
-    onChatAbout: (DailyWhisper) -> Unit,
 ) {
     val avatars = remember { AssistantAvatarRegistry.all() }
+    val avatarPageCount = avatars.size + if (showAddAvatar) 1 else 0
     val initialIndex = remember(avatars) {
         avatars.indexOfFirst { it.id == AssistantAvatarRegistry.activeRenderer.id }.coerceAtLeast(0)
     }
     val pagerState = rememberPagerState(
         initialPage = initialIndex,
-        pageCount = { avatars.size },
+        pageCount = { avatarPageCount },
     )
 
     // 左右滑动停稳后立即切换全局助手皮肤
@@ -634,32 +588,42 @@ private fun WhisperHeroCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            WhisperHeroBubble(
+                streamingTextFlow = streamingTextFlow,
+                isGenerating = isGenerating,
+                latestWhisper = latestWhisper,
+            )
+
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(124.dp),
             ) { page ->
-                val renderer = avatars[page]
+                val renderer = avatars.getOrNull(page)
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ActiveAssistantAvatar(
-                        motion = if (page == pagerState.currentPage) avatarMotion else RobotMotion.Idle,
-                        renderer = renderer,
-                        modifier = Modifier.size(116.dp),
-                    )
+                    if (renderer == null) {
+                        AddWhisperAvatar(onClick = onAddAvatar)
+                    } else {
+                        ActiveAssistantAvatar(
+                            motion = if (page == pagerState.currentPage) avatarMotion else RobotMotion.Idle,
+                            renderer = renderer,
+                            modifier = Modifier.size(116.dp),
+                        )
+                    }
                 }
             }
 
-            if (avatars.size > 1) {
+            if (avatarPageCount > 1) {
                 val activeAvatar = avatars.getOrNull(pagerState.currentPage)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    avatars.forEachIndexed { index, _ ->
+                    repeat(avatarPageCount) { index ->
                         val isSelected = index == pagerState.currentPage
                         Box(
                             modifier = Modifier
@@ -676,20 +640,14 @@ private fun WhisperHeroCard(
                         )
                     }
                 }
-                if (activeAvatar != null) {
-                    Text(
-                        text = stringResource(activeAvatar.displayNameRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = stringResource(
+                        activeAvatar?.displayNameRes ?: CoreR.string.ai_whisper_add_avatar
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-
-            WhisperHeroMessageText(
-                streamingTextFlow = streamingTextFlow,
-                isGenerating = isGenerating,
-                latestWhisper = latestWhisper,
-            )
 
             if (!errorMessage.isNullOrBlank()) {
                 Text(
@@ -700,57 +658,69 @@ private fun WhisperHeroCard(
                 )
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            GlassTonalButton(
+                onClick = onGenerate,
+                enabled = !isGenerating,
+                shape = ThemeCorners(50),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = GlassStyle.Medium,
             ) {
-                GlassTonalButton(
-                    onClick = onGenerate,
-                    enabled = !isGenerating,
-                    shape = ThemeCorners(50),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = GlassStyle.Medium,
-                ) {
-                    if (isGenerating) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(16.dp),
-                            strokeWidth = 2.dp,
-                        )
-                    }
-                    Text(
-                        text = if (latestWhisper == null) {
-                            stringResource(CoreR.string.ai_whisper_action_first)
-                        } else {
-                            stringResource(CoreR.string.ai_whisper_action_more)
-                        },
+                if (isGenerating) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(16.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(18.dp),
                     )
                 }
-
-                if (latestWhisper != null && !isGenerating) {
-                    IconButton(onClick = { onChatAbout(latestWhisper) }) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_chat),
-                        )
-                    }
-                    IconButton(onClick = { onShareCard(latestWhisper) }) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_share_card),
-                        )
-                    }
-                }
+                Text(
+                    text = if (latestWhisper == null) {
+                        stringResource(CoreR.string.ai_whisper_action_first)
+                    } else {
+                        stringResource(CoreR.string.ai_whisper_action_more)
+                    },
+                )
             }
         }
     }
 }
 
-/** 局部订阅流式文本，将 token 高频重组限制在这一段文字内部 */
 @Composable
-private fun WhisperHeroMessageText(
+private fun AddWhisperAvatar(onClick: () -> Unit) {
+    GlassSurface(
+        onClick = onClick,
+        modifier = Modifier.size(88.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = GlassStyle.Thin,
+        borderWidth = 0.dp,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                contentDescription = stringResource(CoreR.string.ai_whisper_add_avatar),
+                modifier = Modifier.size(36.dp),
+            )
+        }
+    }
+}
+
+/** 局部订阅流式文本，将 token 高频重组限制在气泡内部 */
+@Composable
+private fun WhisperHeroBubble(
     streamingTextFlow: StateFlow<String?>,
     isGenerating: Boolean,
     latestWhisper: DailyWhisper?,
@@ -763,13 +733,12 @@ private fun WhisperHeroMessageText(
         else -> stringResource(CoreR.string.ai_whisper_placeholder)
     }
 
-    Text(
+    AdaptiveSpeechBubble(
         text = displayText,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        isStreaming = isGenerating,
+        arrowOnBottom = true,
+        maxWidth = 280.dp,
+        modifier = Modifier.padding(horizontal = 8.dp),
     )
 }
 
@@ -810,15 +779,17 @@ private fun WhisperHistoryCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = moodDisplayLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier
-                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                            .background(MaterialTheme.colorScheme.secondaryContainer)
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
+                    if (moodDisplayLabel.isNotBlank()) {
+                        Text(
+                            text = moodDisplayLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier
+                                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
                     Text(
                         text = item.dateKey,
                         style = MaterialTheme.typography.labelSmall,
@@ -826,40 +797,13 @@ private fun WhisperHistoryCard(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = if (item.isFavorite) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_favorite),
-                            tint = if (item.isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    IconButton(onClick = onChatAbout, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_chat),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    IconButton(onClick = onShareCard, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_share_card),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = Icons.Filled.Delete,
-                            contentDescription = stringResource(CoreR.string.ai_whisper_action_delete),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
+                WhisperHistoryMoreMenu(
+                    isFavorite = item.isFavorite,
+                    onToggleFavorite = onToggleFavorite,
+                    onChatAbout = onChatAbout,
+                    onShareCard = onShareCard,
+                    onDelete = onDelete,
+                )
             }
         }
     }

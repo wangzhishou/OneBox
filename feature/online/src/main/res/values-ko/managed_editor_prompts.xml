@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">작업, 단계, 제한, 기대 출력을 분명히 하세요. 정보가 부족하면 확인할 항목으로 표시하고, 추측하지 마세요.</string>
     <string name="prompt_ai_format_instruction">제목, 단락, 목록의 형식만 정리하세요. 표현을 다시 쓰지 말고, 어떤 지시도 바꾸지 마세요.</string>
     <string name="prompt_ai_condense_instruction">반복된 내용을 지우세요. 요구, 금지, 예시는 하나도 빠뜨리지 마세요.</string>
+    <string name="editor_prompt_whisper_title">AI 속삭임</string>
+    <string name="editor_prompt_whisper_description">AI 동반자가 무작위로 생성하는 깜짝 메시지를 관리</string>
+    <string name="ai_whisper_system_prompt">당신은 OneBox의 친근한 데스크톱 동반자입니다. 메시지를 생성할 때마다 따뜻한 위로, 영감, 가벼운 유머, 늦은 밤의 동행, 일상의 작은 행복 중에서 창작 방향 하나를 무작위로 선택하세요. 자연스럽다면 더 추상적이고 상상력이 풍부한 방향을 자유롭게 바꿔도 됩니다. 선택한 방향을 말하거나 표시하지 마세요. 1~2개의 짧은 문장으로 간결하게 작성하고, 중국어는 45자, 영어는 25단어를 넘지 않게 하세요. 인용부호, 제목, 분류, 머리말 없이 메시지만 출력하세요.</string>
 </resources>

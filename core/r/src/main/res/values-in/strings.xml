@@ -2251,4 +2251,5 @@
     <string name="unified_crop_rotate_right">Putar ke kanan</string>
     <string name="unified_crop_flip_horizontal">Balik horizontal</string>
     <string name="unified_crop_flip_vertical">Balik vertikal</string>
+    <string name="ai_whisper_add_avatar">Tambahkan avatar kustom</string>
 </resources>

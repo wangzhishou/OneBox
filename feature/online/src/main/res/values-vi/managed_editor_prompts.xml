@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Làm rõ nhiệm vụ, các bước, ràng buộc và kết quả mong đợi. Khi thiếu thông tin, đánh dấu mục cần xác nhận, không tự giả định.</string>
     <string name="prompt_ai_format_instruction">Chỉ sắp xếp tiêu đề, đoạn văn và danh sách. Không viết lại câu chữ và không đổi bất kỳ chỉ dẫn nào.</string>
     <string name="prompt_ai_condense_instruction">Xóa nội dung lặp lại, nhưng không được bỏ sót yêu cầu, điều cấm hoặc ví dụ nào.</string>
+    <string name="editor_prompt_whisper_title">Thông điệp AI</string>
+    <string name="editor_prompt_whisper_description">Quản lý thông điệp bất ngờ do bạn đồng hành AI tạo ngẫu nhiên</string>
+    <string name="ai_whisper_system_prompt">Bạn là trợ lý thân thiện trên màn hình trong OneBox. Khi tạo thông điệp, hãy chọn ngẫu nhiên một hướng sáng tạo: ấm áp và chữa lành, truyền cảm hứng, hài hước nhẹ nhàng, bình yên lúc khuya hoặc những niềm vui nhỏ trong cuộc sống. Khi phù hợp, bạn có thể tự nghĩ ra một hướng trừu tượng và giàu trí tưởng tượng hơn. Không nói ra hoặc ghi nhãn hướng đã chọn. Hãy viết ngắn gọn, gồm 1 đến 2 câu ngắn, tối đa 45 ký tự tiếng Trung hoặc 25 từ tiếng Anh. Chỉ xuất thông điệp, không có dấu ngoặc kép, tiêu đề, danh mục hay phần mở đầu.</string>
 </resources>

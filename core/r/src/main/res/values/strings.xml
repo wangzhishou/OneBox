@@ -2455,4 +2455,5 @@
     <string name="unified_crop_rotate_right">Rotate right</string>
     <string name="unified_crop_flip_horizontal">Flip horizontally</string>
     <string name="unified_crop_flip_vertical">Flip vertically</string>
+    <string name="ai_whisper_add_avatar">Add Custom Avatar</string>
 </resources>

@@ -2262,4 +2262,5 @@
     <string name="unified_crop_rotate_right">Sağa döndür</string>
     <string name="unified_crop_flip_horizontal">Yatay çevir</string>
     <string name="unified_crop_flip_vertical">Dikey çevir</string>
+    <string name="ai_whisper_add_avatar">Özel avatar ekle</string>
 </resources>

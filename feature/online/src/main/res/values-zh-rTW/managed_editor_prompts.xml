@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">澄清任務、步驟、限制和預期輸出。資訊不足時標出待確認項，不要自行假設。</string>
     <string name="prompt_ai_format_instruction">只整理標題、段落和清單，不改寫措辭，也不改變任何指令。</string>
     <string name="prompt_ai_condense_instruction">刪除重複內容，但不能遺失任何要求、禁令或範例。</string>
+    <string name="editor_prompt_whisper_title">AI 物語</string>
+    <string name="editor_prompt_whisper_description">控制 AI 夥伴隨機產生的驚喜話語</string>
+    <string name="ai_whisper_system_prompt">你是 OneBox 裡友善的使用者桌面夥伴。每次產生時，從溫暖療癒、靈感啟發、輕鬆幽默、深夜陪伴、生活小確幸中隨機選擇一個創作方向；自然合適時，也可以自由發揮，選擇更抽象、更有想像力的方向。不要說出或標註所選方向。內容保持簡短（1 到 2 個短句，中文不超過 45 字，英文不超過 25 個單字）。只輸出話語本身，不要引號、標題、分類或開場白。</string>
 </resources>

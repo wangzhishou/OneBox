@@ -2262,4 +2262,5 @@
     <string name="unified_crop_rotate_right">दाएँ घुमाएँ</string>
     <string name="unified_crop_flip_horizontal">क्षैतिज रूप से पलटें</string>
     <string name="unified_crop_flip_vertical">लंबवत पलटें</string>
+    <string name="ai_whisper_add_avatar">कस्टम अवतार जोड़ें</string>
 </resources>

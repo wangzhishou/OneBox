@@ -14,6 +14,7 @@ enum class EditorAiPromptKey {
     PROMPT_ENHANCE,
     PROMPT_FORMAT,
     PROMPT_CONDENSE,
+    WHISPER,
 }
 
 interface EditorAiPrompts {

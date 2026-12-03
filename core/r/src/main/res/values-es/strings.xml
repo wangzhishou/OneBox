@@ -2263,4 +2263,5 @@
     <string name="unified_crop_rotate_right">Girar a la derecha</string>
     <string name="unified_crop_flip_horizontal">Voltear horizontalmente</string>
     <string name="unified_crop_flip_vertical">Voltear verticalmente</string>
+    <string name="ai_whisper_add_avatar">Añadir avatar personalizado</string>
 </resources>

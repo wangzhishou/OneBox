@@ -21,6 +21,8 @@ package com.wanbaohe.aiassistant.service
 
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
+import com.shifenmiao.common.ai.EditorAiPromptKey
+import com.shifenmiao.common.ai.EditorAiPrompts
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
 import com.shifenmiao.common.robot.AssistantBubbleMessage
 import com.shifenmiao.common.robot.AssistantTipContext
@@ -31,7 +33,6 @@ import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.DailyWhisper
-import com.wanbaohe.aiassistant.model.WhisperMood
 import java.util.Calendar
 import java.util.UUID
 import javax.inject.Inject
@@ -47,6 +48,7 @@ import javax.inject.Singleton
 class DailyWhisperService @Inject constructor(
     private val aiExecutor: AIPromptExecutor,
     private val repository: DailyWhisperRepository,
+    private val editorAiPrompts: EditorAiPrompts,
 ) {
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
@@ -84,13 +86,11 @@ class DailyWhisperService @Inject constructor(
     }
 
     suspend fun generateWhisper(
-        mood: WhisperMood,
         onDelta: (String) -> Unit = {},
     ): Result<DailyWhisper> {
         val recent = repository.recentContents(limit = 6)
         val input = buildString {
             append("Time of day: ").append(currentTimePeriodLabel()).append('\n')
-            append("Mood style: ").append(mood.promptStyleName).append('\n')
             append("Task: Say the one sentence you most want to share with the user right now.")
             if (recent.isNotEmpty()) {
                 append("\nAvoid repeating or paraphrasing these recent lines:\n")
@@ -98,10 +98,8 @@ class DailyWhisperService @Inject constructor(
             }
         }
         val systemPrompt = buildString {
-            append("You are the user's friendly desktop companion inside OneBox. ")
-            append(mood.promptHint).append(' ')
-            append("Keep it concise (1 to 2 short sentences, under 45 Chinese characters or 25 English words). ")
-            append("Output ONLY the sentence itself, with no quotes, no title, and no preamble.\n\n")
+            append(editorAiPrompts.get(EditorAiPromptKey.WHISPER))
+            append("\n\n")
             append(AiLanguagePrompt.outputInCurrentLanguage("the sentence"))
         }
 
@@ -131,7 +129,7 @@ class DailyWhisperService @Inject constructor(
             id = UUID.randomUUID().toString(),
             dateKey = repository.todayDateKey(),
             timestamp = System.currentTimeMillis(),
-            moodTag = mood.name,
+            moodTag = "",
             content = cleanText,
             avatarId = AssistantAvatarRegistry.activeRenderer.id,
         )

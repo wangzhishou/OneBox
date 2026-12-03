@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Görevi, adımları, kısıtları ve beklenen çıktıyı netleştir. Bilgi eksikse doğrulanacak maddeler olarak işaretle, varsayma.</string>
     <string name="prompt_ai_format_instruction">Yalnızca başlıkları, paragrafları ve listeleri düzenle. İfadeleri yeniden yazma ve hiçbir yönergeyi değiştirme.</string>
     <string name="prompt_ai_condense_instruction">Yinelemeleri sil; hiçbir gereksinimi, yasağı veya örneği düşürme.</string>
+    <string name="editor_prompt_whisper_title">AI Fısıltısı</string>
+    <string name="editor_prompt_whisper_description">AI yoldaşın rastgele oluşturduğu sürpriz mesajları yönetir</string>
+    <string name="ai_whisper_system_prompt">OneBox içinde kullanıcının samimi masaüstü yoldaşısın. Her mesaj için şu yaratıcı yönlerden birini rastgele seç: sıcak ve teselli edici, ilham verici, hafif mizahi, gece geç saatte sakinleştirici veya günlük yaşamın küçük mutlulukları. Doğal olduğunda bunun yerine daha soyut ve hayal gücü yüksek bir yön de oluşturabilirsin. Seçtiğin yönü söyleme veya etiketleme. 1 ila 2 kısa cümleyle yetin; en fazla 45 Çince karakter veya 25 İngilizce kelime kullan. Yalnızca mesajın kendisini döndür; tırnak işareti, başlık, kategori veya giriş ekleme.</string>
 </resources>

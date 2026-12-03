@@ -115,6 +115,11 @@ class OnlineEditorAiPrompts @Inject constructor(
             EditorAiPromptKey.PROMPT_CONDENSE -> promptAction(
                 R.string.prompt_ai_condense, R.string.prompt_ai_condense_instruction
             )
+            EditorAiPromptKey.WHISPER -> Definition(
+                R.string.editor_prompt_whisper_title,
+                R.string.editor_prompt_whisper_description,
+                R.string.ai_whisper_system_prompt,
+            )
         }
 
     private fun noteAction(@StringRes titleRes: Int, @StringRes contentRes: Int) = Definition(

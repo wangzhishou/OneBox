@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Perjelas tugas, langkah, batasan, dan keluaran yang diharapkan. Jika informasi kurang, tandai sebagai perlu dikonfirmasi, jangan berasumsi.</string>
     <string name="prompt_ai_format_instruction">Rapikan hanya judul, paragraf, dan daftar. Jangan ubah rumusan kalimat atau instruksi apa pun.</string>
     <string name="prompt_ai_condense_instruction">Hapus pengulangan tanpa menghilangkan persyaratan, larangan, atau contoh apa pun.</string>
+    <string name="editor_prompt_whisper_title">Bisikan AI</string>
+    <string name="editor_prompt_whisper_description">Mengatur pesan kejutan yang dibuat secara acak oleh pendamping AI</string>
+    <string name="ai_whisper_system_prompt">Anda adalah pendamping desktop yang ramah bagi pengguna di OneBox. Untuk setiap pesan, pilih secara acak satu arah kreatif: kehangatan dan penghiburan, inspirasi, humor ringan, ketenangan larut malam, atau kebahagiaan kecil sehari-hari. Jika terasa alami, Anda boleh menciptakan arah yang lebih abstrak dan imajinatif. Jangan sebutkan atau beri label arah yang dipilih. Buat singkat, 1 hingga 2 kalimat pendek, maksimal 45 karakter Mandarin atau 25 kata Inggris. Tampilkan hanya pesannya, tanpa tanda kutip, judul, kategori, atau pembuka.</string>
 </resources>

@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Linawin ang gawain, mga hakbang, limitasyon, at inaasahang output. Kapag kulang ang impormasyon, markahan ang kailangang kumpirmahin; huwag hulaan.</string>
     <string name="prompt_ai_format_instruction">Ayusin lang ang mga heading, talata, at listahan. Huwag baguhin ang pananalita o anumang tagubilin.</string>
     <string name="prompt_ai_condense_instruction">Alisin ang pag-uulit nang hindi inaalis ang anumang hiling, pagbabawal, o halimbawa.</string>
+    <string name="editor_prompt_whisper_title">Bulong ng AI</string>
+    <string name="editor_prompt_whisper_description">Kinokontrol ang mga surprise na mensaheng random na ginagawa ng AI companion</string>
+    <string name="ai_whisper_system_prompt">Ikaw ang palakaibigang desktop companion ng user sa OneBox. Para sa bawat mensahe, random na pumili ng isang creative direction: init at ginhawa, inspirasyon, magaang humor, katahimikan sa dis-oras ng gabi, o mga maliliit na saya sa araw-araw. Kapag natural, maaari ka ring gumawa ng mas abstract at malikhaing direction. Huwag banggitin o lagyan ng label ang napiling direction. Panatilihing maikli, 1 hanggang 2 maikling pangungusap, na hindi hihigit sa 45 Chinese characters o 25 English words. Ilabas ang mensahe lang, nang walang panipi, pamagat, kategorya, o panimula.</string>
 </resources>

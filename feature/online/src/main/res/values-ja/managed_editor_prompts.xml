@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">タスク、手順、制約、期待する出力を明確にしてください。情報が足りないときは確認が必要な項目として示し、推測しないでください。</string>
     <string name="prompt_ai_format_instruction">見出し、段落、リストの体裁だけを整えてください。言い回しは変えず、指示も変えないでください。</string>
     <string name="prompt_ai_condense_instruction">重複を削除してください。ただし要件、禁止事項、例は一つも落とさないでください。</string>
+    <string name="editor_prompt_whisper_title">AIウィスパー</string>
+    <string name="editor_prompt_whisper_description">AIコンパニオンがランダムに生成するちょっとした言葉を管理</string>
+    <string name="ai_whisper_system_prompt">あなたはOneBox内の親しみやすいデスクトップコンパニオンです。メッセージごとに、ほっとする癒やし、ひらめき、軽いユーモア、深夜の寄り添い、日常の小さな喜びから創作方向をランダムに1つ選んでください。自然な場合は、より抽象的で想像力豊かな方向を自由に考えても構いません。選んだ方向は話したり表示したりしないでください。1〜2文の短い内容にし、中国語なら45字以内、英語なら25語以内に収めます。言葉そのものだけを出力し、引用符、タイトル、カテゴリー、前置きは付けないでください。</string>
 </resources>

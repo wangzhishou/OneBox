@@ -38,44 +38,22 @@ data class DailyWhisper(
     /** yyyy-MM-dd，方便按天归档与去重 */
     val dateKey: String,
     val timestamp: Long,
-    /** 保存时对应的情绪枚举名或兼容旧数据的展示标签 */
+    /** 旧版本的分类标签；新物语不再固定分类 */
     val moodTag: String,
     val content: String,
     val avatarId: String,
     val isFavorite: Boolean = false,
 )
 
-/** 物语风格预设：用于引导 AI 生成不同语气的“今天最想说的一句话” */
+/** 历史物语的分类标签；新内容由集中管理的提示词自由选择方向 */
 enum class WhisperMood(
     @param:StringRes val labelRes: Int,
-    val promptStyleName: String,
-    val promptHint: String,
 ) {
-    WARM(
-        labelRes = CoreR.string.ai_whisper_mood_warm,
-        promptStyleName = "Warm & Healing",
-        promptHint = "Write a warm, gentle, healing sentence like a thoughtful companion cheering the user on today.",
-    ),
-    INSPIRE(
-        labelRes = CoreR.string.ai_whisper_mood_inspire,
-        promptStyleName = "Inspiration",
-        promptHint = "Write a crisp, insightful, inspiring sentence that sparks curiosity and creative energy.",
-    ),
-    HUMOR(
-        labelRes = CoreR.string.ai_whisper_mood_humor,
-        promptStyleName = "Light Humor",
-        promptHint = "Write a light-hearted, witty, playful sentence that brings a quick smile without being cheesy.",
-    ),
-    NIGHT(
-        labelRes = CoreR.string.ai_whisper_mood_night,
-        promptStyleName = "Late Night",
-        promptHint = "Write a calm, comforting late-night sentence reminding the user to unwind and rest gently.",
-    ),
-    DAILY_OBSERVE(
-        labelRes = CoreR.string.ai_whisper_mood_daily,
-        promptStyleName = "Little Joys",
-        promptHint = "Write a poetic, grounded observation about everyday beauty, seasons, or small moments in life.",
-    ),
+    WARM(CoreR.string.ai_whisper_mood_warm),
+    INSPIRE(CoreR.string.ai_whisper_mood_inspire),
+    HUMOR(CoreR.string.ai_whisper_mood_humor),
+    NIGHT(CoreR.string.ai_whisper_mood_night),
+    DAILY_OBSERVE(CoreR.string.ai_whisper_mood_daily),
     ;
 
     companion object {

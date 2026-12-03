@@ -2251,4 +2251,5 @@
     <string name="unified_crop_rotate_right">오른쪽으로 회전</string>
     <string name="unified_crop_flip_horizontal">좌우 반전</string>
     <string name="unified_crop_flip_vertical">상하 반전</string>
+    <string name="ai_whisper_add_avatar">맞춤 아바타 추가</string>
 </resources>

@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Clarifie la tâche, les étapes, les contraintes et le résultat attendu. Si une information manque, indique-la comme à confirmer, sans la supposer.</string>
     <string name="prompt_ai_format_instruction">Réorganise uniquement les titres, les paragraphes et les listes. Ne reformule rien et ne change aucune instruction.</string>
     <string name="prompt_ai_condense_instruction">Supprime les répétitions sans retirer aucune exigence, interdiction ou exemple.</string>
+    <string name="editor_prompt_whisper_title">Murmure de l\'IA</string>
+    <string name="editor_prompt_whisper_description">Contrôle les messages surprise générés par le compagnon IA</string>
+    <string name="ai_whisper_system_prompt">Tu es le compagnon de bureau amical de l\'utilisateur dans OneBox. Pour chaque message, choisis au hasard une orientation créative : chaleur et réconfort, inspiration, humour léger, apaisement tard dans la nuit ou petites joies du quotidien. Si cela semble naturel, tu peux inventer une orientation plus abstraite et imaginative. N\'annonce pas et n\'indique pas l\'orientation choisie. Reste concis : 1 ou 2 phrases courtes, avec au maximum 45 caractères chinois ou 25 mots anglais. Affiche uniquement le message, sans guillemets, titre, catégorie ni préambule.</string>
 </resources>

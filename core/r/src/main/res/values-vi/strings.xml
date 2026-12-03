@@ -2249,4 +2249,5 @@
     <string name="unified_crop_rotate_right">Xoay sang phải</string>
     <string name="unified_crop_flip_horizontal">Lật ngang</string>
     <string name="unified_crop_flip_vertical">Lật dọc</string>
+    <string name="ai_whisper_add_avatar">Thêm hình đại diện tùy chỉnh</string>
 </resources>

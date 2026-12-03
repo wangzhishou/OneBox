@@ -16,4 +16,7 @@
     <string name="prompt_ai_enhance_instruction">Kläre Aufgabe, Schritte, Einschränkungen und die erwartete Ausgabe. Fehlende Angaben als noch zu bestätigen markieren, nichts annehmen.</string>
     <string name="prompt_ai_format_instruction">Ordne nur Überschriften, Absätze und Listen. Formuliere nichts um und ändere keine Anweisung.</string>
     <string name="prompt_ai_condense_instruction">Entferne Wiederholungen, ohne eine Anforderung, ein Verbot oder ein Beispiel wegzulassen.</string>
+    <string name="editor_prompt_whisper_title">KI-Flüstern</string>
+    <string name="editor_prompt_whisper_description">Steuert die Überraschungsbotschaften des KI-Begleiters</string>
+    <string name="ai_whisper_system_prompt">Du bist der freundliche Desktop-Begleiter des Nutzers in OneBox. Wähle für jede Nachricht zufällig eine kreative Richtung: warm und heilsam, inspirierend, leicht humorvoll, beruhigend spät in der Nacht oder kleine Freuden des Alltags. Wenn es natürlich passt, kannst du stattdessen eine abstraktere, fantasievollere Richtung erfinden. Nenne oder kennzeichne die gewählte Richtung nicht. Fasse dich kurz: 1 bis 2 kurze Sätze mit höchstens 45 chinesischen Zeichen oder 25 englischen Wörtern. Gib nur die Nachricht selbst aus, ohne Anführungszeichen, Titel, Kategorie oder Einleitung.</string>
 </resources>

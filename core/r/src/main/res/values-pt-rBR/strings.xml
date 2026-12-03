@@ -2262,4 +2262,5 @@
     <string name="unified_crop_rotate_right">Girar à direita</string>
     <string name="unified_crop_flip_horizontal">Inverter horizontalmente</string>
     <string name="unified_crop_flip_vertical">Inverter verticalmente</string>
+    <string name="ai_whisper_add_avatar">Adicionar avatar personalizado</string>
 </resources>

@@ -36,7 +36,6 @@ import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.AIAssistantTab
 import com.wanbaohe.aiassistant.model.DailyWhisper
-import com.wanbaohe.aiassistant.model.WhisperMood
 import com.wanbaohe.aiassistant.service.DailyWhisperService
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -51,7 +50,6 @@ import kotlinx.coroutines.launch
 
 data class AIAssistantHubUiState(
     val selectedTab: AIAssistantTab = AIAssistantTab.WHISPER,
-    val selectedMood: WhisperMood = WhisperMood.WARM,
     val history: List<DailyWhisper> = emptyList(),
     val showFavoritesOnly: Boolean = false,
     val isGenerating: Boolean = false,
@@ -220,10 +218,6 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
         AIChatStorage.saveIsEnableContextCompaction(enabled)
     }
 
-    fun selectMood(mood: WhisperMood) {
-        _uiState.update { it.copy(selectedMood = mood) }
-    }
-
     fun toggleFavoritesFilter() {
         _uiState.update { it.copy(showFavoritesOnly = !it.showFavoritesOnly) }
     }
@@ -244,7 +238,6 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
 
     private fun executeGenerateWhisper() {
         if (_uiState.value.isGenerating) return
-        val mood = _uiState.value.selectedMood
         componentScope.launch {
             _streamingText.value = ""
             _uiState.update {
@@ -254,7 +247,6 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
                 )
             }
             service.generateWhisper(
-                mood = mood,
                 onDelta = { partial ->
                     _streamingText.value = partial
                 },
