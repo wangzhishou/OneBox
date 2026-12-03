@@ -30,8 +30,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -229,7 +230,6 @@ private fun CastContent(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CastForm(
     question: String,
@@ -276,10 +276,14 @@ private fun CastForm(
                     .onFocusChanged { onQuestionFocusChange(it.isFocused) },
             )
         }
-        FlowRow(
+        FlexBox(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(10.dp)
+                rowGap(10.dp)
+            },
         ) {
             GlassTonalButton(
                 onClick = onQuickCast,
@@ -352,7 +356,6 @@ private fun TossingContent(
 }
 
 /** 铜钱落地：按本爻真实三枚正反展示三角落定，下方自下而上累积已出爻 */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LandedContent(
     lines: List<HexagramLine>,
@@ -405,10 +408,14 @@ private fun LandedContent(
             )
             last?.let { LineExplanationCard(line = it, position = lines.size) }
         }
-        FlowRow(
+        FlexBox(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(10.dp)
+                rowGap(8.dp)
+            },
         ) {
             if (!isQuickCasting && lines.size in 1..5) {
                 GlassTextButton(onClick = onEditQuestion) {
@@ -596,7 +603,6 @@ private fun ResultContent(
 }
 
 /** 离线现代白话速览卡片：关键词标签 + 一句话白话寓意 + 宜/忌行动参考 */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InsightSummaryCard(primaryText: HexagramText) {
     if (primaryText.summary.isBlank() && primaryText.advice.isBlank() && primaryText.keywords.isEmpty()) return
@@ -612,9 +618,12 @@ private fun InsightSummaryCard(primaryText: HexagramText) {
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             if (primaryText.keywords.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                FlexBox(
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        columnGap(8.dp)
+                        rowGap(8.dp)
+                    },
                 ) {
                     primaryText.keywords.forEach { tag ->
                         GlassSurface(
@@ -721,7 +730,6 @@ private fun QuestionCard(question: String) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AIInterpretationSection(
     state: IChingUiState,
@@ -747,10 +755,13 @@ private fun AIInterpretationSection(
                 modifier = Modifier.fillMaxWidth(),
             )
             // 解读风格切换：古典义理 / 现代建议 / 简明决策
-            FlowRow(
+            FlexBox(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(8.dp)
+                    rowGap(6.dp)
+                },
             ) {
                 InterpretationStyle.entries.forEach { style ->
                     val labelRes = when (style) {
@@ -816,10 +827,14 @@ private fun AIInterpretationSection(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (!state.isGeneratingAI) {
-                        FlowRow(
+                        FlexBox(
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            config = {
+                                wrap(FlexWrap.Wrap)
+                                justifyContent(FlexJustifyContent.End)
+                                columnGap(10.dp)
+                                rowGap(8.dp)
+                            },
                         ) {
                             GlassTonalButton(
                                 onClick = onGenerate,
@@ -852,17 +867,20 @@ private fun AIInterpretationSection(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ResultActionBar(
     onCopy: () -> Unit,
     onShareCard: () -> Unit,
     onReset: () -> Unit,
 ) {
-    FlowRow(
+    FlexBox(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        config = {
+            wrap(FlexWrap.Wrap)
+            justifyContent(FlexJustifyContent.End)
+            columnGap(10.dp)
+            rowGap(10.dp)
+        },
     ) {
         GlassTonalButton(
             onClick = onCopy,

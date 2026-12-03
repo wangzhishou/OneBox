@@ -21,8 +21,8 @@ package com.wanbaohe.idphoto.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -90,7 +90,6 @@ fun BeautyGroupPanel(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BeautyParamCard(
     spec: BeautyParamSpec,
@@ -190,12 +189,15 @@ private fun BeautyParamCard(
 
                 is BeautyControl.SingleChoice -> {
                     val selectedId = draft.choice(spec.key)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    FlexBox(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 4.dp),
+                        config = {
+                            wrap(FlexWrap.Wrap)
+                            columnGap(6.dp)
+                            rowGap(4.dp)
+                        },
                     ) {
                         control.options.forEach { option ->
                             GlassFilterChip(

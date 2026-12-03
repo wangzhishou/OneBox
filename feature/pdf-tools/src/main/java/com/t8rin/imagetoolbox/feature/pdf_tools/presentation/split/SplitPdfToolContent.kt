@@ -33,8 +33,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,7 +84,6 @@ import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SplitPdfToolContent(
     component: SplitPdfToolComponent
@@ -262,12 +261,15 @@ fun SplitPdfToolContent(
                     enabled = maxInterval > 1,
                     additionalContent = {
                         if (quickPresets.size > 1) {
-                            FlowRow(
+                            FlexBox(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 12.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                config = {
+                                    wrap(FlexWrap.Wrap)
+                                    columnGap(8.dp)
+                                    rowGap(6.dp)
+                                }
                             ) {
                                 quickPresets.forEach { preset ->
                                     GlassFilterChip(
