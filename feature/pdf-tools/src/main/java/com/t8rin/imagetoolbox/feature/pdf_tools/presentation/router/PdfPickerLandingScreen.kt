@@ -30,6 +30,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,10 +46,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items as LazyRowItems
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -286,54 +288,55 @@ internal fun PdfPickerLandingScreen(
         title = stringResource(R.string.pdf_tools),
         onGoBack = onGoBack,
     ) {
-        LazyVerticalGrid(
-            // 窄屏单列、宽屏才分列，避免方卡把标题和说明截成省略号。
-            columns = GridCells.Adaptive(minSize = 280.dp),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+        // FlexBox 不支持懒加载，但这里只有 13 个固定工具卡，用外壳 Column 滚动即可。
+        // 顶部预览卡和最近文档保留整行；工具卡用 FlexBox 换行，basis(0f)+grow(1f) 做等宽两列。
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            item(
-                span = { GridItemSpan(maxLineSpan) },
-                contentType = "preview",
-            ) {
-                ImportDocumentCard(
-                    onClick = pdfPreviewPicker::pickFile,
-                    recentPdfs = recentPdfs,
-                    onRecentPdfClick = { uri ->
+            ImportDocumentCard(
+                onClick = pdfPreviewPicker::pickFile,
+                recentPdfs = recentPdfs,
+                onRecentPdfClick = { uri ->
+                    onRecordAccess(uri)
+                    onPick(Screen.PdfTools.Type.Preview(uri))
+                },
+            )
+
+            if (recentDocs.isNotEmpty()) {
+                RecentDocumentsSection(
+                    recentDocs = recentDocs,
+                    onDocumentClick = { uri ->
                         onRecordAccess(uri)
                         onPick(Screen.PdfTools.Type.Preview(uri))
                     },
                 )
             }
 
-            if (recentDocs.isNotEmpty()) {
-                item(
-                    span = { GridItemSpan(maxLineSpan) },
-                    contentType = "recent",
-                ) {
-                    RecentDocumentsSection(
-                        recentDocs = recentDocs,
-                        onDocumentClick = { uri ->
-                            onRecordAccess(uri)
-                            onPick(Screen.PdfTools.Type.Preview(uri))
+            FlexBox(
+                config = FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    maxItemsInEachLine(2)
+                    gap(OneBoxDesignSystem.itemSpacing)
+                    alignItems(FlexAlignItems.Stretch)
+                },
+            ) {
+                tools.forEach { entry ->
+                    ToolCard(
+                        modifier = Modifier.flex {
+                            basis(0f)
+                            grow(1f)
+                            shrink(1f)
                         },
+                        title = stringResource(entry.titleRes),
+                        subtitle = stringResource(entry.subtitleRes),
+                        icon = entry.icon,
+                        onClick = entry.launcher,
                     )
                 }
-            }
-
-            itemsIndexed(
-                items = tools,
-                key = { _, entry -> entry.titleRes },
-                contentType = { _, _ -> "pdf-tool" },
-            ) { _, entry ->
-                ToolCard(
-                    title = stringResource(entry.titleRes),
-                    subtitle = stringResource(entry.subtitleRes),
-                    icon = entry.icon,
-                    onClick = entry.launcher,
-                )
             }
         }
     }
@@ -504,41 +507,36 @@ private fun ToolCard(
     subtitle: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
+    Column(
+        modifier = modifier
             .flatGlassContainer(
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
-            .defaultMinSize(minHeight = 84.dp)
+            .defaultMinSize(minHeight = 116.dp)
             .clickable(onClick = onClick)
-            .padding(
-                horizontal = OneBoxDesignSystem.listItemHorizontalPadding,
-                vertical = OneBoxDesignSystem.itemSpacing,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+            .padding(OneBoxDesignSystem.itemSpacing),
+        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
     ) {
         OneBoxLeadingIconBadge(icon = icon)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
