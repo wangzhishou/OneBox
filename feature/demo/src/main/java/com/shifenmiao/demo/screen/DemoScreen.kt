@@ -156,7 +156,10 @@ fun DemoScreen(
         title = "图标规范审查",
         onDismiss = { showIconAudit = false },
         sheetContent = {
-            IconAuditScreen(icons = AllProjectIcons.icons)
+            IconAuditScreen(
+                entries = AllProjectIcons.entries,
+                totalRegistryKeys = AllProjectIcons.totalRegistryKeys,
+            )
         }
     )
 
