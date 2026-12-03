@@ -31,10 +31,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.text.input.then
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -341,9 +339,11 @@ private fun GoToPageDialog(
     val inputState = rememberTextFieldState(initialText = currentPage.toString())
     val parsedPage = inputState.text.toString().toIntOrNull()
     val digitsOnlyMaxFive = remember {
-        InputTransformation.maxLength(5).then {
-            if (asCharSequence().any { !it.isDigit() }) {
-                revertAllChanges()
+        InputTransformation {
+            val raw = asCharSequence().toString()
+            val filtered = raw.filter(Char::isDigit).take(5)
+            if (filtered != raw) {
+                replace(0, length, filtered)
             }
         }
     }
