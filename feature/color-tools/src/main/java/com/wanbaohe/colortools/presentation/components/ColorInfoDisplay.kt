@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.insert
@@ -122,20 +123,32 @@ internal fun ColorInfoDisplay(
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            val hexInputTransformation = remember {
+                InputTransformation {
+                    val raw = asCharSequence().toString()
+                    val filtered = raw
+                        .replace("#", "")
+                        .filter { hexRegexSingleChar.matches(it.toString()) }
+                        .uppercase(Locale.US)
+                        .take(8)
+                    if (filtered != raw) {
+                        replace(0, length, filtered)
+                    }
+                }
+            }
             ColorEditableField(
                 label = "HEX",
                 value = hexDraft.removePrefix("#"),
                 copyValue = hexDraft,
                 onCopy = onCopy,
+                inputTransformation = hexInputTransformation,
                 outputTransformation = OutputTransformation { insert(0, "#") },
                 onValueChange = { rawInput ->
-                    val cleaned = rawInput.replace("#", "")
-                    if (cleaned.length <= 8 && cleaned.all { hexRegexSingleChar.matches(it.toString()) }) {
-                        hexDraft = "#${cleaned.uppercase(Locale.US)}"
-                        // 实时输入仅在完整 6/8 位时提交，避免 3 位短写（如 1A7）提前展开打断输入
-                        ColorSpaceConverter.parseHexToColor(cleaned, allowShorthand = false)
-                            ?.let(onValueChange)
-                    }
+                    val cleaned = rawInput.replace("#", "").uppercase(Locale.US)
+                    hexDraft = "#$cleaned"
+                    // 实时输入仅在完整 6/8 位时提交，避免 3 位短写（如 1A7）提前展开打断输入
+                    ColorSpaceConverter.parseHexToColor(cleaned, allowShorthand = false)
+                        ?.let(onValueChange)
                 },
                 modifier = Modifier.weight(1f),
                 onFocusChange = { focused ->
@@ -272,6 +285,7 @@ private fun ColorEditableField(
     value: String,
     onFocusChange: (Boolean) -> Unit,
     copyValue: String = value,
+    inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
     onValueChange: (String) -> Unit,
     onCopy: (String) -> Unit,
@@ -323,6 +337,7 @@ private fun ColorEditableField(
                     textDirection = TextDirection.Ltr
                 ),
                 lineLimits = TextFieldLineLimits.SingleLine,
+                inputTransformation = inputTransformation,
                 outputTransformation = outputTransformation,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 interactionSource = interactionSource,
