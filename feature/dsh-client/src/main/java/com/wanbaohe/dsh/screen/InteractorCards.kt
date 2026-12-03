@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -74,6 +73,8 @@ import com.wanbaohe.dsh.wire.model.AskUserQuestionItem
 import com.wanbaohe.dsh.wire.model.QueueItem
 import com.wanbaohe.dsh.wire.model.textPreview
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 
 /**
  * P3 交互区(对齐 Flutter interactor_widgets.dart):审批卡 + 问答表单 + 队列 Dock,
@@ -163,7 +164,7 @@ private fun ApprovalCard(
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.Lock,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onTertiaryContainer
@@ -484,7 +485,7 @@ private fun QueueDock(
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.dsh_queue_remove),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant

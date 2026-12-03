@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.component.DshRootComponent
 import com.wanbaohe.dsh.wire.model.SkillEntry
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 
 /**
  * skill 快捷菜单(对齐 Flutter goal_skill_widgets.dart 的 showSkillSheet):
@@ -133,7 +134,7 @@ private fun SkillRow(skill: SkillEntry, onClick: () -> Unit) {
             imageVector = if (skill.modelInvocable) {
                 Icons.Outlined.AutoAwesome
             } else {
-                Icons.Outlined.Lock
+                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

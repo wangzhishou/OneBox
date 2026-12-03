@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material3.DropdownMenuItem
@@ -81,6 +80,8 @@ import com.wanbaohe.chess.domain.model.Side
 import com.wanbaohe.chess.ui.board.ChessBoard
 import com.wanbaohe.chess.ui.board.glyph
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenWith
 
 @Composable
 fun ChessSetupScreen(
@@ -182,12 +183,12 @@ fun ChessSetupScreen(
             modifier = Modifier.fillMaxWidth(),
             actions = listOf(
                 BoardGameAction(
-                    icon = Icons.Outlined.OpenWith, contentDescription = stringResource(R.string.chess_setup_move),
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenWith, contentDescription = stringResource(R.string.chess_setup_move),
                     enabled = !busy, selected = draft.tool == SetupTool.MOVE,
                     onClick = { onDraftChange(draft.selectTool(SetupTool.MOVE)) },
                 ),
                 BoardGameAction(
-                    icon = Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.chess_setup_erase),
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline, contentDescription = stringResource(R.string.chess_setup_erase),
                     enabled = !busy, selected = draft.tool == SetupTool.ERASE,
                     onClick = { onDraftChange(draft.selectTool(SetupTool.ERASE)) },
                 ),

@@ -54,7 +54,6 @@ import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.BrushColor
-import com.t8rin.imagetoolbox.core.resources.icons.Draw
 import com.t8rin.imagetoolbox.core.resources.icons.Highlighter
 import com.t8rin.imagetoolbox.core.resources.icons.Pen
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
@@ -64,6 +63,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.BrushType
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
 
 /**
  * 画笔参数设置 Dialog(与 [com.wanbaohe.markuplayers.presentation.components.TextStylePanel] 同属会话编辑工具):
@@ -214,7 +214,7 @@ private class BrushChipSpec(
 )
 
 private val brushChips = listOf(
-    BrushChipSpec(BrushType.Pencil, Icons.Outlined.Draw, R.string.markup_brush_pencil),
+    BrushChipSpec(BrushType.Pencil, Icons.Outlined.LineDraw, R.string.markup_brush_pencil),
     BrushChipSpec(BrushType.Pen, Icons.Outlined.Pen, R.string.markup_brush_pen),
     BrushChipSpec(BrushType.Brush, Icons.Outlined.BrushColor, R.string.markup_brush_brush),
     BrushChipSpec(BrushType.Marker, Icons.Outlined.Highlighter, R.string.markup_brush_marker),

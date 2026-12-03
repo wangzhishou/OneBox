@@ -40,13 +40,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Cameraswitch
 import com.t8rin.imagetoolbox.core.resources.icons.FlashAuto
 import com.t8rin.imagetoolbox.core.resources.icons.FlashOff
 import com.t8rin.imagetoolbox.core.resources.icons.FlashOn
 import com.t8rin.imagetoolbox.core.resources.icons.GridOff
-import com.t8rin.imagetoolbox.core.resources.icons.GridOn
 import com.t8rin.imagetoolbox.core.resources.icons.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -65,6 +63,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilledIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 
 @Composable
 internal fun CameraCaptureScreen(
@@ -91,7 +92,7 @@ internal fun CameraCaptureScreen(
         CameraTopBar(
             title = stringResource(R.string.camera_capture_title),
             onBack = onBack,
-            backIcon = Icons.Outlined.ArrowBack,
+            backIcon = Icons.Outlined.LineChevronLeft,
             actions = {
                 val actionColors = IconButtonDefaults.iconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -131,7 +132,7 @@ internal fun CameraCaptureScreen(
                     glassBorderWidth = 0.dp
                 ) {
                     Icon(
-                        imageVector = if (showGrid) Icons.Outlined.GridOn else Icons.Outlined.GridOff,
+                        imageVector = if (showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.GridOff,
                         contentDescription = stringResource(
                             if (showGrid) R.string.camera_grid_off else R.string.camera_grid_on
                         )
@@ -231,7 +232,7 @@ internal fun CameraCaptureScreen(
                     glassBorderWidth = 0.dp
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CameraAlt,
+                        imageVector = Icons.Outlined.LineCameraAlt,
                         contentDescription = stringResource(R.string.camera_shutter),
                         modifier = Modifier.size(34.dp)
                     )

@@ -54,8 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.FileOpen
-import com.t8rin.imagetoolbox.core.resources.icons.Pdf
 import com.wanbaohe.core.ui.utils.content_pickers.ResultLauncher
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -73,6 +71,7 @@ import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.text.TopAppBarTitle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 
 @Composable
 internal fun BasePdfToolContent(
@@ -100,7 +99,7 @@ internal fun BasePdfToolContent(
     onPrimaryButtonLongClick: (() -> Unit)? = null,
     drawBottomShadow: Boolean = true,
     shareDialogTitle: String = "PDF",
-    shareDialogIcon: ImageVector = Icons.Outlined.Pdf,
+    shareDialogIcon: ImageVector = Icons.Outlined.LinePdf,
     noDataOverlay: (@Composable () -> Unit)? = null
 ) {
     val saveLauncher = rememberFileCreator(

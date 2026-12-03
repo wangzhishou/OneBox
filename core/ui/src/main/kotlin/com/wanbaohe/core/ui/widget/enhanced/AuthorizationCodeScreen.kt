@@ -41,7 +41,7 @@ import com.shifenmiao.model.auth.AuthCodeError
 import com.shifenmiao.model.auth.AuthCodeMode
 import com.shifenmiao.model.auth.AuthCodeSetupStep
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 全局授权码锁屏界面。
@@ -166,7 +166,7 @@ private fun UnlockContent(
         statusText = statusText,
         status = status,
         pinLabel = stringResource(R.string.auth_code_pin_label),
-        actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+        actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
         actionKeyTint = if (canConfirm) MaterialTheme.colorScheme.onPrimaryContainer else null,
         modifier = modifier,
     )
@@ -210,7 +210,7 @@ private fun SetupContent(
         statusText = statusText,
         status = status,
         pinLabel = stringResource(R.string.auth_code_pin_label),
-        actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+        actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
         actionKeyTint = if (canConfirm) MaterialTheme.colorScheme.onPrimaryContainer else null,
         header = { SetupHint() },
         modifier = modifier

@@ -82,7 +82,6 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormatGroup
 import com.t8rin.imagetoolbox.core.domain.image.model.alphaContainedEntries
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.base.ui.button.SecondaryButton
 import com.wanbaohe.core.ui.widget.controls.selection.ColorRowSelector
@@ -100,6 +99,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 
 @Composable
 fun ImageExportSheet(
@@ -150,7 +153,7 @@ fun ImageExportSheet(
                         enable = shareEnabled && blockingMessage == null,
                         icon = {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Share,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -167,7 +170,7 @@ fun ImageExportSheet(
                     enable = saveEnabled && blockingMessage == null,
                     icon = {
                         Icon(
-                            imageVector = Icons.Outlined.Save,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -632,7 +635,7 @@ private fun SaveLocationRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(Icons.Outlined.KeyboardArrowRight, contentDescription = null)
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight, contentDescription = null)
         }
     }
 }
@@ -655,7 +658,7 @@ private fun AdvancedHeader(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Outlined.ExpandMore,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = null,
             modifier = Modifier.rotate(if (expanded) 180f else 0f),
         )

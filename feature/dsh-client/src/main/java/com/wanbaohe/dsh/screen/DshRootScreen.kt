@@ -107,6 +107,8 @@ import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanQRCode
 import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
 
 
 /**
@@ -567,7 +569,7 @@ private fun ManualAddressTab(
             if (uiState.address.isNotEmpty()) {
                 IconButton(onClick = { onAddressChange("") }) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.dsh_clear_input),
                         tint = AppTheme.colors.getOnInactiveContainerColor()
                     )
@@ -844,7 +846,7 @@ private fun CloudRelaySection(
             }
         ) {
             Icon(
-                imageVector = Icons.Outlined.ContentPaste,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPaste,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp)
             )

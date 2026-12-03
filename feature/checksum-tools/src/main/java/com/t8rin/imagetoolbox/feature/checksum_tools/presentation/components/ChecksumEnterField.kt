@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 internal fun ChecksumEnterField(
@@ -65,7 +65,7 @@ internal fun ChecksumEnterField(
                     modifier = Modifier.padding(end = 4.dp)
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.cancel)
                     )
                 }

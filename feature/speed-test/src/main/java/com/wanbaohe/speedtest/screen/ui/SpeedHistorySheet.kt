@@ -52,8 +52,8 @@ import com.wanbaohe.speedtest.domain.SpeedTestRecord
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 /**
@@ -95,7 +95,7 @@ fun SpeedHistorySheet(
                     colors = AppTheme.colors.iconButtonColors()
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.speed_test_close_desc),
                         tint = AppTheme.colors.getOnInactiveContainerColor()
                     )

@@ -59,7 +59,6 @@ import com.shifenmiao.model.color.ColorPickHistoryEntry
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
-import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.toHex
@@ -70,6 +69,7 @@ import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
 
 
 /**
@@ -186,7 +186,7 @@ internal fun PickColorEmptyContent(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Outlined.CameraAlt,
+                            imageVector = Icons.Outlined.LineCameraAlt,
                             contentDescription = null,
                             modifier = Modifier.size(22.dp)
                         )

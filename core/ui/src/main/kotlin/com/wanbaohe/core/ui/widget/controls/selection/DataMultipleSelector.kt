@@ -75,11 +75,11 @@ import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.delay
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun <T : Any> DataMultipleSelector(
@@ -173,7 +173,7 @@ fun <T : Any> DataMultipleSelector(
                     Icon(
                         modifier = Modifier.size(16.dp),
                         imageVector = if (showManageIcon) {
-                            com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
                         } else {
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNote
                         },
@@ -276,7 +276,7 @@ fun <T : Any> DataMultipleSelector(
                                         }
                                 )
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                     contentDescription = null,
                                     modifier = Modifier
                                         .size(18.dp)

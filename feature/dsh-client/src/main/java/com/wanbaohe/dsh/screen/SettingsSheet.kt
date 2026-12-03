@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -69,6 +68,8 @@ import com.wanbaohe.dsh.session.SettingsStore
 import com.wanbaohe.dsh.wire.model.DiscoveredModelView
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 
 /**
  * settings/credentials/llm 配置面(对齐 Flutter settings_screen.dart 的特权分区,
@@ -198,9 +199,9 @@ private fun ProviderRow(
             }
             Icon(
                 imageVector = if (expanded) {
-                    Icons.Default.KeyboardArrowDown
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown
                 } else {
-                    Icons.Default.KeyboardArrowRight
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight
                 },
                 contentDescription = stringResource(
                     if (expanded) R.string.dsh_node_collapse else R.string.dsh_node_expand

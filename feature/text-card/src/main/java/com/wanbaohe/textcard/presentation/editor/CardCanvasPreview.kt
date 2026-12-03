@@ -97,7 +97,6 @@ import com.shifenmiao.common.components.text.pasteAtSelection
 import com.shifenmiao.common.components.text.rememberSelectionColorPickerState
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.ContentPaste
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.t8rin.imagetoolbox.core.utils.toTypeface
 import com.wanbaohe.core.ui.widget.editor.AnimatedSelectionBorder
@@ -127,6 +126,9 @@ import com.wanbaohe.core.ui.widget.editor.EditorDrawSessionState
 import com.wanbaohe.textcard.presentation.screenLogic.CanvasTextEditSession
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationEditor
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 
 @Composable
 internal fun CardCanvasPreview(
@@ -596,19 +598,19 @@ internal fun InPlaceTextEditor(
             TextSelectionAction(
                 key = "paste",
                 label = stringResource(android.R.string.paste),
-                icon = Icons.Rounded.ContentPaste,
+                icon = Icons.Outlined.LineContentPaste,
                 onClick = { state.pasteAtSelection(clipboard, onSync) }
             ),
             TextSelectionAction(
                 key = "clear",
                 label = stringResource(R.string.textcard_clear_selection_style),
-                icon = MaterialIcons.Outlined.FormatClear,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatClear,
                 onClick = onClearSelectionStyles
             ),
             TextSelectionAction(
                 key = "more",
                 label = stringResource(R.string.textcard_text_settings),
-                icon = MaterialIcons.Outlined.Tune,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
                 onClick = onOpenStylePanel
             )
         )

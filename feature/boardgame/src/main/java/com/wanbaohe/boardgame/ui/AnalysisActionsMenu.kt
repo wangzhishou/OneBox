@@ -41,6 +41,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.glass.GlassTonalIconButton
 import com.wanbaohe.boardgame.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 
 @Composable
 fun AnalysisActionsMenu(
@@ -81,7 +82,7 @@ fun AnalysisActionsMenu(
             if (onShowSource != null) {
                 DropdownMenuItem(
                     text = { Text(sourceLabel) },
-                    leadingIcon = { Icon(Icons.Outlined.Info, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInfo, null, Modifier.size(18.dp)) },
                     enabled = enabled,
                     onClick = { expanded = false; onShowSource() },
                 )

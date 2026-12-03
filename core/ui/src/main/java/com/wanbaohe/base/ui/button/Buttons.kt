@@ -51,8 +51,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.system.LocalPillButtonGlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuestionMark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun CancelButton(
@@ -69,7 +69,7 @@ fun CancelButton(
         leadingIcon = {
             Icon(
                 modifier = Modifier.width(16.dp),
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline
             )

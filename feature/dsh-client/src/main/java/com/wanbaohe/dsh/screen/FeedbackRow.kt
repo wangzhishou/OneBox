@@ -93,6 +93,9 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineThumbDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineThumbUp
 
 /**
  * 消息反馈行(对齐 Flutter feedback_row.dart,DSH-PROTOCOL §9 messageFeedback 契约;
@@ -251,7 +254,7 @@ fun FeedbackRow(
             }
             val positiveSelected = item?.rating == FeedbackRatingPositive
             FeedbackAction(
-                icon = if (positiveSelected) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                icon = if (positiveSelected) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineThumbUp else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineThumbUp,
                 contentDescription = stringResource(R.string.dsh_feedback_positive),
                 tint = if (positiveSelected) {
                     AppTheme.colors.getPrimaryColor()
@@ -264,7 +267,7 @@ fun FeedbackRow(
             }
             val negativeSelected = item?.rating == FeedbackRatingNegative
             FeedbackAction(
-                icon = if (negativeSelected) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                icon = if (negativeSelected) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineThumbDown else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineThumbDown,
                 contentDescription = stringResource(R.string.dsh_feedback_negative),
                 tint = if (negativeSelected) {
                     AppTheme.colors.getPrimaryColor()
@@ -361,7 +364,7 @@ private fun FeedbackNoteSheet(
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        imageVector = Icons.Outlined.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.dsh_close)
                     )
                 }

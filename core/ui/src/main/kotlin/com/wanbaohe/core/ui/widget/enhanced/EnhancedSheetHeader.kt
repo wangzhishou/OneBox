@@ -42,8 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 底部弹层统一头部(样式基准:图文创建「编辑文字」面板):
@@ -115,7 +115,7 @@ fun EnhancedSheetHeader(
                     enabled = closeEnabled
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = Icons.Outlined.LineClose,
                         contentDescription = stringResource(CoreR.string.close),
                         modifier = Modifier.size(22.dp)
                     )

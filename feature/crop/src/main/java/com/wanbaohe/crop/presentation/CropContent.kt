@@ -40,7 +40,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.ImageReset
-import com.t8rin.imagetoolbox.core.resources.icons.Save
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.core.crop.model.CropMaskSpec
 import com.wanbaohe.core.crop.ui.CropEditorExtraTab
@@ -63,6 +62,7 @@ import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 
 @Composable
 fun CropContent(component: CropComponent) {
@@ -129,7 +129,7 @@ fun CropContent(component: CropComponent) {
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Save,
+                        imageVector = Icons.Outlined.LineSave,
                         contentDescription = stringResource(R.string.save),
                     )
                 }

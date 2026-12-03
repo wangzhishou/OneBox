@@ -19,20 +19,20 @@
 
 package com.wanbaohe.recordcenter.registry.definitions
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordField
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
 import com.wanbaohe.recordcenter.registry.TrendChartKind
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWaterDrop
 
 /** 血糖记录 */
 object BloodGlucoseRecordType : RecordTypeDefinition {
     override val key: String = "blood_glucose"
     override val titleRes: Int = R.string.record_center_type_blood_glucose_title
     override val descriptionRes: Int = R.string.record_center_type_blood_glucose_desc
-    override val icon: ImageVector = Icons.Filled.WaterDrop
+    override val icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWaterDrop
     override val fields: List<RecordField> = listOf(
         RecordField(
             key = "value",

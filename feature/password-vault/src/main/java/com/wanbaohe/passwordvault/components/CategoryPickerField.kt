@@ -42,7 +42,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.model.PasswordVaultCategoryUi
 import com.wanbaohe.passwordvault.util.localizedCategoryName
-import com.t8rin.imagetoolbox.core.resources.icons.Tune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 
 /**
  * 分类选择器：
@@ -77,7 +77,7 @@ fun CategoryPickerField(
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Tune,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
                     contentDescription = stringResource(R.string.password_vault_category_manage),
                     modifier = Modifier.size(18.dp),
                 )

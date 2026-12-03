@@ -92,12 +92,12 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Block
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReply
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 /**
@@ -738,7 +738,7 @@ private fun CommentInputBar(
                 ) {
                     Icon(
                         modifier = Modifier.size(18.dp),
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = AppContext.getString(
                             com.shifenmiao.core.R.string.comment_cancel_reply,
                         ),
@@ -920,7 +920,7 @@ private fun PendingImageChip(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.size(26.dp),
@@ -938,7 +938,7 @@ private fun PendingImageChip(
                     .size(20.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier

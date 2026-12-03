@@ -81,7 +81,6 @@ import com.shifenmiao.marktodo.screenLogic.MarkTodoComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
@@ -101,6 +100,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyStaggeredGridState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 private const val QueryToolsMinTaskCount = 8
 private const val SearchFieldMinTaskCount = 100
@@ -700,7 +700,7 @@ private fun QuickDateFilterChip(
         trailingIcon = if (filter.dateScope == scope) {
             {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.p1_clear_condition),
                     modifier = Modifier.size(14.dp),
                 )
@@ -730,7 +730,7 @@ private fun ActiveConditionChip(
         },
         trailingIcon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.p1_clear_condition),
                 modifier = Modifier.size(14.dp),
             )

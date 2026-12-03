@@ -75,11 +75,11 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.setting.prompt.component.SystemPromptDetailComponent
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import dagger.hilt.android.EntryPointAccessors
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun SystemPromptDetailScreen(
@@ -299,7 +299,7 @@ private fun SystemPromptFriendlyReminder(
                 modifier = Modifier.size(32.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.close),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

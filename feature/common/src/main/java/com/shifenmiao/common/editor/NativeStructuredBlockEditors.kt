@@ -52,6 +52,7 @@ import com.wanbaohe.richtext.editor.RichTextSnapshot
 import com.wanbaohe.richtext.editor.command.toRichTextSnapshot
 import com.wanbaohe.richtext.editor.document.MarkdownBlockEditor
 import com.wanbaohe.richtext.editor.document.MarkdownEditorBlock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
 
 /**
  * 表格块编辑器。
@@ -105,7 +106,7 @@ internal object NativeTableBlockEditor : MarkdownBlockEditor {
                         },
                     ) {
                         Icon(
-                            imageVector = MaterialIcons.Outlined.Code,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCode,
                             contentDescription = stringResource(R.string.native_editor_table_edit_source),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp),

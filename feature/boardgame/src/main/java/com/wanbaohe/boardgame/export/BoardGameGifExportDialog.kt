@@ -71,7 +71,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGpsFixed
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
@@ -103,6 +102,7 @@ import kotlinx.coroutines.Dispatchers
 import java.io.IOException
 import java.text.NumberFormat
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 private enum class BoardGifRangeMode { Whole, Nearby, Custom }
 
@@ -325,7 +325,7 @@ fun <Position> BoardGameGifExportDialog(
                     modifier = Modifier.align(Alignment.CenterEnd).size(48.dp),
                 ) {
                     Icon(
-                        Icons.Rounded.Close,
+                        Icons.Outlined.LineClose,
                         stringResource(R.string.boardgame_export_close),
                         Modifier.size(20.dp),
                     )

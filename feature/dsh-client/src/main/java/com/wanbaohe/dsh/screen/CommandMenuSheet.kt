@@ -61,6 +61,7 @@ import com.wanbaohe.dsh.R
 import com.wanbaohe.dsh.session.CommandMenu
 import com.wanbaohe.dsh.session.CommandMenuItem
 import com.wanbaohe.dsh.session.filterMenu
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 
 /**
  * 斜杠命令菜单(底部 sheet,对齐 Flutter command_menu_sheet.dart):
@@ -260,7 +261,7 @@ private fun CommandMenuRow(item: CommandMenuItem, onPick: (CommandMenuItem) -> U
         Icon(
             imageVector = when {
                 item.isCommand -> Icons.Outlined.Terminal
-                item.skillModelInvocable == false -> Icons.Outlined.Lock
+                item.skillModelInvocable == false -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock
                 else -> Icons.Outlined.AutoAwesome
             },
             contentDescription = null,

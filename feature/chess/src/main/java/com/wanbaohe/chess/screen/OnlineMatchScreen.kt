@@ -88,11 +88,11 @@ import com.wanbaohe.chess.domain.model.ConnectionState
 import com.wanbaohe.chess.domain.model.Side
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideogame
 import com.wanbaohe.boardgame.ui.accentFilledButtonColors
 import com.wanbaohe.boardgame.ui.accentOutlinedButtonColors
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun OnlineMatchScreen(
@@ -142,7 +142,7 @@ private fun Header(onDismiss: () -> Unit) {
             fontWeight = FontWeight.Bold,
         )
         IconButton(onClick = onDismiss) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close, contentDescription = null)
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose, contentDescription = null)
         }
     }
 }

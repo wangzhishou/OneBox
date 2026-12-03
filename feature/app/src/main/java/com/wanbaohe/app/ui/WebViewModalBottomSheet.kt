@@ -79,12 +79,13 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 private const val SheetAnimationDurationMs = 300
 
@@ -199,7 +200,7 @@ fun WebViewModalBottomSheet(
                                     webViewComponent.goBack()
                                 }) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.webview_go_back),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -220,7 +221,7 @@ fun WebViewModalBottomSheet(
                             }
                             IconButton(onClick = { destroyWebView() }) {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                     contentDescription = "close",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

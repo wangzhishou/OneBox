@@ -75,8 +75,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.Visibility
-import com.t8rin.imagetoolbox.core.resources.icons.VisibilityOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroupWork
@@ -116,6 +114,8 @@ import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import kotlin.math.roundToInt
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
 /**
  * 手机端非模态图层底栏（挂载于 GlassEditorBottomChrome，无暗色蒙层）：
@@ -438,7 +438,7 @@ private fun BackgroundTargetRow(
                 .padding(horizontal = 8.dp)
         )
         LayerIconButton(
-            icon = if (visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+            icon = if (visible) Icons.Outlined.LineVisibility else Icons.Outlined.LineVisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = component::toggleBaseVisible,
             buttonWidth = 40.dp,
@@ -553,7 +553,7 @@ private fun LayerStateToggles(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         LayerIconButton(
-            icon = if (visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+            icon = if (visible) Icons.Outlined.LineVisibility else Icons.Outlined.LineVisibilityOff,
             contentDescription = stringResource(R.string.markup_layer_toggle_visible),
             onClick = onToggleVisible,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

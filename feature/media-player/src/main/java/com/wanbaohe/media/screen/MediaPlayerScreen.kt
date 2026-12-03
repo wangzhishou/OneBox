@@ -68,7 +68,6 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
@@ -96,6 +95,7 @@ import com.wanbaohe.media.ui.PlaybackModeSheet
 import com.wanbaohe.media.ui.VideoPlayerContent
 import com.wanbaohe.media.ui.VideoStage
 import com.wanbaohe.media.ui.videoHasLandscapeDimensions
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 视频/音乐页面外壳。
@@ -420,7 +420,7 @@ private fun FullscreenVideo(
                 .background(Color.Black.copy(alpha = 0.35f), androidx.compose.foundation.shape.CircleShape),
         ) {
             Icon(
-                imageVector = Icons.Rounded.Close,
+                imageVector = Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.media_exit_fullscreen),
                 tint = Color.White,
             )

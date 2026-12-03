@@ -70,13 +70,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Language
-import com.t8rin.imagetoolbox.core.resources.icons.Mic
-import com.t8rin.imagetoolbox.core.resources.icons.Star
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
@@ -97,6 +93,10 @@ import com.wanbaohe.translator.domain.TranslationModelMode
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.text.Collator
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 
 
 @Composable
@@ -197,17 +197,17 @@ internal fun TranslationPane(
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 TranslationAction(
-                    icon = Icons.Outlined.Mic,
+                    icon = Icons.Outlined.LineMic,
                     label = stringResource(R.string.translation_voice_input),
                     onClick = onVoiceInput,
                 )
                 TranslationAction(
-                    icon = Icons.Outlined.CameraAlt,
+                    icon = Icons.Outlined.LineCameraAlt,
                     label = stringResource(R.string.translation_camera_input),
                     onClick = onCameraInput,
                 )
                 TranslationAction(
-                    icon = Icons.Rounded.Close,
+                    icon = Icons.Outlined.LineClose,
                     label = stringResource(R.string.translation_clear),
                     onClick = onClear,
                 )
@@ -325,7 +325,7 @@ internal fun TranslationPane(
                     onClick = onSpeak,
                 )
                 TranslationAction(
-                    icon = if (currentRecord?.isFavorite == true) Icons.Rounded.Star else Icons.Outlined.Star,
+                    icon = if (currentRecord?.isFavorite == true) Icons.Outlined.LineStar else Icons.Outlined.LineStar,
                     label = stringResource(
                         if (currentRecord?.isFavorite == true) R.string.translation_unfavorite
                         else R.string.translation_favorite

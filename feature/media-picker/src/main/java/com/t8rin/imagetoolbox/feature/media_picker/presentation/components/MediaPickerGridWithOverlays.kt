@@ -97,11 +97,11 @@ import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
 import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
 import com.t8rin.imagetoolbox.feature.media_picker.presentation.screenLogic.MediaPickerComponent
-import com.t8rin.imagetoolbox.core.resources.icons.Search
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.BrokenImageAlt
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 internal fun ColumnScope.MediaPickerGridWithOverlays(
@@ -177,7 +177,7 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             content = {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                     contentDescription = stringResource(R.string.close)
                                 )
                             },
@@ -392,7 +392,7 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
                                     modifier = Modifier.padding(start = 4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                         contentDescription = stringResource(R.string.exit),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -436,7 +436,7 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
                             pressedShape = MaterialStarShape
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                                 contentDescription = stringResource(R.string.search_here)
                             )
                         }

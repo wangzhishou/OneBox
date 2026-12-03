@@ -62,7 +62,6 @@ import com.shifenmiao.marktodo.model.QuickAddTodoUiEvent
 import com.shifenmiao.marktodo.screenLogic.QuickAddTodoComponent
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Mic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
@@ -77,6 +76,7 @@ import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import dagger.hilt.android.EntryPointAccessors
 import java.util.Calendar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
 
 @Composable
 fun QuickAddTodoSheet(
@@ -167,7 +167,7 @@ fun QuickAddTodoSheet(
                             modifier = Modifier.size(48.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Mic,
+                                imageVector = Icons.Outlined.LineMic,
                                 contentDescription = stringResource(
                                     com.shifenmiao.core.R.string.ai_input_voice
                                 ),

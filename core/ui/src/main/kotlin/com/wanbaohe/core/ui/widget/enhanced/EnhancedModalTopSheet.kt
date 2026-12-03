@@ -40,8 +40,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +73,7 @@ import com.wanbaohe.core.ui.widget.modifier.only
 import com.wanbaohe.core.ui.widget.utils.FullscreenPopup
 import kotlinx.coroutines.delay
 import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * A modal top sheet that slides down from the top of the screen.
@@ -287,12 +286,12 @@ fun EnhancedModalTopSheet(
                 ) {
                     title()
                 }
-                // Close button
+                // com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose button
                 IconButton(
                     onClick = { onDismiss(false) }
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = "关闭",
                         modifier = Modifier.size(32.dp)
                     )

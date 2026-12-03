@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -77,6 +76,10 @@ import com.wanbaohe.fileviewer.component.FileViewerComponent
 import com.wanbaohe.fileviewer.component.FileViewerError
 import com.wanbaohe.fileviewer.component.FileViewerUiState
 import com.wanbaohe.fileviewer.component.SearchUiState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 /**
  * 文件预览页。
@@ -128,7 +131,7 @@ fun FileViewerScreen(component: FileViewerComponent) {
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Search,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                         contentDescription = stringResource(R.string.search),
                     )
                 }
@@ -268,19 +271,19 @@ private fun SearchBar(
 
             IconButton(onClick = onPrevious) {
                 Icon(
-                    imageVector = Icons.Default.KeyboardArrowUp,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp,
                     contentDescription = stringResource(R.string.file_viewer_search_previous),
                 )
             }
             IconButton(onClick = onNext) {
                 Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
                     contentDescription = stringResource(R.string.file_viewer_search_next),
                 )
             }
             IconButton(onClick = onClose) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.close),
                 )
             }

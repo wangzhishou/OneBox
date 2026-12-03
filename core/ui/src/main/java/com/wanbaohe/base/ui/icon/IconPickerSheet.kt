@@ -40,8 +40,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -75,6 +73,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 
 private enum class IconTab(@StringRes val labelRes: Int) {
@@ -141,7 +140,7 @@ fun IconPickerSheet(
                     )
                 }
 
-                // ── Search ──────────────────────────────────
+                // ── com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch ──────────────────────────────────
                 IconSearchBar(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it }
@@ -231,7 +230,7 @@ private fun IconSearchBar(
         },
         leadingIcon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

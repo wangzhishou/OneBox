@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.History
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -61,6 +60,7 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 
 
 @Composable
@@ -80,7 +80,7 @@ internal fun OcrHistoryPane(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
-                imageVector = Icons.Outlined.History,
+                imageVector = Icons.Outlined.LineHistory,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(52.dp),

@@ -82,6 +82,8 @@ import com.wanbaohe.dsh.connection.PairingStage
 import com.wanbaohe.dsh.connection.PairingUiState
 import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanQRCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerified
 
 /**
  * 配对页(P6,对齐 Flutter pairing_page.dart):
@@ -179,7 +181,7 @@ private fun UrlStep(
         enabled = !state.busy
     ) {
         Icon(
-            Icons.Outlined.ContentPaste,
+            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPaste,
             contentDescription = null,
             modifier = Modifier.size(16.dp)
         )
@@ -507,7 +509,7 @@ private fun OfferCard(
                 )
             }
             Icon(
-                imageVector = if (matched) Icons.Outlined.Verified else Icons.Outlined.CheckCircle,
+                imageVector = if (matched) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerified else Icons.Outlined.CheckCircle,
                 contentDescription = null,
                 tint = if (disabled) {
                     MaterialTheme.colorScheme.outlineVariant

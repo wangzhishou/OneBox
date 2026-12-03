@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Badge
@@ -59,6 +58,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 
 @Composable
 fun BrowserBottomBar(
@@ -91,7 +92,7 @@ fun BrowserBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomIconButton(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                 contentDescription = stringResource(R.string.browser_back),
                 enabled = canGoBack,
                 onClick = onGoBack
@@ -191,7 +192,7 @@ fun BrowserMoreMenu(
                     },
                     leadingIcon = {
                         Icon(
-                            imageVector = if (isBookmarked) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmark else Icons.Outlined.BookmarkBorder,
+                            imageVector = if (isBookmarked) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmark else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmarkBorder,
                             contentDescription = null
                         )
                     },

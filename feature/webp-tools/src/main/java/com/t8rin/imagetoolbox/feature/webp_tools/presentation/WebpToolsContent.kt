@@ -109,8 +109,8 @@ import com.t8rin.imagetoolbox.feature.webp_tools.presentation.components.WebpPar
 import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.utils.getString
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun WebpToolsContent(
@@ -220,7 +220,7 @@ fun WebpToolsContent(
                             style = GlassStyle.Thin,
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.close)
                             )
                         }

@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
@@ -83,7 +82,6 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
@@ -92,6 +90,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWarning
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHourglass
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 
 
 @Composable
@@ -424,7 +424,7 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(
-            imageVector = if (primary) Icons.Outlined.Link else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
+            imageVector = if (primary) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
             contentDescription = null,
             tint = if (primary) {
                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -647,7 +647,7 @@ private fun StepStatusNode(status: ExecutionStepStatus) {
         )
 
         ExecutionStepStatus.FAILED -> Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.size(24.dp)

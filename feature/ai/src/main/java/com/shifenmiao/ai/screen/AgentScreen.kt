@@ -79,6 +79,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun AgentScreen(
@@ -111,7 +112,7 @@ fun AgentScreen(
                         }
                     }
                 ) {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.back_button))
+                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = stringResource(R.string.back_button))
                 }
                 if (isAdmin && !chatUIState.showHistory && !isPreview) {
                     IconButton(

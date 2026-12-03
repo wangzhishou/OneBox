@@ -55,7 +55,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.FreeArrow
 import com.t8rin.imagetoolbox.core.resources.icons.Line
 import com.t8rin.imagetoolbox.core.resources.icons.RadioButtonUnchecked
 import com.t8rin.imagetoolbox.core.resources.icons.Square
-import com.t8rin.imagetoolbox.core.resources.icons.Star
 import com.t8rin.imagetoolbox.core.resources.icons.Triangle
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
@@ -69,6 +68,7 @@ import com.wanbaohe.markuplayers.domain.model.ShapeSpec
 import com.wanbaohe.markuplayers.presentation.components.SheetHeader
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
 import kotlin.math.roundToInt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 
 /**
  * 形状工具底部面板(设计稿「形状图形工具」):
@@ -223,7 +223,7 @@ private val shapeKindItems = listOf(
     ShapeKindItem(ShapeKind.Triangle, Icons.Outlined.Triangle, R.string.markup_shape_kind_triangle),
     ShapeKindItem(ShapeKind.Arrow, Icons.Rounded.FreeArrow, R.string.markup_shape_kind_arrow),
     ShapeKindItem(ShapeKind.Line, Icons.Rounded.Line, R.string.markup_shape_kind_line),
-    ShapeKindItem(ShapeKind.Star, Icons.Outlined.Star, R.string.markup_shape_kind_star),
+    ShapeKindItem(ShapeKind.Star, Icons.Outlined.LineStar, R.string.markup_shape_kind_star),
 )
 
 @Composable

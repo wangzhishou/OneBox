@@ -27,7 +27,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.FreeDraw
 import com.t8rin.imagetoolbox.core.resources.icons.Gradient
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.Stacks
-import com.t8rin.imagetoolbox.core.resources.icons.Star
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
@@ -35,6 +34,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStickerEmoji
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.wanbaohe.markuplayers.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 
 /** 编辑器工具。新增工具:在这里登记一行,再在 EditorScaffold 挂对应行为 */
 data class EditorTool(
@@ -100,7 +100,7 @@ object EditorTools {
         EditorTool(
             id = ID_SHAPE,
             titleRes = R.string.markup_tool_shape,
-            icon = Icons.Outlined.Star,
+            icon = Icons.Outlined.LineStar,
             placement = EditorTool.Placement.SideBar,
             mode = EditorTool.Mode.Sheet
         ),

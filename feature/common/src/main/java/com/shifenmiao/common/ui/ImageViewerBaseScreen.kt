@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 /**
  * 图片查看器基础屏幕
@@ -160,7 +161,7 @@ fun ViewerBackButton(
         )
     ) {
         Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
             contentDescription = "Close"
         )
     }

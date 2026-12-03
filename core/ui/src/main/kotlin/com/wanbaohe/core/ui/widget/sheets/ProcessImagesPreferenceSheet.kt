@@ -90,10 +90,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun ProcessImagesPreferenceSheet(
@@ -163,7 +164,7 @@ fun ProcessImagesPreferenceSheet(
                                     modifier = Modifier.padding(start = 4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -182,7 +183,7 @@ fun ProcessImagesPreferenceSheet(
                                         modifier = Modifier.padding(end = 4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                             contentDescription = stringResource(R.string.close),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
@@ -63,6 +62,7 @@ import com.wanbaohe.speedtest.component.SpeedTestUiState
 import java.text.DateFormat
 import java.util.Date
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 /** Keep the gauge and metrics mounted; only the controls and gauge centre change state. */
@@ -191,7 +191,7 @@ internal fun SpeedTestDashboard(
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             ) {
-                                Icon(Icons.Rounded.Close, stringResource(R.string.speed_test_stop), Modifier.size(26.dp))
+                                Icon(Icons.Outlined.LineClose, stringResource(R.string.speed_test_stop), Modifier.size(26.dp))
                             }
                             Text(stringResource(R.string.speed_test_stop_hint), fontSize = 12.sp, color = subtitle)
                             HistoryButton(onShowHistory)

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
@@ -44,6 +43,8 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 
 /**
  * 可折叠的编辑器浮动胶囊操作条（跨编辑器通用）。
@@ -57,8 +58,8 @@ fun CollapsibleFloatingBar(
     expandContentDescription: String,
     collapseContentDescription: String,
     modifier: Modifier = Modifier,
-    collapsedIcon: ImageVector = Icons.Rounded.Tune,
-    collapseIcon: ImageVector = Icons.Rounded.KeyboardArrowUp,
+    collapsedIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
+    collapseIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(

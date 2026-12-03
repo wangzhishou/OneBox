@@ -96,6 +96,9 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 
 
 @Composable
@@ -218,7 +221,7 @@ private fun AdWatchHero() {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Rounded.Visibility,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
                 contentDescription = null,
                 tint = eyeColor,
                 modifier = Modifier
@@ -231,7 +234,7 @@ private fun AdWatchHero() {
         }
 
         OrbitIcon(
-            imageVector = Icons.Rounded.Star,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar,
             tint = tertiaryColor,
             x = (-88).dp,
             y = (-76).dp,
@@ -269,7 +272,7 @@ private fun AdWatchHero() {
             phaseShift = 0.2f,
         )
         OrbitIcon(
-            imageVector = Icons.Rounded.Search,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             x = (-62).dp,
             y = 84.dp,

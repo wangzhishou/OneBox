@@ -78,6 +78,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import androidx.compose.material.icons.Icons as MaterialIcons
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 
 
 private val DockButtonShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
@@ -175,7 +176,7 @@ fun NativeEditorDock(
         NativeEditorDockCollapseButton(
             expanded = expanded,
             spacious = spacious,
-            icon = collapseIcon ?: MaterialIcons.Filled.KeyboardArrowDown,
+            icon = collapseIcon ?: com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowDown,
             onToggleExpanded = { expanded = !expanded },
         )
     }

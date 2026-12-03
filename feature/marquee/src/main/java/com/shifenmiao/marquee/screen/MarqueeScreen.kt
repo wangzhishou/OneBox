@@ -76,8 +76,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun MarqueeScreen(
@@ -181,7 +181,7 @@ fun MarqueeScreen(
                         if (marqueeSettingsState.marqueeText.isNotEmpty()) {
                             IconButton(onClick = { component.onTextContentChange("") }) {
                                 Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                     contentDescription = stringResource(id = R.string.settings_close),
                                     // 前景图标不能用容器色（surfaceContainer 在浅色输入框上几乎不可见）
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant

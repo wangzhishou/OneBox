@@ -80,8 +80,8 @@ import com.wanbaohe.core.ui.widget.modifier.shimmer
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.wanbaohe.core.ui.widget.utils.rememberAvailableHeight
 import com.wanbaohe.core.ui.widget.utils.rememberImageState
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 internal fun FilterPreviewSheet(
@@ -116,7 +116,7 @@ internal fun FilterPreviewSheet(
                             }
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.close)
                             )
                         }

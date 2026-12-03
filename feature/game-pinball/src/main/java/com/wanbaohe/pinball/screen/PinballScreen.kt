@@ -73,6 +73,7 @@ import com.wanbaohe.pinball.component.PinballPhase
 import com.wanbaohe.pinball.component.PinballThemeColors
 import com.wanbaohe.pinball.component.PinballUiState
 import kotlin.math.ceil
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 private val LevelRows = (1..PINBALL_MAX_LEVEL).chunked(4)
 
@@ -144,7 +145,7 @@ fun PinballScreen(component: PinballComponent) {
                 glassBorderWidth = 0.dp,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.pinball_back),
                     modifier = Modifier.size(24.dp),
                 )
@@ -459,7 +460,7 @@ private fun GameDialog(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         icon = {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )

@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AssistChip
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -60,6 +59,7 @@ import com.wanbaohe.dsh.wire.model.GoalProjection
 import com.wanbaohe.dsh.wire.model.GoalRef
 import com.wanbaohe.dsh.wire.model.parseGoalProjection
 import kotlinx.serialization.json.JsonObject
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
 
 /**
  * goal 面板(对齐 Flutter goal_skill_widgets.dart 的 GoalPanel):
@@ -81,7 +81,7 @@ fun GoalPanel(
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.Flag,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
                     contentDescription = null,
                     tint = goalPhaseColor(projection?.phase),
                     modifier = Modifier.size(15.dp)

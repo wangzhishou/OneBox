@@ -32,10 +32,10 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSheetHeader
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.t8rin.imagetoolbox.core.resources.icons.Search
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 
 internal object AiBottomSheetDefaults {
@@ -71,7 +71,7 @@ internal fun AiBottomSheetSearchField(
         singleLine = true,
         leadingIcon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                 contentDescription = null,
             )
         },
@@ -79,7 +79,7 @@ internal fun AiBottomSheetSearchField(
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )

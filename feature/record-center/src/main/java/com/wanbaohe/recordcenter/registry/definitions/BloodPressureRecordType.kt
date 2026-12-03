@@ -19,19 +19,19 @@
 
 package com.wanbaohe.recordcenter.registry.definitions
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordField
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 
 /** 血压记录 */
 object BloodPressureRecordType : RecordTypeDefinition {
     override val key: String = "blood_pressure"
     override val titleRes: Int = R.string.record_center_type_blood_pressure_title
     override val descriptionRes: Int = R.string.record_center_type_blood_pressure_desc
-    override val icon: ImageVector = Icons.Filled.Favorite
+    override val icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
     override val fields: List<RecordField> = listOf(
         RecordField(
             key = "systolic",

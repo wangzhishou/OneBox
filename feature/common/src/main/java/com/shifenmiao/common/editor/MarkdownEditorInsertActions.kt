@@ -42,6 +42,8 @@ import com.wanbaohe.richtext.editor.markdown.MarkdownRawBlockKind
 import com.wanbaohe.icons.LineEditorIcons
 import androidx.compose.material.icons.Icons as MaterialIcons
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 
 /**
  * 工具坞的「插入」动作：列表/正文/代码块/图表/表格/任务列表/链接/图片/音频/视频。
@@ -96,7 +98,7 @@ private fun insertRawBlockActions(state: NativeMarkdownEditorState, customIcons:
         rawBlockAction(
             id = "insert_code",
             label = stringResource(R.string.native_editor_insert_code),
-            icon = if (customIcons) LineEditorIcons.CodeBlock else MaterialIcons.Outlined.Code,
+            icon = if (customIcons) LineEditorIcons.CodeBlock else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCode,
             kind = MarkdownRawBlockKind.Code,
             template = codeTemplate,
             state = state,
@@ -143,7 +145,7 @@ private fun insertMediaActions(
     NativeEditorDockAction(
         id = "insert_image",
         label = stringResource(R.string.native_editor_insert_image),
-        icon = if (customIcons) LineEditorIcons.Image else MaterialIcons.Outlined.Image,
+        icon = if (customIcons) LineEditorIcons.Image else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
         onClick = { onInsert(NativeEditorInsertKind.Image) },
     ),
     NativeEditorDockAction(

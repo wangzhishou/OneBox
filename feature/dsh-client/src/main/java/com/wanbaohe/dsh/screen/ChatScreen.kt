@@ -144,6 +144,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePsychology
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 
 
 /**
@@ -384,13 +389,13 @@ fun ChatScreen(component: DshRootComponent) {
                     }
                     IconButton(onClick = { showModelPicker = true }) {
                         Icon(
-                            imageVector = Icons.Outlined.Psychology,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePsychology,
                             contentDescription = stringResource(R.string.dsh_model_picker)
                         )
                     }
                     IconButton(onClick = { goalPanelOpen = !goalPanelOpen }) {
                         Icon(
-                            imageVector = Icons.Outlined.Flag,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
                             contentDescription = stringResource(R.string.dsh_goal_panel)
                         )
                     }
@@ -405,7 +410,7 @@ fun ChatScreen(component: DshRootComponent) {
                 if (uiState.privilegeScope.showPrivilegedPanels) {
                     IconButton(onClick = { showSettingsSheet = true }) {
                         Icon(
-                            imageVector = Icons.Outlined.Settings,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                             contentDescription = stringResource(R.string.dsh_settings_entry)
                         )
                     }
@@ -647,7 +652,7 @@ fun ChatScreen(component: DshRootComponent) {
                             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSend,
                                 contentDescription = stringResource(R.string.dsh_send),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -808,7 +813,7 @@ private fun AttachmentThumbnail(image: PendingImage, onRemove: () -> Unit) {
             )
         }
         Icon(
-            imageVector = Icons.Default.Close,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             contentDescription = stringResource(R.string.dsh_attachment_remove),
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier

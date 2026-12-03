@@ -89,8 +89,8 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 全屏写作态：用 ModalBottomSheet 占满屏幕，提供更舒适的长文撰写体验。
@@ -246,7 +246,7 @@ private fun FullScreenContent(
             ) {
                 IconButton(onClick = onClose) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.close),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

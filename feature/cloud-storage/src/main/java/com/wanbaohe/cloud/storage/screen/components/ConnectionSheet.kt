@@ -69,9 +69,9 @@ import com.wanbaohe.cloud.storage.model.CloudStorageConnection
 import com.wanbaohe.cloud.storage.model.RemoteProtocol
 import com.wanbaohe.cloud.storage.model.S3Vendor
 import java.util.UUID
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
  * 协议无关的连接配置表单：
@@ -221,7 +221,7 @@ private fun SecretField(
                         modifier = Modifier.size(36.dp),
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.cloud_storage_clear_field),
                             modifier = Modifier.size(24.dp),
                         )
@@ -272,7 +272,7 @@ private fun ClearableField(
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.cloud_storage_clear_field),
                         modifier = Modifier.size(24.dp),
                     )

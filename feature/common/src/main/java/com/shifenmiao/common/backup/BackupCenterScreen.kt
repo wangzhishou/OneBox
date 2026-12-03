@@ -86,6 +86,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 
 /**
  * 备份中心：创建、历史、导出到自己的网盘、恢复。
@@ -270,7 +275,7 @@ private fun CreateBackupCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.CloudUpload,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -301,7 +306,7 @@ private fun CreateBackupCard(
                 colors = AppTheme.colors.filledTonalButtonColors(),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.CloudUpload,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload,
                     contentDescription = null,
                     modifier = Modifier
                         .padding(end = 8.dp)
@@ -444,7 +449,7 @@ private fun BackupRecordCard(
                     enabled = enabled && record.localAvailable,
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Outlined.BookmarkBorder,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookmarkBorder,
                             contentDescription = null,
                             modifier = Modifier
                                 .padding(end = 4.dp)
@@ -473,7 +478,7 @@ private fun BackupRecordCard(
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(onClick = onDelete, enabled = enabled) {
                     Icon(
-                        imageVector = Icons.Outlined.DeleteOutline,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline,
                         contentDescription = stringResource(R.string.backup_center_delete),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     )
@@ -489,7 +494,7 @@ private fun EmptyHistoryCard() {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Outlined.History,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -653,7 +658,7 @@ private fun DeleteBackupDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
-                imageVector = Icons.Outlined.DeleteOutline,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -681,7 +686,7 @@ private fun DeleteBackupDialog(
         confirmButton = {
             OneBoxDangerButton(
                 text = stringResource(R.string.backup_center_delete_action),
-                leadingIcon = Icons.Outlined.DeleteOutline,
+                leadingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteOutline,
                 onClick = onConfirm,
             )
         },
@@ -718,7 +723,7 @@ private fun SaveBackupSheet(
                     colors = AppTheme.colors.filledTonalButtonColors(),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Folder,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
                         contentDescription = null,
                         modifier = Modifier
                             .padding(end = 8.dp)
@@ -741,7 +746,7 @@ private fun SaveBackupSheet(
                     colors = AppTheme.colors.filledTonalButtonColors(),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CloudUpload,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload,
                         contentDescription = null,
                         modifier = Modifier
                             .padding(end = 8.dp)

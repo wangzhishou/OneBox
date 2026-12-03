@@ -54,10 +54,10 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEnergyLeaf
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 internal fun AIModelSelectorChip(
@@ -162,7 +162,7 @@ internal fun EditableMetaSection(
                     colors = AppTheme.colors.iconButtonColors(),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.cancel),
                         modifier = Modifier.size(26.dp)
                     )

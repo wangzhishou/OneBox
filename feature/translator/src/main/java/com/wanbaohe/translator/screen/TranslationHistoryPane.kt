@@ -55,8 +55,6 @@ import com.wanbaohe.translator.domain.TranslationRecord
 import com.wanbaohe.translator.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.Search
-import com.t8rin.imagetoolbox.core.resources.icons.Star
 import com.t8rin.imagetoolbox.core.resources.icons.VolumeUp
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -65,6 +63,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 
 @Composable
 internal fun TranslationHistoryPane(
@@ -91,7 +91,7 @@ internal fun TranslationHistoryPane(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(
-                    Icons.Outlined.Search,
+                    Icons.Outlined.LineSearch,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -236,7 +236,7 @@ private fun HistoryCard(
                 }
                 IconButton(onClick = onFavorite) {
                     Icon(
-                        if (record.isFavorite) Icons.Rounded.Star else Icons.Outlined.Star,
+                        if (record.isFavorite) Icons.Outlined.LineStar else Icons.Outlined.LineStar,
                         contentDescription = stringResource(
                             if (record.isFavorite) R.string.translation_unfavorite else R.string.translation_favorite
                         ),

@@ -111,10 +111,10 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.Fullscreen
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 
@@ -394,7 +394,7 @@ private fun StandardInputSection(
                 ) {
                     Icon(
                         imageVector = if (inputState.value.inputMore)
-                            com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
                         else
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                         contentDescription = if (inputState.value.inputMore)
@@ -526,7 +526,7 @@ private fun SelectedSystemPromptChip(
                 modifier = Modifier.size(18.dp)
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.clear),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(16.dp)
@@ -635,7 +635,7 @@ private fun AttachmentItem(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(26.dp)
@@ -685,7 +685,7 @@ private fun AttachmentItem(
             modifier = Modifier.size(18.dp)
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.delete),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)

@@ -35,9 +35,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Add
@@ -82,6 +80,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 /**
@@ -134,7 +133,7 @@ fun <T : ManageableItem> CategoryManagementDialog(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                // Title and Close button
+                // Title and com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -153,7 +152,7 @@ fun <T : ManageableItem> CategoryManagementDialog(
                         )
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -351,7 +350,7 @@ private fun <T : ManageableItem> CategoryGridCell(
                             ),
                         ) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.cancel),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp),
@@ -493,7 +492,7 @@ fun <T : ManageableItem> CategoryItemRow(
                         modifier = Modifier.size(24.dp)
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.cancel),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(18.dp)

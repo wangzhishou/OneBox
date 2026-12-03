@@ -94,6 +94,7 @@ import com.wanbaohe.core.ui.widget.utils.rememberImageState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun AdaptiveLayoutScreen(
@@ -169,7 +170,7 @@ fun AdaptiveLayoutScreen(
                                     onClick = onGoBack
                                 ) {
                                     Icon(
-                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit)
                                     )
                                 }

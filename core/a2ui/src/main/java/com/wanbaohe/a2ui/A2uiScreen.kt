@@ -38,6 +38,7 @@ import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.a2ui.ui.A2uiSurfaceView
 import com.wanbaohe.a2ui.viewModel.A2uiComponent
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun A2uiScreen(
@@ -58,7 +59,7 @@ fun A2uiScreen(
                     navigationIcon = {
                         EnhancedIconButton(onClick = { component.onGoBack() }) {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                 contentDescription = stringResource(R.string.back_button),
                             )
                         }

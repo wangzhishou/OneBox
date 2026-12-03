@@ -50,7 +50,6 @@ import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Info
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getLanguages
@@ -68,6 +67,8 @@ import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.TitleItem
 import com.t8rin.imagetoolbox.core.utils.LocaleSwitchWatcher
 import java.util.Locale
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 
 /**
  * 应用内语言选择底部弹窗（语言设置的唯一入口）。
@@ -118,7 +119,7 @@ fun ChangeLanguageSheet(
                             .padding(start = 16.dp, top = 6.dp, bottom = 6.dp, end = 6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Info,
+                            imageVector = Icons.Outlined.LineInfo,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(end = 8.dp)
@@ -137,7 +138,7 @@ fun ChangeLanguageSheet(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Close,
+                                imageVector = Icons.Outlined.LineClose,
                                 contentDescription = stringResource(R.string.close)
                             )
                         }

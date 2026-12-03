@@ -60,7 +60,6 @@ import com.shifenmiao.common.components.text.copySelection
 import com.shifenmiao.common.components.text.pasteAtSelection
 import com.shifenmiao.demo.R
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.ContentPaste
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -85,6 +84,8 @@ import com.wanbaohe.richtext.editor.ui.RichTextSelectionToolbar
 import com.wanbaohe.richtext.editor.ui.richTextInlineSelectionActions
 import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
 
 
 @Composable
@@ -321,7 +322,7 @@ private fun NativeRichTextSelectionMenu(
             onClick = { state.textFieldState.pasteAtSelection(clipboard, onChanged = {}) },
             content = {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentPaste,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPaste,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
@@ -333,7 +334,7 @@ private fun NativeRichTextSelectionMenu(
             onClick = { state.clearInlineFormatting(scheme) },
             content = {
                 Icon(
-                    imageVector = MaterialIcons.Outlined.FormatClear,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatClear,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )

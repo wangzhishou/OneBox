@@ -50,7 +50,6 @@ import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.BottomSaveCancelBar
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeAddMilestoneComponent
 import com.shifenmiao.lifetime.domain.model.PersonalMilestone
@@ -59,6 +58,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import java.time.LocalDate
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun LifeTimeAddMilestoneScreen(
@@ -269,7 +269,7 @@ private fun MilestoneForm(
             // BaseScreen 已处理导航栏内边距，这里再叠一层会多出一条缝
             applyNavigationBarsPadding = false,
             primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             onCancel = onCancel,
             onSave = {
                 hasSubmitted = true

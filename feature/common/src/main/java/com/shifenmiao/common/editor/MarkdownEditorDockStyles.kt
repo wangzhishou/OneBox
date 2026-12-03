@@ -35,6 +35,8 @@ import com.wanbaohe.icons.LineEditorIcons
 import com.wanbaohe.richtext.editor.style.RichTextInlineStyle
 import androidx.compose.material.icons.Icons as MaterialIcons
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 
 @Composable
 internal fun inlineGlyphStyle(id: String): TextStyle {
@@ -66,6 +68,6 @@ internal fun NativeMarkdownEditorMode.labelRes(): Int = when (this) {
 
 internal fun NativeMarkdownEditorMode.icon(customIcons: Boolean = false): ImageVector = when (this) {
     NativeMarkdownEditorMode.Edit -> if (customIcons) LineEditorIcons.Edit else OneBoxIcons.Outlined.Edit
-    NativeMarkdownEditorMode.Preview -> if (customIcons) LineEditorIcons.Preview else MaterialIcons.Outlined.Visibility
-    NativeMarkdownEditorMode.Source -> if (customIcons) LineEditorIcons.Code else MaterialIcons.Outlined.Code
+    NativeMarkdownEditorMode.Preview -> if (customIcons) LineEditorIcons.Preview else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
+    NativeMarkdownEditorMode.Source -> if (customIcons) LineEditorIcons.Code else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCode
 }

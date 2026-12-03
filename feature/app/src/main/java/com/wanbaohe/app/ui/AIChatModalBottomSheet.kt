@@ -49,6 +49,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import java.util.Date
 import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 /**
  * 全局持久化 AI 聊天底部弹窗。
@@ -93,7 +94,7 @@ fun AIChatModalBottomSheet(
                     }
                 ) {
                     Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(CoreR.string.back_button)
                     )
                 }

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
@@ -53,11 +52,13 @@ import coil3.compose.SubcomposeAsyncImage
 import com.shifenmiao.webview.R
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.t8rin.imagetoolbox.core.resources.icons.Search
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 
 @Composable
 fun BrowserTopBar(
@@ -92,7 +93,7 @@ fun BrowserTopBar(
             ) {
                 IconButton(onClick = onGoBack, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(R.string.browser_back),
                         modifier = Modifier.size(22.dp)
                     )
@@ -154,7 +155,7 @@ fun BrowserTopBar(
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
-                        imageVector = if (isLoading) Icons.Outlined.Stop else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                        imageVector = if (isLoading) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                         contentDescription = stringResource(if (isLoading) R.string.browser_stop else R.string.browser_refresh),
                         modifier = Modifier.size(22.dp)
                     )
@@ -167,7 +168,7 @@ fun BrowserTopBar(
 @Composable
 private fun FallbackSearchIcon() {
     Icon(
-        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
         contentDescription = null,
         modifier = Modifier.size(18.dp)
     )

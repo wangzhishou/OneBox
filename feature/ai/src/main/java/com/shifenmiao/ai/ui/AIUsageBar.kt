@@ -40,15 +40,13 @@ import com.shifenmiao.core.R
 import com.shifenmiao.database.ai.entity.MessageEntity
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-// 统一使用 core/resources 里的系统 Outline 语义图标：造型一眼可辨，
-// 线条仍是项目自绘的 24dp 单色模板，由 ActionButton 统一 size / tint 收口
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Image
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
-import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 @Composable
 fun AIUsageBar(
@@ -102,7 +100,7 @@ fun AIUsageBar(
         ActionButton(
             // 原 LineTextCard 是「卡片+横线+小图」的自绘方块，表意含混；
             // 功能是生成图片卡片，换成一眼可辨的 Outline 图片图标
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Image,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
             contentDescription = stringResource(R.string.text_card),
             contentColor = contentColor,
             onClick = onCreateCard
@@ -140,7 +138,7 @@ fun AIUsageBar(
             Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
         }
         ActionButton(
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Share,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
             contentDescription = "",
             contentColor = contentColor,
             onClick = {

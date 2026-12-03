@@ -59,13 +59,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.editor.LayerTransform
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.material.icons.Icons as MaterialIcons
 import androidx.compose.material.icons.outlined.RotateRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
 
 /**
  * One finger moves the selected layer. Explicit handles resize/rotate; multi-touch is never
@@ -300,7 +301,7 @@ fun BoxWithConstraintsScope.EditorLayerBox(
                     onEnd = finish,
                     onLongPressDrag = moveBy
                 ) {
-                    HandleIcon(MaterialIcons.Outlined.RotateRight)
+                    HandleIcon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight)
                 }
             }
             listOf(
@@ -438,7 +439,7 @@ fun BoxWithConstraintsScope.EditorLayerBox(
                         .border(1.dp, Color.White, CircleShape)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = Icons.Outlined.LineClose,
                         contentDescription = labels.delete,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(18.dp)

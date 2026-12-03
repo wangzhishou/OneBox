@@ -145,13 +145,11 @@ import com.wanbaohe.calendar.share.formatCalendarMonthDay
 import java.util.Calendar
 import java.util.GregorianCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
-import com.t8rin.imagetoolbox.core.resources.icons.Compass
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAquarius
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAries
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutumn
@@ -202,6 +200,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVirgo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWinter
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
 
 
 /**
@@ -301,7 +301,7 @@ fun CalendarTab(
                 YiJiCard(
                     title = stringResource(R.string.ji),
                     items = state.yiJi.ji,
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     accentColor = MaterialTheme.colorScheme.onErrorContainer,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     chipContainerColor = MaterialTheme.colorScheme.errorContainer,
@@ -1001,7 +1001,7 @@ private fun DetailInfoCard(lunar: LunarDate) {
                 DirectionChip(
                     label = stringResource(R.string.fu_shen),
                     direction = lunar.fuShen,
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Compass,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompass,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )

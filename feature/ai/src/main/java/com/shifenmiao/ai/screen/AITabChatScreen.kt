@@ -43,6 +43,7 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.Date
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
 fun AITabChatScreen(
@@ -99,7 +100,7 @@ fun AITabChatScreen(
                     }
                 ) {
                     Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.back_button),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)

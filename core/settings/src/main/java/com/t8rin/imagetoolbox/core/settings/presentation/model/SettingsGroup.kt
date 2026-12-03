@@ -42,21 +42,18 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.ClipboardFile
 import com.t8rin.imagetoolbox.core.resources.icons.Cool
 import com.t8rin.imagetoolbox.core.resources.icons.Database
-import com.t8rin.imagetoolbox.core.resources.icons.DesignServices
 import com.t8rin.imagetoolbox.core.resources.icons.Draw
 import com.t8rin.imagetoolbox.core.resources.icons.Exif
 import com.t8rin.imagetoolbox.core.resources.icons.Firebase
 import com.t8rin.imagetoolbox.core.resources.icons.FolderOpened
 import com.t8rin.imagetoolbox.core.resources.icons.FontFamily
 import com.t8rin.imagetoolbox.core.resources.icons.HardDrive
-import com.t8rin.imagetoolbox.core.resources.icons.ImageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.LabelPercent
 import com.t8rin.imagetoolbox.core.resources.icons.Mobile
 import com.t8rin.imagetoolbox.core.resources.icons.MobileArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.MobileCast
 import com.t8rin.imagetoolbox.core.resources.icons.MobileVibrate
 import com.t8rin.imagetoolbox.core.resources.icons.Palette
-import com.t8rin.imagetoolbox.core.resources.icons.Psychology
 import com.t8rin.imagetoolbox.core.resources.icons.Shadow
 import com.t8rin.imagetoolbox.core.resources.icons.SquareHarmony
 import com.t8rin.imagetoolbox.core.resources.icons.Stacks
@@ -64,6 +61,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePsychology
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDesignServices
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
 
 sealed class SettingsGroup(
     val id: Int,
@@ -198,7 +196,7 @@ sealed class SettingsGroup(
 
     data object Draw : SettingsGroup(
         id = 10,
-        icon = Icons.Rounded.Draw,
+        icon = Icons.Outlined.LineDraw,
         titleId = R.string.draw,
         settingsList = listOf(
             Setting.LockDrawOrientation,

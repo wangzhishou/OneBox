@@ -51,7 +51,7 @@ import com.wanbaohe.base.ui.ActionButton
 import com.shifenmiao.common.upload.UploadingImage
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.Close
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun ImageUploadGallery(
@@ -159,7 +159,7 @@ fun ImageUploadGallery(
                 // 删除按钮
                 ActionButton(
                     modifier = Modifier.align(Alignment.TopEnd),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = "Remove",
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
                     contentColor = MaterialTheme.colorScheme.onSurface

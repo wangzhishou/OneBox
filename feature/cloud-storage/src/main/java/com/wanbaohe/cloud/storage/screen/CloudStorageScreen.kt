@@ -45,7 +45,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
@@ -121,6 +120,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDownward
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCreateNewFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 fun CloudStorageScreen(
@@ -218,9 +219,9 @@ fun CloudStorageScreen(
                 ) {
                     Icon(
                         imageVector = if (searchActive) {
-                            Icons.Outlined.Close
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
                         } else {
-                            Icons.Outlined.Search
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch
                         },
                         contentDescription = stringResource(
                             if (searchActive) {
@@ -837,7 +838,7 @@ private fun FilesContent(
             }
             if (visibleItems.isEmpty()) {
                 CloudStatePlaceholder(
-                    icon = Icons.Outlined.Search,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                     title = stringResource(R.string.cloud_storage_search_empty),
                     desc = "",
                     actionText = stringResource(R.string.cloud_storage_search_clear),

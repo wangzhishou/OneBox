@@ -67,14 +67,14 @@ import com.wanbaohe.calendar.R
 import com.wanbaohe.calendar.data.CalendarUiState
 import com.wanbaohe.calendar.data.AuspiciousDayResult
 import com.wanbaohe.calendar.data.YiJiCalculator
-import com.t8rin.imagetoolbox.core.resources.icons.Search
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEventAvailable
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 
 /**
@@ -186,7 +186,7 @@ fun AuspiciousDayTab(
                     modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Search,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
                         contentDescription = null,
                         tint = if (isAvoid) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(18.dp)
@@ -549,7 +549,7 @@ private fun AuspiciousDayCard(
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Close,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
                         modifier = Modifier

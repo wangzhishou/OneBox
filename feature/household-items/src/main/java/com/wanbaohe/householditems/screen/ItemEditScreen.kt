@@ -67,7 +67,6 @@ import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.theme.AppWidthMode
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolderCustom
@@ -91,6 +90,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -368,7 +368,7 @@ private fun LocationField(
                 if (selectedLocationId != null) {
                     IconButton(onClick = onClear) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
+                            imageVector = Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.household_editor_expire_clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -420,7 +420,7 @@ private fun ExpireField(
                 if (expireDate != null) {
                     IconButton(onClick = onClear) {
                         Icon(
-                            imageVector = Icons.Rounded.Close,
+                            imageVector = Icons.Outlined.LineClose,
                             contentDescription = stringResource(R.string.household_editor_expire_clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

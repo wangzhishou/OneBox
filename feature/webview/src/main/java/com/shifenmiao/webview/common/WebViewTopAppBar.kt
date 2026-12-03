@@ -53,6 +53,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import androidx.compose.foundation.layout.Box
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 /**
  * 通用 WebView 顶部栏
@@ -83,7 +84,7 @@ fun WebViewTopAppBar(
         navigationIcon = {
             IconButton(onClick = onBackClick) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ArrowBack,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.back_button)
                 )
             }
