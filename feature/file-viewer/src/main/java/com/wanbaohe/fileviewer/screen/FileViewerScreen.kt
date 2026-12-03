@@ -28,8 +28,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -53,7 +58,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -228,7 +235,20 @@ private fun SearchBar(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val textFieldState = rememberTextFieldState(initialText = state.query)
+    val latestQuery by rememberUpdatedState(state.query)
+    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { query ->
+            if (query != latestQuery) latestOnQueryChange(query)
+        }
+    }
+    LaunchedEffect(state.query) {
+        if (state.query != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(state.query)
+        }
+    }
 
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
@@ -238,19 +258,18 @@ private fun SearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextField(
-                value = state.query,
-                onValueChange = onQueryChange,
+                state = textFieldState,
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester),
                 placeholder = { Text(text = stringResource(R.string.file_viewer_search_hint)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Search,
                     keyboardType = KeyboardType.Text,
                 ),
-                keyboardActions = KeyboardActions(onSearch = { onNext() }),
+                onKeyboardAction = { onNext() },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -319,33 +338,38 @@ private fun GoToPageDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
-    var input by remember { mutableStateOf(currentPage.toString()) }
+    val inputState = rememberTextFieldState(initialText = currentPage.toString())
+    val parsedPage = inputState.text.toString().toIntOrNull()
+    val digitsOnlyMaxFive = remember {
+        InputTransformation.maxLength(5).then {
+            if (asCharSequence().any { !it.isDigit() }) {
+                revertAllChanges()
+            }
+        }
+    }
 
     EnhancedAlertDialog(
-
         visible = true,
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.file_viewer_go_to_page)) },
         text = {
             OutlinedTextField(
-                value = input,
-                onValueChange = { value -> input = value.filter(Char::isDigit).take(5) },
+                state = inputState,
+                inputTransformation = digitsOnlyMaxFive,
                 label = { Text(text = stringResource(R.string.file_viewer_page_number)) },
                 supportingText = { Text(text = "$currentPage / $pageCount") },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(
-                    onDone = { input.toIntOrNull()?.let(onConfirm) },
-                ),
+                onKeyboardAction = { parsedPage?.let(onConfirm) },
             )
         },
         confirmButton = {
             TextButton(
-                onClick = { input.toIntOrNull()?.let(onConfirm) },
-                enabled = input.toIntOrNull() != null,
+                onClick = { parsedPage?.let(onConfirm) },
+                enabled = parsedPage != null,
             ) {
                 Text(text = stringResource(R.string.confirm))
             }
