@@ -21,12 +21,14 @@ package com.wanbaohe.profile.clearspace.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +70,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.other.RevealDirection
+import com.wanbaohe.core.ui.widget.other.RevealValue
+import com.wanbaohe.core.ui.widget.other.SwipeToReveal
+import com.wanbaohe.core.ui.widget.other.rememberRevealState
+import com.wanbaohe.core.ui.widget.other.reset
 import com.wanbaohe.profile.clearspace.model.AppStorageSnapshot
 import com.wanbaohe.profile.clearspace.model.CacheBucket
 import com.wanbaohe.profile.clearspace.model.CacheBucketKind
@@ -351,17 +359,12 @@ private fun StorageTierHeader(
                 onClick = onAction,
                 enabled = !isBusy,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Icon(
                     imageVector = actionIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = actionLabel,
-                    style = MaterialTheme.typography.labelMedium,
+                    contentDescription = actionLabel,
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }
@@ -398,105 +401,123 @@ private fun StorageItemRow(
     onClear: () -> Unit,
     onOpen: () -> Unit,
 ) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        style = GlassStyle.Regular,
-        borderWidth = 0.dp,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    val revealState = rememberRevealState()
+    LaunchedEffect(isBusy) {
+        if (isBusy) revealState.reset()
+    }
+    LaunchedEffect(revealState.currentValue) {
+        if (
+            revealState.currentValue == RevealValue.FullyRevealedStart &&
+            isClearable && !isBusy
         ) {
+            onClear()
+            revealState.animateTo(RevealValue.Default)
+        }
+    }
+    SwipeToReveal(
+        modifier = Modifier.fillMaxWidth(),
+        enableSwipe = isClearable && !isBusy,
+        directions = setOf(RevealDirection.EndToStart),
+        maxRevealDp = 76.dp,
+        state = revealState,
+        alphaTransformEnabled = true,
+        revealedContentEnd = {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(76.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(19.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    imageVector = Icons.Outlined.LineDeleteOutline,
+                    contentDescription = stringResource(R.string.clear_space_action_clear),
+                    tint = MaterialTheme.colorScheme.error,
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(role = Role.Button, onClick = onOpen),
-                verticalAlignment = Alignment.CenterVertically,
+        },
+        swipeableContent = {
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                style = GlassStyle.Regular,
+                borderWidth = 0.dp,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!subtitle.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(19.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button, onClick = onOpen),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (!subtitle.isNullOrBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
+                            text = humanFileSize(bytes),
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = humanFileSize(bytes),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
-                    contentDescription = stringResource(R.string.clear_space_action_browse),
-                    modifier = Modifier
-                        .padding(start = 2.dp)
-                        .size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (isClearable) {
-                Spacer(modifier = Modifier.width(10.dp))
-                GlassTonalButton(
-                    onClick = onClear,
-                    enabled = !isBusy,
-                    borderWidth = 0.dp,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                ) {
-                    if (isBusy) {
-                        GlassCircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
+                        if (isBusy) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            GlassCircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        }
                         Icon(
-                            imageVector = Icons.Outlined.LineDeleteOutline,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.clear_space_action_clear),
-                            style = MaterialTheme.typography.labelMedium,
+                            imageVector = Icons.Outlined.LineChevronRight,
+                            contentDescription = stringResource(R.string.clear_space_action_browse),
+                            modifier = Modifier
+                                .padding(start = 2.dp)
+                                .size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
