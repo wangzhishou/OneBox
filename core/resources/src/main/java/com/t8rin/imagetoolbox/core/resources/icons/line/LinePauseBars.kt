@@ -1,64 +1,49 @@
 /*
  * OneBox is a free AI agent and toolbox for Android
- * This file is part of OneBox, a derivative work based on
- * ImageToolbox (https://github.com/T8RIN/ImageToolbox) by T8RIN.
- *
- * Copyright (c) 2024 T8RIN (Malik Mukhametzyanov)
  * Copyright (c) 2026 zhishouwang(网址兽)
  *
- * This file has been modified from the original ImageToolbox source.
- *
- * Origin: ImageToolbox derivative, modified
+ * Origin: OneBox original work (upstream package name retained)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.t8rin.imagetoolbox.core.resources.icons.line
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.ImageVector.Builder
-import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 
+/** 暂停键：两条空心圆角竖条（1.5f 描边，与 LinePlay 统一线性风格） */
 val Icons.Outlined.LinePauseBars: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     Builder(
         name = "Outlined.LinePauseBars",
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
-        viewportHeight = 24f
-    ).apply {
-        path(fill = SolidColor(Color.Black)) {
-            // 纯两条竖线的暂停键，**不带外圈**：与 LinePlay 一样，外层按钮本身就是
-            // 圆形玻璃底，再套圆形图标会变成"圆套圆"。原 LinePause 是"圆圈+双竖线"
-            // 且铺满 24 视口，看起来比相邻图标大一圈。
-            //
-            // 尺寸刻意与 LinePlay 的三角占位对齐（三角 x[6.6,18.9] y[4.9,18.64]）：
-            // 图标按 ContentScale.Fit 缩放到同一 size，若暂停只占很小一坨，会被放大得
-            // 比播放键粗很多。这里取 13.2 宽 × 12.5 高，与三角的视觉重量相当。
-            moveTo(5.4f, 5.75f)
-            lineTo(9.0f, 5.75f)
-            lineTo(9.0f, 18.25f)
-            lineTo(5.4f, 18.25f)
-            close()
-            moveTo(15.0f, 5.75f)
-            lineTo(18.6f, 5.75f)
-            lineTo(18.6f, 18.25f)
-            lineTo(15.0f, 18.25f)
-            close()
-        }
-    }.build()
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = addPathNodes(
+            "M 6.2 4.5 H 9.2 A 1 1 0 0 1 10.2 5.5 V 18.5 A 1 1 0 0 1 9.2 19.5 H 6.2 A 1 1 0 0 1 5.2 18.5 V 5.5 A 1 1 0 0 1 6.2 4.5 Z M 14.8 4.5 H 17.8 A 1 1 0 0 1 18.8 5.5 V 18.5 A 1 1 0 0 1 17.8 19.5 H 14.8 A 1 1 0 0 1 13.8 18.5 V 5.5 A 1 1 0 0 1 14.8 4.5 Z"
+        ),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 1.5f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ).build()
 }

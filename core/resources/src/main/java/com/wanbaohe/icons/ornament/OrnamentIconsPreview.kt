@@ -70,9 +70,6 @@ private fun OrnamentIconsPreview() {
                 Modifier.size(96.dp, 59.07.dp).graphicsLayer { scaleY = -1f },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Image(Icons.Filled.OrnamentCornerTlGray, null, Modifier.size(96.dp, 59.07.dp))
-        }
 
         // 回纹线:233x47 无缝平铺单元,横向 repeat
         Row {
