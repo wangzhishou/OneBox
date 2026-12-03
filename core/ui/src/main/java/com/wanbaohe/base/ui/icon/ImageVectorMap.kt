@@ -112,6 +112,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineOnline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdfTools
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePickColor
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePoem
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineProfile
@@ -168,6 +169,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowForwardIos
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraswitch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
@@ -176,7 +178,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmail
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilterAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlag
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashAuto
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatPaint
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHelp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOn
@@ -1127,6 +1133,7 @@ object IconRegistry {
         "CalendarMonth" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar },
         "Camera" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraAlt },
         "CameraAlt" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraAlt },
+        "Cameraswitch" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraswitch },
         "Category" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCategory },
         "Check" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check },
         "CheckCircle" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle },
@@ -1154,11 +1161,15 @@ object IconRegistry {
         "FileOpen" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen },
         "FilterAlt" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFilterAlt },
         "FilterList" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFilterAlt },
+        "FlashAuto" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlashAuto },
+        "FlashOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlashOff },
+        "FlashOn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlashOn },
         "Folder" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder },
         "FolderOpen" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.FolderOpened },
         "FormatPaint" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatPaint },
         "GetApp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload },
         "Grid3x3" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn },
+        "GridOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOff },
         "GridOn" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn },
         "Help" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHelp },
         "HelpOutline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHelp },
@@ -1180,7 +1191,7 @@ object IconRegistry {
         "PermMedia" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImagePreview },
         "Photo" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage },
         "PhotoAlbum" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImagePreview },
-        "PhotoLibrary" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImagePreview },
+        "PhotoLibrary" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhotoLibrary },
         "PlayArrow" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay },
         "PlayCircleOutline" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay },
         "QrCode2" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrCode },
