@@ -97,13 +97,6 @@
     <string name="markup_filter_more">Más</string>
 
     <string name="markup_crop_title">Recortar y girar</string>
-    <string name="markup_crop_ratio">Relación de aspecto</string>
-    <string name="markup_crop_ratio_free">Libre</string>
-    <string name="markup_crop_rotate_flip">Girar y voltear</string>
-    <string name="markup_crop_rotate_left">Girar a la izquierda</string>
-    <string name="markup_crop_rotate_right">Girar a la derecha</string>
-    <string name="markup_crop_flip_horizontal">Voltear horizontalmente</string>
-    <string name="markup_crop_flip_vertical">Voltear verticalmente</string>
     <string name="markup_layers_merged">Capas combinadas</string>
     <string name="markup_base_transform_failed">No se pudo aplicar el recorte/giro</string>
 

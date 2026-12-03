@@ -105,13 +105,6 @@
 
     <!-- 裁剪旋转 -->
     <string name="markup_crop_title">Zuschneiden &amp; Drehen</string>
-    <string name="markup_crop_ratio">Seitenverhältnis</string>
-    <string name="markup_crop_ratio_free">Frei</string>
-    <string name="markup_crop_rotate_flip">Drehen &amp; Spiegeln</string>
-    <string name="markup_crop_rotate_left">Nach links drehen</string>
-    <string name="markup_crop_rotate_right">Nach rechts drehen</string>
-    <string name="markup_crop_flip_horizontal">Horizontal spiegeln</string>
-    <string name="markup_crop_flip_vertical">Vertikal spiegeln</string>
     <string name="markup_layers_merged">Ebenen zusammengeführt</string>
     <string name="markup_base_transform_failed">Zuschneiden/Drehen fehlgeschlagen</string>
 

@@ -97,13 +97,6 @@
     <string name="markup_filter_more">その他</string>
 
     <string name="markup_crop_title">切り抜きと回転</string>
-    <string name="markup_crop_ratio">アスペクト比</string>
-    <string name="markup_crop_ratio_free">自由</string>
-    <string name="markup_crop_rotate_flip">回転と反転</string>
-    <string name="markup_crop_rotate_left">左に回転</string>
-    <string name="markup_crop_rotate_right">右に回転</string>
-    <string name="markup_crop_flip_horizontal">水平反転</string>
-    <string name="markup_crop_flip_vertical">垂直反転</string>
     <string name="markup_layers_merged">レイヤーを結合しました</string>
     <string name="markup_base_transform_failed">切り抜き/回転の適用に失敗しました</string>
 

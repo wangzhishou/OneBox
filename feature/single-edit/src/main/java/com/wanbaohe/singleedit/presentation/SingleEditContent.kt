@@ -531,14 +531,11 @@ fun SingleEditContent(
     CropEditOption(
         visible = showCropper,
         onDismiss = { showCropper = false },
-        useScaffold = isPortrait,
-        bitmap = component.previewBitmap,
+        bitmap = component.bitmap,
+        previewBitmap = component.previewBitmap,
+        imageCropService = component.imageCropService,
         onGetBitmap = component::updateBitmapAfterEditing,
-        cropProperties = component.cropProperties,
-        setCropAspectRatio = component::setCropAspectRatio,
-        setCropMask = component::setCropMask,
-        selectedAspectRatio = component.selectedAspectRatio,
-        loadImage = component::loadImage,
+
     )
 
     FilterEditOption(

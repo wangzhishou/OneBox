@@ -95,7 +95,7 @@ dependencies {
     api(libs.ktor)
 
     //Modules
-    api(libs.onebox.ucrop)
+
     api(libs.onebox.cropper)
     api(projects.libs.dynamicTheme)
     api(libs.onebox.colordetector)

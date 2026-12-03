@@ -90,13 +90,6 @@
     <string name="markup_filter_original">原圖</string>
     <string name="markup_filter_more">更多</string>
     <string name="markup_crop_title">裁剪與旋轉</string>
-    <string name="markup_crop_ratio">裁剪比例</string>
-    <string name="markup_crop_ratio_free">自由</string>
-    <string name="markup_crop_rotate_flip">旋轉與翻轉</string>
-    <string name="markup_crop_rotate_left">向左旋轉</string>
-    <string name="markup_crop_rotate_right">向右旋轉</string>
-    <string name="markup_crop_flip_horizontal">水平翻轉</string>
-    <string name="markup_crop_flip_vertical">垂直翻轉</string>
     <string name="markup_layers_merged">已合併圖層</string>
     <string name="markup_base_transform_failed">裁剪/旋轉失敗</string>
     <string name="markup_draw_brush_type">筆刷類型</string>

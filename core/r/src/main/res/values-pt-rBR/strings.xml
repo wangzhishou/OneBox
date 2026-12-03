@@ -2258,4 +2258,8 @@
     <string name="robot_hidden_toast">Assistente oculto. Reative nas configurações do Assistente IA.</string>
     <string name="robot_clip_empty_toast">Nenhum texto legível na área de transferência</string>
     <string name="ai_model_tag_local">Local</string>
+    <string name="unified_crop_rotate_left">Girar à esquerda</string>
+    <string name="unified_crop_rotate_right">Girar à direita</string>
+    <string name="unified_crop_flip_horizontal">Inverter horizontalmente</string>
+    <string name="unified_crop_flip_vertical">Inverter verticalmente</string>
 </resources>

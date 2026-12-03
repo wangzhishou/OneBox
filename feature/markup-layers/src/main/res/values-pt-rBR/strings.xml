@@ -105,13 +105,6 @@
 
     <!-- 裁剪旋转 -->
     <string name="markup_crop_title">Cortar e girar</string>
-    <string name="markup_crop_ratio">Proporção</string>
-    <string name="markup_crop_ratio_free">Livre</string>
-    <string name="markup_crop_rotate_flip">Girar e espelhar</string>
-    <string name="markup_crop_rotate_left">Girar à esquerda</string>
-    <string name="markup_crop_rotate_right">Girar à direita</string>
-    <string name="markup_crop_flip_horizontal">Espelhar horizontalmente</string>
-    <string name="markup_crop_flip_vertical">Espelhar verticalmente</string>
     <string name="markup_layers_merged">Camadas mescladas</string>
     <string name="markup_base_transform_failed">Falha ao aplicar corte/rotação</string>
 

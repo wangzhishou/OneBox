@@ -109,13 +109,6 @@
 
     <!-- 裁剪旋转 -->
     <string name="markup_crop_title">裁剪与旋转</string>
-    <string name="markup_crop_ratio">裁剪比例</string>
-    <string name="markup_crop_ratio_free">自由</string>
-    <string name="markup_crop_rotate_flip">旋转与翻转</string>
-    <string name="markup_crop_rotate_left">向左旋转</string>
-    <string name="markup_crop_rotate_right">向右旋转</string>
-    <string name="markup_crop_flip_horizontal">水平翻转</string>
-    <string name="markup_crop_flip_vertical">垂直翻转</string>
     <string name="markup_layers_merged">已合并图层</string>
     <string name="markup_base_transform_failed">裁剪/旋转失败</string>
 

@@ -2417,4 +2417,8 @@
     <string name="robot_hidden_toast">助手已收起，可在「AI 助手」设置中重新开启</string>
     <string name="robot_clip_empty_toast">剪贴板暂无可识别文本</string>
     <string name="ai_model_tag_local">本地</string>
+    <string name="unified_crop_rotate_left">向左旋转</string>
+    <string name="unified_crop_rotate_right">向右旋转</string>
+    <string name="unified_crop_flip_horizontal">水平翻转</string>
+    <string name="unified_crop_flip_vertical">垂直翻转</string>
 </resources>

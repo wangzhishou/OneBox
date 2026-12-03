@@ -34,7 +34,7 @@ android.namespace = "com.wanbaohe.singleedit"
 
 dependencies {
     implementation(projects.feature.common)
-    implementation(projects.feature.crop)
+    implementation(projects.core.crop)
     implementation(projects.feature.draw)
     implementation(projects.feature.filters)
     implementation(projects.feature.pickColor)

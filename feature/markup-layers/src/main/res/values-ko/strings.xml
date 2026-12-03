@@ -97,13 +97,6 @@
     <string name="markup_filter_more">더 보기</string>
 
     <string name="markup_crop_title">자르기 및 회전</string>
-    <string name="markup_crop_ratio">자르기 비율</string>
-    <string name="markup_crop_ratio_free">자유</string>
-    <string name="markup_crop_rotate_flip">회전 및 뒤집기</string>
-    <string name="markup_crop_rotate_left">왼쪽으로 회전</string>
-    <string name="markup_crop_rotate_right">오른쪽으로 회전</string>
-    <string name="markup_crop_flip_horizontal">좌우 뒤집기</string>
-    <string name="markup_crop_flip_vertical">상하 뒤집기</string>
     <string name="markup_layers_merged">레이어가 병합되었습니다</string>
     <string name="markup_base_transform_failed">자르기/회전 적용 실패</string>
 

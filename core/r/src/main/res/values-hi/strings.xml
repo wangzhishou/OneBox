@@ -2258,4 +2258,8 @@
     <string name="robot_hidden_toast">सहायक छिपाया गया। AI सहायक सेटिंग्स से फिर चालू करें।</string>
     <string name="robot_clip_empty_toast">क्लिपबोर्ड में कोई पठनीय टेक्स्ट नहीं है</string>
     <string name="ai_model_tag_local">लोकल</string>
+    <string name="unified_crop_rotate_left">बाएँ घुमाएँ</string>
+    <string name="unified_crop_rotate_right">दाएँ घुमाएँ</string>
+    <string name="unified_crop_flip_horizontal">क्षैतिज रूप से पलटें</string>
+    <string name="unified_crop_flip_vertical">लंबवत पलटें</string>
 </resources>

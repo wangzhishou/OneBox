@@ -90,13 +90,6 @@
     <string name="markup_filter_original">الأصلي</string>
     <string name="markup_filter_more">المزيد</string>
     <string name="markup_crop_title">اقتصاص وتدوير</string>
-    <string name="markup_crop_ratio">نسبة الأبعاد</string>
-    <string name="markup_crop_ratio_free">حر</string>
-    <string name="markup_crop_rotate_flip">تدوير وقلب</string>
-    <string name="markup_crop_rotate_left">تدوير لليسار</string>
-    <string name="markup_crop_rotate_right">تدوير لليمين</string>
-    <string name="markup_crop_flip_horizontal">قلب أفقي</string>
-    <string name="markup_crop_flip_vertical">قلب رأسي</string>
     <string name="markup_layers_merged">تم دمج الطبقات</string>
     <string name="markup_base_transform_failed">فشل تطبيق الاقتصاص أو التدوير</string>
     <string name="markup_draw_brush_type">نوع الفرشاة</string>

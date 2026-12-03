@@ -2258,4 +2258,8 @@
     <string name="robot_hidden_toast">Nakatago ang assistant. I-enable muli sa mga setting ng AI Assistant.</string>
     <string name="robot_clip_empty_toast">Walang mababasang teksto sa clipboard</string>
     <string name="ai_model_tag_local">Lokal</string>
+    <string name="unified_crop_rotate_left">Ikutin pakaliwa</string>
+    <string name="unified_crop_rotate_right">Ikutin pakanan</string>
+    <string name="unified_crop_flip_horizontal">I-flip nang pahalang</string>
+    <string name="unified_crop_flip_vertical">I-flip nang patayo</string>
 </resources>

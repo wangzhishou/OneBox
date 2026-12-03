@@ -2245,4 +2245,8 @@
     <string name="robot_hidden_toast">Đã ẩn trợ lý. Bật lại trong cài đặt Trợ lý AI.</string>
     <string name="robot_clip_empty_toast">Không có văn bản đọc được trong bảng nhớ tạm</string>
     <string name="ai_model_tag_local">Cục bộ</string>
+    <string name="unified_crop_rotate_left">Xoay sang trái</string>
+    <string name="unified_crop_rotate_right">Xoay sang phải</string>
+    <string name="unified_crop_flip_horizontal">Lật ngang</string>
+    <string name="unified_crop_flip_vertical">Lật dọc</string>
 </resources>

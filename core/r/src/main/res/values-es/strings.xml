@@ -2259,4 +2259,8 @@
     <string name="robot_hidden_toast">Asistente oculto. Vuelve a activarlo en ajustes de Asistente IA.</string>
     <string name="robot_clip_empty_toast">No hay texto legible en el portapapeles</string>
     <string name="ai_model_tag_local">Local</string>
+    <string name="unified_crop_rotate_left">Girar a la izquierda</string>
+    <string name="unified_crop_rotate_right">Girar a la derecha</string>
+    <string name="unified_crop_flip_horizontal">Voltear horizontalmente</string>
+    <string name="unified_crop_flip_vertical">Voltear verticalmente</string>
 </resources>

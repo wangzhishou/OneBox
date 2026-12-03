@@ -97,13 +97,6 @@
     <string name="markup_filter_more">Diğer</string>
 
     <string name="markup_crop_title">Kırp ve Döndür</string>
-    <string name="markup_crop_ratio">En boy oranı</string>
-    <string name="markup_crop_ratio_free">Serbest</string>
-    <string name="markup_crop_rotate_flip">Döndür ve Çevir</string>
-    <string name="markup_crop_rotate_left">Sola döndür</string>
-    <string name="markup_crop_rotate_right">Sağa döndür</string>
-    <string name="markup_crop_flip_horizontal">Yatay çevir</string>
-    <string name="markup_crop_flip_vertical">Dikey çevir</string>
     <string name="markup_layers_merged">Katmanlar birleştirildi</string>
     <string name="markup_base_transform_failed">Kırpma/döndürme uygulanamadı</string>
 

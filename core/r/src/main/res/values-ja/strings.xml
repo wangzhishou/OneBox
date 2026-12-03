@@ -2251,4 +2251,8 @@
     <string name="robot_hidden_toast">アシスタントを非表示にしました。AIアシスタント設定から再表示できます。</string>
     <string name="robot_clip_empty_toast">クリップボードに読み取れるテキストがありません</string>
     <string name="ai_model_tag_local">ローカル</string>
+    <string name="unified_crop_rotate_left">左に回転</string>
+    <string name="unified_crop_rotate_right">右に回転</string>
+    <string name="unified_crop_flip_horizontal">左右に反転</string>
+    <string name="unified_crop_flip_vertical">上下に反転</string>
 </resources>
