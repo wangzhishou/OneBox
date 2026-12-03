@@ -84,9 +84,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
-import com.t8rin.imagetoolbox.core.resources.icons.FlashAuto
-import com.t8rin.imagetoolbox.core.resources.icons.FlashOff
-import com.t8rin.imagetoolbox.core.resources.icons.FlashOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashAuto
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocationOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
@@ -478,9 +478,9 @@ private fun CameraTopControls(
                 CameraIconButton(onClick = onFlash, description = stringResource(R.string.camera_flash)) {
                     Icon(
                         imageVector = when (state.settings.flashMode) {
-                            CameraFlashMode.OFF -> CoreIcons.Outlined.FlashOff
-                            CameraFlashMode.AUTO -> CoreIcons.Outlined.FlashAuto
-                            CameraFlashMode.ON -> CoreIcons.Outlined.FlashOn
+                            CameraFlashMode.OFF -> CoreIcons.Outlined.LineFlashOff
+                            CameraFlashMode.AUTO -> CoreIcons.Outlined.LineFlashAuto
+                            CameraFlashMode.ON -> CoreIcons.Outlined.LineFlashOn
                         },
                         contentDescription = null,
                     )
@@ -492,7 +492,7 @@ private fun CameraTopControls(
                     description = stringResource(R.string.camera_torch),
                 ) {
                     Icon(
-                        CoreIcons.Outlined.FlashOn,
+                        CoreIcons.Outlined.LineFlashOn,
                         null,
                         tint = if (state.settings.torchEnabled) Color(0xFFFFD166) else Color.White,
                     )

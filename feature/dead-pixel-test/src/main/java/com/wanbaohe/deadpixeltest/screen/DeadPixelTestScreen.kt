@@ -36,8 +36,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GridOff
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOff
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -113,7 +113,7 @@ fun DeadPixelTestScreen(component: DeadPixelTestComponent) {
                     colors = AppTheme.colors.iconButtonColors()
                 ) {
                     Icon(
-                        imageVector = if (state.showGrid) Icons.Outlined.GridOff else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
+                        imageVector = if (state.showGrid) Icons.Outlined.LineGridOff else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                         contentDescription = stringResource(
                             if (state.showGrid) R.string.dead_pixel_grid_off else R.string.dead_pixel_grid_on
                         )
@@ -282,7 +282,7 @@ private fun FullScreenTestView(
         ) {
             IconButton(onClick = onToggleGrid, colors = AppTheme.colors.iconButtonColors()) {
                 Icon(
-                    imageVector = if (state.showGrid) Icons.Outlined.GridOff else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
+                    imageVector = if (state.showGrid) Icons.Outlined.LineGridOff else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.8f)
                 )

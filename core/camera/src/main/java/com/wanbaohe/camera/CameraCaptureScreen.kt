@@ -40,12 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.t8rin.imagetoolbox.core.resources.icons.Cameraswitch
-import com.t8rin.imagetoolbox.core.resources.icons.FlashAuto
-import com.t8rin.imagetoolbox.core.resources.icons.FlashOff
-import com.t8rin.imagetoolbox.core.resources.icons.FlashOn
-import com.t8rin.imagetoolbox.core.resources.icons.GridOff
-import com.t8rin.imagetoolbox.core.resources.icons.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -64,8 +58,14 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraswitch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashAuto
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 
 @Composable
 internal fun CameraCaptureScreen(
@@ -113,9 +113,9 @@ internal fun CameraCaptureScreen(
                 ) {
                     Icon(
                         imageVector = when (flashMode) {
-                            ImageCapture.FLASH_MODE_AUTO -> Icons.Outlined.FlashAuto
-                            ImageCapture.FLASH_MODE_ON -> Icons.Outlined.FlashOn
-                            else -> Icons.Outlined.FlashOff
+                            ImageCapture.FLASH_MODE_AUTO -> Icons.Outlined.LineFlashAuto
+                            ImageCapture.FLASH_MODE_ON -> Icons.Outlined.LineFlashOn
+                            else -> Icons.Outlined.LineFlashOff
                         },
                         contentDescription = stringResource(
                             when (flashMode) {
@@ -132,7 +132,7 @@ internal fun CameraCaptureScreen(
                     glassBorderWidth = 0.dp
                 ) {
                     Icon(
-                        imageVector = if (showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.GridOff,
+                        imageVector = if (showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.LineGridOff,
                         contentDescription = stringResource(
                             if (showGrid) R.string.camera_grid_off else R.string.camera_grid_on
                         )
@@ -211,7 +211,7 @@ internal fun CameraCaptureScreen(
                         )
                     } else {
                         Icon(
-                            imageVector = Icons.Outlined.PhotoLibrary,
+                            imageVector = Icons.Outlined.LinePhotoLibrary,
                             contentDescription = null,
                             modifier = Modifier.padding(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -251,7 +251,7 @@ internal fun CameraCaptureScreen(
                     glassBorderWidth = 0.dp
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Cameraswitch,
+                        imageVector = Icons.Outlined.LineCameraswitch,
                         contentDescription = stringResource(R.string.camera_switch),
                         modifier = Modifier.size(28.dp)
                     )
