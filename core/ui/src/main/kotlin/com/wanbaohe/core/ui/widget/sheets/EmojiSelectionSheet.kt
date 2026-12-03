@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,11 +130,7 @@ fun EmojiSelectionSheet(
         }
     }
 
-    val emojiEnabled by remember(selectedEmojiIndex) {
-        derivedStateOf {
-            selectedEmojiIndex != -1
-        }
-    }
+    val emojiEnabled = selectedEmojiIndex != -1
     val scope = rememberCoroutineScope()
 
     EnhancedModalBottomSheet(
@@ -172,26 +169,20 @@ fun EmojiSelectionSheet(
             if (!it) onDismiss()
         }
     ) {
-        val alphaState by remember(emojiEnabled) {
-            derivedStateOf {
-                if (emojiEnabled) 1f else 0.4f
-            }
-        }
+        val alphaState = if (emojiEnabled) 1f else 0.4f
 
         Box {
             val density = LocalDensity.current
             var topPadding by remember {
                 mutableStateOf(0.dp)
             }
-            val contentPadding by remember(topPadding) {
-                derivedStateOf {
-                    PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 16.dp,
-                        top = topPadding
-                    )
-                }
+            val contentPadding = remember(topPadding) {
+                PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp,
+                    top = topPadding
+                )
             }
             var expandedCategories by rememberSaveable(visible) {
                 mutableStateOf(
@@ -206,12 +197,16 @@ fun EmojiSelectionSheet(
                     } else ""
                 )
             }
+            val cacheWindow = remember {
+                LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f)
+            }
 
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyVerticalGrid(
                     state = state,
+                    cacheWindow = cacheWindow,
                     columns = GridCells.Adaptive(55.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -235,11 +230,7 @@ fun EmojiSelectionSheet(
                             span = { GridItemSpan(maxLineSpan) },
                             key = icon.name
                         ) {
-                            val expanded by remember(title, expandedCategories) {
-                                derivedStateOf {
-                                    title in expandedCategories
-                                }
-                            }
+                            val expanded = title in expandedCategories
                             val interactionSource = remember { MutableInteractionSource() }
 
                             TitleItem(
@@ -294,11 +285,7 @@ fun EmojiSelectionSheet(
                                             allEmojis.indexOf(emoji)
                                         }
                                     }
-                                    val selected by remember(index, selectedEmojiIndex) {
-                                        derivedStateOf {
-                                            index == selectedEmojiIndex
-                                        }
-                                    }
+                                    val selected = index == selectedEmojiIndex
                                     val color by animateColorAsState(
                                         if (selected) MaterialTheme.colorScheme.primaryContainer
                                         else SafeLocalContainerColor

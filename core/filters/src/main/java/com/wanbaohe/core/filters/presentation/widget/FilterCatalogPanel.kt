@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -850,7 +851,11 @@ private fun HorizontalFilterRow(
     val favoriteClasses = remember(favoriteFilters) {
         favoriteFilters.map { it::class }.toSet()
     }
+    val cacheWindow = remember {
+        LazyLayoutCacheWindow(aheadFraction = 0.6f, behindFraction = 0.3f)
+    }
     LazyRow(
+        cacheWindow = cacheWindow,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = Modifier

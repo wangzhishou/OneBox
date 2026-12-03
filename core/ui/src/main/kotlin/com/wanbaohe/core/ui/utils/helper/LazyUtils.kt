@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -109,8 +110,8 @@ fun LazyStaggeredGridState.isScrollingUp(enabled: Boolean = true): Boolean {
 
 @Composable
 fun rememberCurrentOffset(state: LazyStaggeredGridState): State<Int> {
-    val position = remember { derivedStateOf { state.firstVisibleItemIndex } }
-    val itemOffset = remember { derivedStateOf { state.firstVisibleItemScrollOffset } }
+    val position = remember { computedStateOf { state.firstVisibleItemIndex } }
+    val itemOffset = remember { computedStateOf { state.firstVisibleItemScrollOffset } }
     val lastPosition = rememberPrevious(position.value)
     val lastItemOffset = rememberPrevious(itemOffset.value)
     val currentOffset = remember { mutableIntStateOf(0) }
