@@ -608,10 +608,12 @@ private fun SingleEditResizePanel(
 ) {
     val sizeLabel = stringResource(CoreRes.string.just_size)
     val typeLabel = stringResource(CoreRes.string.resize_type)
-    val subTabs = remember(sizeLabel, typeLabel) {
+    val scaleModeLabel = stringResource(CoreRes.string.scale_mode)
+    val subTabs = remember(sizeLabel, typeLabel, scaleModeLabel) {
         listOf(
             EditorPanelTab(id = "size", label = sizeLabel),
             EditorPanelTab(id = "type", label = typeLabel),
+            EditorPanelTab(id = "scale_mode", label = scaleModeLabel),
         )
     }
 
@@ -619,14 +621,14 @@ private fun SingleEditResizePanel(
         tabs = subTabs,
         userScrollEnabled = false,
     ) { page ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            when (page) {
-                0 -> {
+        when (page) {
+            0 -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     PresetSelector(
                         value = component.presetSelected,
                         includeTelegramOption = true,
@@ -641,13 +643,24 @@ private fun SingleEditResizePanel(
                         showWarning = component.showWarning,
                     )
                 }
+            }
 
-                else -> {
-                    ResizeTypeSelector(
-                        enabled = component.bitmap != null,
-                        value = component.imageInfo.resizeType,
-                        onValueChange = component::setResizeType,
-                    )
+            1 -> {
+                ResizeTypeSelector(
+                    enabled = component.bitmap != null,
+                    value = component.imageInfo.resizeType,
+                    onValueChange = component::setResizeType,
+                    showHeader = false,
+                )
+            }
+
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     ScaleModeSelector(
                         value = component.imageInfo.imageScaleMode,
                         onValueChange = component::setImageScaleMode,
