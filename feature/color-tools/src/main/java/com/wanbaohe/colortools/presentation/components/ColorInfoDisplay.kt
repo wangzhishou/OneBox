@@ -34,6 +34,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.insert
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,18 +47,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.smarttoolfactory.colordetector.parser.ColorNameParser
-import com.smarttoolfactory.colorpicker.util.HexVisualTransformation
 import com.smarttoolfactory.colorpicker.util.hexRegexSingleChar
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
@@ -122,7 +127,7 @@ internal fun ColorInfoDisplay(
                 value = hexDraft.removePrefix("#"),
                 copyValue = hexDraft,
                 onCopy = onCopy,
-                visualTransformation = HexVisualTransformation(false),
+                outputTransformation = OutputTransformation { insert(0, "#") },
                 onValueChange = { rawInput ->
                     val cleaned = rawInput.replace("#", "")
                     if (cleaned.length <= 8 && cleaned.all { hexRegexSingleChar.matches(it.toString()) }) {
@@ -267,13 +272,26 @@ private fun ColorEditableField(
     value: String,
     onFocusChange: (Boolean) -> Unit,
     copyValue: String = value,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    outputTransformation: OutputTransformation? = null,
     onValueChange: (String) -> Unit,
     onCopy: (String) -> Unit,
     modifier: Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+    val textFieldState = rememberTextFieldState(initialText = value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { current ->
+            if (current != latestValue) latestOnValueChange(current)
+        }
+    }
+    LaunchedEffect(value) {
+        if (value != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
 
     GlassTextFieldContainer(
         modifier = modifier,
@@ -296,8 +314,7 @@ private fun ColorEditableField(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                state = textFieldState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { onFocusChange(it.isFocused) },
@@ -305,8 +322,8 @@ private fun ColorEditableField(
                     color = MaterialTheme.colorScheme.onSurface,
                     textDirection = TextDirection.Ltr
                 ),
-                singleLine = true,
-                visualTransformation = visualTransformation,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                outputTransformation = outputTransformation,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer)

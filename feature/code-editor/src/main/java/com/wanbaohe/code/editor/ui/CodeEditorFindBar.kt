@@ -28,6 +28,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,7 +38,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -148,11 +154,23 @@ private fun FindBarQueryField(
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
+    val textFieldState = rememberTextFieldState(initialText = query)
+    val latestQuery by rememberUpdatedState(query)
+    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { current ->
+            if (current != latestQuery) latestOnQueryChange(current)
+        }
+    }
+    LaunchedEffect(query) {
+        if (query != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(query)
+        }
+    }
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = textFieldState,
         modifier = modifier.focusRequester(focusRequester),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyMedium.copy(
             color = MaterialTheme.colorScheme.onSurface,
         ),
@@ -162,9 +180,9 @@ private fun FindBarQueryField(
             autoCorrectEnabled = false,
             imeAction = ImeAction.Search,
         ),
-        decorationBox = { innerTextField ->
+        decorator = { innerTextField ->
             Box {
-                if (query.isEmpty()) {
+                if (textFieldState.text.isEmpty()) {
                     Text(
                         text = stringResource(R.string.code_editor_find_placeholder),
                         style = MaterialTheme.typography.bodyMedium,

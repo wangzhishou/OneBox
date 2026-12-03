@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Search
@@ -92,7 +94,7 @@ fun GlassComponentShowcaseSheet() {
     var primaryChipSelected by rememberSaveable { mutableStateOf(true) }
     var secondaryChipSelected by rememberSaveable { mutableStateOf(false) }
     var switchChecked by rememberSaveable { mutableStateOf(true) }
-    var inputText by rememberSaveable { mutableStateOf("") }
+    val inputState = rememberTextFieldState()
     var isInputFocused by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -434,19 +436,18 @@ fun GlassComponentShowcaseSheet() {
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 BasicTextField(
-                    value = inputText,
-                    onValueChange = { inputText = it },
+                    state = inputState,
                     modifier = Modifier
                         .weight(1f)
                         .onFocusChanged { isInputFocused = it.isFocused },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = colorScheme.onSurface,
                     ),
                     cursorBrush = SolidColor(colorScheme.onPrimaryContainer),
-                    decorationBox = { innerTextField ->
+                    decorator = { innerTextField ->
                         Box(contentAlignment = Alignment.CenterStart) {
-                            if (inputText.isEmpty()) {
+                            if (inputState.text.isEmpty()) {
                                 Text(
                                     text = stringResource(R.string.demo_glass_showcase_input_placeholder),
                                     style = MaterialTheme.typography.bodyLarge,

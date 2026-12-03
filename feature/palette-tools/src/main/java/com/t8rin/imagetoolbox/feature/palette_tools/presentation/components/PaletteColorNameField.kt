@@ -31,15 +31,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
@@ -71,9 +77,21 @@ internal fun PaletteColorNameField(
     var isFocused by remember {
         mutableStateOf(false)
     }
+    val textFieldState = rememberTextFieldState(initialText = value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { current ->
+            if (current != latestValue) latestOnValueChange(current)
+        }
+    }
+    LaunchedEffect(value) {
+        if (value != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = textFieldState,
         textStyle = LocalTextStyle.current.copy(
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
@@ -104,22 +122,23 @@ internal fun PaletteColorNameField(
                 shape = shape
             )
             .onFocusChanged { isFocused = it.isFocused },
-        maxLines = 3,
-        cursorBrush = SolidColor(colors.focusedIndicatorColor)
-    ) { inner ->
-        Box(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 8.dp
-            )
-        ) {
-            inner()
-            if (value.isEmpty()) {
-                Text(
-                    text = stringResource(id = R.string.color_name),
-                    color = MaterialTheme.colorScheme.outline
+        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
+        cursorBrush = SolidColor(colors.focusedIndicatorColor),
+        decorator = { inner ->
+            Box(
+                modifier = Modifier.padding(
+                    horizontal = 16.dp,
+                    vertical = 8.dp
                 )
+            ) {
+                inner()
+                if (textFieldState.text.isEmpty()) {
+                    Text(
+                        text = stringResource(id = R.string.color_name),
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                }
             }
         }
-    }
+    )
 }

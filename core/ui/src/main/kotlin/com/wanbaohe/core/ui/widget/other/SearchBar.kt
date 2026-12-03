@@ -25,12 +25,13 @@
 
 package com.wanbaohe.core.ui.widget.other
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -64,7 +66,21 @@ fun SearchBar(
     val windowInfo = LocalWindowInfo.current
     val focusRequester = remember { FocusRequester() }
     val localFocusManager = LocalFocusManager.current
-    val state = rememberScrollState()
+    val scrollState = rememberScrollState()
+    val textFieldState = rememberTextFieldState(initialText = searchString)
+    val latestSearchString by rememberUpdatedState(searchString)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { current ->
+            if (current != latestSearchString) latestOnValueChange(current)
+        }
+    }
+    LaunchedEffect(searchString) {
+        if (searchString != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(searchString)
+        }
+    }
 
     val isKeyboardVisible by isKeyboardVisibleAsState()
     var isKeyboardWasVisible by rememberSaveable {
@@ -93,19 +109,16 @@ fun SearchBar(
         }
     }
     BasicTextField(
+        state = textFieldState,
         modifier = Modifier
             .fillMaxWidth()
-            .fadingEdges(state)
-            .horizontalScroll(state)
+            .fadingEdges(scrollState)
             .focusRequester(focusRequester),
-        value = searchString,
         textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onBackground),
-        keyboardActions = KeyboardActions(
-            onDone = { localFocusManager.clearFocus() }
-        ),
-        singleLine = true,
+        onKeyboardAction = { localFocusManager.clearFocus() },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        scrollState = scrollState,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
-        onValueChange = onValueChange
     )
     if (searchString.isEmpty()) {
         Text(

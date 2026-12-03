@@ -22,9 +22,17 @@ package com.wanbaohe.core.ui.widget.text
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.SolidColor
@@ -78,23 +86,39 @@ fun EditorTitleField(
     val minHeight = with(density) {
         textStyle.lineHeight.toDp()
     }
+    val textFieldState = rememberTextFieldState(initialText = value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { current ->
+            val sanitized = current.replace("\n", " ")
+            if (sanitized != latestValue) latestOnValueChange(sanitized)
+        }
+    }
+    LaunchedEffect(value) {
+        if (value != textFieldState.text.toString()) {
+            textFieldState.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
 
     BasicTextField(
-        value = value,
-        onValueChange = {
-            onValueChange(it.replace("\n", " "))
+        state = textFieldState,
+        inputTransformation = InputTransformation {
+            for (i in 0 until length) {
+                if (charAt(i) == '\n') replace(i, i + 1, " ")
+            }
         },
         modifier = modifier.defaultMinSize(minHeight = minHeight),
         textStyle = textStyle,
-        singleLine = true,
-        maxLines = 1,
+        lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
-        decorationBox = { innerTextField ->
+        decorator = { innerTextField ->
             Box(
                 modifier = Modifier.defaultMinSize(minHeight = minHeight),
                 contentAlignment = Alignment.CenterStart
             ) {
-                if (value.isEmpty()) {
+                if (textFieldState.text.isEmpty()) {
                     Text(
                         text = placeholder,
                         style = EditorUiDefaults.titlePlaceholderTextStyle()

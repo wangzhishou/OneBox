@@ -41,6 +41,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -56,7 +58,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -117,6 +121,19 @@ internal fun TranslationPane(
 ) {
     val context = LocalContext.current
     val currentRecord = state.history.firstOrNull { it.id == state.currentRecordId }
+    val inputState = rememberTextFieldState(initialText = state.inputText)
+    val latestInputText by rememberUpdatedState(state.inputText)
+    val latestOnInputChange by rememberUpdatedState(onInputChange)
+    LaunchedEffect(inputState) {
+        snapshotFlow { inputState.text.toString() }.collect { current ->
+            if (current != latestInputText) latestOnInputChange(current)
+        }
+    }
+    LaunchedEffect(state.inputText) {
+        if (state.inputText != inputState.text.toString()) {
+            inputState.setTextAndPlaceCursorAtEnd(state.inputText)
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -157,19 +174,18 @@ internal fun TranslationPane(
                 .weight(1f),
         ) {
             BasicTextField(
-                value = state.inputText,
-                onValueChange = onInputChange,
+                state = inputState,
                 enabled = !state.isTranslating && !state.isRecognizingImage,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+                scrollState = rememberScrollState(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 16.dp),
-                decorationBox = { innerTextField ->
+                decorator = { innerTextField ->
                     Box {
-                        if (state.inputText.isEmpty()) {
+                        if (inputState.text.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.translation_input_hint),
                                 style = MaterialTheme.typography.bodyLarge,
