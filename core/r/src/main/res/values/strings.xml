@@ -2451,4 +2451,8 @@
     <string name="robot_hidden_toast">Assistant hidden. Re-enable it in AI Assistant settings.</string>
     <string name="robot_clip_empty_toast">No readable text in clipboard</string>
     <string name="ai_model_tag_local">Local</string>
+    <string name="unified_crop_rotate_left">Rotate left</string>
+    <string name="unified_crop_rotate_right">Rotate right</string>
+    <string name="unified_crop_flip_horizontal">Flip horizontally</string>
+    <string name="unified_crop_flip_vertical">Flip vertically</string>
 </resources>

@@ -2320,4 +2320,8 @@
     <string name="robot_hidden_toast">تم إخفاء المساعد. يمكنك إعادة تفعيله من إعدادات مساعد الذكاء الاصطناعي.</string>
     <string name="robot_clip_empty_toast">لا يوجد نص مقروء في الحافظة</string>
     <string name="ai_model_tag_local">محلي</string>
+    <string name="unified_crop_rotate_left">تدوير لليسار</string>
+    <string name="unified_crop_rotate_right">تدوير لليمين</string>
+    <string name="unified_crop_flip_horizontal">قلب أفقيًا</string>
+    <string name="unified_crop_flip_vertical">قلب رأسيًا</string>
 </resources>

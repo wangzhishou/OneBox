@@ -109,13 +109,6 @@
 
     <!-- 裁剪旋转 -->
     <string name="markup_crop_title">Crop &amp; Rotate</string>
-    <string name="markup_crop_ratio">Aspect ratio</string>
-    <string name="markup_crop_ratio_free">Free</string>
-    <string name="markup_crop_rotate_flip">Rotate &amp; Flip</string>
-    <string name="markup_crop_rotate_left">Rotate left</string>
-    <string name="markup_crop_rotate_right">Rotate right</string>
-    <string name="markup_crop_flip_horizontal">Flip horizontal</string>
-    <string name="markup_crop_flip_vertical">Flip vertical</string>
     <string name="markup_layers_merged">Layers merged</string>
     <string name="markup_base_transform_failed">Failed to apply crop/rotate</string>
 

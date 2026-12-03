@@ -90,13 +90,6 @@
     <string name="markup_filter_original">Ảnh gốc</string>
     <string name="markup_filter_more">Thêm</string>
     <string name="markup_crop_title">Cắt và xoay</string>
-    <string name="markup_crop_ratio">Tỷ lệ cắt</string>
-    <string name="markup_crop_ratio_free">Tự do</string>
-    <string name="markup_crop_rotate_flip">Xoay và lật</string>
-    <string name="markup_crop_rotate_left">Xoay sang trái</string>
-    <string name="markup_crop_rotate_right">Xoay sang phải</string>
-    <string name="markup_crop_flip_horizontal">Lật ngang</string>
-    <string name="markup_crop_flip_vertical">Lật dọc</string>
     <string name="markup_layers_merged">Đã hợp nhất lớp</string>
     <string name="markup_base_transform_failed">Cắt/xoay thất bại</string>
     <string name="markup_draw_brush_type">Loại cọ</string>

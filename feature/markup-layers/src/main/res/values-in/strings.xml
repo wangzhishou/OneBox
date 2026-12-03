@@ -97,13 +97,6 @@
     <string name="markup_filter_more">Lainnya</string>
 
     <string name="markup_crop_title">Potong &amp; Putar</string>
-    <string name="markup_crop_ratio">Rasio aspek</string>
-    <string name="markup_crop_ratio_free">Bebas</string>
-    <string name="markup_crop_rotate_flip">Putar &amp; Balik</string>
-    <string name="markup_crop_rotate_left">Putar ke kiri</string>
-    <string name="markup_crop_rotate_right">Putar ke kanan</string>
-    <string name="markup_crop_flip_horizontal">Balik horizontal</string>
-    <string name="markup_crop_flip_vertical">Balik vertikal</string>
     <string name="markup_layers_merged">Lapisan digabung</string>
     <string name="markup_base_transform_failed">Gagal menerapkan potong/putar</string>
 

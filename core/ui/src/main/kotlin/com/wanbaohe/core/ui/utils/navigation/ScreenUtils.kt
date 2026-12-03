@@ -714,6 +714,9 @@ internal object ScreenConstantsImpl : ScreenConstants {
                         )
                     )
                 }
+                "Crop" -> return Screen.Crop(
+                    uri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse),
+                )
                 // 媒体播放页：通知栏/外部链接用 onebox://screen/VideoPlayer?url=<uri> 直接回到播放页；
                 // 不带 url 时打开库页（Screen.VideoPlayer 本身允许 uri 为空）
                 "VideoPlayer" -> return Screen.VideoPlayer(

@@ -2292,4 +2292,8 @@
     <string name="robot_hidden_toast">Ассистент скрыт. Включите снова в настройках ИИ-ассистента.</string>
     <string name="robot_clip_empty_toast">В буфере обмена нет текста для анализа</string>
     <string name="ai_model_tag_local">Локальный</string>
+    <string name="unified_crop_rotate_left">Повернуть влево</string>
+    <string name="unified_crop_rotate_right">Повернуть вправо</string>
+    <string name="unified_crop_flip_horizontal">Отразить по горизонтали</string>
+    <string name="unified_crop_flip_vertical">Отразить по вертикали</string>
 </resources>

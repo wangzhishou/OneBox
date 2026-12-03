@@ -97,13 +97,6 @@
     <string name="markup_filter_more">Ещё</string>
 
     <string name="markup_crop_title">Обрезка и поворот</string>
-    <string name="markup_crop_ratio">Соотношение сторон</string>
-    <string name="markup_crop_ratio_free">Свободно</string>
-    <string name="markup_crop_rotate_flip">Поворот и отражение</string>
-    <string name="markup_crop_rotate_left">Повернуть влево</string>
-    <string name="markup_crop_rotate_right">Повернуть вправо</string>
-    <string name="markup_crop_flip_horizontal">Отразить по горизонтали</string>
-    <string name="markup_crop_flip_vertical">Отразить по вертикали</string>
     <string name="markup_layers_merged">Слои объединены</string>
     <string name="markup_base_transform_failed">Не удалось применить обрезку/поворот</string>
 

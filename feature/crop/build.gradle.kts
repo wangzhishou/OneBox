@@ -30,9 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.crop"
+android.namespace = "com.wanbaohe.crop"
 
-dependencies {  
-	implementation(projects.feature.common)
-    implementation(projects.libs.opencvTools)
+dependencies {
+    implementation(projects.feature.common)
+    implementation(projects.core.crop)
 }

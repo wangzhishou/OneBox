@@ -173,6 +173,14 @@ object AppNavigationRegistry {
                 aliases = listOf("textcard", "text_card", "文字卡片", "图文卡片")
             ),
             staticScreen(
+                screen = Screen.Crop(),
+                aliases = listOf("crop", "image_crop", "裁剪", "图片裁剪"),
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.Crop(uri = params.mediaUri())
+                }
+            ),
+            staticScreen(
                 screen = Screen.Watermarking(),
                 aliases = listOf("image_watermark", "图片水印", "加水印")
             ).copy(

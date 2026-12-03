@@ -90,13 +90,6 @@
     <string name="markup_filter_original">Original</string>
     <string name="markup_filter_more">Plus</string>
     <string name="markup_crop_title">Recadrage et rotation</string>
-    <string name="markup_crop_ratio">Ratio de recadrage</string>
-    <string name="markup_crop_ratio_free">Libre</string>
-    <string name="markup_crop_rotate_flip">Rotation et retournement</string>
-    <string name="markup_crop_rotate_left">Pivoter à gauche</string>
-    <string name="markup_crop_rotate_right">Pivoter à droite</string>
-    <string name="markup_crop_flip_horizontal">Retourner horizontalement</string>
-    <string name="markup_crop_flip_vertical">Retourner verticalement</string>
     <string name="markup_layers_merged">Calques fusionnés</string>
     <string name="markup_base_transform_failed">Échec du recadrage/rotation</string>
     <string name="markup_draw_brush_type">Type de pinceau</string>

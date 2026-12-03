@@ -2258,4 +2258,8 @@
     <string name="robot_hidden_toast">Assistent ausgeblendet. In den KI-Assistent-Einstellungen wieder aktivierbar.</string>
     <string name="robot_clip_empty_toast">Kein lesbarer Text in der Zwischenablage</string>
     <string name="ai_model_tag_local">Lokal</string>
+    <string name="unified_crop_rotate_left">Nach links drehen</string>
+    <string name="unified_crop_rotate_right">Nach rechts drehen</string>
+    <string name="unified_crop_flip_horizontal">Horizontal spiegeln</string>
+    <string name="unified_crop_flip_vertical">Vertikal spiegeln</string>
 </resources>

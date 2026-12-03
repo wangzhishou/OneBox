@@ -108,6 +108,7 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.markuplayers.R
+import com.shifenmiao.core.R as SharedR
 import com.wanbaohe.markuplayers.domain.model.LayerBlendMode
 import com.wanbaohe.markuplayers.domain.model.LayerType
 import com.wanbaohe.markuplayers.domain.model.MarkupLayer
@@ -865,12 +866,12 @@ private fun CompactLayerPropertiesContent(
                 onClick = { component.alignLayer(layer.id, horizontal = false, position = 0.5f) },
             )
             CompactTextPill(
-                label = stringResource(R.string.markup_crop_flip_horizontal),
+                label = stringResource(SharedR.string.unified_crop_flip_horizontal),
                 enabled = enabled,
                 onClick = { component.flipLayer(layer.id, horizontal = true) },
             )
             CompactTextPill(
-                label = stringResource(R.string.markup_crop_flip_vertical),
+                label = stringResource(SharedR.string.unified_crop_flip_vertical),
                 enabled = enabled,
                 onClick = { component.flipLayer(layer.id, horizontal = false) },
             )

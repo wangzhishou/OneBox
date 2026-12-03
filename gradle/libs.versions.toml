@@ -230,7 +230,7 @@ onebox-psd = { module = "com.wanbaohe.libs:psd", version.ref = "oneBoxLibs" }
 onebox-djvuCoder = { module = "com.wanbaohe.libs:djvu-coder", version.ref = "oneBoxLibs" }
 onebox-fast-noise = { module = "com.wanbaohe.libs:fast-noise", version.ref = "oneBoxLibs" }
 onebox-histogram = { module = "com.wanbaohe.libs:histogram", version.ref = "oneBoxLibs" }
-onebox-ucrop = { module = "com.wanbaohe.libs:ucrop", version.ref = "oneBoxLibs" }
+
 onebox-curves = { module = "com.wanbaohe.libs:curves", version.ref = "oneBoxLibs" }
 onebox-exif = { module = "com.wanbaohe.libs:exif", version.ref = "oneBoxLibs" }
 onebox-jhlabs = { module = "com.wanbaohe.libs:jhlabs", version.ref = "oneBoxLibs" }

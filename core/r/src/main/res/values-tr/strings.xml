@@ -2258,4 +2258,8 @@
     <string name="robot_hidden_toast">Asistan gizlendi. Yapay Zeka Asistanı ayarlarından tekrar açabilirsiniz.</string>
     <string name="robot_clip_empty_toast">Panoda okunabilir metin yok</string>
     <string name="ai_model_tag_local">Yerel</string>
+    <string name="unified_crop_rotate_left">Sola döndür</string>
+    <string name="unified_crop_rotate_right">Sağa döndür</string>
+    <string name="unified_crop_flip_horizontal">Yatay çevir</string>
+    <string name="unified_crop_flip_vertical">Dikey çevir</string>
 </resources>

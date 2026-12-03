@@ -33,11 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
-import com.smarttoolfactory.cropper.model.AspectRatio
-import com.smarttoolfactory.cropper.model.OutlineType
-import com.smarttoolfactory.cropper.model.RectCropShape
-import com.smarttoolfactory.cropper.settings.CropDefaults
-import com.smarttoolfactory.cropper.settings.CropOutlineProperty
+
 import com.t8rin.curves.ImageCurvesEditorState
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
@@ -57,7 +53,7 @@ import com.t8rin.imagetoolbox.core.domain.image.model.MetadataTag
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.domain.image.model.ResizeType
-import com.t8rin.imagetoolbox.core.domain.model.DomainAspectRatio
+
 import com.t8rin.imagetoolbox.core.domain.model.IntegerSize
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
@@ -71,9 +67,10 @@ import com.t8rin.imagetoolbox.core.filters.domain.model.Filter
 import com.t8rin.imagetoolbox.core.filters.presentation.model.UiFilter
 import com.t8rin.imagetoolbox.core.filters.presentation.widget.FilterTemplateCreationSheetComponent
 import com.t8rin.imagetoolbox.core.filters.presentation.widget.addFilters.AddFiltersSheetComponent
+import com.wanbaohe.core.crop.ImageCropService
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsProvider
 import com.wanbaohe.core.ui.utils.BaseComponent
-import com.wanbaohe.core.ui.utils.helper.ImageUtils.safeAspectRatio
+
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.core.ui.widget.modifier.HelperGridParams
@@ -103,6 +100,7 @@ class SingleEditComponent @AssistedInject internal constructor(
     private val shareProvider: ImageShareProvider<Bitmap>,
     private val filterProvider: FilterProvider<Bitmap>,
     private val settingsProvider: SettingsProvider,
+    internal val imageCropService: ImageCropService,
     dispatchersHolder: DispatchersHolder,
     addFiltersSheetComponentFactory: AddFiltersSheetComponent.Factory,
     filterTemplateCreationSheetComponentFactory: FilterTemplateCreationSheetComponent.Factory,
@@ -144,23 +142,6 @@ class SingleEditComponent @AssistedInject internal constructor(
         mutableStateOf(listOf<UiFilter<*>>())
     val filterList by _filterList
 
-    private val _selectedAspectRatio: MutableState<DomainAspectRatio> =
-        mutableStateOf(DomainAspectRatio.Free)
-    val selectedAspectRatio by _selectedAspectRatio
-
-    private val _cropProperties = mutableStateOf(
-        CropDefaults.properties(
-            cropOutlineProperty = CropOutlineProperty(
-                outlineType = OutlineType.Rect,
-                cropOutline = RectCropShape(
-                    id = 0,
-                    title = OutlineType.Rect.name
-                )
-            ),
-            fling = true
-        )
-    )
-    val cropProperties by _cropProperties
 
     private val _imageCurvesEditorState: MutableState<ImageCurvesEditorState> =
         mutableStateOf(ImageCurvesEditorState.Default)
@@ -581,29 +562,6 @@ class SingleEditComponent @AssistedInject internal constructor(
         updateExif(_exif.value?.setAttribute(tag, value))
     }
 
-    fun setCropAspectRatio(
-        domainAspectRatio: DomainAspectRatio,
-        aspectRatio: AspectRatio,
-    ) {
-        _cropProperties.update { properties ->
-            properties.copy(
-                aspectRatio = aspectRatio.takeIf {
-                    domainAspectRatio != DomainAspectRatio.Original
-                } ?: _bitmap.value?.let {
-                    AspectRatio(it.safeAspectRatio)
-                } ?: aspectRatio,
-                fixedAspectRatio = domainAspectRatio != DomainAspectRatio.Free
-            )
-        }
-        _selectedAspectRatio.update { domainAspectRatio }
-    }
-
-    fun setCropMask(cropOutlineProperty: CropOutlineProperty) {
-        _cropProperties.value =
-            _cropProperties.value.copy(cropOutlineProperty = cropOutlineProperty)
-    }
-
-    suspend fun loadImage(uri: Uri): Bitmap? = imageGetter.getImage(data = uri)
 
 
     fun <T : Any> updateFilter(

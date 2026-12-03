@@ -105,13 +105,6 @@
 
     <!-- 裁剪旋转 -->
     <string name="markup_crop_title">क्रॉप और रोटेट</string>
-    <string name="markup_crop_ratio">आस्पेक्ट रेशियो</string>
-    <string name="markup_crop_ratio_free">फ़्री</string>
-    <string name="markup_crop_rotate_flip">रोटेट और फ़्लिप</string>
-    <string name="markup_crop_rotate_left">बाएं घुमाएं</string>
-    <string name="markup_crop_rotate_right">दाएं घुमाएं</string>
-    <string name="markup_crop_flip_horizontal">हॉरिज़ॉन्टल फ़्लिप</string>
-    <string name="markup_crop_flip_vertical">वर्टिकल फ़्लिप</string>
     <string name="markup_layers_merged">लेयर मर्ज हो गईं</string>
     <string name="markup_base_transform_failed">क्रॉप/रोटेट लागू करने में विफल</string>
 

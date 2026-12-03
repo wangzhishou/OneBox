@@ -125,8 +125,8 @@ import com.t8rin.imagetoolbox.feature.cipher.presentation.CipherContent
 import com.t8rin.imagetoolbox.feature.cipher.presentation.screenLogic.CipherComponent
 import com.t8rin.imagetoolbox.feature.compare.presentation.CompareContent
 import com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic.CompareComponent
-import com.t8rin.imagetoolbox.feature.crop.presentation.CropContent
-import com.t8rin.imagetoolbox.feature.crop.presentation.screenLogic.CropComponent
+import com.wanbaohe.crop.presentation.CropContent
+import com.wanbaohe.crop.presentation.screenLogic.CropComponent
 import com.t8rin.imagetoolbox.feature.delete_exif.presentation.DeleteExifContent
 import com.t8rin.imagetoolbox.feature.delete_exif.presentation.screenLogic.DeleteExifComponent
 import com.t8rin.imagetoolbox.feature.document_scanner.presentation.DocumentScannerContent

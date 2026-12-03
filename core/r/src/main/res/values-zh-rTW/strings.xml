@@ -2250,4 +2250,8 @@
     <string name="robot_hidden_toast">助手已收起，可在「AI 助手」設定中重新開啟</string>
     <string name="robot_clip_empty_toast">剪貼簿暫無可識別文字</string>
     <string name="ai_model_tag_local">本機</string>
+    <string name="unified_crop_rotate_left">向左旋轉</string>
+    <string name="unified_crop_rotate_right">向右旋轉</string>
+    <string name="unified_crop_flip_horizontal">水平翻轉</string>
+    <string name="unified_crop_flip_vertical">垂直翻轉</string>
 </resources>

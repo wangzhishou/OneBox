@@ -2247,4 +2247,8 @@
     <string name="robot_hidden_toast">어시스턴트를 숨겼습니다. AI 어시스턴트 설정에서 다시 켤 수 있습니다.</string>
     <string name="robot_clip_empty_toast">클립보드에 읽을 수 있는 텍스트가 없습니다</string>
     <string name="ai_model_tag_local">로컬</string>
+    <string name="unified_crop_rotate_left">왼쪽으로 회전</string>
+    <string name="unified_crop_rotate_right">오른쪽으로 회전</string>
+    <string name="unified_crop_flip_horizontal">좌우 반전</string>
+    <string name="unified_crop_flip_vertical">상하 반전</string>
 </resources>
