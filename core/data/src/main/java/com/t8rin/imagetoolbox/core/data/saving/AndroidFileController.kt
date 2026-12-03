@@ -537,7 +537,13 @@ internal class AndroidFileController @Inject constructor(
 
     override suspend fun readMetadata(
         imageUri: String
-    ): Metadata? = context.openFileDescriptor(imageUri.toUri())?.fileDescriptor?.toMetadata()
+    ): Metadata? = withContext(ioDispatcher) {
+        runCatching {
+            context.openFileDescriptor(imageUri.toUri())?.use {
+                it.fileDescriptor.toMetadata()
+            }
+        }.getOrNull()
+    }
 
     override suspend fun listFilesInDirectory(
         treeUri: String
