@@ -203,7 +203,7 @@
     <string name="ai_working_model_status_unavailable">當前鏈路：不可用，請先去設定</string>
     <string name="ai_engine_api_url">API位址</string>
     <string name="ai_engine_api_path">API路徑</string>
-    <string name="ai_engine_api_url_hint">失焦時自動補全 https:// 和結尾 /</string>
+    <string name="ai_engine_api_url_hint">失焦時自動補全 https://</string>
     <string name="ai_engine_auth_token">授權碼</string>
     <string name="ai_engine_auth_type_label">驗證方式</string>
     <string name="ai_engine_auth_type_bearer">Bearer</string>

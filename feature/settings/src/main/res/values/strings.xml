@@ -245,7 +245,7 @@
     <string name="ai_working_model_status_unavailable">Current route: unavailable — go to settings first</string>
     <string name="ai_engine_api_url">API URL</string>
     <string name="ai_engine_api_path">API Path</string>
-    <string name="ai_engine_api_url_hint">Auto-fills https:// and a trailing / when you leave the field</string>
+    <string name="ai_engine_api_url_hint">Auto-fills https:// when you leave the field</string>
     <string name="ai_engine_api_url_example">Example: %1$s</string>
     <string name="ai_engine_jev_proxy_hint">Enter your Jev API key and pass the connection test to connect directly; you can also use it right away without a key.</string>
     <string name="ai_engine_auth_token">Auth Token</string>

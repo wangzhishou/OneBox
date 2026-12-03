@@ -209,7 +209,7 @@
     <string name="ai_working_model_status_unavailable">Liaison actuelle : indisponible, veuillez d\'abord configurer</string>
     <string name="ai_engine_api_url">Adresse API</string>
     <string name="ai_engine_api_path">Chemin API</string>
-    <string name="ai_engine_api_url_hint">En quittant le champ, complète automatiquement https:// et le / final</string>
+    <string name="ai_engine_api_url_hint">En quittant le champ, complète automatiquement https://</string>
     <string name="ai_engine_jev_proxy_hint">Saisissez votre code d\'autorisation du site officiel Jev et après un test de connectivité réussi, vous pourrez l\'utiliser en connexion directe ; laissez vide pour l\'utiliser directement.</string>
     <string name="ai_engine_auth_token">Code d\'autorisation</string>
     <string name="ai_engine_auth_type_label">Méthode d\'authentification</string>

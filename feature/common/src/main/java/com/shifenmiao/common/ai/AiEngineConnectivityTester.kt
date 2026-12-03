@@ -207,16 +207,13 @@ object AiEngineConnectivityTester {
         val isAnthropic = aiEngine.requestProtocol == AiRequestProtocol.ANTHROPIC_COMPATIBLE
 
         // 与 AiRequestUrlResolver 保持同一套默认路径, 避免"聊天能通、测试 404"
+        val configuredPath = StringUtils.normalizeApiPath(aiEngine.requestPath)
         val requestPath = when {
-            isJev -> StringUtils.normalizeApiPath(aiEngine.requestPath)
-                .ifBlank { UrlConstants.JEV_SYSTEMONE_ENDPOINT }
-            isAnthropic -> StringUtils.normalizeApiPath(aiEngine.requestPath)
-                .ifBlank { "/v1/messages" }
+            isJev -> configuredPath.ifBlank { UrlConstants.JEV_SYSTEMONE_ENDPOINT }
+            isAnthropic -> configuredPath.ifBlank { "v1/messages" }
             aiEngine.requestProtocol == AiRequestProtocol.RESPONSES_COMPATIBLE ->
-                StringUtils.normalizeApiPath(aiEngine.requestPath)
-                    .ifBlank { "/v1/responses" }
-            else -> StringUtils.normalizeApiPath(aiEngine.requestPath)
-                .ifBlank { "/v1/chat/completions" }
+                configuredPath.ifBlank { "v1/responses" }
+            else -> configuredPath
         }
 
         val url = AiRequestUrlResolver.joinUrl(

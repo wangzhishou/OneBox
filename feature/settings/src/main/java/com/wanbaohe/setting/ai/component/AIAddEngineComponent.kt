@@ -20,6 +20,7 @@
 package com.wanbaohe.setting.ai.component
 
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.manager.AIEngineCatalogManager
 import com.shifenmiao.common.manager.AIEngineManager
 import com.shifenmiao.common.manager.AddEngineResult
@@ -109,7 +110,7 @@ class AIAddEngineComponent @AssistedInject internal constructor(
      */
     fun loadProviderModels() {
         val engine = _draft.value
-        if (engine.requestUrl.isBlank()) {
+        if (!StringUtils.isValidApiRequestTarget(engine.requestUrl, engine.requestPath)) {
             _providerModelsError.value = ""
             return
         }
@@ -201,10 +202,6 @@ class AIAddEngineComponent @AssistedInject internal constructor(
         componentScope.launch {
             val resolvedName = resolveAvailableName(decoded.name)
             _draft.value = decoded.copy(name = resolvedName)
-            // 导入配置缺 Path 时按协议补默认值(只在为空时补, 不覆盖导入自带的 Path)
-            if (_draft.value.requestPath.isBlank()) {
-                updateRequestProtocol(_draft.value.requestProtocol)
-            }
             onComplete(
                 EngineImportResult.Success(
                     displayName = decoded.title.ifBlank { resolvedName },

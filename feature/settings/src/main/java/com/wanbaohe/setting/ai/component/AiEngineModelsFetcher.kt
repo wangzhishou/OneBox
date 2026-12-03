@@ -19,20 +19,22 @@
 
 package com.wanbaohe.setting.ai.component
 
+import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.openai.OpenAIModelItem
+import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.network.api.OpenAICompatibleService
 import com.shifenmiao.network.api.OpenAIWithApiKeyService
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import javax.inject.Inject
 
 /**
  * 拉取服务商模型列表（GET `{base}/{version}/models`），新增页与详情页共用。
  *
- * 列表地址从 requestPath 推导版本前缀：`v1/chat/completions` / `v1/messages`
- * -> `{base}/v1/models`，`api/v1/chat/completions` -> `{base}/api/v1/models`；
- * 没有版本段时退回接口所在目录，path 为空退回 `{base}/models`。直接拼
- * `{base}/models` 会丢掉 path 里的版本段，多数兼容站因此 404。
+ * 先合成最终请求地址，再从完整 path 推导版本前缀，覆盖版本段位于 base URL
+ * （如 `{base}/api/v3` + `chat/completions`）或完整 URL 路径中的情况。
+ * 没有版本段时退回接口所在目录；path 为空且 base 不含版本段时追加 `models`。
  */
 internal class AiEngineModelsFetcher @Inject constructor(
     private val openAICompatibleService: OpenAICompatibleService,
@@ -60,19 +62,29 @@ internal class AiEngineModelsFetcher @Inject constructor(
     }
 
     private fun buildModelsListUrl(engine: AiEngine): String {
-        val baseUrl = engine.requestUrl.trim().trimEnd('/')
-        val pathSegments = engine.requestPath.trim().trim('/')
-            .split('/')
-            .filter { it.isNotBlank() }
-        // 截到版本段为止：`api/v1/chat/completions` -> `api/v1`（不能只砍最后一段，
-        // 否则会拼成 `/api/v1/chat/models`）。没有版本段时退回接口所在目录。
+        val configuredPath = StringUtils.normalizeApiPath(engine.requestPath)
+        val requestTarget = AiRequestUrlResolver.joinUrl(
+            baseUrl = StringUtils.normalizeApiBaseUrl(engine.requestUrl),
+            path = configuredPath,
+        )
+        require(StringUtils.isValidUrl(requestTarget)) { "Invalid API URL: $requestTarget" }
+        val requestUrl = requestTarget.toHttpUrl()
+        val pathSegments = requestUrl.encodedPathSegments.filter { it.isNotBlank() }
         val versionIndex = pathSegments.indexOfLast { VERSION_SEGMENT.matches(it) }
-        val pathPrefix = if (versionIndex >= 0) {
-            pathSegments.take(versionIndex + 1)
-        } else {
-            pathSegments.dropLast(1)
-        }.joinToString("/")
-        return if (pathPrefix.isBlank()) "$baseUrl/models" else "$baseUrl/$pathPrefix/models"
+        val modelsPathSegments = when {
+            versionIndex >= 0 -> pathSegments.take(versionIndex + 1)
+            configuredPath.isBlank() -> pathSegments
+            else -> pathSegments.dropLast(1)
+        } + "models"
+        val modelsPath = modelsPathSegments.joinToString("/")
+        val origin = requestUrl.newBuilder()
+            .encodedPath("/")
+            .query(null)
+            .fragment(null)
+            .build()
+            .toString()
+        val querySuffix = requestUrl.encodedQuery?.let { "?$it" }.orEmpty()
+        return AiRequestUrlResolver.joinUrl(origin, modelsPath) + querySuffix
     }
 
     private companion object {

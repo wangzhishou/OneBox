@@ -192,7 +192,7 @@
     <string name="ai_working_model_status_proxy">Geçerli rota: proxy mevcut</string>
     <string name="ai_working_model_status_unavailable">Geçerli rota: kullanılamıyor — önce ayarlara gidin</string>
     <string name="ai_engine_api_url">API URL\'si</string>
-    <string name="ai_engine_api_url_hint">Alan odaktan çıktığında https:// ve sondaki / otomatik tamamlanır.</string>
+    <string name="ai_engine_api_url_hint">Alan odaktan çıktığında https:// otomatik tamamlanır.</string>
     <string name="ai_engine_api_path">API Yolu</string>
     <string name="ai_engine_auth_token">Kimlik Doğrulama Belirteci</string>
     <string name="ai_engine_auth_type_label">Kimlik Doğrulama Türü</string>

@@ -209,7 +209,7 @@
     <string name="ai_working_model_status_unavailable">Kết nối hiện tại: Không khả dụng, vui lòng vào cài đặt trước</string>
     <string name="ai_engine_api_url">Địa chỉ API</string>
     <string name="ai_engine_api_path">Đường dẫn API</string>
-    <string name="ai_engine_api_url_hint">Tự động thêm https:// và / ở cuối khi mất tiêu điểm</string>
+    <string name="ai_engine_api_url_hint">Tự động thêm https:// khi mất tiêu điểm</string>
     <string name="ai_engine_jev_proxy_hint">Điền mã ủy quyền trang web Jev của bạn và vượt qua kiểm tra kết nối để sử dụng trực tiếp; để trống cũng có thể sử dụng ngay.</string>
     <string name="ai_engine_auth_token">Mã ủy quyền</string>
     <string name="ai_engine_auth_type_label">Phương thức xác thực</string>

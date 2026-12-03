@@ -145,7 +145,11 @@ class AIEngineSettingsDetailComponent @AssistedInject internal constructor(
     }
 
     fun updateRequestPath(value: String) {
-        _draftEngine.value = _draftEngine.value?.copy(requestPath = value, isDetestPassed = false)
+        _draftEngine.value = _draftEngine.value?.copy(
+            requestPath = value,
+            isUrlError = false,
+            isDetestPassed = false,
+        )
     }
 
     fun updateRequestProtocol(value: AiRequestProtocol) {

@@ -19,6 +19,7 @@
 
 package com.shifenmiao.network
 
+import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiProvider
@@ -99,7 +100,7 @@ object AiRequestUrlResolver {
                         baseUrl = engine.requestUrl,
                         fallbackBaseUrl = NetworkBuilder.ensureValidBaseUrl(engine)
                     )
-                    joinUrl(baseUrl, engine.requestPath.ifBlank { "/v1/responses" })
+                    joinUrl(baseUrl, engine.requestPath.ifBlank { "v1/responses" })
                 } else {
                     joinUrl(
                         baseUrl = resolveProxyBaseUrl(engine),
@@ -113,7 +114,7 @@ object AiRequestUrlResolver {
                         baseUrl = engine.requestUrl,
                         fallbackBaseUrl = NetworkBuilder.ensureValidBaseUrl(engine)
                     )
-                    joinUrl(baseUrl, engine.requestPath.ifBlank { "/v1/messages" })
+                    joinUrl(baseUrl, engine.requestPath.ifBlank { "v1/messages" })
                 } else {
                     joinUrl(
                         baseUrl = resolveProxyBaseUrl(engine),
@@ -221,27 +222,24 @@ object AiRequestUrlResolver {
             fallbackBaseUrl.trim().ifBlank { NetworkBuilder.getBaseUrl().trim() }
         }
         return when {
-            resolvedBaseUrl.startsWith("http://") || resolvedBaseUrl.startsWith("https://") -> resolvedBaseUrl
+            StringUtils.hasHttpScheme(resolvedBaseUrl) -> resolvedBaseUrl
             resolvedBaseUrl.isBlank() -> NetworkBuilder.getBaseUrl().trim()
             else -> "https://$resolvedBaseUrl"
         }
     }
 
     fun joinUrl(baseUrl: String, path: String): String {
-        if (path.startsWith("http://") || path.startsWith("https://")) {
-            return path
+        val trimmedPath = path.trim()
+        if (StringUtils.hasHttpScheme(trimmedPath)) {
+            return StringUtils.normalizeUrlPathSlashes(trimmedPath)
         }
-        val normalizedBaseUrl = when {
-            baseUrl.isBlank() -> NetworkBuilder.getBaseUrl().trimEnd('/')
-            baseUrl.endsWith("/") -> baseUrl.trimEnd('/')
-            else -> baseUrl
+        val trimmedBaseUrl = baseUrl.trim().ifBlank { NetworkBuilder.getBaseUrl() }
+        if (trimmedPath.isBlank()) {
+            return StringUtils.normalizeUrlPathSlashes(trimmedBaseUrl)
         }
-        val normalizedPath = path.trimStart('/')
-        return if (normalizedPath.isBlank()) {
-            "$normalizedBaseUrl/"
-        } else {
-            "$normalizedBaseUrl/$normalizedPath"
-        }
+        val normalizedBaseUrl = StringUtils.normalizeUrlPathSlashes(trimmedBaseUrl).trimEnd('/')
+        val normalizedPath = StringUtils.normalizeApiPath(trimmedPath)
+        return "$normalizedBaseUrl/$normalizedPath"
     }
 }
 

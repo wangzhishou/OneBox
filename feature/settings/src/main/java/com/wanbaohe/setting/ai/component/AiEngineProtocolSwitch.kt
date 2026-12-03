@@ -47,10 +47,10 @@ internal fun AiEngine.switchedRequestProtocol(protocol: AiRequestProtocol): AiEn
         authType
     }
     val fallbackPath = when (protocol) {
-        AiRequestProtocol.RESPONSES_COMPATIBLE -> "/v1/responses"
-        AiRequestProtocol.ANTHROPIC_COMPATIBLE -> "/v1/messages"
+        AiRequestProtocol.RESPONSES_COMPATIBLE -> "v1/responses"
+        AiRequestProtocol.ANTHROPIC_COMPATIBLE -> "v1/messages"
         AiRequestProtocol.JEV -> UrlConstants.JEV_SYSTEMONE_ENDPOINT
-        else -> "/v1/chat/completions"
+        else -> UrlConstants.OPENAI_TEXT_COMPLETIONS_ENDPOINT
     }
     val currentPath = requestPath.trim().trimStart('/')
     val isDefaultPath = currentPath.isEmpty() || currentPath in PROTOCOL_DEFAULT_PATHS

@@ -245,7 +245,7 @@
     <string name="ai_working_model_status_unavailable">当前链路：不可用，请先去设置</string>
     <string name="ai_engine_api_url">API地址</string>
     <string name="ai_engine_api_path">API路径</string>
-    <string name="ai_engine_api_url_hint">失焦时自动补全 https:// 和结尾 /</string>
+    <string name="ai_engine_api_url_hint">失焦时自动补全 https://</string>
     <string name="ai_engine_api_url_example">示例：%1$s</string>
     <string name="ai_engine_jev_proxy_hint">填写你的 Jev 官网授权码并通过连通性测试后即可直连使用；留空也可以直接使用。</string>
     <string name="ai_engine_auth_token">授权码</string>

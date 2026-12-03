@@ -31,6 +31,8 @@ import kotlin.random.Random
 
 object StringUtils {
 
+    private val REPEATED_PATH_SLASHES = Regex("/{2,}")
+
     fun isValidEmail(email: String): Boolean {
         if (email.trim().isEmpty()) {
             return false
@@ -78,14 +80,15 @@ object StringUtils {
         return stringResource[randomIndex].toString()
     }
 
+    fun hasHttpScheme(value: String): Boolean {
+        val trimmed = value.trim()
+        return trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+    }
+
     fun isValidUrl(url: String): Boolean {
         val trimmed = url.trim()
-        if (trimmed.isEmpty()) {
-            return false
-        }
-        if (!trimmed.startsWith("http://", ignoreCase = true) &&
-            !trimmed.startsWith("https://", ignoreCase = true)
-        ) {
+        if (trimmed.isEmpty() || !hasHttpScheme(trimmed)) {
             return false
         }
         return try {
@@ -95,42 +98,59 @@ object StringUtils {
         }
     }
 
+    fun isValidApiRequestTarget(baseUrl: String, path: String): Boolean {
+        return if (hasHttpScheme(path)) {
+            isValidUrl(path)
+        } else {
+            isValidUrl(normalizeApiBaseUrl(baseUrl))
+        }
+    }
+
     /**
-     * 规范化 API base URL：去空白、补全 http(s)://、统一 scheme 小写、保证以 '/' 结尾。
-     * 用户常漏写 scheme 或结尾斜杠，在失焦/保存时静默修好，避免校验报错打断填写。
+     * 规范化 API base URL：去空白、补全 http(s):// 并统一 scheme 小写。
+     * 不改写末尾 '/'，空路径时用户填入的地址就是最终请求端点。
      */
     fun normalizeApiBaseUrl(url: String): String {
         var result = url.trim()
         if (result.isEmpty()) {
             return result
         }
-        if (!result.startsWith("http://", ignoreCase = true) &&
-            !result.startsWith("https://", ignoreCase = true)
-        ) {
+        if (!hasHttpScheme(result)) {
             result = "https://$result"
         }
-        result = when {
+        return when {
             result.startsWith("http://", ignoreCase = true) ->
                 "http://" + result.substring(7)
             result.startsWith("https://", ignoreCase = true) ->
                 "https://" + result.substring(8)
             else -> result
         }
-        if (!result.endsWith("/")) {
-            result = "$result/"
-        }
-        return result
     }
 
     /**
-     * 规范化 API 路径：去空白，非空时补全前导 '/'。
+     * 规范化 API 路径：完整 URL 原样保留；相对路径去掉前导 '/' 并合并路径中的连续 '/'，
+     * query 和 fragment 不参与斜杠归一化。
      */
     fun normalizeApiPath(path: String): String {
         val trimmed = path.trim()
-        if (trimmed.isEmpty()) {
+        if (trimmed.isEmpty() || hasHttpScheme(trimmed)) {
             return trimmed
         }
-        return if (trimmed.startsWith("/")) trimmed else "/$trimmed"
+        return normalizeUrlPathSlashes(trimmed).trimStart('/')
+    }
+
+    fun normalizeUrlPathSlashes(url: String): String {
+        val schemeEnd = if (hasHttpScheme(url)) url.indexOf("://") + 3 else 0
+        val queryStart = url.indexOf('?', startIndex = schemeEnd)
+        val fragmentStart = url.indexOf('#', startIndex = schemeEnd)
+        val suffixStart = listOf(queryStart, fragmentStart)
+            .filter { it >= 0 }
+            .minOrNull() ?: url.length
+        val pathStart = url.indexOf('/', startIndex = schemeEnd)
+        if (pathStart < 0 || pathStart > suffixStart) return url
+        return url.substring(0, pathStart) +
+            url.substring(pathStart, suffixStart).replace(REPEATED_PATH_SLASHES, "/") +
+            url.substring(suffixStart)
     }
 
     /**

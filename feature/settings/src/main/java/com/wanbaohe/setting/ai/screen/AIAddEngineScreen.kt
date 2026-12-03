@@ -128,9 +128,15 @@ fun AIAddEngineScreen(
     // 本地协议不要求 URL/Path（由本地模型管理页处理），跳过校验避免阻止保存；
     // 服务标识留空时保存前自动派生, 不参与必填校验。
     val skipCloudValidation = isLocalProtocol || isJevProtocol || isPikafishProtocol
+    val hasAbsoluteRequestPath = StringUtils.hasHttpScheme(trimmedRequestPath)
+    val hasValidRequestTarget = StringUtils.isValidApiRequestTarget(
+        baseUrl = trimmedRequestUrl,
+        path = trimmedRequestPath,
+    )
     val isRequestUrlError = !skipCloudValidation && showValidationErrors &&
-        (trimmedRequestUrl.isBlank() || !StringUtils.isValidUrl(trimmedRequestUrl))
-    val isRequestPathError = !skipCloudValidation && showValidationErrors && trimmedRequestPath.isBlank()
+        !hasAbsoluteRequestPath && !hasValidRequestTarget
+    val isRequestPathError = !skipCloudValidation && showValidationErrors &&
+        hasAbsoluteRequestPath && !hasValidRequestTarget
 
     fun onImportResult(result: EngineImportResult) {
         when (result) {
@@ -311,7 +317,7 @@ fun AIAddEngineScreen(
                             OnePrimaryButton(
                                 text = stringResource(R.string.ai_engine_load_from_provider),
                                 onClick = {
-                                    if (trimmedRequestUrl.isBlank()) {
+                                    if (!hasValidRequestTarget) {
                                         coroutineScope.launch {
                                             AppToastHost.showFailureToast(
                                                 getString(R.string.ai_engine_invalid_server)
@@ -375,11 +381,7 @@ fun AIAddEngineScreen(
                 val saveTitle = draft.title.trim()
                 val skipCloud = isLocalProtocol || isJevProtocol || isPikafishProtocol
                 val invalid = saveTitle.isBlank() ||
-                    (!skipCloud && (
-                        normalizedUrl.isBlank() ||
-                            !StringUtils.isValidUrl(normalizedUrl) ||
-                            normalizedPath.isBlank()
-                        ))
+                    (!skipCloud && !StringUtils.isValidApiRequestTarget(normalizedUrl, normalizedPath))
                 if (invalid) {
                     coroutineScope.launch {
                         AppToastHost.showFailureToast(
@@ -595,7 +597,7 @@ private fun CloudUrlPathFields(
         isError = isRequestPathError,
         supportingText = {
             if (isRequestPathError) {
-                Text(stringResource(CoreR.string.required_field))
+                Text(stringResource(CoreR.string.url_error_tips))
             }
         },
     )

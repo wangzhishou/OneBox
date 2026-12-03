@@ -600,8 +600,9 @@ fun AIEngineSettingsDetailScreen(
                 if (normalizedPath != engine.requestPath) {
                     component.updateRequestPath(normalizedPath)
                 }
-                val isUrlInvalid = !skipUrlValidation && !StringUtils.isValidUrl(normalizedUrl)
-                if (isUrlInvalid || (!skipUrlValidation && normalizedPath.isBlank())) {
+                val isUrlInvalid = !skipUrlValidation &&
+                    !StringUtils.isValidApiRequestTarget(normalizedUrl, normalizedPath)
+                if (isUrlInvalid) {
                     component.updateUrlValidation(isUrlInvalid)
                     coroutineScope.launch {
                         AppToastHost.showFailureToast(
@@ -865,6 +866,9 @@ private fun ServerConnectivityCard(
         var urlHasBeenFocused by remember { mutableStateOf(false) }
         var pathHasBeenFocused by remember { mutableStateOf(false) }
         val isJev = engine.requestProtocol.isNonChat
+        val hasAbsoluteRequestPath = StringUtils.hasHttpScheme(engine.requestPath)
+        val showUrlError = engine.isUrlError && !hasAbsoluteRequestPath
+        val showPathError = engine.isUrlError && hasAbsoluteRequestPath
 
         if (!isJev) {
             // 协议是这屏最常改的一项, 改用选择器直接展示当前值: 原来的横排卡片里
@@ -936,10 +940,10 @@ private fun ServerConnectivityCard(
                 }
             },
             singleLine = true,
-            isError = engine.isUrlError,
+            isError = showUrlError,
             readOnly = !canEditApiSettings,
             supportingText = {
-                if (engine.isUrlError) {
+                if (showUrlError) {
                     Text(text = stringResource(CoreR.string.url_error_tips))
                 } else {
                     Text(text = stringResource(R.string.ai_engine_api_url_hint))
@@ -974,7 +978,13 @@ private fun ServerConnectivityCard(
                 }
             },
             singleLine = true,
+            isError = showPathError,
             readOnly = !canEditApiSettings,
+            supportingText = {
+                if (showPathError) {
+                    Text(text = stringResource(CoreR.string.url_error_tips))
+                }
+            },
         )
 
         PasswordTextField(
@@ -1030,7 +1040,7 @@ private fun ModelSelectionCard(
             !engine.usesProxyRoute() &&
             (AiEngineConfig.getCapabilities().canLoadRemoteModels ||
             loginState.vipLevel == 10) &&
-            engine.requestUrl.isNotBlank()
+            (engine.requestUrl.isNotBlank() || StringUtils.hasHttpScheme(engine.requestPath))
     SettingCard {
         // 测通后自动拉到的服务商模型: 行内提示, 点了「查看」才弹选择器, 不打断用户
         if (remoteModelsAvailable > 0) {
