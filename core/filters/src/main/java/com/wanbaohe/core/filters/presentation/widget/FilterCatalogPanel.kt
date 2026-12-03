@@ -36,6 +36,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -215,7 +218,11 @@ fun FilterCatalogPanel(
     val currentTab = categories.getOrNull(safeTabIndex)
 
     var isSearching by rememberSaveable { mutableStateOf(false) }
-    var searchKeyword by rememberSaveable(isSearching) { mutableStateOf("") }
+    val searchState = rememberTextFieldState()
+    val searchKeyword = searchState.text.toString()
+    LaunchedEffect(isSearching) {
+        if (!isSearching) searchState.clearText()
+    }
     var searchResults by remember {
         mutableStateOf(groupedFilters.flatten().sortedBy { context.getString(it.title) })
     }
@@ -258,7 +265,7 @@ fun FilterCatalogPanel(
                 ) {
                     EnhancedIconButton(
                         onClick = {
-                            searchKeyword = ""
+                            searchState.clearText()
                             isSearching = false
                         },
                         modifier = Modifier.size(34.dp)
@@ -289,9 +296,8 @@ fun FilterCatalogPanel(
                             )
                         }
                         BasicTextField(
-                            value = searchKeyword,
-                            onValueChange = { searchKeyword = it },
-                            singleLine = true,
+                            state = searchState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             textStyle = MaterialTheme.typography.bodySmall.copy(
                                 color = MaterialTheme.colorScheme.onSurface
                             ),
@@ -303,7 +309,7 @@ fun FilterCatalogPanel(
                     if (searchKeyword.isNotEmpty()) {
                         Spacer(Modifier.width(4.dp))
                         EnhancedIconButton(
-                            onClick = { searchKeyword = "" },
+                            onClick = { searchState.clearText() },
                             modifier = Modifier.size(34.dp)
                         ) {
                             Icon(

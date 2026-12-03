@@ -34,11 +34,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -78,6 +85,19 @@ internal fun TranslationHistoryPane(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val queryState = rememberTextFieldState(initialText = state.historyQuery)
+    val latestQuery by rememberUpdatedState(state.historyQuery)
+    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(queryState) {
+        snapshotFlow { queryState.text.toString() }.collect { current ->
+            if (current != latestQuery) latestOnQueryChange(current)
+        }
+    }
+    LaunchedEffect(state.historyQuery) {
+        if (state.historyQuery != queryState.text.toString()) {
+            queryState.setTextAndPlaceCursorAtEnd(state.historyQuery)
+        }
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         GlassCard(
             style = GlassStyle.Thin,
@@ -96,16 +116,15 @@ internal fun TranslationHistoryPane(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 BasicTextField(
-                    value = state.historyQuery,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
+                    state = queryState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                     modifier = Modifier.weight(1f),
-                    decorationBox = { innerTextField ->
-                        if (state.historyQuery.isBlank()) {
+                    decorator = { innerTextField ->
+                        if (queryState.text.isBlank()) {
                             Text(
                                 stringResource(R.string.translation_history_search),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -41,17 +41,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -277,11 +283,24 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            val noteState = rememberTextFieldState(initialText = uiState.noteInput)
+                            val latestNote by rememberUpdatedState(uiState.noteInput)
+                            LaunchedEffect(noteState) {
+                                snapshotFlow { noteState.text.toString() }.collect { current ->
+                                    if (current != latestNote) component.onNoteInputChange(current)
+                                }
+                            }
+                            LaunchedEffect(uiState.noteInput) {
+                                if (uiState.noteInput != noteState.text.toString()) {
+                                    noteState.setTextAndPlaceCursorAtEnd(uiState.noteInput)
+                                }
+                            }
                             BasicTextField(
-                                value = uiState.noteInput,
-                                onValueChange = component::onNoteInputChange,
-                                minLines = 2,
-                                maxLines = 4,
+                                state = noteState,
+                                lineLimits = TextFieldLineLimits.MultiLine(
+                                    minHeightInLines = 2,
+                                    maxHeightInLines = 4,
+                                ),
                                 textStyle = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 20.sp,
@@ -289,8 +308,8 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                     fontWeight = FontWeight.Medium
                                 ),
                                 cursorBrush = SolidColor(AppTheme.colors.getPrimaryColor()),
-                                decorationBox = { innerTextField ->
-                                    if (uiState.noteInput.isEmpty()) {
+                                decorator = { innerTextField ->
+                                    if (noteState.text.isEmpty()) {
                                         Text(
                                             text = stringResource(R.string.bookkeeping_note_hint),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
