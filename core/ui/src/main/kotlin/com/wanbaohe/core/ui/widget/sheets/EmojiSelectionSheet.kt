@@ -53,7 +53,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -131,11 +130,7 @@ fun EmojiSelectionSheet(
         }
     }
 
-    val emojiEnabled by remember(selectedEmojiIndex) {
-        computedStateOf {
-            selectedEmojiIndex != -1
-        }
-    }
+    val emojiEnabled = selectedEmojiIndex != -1
     val scope = rememberCoroutineScope()
 
     EnhancedModalBottomSheet(
@@ -174,26 +169,20 @@ fun EmojiSelectionSheet(
             if (!it) onDismiss()
         }
     ) {
-        val alphaState by remember(emojiEnabled) {
-            computedStateOf {
-                if (emojiEnabled) 1f else 0.4f
-            }
-        }
+        val alphaState = if (emojiEnabled) 1f else 0.4f
 
         Box {
             val density = LocalDensity.current
             var topPadding by remember {
                 mutableStateOf(0.dp)
             }
-            val contentPadding by remember(topPadding) {
-                computedStateOf {
-                    PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 16.dp,
-                        top = topPadding
-                    )
-                }
+            val contentPadding = remember(topPadding) {
+                PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp,
+                    top = topPadding
+                )
             }
             var expandedCategories by rememberSaveable(visible) {
                 mutableStateOf(
@@ -241,11 +230,7 @@ fun EmojiSelectionSheet(
                             span = { GridItemSpan(maxLineSpan) },
                             key = icon.name
                         ) {
-                            val expanded by remember(title, expandedCategories) {
-                                computedStateOf {
-                                    title in expandedCategories
-                                }
-                            }
+                            val expanded = title in expandedCategories
                             val interactionSource = remember { MutableInteractionSource() }
 
                             TitleItem(
@@ -300,11 +285,7 @@ fun EmojiSelectionSheet(
                                             allEmojis.indexOf(emoji)
                                         }
                                     }
-                                    val selected by remember(index, selectedEmojiIndex) {
-                                        computedStateOf {
-                                            index == selectedEmojiIndex
-                                        }
-                                    }
+                                    val selected = index == selectedEmojiIndex
                                     val color by animateColorAsState(
                                         if (selected) MaterialTheme.colorScheme.primaryContainer
                                         else SafeLocalContainerColor
