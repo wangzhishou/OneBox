@@ -76,7 +76,7 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -107,7 +107,7 @@ internal fun EditorTopBarActions(
     }
     var showClearLayersDialog by remember { mutableStateOf(false) }
     var showAiContentReport by remember { mutableStateOf(false) }
-    EnhancedIconButton(
+    GlassIconButton(
         onClick = { component.saveProject() },
         enabled = !component.isProjectSaving
     ) {
@@ -117,7 +117,7 @@ internal fun EditorTopBarActions(
         )
     }
     Box {
-        EnhancedIconButton(onClick = { menuExpanded = true }) {
+        GlassIconButton(onClick = { menuExpanded = true }) {
             Icon(
                 imageVector = Icons.Outlined.LineMore,
                 contentDescription = stringResource(R.string.markup_more_options)

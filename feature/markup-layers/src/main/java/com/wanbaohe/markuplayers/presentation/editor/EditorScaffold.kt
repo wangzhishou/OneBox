@@ -74,8 +74,8 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.editor.AiStickerGeneration
 import com.wanbaohe.core.ui.widget.editor.StickerToolSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.image.Picture
@@ -370,7 +370,7 @@ fun EditorScaffold(
             }
         },
         navigationIcon = {
-            EnhancedIconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.markup_back)

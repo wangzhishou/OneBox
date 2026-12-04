@@ -19,6 +19,8 @@
 
 package com.wanbaohe.decisionwheel.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +86,7 @@ fun DecisionWheelListScreen(
         title = stringResource(R.string.my_wheels),
         onGoBack = router::navigateBack,
         actions = {
-            IconButton(onClick = router::createWheel) {
+            GlassIconButton(onClick = router::createWheel) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.create_wheel)

@@ -19,6 +19,8 @@
 
 package com.wanbaohe.aidetect.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,7 +84,7 @@ fun AiDetectHistoryScreen(component: AiDetectComponent) {
         supportGlassEffect = true,
         actions = {
             if (records.isNotEmpty()) {
-                IconButton(onClick = { isClearDialogVisible.value = true }) {
+                GlassIconButton(onClick = { isClearDialogVisible.value = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteForever,
                         contentDescription = stringResource(R.string.ai_detect_clear_all),

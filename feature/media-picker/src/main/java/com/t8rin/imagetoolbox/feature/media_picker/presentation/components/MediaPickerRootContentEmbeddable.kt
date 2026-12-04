@@ -53,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,7 +68,7 @@ import com.wanbaohe.core.ui.utils.permission.PermissionUtils.markPermissionReque
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.rememberCurrentLifecycleEvent
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
@@ -214,9 +213,9 @@ fun MediaPickerRootContentEmbeddable(
                             )
                         },
                         navigationIcon = {
-                            EnhancedIconButton(
+                            GlassIconButton(
                                 onClick = onBack,
-                                containerColor = Color.Transparent
+                                showBackground = false
                             ) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,

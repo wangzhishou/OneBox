@@ -25,6 +25,8 @@
 
 package com.wanbaohe.core.ui.widget
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +80,6 @@ import com.wanbaohe.core.ui.utils.animation.fancySlideTransition
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.core.ui.widget.dialogs.ExitBackHandler
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarDefaults
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -166,7 +167,7 @@ fun AdaptiveLayoutScreen(
                             colors = topAppBarColors,
                             drawHorizontalStroke = !isGlassActive && underTopAppBarContent == null,
                             navigationIcon = {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = onGoBack
                                 ) {
                                     Icon(

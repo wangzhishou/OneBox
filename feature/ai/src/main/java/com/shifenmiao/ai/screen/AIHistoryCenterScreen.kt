@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +40,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -106,7 +107,7 @@ fun AIHistoryCenterScreen(
         title = stringResource(R.string.ai_history_center_title),
         onGoBack = appComponent.onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { onNavigate(Screen.TokenUsage) }
             ) {
                 Icon(

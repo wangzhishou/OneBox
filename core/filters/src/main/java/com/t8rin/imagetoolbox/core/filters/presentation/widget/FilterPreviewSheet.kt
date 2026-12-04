@@ -25,6 +25,8 @@
 
 package com.t8rin.imagetoolbox.core.filters.presentation.widget
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -66,7 +68,6 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.safeAspectRatio
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBottomSheetDefaults
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalSheetDragHandle
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
@@ -110,7 +111,7 @@ internal fun FilterPreviewSheet(
                     type = EnhancedTopAppBarType.Center,
                     drawHorizontalStroke = false,
                     navigationIcon = {
-                        EnhancedIconButton(
+                        GlassIconButton(
                             onClick = {
                                 component.setPreviewData(null)
                             }
@@ -125,7 +126,7 @@ internal fun FilterPreviewSheet(
                         containerColor = EnhancedBottomSheetDefaults.barContainerColor
                     ),
                     actions = {
-                        EnhancedIconButton(
+                        GlassIconButton(
                             onClick = {
                                 previewSheetData?.forEach { filter ->
                                     onFilterPickedWithParams(

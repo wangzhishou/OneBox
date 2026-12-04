@@ -19,6 +19,8 @@
 
 package com.wanbaohe.passwordvault.detail
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,13 +81,13 @@ fun PasswordVaultDetailScreen(
             onGoBack = component.onGoBack,
             actions = {
                 uiState.entry?.let {
-                    IconButton(onClick = { component.handleEvent(PasswordVaultDetailEvent.Edit) }) {
+                    GlassIconButton(onClick = { component.handleEvent(PasswordVaultDetailEvent.Edit) }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.password_vault_edit_entry)
                         )
                     }
-                    IconButton(onClick = { component.handleEvent(PasswordVaultDetailEvent.Delete) }) {
+                    GlassIconButton(onClick = { component.handleEvent(PasswordVaultDetailEvent.Delete) }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                             contentDescription = stringResource(R.string.password_vault_delete_entry)

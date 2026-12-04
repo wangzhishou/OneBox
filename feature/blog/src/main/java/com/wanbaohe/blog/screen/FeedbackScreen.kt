@@ -85,8 +85,8 @@ fun FeedbackScreen(
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
                         contentDescription = stringResource(id = R.string.feedback_create),
-                        modifier = Modifier.size(12.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        modifier = Modifier,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 text = stringResource(id = R.string.new_add)

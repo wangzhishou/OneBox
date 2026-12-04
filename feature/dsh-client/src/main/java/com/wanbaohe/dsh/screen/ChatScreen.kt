@@ -19,6 +19,8 @@
 
 package com.wanbaohe.dsh.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.text.format.Formatter
@@ -325,8 +327,8 @@ fun ChatScreen(component: DshRootComponent) {
                         Icon(
                             imageVector = Icons.Outlined.CheckCircle,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = DshSuccessGreen
+                            modifier = Modifier,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -347,7 +349,7 @@ fun ChatScreen(component: DshRootComponent) {
                     val selectedJobs = jobsBySession[selected.sessionId].orEmpty()
                     if (selectedJobs.isNotEmpty()) {
                         val activeCount = activeBundle.queueStore.activeJobCount(selected.sessionId)
-                        IconButton(onClick = { showJobsSheet = true }) {
+                        GlassIconButton(onClick = { showJobsSheet = true }) {
                             if (activeCount > 0) {
                                 BadgedBox(badge = { Badge { Text("$activeCount") } }) {
                                     Icon(
@@ -370,7 +372,7 @@ fun ChatScreen(component: DshRootComponent) {
                         (catalog != null &&
                             (catalog.phase == SubagentCatalogPhase.Error || catalog.entries.isNotEmpty()))
                     if (subagentVisible) {
-                        IconButton(onClick = { showSubagentSheet = true }) {
+                        GlassIconButton(onClick = { showSubagentSheet = true }) {
                             val runningCount = descendants?.runningCount ?: 0
                             if (runningCount > 0) {
                                 BadgedBox(badge = { Badge { Text("$runningCount") } }) {
@@ -387,19 +389,19 @@ fun ChatScreen(component: DshRootComponent) {
                             }
                         }
                     }
-                    IconButton(onClick = { showModelPicker = true }) {
+                    GlassIconButton(onClick = { showModelPicker = true }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePsychology,
                             contentDescription = stringResource(R.string.dsh_model_picker)
                         )
                     }
-                    IconButton(onClick = { goalPanelOpen = !goalPanelOpen }) {
+                    GlassIconButton(onClick = { goalPanelOpen = !goalPanelOpen }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
                             contentDescription = stringResource(R.string.dsh_goal_panel)
                         )
                     }
-                    IconButton(onClick = { showTrajectory = true }) {
+                    GlassIconButton(onClick = { showTrajectory = true }) {
                         Icon(
                             imageVector = Icons.Outlined.Timeline,
                             contentDescription = stringResource(R.string.dsh_trajectory_entry)
@@ -408,7 +410,7 @@ fun ChatScreen(component: DshRootComponent) {
                 }
                 // settings/credentials/llm 特权面:loopback(或预留的网关远程)可见;LAN 隐藏
                 if (uiState.privilegeScope.showPrivilegedPanels) {
-                    IconButton(onClick = { showSettingsSheet = true }) {
+                    GlassIconButton(onClick = { showSettingsSheet = true }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                             contentDescription = stringResource(R.string.dsh_settings_entry)
@@ -416,7 +418,7 @@ fun ChatScreen(component: DshRootComponent) {
                     }
                 }
                 ConnectionBadge(uiState)
-                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                GlassIconButton(onClick = { scope.launch { drawerState.open() } }) {
                     Icon(
                         imageVector = Icons.Default.Menu,
                         contentDescription = stringResource(R.string.dsh_open_sessions)

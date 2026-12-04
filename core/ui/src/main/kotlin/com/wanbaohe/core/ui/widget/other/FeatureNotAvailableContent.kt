@@ -25,6 +25,8 @@
 
 package com.wanbaohe.core.ui.widget.other
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +55,6 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.theme.Black
 import com.wanbaohe.core.ui.theme.White
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.image.SourceNotPickedWidget
@@ -77,7 +78,7 @@ fun FeatureNotAvailableContent(
                 scrollBehavior = scrollBehavior,
                 title = title,
                 navigationIcon = {
-                    EnhancedIconButton(
+                    GlassIconButton(
                         onClick = onGoBack
                     ) {
                         Icon(

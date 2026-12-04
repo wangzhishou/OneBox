@@ -19,6 +19,8 @@
 
 package com.wanbaohe.markuplayers.presentation.home
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -83,7 +85,6 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.core.ui.utils.helper.rememberClipboardImageReader
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -143,7 +144,7 @@ fun MarkupHomeContent(
         },
         onGoBack = component.onGoBack,
         navigationIcon = {
-            EnhancedIconButton(onClick = component.onGoBack) {
+            GlassIconButton(onClick = component.onGoBack) {
                 Icon(
                     imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.markup_back)

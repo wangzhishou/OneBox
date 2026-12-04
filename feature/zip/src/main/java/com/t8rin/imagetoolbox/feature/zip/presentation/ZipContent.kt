@@ -25,11 +25,12 @@
 
 package com.t8rin.imagetoolbox.feature.zip.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -87,14 +88,14 @@ fun ZipContent(component: ZipComponent) {
         isShowDefaultActions = false,
         showNavigationBarsPadding = false,
         actions = {
-            IconButton(onClick = filePicker::pickFile) {
+            GlassIconButton(onClick = filePicker::pickFile) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.zip_add_files)
                 )
             }
             if (component.savedArchiveUri != null) {
-                IconButton(onClick = { component.shareSavedArchive(AppToastHost::showConfetti) }) {
+                GlassIconButton(onClick = { component.shareSavedArchive(AppToastHost::showConfetti) }) {
                     Icon(
                         imageVector = Icons.Outlined.LineShare,
                         contentDescription = stringResource(R.string.zip_share)

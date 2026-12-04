@@ -19,6 +19,8 @@
 
 package com.shifenmiao.common.ui
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.background
@@ -35,7 +37,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
@@ -72,7 +73,7 @@ fun BaseScreen(
     ),
     background: @Composable (() -> Unit)? = null,
     navigationIcon: @Composable (() -> Unit)? = {
-        IconButton(
+        GlassIconButton(
             onClick = {
                 onGoBack()
             }
@@ -150,7 +151,7 @@ fun BaseScreen(
         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     navigationIcon: @Composable (() -> Unit)? = {
-        IconButton(
+        GlassIconButton(
             onClick = {
                 onGoBack()
             }

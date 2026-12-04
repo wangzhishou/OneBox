@@ -19,6 +19,8 @@
 
 package com.wanbaohe.calendar.router
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,7 +84,7 @@ fun CalendarRouterScreen(component: CalendarRouterComponent) {
         supportGlassEffect = true,
         actions = {
             if (currentType is Screen.Calendar.Type.CalendarView) {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         component.onNavigate(
                             Screen.CalendarShare(

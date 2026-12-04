@@ -19,6 +19,8 @@
 
 package com.shifenmiao.feature.document.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -309,7 +311,7 @@ fun DocConvertTaskListScreen(
         title = stringResource(com.shifenmiao.feature.ocr.document.R.string.doc_convert_task_list),
         onGoBack = onBack,
         actions = {
-            IconButton(onClick = { isGridMode = !isGridMode }) {
+            GlassIconButton(onClick = { isGridMode = !isGridMode }) {
                 Icon(
                     imageVector = if (isGridMode) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
                     contentDescription = stringResource(com.shifenmiao.feature.ocr.document.R.string.switch_layout)

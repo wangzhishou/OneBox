@@ -21,6 +21,8 @@
 
 package com.wanbaohe.setting.easter.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +81,6 @@ import com.t8rin.imagetoolbox.core.resources.shapes.MaterialStarShape
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.AppVersion
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
@@ -145,7 +146,7 @@ fun EasterEggScreen(component: EasterEggComponent) {
                 }
             },
             navigationIcon = {
-                EnhancedIconButton(
+                GlassIconButton(
                     onClick = component.onGoBack
                 ) {
                     Icon(

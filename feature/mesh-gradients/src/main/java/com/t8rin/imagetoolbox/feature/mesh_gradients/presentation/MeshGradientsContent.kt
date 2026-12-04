@@ -25,6 +25,8 @@
 
 package com.t8rin.imagetoolbox.feature.mesh_gradients.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -99,7 +100,7 @@ fun MeshGradientsContent(
                     )
                 },
                 navigationIcon = {
-                    EnhancedIconButton(
+                    GlassIconButton(
                         onClick = component.onGoBack
                     ) {
                         Icon(

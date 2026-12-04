@@ -19,6 +19,8 @@
 
 package com.wanbaohe.recordcenter.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -133,7 +135,7 @@ fun RecordListScreen(component: RecordListComponent) {
         onGoBack = component.onGoBack,
         actions = {
             if (definition != null) {
-                IconButton(onClick = component::navigateToAddRecord) {
+                GlassIconButton(onClick = component::navigateToAddRecord) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
                         contentDescription = stringResource(R.string.record_center_add_record),

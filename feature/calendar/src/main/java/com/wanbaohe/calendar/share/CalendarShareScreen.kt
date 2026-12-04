@@ -19,6 +19,8 @@
 
 package com.wanbaohe.calendar.share
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -50,7 +52,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -254,7 +255,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
                 )
             },
             navigationIcon = {
-                IconButton(onClick = { component.onGoBack() }) {
+                GlassIconButton(onClick = { component.onGoBack() }) {
                     Icon(
                         imageVector = Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.back_button)

@@ -19,6 +19,8 @@
 
 package com.wanbaohe.cloud.storage.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -197,7 +199,7 @@ fun CloudStorageScreen(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier,
                     )
                 }
             } else {
@@ -211,7 +213,7 @@ fun CloudStorageScreen(
         isBackHandler = false,
         actions = {
             if (currentConnection != null) {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         searchActive = !searchActive
                         if (!searchActive) filterQuery = ""
@@ -233,7 +235,7 @@ fun CloudStorageScreen(
                     )
                 }
             }
-            IconButton(onClick = { showConnectionSheet = true }) {
+            GlassIconButton(onClick = { showConnectionSheet = true }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.cloud_storage_add_connection),

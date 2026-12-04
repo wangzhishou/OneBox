@@ -383,7 +383,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                                         Icon(
                                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBackspace,
                                                             contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.onSurface
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                 } else {
@@ -424,7 +424,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                             Icon(
                                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Spacer(modifier = Modifier.height(4.dp))
                                             val isToday = uiState.selectedDate == LocalDate.now()

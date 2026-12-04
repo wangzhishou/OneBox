@@ -25,6 +25,8 @@
 
 package com.wanbaohe.core.ui.widget
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,7 +76,6 @@ import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.core.ui.utils.provider.ProvideContainerDefaults
 import com.wanbaohe.core.ui.widget.dialogs.ExitBackHandler
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBottomSheetDefaults
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarDefaults
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -148,7 +149,7 @@ fun AdaptiveBottomScaffoldLayoutScreen(
                     drawHorizontalStroke = !isGlassActive,
                     title = title,
                     navigationIcon = {
-                        EnhancedIconButton(
+                        GlassIconButton(
                             onClick = onGoBack
                         ) {
                             Icon(

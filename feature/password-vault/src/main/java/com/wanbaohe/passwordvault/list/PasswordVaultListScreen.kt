@@ -19,6 +19,8 @@
 
 package com.wanbaohe.passwordvault.list
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +37,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,7 +81,7 @@ fun PasswordVaultListScreen(
         title = stringResource(R.string.password_vault_title),
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { component.handleEvent(PasswordVaultListEvent.CreateEntry) }
             ) {
                 Icon(

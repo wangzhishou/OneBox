@@ -19,6 +19,8 @@
 
 package com.shifenmiao.webview.common
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.material.icons.Icons
@@ -26,7 +28,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -82,7 +83,7 @@ fun WebViewTopAppBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBackClick) {
+            GlassIconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.back_button)
@@ -98,8 +99,8 @@ fun WebViewTopAppBar(
         scrollBehavior = scrollBehavior,
         colors = topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface
-        )
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
     )
 }
 
@@ -129,7 +130,7 @@ fun WebViewTopAppBarWithExport(
         showEmojiAction = showEmojiAction,
         actions = {
             Box {
-                IconButton(onClick = { showMenu = true }) {
+                GlassIconButton(onClick = { showMenu = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = stringResource(R.string.open_menu)

@@ -79,7 +79,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.base.ui.StreamingMarkdownContent
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
@@ -126,10 +126,9 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
         title = title,
         onGoBack = component::back,
         actions = {
-            EnhancedIconButton(
+            GlassIconButton(
                 onClick = component::toggleSound,
-                containerColor = Color.Transparent,
-                enableAutoShadowAndBorder = false,
+                showBackground = false,
             ) {
                 Icon(
                     imageVector = if (soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
@@ -138,11 +137,10 @@ fun IChingDivinationScreen(component: IChingDivinationComponent) {
                     ),
                 )
             }
-            EnhancedIconButton(
+            GlassIconButton(
                 onClick = component::navigateToHistory,
                 enabled = state.stage !is CastingStage.Tossing && !state.isQuickCasting,
-                containerColor = Color.Transparent,
-                enableAutoShadowAndBorder = false,
+                showBackground = false,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineHistory,
@@ -926,7 +924,8 @@ private fun HexagramCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             HexagramLines(lines)
             Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

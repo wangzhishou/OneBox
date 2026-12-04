@@ -11,6 +11,8 @@
 
 package com.shifenmiao.app.watermarking.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,7 +83,6 @@ import com.wanbaohe.core.ui.widget.buttons.ShareButton
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
@@ -256,7 +257,7 @@ fun WatermarkingContent(
                     },
                     onEdit = { component.cacheImages { editSheetData = it } },
                 )
-                EnhancedIconButton(onClick = { immersiveModeState.enterImmersive() }) {
+                GlassIconButton(onClick = { immersiveModeState.enterImmersive() }) {
                     Icon(
                         imageVector = Icons.Outlined.Fullscreen,
                         contentDescription = stringResource(R.string.watermark_immersive),

@@ -19,6 +19,8 @@
 
 package com.wanbaohe.aidetect.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -37,7 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,7 +127,7 @@ private fun AiDetectMainContent(component: AiDetectComponent) {
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
         actions = {
-            IconButton(onClick = component::openHistory) {
+            GlassIconButton(onClick = component::openHistory) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                     contentDescription = stringResource(R.string.ai_detect_history),

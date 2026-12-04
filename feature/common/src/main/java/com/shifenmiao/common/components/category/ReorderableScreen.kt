@@ -19,6 +19,8 @@
 
 package com.shifenmiao.common.components.category
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +32,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +62,7 @@ fun ReorderableScreen(
             Text(text = stringResource(R.string.reorderable_category))
         },
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { showAddDialog = true }
             ) {
                 Icon(

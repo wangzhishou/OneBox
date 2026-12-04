@@ -19,6 +19,8 @@
 
 package com.wanbaohe.fileviewer.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,7 +132,7 @@ fun FileViewerScreen(component: FileViewerComponent) {
         isShowDefaultActions = false,
         actions = {
             if (state.canSearch) {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         if (state.search.isOpen) component.closeSearch() else component.openSearch()
                     }

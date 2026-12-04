@@ -19,12 +19,13 @@
 
 package com.wanbaohe.habittracker.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -65,7 +66,7 @@ fun HabitMainScreen(component: HabitTrackerComponent) {
         },
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(onClick = component::navigateToAddHabit) {
+            GlassIconButton(onClick = component::navigateToAddHabit) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.habit_add),

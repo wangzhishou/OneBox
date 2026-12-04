@@ -25,6 +25,8 @@
 
 package com.wanbaohe.collagemaker.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -283,7 +285,7 @@ fun CollageMakerContent(
         actions = {
             if (hasImages) {
                 Box {
-                    EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                    GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
                             imageVector = CoreIcons.Outlined.LineMore,
                             contentDescription = stringResource(CoreRes.string.edit),

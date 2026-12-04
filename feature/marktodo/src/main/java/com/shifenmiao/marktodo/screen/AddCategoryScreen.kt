@@ -19,6 +19,8 @@
 
 package com.shifenmiao.marktodo.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,7 +94,7 @@ fun AddCategoryScreen(
             )
         },
         actions = {
-            IconButton(onClick = { component.handleEvent(AddCategoryUiEvent.Submit) }) {
+            GlassIconButton(onClick = { component.handleEvent(AddCategoryUiEvent.Submit) }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.action_save)

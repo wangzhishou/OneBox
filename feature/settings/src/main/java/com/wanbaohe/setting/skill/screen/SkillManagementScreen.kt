@@ -444,7 +444,8 @@ private fun UsageBadge(frequency: SkillUsagePolicy.UsageFrequency) {
         SkillUsagePolicy.UsageFrequency.HIGH ->
             stringResource(SettingsR.string.skill_usage_high)
     }
-    Badge(text = label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Badge(text = label, tint = MaterialTheme.colorScheme.onSurfaceVariant
+)
 }
 
 @Composable

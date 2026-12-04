@@ -90,7 +90,6 @@ import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.image.ImagePreviewGrid
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -213,8 +212,8 @@ fun ImagePreviewContent(
                         Icon(
                             imageVector = CoreIcons.Outlined.LineClose,
                             contentDescription = stringResource(CoreRes.string.close),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier,
                         )
                     }
                 }

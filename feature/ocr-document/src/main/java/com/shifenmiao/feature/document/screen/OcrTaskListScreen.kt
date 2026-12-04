@@ -19,6 +19,8 @@
 
 package com.shifenmiao.feature.document.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -359,7 +361,7 @@ fun OcrTaskListScreen(
         title = stringResource(R.string.ocr_document_task_list),
         onGoBack = onBack,
         actions = {
-            IconButton(onClick = { isGridMode = !isGridMode }) {
+            GlassIconButton(onClick = { isGridMode = !isGridMode }) {
                 Icon(
                     imageVector = if (isGridMode) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
                     contentDescription = stringResource(R.string.switch_layout)

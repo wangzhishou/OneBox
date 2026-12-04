@@ -58,6 +58,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -84,10 +85,9 @@ fun IChingHistoryScreen(component: IChingHistoryComponent) {
         onGoBack = component.onGoBack,
         actions = {
             if (state.records.isNotEmpty()) {
-                EnhancedIconButton(
+                GlassIconButton(
                     onClick = { showClearConfirm = true },
-                    containerColor = Color.Transparent,
-                    enableAutoShadowAndBorder = false,
+                    showBackground = false,
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClear,

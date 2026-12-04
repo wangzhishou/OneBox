@@ -16,6 +16,8 @@
 
 package com.wanbaohe.draw.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -85,7 +87,6 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.other.DrawLockScreenOrientation
@@ -207,7 +208,7 @@ fun DrawContent(
         },
         onGoBack = handleBack,
         navigationIcon = {
-            EnhancedIconButton(onClick = handleBack) {
+            GlassIconButton(onClick = handleBack) {
                 Icon(
                     imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(CoreR.string.back_button),
@@ -227,7 +228,7 @@ fun DrawContent(
             )
         },
         actions = {
-            EnhancedIconButton(
+            GlassIconButton(
                 onClick = { showClearDialog = true },
                 enabled = component.canClear,
             ) {
@@ -237,7 +238,7 @@ fun DrawContent(
                 )
             }
             Box {
-                EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                GlassIconButton(onClick = { showMoreMenu = true }) {
                     Icon(
                         imageVector = Icons.Outlined.LineMore,
                         contentDescription = stringResource(CoreR.string.draw_more_options),
@@ -328,7 +329,7 @@ fun DrawContent(
                                 Icon(
                                     imageVector = Icons.Outlined.LineSave,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.width(16.dp),
                                 )
                             },

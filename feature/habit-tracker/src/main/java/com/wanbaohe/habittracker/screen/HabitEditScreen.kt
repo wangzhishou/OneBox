@@ -19,6 +19,8 @@
 
 package com.wanbaohe.habittracker.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +39,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,7 +114,7 @@ fun HabitEditScreen(component: HabitEditComponent) {
         onGoBack = component.onGoBack,
         actions = {
             // 右上角对勾保存,名称为空时禁用
-            IconButton(
+            GlassIconButton(
                 onClick = submit,
                 enabled = uiState.name.isNotBlank() && !uiState.isSaving,
             ) {

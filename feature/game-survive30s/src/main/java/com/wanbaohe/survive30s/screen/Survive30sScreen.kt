@@ -212,16 +212,16 @@ fun Survive30sScreen(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.survive_30s_back),
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier,
                 )
             }
         },
         colors = topAppBarColors().copy(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = colorScheme.onSurface,
-            navigationIconContentColor = colorScheme.onSurface,
-            actionIconContentColor = colorScheme.onSurface,
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         actions = {
             when {
@@ -236,7 +236,7 @@ fun Survive30sScreen(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePauseBars,
                             contentDescription = stringResource(R.string.survive_30s_pause),
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier,
                         )
                     }
                 }
@@ -252,7 +252,7 @@ fun Survive30sScreen(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                             contentDescription = stringResource(R.string.survive_30s_show_result),
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier,
                         )
                     }
                 }

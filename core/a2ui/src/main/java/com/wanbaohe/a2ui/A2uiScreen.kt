@@ -19,6 +19,8 @@
 
 package com.wanbaohe.a2ui
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -32,7 +34,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.core.R
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassTopAppBar
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.a2ui.ui.A2uiSurfaceView
@@ -57,7 +58,7 @@ fun A2uiScreen(
                 GlassTopAppBar(
                     title = { Text(stringResource(R.string.a2ui_screen)) },
                     navigationIcon = {
-                        EnhancedIconButton(onClick = { component.onGoBack() }) {
+                        GlassIconButton(onClick = { component.onGoBack() }) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                 contentDescription = stringResource(R.string.back_button),

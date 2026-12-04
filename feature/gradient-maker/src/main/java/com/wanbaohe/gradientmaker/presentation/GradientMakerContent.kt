@@ -25,6 +25,8 @@
 
 package com.wanbaohe.gradientmaker.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -175,7 +177,7 @@ fun GradientMakerContent(
         immersiveModeState = immersiveModeState,
         actions = {
             Box {
-                EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                GlassIconButton(onClick = { showMoreMenu = true }) {
                     Icon(
                         imageVector = CoreIcons.Outlined.LineMore,
                         contentDescription = stringResource(R.string.gm_more_options),

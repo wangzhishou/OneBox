@@ -25,6 +25,8 @@
 
 package com.wanbaohe.loadnetimage.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -197,7 +199,7 @@ fun LoadNetImageContent(
         actions = {
             if (hasParsedImages) {
                 Box {
-                    EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                    GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
                             imageVector = CoreIcons.Outlined.LineMore,
                             contentDescription = stringResource(CoreRes.string.edit),

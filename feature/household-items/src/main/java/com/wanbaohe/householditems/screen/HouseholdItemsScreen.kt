@@ -19,6 +19,8 @@
 
 package com.wanbaohe.householditems.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -140,7 +142,7 @@ fun HouseholdItemsScreen(
         title = stringResource(R.string.household_title),
         onGoBack = onGoBack,
         actions = {
-            IconButton(onClick = component::startAddItem) {
+            GlassIconButton(onClick = component::startAddItem) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.household_add_item),
