@@ -19,6 +19,7 @@
 
 package com.wanbaohe.common.robot
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -246,8 +248,16 @@ private fun rememberThrottledStreamingText(rawText: String): String {
 }
 
 /**
+ * 机器人画布内头盔/耳尖视觉顶端相对容器高度的内缩比例（容器顶部原本留有约 16%~20% 的透明留白）。
+ * 气泡尖角直接贴合视觉头顶而非外框顶边，既紧凑又能省出一段高度，避免误判空间不足而翻转到下方。
+ */
+const val ASSISTANT_VISUAL_HEAD_TOP_FRACTION = 0.16f
+const val ASSISTANT_STREAMING_HEAD_TOP_FRACTION = 0.10f
+const val ASSISTANT_VISUAL_BOTTOM_FRACTION = 0.90f
+
+/**
  * 应用内独立浮层气泡锚定容器：
- * 与机器人碰撞框彻底解耦，保证气泡不占物理碰撞高度，且在屏幕任意位置自动四向防出屏。
+ * 与机器人碰撞框彻底解耦，允许头顶气泡向上探入系统状态栏留白区域（负向安全区），仅在触及屏幕物理顶边时才向下翻转。
  */
 @Composable
 fun AnchoredSpeechBubbleOverlay(
@@ -265,8 +275,11 @@ fun AnchoredSpeechBubbleOverlay(
     if (containerSize.width <= 0 || containerSize.height <= 0 || anchorSize.width <= 0) return
 
     val density = LocalDensity.current
+    val view = LocalView.current
     val edgeMarginPx = with(density) { 12.dp.toPx() }
-    val verticalGapPx = with(density) { 4.dp.toPx() }
+    val topScreenMarginPx = with(density) { 4.dp.toPx() }
+    val verticalGapPx = with(density) { 2.dp.toPx() }
+    val arrowSafeInsetPx = with(density) { 18.dp.toPx() }
     var bubbleSize by remember { mutableStateOf(IntSize.Zero) }
 
     val estimatedW = if (bubbleSize.width > 0) bubbleSize.width.toFloat() else with(density) { 180.dp.toPx() }
@@ -274,15 +287,51 @@ fun AnchoredSpeechBubbleOverlay(
 
     val anchorCenterX = anchorTopLeft.x + anchorSize.width / 2f
     val maxBubbleX = (containerSize.width - estimatedW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
-    val bubbleX = (anchorCenterX - estimatedW / 2f).coerceIn(edgeMarginPx, maxBubbleX)
+    var bubbleX = (anchorCenterX - estimatedW / 2f).coerceIn(edgeMarginPx, maxBubbleX)
 
-    val aboveY = anchorTopLeft.y - estimatedH - verticalGapPx
-    val arrowOnBottom = aboveY >= safeTopPx + 4f
-    val maxBubbleY = (containerSize.height - safeBottomPx - estimatedH - 4f).coerceAtLeast(safeTopPx + 4f)
-    val bubbleY = if (arrowOnBottom) {
-        aboveY.coerceIn(safeTopPx + 4f, maxBubbleY)
+    val headTopFraction = if (isStreaming) {
+        ASSISTANT_STREAMING_HEAD_TOP_FRACTION
     } else {
-        (anchorTopLeft.y + anchorSize.height + verticalGapPx).coerceIn(safeTopPx + 4f, maxBubbleY)
+        ASSISTANT_VISUAL_HEAD_TOP_FRACTION
+    }
+    val visualHeadTopY = anchorTopLeft.y + anchorSize.height * headTopFraction
+    val visualBottomY = anchorTopLeft.y + anchorSize.height * ASSISTANT_VISUAL_BOTTOM_FRACTION
+
+    val aboveY = visualHeadTopY - estimatedH - verticalGapPx
+    // 允许头顶气泡探入顶部状态栏区域（相对 safeTopPx 为负偏移），只有超出屏幕物理上边缘才翻转到下方
+    val arrowOnBottom = aboveY >= topScreenMarginPx
+    val maxBubbleY = (containerSize.height - safeBottomPx - estimatedH - 4f).coerceAtLeast(topScreenMarginPx)
+
+    var bubbleY = if (arrowOnBottom) {
+        aboveY.coerceIn(topScreenMarginPx, maxBubbleY)
+    } else {
+        (visualBottomY + verticalGapPx).coerceIn(safeTopPx + 4f, maxBubbleY)
+    }
+
+    // 若头顶气泡探入状态栏时恰好与居中/侧边挖孔重叠，优先横向微移避开挖孔，其次贴合挖孔下沿
+    // getDisplayCutout()/getBoundingRects() 自 API 28 才有；minSdk 26/27 上直接调用会 NoSuchMethodError
+    if (arrowOnBottom && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val cutoutRects = view.rootWindowInsets?.displayCutout?.boundingRects.orEmpty()
+        for (rect in cutoutRects) {
+            val overlapsVertically = bubbleY < rect.bottom + 2f && (bubbleY + estimatedH) > rect.top - 2f
+            val overlapsHorizontally = bubbleX < rect.right + 4f && (bubbleX + estimatedW) > rect.left - 4f
+            if (overlapsVertically && overlapsHorizontally) {
+                val shiftRightX = (rect.right + with(density) { 6.dp.toPx() }).coerceIn(edgeMarginPx, maxBubbleX)
+                val shiftLeftX = (rect.left - with(density) { 6.dp.toPx() } - estimatedW).coerceIn(edgeMarginPx, maxBubbleX)
+                val canShiftRight = shiftRightX >= rect.right + 2f &&
+                    anchorCenterX in (shiftRightX + arrowSafeInsetPx)..(shiftRightX + estimatedW - arrowSafeInsetPx)
+                val canShiftLeft = (shiftLeftX + estimatedW) <= rect.left - 2f &&
+                    anchorCenterX in (shiftLeftX + arrowSafeInsetPx)..(shiftLeftX + estimatedW - arrowSafeInsetPx)
+
+                when {
+                    canShiftRight -> bubbleX = shiftRightX
+                    canShiftLeft -> bubbleX = shiftLeftX
+                    rect.bottom + estimatedH <= anchorTopLeft.y + anchorSize.height * 0.24f -> {
+                        bubbleY = rect.bottom.toFloat().coerceIn(topScreenMarginPx, maxBubbleY)
+                    }
+                }
+            }
+        }
     }
 
     val arrowCenterXFraction = if (estimatedW > 0f) {

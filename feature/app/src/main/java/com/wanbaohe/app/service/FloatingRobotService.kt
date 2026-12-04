@@ -53,8 +53,13 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -65,12 +70,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -96,11 +105,16 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.logger.Logger.makeLog
-import com.wanbaohe.common.robot.ASSISTANT_RADIAL_MENU_SIZE_DP
+import com.wanbaohe.common.robot.ASSISTANT_STREAMING_HEAD_TOP_FRACTION
+import com.wanbaohe.common.robot.ASSISTANT_VISUAL_BOTTOM_FRACTION
+import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
 import com.wanbaohe.common.robot.AdaptiveSpeechBubble
+import com.wanbaohe.common.robot.AssistantKiteQuickMenuStage
 import com.wanbaohe.common.robot.AssistantLiveStatusBus
 import com.wanbaohe.common.robot.AssistantQuickActionType
-import com.wanbaohe.common.robot.AssistantRadialQuickMenuContent
+import com.wanbaohe.common.robot.kiteHoldingPoseModifier
+import com.wanbaohe.common.robot.resolveKitesOnLeft
+import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -167,7 +181,7 @@ private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
  * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW + specialUse 前台保活）。
  *
  * 与应用内悬浮助手共享同一套视觉、手势与状态流：
- * - 复用 [AssistantRadialQuickMenuContent]（统一 8 键 Glass 径向菜单 + 提供 LocalSettingsState 宿主 + 收起动画完成后缩窗防闪跳）；
+ * - 复用 [AssistantKiteQuickMenuStage]（统一 8 键 Glass 放风筝漂浮菜单 + 全屏模糊遮罩 + 收起动画完成后缩窗防闪跳）；
  * - 独立悬浮气泡窗口复用 [AdaptiveSpeechBubble]（不挤占机器人窗口尺寸，四向自适应防出屏，实时订阅 [AssistantLiveStatusBus]）；
  * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点进对话）及熄屏/贴边严格停帧省电。
  */
@@ -190,9 +204,13 @@ class FloatingRobotService : Service() {
     private val physicsConfig = FloatingPhysicsConfig()
     private var overlayLifecycleOwner: OverlayLifecycleOwner? = null
 
-    /** 缓存父窗口可用安全区尺寸，仅在创建与旋屏时更新，避免 ACTION_MOVE 每帧查 WindowManager */
+    /** 缓存父窗口可用安全区尺寸与物理全屏/状态栏边距，仅在创建与旋屏时更新，避免 ACTION_MOVE 每帧查 WindowManager */
     private var cachedUsableW = 1
     private var cachedUsableH = 1
+    private var cachedFullW = 1
+    private var cachedFullH = 1
+    private var cachedTopInsetPx = 0
+    private var cachedBottomInsetPx = 0
 
     private var initialX = 0
     private var initialY = 0
@@ -206,6 +224,11 @@ class FloatingRobotService : Service() {
     private var currentMotion by mutableStateOf<RobotMotion>(RobotMotion.Idle)
     private var showQuickMenu by mutableStateOf(false)
     private var menuWindowExpanded by mutableStateOf(false)
+    private var menuScreenSize by mutableStateOf(IntSize.Zero)
+    private var menuAnchorScreenOffset by mutableStateOf(IntOffset.Zero)
+    private var menuSafeTopPx by mutableFloatStateOf(0f)
+    private var menuSafeBottomPx by mutableFloatStateOf(0f)
+    private var menuWindowBlurActive by mutableStateOf(false)
     private var isPeekedAtEdge by mutableStateOf(false)
     private var peekOnRightEdge = true
     private var isScreenInteractive = true
@@ -415,7 +438,7 @@ class FloatingRobotService : Service() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             overlayWindowType,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            baseWindowFlags(),
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -546,16 +569,52 @@ class FloatingRobotService : Service() {
         onAction: (AssistantQuickActionType) -> Unit,
     ) {
         if (windowExpandedForMenu) {
-            AssistantRadialQuickMenuContent(
+            val density = LocalDensity.current
+            val robotPx = with(density) { COLLAPSED_SIZE_DP.dp.roundToPx() }
+            val anchorSize = IntSize(robotPx, robotPx)
+            val kitesOnLeft = resolveKitesOnLeft(
+                containerWidth = menuScreenSize.width,
+                anchorTopLeftX = menuAnchorScreenOffset.x,
+                anchorWidth = robotPx,
+            )
+            val kitePoseBlend by animateFloatAsState(
+                targetValue = if (menuExpanded) 1f else 0f,
+                animationSpec = tween(durationMillis = 220),
+                label = "overlay_kite_pose_blend",
+            )
+            val poseMod = remember(kitesOnLeft, kitePoseBlend) {
+                if (kitePoseBlend > 0.01f) kiteHoldingPoseModifier(kitesOnLeft, kitePoseBlend) else null
+            }
+
+            AssistantKiteQuickMenuStage(
                 expanded = menuExpanded,
+                containerSize = menuScreenSize,
+                safeTopPx = menuSafeTopPx,
+                safeBottomPx = menuSafeBottomPx,
+                anchorTopLeft = menuAnchorScreenOffset,
+                anchorSize = anchorSize,
+                targetScrimAlpha = if (menuWindowBlurActive) OverlayScrimAlpha else 0.5f,
                 onAction = onAction,
                 onDismiss = onDismissMenu,
                 onCollapseFinished = onCollapseMenuFinished,
-                centerContent = {
-                    ActiveAssistantAvatar(
-                        motion = motion,
-                        modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
-                    )
+                robotOverlayContent = {
+                    Box(
+                        modifier = Modifier
+                            .offset { menuAnchorScreenOffset }
+                            .size(COLLAPSED_SIZE_DP.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onDismissMenu,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ActiveAssistantAvatar(
+                            motion = motion,
+                            poseModifier = poseMod,
+                            modifier = Modifier.size(COLLAPSED_SIZE_DP.dp),
+                        )
+                    }
                 },
             )
         } else {
@@ -703,7 +762,7 @@ class FloatingRobotService : Service() {
         val density = resources.displayMetrics.density
         val robotPx = (COLLAPSED_SIZE_DP * density).roundToInt()
         val edgeMarginPx = (10 * density).roundToInt()
-        val gapPx = (4 * density).roundToInt()
+        val gapPx = (2 * density).roundToInt()
 
         val estW = if (bubbleMeasuredW > 0) bubbleMeasuredW else (180 * density).roundToInt()
         val estH = if (bubbleMeasuredH > 0) bubbleMeasuredH else (52 * density).roundToInt()
@@ -712,13 +771,24 @@ class FloatingRobotService : Service() {
         val maxBubbleX = (cachedUsableW - estW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
         val bubbleX = (robotCenterX - estW / 2f).roundToInt().coerceIn(edgeMarginPx, maxBubbleX)
 
-        val aboveY = this@FloatingRobotService.layoutParams.y - estH - gapPx
-        val placeAbove = aboveY >= 4
-        val maxBubbleY = (cachedUsableH - estH - 4).coerceAtLeast(4)
-        val bubbleY = if (placeAbove) {
-            aboveY.coerceIn(4, maxBubbleY)
+        val isStreaming = AssistantLiveStatusBus.status.value.isActiveOutsideChat
+        val headTopFraction = if (isStreaming) {
+            ASSISTANT_STREAMING_HEAD_TOP_FRACTION
         } else {
-            (this@FloatingRobotService.layoutParams.y + robotPx + gapPx).coerceIn(4, maxBubbleY)
+            ASSISTANT_VISUAL_HEAD_TOP_FRACTION
+        }
+        val visualHeadTopY = this@FloatingRobotService.layoutParams.y + (robotPx * headTopFraction).roundToInt()
+        val visualBottomY = this@FloatingRobotService.layoutParams.y + (robotPx * ASSISTANT_VISUAL_BOTTOM_FRACTION).roundToInt()
+
+        // 允许头顶气泡探入顶部状态栏区域（负向 Y 坐标），仅触及屏幕物理顶边时才向下翻转
+        val minBubbleTopY = -cachedTopInsetPx + (4 * density).roundToInt()
+        val aboveY = visualHeadTopY - estH - gapPx
+        val placeAbove = aboveY >= minBubbleTopY
+        val maxBubbleY = (cachedUsableH - estH - 4).coerceAtLeast(minBubbleTopY)
+        val bubbleY = if (placeAbove) {
+            aboveY.coerceIn(minBubbleTopY, maxBubbleY)
+        } else {
+            (visualBottomY + gapPx).coerceIn(4, maxBubbleY)
         }
 
         bubbleArrowOnBottom = placeAbove
@@ -758,40 +828,44 @@ class FloatingRobotService : Service() {
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
 
     private fun refreshUsableParentSizeCache() {
-        val (w, h) = computeUsableParentSizePx()
-        cachedUsableW = w
-        cachedUsableH = h
-    }
-
-    private fun computeUsableParentSizePx(): Pair<Int, Int> {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = windowManager.currentWindowMetrics
             val bounds = metrics.bounds
             val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
             )
-            val usableW = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
-            val usableH = (bounds.height() - insets.top - insets.bottom).coerceAtLeast(1)
-            return usableW to usableH
+            cachedFullW = bounds.width().coerceAtLeast(1)
+            cachedFullH = bounds.height().coerceAtLeast(1)
+            cachedTopInsetPx = insets.top
+            cachedBottomInsetPx = insets.bottom
+            cachedUsableW = (bounds.width() - insets.left - insets.right).coerceAtLeast(1)
+            cachedUsableH = (bounds.height() - insets.top - insets.bottom).coerceAtLeast(1)
+            return
         }
         val dm = resources.displayMetrics
         val statusRes = resources.getIdentifier("status_bar_height", "dimen", "android")
         val navRes = resources.getIdentifier("navigation_bar_height", "dimen", "android")
         val top = if (statusRes > 0) resources.getDimensionPixelSize(statusRes) else 0
         val bottom = if (navRes > 0) resources.getDimensionPixelSize(navRes) else 0
-        val usableH = (dm.heightPixels - top - bottom).coerceAtLeast(1)
-        return dm.widthPixels to usableH
+        cachedTopInsetPx = top
+        cachedBottomInsetPx = bottom
+        cachedUsableW = dm.widthPixels.coerceAtLeast(1)
+        cachedUsableH = (dm.heightPixels - top - bottom).coerceAtLeast(1)
+        cachedFullW = dm.widthPixels.coerceAtLeast(1)
+        cachedFullH = dm.heightPixels.coerceAtLeast(1)
     }
 
     private fun currentPhysicsBounds(): FloatingPhysicsBounds {
         val density = resources.displayMetrics.density
         val viewW = (COLLAPSED_SIZE_DP * density).roundToInt()
         val viewH = (COLLAPSED_SIZE_DP * density).roundToInt()
+        val minTopY = (-viewH * ASSISTANT_VISUAL_HEAD_TOP_FRACTION)
+            .coerceAtLeast(-cachedTopInsetPx.toFloat())
         return FloatingPhysicsBounds(
             minX = 0f,
             maxX = (cachedUsableW - viewW).toFloat().coerceAtLeast(0f),
-            minY = 0f,
-            maxY = (cachedUsableH - viewH).toFloat().coerceAtLeast(0f),
+            minY = minTopY,
+            maxY = (cachedUsableH - viewH).toFloat().coerceAtLeast(minTopY),
         )
     }
 
@@ -866,28 +940,55 @@ class FloatingRobotService : Service() {
             .build()
     }
 
-    /** 展开径向菜单：同步扩大窗口并开启外部点击监听 */
+    /** 展开全屏「放风筝」快捷菜单：同步切换全屏窗口、Android 12+ 跨窗口背景模糊并对齐屏幕绝对坐标 */
     private fun openQuickMenu() {
         if (showQuickMenu) return
         cancelIdlePeek()
         cancelPeekAnimation()
 
-        val density = resources.displayMetrics.density
-        val collapsedPx = (COLLAPSED_SIZE_DP * density).roundToInt()
-        val expandedPx = (ASSISTANT_RADIAL_MENU_SIZE_DP * density).roundToInt()
-        val halfDelta = (expandedPx - collapsedPx) / 2
-        val marginPx = (8 * density).roundToInt()
-
         if (isPeekedAtEdge) {
             unpeekFromEdge(animated = false)
         }
+        refreshUsableParentSizeCache()
         collapsedOriginX = layoutParams.x
         collapsedOriginY = layoutParams.y
-        val maxX = (cachedUsableW - expandedPx - marginPx).coerceAtLeast(marginPx)
-        val maxY = (cachedUsableH - expandedPx - marginPx).coerceAtLeast(marginPx)
-        layoutParams.x = (layoutParams.x - halfDelta).coerceIn(marginPx, maxX)
-        layoutParams.y = (layoutParams.y - halfDelta).coerceIn(marginPx, maxY)
-        layoutParams.flags = baseWindowFlags() or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+
+        val screenLoc = IntArray(2)
+        robotView.getLocationOnScreen(screenLoc)
+        menuAnchorScreenOffset = IntOffset(screenLoc[0], screenLoc[1])
+        menuScreenSize = IntSize(cachedFullW, cachedFullH)
+        menuSafeTopPx = cachedTopInsetPx.toFloat()
+        menuSafeBottomPx = cachedBottomInsetPx.toFloat()
+
+        val density = resources.displayMetrics.density
+        var expandedFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+
+        val glassEnabled = AssistantLiveStatusBus.activeSettingsState.value?.isGlassAlphaEnabled != false
+        val crossBlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            glassEnabled &&
+            windowManager.isCrossWindowBlurEnabled
+        if (crossBlurSupported) {
+            expandedFlags = expandedFlags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            layoutParams.blurBehindRadius = (8 * density).roundToInt()
+        }
+        menuWindowBlurActive = crossBlurSupported
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutParams.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutParams.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+
+        layoutParams.x = 0
+        layoutParams.y = 0
+        layoutParams.width = cachedFullW
+        layoutParams.height = cachedFullH
+        layoutParams.flags = expandedFlags
         menuWindowExpanded = true
         showQuickMenu = true
         safeUpdateWindowLayout()
@@ -895,26 +996,38 @@ class FloatingRobotService : Service() {
         updateRenderingPowerState()
     }
 
-    /** 先触发菜单收起动画，等动画归零后由 [finalizeQuickMenuCollapse] 缩回窗口坐标，消除闪跳 */
+    /** 先触发菜单收起动画并卸下背景模糊，等风筝收线归零后由 [finalizeQuickMenuCollapse] 缩回小窗坐标 */
     private fun requestCloseQuickMenu() {
         if (!showQuickMenu) return
         showQuickMenu = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && menuWindowBlurActive) {
+            layoutParams.blurBehindRadius = 0
+            layoutParams.flags = layoutParams.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+            safeUpdateWindowLayout()
+        }
     }
 
     private fun finalizeQuickMenuCollapse() {
         if (!menuWindowExpanded || showQuickMenu) return
-        val density = resources.displayMetrics.density
-        val collapsedPx = (COLLAPSED_SIZE_DP * density).roundToInt()
-        val expandedPx = (ASSISTANT_RADIAL_MENU_SIZE_DP * density).roundToInt()
-        val halfDelta = (expandedPx - collapsedPx) / 2
         val bounds = currentPhysicsBounds()
-        val targetX = collapsedOriginX ?: (layoutParams.x + halfDelta)
-        val targetY = collapsedOriginY ?: (layoutParams.y + halfDelta)
+        val targetX = collapsedOriginX ?: 0
+        val targetY = collapsedOriginY ?: 0
         collapsedOriginX = null
         collapsedOriginY = null
+
+        layoutParams.width = WindowManager.LayoutParams.WRAP_CONTENT
+        layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT
         layoutParams.x = targetX.coerceIn(bounds.minX.roundToInt(), bounds.maxX.roundToInt())
         layoutParams.y = targetY.coerceIn(bounds.minY.roundToInt(), bounds.maxY.roundToInt())
         layoutParams.flags = baseWindowFlags()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            layoutParams.blurBehindRadius = 0
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutParams.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+        }
+        menuWindowBlurActive = false
         menuWindowExpanded = false
         safeUpdateWindowLayout()
         updateBubbleWindowVisibilityAndPosition()
@@ -932,8 +1045,10 @@ class FloatingRobotService : Service() {
             return@OnTouchListener false
         }
 
-        if (menuWindowExpanded && event.actionMasked == MotionEvent.ACTION_DOWN) {
-            cancelIdlePeek()
+        if (menuWindowExpanded) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                cancelIdlePeek()
+            }
             return@OnTouchListener false
         }
 
