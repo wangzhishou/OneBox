@@ -19,6 +19,7 @@
 
 package com.wanbaohe.common.robot
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -308,7 +309,8 @@ fun AnchoredSpeechBubbleOverlay(
     }
 
     // 若头顶气泡探入状态栏时恰好与居中/侧边挖孔重叠，优先横向微移避开挖孔，其次贴合挖孔下沿
-    if (arrowOnBottom) {
+    // getDisplayCutout()/getBoundingRects() 自 API 28 才有；minSdk 26/27 上直接调用会 NoSuchMethodError
+    if (arrowOnBottom && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         val cutoutRects = view.rootWindowInsets?.displayCutout?.boundingRects.orEmpty()
         for (rect in cutoutRects) {
             val overlapsVertically = bubbleY < rect.bottom + 2f && (bubbleY + estimatedH) > rect.top - 2f

@@ -277,6 +277,8 @@ private fun AppShellContent(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // 只模糊导航业务视图；全局 AI / 工具交互宿主(payload 面板、流式输出、确认对话框)必须保持清晰，
+        // 否则长按快捷菜单展开时这些浮层会和底层页面一起被糊掉。
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -286,17 +288,17 @@ private fun AppShellContent(
                 rootComponent = rootComponent,
                 appComponent = appComponent,
             )
+        }
 
-            if (shouldAttachGlobalAIHost) {
-                GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
-            }
+        if (shouldAttachGlobalAIHost) {
+            GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
+        }
 
-            if (shouldAttachGlobalToolInteractionHost) {
-                GlobalToolInteractionHost(
-                    rootComponent = rootComponent,
-                    appComponent = appComponent
-                )
-            }
+        if (shouldAttachGlobalToolInteractionHost) {
+            GlobalToolInteractionHost(
+                rootComponent = rootComponent,
+                appComponent = appComponent
+            )
         }
 
         // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）
