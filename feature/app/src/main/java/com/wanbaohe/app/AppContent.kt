@@ -45,6 +45,7 @@ import com.shifenmiao.common.ui.PrivacyPolicyDialog
 import com.shifenmiao.common.ui.ai.AIModelsPickerBottomSheet
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.DialogBackdropHost
+import com.wanbaohe.core.ui.widget.enhanced.behindCreatePanel
 import com.t8rin.imagetoolbox.core.utils.getString
 import kotlinx.coroutines.launch
 import com.shifenmiao.core.R
@@ -266,29 +267,45 @@ private fun AppShellContent(
         return
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AppNavigationHost(
-            rootComponent = rootComponent,
-            appComponent = appComponent,
-        )
+    var isRobotQuickMenuOpen by remember { mutableStateOf(false) }
+    val isInAppRobotActive = !robotState.disabled && !isSystemFloatingRobotRunning
 
-        if (shouldAttachGlobalAIHost) {
-            GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
+    LaunchedEffect(isInAppRobotActive) {
+        if (!isInAppRobotActive) {
+            isRobotQuickMenuOpen = false
         }
+    }
 
-        if (shouldAttachGlobalToolInteractionHost) {
-            GlobalToolInteractionHost(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .behindCreatePanel(isRobotQuickMenuOpen && isInAppRobotActive)
+        ) {
+            AppNavigationHost(
                 rootComponent = rootComponent,
-                appComponent = appComponent
+                appComponent = appComponent,
             )
+
+            if (shouldAttachGlobalAIHost) {
+                GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
+            }
+
+            if (shouldAttachGlobalToolInteractionHost) {
+                GlobalToolInteractionHost(
+                    rootComponent = rootComponent,
+                    appComponent = appComponent
+                )
+            }
         }
 
         // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）
-        if (!robotState.disabled && !isSystemFloatingRobotRunning) {
+        if (isInAppRobotActive) {
             StreamingRobotController(
                 appComponent = appComponent,
                 robotState = robotState,
-                isViewingAIChat = showAIChatOverlay || isAITabChatScreen
+                isViewingAIChat = showAIChatOverlay || isAITabChatScreen,
+                onQuickMenuOpenChange = { isRobotQuickMenuOpen = it },
             )
         }
 
@@ -606,7 +623,8 @@ private fun SyncAssistantLiveStatus(
 private fun StreamingRobotController(
     appComponent: AppComponent,
     robotState: com.shifenmiao.model.state.RobotState,
-    isViewingAIChat: Boolean
+    isViewingAIChat: Boolean,
+    onQuickMenuOpenChange: (Boolean) -> Unit = {},
 ) {
     val liveStatus by com.wanbaohe.common.robot.AssistantLiveStatusBus.status.collectAsState()
     val isChatActiveOutsideView = liveStatus.isChatActive && !isViewingAIChat
@@ -623,6 +641,7 @@ private fun StreamingRobotController(
         robotState = robotState,
         isOutsideChatView = !isViewingAIChat,
         streamingMessage = if (isChatActiveOutsideView) liveStatus.streamingMessage else null,
+        onQuickMenuOpenChange = onQuickMenuOpenChange,
     )
 }
 

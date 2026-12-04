@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,9 +74,11 @@ import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.storage.AppSharedStorage
-import com.wanbaohe.common.robot.AnchoredRadialQuickMenuOverlay
+import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
+import com.wanbaohe.common.robot.AnchoredKiteQuickMenuOverlay
 import com.wanbaohe.common.robot.AnchoredSpeechBubbleOverlay
 import com.wanbaohe.common.robot.AssistantQuickActionType
+import com.wanbaohe.common.robot.resolveKitesOnLeft
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
@@ -90,6 +93,7 @@ fun FloatingRobotDragController(
     robotState: RobotState,
     isOutsideChatView: Boolean = false,
     streamingMessage: String? = null,
+    onQuickMenuOpenChange: (Boolean) -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -132,9 +136,19 @@ fun FloatingRobotDragController(
     val isStreaming = streamingMessage != null
     val isDraggingOrFlinging = robotState.isDragging || dragState.isFlinging
 
-    LaunchedEffect(isDraggingOrFlinging, isStreaming) {
-        if (isDraggingOrFlinging || isStreaming) {
+    LaunchedEffect(isDraggingOrFlinging, isStreaming, robotState.visible) {
+        if (isDraggingOrFlinging || isStreaming || !robotState.visible) {
             showQuickMenu = false
+        }
+    }
+
+    LaunchedEffect(showQuickMenu, robotState.visible) {
+        onQuickMenuOpenChange(showQuickMenu && robotState.visible)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            onQuickMenuOpenChange(false)
         }
     }
 
@@ -191,9 +205,14 @@ fun FloatingRobotDragController(
         ) {
             if (robotState.isInitialized && robotState.hasComputedInitialPosition) {
                 val animatedOffset = dragState.animatedOffset(disableAnimation = false)
+                val kitesOnLeft = resolveKitesOnLeft(
+                    containerWidth = dragState.containerSize.width,
+                    anchorTopLeftX = animatedOffset.x,
+                    anchorWidth = dragState.robotSize.width,
+                )
 
-                // 1. 统一径向快捷菜单浮层（位于机器人周围，与跨 App 悬浮窗完全一致）
-                AnchoredRadialQuickMenuOverlay(
+                // 1. 「放风筝」漂浮快捷菜单浮层（自动散落屏幕空白处，带 AlertDialog 同款压暗遮罩）
+                AnchoredKiteQuickMenuOverlay(
                     expanded = showQuickMenu,
                     containerSize = dragState.containerSize,
                     safeTopPx = safeTopPx,
@@ -249,6 +268,7 @@ fun FloatingRobotDragController(
                     externalBurstMotion = activeBurstMotion,
                     externalBurstToken = activeBurstToken,
                     isQuickMenuOpen = showQuickMenu,
+                    kitesOnLeft = kitesOnLeft,
                     bubbleTipState = bubbleTipState,
                     onLongPress = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -404,7 +424,8 @@ private class RobotDragState(
 
     private fun dragSafeBounds(): FloatingPhysicsBounds {
         val maxX = (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f)
-        val minY = safeTopPx
+        // 扣除机器人画布顶部的透明留白，允许视觉头顶贴近或微探顶部状态栏区域
+        val minY = (safeTopPx - robotSize.height * ASSISTANT_VISUAL_HEAD_TOP_FRACTION).coerceAtLeast(0f)
         val maxY = (containerSize.height - safeBottomPx - robotSize.height).toFloat().coerceAtLeast(minY)
         return FloatingPhysicsBounds(
             minX = 0f,

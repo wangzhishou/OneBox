@@ -25,6 +25,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.StartOffsetType
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -60,6 +61,7 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.common.robot.AdaptiveSpeechBubble
+import com.wanbaohe.common.robot.kiteHoldingPoseModifier
 import kotlinx.coroutines.delay
 
 private enum class RobotVisualMode {
@@ -88,6 +90,7 @@ fun FloatingRobot(
     externalBurstMotion: RobotMotion? = null,
     externalBurstToken: Int = 0,
     isQuickMenuOpen: Boolean = false,
+    kitesOnLeft: Boolean = true,
     bubbleTipState: BubbleTipState = rememberBubbleTipState(),
     onLongPress: () -> Unit = {},
     avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
@@ -233,6 +236,8 @@ fun FloatingRobot(
             visualMode = visualMode,
             burstMotion = burstMotion ?: patrolMotion,
             patrolOffsetXFraction = patrolOffsetXFraction,
+            isQuickMenuOpen = isQuickMenuOpen,
+            kitesOnLeft = kitesOnLeft,
             isCharging = isCharging,
             isDragging = isDragging,
             dragDirectionX = dragDirectionX,
@@ -258,6 +263,8 @@ private fun RobotBody(
     visualMode: RobotVisualMode,
     burstMotion: RobotMotion?,
     patrolOffsetXFraction: Float,
+    isQuickMenuOpen: Boolean,
+    kitesOnLeft: Boolean,
     isCharging: Boolean,
     isDragging: Boolean,
     dragDirectionX: Float,
@@ -267,6 +274,12 @@ private fun RobotBody(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
 ) {
+    val kitePoseProgress by animateFloatAsState(
+        targetValue = if (isQuickMenuOpen && !isDragging) 1f else 0f,
+        animationSpec = tween(durationMillis = 240),
+        label = "robot_kite_pose_blend",
+    )
+
     val motion = when {
         burstMotion is RobotMotion.Bounced -> burstMotion
         isDragging -> RobotMotion.Walking(
@@ -274,11 +287,34 @@ private fun RobotBody(
             speed = dragSpeed,
             lookY = dragDirectionY,
         )
-        burstMotion != null -> burstMotion
+        burstMotion != null && !isQuickMenuOpen -> burstMotion
         visualMode == RobotVisualMode.Streaming -> RobotMotion.Streaming
-        visualMode == RobotVisualMode.Sleeping -> RobotMotion.Sleeping
+        visualMode == RobotVisualMode.Sleeping && !isQuickMenuOpen -> RobotMotion.Sleeping
         isCharging -> RobotMotion.Charging
         else -> RobotMotion.Idle
+    }
+
+    val combinedPoseModifier: ((RobotPose) -> RobotPose)? = remember(
+        patrolOffsetXFraction,
+        isDragging,
+        kitesOnLeft,
+        kitePoseProgress,
+    ) {
+        val hasPatrol = patrolOffsetXFraction != 0f && !isDragging
+        val hasKitePose = kitePoseProgress > 0.01f
+        if (!hasPatrol && !hasKitePose) {
+            null
+        } else {
+            val kiteMod = if (hasKitePose) kiteHoldingPoseModifier(kitesOnLeft, kitePoseProgress) else null
+            { basePose ->
+                val p1 = if (hasPatrol) {
+                    basePose.copy(offsetXFraction = basePose.offsetXFraction + patrolOffsetXFraction)
+                } else {
+                    basePose
+                }
+                kiteMod?.invoke(p1) ?: p1
+            }
+        }
     }
 
     Box(
@@ -295,11 +331,7 @@ private fun RobotBody(
         ActiveAssistantAvatar(
             motion = motion,
             renderer = avatarRenderer,
-            poseModifier = if (patrolOffsetXFraction != 0f && !isDragging) {
-                { pose -> pose.copy(offsetXFraction = pose.offsetXFraction + patrolOffsetXFraction) }
-            } else {
-                null
-            },
+            poseModifier = combinedPoseModifier,
             modifier = Modifier.fillMaxSize(),
         )
     }
