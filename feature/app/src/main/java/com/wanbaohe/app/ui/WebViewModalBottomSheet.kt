@@ -19,6 +19,8 @@
 
 package com.wanbaohe.app.ui
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -47,7 +49,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -196,34 +197,31 @@ fun WebViewModalBottomSheet(
                         title = {},
                         navigationIcon = {
                             if (webViewState.canGoBack) {
-                                IconButton(onClick = {
+                                GlassIconButton(onClick = {
                                     webViewComponent.goBack()
                                 }) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.webview_go_back),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         },
                         actions = {
                             if (webViewState.canGoForward) {
-                                IconButton(onClick = {
+                                GlassIconButton(onClick = {
                                     webViewComponent.goForward()
                                 }) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineArrowForwardIos,
                                         contentDescription = stringResource(R.string.webview_go_forward),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
-                            IconButton(onClick = { destroyWebView() }) {
+                            GlassIconButton(onClick = { destroyWebView() }) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                     contentDescription = "close",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

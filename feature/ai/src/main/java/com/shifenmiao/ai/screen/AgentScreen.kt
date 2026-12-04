@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +40,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
@@ -103,7 +104,7 @@ fun AgentScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         if (chatUIState.showHistory) {
                             agentComponent.hideHistory()
@@ -115,7 +116,7 @@ fun AgentScreen(
                     Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft, contentDescription = stringResource(R.string.back_button))
                 }
                 if (isAdmin && !chatUIState.showHistory && !isPreview) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             agentComponent.pushAgentToRemote(
                                 onSuccess = {
@@ -130,7 +131,6 @@ fun AgentScreen(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload,
                             contentDescription = getString(R.string.agent_push_to_remote),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -141,13 +141,12 @@ fun AgentScreen(
                 enabled = chatUIState.pageState != PageState.INITIALIZING
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.paddingTooSmall),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (!chatUIState.showHistory && !isPreview) {
                         val canEditAgent = agentState.value.source != Source.REMOTE || isAdmin
                         if (canEditAgent) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = {
                                     agentComponent.prepareEditDraft(onReady = { draftId ->
                                         localUrlNavigator.navigate(
@@ -160,11 +159,10 @@ fun AgentScreen(
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                                     contentDescription = getString(R.string.create_ai_agent_edit),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
-                        IconButton(
+                        GlassIconButton(
                             onClick = {
                                 localUrlNavigator.navigate(
                                     Screen.AIHistoryCenter(
@@ -175,7 +173,6 @@ fun AgentScreen(
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

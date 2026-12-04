@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +68,7 @@ internal fun CodeEditorSaveAction(
     isDirty: Boolean,
     onSave: () -> Unit,
 ) {
-    IconButton(onClick = onSave) {
+    GlassIconButton(onClick = onSave) {
         Icon(
             imageVector = OneBoxIcons.Outlined.LineSave,
             contentDescription = stringResource(R.string.save_file),
@@ -102,7 +102,7 @@ internal fun CodeEditorMoreMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        GlassIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                 contentDescription = stringResource(R.string.open_menu),

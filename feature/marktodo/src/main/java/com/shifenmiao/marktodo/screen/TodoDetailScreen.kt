@@ -19,6 +19,8 @@
 
 package com.shifenmiao.marktodo.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +42,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -122,7 +123,7 @@ fun TodoDetailScreen(
             )
         },
         navigationIcon = {
-            IconButton(onClick = {
+            GlassIconButton(onClick = {
                 if (uiState.isEditing) {
                     component.handleEvent(TodoDetailUiEvent.CancelEdit)
                 } else {
@@ -138,7 +139,7 @@ fun TodoDetailScreen(
         actions = {
             if (uiState.isEditing) {
                 // 编辑模式下右上角显示保存按钮
-                IconButton(onClick = { component.handleEvent(TodoDetailUiEvent.SaveEdit) }) {
+                GlassIconButton(onClick = { component.handleEvent(TodoDetailUiEvent.SaveEdit) }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                         contentDescription = stringResource(R.string.action_confirm)
@@ -146,31 +147,28 @@ fun TodoDetailScreen(
                 }
             } else if (uiState.task != null) {
                 // 查看模式下的操作按钮
-                IconButton(onClick = { component.handleEvent(TodoDetailUiEvent.EnterEditMode) }) {
+                GlassIconButton(onClick = { component.handleEvent(TodoDetailUiEvent.EnterEditMode) }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                         contentDescription = stringResource(R.string.action_edit)
                     )
                 }
-                IconButton(onClick = { component.handleEvent(TodoDetailUiEvent.ToggleStar) }) {
+                GlassIconButton(onClick = { component.handleEvent(TodoDetailUiEvent.ToggleStar) }) {
                     Icon(
                         imageVector = if (uiState.task!!.isStarred) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar else Icons.Outlined.StarBorder,
                         contentDescription = stringResource(R.string.action_star),
-                        tint = if (uiState.task!!.isStarred) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = { component.handleEvent(TodoDetailUiEvent.OpenScheduleHub) }) {
+                GlassIconButton(onClick = { component.handleEvent(TodoDetailUiEvent.OpenScheduleHub) }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEventAvailable,
                         contentDescription = stringResource(R.string.action_open_schedule)
                     )
                 }
-                IconButton(onClick = { component.handleEvent(TodoDetailUiEvent.DeleteTask) }) {
+                GlassIconButton(onClick = { component.handleEvent(TodoDetailUiEvent.DeleteTask) }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.action_delete),
-                        tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
             }

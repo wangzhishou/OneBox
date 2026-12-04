@@ -22,6 +22,8 @@
 
 package com.wanbaohe.imagestacking.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,7 +110,6 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
@@ -283,7 +284,7 @@ fun ImageStackingContent(
         } else {
             {
                 Box {
-                    EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                    GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
                             imageVector = CoreIcons.Outlined.LineMore,
                             contentDescription = stringResource(CoreRes.string.edit),
@@ -429,27 +430,25 @@ fun ImageStackingContent(
                                     .padding(top = 8.dp),
                             ) {
                                 if (component.previewBitmap != null) {
-                                    EnhancedIconButton(
+                                    GlassIconButton(
                                         onClick = { showZoomSheet = true },
                                         modifier = Modifier.size(38.dp),
                                     ) {
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineZoomIn,
                                             contentDescription = stringResource(CoreRes.string.zoom),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier,
                                         )
                                     }
                                 }
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = addImagesImagePicker::pickImage,
                                     modifier = Modifier.size(38.dp),
                                 ) {
                                     Icon(
                                         imageVector = CoreIcons.Outlined.AddPhotoAlt,
                                         contentDescription = stringResource(CoreRes.string.add_image),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
                                 if (stackImages.size >= 2 && component.originalBaseBitmap != null) {
@@ -481,7 +480,7 @@ fun ImageStackingContent(
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineSave,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.width(16.dp),
                                         )
                                     },

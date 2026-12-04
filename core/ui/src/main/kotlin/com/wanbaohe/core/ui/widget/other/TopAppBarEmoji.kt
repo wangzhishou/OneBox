@@ -55,7 +55,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwitchDefaults
@@ -99,6 +98,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.HoldOverlayBlur
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.overlayBackdrop
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
@@ -172,11 +172,10 @@ fun ThemeQuickSettingsButton(
 
     var anchorBounds by remember { mutableStateOf<Rect?>(null) }
     Box(modifier = modifier.onGloballyPositioned { anchorBounds = it.boundsInWindow() }) {
-        IconButton(onClick = { expanded = true }) {
+        GlassIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme,
                 contentDescription = stringResource(R.string.theme_settings_title),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -310,7 +309,8 @@ private fun ThemeMenuFontSizeItem(settingsManager: SettingsManager) {
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
             Text(stringResource(R.string.profile_item_font_size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

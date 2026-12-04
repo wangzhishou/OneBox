@@ -19,10 +19,11 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -73,7 +74,7 @@ fun AITabChatScreen(
         },
         navigationIcon = {
             if (!chatUIState.showHistory) {
-                IconButton(onClick = {
+                GlassIconButton(onClick = {
                     onNavigate(
                         Screen.AIHistoryCenter(
                             initialFilter = when (conversation.entryType) {
@@ -89,12 +90,11 @@ fun AITabChatScreen(
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
                     )
                 }
             } else {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         aiChatComponent.hideHistory()
                     }
@@ -102,20 +102,18 @@ fun AITabChatScreen(
                     Icon(
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.back_button),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
                     )
                 }
             }
         },
         actions = {
-            IconButton(onClick = {
+            GlassIconButton(onClick = {
                 aiChatComponent.changeConversationId(Date().time.toString())
             }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat,
                     contentDescription = stringResource(com.shifenmiao.core.R.string.nav_add),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },

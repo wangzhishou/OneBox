@@ -19,11 +19,12 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -92,11 +93,10 @@ fun AgentDetailScreen(
                     enabled = chatUIState.pageState != PageState.INITIALIZING
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.paddingTooSmall),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (!chatUIState.showHistory) {
-                            IconButton(onClick = {
+                            GlassIconButton(onClick = {
                                 onNavigate(
                                     Screen.AIHistoryCenter(
                                         initialFilter = AIConversationEntryType.AGENT
@@ -106,7 +106,6 @@ fun AgentDetailScreen(
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

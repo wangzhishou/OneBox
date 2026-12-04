@@ -95,6 +95,7 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.glassDense
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -423,7 +424,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             component.activePanel == null &&
             !component.annotationEditor.isActive,
         actions = {
-            EnhancedIconButton(
+            GlassIconButton(
                 onClick = {
                     finishCanvasEditing()
                     component.saveProject()
@@ -432,11 +433,11 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
-                    contentDescription = stringResource(R.string.textcard_save_now)
+                    contentDescription = stringResource(R.string.textcard_save_now),
                 )
             }
             Box {
-                EnhancedIconButton(onClick = { moreMenuExpanded = true }) {
+                GlassIconButton(onClick = { moreMenuExpanded = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = stringResource(R.string.textcard_more_actions),

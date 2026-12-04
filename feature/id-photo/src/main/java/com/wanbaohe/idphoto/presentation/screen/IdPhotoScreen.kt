@@ -19,6 +19,8 @@
 
 package com.wanbaohe.idphoto.presentation.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -103,7 +105,6 @@ import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
@@ -526,7 +527,7 @@ fun IdPhotoScreen(
                                 }
                             }
                             if (component.canCompareOriginal) {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = {
                                         component.setComparingOriginal(!component.isComparingOriginal)
                                     },
@@ -544,16 +545,11 @@ fun IdPhotoScreen(
                                     Icon(
                                         imageVector = CoreIcons.Outlined.LineCompare,
                                         contentDescription = stringResource(R.string.id_photo_compare_original),
-                                        tint = if (component.isComparingOriginal) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
                             }
-                            EnhancedIconButton(
+                            GlassIconButton(
                                 onClick = { showFaceGuide = !showFaceGuide },
                                 modifier = Modifier
                                     .size(38.dp)
@@ -569,23 +565,17 @@ fun IdPhotoScreen(
                                 Icon(
                                     imageVector = CoreIcons.Outlined.LineFace5,
                                     contentDescription = stringResource(R.string.id_photo_face_guide),
-                                    tint = if (showFaceGuide) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier,
                                 )
                             }
-                            EnhancedIconButton(
+                            GlassIconButton(
                                 onClick = { addImageState.pickImage() },
                                 modifier = Modifier.size(38.dp),
                             ) {
                                 Icon(
                                     imageVector = CoreIcons.Outlined.AddPhotoAlt,
                                     contentDescription = stringResource(CoreRes.string.add_image),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier,
                                 )
                             }
                         }
@@ -628,7 +618,7 @@ fun IdPhotoScreen(
                                             Icon(
                                                 imageVector = CoreIcons.Outlined.LineClose,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(16.dp),
+                                                modifier = Modifier,
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
@@ -660,7 +650,7 @@ fun IdPhotoScreen(
                                             Icon(
                                                 imageVector = CoreIcons.Outlined.Check,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(14.dp),
+                                                modifier = Modifier,
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
@@ -678,7 +668,7 @@ fun IdPhotoScreen(
                                             Icon(
                                                 imageVector = CoreIcons.Outlined.LineSave,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.width(16.dp),
                                             )
                                         },

@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -59,6 +60,7 @@ import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.core.ui.widget.buttons.ShowOriginalButton
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.text.marquee
@@ -131,16 +133,19 @@ fun ToneCurvesEditOption(
                     type = EnhancedTopAppBarType.Center,
                     navigationIcon = closeButton,
                     actions = {
-                        EnhancedIconButton(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        GlassIconButton(
                             onClick = {
                                 imageObtainingTrigger = true
                             },
-                            enabled = !showOriginal
+                            enabled = !showOriginal,
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                contentDescription = stringResource(R.string.apply)
+                                contentDescription = stringResource(R.string.apply),
                             )
                         }
                     },

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent
@@ -77,7 +78,7 @@ internal fun RowScope.GifToolsTopAppBarActions(component: GifToolsComponent) {
         enter = fadeIn() + scaleIn() + expandHorizontally(),
         exit = fadeOut() + scaleOut() + shrinkHorizontally()
     ) {
-        EnhancedIconButton(
+        GlassIconButton(
             onClick = component::selectAllConvertedImages
         ) {
             Icon(

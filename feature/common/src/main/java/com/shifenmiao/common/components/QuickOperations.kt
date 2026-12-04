@@ -22,7 +22,6 @@ package com.shifenmiao.common.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,6 +36,7 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.RobotController
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
@@ -52,7 +52,7 @@ fun QuickOperations(
         onDispose { RobotController.clearSearchAnchor() }
     }
 
-    IconButton(
+    GlassIconButton(
         onClick = {
             appComponent.onNavigate(Screen.Search())
         },
@@ -68,14 +68,13 @@ fun QuickOperations(
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
             contentDescription = stringResource(R.string.search),
-            tint = MaterialTheme.colorScheme.onSurface
         )
     }
     // 抽屉开/关走同一套图标：关闭态显示「打开抽屉」(LineDrawerOpen),打开态显示
     // 「关闭抽屉」(LineDrawerClose)。抽屉打开后会被 scrim 盖住,所以抽屉内部
     // 右上角另有一个关闭按钮(DrawerContentWrapper),这里的状态切换是为了
     // 无遮罩/平板布局下仍然对得上。
-    IconButton(onClick = {
+    GlassIconButton(onClick = {
         if (!RateLimiter.isFastClick()) {
             appComponent.toggleDrawer()
         }
@@ -87,7 +86,6 @@ fun QuickOperations(
                 com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerOpen
             },
             contentDescription = stringResource(R.string.open_menu),
-            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }

@@ -19,12 +19,13 @@
 
 package com.wanbaohe.translator.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -83,11 +84,10 @@ fun TranslatorScreen(component: TranslatorComponent) {
         actions = {
             TopAppBarEmoji()
             if (state.currentTab == TranslatorTab.HISTORY && state.history.isNotEmpty()) {
-                IconButton(onClick = { showClearHistory.value = true }) {
+                GlassIconButton(onClick = { showClearHistory.value = true }) {
                     Icon(
                         Icons.Outlined.LineClear,
                         contentDescription = stringResource(R.string.translation_clear_history),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }

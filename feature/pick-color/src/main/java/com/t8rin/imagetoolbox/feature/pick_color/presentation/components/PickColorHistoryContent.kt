@@ -43,6 +43,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,7 +81,7 @@ import com.wanbaohe.core.ui.widget.color_picker.LargeColorBlock
 import com.wanbaohe.core.ui.widget.color_picker.contentColor
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -139,14 +140,16 @@ internal fun PickColorHistoryContent(
         showNavigationBarsPadding = false,
         actions = {
             if (history.isNotEmpty()) {
-                EnhancedIconButton(
+                GlassIconButton(
                     onClick = { showClearDialog = true },
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    showBackground = false,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = stringResource(R.string.clear_color_history)
+                        contentDescription = stringResource(R.string.clear_color_history),
                     )
                 }
             }

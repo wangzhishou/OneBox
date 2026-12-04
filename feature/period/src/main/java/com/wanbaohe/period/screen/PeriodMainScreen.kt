@@ -19,6 +19,8 @@
 
 package com.wanbaohe.period.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -128,11 +130,10 @@ fun PeriodMainScreen(
         ),
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(onClick = component::openAddRecord) {
+            GlassIconButton(onClick = component::openAddRecord) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.period_add),
-                    tint = colors.accent,
                 )
             }
         },

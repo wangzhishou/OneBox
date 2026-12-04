@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -209,11 +211,10 @@ fun CreateAIAgentScreen(
         showNavigationBarsPadding = false,
         actions = {
             // 右上角：新建按钮
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     handleActionWithConfirm(component::resetForNew)
                 },
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add, contentDescription = stringResource(R.string.new_add))
             }

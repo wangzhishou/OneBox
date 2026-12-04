@@ -19,6 +19,8 @@
 
 package com.wanbaohe.ocr.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -38,7 +40,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -155,15 +156,14 @@ fun OnDeviceOcrScreen(
         supportGlassEffect = true,
         actions = {
             if (hasClearHistoryAction) {
-                IconButton(onClick = { showClearHistory = true }) {
+                GlassIconButton(onClick = { showClearHistory = true }) {
                     Icon(
                         Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.ocr_clear_history),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             } else if (hasResultToggleAction) {
-                IconButton(onClick = { showResultSheet = !showResultSheet }) {
+                GlassIconButton(onClick = { showResultSheet = !showResultSheet }) {
                     Icon(
                         imageVector = if (showResultSheet) {
                             Icons.Outlined.LineImagePreview
@@ -174,7 +174,6 @@ fun OnDeviceOcrScreen(
                             if (showResultSheet) R.string.ocr_hide_result_panel
                             else R.string.ocr_show_result_panel
                         ),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }

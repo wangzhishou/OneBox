@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -85,6 +86,7 @@ import com.wanbaohe.core.ui.widget.controls.selection.AlphaSelector
 import com.wanbaohe.core.ui.widget.controls.selection.HelperGridParamsSelector
 import com.wanbaohe.core.ui.widget.controls.selection.MagnifierEnabledSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.modifier.HelperGridParams
@@ -397,16 +399,19 @@ fun DrawEditOption(
                             enter = fadeIn() + scaleIn(),
                             exit = fadeOut() + scaleOut()
                         ) {
-                            EnhancedIconButton(
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            GlassIconButton(
                                 onClick = {
                                     onGetBitmap(stateBitmap)
                                     onDismiss()
-                                }
+                                },
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             ) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                    contentDescription = stringResource(R.string.apply)
+                                    contentDescription = stringResource(R.string.apply),
                                 )
                             }
                         }

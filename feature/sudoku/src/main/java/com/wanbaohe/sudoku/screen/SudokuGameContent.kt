@@ -19,6 +19,8 @@
 
 package com.wanbaohe.sudoku.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +99,7 @@ fun SudokuGameContent(
         title = stringResource(R.string.sudoku_title),
         onGoBack = component::onTabBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = component::onHint,
                 enabled = state.settings.hintEnabled
             ) {
@@ -107,7 +108,7 @@ fun SudokuGameContent(
                     contentDescription = stringResource(R.string.sudoku_hint)
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = component::onUndo,
                 enabled = state.undoDepth > 0
             ) {
@@ -151,7 +152,7 @@ fun SudokuGameContent(
 private fun GameOverflowMenu(component: SudokuComponent) {
     var showMenu by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { showMenu = true }) {
+        GlassIconButton(onClick = { showMenu = true }) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                 contentDescription = stringResource(R.string.sudoku_more)

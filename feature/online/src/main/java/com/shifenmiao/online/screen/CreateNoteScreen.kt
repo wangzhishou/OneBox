@@ -16,6 +16,8 @@
 
 package com.shifenmiao.online.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +31,6 @@ import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -276,30 +277,28 @@ fun CreateNoteScreen(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         onGoBack = onBack,
         supportGlassEffect = true,
         showNavigationBarsPadding = false,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = ::openSaveConfirm,
                 enabled = !uiState.isSaving,
             ) {
                 Icon(
                     imageVector = LineEditorIcons.Save,
                     contentDescription = stringResource(CommonR.string.common_save),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Box {
-                IconButton(onClick = { showMoreMenu = true }) {
+                GlassIconButton(onClick = { showMoreMenu = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 EnhancedDropdownMenu(
@@ -361,7 +360,7 @@ fun CreateNoteScreen(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             },
                         )

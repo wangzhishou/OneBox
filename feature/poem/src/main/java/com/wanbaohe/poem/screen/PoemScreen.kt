@@ -19,6 +19,8 @@
 
 package com.wanbaohe.poem.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,10 +96,9 @@ fun PoemScreen(component: PoemComponent) {
         onGoBack = component.onGoBack,
         actions = {
             // 诗朗诵:合成中转圈 / 播放中显示停止 / 空闲显示喇叭
-            IconButton(
+            GlassIconButton(
                 onClick = component::toggleRecite,
                 enabled = uiState.poem != null,
-                colors = AppTheme.colors.iconButtonColors(),
             ) {
                 when {
                     uiState.isSynthesizingSpeech -> CircularProgressIndicator(
@@ -116,19 +117,17 @@ fun PoemScreen(component: PoemComponent) {
                     )
                 }
             }
-            IconButton(
+            GlassIconButton(
                 onClick = component::createTextCard,
                 enabled = uiState.poem != null,
-                colors = AppTheme.colors.iconButtonColors(),
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
                     contentDescription = stringResource(R.string.poem_make_card),
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = component::navigateToSearch,
-                colors = AppTheme.colors.iconButtonColors(),
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,

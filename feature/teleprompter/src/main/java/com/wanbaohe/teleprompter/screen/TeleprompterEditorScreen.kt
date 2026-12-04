@@ -19,6 +19,8 @@
 
 package com.wanbaohe.teleprompter.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,7 +110,7 @@ fun TeleprompterEditorScreen(
         onGoBack = onBack,
         actions = {
             // 保存按钮
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (component.onSaveScript()) {
                         AppToastHost.showToast(
@@ -121,7 +122,6 @@ fun TeleprompterEditorScreen(
                         )
                     }
                 },
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
@@ -129,20 +129,15 @@ fun TeleprompterEditorScreen(
                 )
             }
 
-            Spacer(Modifier.width(4.dp))
-
             // 播放按钮
-            IconButton(
+            GlassIconButton(
                 onClick = { component.onPlayFromEditor() },
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
                     contentDescription = stringResource(R.string.teleprompter_play),
                 )
             }
-
-            Spacer(Modifier.width(8.dp))
         }
     ) {
         Column(

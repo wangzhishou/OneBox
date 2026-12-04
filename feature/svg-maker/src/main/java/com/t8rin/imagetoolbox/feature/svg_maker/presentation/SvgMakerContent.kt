@@ -24,6 +24,7 @@
  */
 
 package com.t8rin.imagetoolbox.feature.svg_maker.presentation
+import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -54,7 +55,7 @@ import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeSaveLocationSelectionDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.ImageNotPickedWidget
 import com.wanbaohe.core.ui.widget.image.UrisPreview
@@ -117,13 +118,13 @@ fun SvgMakerContent(
                 },
                 enabled = !component.isSaving && component.uris.isNotEmpty()
             )
-            EnhancedIconButton(
+            GlassIconButton(
                 enabled = component.params != SvgParams.Default,
                 onClick = { showResetDialog = true }
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ImageReset,
-                    contentDescription = stringResource(R.string.reset_image)
+                    contentDescription = stringResource(R.string.reset_image),
                 )
             }
         },

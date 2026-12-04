@@ -19,6 +19,8 @@
 
 package com.shifenmiao.marktodo.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
@@ -125,11 +127,10 @@ fun CategoryDetailScreen(
             )
         },
         actions = {
-            IconButton(onClick = { component.handleEvent(CategoryDetailUiEvent.AddTaskClicked) }) {
+            GlassIconButton(onClick = { component.handleEvent(CategoryDetailUiEvent.AddTaskClicked) }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.action_add_task),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

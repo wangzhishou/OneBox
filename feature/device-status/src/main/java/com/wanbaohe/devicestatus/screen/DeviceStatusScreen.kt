@@ -19,6 +19,8 @@
 
 package com.wanbaohe.devicestatus.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +40,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,7 +92,7 @@ fun DeviceStatusScreen(component: DeviceStatusComponent) {
         title = stringResource(CoreR.string.device_status),
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { scope.launch { settingsManager.toggleGroupOptionsByTypes() } },
             ) {
                 Icon(
@@ -104,14 +105,12 @@ fun DeviceStatusScreen(component: DeviceStatusComponent) {
                         if (isGrid) CoreR.string.profile_item_dislay_list
                         else CoreR.string.profile_item_dislay_gird
                     ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = component::refresh) {
+            GlassIconButton(onClick = component::refresh) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSync,
                     contentDescription = stringResource(R.string.status_refresh),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

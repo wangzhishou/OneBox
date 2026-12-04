@@ -19,6 +19,8 @@
 
 package com.wanbaohe.setting.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -351,11 +353,10 @@ fun AIEngineSettingsDetailScreen(
         },
         actions = {
             if (draftEngine?.requestProtocol != AiRequestProtocol.LOCAL_ON_DEVICE) {
-                IconButton(onClick = component::beginAddLocalModel) {
+                GlassIconButton(onClick = component::beginAddLocalModel) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                         contentDescription = stringResource(R.string.ai_engine_add_model),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }

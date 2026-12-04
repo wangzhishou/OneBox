@@ -19,6 +19,8 @@
 
 package com.wanbaohe.householditems.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -117,15 +119,13 @@ fun ItemEditScreen(
         ),
         onGoBack = onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = component::submitItem,
                 enabled = uiState.editorName.isNotBlank(),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.household_save),
-                    tint = if (uiState.editorName.isNotBlank()) MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

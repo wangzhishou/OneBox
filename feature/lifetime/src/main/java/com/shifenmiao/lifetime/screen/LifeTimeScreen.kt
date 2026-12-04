@@ -19,6 +19,8 @@
 
 package com.shifenmiao.lifetime.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -58,7 +60,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -146,9 +147,8 @@ fun LifeTimeScreen(
         title = stringResource(R.string.lifetime_title),
         onGoBack = { component.onGoBack() },
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { component.navigateToSettings() },
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,

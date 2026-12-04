@@ -26,17 +26,16 @@
 package com.wanbaohe.core.ui.widget.buttons
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.t8rin.imagetoolbox.core.resources.R
-import com.wanbaohe.core.ui.theme.outlineVariant
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFrontHand
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 @Composable
 fun PanModeButton(
@@ -45,18 +44,17 @@ fun PanModeButton(
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
-    EnhancedIconButton(
+    GlassIconButton(
         modifier = modifier,
-        containerColor = animateColorAsState(
-            if (selected) MaterialTheme.colorScheme.primaryContainer
-            else Color.Transparent
-        ).value,
-        contentColor = animateColorAsState(
-            if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.onSurface
-        ).value,
-        borderColor = MaterialTheme.colorScheme.outlineVariant(
-            luminance = 0.1f
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.primaryContainer
+                else Color.Unspecified
+            ).value,
+            contentColor = animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurface
+            ).value,
         ),
         onClick = onClick
     ) {

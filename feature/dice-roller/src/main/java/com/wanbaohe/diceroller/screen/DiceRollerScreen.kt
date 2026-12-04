@@ -19,6 +19,8 @@
 
 package com.wanbaohe.diceroller.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -46,7 +48,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.FilledTonalButton
@@ -93,9 +94,8 @@ fun DiceRollerScreen(
         onGoBack = component.onGoBack,
         actions = {
             // 历史记录按钮
-            IconButton(
+            GlassIconButton(
                 onClick = component::toggleHistory,
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,

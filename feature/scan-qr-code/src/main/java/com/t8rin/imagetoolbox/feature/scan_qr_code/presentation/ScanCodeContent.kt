@@ -80,6 +80,7 @@ import com.wanbaohe.core.ui.utils.helper.rememberBarcodeScanner
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.AdaptiveLayoutScreen
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.preferences.PreferenceItemDefaults
 import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
@@ -108,7 +109,7 @@ fun ScanCodeContent(
         actions = {},
         topAppBarPersistentActions = {
             if (latest != null || state.history.isNotEmpty()) {
-                IconButton(onClick = { showClearHistoryDialog.value = true }) {
+                GlassIconButton(onClick = { showClearHistoryDialog.value = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
                         contentDescription = stringResource(R.string.clear_scan_history)

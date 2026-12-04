@@ -40,7 +40,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -116,7 +116,7 @@ fun AIEngineAddEngineAction(
 ) {
     val capabilities = AiEngineConfig.getCapabilities()
     if (capabilities.canAddEngine || LoginUtils.isAdmin()) {
-        IconButton(onClick = {
+        GlassIconButton(onClick = {
             onNavigate(
                 Screen.AISettings(Screen.AISettings.Type.AddEngine(initialProtocol = initialProtocol))
             )

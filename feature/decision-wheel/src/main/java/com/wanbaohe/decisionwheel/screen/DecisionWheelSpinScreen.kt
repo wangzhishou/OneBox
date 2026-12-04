@@ -19,6 +19,8 @@
 
 package com.wanbaohe.decisionwheel.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -55,7 +57,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -232,11 +233,10 @@ fun DecisionWheelSpinScreen(
         title = stringResource(R.string.decision_wheel_title),
         onGoBack = component::goBack,
         actions = {
-            IconButton(onClick = component::openWheelList) {
+            GlassIconButton(onClick = component::openWheelList) {
                 Icon(
                     imageVector = Icons.Outlined.LineChangeCircle,
                     contentDescription = stringResource(R.string.switch_wheel),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

@@ -25,6 +25,8 @@
 
 package com.t8rin.imagetoolbox.feature.media_picker.presentation.components
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,7 +102,6 @@ import com.wanbaohe.core.ui.theme.takeColorFromScheme
 import com.wanbaohe.core.ui.utils.helper.PredictiveBackObserver
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.core.ui.widget.buttons.MediaCheckBox
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarDefaults
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -364,13 +365,12 @@ internal fun MediaImagePager(
                         },
                         navigationIcon = {
                             AnimatedVisibility(media.isNotEmpty()) {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = onDismiss
                                 ) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit),
-                                        tint = White
                                     )
                                 }
                             }

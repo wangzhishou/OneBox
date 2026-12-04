@@ -21,6 +21,7 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
@@ -28,8 +29,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -41,6 +44,12 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 [IconButton]（标准变体，无填充）—— 参数与 M3 对齐。
+ *
+ * 外层保留 M3 标准 `48dp` 最小触控热区（[minimumInteractiveComponentSize]），
+ * 内部由底层 [IconButton] 渲染 `40dp` 圆形玻璃容器：
+ * - 在 `TopAppBar` 中相邻两个按钮自然形成 `8dp` 圆形视觉间距；
+ * - 靠边按钮的圆形边缘距屏幕 `8dp`（`4dp` 顶栏内边距 + `4dp` 热区留白），`24dp` 图标本体距边缘 `16dp`。
+ *
  * [showBackground] 为 false 时始终使用透明背景。
  */
 @Composable
@@ -48,14 +57,21 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
+    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    ),
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Thin,
     showBackground: Boolean = true,
     glassBorderWidth: Dp = 0.9.dp,
+    shape: Shape = ThemeCorners(50),
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
+        MaterialTheme.colorScheme.surfaceContainer,
+    )
 
     if (!settingsState.isGlassAlphaEnabled || !showBackground) {
         IconButton(
@@ -64,7 +80,7 @@ fun GlassIconButton(
             enabled = enabled,
             colors = colors.copy(
                 containerColor = if (showBackground) {
-                    flatGlassContainerColor(color = colors.containerColor(enabled = enabled))
+                    flatGlassContainerColor(color = resolvedContainerColor)
                 } else {
                     Color.Transparent
                 },
@@ -83,36 +99,39 @@ fun GlassIconButton(
     @Suppress("NAME_SHADOWING")
     val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContentColor = colors.contentColor(enabled = enabled)
-    val glassColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
-        MaterialTheme.colorScheme.surface,
-    )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        IconButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
-                shape = ThemeCorners(50),
-                color = glassColor,
-                borderWidth = glassBorderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            IconButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
+                    shape = shape,
+                    color = resolvedContainerColor,
+                    borderWidth = glassBorderWidth,
+                    enabled = enabled,
+                ),
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = colors.contentColor(enabled = false),
-            ),
-            interactionSource = interactionSource,
-            content = content,
-        )
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = colors.contentColor(enabled = false),
+                ),
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 
 /**
  * 毛玻璃风格 [FilledIconButton]（实心填充）—— 参数与 M3 对齐。
+ * 外层保留 M3 标准 `48dp` 最小触控热区，内层绘制 `40dp` 玻璃容器。
  */
 @Composable
 fun GlassFilledIconButton(
@@ -155,33 +174,39 @@ fun GlassFilledIconButton(
         MaterialTheme.colorScheme.primaryContainer,
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        FilledIconButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.10f).coerceAtMost(1f),
-                shape = shape,
-                color = glassColor,
-                borderWidth = glassBorderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            FilledIconButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = (style.backgroundAlpha + 0.10f).coerceAtMost(1f),
+                    shape = shape,
+                    color = glassColor,
+                    borderWidth = glassBorderWidth,
+                    enabled = enabled,
+                ),
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = colors.contentColor(enabled = false),
-            ),
-            interactionSource = interactionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = colors.contentColor(enabled = false),
+                ),
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 
 /**
  * 毛玻璃风格 [OutlinedIconButton]（描边变体）—— 参数与 M3 对齐。
+ * 外层保留 M3 标准 `48dp` 最小触控热区，内层绘制 `40dp` 玻璃容器。
  */
 @Composable
 fun GlassOutlinedIconButton(
@@ -224,29 +249,34 @@ fun GlassOutlinedIconButton(
         Color.Transparent,
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        OutlinedIconButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.03f).coerceAtMost(1f),
-                shape = shape,
-                color = glassColor,
-                borderWidth = glassBorderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            OutlinedIconButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = (style.backgroundAlpha + 0.03f).coerceAtMost(1f),
+                    shape = shape,
+                    color = glassColor,
+                    borderWidth = glassBorderWidth,
+                    enabled = enabled,
+                ),
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = IconButtonDefaults.outlinedIconButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = colors.contentColor(enabled = false),
-            ),
-            border = null,
-            interactionSource = interactionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = IconButtonDefaults.outlinedIconButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = colors.contentColor(enabled = false),
+                ),
+                border = null,
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 

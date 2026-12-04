@@ -19,9 +19,10 @@
 
 package com.wanbaohe.speedtest.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -75,9 +76,8 @@ fun SpeedTestScreen(component: SpeedTestComponent) {
         title = stringResource(R.string.speed_test_screen_title),
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { showConfigSheet = true },
-                colors = AppTheme.colors.iconButtonColors()
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,

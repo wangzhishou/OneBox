@@ -19,6 +19,8 @@
 
 package com.wanbaohe.setting.prompt.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -126,7 +128,7 @@ fun SystemPromptDetailScreen(
             supportGlassEffect = false,
             actions = {
                 if (isDirty) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             scope.launch {
                                 val content = editorState.exportMarkdown()
@@ -146,7 +148,6 @@ fun SystemPromptDetailScreen(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                             contentDescription = stringResource(R.string.done_button),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -189,13 +190,12 @@ fun SystemPromptDetailScreen(
             scrollBehavior = scrollBehavior,
             showNavigationBarsPadding = true,
             actions = {
-                IconButton(
+                GlassIconButton(
                     onClick = { showVipDialog = true }
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                         contentDescription = stringResource(R.string.edit_prompt),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

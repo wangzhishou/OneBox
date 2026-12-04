@@ -41,7 +41,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,12 +105,11 @@ fun NewGameDropMenu(
         } else if (label != null) {
             TextButton(onClick = { expanded = !expanded }, colors = accentTextButtonColors()) { Text(label) }
         } else {
-            IconButton(onClick = { expanded = !expanded }) {
+            GlassIconButton(onClick = { expanded = !expanded }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.xiangqi_more_play_modes),
                     modifier = Modifier.rotate(rotation),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

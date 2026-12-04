@@ -40,7 +40,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -211,7 +211,7 @@ private fun CameraToggleAction(
     isEnabled: Boolean,
     onToggle: () -> Unit
 ) {
-    IconButton(onClick = onToggle) {
+    GlassIconButton(onClick = onToggle) {
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraAlt,
             contentDescription = stringResource(CoreR.string.camera_background),

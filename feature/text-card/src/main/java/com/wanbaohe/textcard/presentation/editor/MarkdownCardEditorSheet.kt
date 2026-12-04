@@ -16,6 +16,8 @@
 
 package com.wanbaohe.textcard.presentation.editor
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -45,7 +47,6 @@ import com.shifenmiao.common.editor.rememberNativeMarkdownEditorState
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.icons.LineEditorIcons
 import com.wanbaohe.richtext.editor.markdown.MarkdownRawBlockKind
 import com.wanbaohe.textcard.R
@@ -106,22 +107,21 @@ internal fun MarkdownCardEditorSheet(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
                 onGoBack = { commitAndDismiss() },
                 supportGlassEffect = true,
                 isBackHandler = false,
                 showNavigationBarsPadding = false,
                 actions = {
-                    EnhancedIconButton(
+                    GlassIconButton(
                         onClick = { commitAndDismiss() },
                     ) {
                         Icon(
                             imageVector = LineEditorIcons.Check,
                             contentDescription = stringResource(R.string.textcard_draw_done),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                 },

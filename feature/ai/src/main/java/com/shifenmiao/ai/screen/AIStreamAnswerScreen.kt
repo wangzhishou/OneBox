@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -45,7 +47,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,16 +126,15 @@ fun AIStreamAnswerScreen(
             }
         },
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { runWithInterruptConfirm { component.retry() } }
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                     contentDescription = stringResource(R.string.ai_stream_answer_regenerate),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     // 跳历史不中断生成（组件在返回栈中继续跑），只需提示
                     runWithInterruptConfirm {
@@ -149,7 +149,6 @@ fun AIStreamAnswerScreen(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                     contentDescription = stringResource(R.string.history),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },

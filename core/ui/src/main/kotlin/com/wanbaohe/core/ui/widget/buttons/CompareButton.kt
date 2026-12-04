@@ -35,7 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.t8rin.imagetoolbox.core.resources.R
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompare
 
 @Composable
@@ -48,7 +48,7 @@ fun CompareButton(
         enter = fadeIn() + scaleIn(),
         exit = fadeOut() + scaleOut()
     ) {
-        EnhancedIconButton(
+        GlassIconButton(
             onClick = onClick
         ) {
             Icon(

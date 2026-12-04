@@ -24,6 +24,7 @@
  */
 
 package com.t8rin.imagetoolbox.feature.resize_convert.presentation
+import androidx.compose.material3.MaterialTheme
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
@@ -80,7 +81,7 @@ import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
@@ -205,13 +206,13 @@ fun ResizeAndConvertContent(
                 onNavigate = component.onNavigate
             )
 
-            EnhancedIconButton(
+            GlassIconButton(
                 enabled = component.bitmap != null,
                 onClick = { showResetDialog = true }
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ImageReset,
-                    contentDescription = stringResource(R.string.reset_image)
+                    contentDescription = stringResource(R.string.reset_image),
                 )
             }
             if (component.bitmap != null) {
@@ -222,13 +223,13 @@ fun ResizeAndConvertContent(
                     }
                 )
             } else {
-                EnhancedIconButton(
+                GlassIconButton(
                     enabled = false,
                     onClick = {}
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-                        contentDescription = stringResource(R.string.original)
+                        contentDescription = stringResource(R.string.original),
                     )
                 }
             }

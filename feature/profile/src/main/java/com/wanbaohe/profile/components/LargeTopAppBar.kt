@@ -51,6 +51,7 @@ import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -76,11 +77,10 @@ fun InvitationCodeAction(
     }
     // 展开态: 图标+文字标签(与消息中心入口风格统一); 折叠态: 纯图标按钮
     if (compact) {
-        IconButton(onClick = onClick) {
+        GlassIconButton(onClick = onClick) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
                 contentDescription = stringResource(R.string.profile_user_info_invitation_code),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     } else {
@@ -91,7 +91,7 @@ fun InvitationCodeAction(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = stringResource(R.string.profile_user_info_invitation_code),

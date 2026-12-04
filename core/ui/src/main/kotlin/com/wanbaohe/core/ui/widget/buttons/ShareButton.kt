@@ -51,7 +51,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.MiniEdit
 import com.t8rin.imagetoolbox.core.resources.icons.Share
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.enhancedVerticalScroll
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
@@ -72,7 +72,7 @@ fun ShareButton(
     var showSelectionDialog by rememberSaveable {
         mutableStateOf(false)
     }
-    EnhancedIconButton(
+    GlassIconButton(
         onClick = {
             if (onCopy != null || onEdit != null) {
                 showSelectionDialog = true

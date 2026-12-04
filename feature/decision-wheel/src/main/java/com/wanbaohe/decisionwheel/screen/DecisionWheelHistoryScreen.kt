@@ -19,6 +19,8 @@
 
 package com.wanbaohe.decisionwheel.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -40,7 +42,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
@@ -99,11 +100,10 @@ fun DecisionWheelHistoryScreen(
         onGoBack = router::onTabBack,
         actions = {
             if (history.isNotEmpty()) {
-                IconButton(onClick = { showClearConfirm.value = true }) {
+                GlassIconButton(onClick = { showClearConfirm.value = true }) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.clear_history),
-                        tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
             }

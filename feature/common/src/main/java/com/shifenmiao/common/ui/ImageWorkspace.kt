@@ -19,6 +19,8 @@
 
 package com.shifenmiao.common.ui
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -614,7 +616,7 @@ fun ImageWorkspace(
                                                 targetValue = if (state.isPanelExpanded) 0f else 180f,
                                                 label = "panelArrowRotation",
                                             )
-                                            IconButton(
+                                            GlassIconButton(
                                                 onClick = { state.togglePanel() },
                                                 modifier = Modifier.size(32.dp),
                                             ) {
@@ -626,7 +628,6 @@ fun ImageWorkspace(
                                                         stringResource(R.string.common_expand)
                                                     },
                                                     modifier = Modifier.rotate(arrowRotation),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
                                             }
 

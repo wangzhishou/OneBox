@@ -25,6 +25,8 @@
 
 package com.t8rin.imagetoolbox.feature.compare.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -108,7 +110,6 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
@@ -318,30 +319,28 @@ fun CompareContent(
                                     .align(Alignment.TopCenter)
                                     .padding(top = 8.dp),
                             ) {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = component::swap,
                                     modifier = Modifier.size(38.dp),
                                 ) {
                                     Icon(
                                         imageVector = CoreIcons.Outlined.LineSwapHoriz,
                                         contentDescription = stringResource(CompareR.string.swap_images),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = component::rotate,
                                     modifier = Modifier.size(38.dp),
                                 ) {
                                     Icon(
                                         imageVector = CoreIcons.Outlined.LineRotateRight,
                                         contentDescription = stringResource(CompareR.string.rotate_images),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
                                 if (component.compareType != CompareType.PixelByPixel) {
-                                    EnhancedIconButton(
+                                    GlassIconButton(
                                         onClick = { isLabelsEnabled = !isLabelsEnabled },
                                         modifier = Modifier
                                             .size(38.dp)
@@ -357,24 +356,18 @@ fun CompareContent(
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineLabel,
                                             contentDescription = stringResource(CompareR.string.toggle_image_labels),
-                                            tint = if (isLabelsEnabled) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier,
                                         )
                                     }
                                 }
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = { immersiveModeState.enterImmersive() },
                                     modifier = Modifier.size(38.dp),
                                 ) {
                                     Icon(
                                         imageVector = CoreIcons.Outlined.Fullscreen,
                                         contentDescription = stringResource(CompareR.string.compare_immersive),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
                             }

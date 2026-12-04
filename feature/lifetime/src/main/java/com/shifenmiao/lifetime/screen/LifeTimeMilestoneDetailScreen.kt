@@ -19,6 +19,8 @@
 
 package com.shifenmiao.lifetime.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,18 +107,16 @@ fun LifeTimeMilestoneDetailScreen(
         title = milestone?.name ?: stringResource(R.string.lifetime_edit_milestone),
         onGoBack = { component.onGoBack() },
         actions = {
-            IconButton(onClick = { component.editMilestone() }) {
+            GlassIconButton(onClick = { component.editMilestone() }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                     contentDescription = stringResource(CoreR.string.edit),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { showDeleteConfirm = true }) {
+            GlassIconButton(onClick = { showDeleteConfirm = true }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                     contentDescription = stringResource(R.string.lifetime_delete),
-                    tint = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
         }

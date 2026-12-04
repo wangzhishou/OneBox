@@ -23,14 +23,17 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -85,29 +88,34 @@ fun GlassTonalIconButton(
         label = "GlassTonalIconButtonBackgroundAlpha",
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        FilledTonalIconButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = animatedBackgroundAlpha,
-                shape = shape,
-                color = containerColor.takeIfSpecifiedOrElse(colors.contentColor(enabled = true)),
-                borderWidth = glassBorderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            FilledTonalIconButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = animatedBackgroundAlpha,
+                    shape = shape,
+                    color = containerColor.takeIfSpecifiedOrElse(colors.contentColor(enabled = true)),
+                    borderWidth = glassBorderWidth,
+                    enabled = enabled,
+                    showInnerHighlight = true,
+                ),
                 enabled = enabled,
-                showInnerHighlight = true,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = contentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = disabledContentColor,
-            ),
-            interactionSource = resolvedInteractionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = contentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledContentColor,
+                ),
+                interactionSource = resolvedInteractionSource,
+                content = content,
+            )
+        }
     }
 }
 

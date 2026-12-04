@@ -71,6 +71,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.media.R
@@ -454,14 +455,14 @@ private fun TopBarActions(
     onStopPlayback: () -> Unit,
 ) {
     if (state.tab == MediaTab.LIBRARY) {
-        IconButton(onClick = onAddFile) {
+        GlassIconButton(onClick = onAddFile) {
             Icon(
                 imageVector = MediaAddIcon,
                 contentDescription = stringResource(R.string.media_add_file),
             )
         }
     } else {
-        IconButton(onClick = onShare, enabled = state.current != null) {
+        GlassIconButton(onClick = onShare, enabled = state.current != null) {
             Icon(
                 imageVector = MediaShareIcon,
                 contentDescription = stringResource(R.string.media_share),
@@ -471,7 +472,7 @@ private fun TopBarActions(
 
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        GlassIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = MediaMoreIcon,
                 contentDescription = stringResource(R.string.media_more),

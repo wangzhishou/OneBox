@@ -19,6 +19,8 @@
 
 package com.wanbaohe.period.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +41,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -95,11 +96,10 @@ fun PeriodEditorScreen(
         ),
         onGoBack = component.onGoBack,
         actions = {
-            IconButton(onClick = component::save) {
+            GlassIconButton(onClick = component::save) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.period_save),
-                    tint = colors.accent,
                 )
             }
         },

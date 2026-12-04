@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,7 +42,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.rememberSelectionState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -163,11 +164,10 @@ fun AIChatScreen(
                     enabled = chatUIState.pageState != PageState.INITIALIZING
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.paddingTooSmall),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (!chatUIState.showHistory) {
-                            IconButton(onClick = {
+                            GlassIconButton(onClick = {
                                 onNavigate(
                                     Screen.AIHistoryCenter(
                                         initialFilter = when (conversation.entryType) {
@@ -183,18 +183,16 @@ fun AIChatScreen(
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                                     contentDescription = stringResource(R.string.history),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             aiChatComponent.changeConversationId(Date().time.toString())
                         }) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat,
                                 contentDescription = stringResource(R.string.nav_add),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

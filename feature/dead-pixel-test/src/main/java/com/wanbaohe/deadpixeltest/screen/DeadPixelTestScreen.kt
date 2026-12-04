@@ -19,6 +19,8 @@
 
 package com.wanbaohe.deadpixeltest.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -108,9 +110,8 @@ fun DeadPixelTestScreen(component: DeadPixelTestComponent) {
             onGoBack = component.onGoBack,
             actions = {
                 // 网格开关
-                IconButton(
+                GlassIconButton(
                     onClick = component::toggleGrid,
-                    colors = AppTheme.colors.iconButtonColors()
                 ) {
                     Icon(
                         imageVector = if (state.showGrid) Icons.Outlined.LineGridOff else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGridOn,
@@ -120,9 +121,8 @@ fun DeadPixelTestScreen(component: DeadPixelTestComponent) {
                     )
                 }
                 // 自动轮播开关
-                IconButton(
+                GlassIconButton(
                     onClick = component::toggleAutoPlay,
-                    colors = AppTheme.colors.iconButtonColors()
                 ) {
                     Icon(
                         imageVector = if (state.isAutoPlaying) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
@@ -132,9 +132,8 @@ fun DeadPixelTestScreen(component: DeadPixelTestComponent) {
                     )
                 }
                 // 全屏开关
-                IconButton(
+                GlassIconButton(
                     onClick = component::toggleFullScreen,
-                    colors = AppTheme.colors.iconButtonColors()
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Fullscreen,

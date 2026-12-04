@@ -19,6 +19,8 @@
 
 package com.wanbaohe.decisionwheel.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -109,15 +111,13 @@ fun DecisionWheelEditorScreen(
         title = stringResource(R.string.edit_wheel),
         onGoBack = component::goBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = component::save,
                 enabled = uiState.canSave
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineSave,
                     contentDescription = stringResource(R.string.save),
-                    tint = if (uiState.canSave) MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

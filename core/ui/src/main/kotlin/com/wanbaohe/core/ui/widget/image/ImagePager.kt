@@ -25,6 +25,8 @@
 
 package com.wanbaohe.core.ui.widget.image
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -102,7 +104,6 @@ import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.utils.helper.PredictiveBackObserver
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarDefaults
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -348,7 +349,7 @@ fun ImagePager(
                                 exit = fadeOut() + scaleOut()
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    EnhancedIconButton(
+                                    GlassIconButton(
                                         onClick = {
                                             selectedUri?.let { onShare(it) }
                                         }
@@ -356,10 +357,9 @@ fun ImagePager(
                                         Icon(
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
                                             contentDescription = stringResource(R.string.share),
-                                            tint = White
                                         )
                                     }
-                                    EnhancedIconButton(
+                                    GlassIconButton(
                                         onClick = {
                                             wantToEdit = true
                                         }
@@ -367,7 +367,6 @@ fun ImagePager(
                                         Icon(
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.EditAlt,
                                             contentDescription = stringResource(R.string.edit),
-                                            tint = White
                                         )
                                     }
                                 }
@@ -375,7 +374,7 @@ fun ImagePager(
                         },
                         navigationIcon = {
                             AnimatedVisibility(!uris.isNullOrEmpty()) {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = {
                                         onDismiss()
                                         onUriSelected(null)
@@ -384,7 +383,6 @@ fun ImagePager(
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                                         contentDescription = stringResource(R.string.exit),
-                                        tint = White
                                     )
                                 }
                             }

@@ -19,6 +19,8 @@
 
 package com.shifenmiao.lifetime.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,18 +89,16 @@ fun LifeTimeCountdownDetailScreen(
             ?: stringResource(R.string.lifetime_countdown_detail_title),
         onGoBack = { component.onGoBack() },
         actions = {
-            IconButton(onClick = { component.editCountdown() }) {
+            GlassIconButton(onClick = { component.editCountdown() }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                     contentDescription = stringResource(CoreR.string.edit),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { showDeleteConfirm = true }) {
+            GlassIconButton(onClick = { showDeleteConfirm = true }) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                     contentDescription = stringResource(R.string.lifetime_delete),
-                    tint = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
         }

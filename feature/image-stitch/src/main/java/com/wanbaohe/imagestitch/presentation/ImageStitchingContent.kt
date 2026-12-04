@@ -25,6 +25,8 @@
 
 package com.wanbaohe.imagestitch.presentation
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -110,7 +112,6 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.export.ImageExportSection
@@ -284,7 +285,7 @@ fun ImageStitchingContent(
         } else {
             {
                 Box {
-                    EnhancedIconButton(onClick = { showMoreMenu = true }) {
+                    GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
                             imageVector = CoreIcons.Outlined.LineMore,
                             contentDescription = stringResource(CoreRes.string.edit),
@@ -402,8 +403,8 @@ fun ImageStitchingContent(
                                     Icon(
                                         imageVector = CoreIcons.Outlined.LineMagic,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier,
                                     )
                                     Text(
                                         text = stringResource(StitchR.string.stitch_dedup_banner),
@@ -416,11 +417,11 @@ fun ImageStitchingContent(
                                         selectedColor = MaterialTheme.colorScheme.primaryContainer,
                                         label = { Text(stringResource(StitchR.string.stitch_dedup_banner_action)) },
                                     )
-                                    EnhancedIconButton(onClick = component::dismissDedupBanner) {
+                                    GlassIconButton(onClick = component::dismissDedupBanner) {
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineClose,
                                             contentDescription = stringResource(CoreRes.string.close),
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier,
                                         )
                                     }
                                 }
@@ -490,27 +491,25 @@ fun ImageStitchingContent(
                                     .padding(top = 8.dp),
                             ) {
                                 if (component.previewBitmap != null) {
-                                    EnhancedIconButton(
+                                    GlassIconButton(
                                         onClick = { showZoomSheet = true },
                                         modifier = Modifier.size(38.dp),
                                     ) {
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineZoomIn,
                                             contentDescription = stringResource(CoreRes.string.zoom),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier,
                                         )
                                     }
                                 }
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = addImagesImagePicker::pickImage,
                                     modifier = Modifier.size(38.dp),
                                 ) {
                                     Icon(
                                         imageVector = CoreIcons.Outlined.AddPhotoAlt,
                                         contentDescription = stringResource(CoreRes.string.add_image),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = Modifier,
                                     )
                                 }
                             }
@@ -535,7 +534,7 @@ fun ImageStitchingContent(
                                         Icon(
                                             imageVector = CoreIcons.Outlined.LineSave,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.width(16.dp),
                                         )
                                     },

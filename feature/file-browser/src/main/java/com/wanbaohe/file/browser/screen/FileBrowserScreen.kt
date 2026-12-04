@@ -19,6 +19,8 @@
 
 package com.wanbaohe.file.browser.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -299,7 +301,7 @@ fun FileBrowserScreen(
             }
         },
         navigationIcon = {
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
                         fileBrowserComponent.exitSelectionMode()
@@ -319,13 +321,13 @@ fun FileBrowserScreen(
         },
         actions = {
             if (selectionMode != FileBrowserComponent.SelectionMode.NONE) {
-                IconButton(onClick = fileBrowserComponent::selectAll) {
+                GlassIconButton(onClick = fileBrowserComponent::selectAll) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.SelectAll,
                         contentDescription = stringResource(R.string.cd_select_all)
                     )
                 }
-                IconButton(onClick = fileBrowserComponent::exitSelectionMode) {
+                GlassIconButton(onClick = fileBrowserComponent::exitSelectionMode) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.cd_exit_selection)
@@ -335,16 +337,15 @@ fun FileBrowserScreen(
             }
 
             if (navDestination == FileBrowserComponent.NavDestination.RECENTS) {
-                IconButton(onClick = { showClearRecentsDialog.value = true }) {
+                GlassIconButton(onClick = { showClearRecentsDialog.value = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                         contentDescription = stringResource(R.string.cd_clear_recents),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (isSearchMode.value) {
                         isSearchMode.value = false
@@ -364,11 +365,10 @@ fun FileBrowserScreen(
 
             var showMoreMenu by remember { mutableStateOf(false) }
             Box {
-                IconButton(onClick = { showMoreMenu = true }) {
+                GlassIconButton(onClick = { showMoreMenu = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = stringResource(com.shifenmiao.core.R.string.open_menu),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 EnhancedDropdownMenu(

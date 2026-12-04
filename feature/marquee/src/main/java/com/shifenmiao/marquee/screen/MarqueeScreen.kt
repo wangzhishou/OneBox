@@ -19,6 +19,8 @@
 
 package com.shifenmiao.marquee.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,13 +121,12 @@ fun MarqueeScreen(
         title = stringResource(id = R.string.marquee),
         onGoBack = onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = { launchPreview() }
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
                     contentDescription = stringResource(id = R.string.marquee_preview),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },

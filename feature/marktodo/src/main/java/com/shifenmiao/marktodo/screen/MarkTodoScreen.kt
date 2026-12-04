@@ -91,6 +91,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSearchTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
@@ -398,11 +399,10 @@ private fun MarkTodoScreenActions(
     onAddTask: () -> Unit,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isReorderMode) {
-            IconButton(onClick = onExitReorder) {
+            GlassIconButton(onClick = onExitReorder) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.cd_edit_mode_done),
@@ -413,7 +413,7 @@ private fun MarkTodoScreenActions(
         }
         // 网格 / 列表切换常驻顶栏：以前它藏在筛选条里，列表短（<8 条）时整条筛选条不显示，按钮就找不到了
         if (showViewMode) {
-            IconButton(onClick = onToggleViewMode) {
+            GlassIconButton(onClick = onToggleViewMode) {
                 Icon(
                     imageVector = if (isGridView) {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList
@@ -427,15 +427,13 @@ private fun MarkTodoScreenActions(
                             R.string.cd_switch_to_grid_view
                         }
                     ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        IconButton(onClick = onAddTask) {
+        GlassIconButton(onClick = onAddTask) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                 contentDescription = stringResource(R.string.action_add_task),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

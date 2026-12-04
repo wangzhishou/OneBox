@@ -19,6 +19,8 @@
 
 package com.wanbaohe.markdown.edit.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -34,7 +36,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -203,9 +204,9 @@ fun MarkdownEditorScreen(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         onGoBack = {
             handleActionWithConfirm { component.onGoBack() }
@@ -213,7 +214,7 @@ fun MarkdownEditorScreen(
         supportGlassEffect = true,
         actions = {
             // 保存按钮（独立显示，方便快捷操作）
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     scope.launch {
                         val content = editorState.exportMarkdown()
@@ -244,13 +245,12 @@ fun MarkdownEditorScreen(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                     contentDescription = stringResource(R.string.save_file),
-                    tint = if (uiState.isDirty) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                 )
             }
 
             // 更多菜单
             Box {
-                IconButton(onClick = { showMenu = true }) {
+                GlassIconButton(onClick = { showMenu = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = stringResource(R.string.open_menu)
@@ -414,7 +414,7 @@ fun MarkdownEditorScreen(
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         )

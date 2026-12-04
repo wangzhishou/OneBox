@@ -19,6 +19,8 @@
 
 package com.wanbaohe.blessingwall.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -50,7 +52,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -179,9 +180,8 @@ private fun BlessingWallGridHome(
         title = stringResource(R.string.blessing_wall_title),
         onGoBack = onGoBack,
         actions = {
-            IconButton(
+            GlassIconButton(
                 onClick = onNavigateToRecord,
-                colors = AppTheme.colors.iconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineHistory,
@@ -588,16 +588,15 @@ private fun BlessingWallImmersiveDetail(
                         imageVector = Icons.Outlined.LineVisibility,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(10.dp).size(18.dp),
+                        modifier = Modifier.padding(10.dp),
                     )
                 }
             }
         },
         actions = {
             if (!readOnly) {
-                IconButton(
+                GlassIconButton(
                     onClick = onToggleSound,
-                    colors = AppTheme.colors.iconButtonColors(),
                 ) {
                     Icon(
                         imageVector = if (soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
@@ -607,18 +606,16 @@ private fun BlessingWallImmersiveDetail(
                         ),
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = { immersiveModeState.toggle() },
-                    colors = AppTheme.colors.iconButtonColors(),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineVisibility,
                         contentDescription = null,
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = onNavigateToRecord,
-                    colors = AppTheme.colors.iconButtonColors(),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineHistory,
@@ -626,9 +623,8 @@ private fun BlessingWallImmersiveDetail(
                     )
                 }
             }
-            IconButton(
+            GlassIconButton(
                 onClick = { isSharePreviewVisible = true },
-                colors = AppTheme.colors.iconButtonColors(),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineShare,

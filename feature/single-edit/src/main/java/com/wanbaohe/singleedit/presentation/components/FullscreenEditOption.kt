@@ -82,6 +82,7 @@ import com.wanbaohe.core.ui.widget.dialogs.ExitBackHandler
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBottomSheetDefaults
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.clearFocusOnTap
 import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.modifier.drawHorizontalStroke
@@ -164,12 +165,12 @@ fun FullscreenEditOption(
                     BottomSheetScaffold(
                         topBar = {
                             topAppBar {
-                                EnhancedIconButton(
+                                GlassIconButton(
                                     onClick = internalOnDismiss
                                 ) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                                        contentDescription = stringResource(R.string.close)
+                                        contentDescription = stringResource(R.string.close),
                                     )
                                 }
                             }

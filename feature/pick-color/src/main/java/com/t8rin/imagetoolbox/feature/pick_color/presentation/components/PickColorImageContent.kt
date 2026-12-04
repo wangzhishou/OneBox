@@ -23,6 +23,8 @@
 
 package com.t8rin.imagetoolbox.feature.pick_color.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +56,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.wanbaohe.core.ui.widget.buttons.PanModeButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 /**
  * 取色页：BaseScreen 提供标准顶栏，选中的图片作为最底层背景铺满整屏，
@@ -97,13 +99,15 @@ internal fun PickColorImageContent(
                 onClick = { panEnabled = !panEnabled },
                 contentDescription = stringResource(R.string.pick_color_pan_mode)
             )
-            EnhancedIconButton(
+            GlassIconButton(
                 onClick = onPickImage,
-                onLongClick = onPickImageLongClick
+                modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures(onLongPress = { onPickImageLongClick() })
+                }
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AddPhotoAlt,
-                    contentDescription = stringResource(R.string.pick_image_alt)
+                    contentDescription = stringResource(R.string.pick_image_alt),
                 )
             }
         },

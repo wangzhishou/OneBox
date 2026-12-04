@@ -25,7 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -119,7 +119,7 @@ fun ChessRouterScreen(component: ChessRouterComponent) {
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (activeRoute is ChessRouterComponent.Route.Game) {
-                        IconButton(onClick = { component.updateSoundEnabled(!soundOn) }) {
+                        GlassIconButton(onClick = { component.updateSoundEnabled(!soundOn) }) {
                             Icon(
                                 imageVector = if (soundOn) {
                                     Icons.AutoMirrored.Outlined.VolumeUp

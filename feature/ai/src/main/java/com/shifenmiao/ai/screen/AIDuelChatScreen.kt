@@ -19,6 +19,8 @@
 
 package com.shifenmiao.ai.screen
 
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -209,18 +211,16 @@ fun AIDuelChatScreen(
             },
             actions = {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.paddingTooSmall),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 历史入口始终可用（不随页面初始化置灰），跳转历史中心
                     if (!chatUIState.showHistory) {
-                        IconButton(onClick = {
+                        GlassIconButton(onClick = {
                             onNavigate(Screen.AIHistoryCenter(initialFilter = AIConversationEntryType.DUEL))
                         }) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -229,7 +229,7 @@ fun AIDuelChatScreen(
                         DisableContainer(
                             enabled = chatUIState.pageState != PageState.INITIALIZING
                         ) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = {
                                     if (duelState.running) {
                                         showNewConfirm.value = true
@@ -241,7 +241,6 @@ fun AIDuelChatScreen(
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

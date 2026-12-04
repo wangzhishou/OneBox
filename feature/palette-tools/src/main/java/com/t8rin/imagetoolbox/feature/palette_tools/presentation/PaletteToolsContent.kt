@@ -74,7 +74,7 @@ import com.wanbaohe.core.ui.widget.buttons.ZoomButton
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
 import com.wanbaohe.core.ui.widget.image.SimplePicture
@@ -255,14 +255,14 @@ fun PaletteToolsContent(
                 visible = component.bitmap != null,
             )
             if (component.bitmap != null) {
-                EnhancedIconButton(
+                GlassIconButton(
                     onClick = {
                         showColorPickerSheet = true
                     }
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Eyedropper,
-                        contentDescription = stringResource(R.string.pipette)
+                        contentDescription = stringResource(R.string.pipette),
                     )
                 }
             }
