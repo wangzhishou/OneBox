@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.ErrorTextInputField
 import com.shifenmiao.base.utils.ActionUtils
@@ -149,7 +150,7 @@ fun VerifyContactSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlassOutlinedTextField(
-                    modifier = Modifier.width(160.dp),
+                    modifier = Modifier.weight(1f),
                     value = codeNumber.value,
                     onValueChange = { newValue: String ->
                         codeNumber.value = newValue
@@ -159,7 +160,12 @@ fun VerifyContactSheet(
                         Text(text = stringResource(R.string.code_number))
                     },
                     label = {
-                        Text(text = stringResource(id = R.string.input_code_number))
+                        Text(
+                            text = stringResource(id = R.string.input_code_number),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     isError = isCodeError,
                     supportingText = {
@@ -187,6 +193,7 @@ fun VerifyContactSheet(
             }
             Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             Button(
+                modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     val code = codeNumber.value.trim()
                     isCodeError = !StringUtils.isValidCode(code)
