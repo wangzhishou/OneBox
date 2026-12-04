@@ -31,6 +31,7 @@ import com.shifenmiao.ai.agent.tool.builtin.network.GetNetworkInfoTool
 import com.shifenmiao.ai.agent.tool.builtin.network.SearchWebTool
 import com.shifenmiao.ai.agent.tool.builtin.network.SendHttpRequestTool
 import com.wanbaohe.ai.agent.tool.builtin.BatchRenameFilesTool
+import com.wanbaohe.ai.agent.tool.builtin.GenerateTextCardTool
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -150,6 +151,11 @@ object BuiltinToolModule {
     @IntoMap
     @StringKey("generate_image")
     fun provideGenerateImageTool(tool: GenerateImageTool): AgentTool = tool
+
+    @Provides
+    @IntoMap
+    @StringKey("generate_text_card")
+    fun provideGenerateTextCardTool(tool: GenerateTextCardTool): AgentTool = tool
 
     @Provides
     @IntoMap

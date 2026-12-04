@@ -1076,4 +1076,24 @@
         <item>現在のフォルダの .JPG を小文字 .jpg に統一</item>
     </string-array>
 
+
+    <!-- generate_text_card -->
+    <string name="agent_tool_generate_text_card_title">テキストカード生成</string>
+    <string name="agent_tool_generate_text_card_summary">テキストや Markdown（数式・Mermaid 図・コード・表）を共有用カード画像に変換、または便箋一覧を取得</string>
+    <string name="agent_tool_generate_text_card_param_action">操作種別：generate（デフォルト、カード画像を生成・書き出し）または list_stationery（利用可能な便箋一覧を取得）。</string>
+    <string name="agent_tool_generate_text_card_param_body">カード本文。プレーンテキストまたは Markdown（見出し・リスト・コード・表・LaTeX 数式・Mermaid/PlantUML 図）に対応。</string>
+    <string name="agent_tool_generate_text_card_param_title">任意のカードタイトル。</string>
+    <string name="agent_tool_generate_text_card_param_author">任意の著者名。</string>
+    <string name="agent_tool_generate_text_card_param_source">任意の出典。</string>
+    <string name="agent_tool_generate_text_card_param_is_markdown">Markdown として描画するか（LaTeX 数式・図・コードハイライト・表に対応）。省略時は自動判定。</string>
+    <string name="agent_tool_generate_text_card_param_stationery_id">任意の便箋 documentId または名前（list_stationery で取得）。</string>
+    <string name="agent_tool_generate_text_card_param_long_image">true で縦長画像として書き出し、false（デフォルト）で複数ページカード。</string>
+    <string name="agent_tool_generate_text_card_param_show_page_number">複数ページ時にページ番号を表示するか（デフォルト true）。</string>
+    <string name="agent_tool_generate_text_card_param_export_format">書き出し形式：png（デフォルト）、jpg、webp。</string>
+    <string name="agent_tool_generate_text_card_param_export_quality">書き出し品質 10〜100（デフォルト 90）。</string>
+    <string name="agent_tool_generate_text_card_param_refresh">list_stationery 用：true で便箋一覧をオンライン更新（デフォルト false）。</string>
+    <string name="agent_tool_generate_text_card_missing_content">本文（body）またはタイトル（title）を指定してください。</string>
+    <string name="agent_tool_generate_text_card_failed">テキストカードの生成に失敗しました：%1$s</string>
+    <string name="agent_tool_generate_text_card_deeplink_label">テキストカードを開く</string>
+    <string name="agent_tool_generate_text_card_deeplink_guidance">テキストカードを開いてスタイルや便箋を調整</string>
 </resources>

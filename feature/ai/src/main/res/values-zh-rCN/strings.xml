@@ -1253,4 +1253,24 @@
     <string name="ai_chat_mode_chat_description">即时对话 · 快速问答</string>
     <string name="ai_chat_mode_agent_title">Agent 模式</string>
     <string name="ai_chat_mode_agent_description">规划执行 · 自动完成任务</string>
+
+    <!-- generate_text_card -->
+    <string name="agent_tool_generate_text_card_title">生成图文卡片</string>
+    <string name="agent_tool_generate_text_card_summary">将纯文本或 Markdown（含公式、流程图、代码、表格）排版导出为多页卡片或长图，或查询可用信纸</string>
+    <string name="agent_tool_generate_text_card_param_action">操作类型：generate（默认，排版并导出卡片图片）或 list_stationery（查询可用信纸列表）。</string>
+    <string name="agent_tool_generate_text_card_param_body">卡片正文，支持纯文本或 Markdown（标题、列表、代码块、表格、LaTeX 公式、Mermaid/PlantUML 流程图）。</string>
+    <string name="agent_tool_generate_text_card_param_title">可选标题。</string>
+    <string name="agent_tool_generate_text_card_param_author">可选作者署名。</string>
+    <string name="agent_tool_generate_text_card_param_source">可选出处说明。</string>
+    <string name="agent_tool_generate_text_card_param_is_markdown">是否按 Markdown 排版渲染（支持 LaTeX 公式、流程图、代码高亮与表格）；省略时自动识别。</string>
+    <string name="agent_tool_generate_text_card_param_stationery_id">可选信纸 documentId 或名称（可先用 action=list_stationery 查询）。</string>
+    <string name="agent_tool_generate_text_card_param_long_image">true 导出连续长图；false（默认）导出多页卡片。</string>
+    <string name="agent_tool_generate_text_card_param_show_page_number">多页模式下是否显示页码，默认 true。</string>
+    <string name="agent_tool_generate_text_card_param_export_format">导出格式：png（默认）、jpg 或 webp。</string>
+    <string name="agent_tool_generate_text_card_param_export_quality">导出质量 10–100，默认 90。</string>
+    <string name="agent_tool_generate_text_card_param_refresh">仅 list_stationery 生效：true 强制刷新线上信纸列表，默认 false。</string>
+    <string name="agent_tool_generate_text_card_missing_content">请提供正文（body）或标题（title）后再生成图文卡片。</string>
+    <string name="agent_tool_generate_text_card_failed">生成图文卡片失败：%1$s</string>
+    <string name="agent_tool_generate_text_card_deeplink_label">打开文字卡片</string>
+    <string name="agent_tool_generate_text_card_deeplink_guidance">打开文字卡片继续调整样式或信纸</string>
 </resources>

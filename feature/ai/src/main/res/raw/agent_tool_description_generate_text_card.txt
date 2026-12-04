@@ -1,0 +1,10 @@
+将文字或 Markdown 内容自动排版并导出为图文卡片图片（支持多页卡片与连续长图），也可先查询可用运营信纸。
+
+使用场景:
+- 用户要把语录、书摘、笔记、技术总结或公告生成可分享的图文卡片
+- 内容包含 Markdown 标题、列表、代码块、表格、LaTeX 数学公式（$...$ / $$...$$）或 Mermaid/PlantUML 流程图时，设置 is_markdown=true（省略时也会自动识别）
+
+参数建议:
+- 需要挑信纸时可先调用 action="list_stationery"，再把 documentId 或 title 传给 stationery_id
+- 技术笔记、含较长公式或流程图的内容建议传 long_image=true 导出为连续长图，避免跨页割裂
+- 导出结果会自动保存到相册/OneBox 文件夹并记录活动日志，返回 savedFiles 路径列表。

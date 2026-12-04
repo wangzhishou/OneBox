@@ -1121,4 +1121,18 @@
         <item>创建一个叫「技术博客」的书签分类</item>
         <item>列出所有书签分类</item>
     </string-array>
+    <string-array name="agent_tool_generate_text_card_keywords">
+        <item>图文卡片</item>
+        <item>文字卡片</item>
+        <item>长图</item>
+        <item>Markdown卡片</item>
+        <item>知识卡片</item>
+        <item>公式卡片</item>
+        <item>流程图卡片</item>
+        <item>信纸</item>
+    </string-array>
+    <string-array name="agent_tool_generate_text_card_examples">
+        <item>把这段带公式和流程图的 Markdown 总结生成一张长图卡片</item>
+        <item>看看有哪些可用信纸，然后帮我把这段书摘做成图文卡片</item>
+    </string-array>
 </resources>

@@ -1076,4 +1076,24 @@
         <item>Cambiar todas las extensiones .JPG a .jpg</item>
     </string-array>
 
+
+    <!-- generate_text_card -->
+    <string name="agent_tool_generate_text_card_title">Generate Text Card</string>
+    <string name="agent_tool_generate_text_card_summary">Format plain text or Markdown (formulas, Mermaid diagrams, code, tables) into shareable card images, or list stationery papers</string>
+    <string name="agent_tool_generate_text_card_param_action">Action type: generate (default, format and export card images) or list_stationery (list available stationery papers).</string>
+    <string name="agent_tool_generate_text_card_param_body">Card body text. Supports plain text or Markdown (headings, lists, code blocks, tables, LaTeX formulas, Mermaid/PlantUML diagrams).</string>
+    <string name="agent_tool_generate_text_card_param_title">Optional card title.</string>
+    <string name="agent_tool_generate_text_card_param_author">Optional author attribution.</string>
+    <string name="agent_tool_generate_text_card_param_source">Optional source attribution.</string>
+    <string name="agent_tool_generate_text_card_param_is_markdown">Whether to render body as Markdown (enabling LaTeX formulas, Mermaid/PlantUML diagrams, code highlighting, and tables). Auto-detected if omitted.</string>
+    <string name="agent_tool_generate_text_card_param_stationery_id">Optional stationery documentId or title (get candidates from action=list_stationery).</string>
+    <string name="agent_tool_generate_text_card_param_long_image">true to export a continuous long image; false (default) to export paginated cards.</string>
+    <string name="agent_tool_generate_text_card_param_show_page_number">Whether to show page numbers in multipage mode (default true).</string>
+    <string name="agent_tool_generate_text_card_param_export_format">Export image format: png (default), jpg, or webp.</string>
+    <string name="agent_tool_generate_text_card_param_export_quality">Export quality 10–100 (default 90).</string>
+    <string name="agent_tool_generate_text_card_param_refresh">For list_stationery: true to refresh the stationery list from network (default false).</string>
+    <string name="agent_tool_generate_text_card_missing_content">Please provide body or title to generate a text card.</string>
+    <string name="agent_tool_generate_text_card_failed">Text card generation failed: %1$s</string>
+    <string name="agent_tool_generate_text_card_deeplink_label">Open Text Card</string>
+    <string name="agent_tool_generate_text_card_deeplink_guidance">Open Text Card to further edit or adjust styles</string>
 </resources>

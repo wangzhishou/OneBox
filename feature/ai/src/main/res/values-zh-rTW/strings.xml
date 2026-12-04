@@ -1078,4 +1078,24 @@
         <item>把目前資料夾所有 .JPG 副檔名改成小寫 .jpg</item>
     </string-array>
 
+
+    <!-- generate_text_card -->
+    <string name="agent_tool_generate_text_card_title">生成圖文卡片</string>
+    <string name="agent_tool_generate_text_card_summary">將純文字或 Markdown（含公式、流程圖、程式碼、表格）排版匯出為多頁卡片或長圖，或查詢可用信紙</string>
+    <string name="agent_tool_generate_text_card_param_action">操作類型：generate（預設，排版並匯出卡片圖片）或 list_stationery（查詢可用信紙清單）。</string>
+    <string name="agent_tool_generate_text_card_param_body">卡片內文，支援純文字或 Markdown（標題、清單、程式碼區塊、表格、LaTeX 公式、Mermaid/PlantUML 流程圖）。</string>
+    <string name="agent_tool_generate_text_card_param_title">可選標題。</string>
+    <string name="agent_tool_generate_text_card_param_author">可選作者署名。</string>
+    <string name="agent_tool_generate_text_card_param_source">可選出處說明。</string>
+    <string name="agent_tool_generate_text_card_param_is_markdown">是否以 Markdown 排版算繪（支援 LaTeX 公式、流程圖、語法高亮與表格）；省略時自動識別。</string>
+    <string name="agent_tool_generate_text_card_param_stationery_id">可選信紙 documentId 或名稱（可先用 action=list_stationery 查詢）。</string>
+    <string name="agent_tool_generate_text_card_param_long_image">true 匯出連續長圖；false（預設）匯出多頁卡片。</string>
+    <string name="agent_tool_generate_text_card_param_show_page_number">多頁模式下是否顯示頁碼，預設 true。</string>
+    <string name="agent_tool_generate_text_card_param_export_format">匯出格式：png（預設）、jpg 或 webp。</string>
+    <string name="agent_tool_generate_text_card_param_export_quality">匯出品質 10–100，預設 90。</string>
+    <string name="agent_tool_generate_text_card_param_refresh">僅 list_stationery 生效：true 強制重新整理線上信紙清單，預設 false。</string>
+    <string name="agent_tool_generate_text_card_missing_content">請提供內文（body）或標題（title）後再生成圖文卡片。</string>
+    <string name="agent_tool_generate_text_card_failed">生成圖文卡片失敗：%1$s</string>
+    <string name="agent_tool_generate_text_card_deeplink_label">開啟圖文卡片</string>
+    <string name="agent_tool_generate_text_card_deeplink_guidance">開啟圖文卡片繼續調整樣式或信紙</string>
 </resources>

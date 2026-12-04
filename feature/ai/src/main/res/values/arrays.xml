@@ -1151,5 +1151,19 @@
         <item>Create a bookmark folder called Tech Blogs</item>
         <item>List all my bookmark folders</item>
     </string-array>
+    <string-array name="agent_tool_generate_text_card_keywords">
+        <item>text card</item>
+        <item>quote card</item>
+        <item>long image</item>
+        <item>markdown card</item>
+        <item>knowledge card</item>
+        <item>formula card</item>
+        <item>diagram card</item>
+        <item>stationery</item>
+    </string-array>
+    <string-array name="agent_tool_generate_text_card_examples">
+        <item>Turn this Markdown summary with formulas and a Mermaid flowchart into a long card image</item>
+        <item>List available stationery papers and format this book excerpt into a text card</item>
+    </string-array>
 </resources>
 

@@ -1,0 +1,10 @@
+Format text or Markdown into shareable text card images (multipage cards or continuous long images), or list available stationery papers.
+
+Use cases:
+- Turn quotes, excerpts, study notes, technical summaries, or notices into styled card images
+- Render Markdown headings, lists, code blocks, tables, LaTeX formulas ($...$ / $$...$$), and Mermaid/PlantUML diagrams by setting is_markdown=true (auto-detected if omitted)
+
+Tips:
+- Call action="list_stationery" first to inspect available stationery, then pass its documentId or title in stationery_id
+- For technical notes with formulas or diagrams, long_image=true is recommended to produce a single seamless long image
+- Exported images are saved to the OneBox folder and logged to ActivityLog; the result returns savedFiles with paths and URIs.
