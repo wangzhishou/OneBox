@@ -156,6 +156,11 @@ internal class DefaultTextCardService @Inject constructor(
     ): TextCardDocument {
         var doc = TextCardDocument(
             showPageNumber = request.showPageNumber,
+            contentMode = if (request.isMarkdown) {
+                com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown
+            } else {
+                com.wanbaohe.textcard.domain.model.TextCardContentMode.PlainText
+            },
             outputMode = if (request.longImage) {
                 TextCardOutputMode.LongImage
             } else {

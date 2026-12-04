@@ -32,8 +32,10 @@ fun oneBoxMarkdownCodeStyle(isDark: Boolean): OneBoxMarkdownCodeStyle = if (isDa
     )
 }
 
-internal fun OneBoxMarkdownCodeStyle.toEngineColors(): CodeColors {
-    val preset = if (surface.luminance() < 0.5f) {
+internal fun OneBoxMarkdownCodeStyle.toEngineColors(
+    isDark: Boolean = surface.luminance() < 0.5f,
+): CodeColors {
+    val preset = if (isDark) {
         CodeDefaults.oneDarkProColors()
     } else {
         CodeDefaults.githubLightColors()

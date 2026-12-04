@@ -250,4 +250,10 @@
     <string name="textcard_basic_papers">Базовая бумага</string>
     <string name="textcard_gallery_image">Изображение из галереи</string>
     <string name="textcard_stationery_download_failed">Не удалось загрузить бумагу. Проверьте соединение и повторите попытку.</string>
+    <string name="textcard_mode_plain_text">Обычный текст</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Нажмите, чтобы открыть редактор Markdown с заголовками, списками, кодом, формулами LaTeX и диаграммами Mermaid…</string>
+    <string name="textcard_markdown_empty_hint">Нажмите для редактирования Markdown (формулы и диаграммы)</string>
+    <string name="textcard_open_markdown_editor">Открыть редактор Markdown</string>
+    <string name="textcard_markdown_editor_title">Редактор Markdown</string>
 </resources>

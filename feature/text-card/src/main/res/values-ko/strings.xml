@@ -247,4 +247,10 @@
     <string name="textcard_basic_papers">기본 용지</string>
     <string name="textcard_gallery_image">갤러리 이미지</string>
     <string name="textcard_stationery_download_failed">용지를 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="textcard_mode_plain_text">일반 텍스트</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">탭하여 Markdown 편집기 열기(제목, 목록, 코드 블록, LaTeX 수식, Mermaid 다이어그램 지원)…</string>
+    <string name="textcard_markdown_empty_hint">탭하여 Markdown 편집(수식 및 다이어그램 지원)</string>
+    <string name="textcard_open_markdown_editor">Markdown 편집기 열기</string>
+    <string name="textcard_markdown_editor_title">Markdown 편집기</string>
 </resources>

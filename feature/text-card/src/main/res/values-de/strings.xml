@@ -248,4 +248,10 @@
     <string name="textcard_basic_papers">Basis-Papiere</string>
     <string name="textcard_gallery_image">Galeriebild</string>
     <string name="textcard_stationery_download_failed">Briefpapier konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="textcard_mode_plain_text">Klartext</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Tippen, um den Markdown-Editor mit Überschriften, Listen, Code, LaTeX-Formeln und Mermaid-Diagrammen zu öffnen…</string>
+    <string name="textcard_markdown_empty_hint">Tippen zum Bearbeiten von Markdown (Formeln &amp; Diagramme)</string>
+    <string name="textcard_open_markdown_editor">Markdown-Editor öffnen</string>
+    <string name="textcard_markdown_editor_title">Markdown-Editor</string>
 </resources>

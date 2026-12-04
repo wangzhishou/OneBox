@@ -248,4 +248,10 @@
     <string name="textcard_basic_papers">Papéis básicos</string>
     <string name="textcard_gallery_image">Imagem da galeria</string>
     <string name="textcard_stationery_download_failed">Não foi possível baixar o papel. Verifique a conexão e tente novamente.</string>
+    <string name="textcard_mode_plain_text">Texto simples</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Toque para abrir o editor Markdown com títulos, listas, blocos de código, fórmulas LaTeX e diagramas Mermaid…</string>
+    <string name="textcard_markdown_empty_hint">Toque para editar Markdown (fórmulas e diagramas)</string>
+    <string name="textcard_open_markdown_editor">Abrir editor Markdown</string>
+    <string name="textcard_markdown_editor_title">Editor Markdown</string>
 </resources>

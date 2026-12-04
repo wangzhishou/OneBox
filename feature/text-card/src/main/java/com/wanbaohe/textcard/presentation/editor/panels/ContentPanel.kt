@@ -19,6 +19,7 @@
 
 package com.wanbaohe.textcard.presentation.editor.panels
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,16 +49,21 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.textcard.R
+import com.wanbaohe.textcard.domain.model.TextCardContentMode
 import com.wanbaohe.textcard.domain.model.TextCardRole
 import com.wanbaohe.textcard.domain.model.manualPageBreaks
 
 @Composable
 fun ContentPanel(
     states: Map<TextCardRole, TextFieldState>,
+    contentMode: TextCardContentMode,
+    onContentModeChange: (TextCardContentMode) -> Unit,
+    onOpenMarkdownEditor: () -> Unit,
     onFocusRole: (TextCardRole) -> Unit,
     onPaste: () -> Unit,
     onImport: () -> Unit,
@@ -69,96 +75,157 @@ fun ContentPanel(
         snapshotFlow { state.selection }.collect { lastSelection = it }
     }
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 84.dp, max = 148.dp)
-                .glassBackground(
-                    style = GlassStyle.Thin,
-                    shape = ShapeDefaults.default
-                )
-        ) {
-            if (state.text.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.textcard_home_input_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                )
-            }
-            BasicTextField(
-                state = state,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { focus ->
-                        if (focus.hasFocus) onFocusRole(role)
-                    }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            )
-        }
         Row(
-            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            TextButton(onClick = onPaste) {
-                Text(stringResource(R.string.textcard_paste_clipboard))
-            }
-            TextButton(onClick = onImport) {
-                Text(stringResource(R.string.textcard_import_text))
-            }
-        }
-        state.text.toString().manualPageBreaks().forEachIndexed { index, pageBreak ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.textcard_manual_page_break, index + 1),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
-                        text = "${pageBreak.before}  ·  ${pageBreak.after}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                TextButton(
-                    onClick = {
-                        state.edit { replace(pageBreak.offset, pageBreak.offset + 1, "") }
-                    }
-                ) {
-                    Text(stringResource(R.string.textcard_delete_page_break))
-                }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextCardOptionPill(
+                label = stringResource(R.string.textcard_mode_plain_text),
+                selected = contentMode == TextCardContentMode.PlainText,
+                onClick = { onContentModeChange(TextCardContentMode.PlainText) },
+            )
+            TextCardOptionPill(
+                label = stringResource(R.string.textcard_mode_markdown),
+                selected = contentMode == TextCardContentMode.Markdown,
+                onClick = { onContentModeChange(TextCardContentMode.Markdown) },
+            )
+            Spacer(Modifier.weight(1f))
             Text(
                 text = stringResource(R.string.textcard_character_count, state.text.length),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.weight(1f))
-            TextButton(
-                onClick = {
-                    val start = lastSelection.min.coerceIn(0, state.text.length)
-                    val end = lastSelection.max.coerceIn(0, state.text.length)
-                    state.edit { replace(start, end, "\u000C") }
-                }
+        }
+
+        if (contentMode == TextCardContentMode.Markdown) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassBackground(
+                        style = GlassStyle.Thin,
+                        shape = ShapeDefaults.default,
+                    )
+                    .clickable(onClick = onOpenMarkdownEditor)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Text(stringResource(R.string.textcard_insert_page_break))
+                val preview = state.text.toString().trim()
+                Text(
+                    text = preview.ifEmpty {
+                        stringResource(R.string.textcard_markdown_input_hint)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (preview.isEmpty()) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                PrimaryButton(
+                    text = stringResource(R.string.textcard_open_markdown_editor),
+                    onClick = onOpenMarkdownEditor,
+                )
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onPaste) {
+                    Text(stringResource(R.string.textcard_paste_clipboard))
+                }
+                TextButton(onClick = onImport) {
+                    Text(stringResource(R.string.textcard_import_text))
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 84.dp, max = 148.dp)
+                    .glassBackground(
+                        style = GlassStyle.Thin,
+                        shape = ShapeDefaults.default
+                    )
+            ) {
+                if (state.text.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.textcard_home_input_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    )
+                }
+                BasicTextField(
+                    state = state,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focus ->
+                            if (focus.hasFocus) onFocusRole(role)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                TextButton(onClick = onPaste) {
+                    Text(stringResource(R.string.textcard_paste_clipboard))
+                }
+                TextButton(onClick = onImport) {
+                    Text(stringResource(R.string.textcard_import_text))
+                }
+                TextButton(
+                    onClick = {
+                        val start = lastSelection.min.coerceIn(0, state.text.length)
+                        val end = lastSelection.max.coerceIn(0, state.text.length)
+                        state.edit { replace(start, end, "\u000C") }
+                    }
+                ) {
+                    Text(stringResource(R.string.textcard_insert_page_break))
+                }
+            }
+            state.text.toString().manualPageBreaks().forEachIndexed { index, pageBreak ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.textcard_manual_page_break, index + 1),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "${pageBreak.before}  ·  ${pageBreak.after}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            state.edit { replace(pageBreak.offset, pageBreak.offset + 1, "") }
+                        }
+                    ) {
+                        Text(stringResource(R.string.textcard_delete_page_break))
+                    }
+                }
             }
         }
     }

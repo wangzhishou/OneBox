@@ -249,4 +249,10 @@
     <string name="textcard_basic_papers">Giấy cơ bản</string>
     <string name="textcard_gallery_image">Ảnh thư viện</string>
     <string name="textcard_stationery_download_failed">Không thể tải giấy xuống. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="textcard_mode_plain_text">Văn bản thuần</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Chạm để mở trình soạn thảo Markdown hỗ trợ tiêu đề, danh sách, khối mã, công thức LaTeX và sơ đồ Mermaid…</string>
+    <string name="textcard_markdown_empty_hint">Chạm để chỉnh sửa Markdown (công thức &amp; sơ đồ)</string>
+    <string name="textcard_open_markdown_editor">Mở trình soạn thảo Markdown</string>
+    <string name="textcard_markdown_editor_title">Trình soạn thảo Markdown</string>
 </resources>

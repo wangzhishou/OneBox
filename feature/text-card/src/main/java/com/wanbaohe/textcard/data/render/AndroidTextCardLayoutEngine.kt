@@ -27,7 +27,6 @@ import com.wanbaohe.textcard.domain.model.TextCardDocument
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
 import com.wanbaohe.textcard.domain.model.TextCardSegment
 import com.wanbaohe.textcard.domain.model.TextCardRole
-import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
 import com.wanbaohe.textcard.domain.render.TextCardLayoutException
@@ -111,6 +110,34 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
                     2 -> width * 0.055f
                     else -> width * 0.018f
                 }
+            }
+            if (document.isMarkdownMode && role == TextCardRole.Body) {
+                val firstAvailable = (bottom - y).coerceAtLeast(1f)
+                val fullAvailable = (bottom - top).coerceAtLeast(1f)
+                val markdownPages = MarkdownCardPaginator.paginate(
+                    source = source,
+                    canvasWidth = width,
+                    contentWidth = roleContentWidth,
+                    firstPageAvailablePx = firstAvailable,
+                    fullPageAvailablePx = fullAvailable,
+                )
+                markdownPages.forEachIndexed { pageIdx, chunk ->
+                    if (pageIdx > 0) finishPage()
+                    val chunkBlock = source.copy(
+                        content = chunk.content,
+                        styleSpans = emptyList(),
+                        fontSpans = emptyList(),
+                    )
+                    current += positioned(
+                        block = chunkBlock,
+                        role = role,
+                        start = chunk.sourceStart,
+                        end = chunk.sourceEnd,
+                        topPx = y,
+                    )
+                    y += chunk.estimatedHeightPx
+                }
+                return@forEachIndexed
             }
             var start = 0
             while (start < source.content.length) {
@@ -211,7 +238,13 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
 
         TextCardRole.entries.forEachIndexed { roleIndex, role ->
             val block = document.block(role).let { source ->
-                if (source.content.contains(TextCardDocument.MANUAL_PAGE_BREAK)) {
+                if (document.isMarkdownMode && role == TextCardRole.Body) {
+                    source.copy(
+                        content = MarkdownCardPaginator.stripManualPageBreaks(source.content),
+                        styleSpans = emptyList(),
+                        fontSpans = emptyList(),
+                    )
+                } else if (source.content.contains(TextCardDocument.MANUAL_PAGE_BREAK)) {
                     source.copy(
                         content = source.content.replace(TextCardDocument.MANUAL_PAGE_BREAK, '\n')
                     )
@@ -230,7 +263,11 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
                 widthRatio = blockWidth.toFloat() / width,
                 widthManuallySet = true
             )
-            val height = laidOut.createTextLayout(width, blockWidth).height
+            val height = if (document.isMarkdownMode && role == TextCardRole.Body) {
+                ceil(MarkdownCardPaginator.estimateTotalHeightPx(laidOut, width, blockWidth)).toInt()
+            } else {
+                laidOut.createTextLayout(width, blockWidth).height
+            }
             blocks += TextCardSegment(
                 block = laidOut.copy(
                     id = "${block.id}_long_${segmentIndex++}",
@@ -294,6 +331,7 @@ private fun TextCardDocument.renderState(
     canvas = canvas,
     background = background,
     backgroundOpacity = backgroundOpacity,
+    contentMode = contentMode,
     textBlocks = segments.map { it.block } + additionalBlocks,
     segments = segments
 )

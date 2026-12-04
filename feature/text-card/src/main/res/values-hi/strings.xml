@@ -247,4 +247,10 @@
     <string name="textcard_basic_papers">मूल कागज़</string>
     <string name="textcard_gallery_image">गैलरी छवि</string>
     <string name="textcard_stationery_download_failed">स्टेशनरी डाउनलोड नहीं हो सकी। कनेक्शन जांचें और फिर प्रयास करें।</string>
+    <string name="textcard_mode_plain_text">सादा पाठ</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">शीर्षक, सूची, कोड ब्लॉक, LaTeX सूत्र और Mermaid आरेख के साथ Markdown संपादक खोलने के लिए टैप करें…</string>
+    <string name="textcard_markdown_empty_hint">Markdown संपादित करने के लिए टैप करें (सूत्र और आरेख)</string>
+    <string name="textcard_open_markdown_editor">Markdown संपादक खोलें</string>
+    <string name="textcard_markdown_editor_title">Markdown संपादक</string>
 </resources>
