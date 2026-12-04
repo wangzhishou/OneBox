@@ -35,7 +35,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +62,7 @@ import com.wanbaohe.core.ui.theme.outlineVariant
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.toHex
 import com.wanbaohe.core.ui.widget.buttons.PanModeButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalSheetDragHandle
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
@@ -79,7 +80,8 @@ fun PickColorFromImageSheet(
     onDismiss: () -> Unit,
     bitmap: Bitmap?,
     onColorChange: (Color) -> Unit,
-    color: Color
+    color: Color,
+    onApplyColor: ((Color) -> Unit)? = null,
 ) {
     val settingsState = LocalSettingsState.current
 
@@ -203,6 +205,19 @@ fun PickColorFromImageSheet(
                         selected = panEnabled,
                         onClick = { panEnabled = !panEnabled }
                     )
+                    if (onApplyColor != null) {
+                        Spacer(Modifier.width(8.dp))
+                        EnhancedButton(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onClick = {
+                                onApplyColor(color)
+                                onDismiss()
+                            },
+                        ) {
+                            Text(text = stringResource(R.string.ok))
+                        }
+                    }
                 }
             }
         },

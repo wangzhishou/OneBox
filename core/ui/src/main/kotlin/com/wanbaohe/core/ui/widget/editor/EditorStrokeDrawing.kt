@@ -36,7 +36,52 @@ import com.shifenmiao.model.editor.BrushType
 import com.shifenmiao.model.editor.DrawStroke
 import com.shifenmiao.model.editor.DrawStrokeGeometry
 import com.shifenmiao.model.editor.StrokePoint
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.roundToInt
+
+/**
+ * 共享 androidx.ink 笔迹离屏绘制器（缓存已解码的 Ink Stroke，避免增量渲染与重放时重复 Base64 解码）。
+ */
+class EditorInkCanvasDrawer {
+    private val renderer = EditorInkStrokeRenderer()
+    private val transform = Matrix()
+    private val decodeCache = Collections.synchronizedMap(
+        WeakHashMap<DrawStroke, androidx.ink.strokes.Stroke>()
+    )
+
+    fun drawStroke(
+        canvas: android.graphics.Canvas,
+        stroke: DrawStroke,
+        targetWidth: Int,
+        targetHeight: Int,
+    ) {
+        if (targetWidth <= 0 || targetHeight <= 0) return
+        val snapshot = stroke.ink
+        val inkStroke = if (snapshot != null) {
+            decodeCache[stroke] ?: stroke.toInkStrokeOrNull()?.also { decoded ->
+                decodeCache[stroke] = decoded
+            }
+        } else {
+            null
+        }
+        if (inkStroke != null && snapshot != null && snapshot.canvasWidth > 0f && snapshot.canvasHeight > 0f) {
+            transform.setScale(
+                targetWidth / snapshot.canvasWidth,
+                targetHeight / snapshot.canvasHeight,
+            )
+            renderer.draw(
+                canvas = canvas,
+                stroke = inkStroke,
+                transform = transform,
+                width = targetWidth.toFloat(),
+                height = targetHeight.toFloat(),
+            )
+        } else {
+            drawLegacyEditorStroke(canvas, stroke, targetWidth.toFloat(), targetHeight.toFloat())
+        }
+    }
+}
 
 internal fun DrawScope.drawLegacyEditorStroke(
     stroke: DrawStroke,
@@ -108,26 +153,14 @@ fun renderEditorStrokesBitmap(
     require(imageWidth > 0 && imageHeight > 0) { "Draw content dimensions must be positive" }
     val bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(bitmap)
-    val renderer = EditorInkStrokeRenderer()
-    val transform = Matrix()
+    val drawer = EditorInkCanvasDrawer()
     strokes.forEach { stroke ->
-        val inkStroke = stroke.toInkStrokeOrNull()
-        val snapshot = stroke.ink
-        if (inkStroke != null && snapshot != null) {
-            transform.setScale(
-                imageWidth / snapshot.canvasWidth,
-                imageHeight / snapshot.canvasHeight,
-            )
-            renderer.draw(
-                canvas = canvas,
-                stroke = inkStroke,
-                transform = transform,
-                width = imageWidth.toFloat(),
-                height = imageHeight.toFloat(),
-            )
-        } else {
-            drawLegacyEditorStroke(canvas, stroke, imageWidth.toFloat(), imageHeight.toFloat())
-        }
+        drawer.drawStroke(
+            canvas = canvas,
+            stroke = stroke,
+            targetWidth = imageWidth,
+            targetHeight = imageHeight,
+        )
     }
     return bitmap
 }

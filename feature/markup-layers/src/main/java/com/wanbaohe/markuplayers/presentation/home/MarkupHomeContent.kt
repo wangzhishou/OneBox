@@ -95,7 +95,7 @@ import com.wanbaohe.markuplayers.R
 import com.wanbaohe.markuplayers.domain.model.AiImageOp
 import com.wanbaohe.markuplayers.presentation.recipe.RecipeBatchSheet
 import com.wanbaohe.markuplayers.presentation.screenLogic.MarkupLayersComponent
-import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
+import com.wanbaohe.core.domain.image.ImageMemoryBudget
 import java.text.DateFormat
 import java.util.Date
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem

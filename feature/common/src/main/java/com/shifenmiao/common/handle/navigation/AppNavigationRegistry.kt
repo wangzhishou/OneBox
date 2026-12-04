@@ -229,6 +229,17 @@ object AppNavigationRegistry {
                     )
                 }
             ),
+            staticScreen(
+                screen = Screen.Draw(),
+                aliases = listOf(
+                    "draw", "doodle", "sketch", "paint", "whiteboard",
+                    "画板", "绘画", "涂鸦", "画笔绘制"
+                )
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.Draw(uri = params.mediaUri())
+                }
+            ),
             AppNavigationTarget(
                 targetType = AppNavigationTargetType.SCREEN,
                 routeKey = Screen.Bookkeeping().routeKey,

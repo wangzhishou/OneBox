@@ -104,8 +104,8 @@ import com.wanbaohe.markuplayers.domain.recipe.MarkupRecipe
 import com.wanbaohe.markuplayers.domain.recipe.BatchProgress
 import com.wanbaohe.markuplayers.domain.recipe.BatchReport
 import com.wanbaohe.markuplayers.domain.recipe.MarkupBatchCancelledException
-import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
-import com.wanbaohe.markuplayers.domain.render.ImageRenderLimitException
+import com.wanbaohe.core.domain.image.ImageMemoryBudget
+import com.wanbaohe.core.domain.image.ImageRenderLimitException
 import com.shifenmiao.base.utils.aiImageProcessPointsCost
 import com.wanbaohe.markuplayers.domain.model.AiImageOp
 import com.wanbaohe.markuplayers.domain.model.AiGenerationTarget

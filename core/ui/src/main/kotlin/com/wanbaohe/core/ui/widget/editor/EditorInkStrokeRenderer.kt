@@ -19,8 +19,7 @@
 
 package com.wanbaohe.core.ui.widget.editor
 
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
+import android.os.Build
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -37,8 +36,12 @@ internal class EditorInkStrokeRenderer {
     private val renderer = CanvasStrokeRenderer.create()
     private val srcOverPaint = Paint().apply { blendMode = BlendMode.SrcOver }
     private val multiplyPaint = Paint().apply { blendMode = BlendMode.Multiply }
-    private val nativeMultiplyPaint = android.graphics.Paint().apply {
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY)
+    // 注意：PorterDuff.Mode.MULTIPLY 是 [Sa*Da, Sc*Dc]，在透明离屏层上会把整层清成透明；
+    // 必须使用 W3C 语义的 android.graphics.BlendMode.MULTIPLY（API 29+），低版本退回 SrcOver。
+    private val nativeHighlighterPaint = android.graphics.Paint().apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            blendMode = android.graphics.BlendMode.MULTIPLY
+        }
     }
 
     fun draw(
@@ -67,7 +70,7 @@ internal class EditorInkStrokeRenderer {
         height: Float,
     ) {
         if (stroke.isHighlighter()) {
-            val saveCount = canvas.saveLayer(0f, 0f, width, height, nativeMultiplyPaint)
+            val saveCount = canvas.saveLayer(0f, 0f, width, height, nativeHighlighterPaint)
             renderer.draw(canvas, stroke, transform)
             canvas.restoreToCount(saveCount)
         } else {

@@ -34,6 +34,79 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.ink.authoring.compose.InProgressStrokes
 import androidx.ink.strokes.Stroke
+import com.shifenmiao.model.editor.BrushType
+import com.shifenmiao.model.editor.DrawStroke
+import java.util.concurrent.atomic.AtomicLong
+
+private val inkBatchCounter = AtomicLong(1L)
+
+private data class PendingInkBatch(
+    val batchId: Long,
+    val strokes: List<Stroke>,
+)
+
+/**
+ * 可复用的低延迟 androidx.ink 实时笔迹输入层（图片创作 / 图文卡片 / 画笔绘制共用）。
+ *
+ * 通过 [committedBatchId] 与宿主增量离屏图层握手：笔迹抬笔后先由本层暂绘 [pendingBatches]，
+ * 待宿主离屏图层渲染完成并推进 [committedBatchId] 后再移除，避免 1 帧闪烁或重复绘制。
+ */
+@Composable
+fun EditorInkInputLayer(
+    brushType: BrushType,
+    colorInt: Int,
+    widthPx: Float,
+    alpha: Float,
+    canvasWidthPx: Float,
+    canvasHeightPx: Float,
+    committedBatchId: Long,
+    onStrokesFinished: (batchId: Long, strokes: List<DrawStroke>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var pendingBatches by remember { mutableStateOf<List<PendingInkBatch>>(emptyList()) }
+
+    SideEffect {
+        if (pendingBatches.any { it.batchId <= committedBatchId }) {
+            pendingBatches = pendingBatches.filter { it.batchId > committedBatchId }
+        }
+    }
+
+    val pendingStrokes = remember(pendingBatches) {
+        pendingBatches.flatMap { it.strokes }
+    }
+
+    val currentBrush = remember(brushType, colorInt, widthPx, alpha) {
+        createEditorInkBrush(
+            type = brushType,
+            colorInt = colorInt,
+            widthPx = widthPx,
+            alpha = alpha,
+        )
+    }
+
+    Box(modifier = modifier) {
+        if (pendingStrokes.isNotEmpty()) {
+            EditorInkStrokeCanvas(
+                strokes = pendingStrokes,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        InProgressStrokes(
+            defaultBrush = currentBrush,
+            nextBrush = { currentBrush },
+            onStrokesFinished = { finished ->
+                val models = finished.mapNotNull { stroke ->
+                    stroke.toEditorDrawStroke(brushType, canvasWidthPx, canvasHeightPx)
+                }
+                if (models.isNotEmpty()) {
+                    val batchId = inkBatchCounter.getAndIncrement()
+                    pendingBatches = pendingBatches + PendingInkBatch(batchId, finished)
+                    onStrokesFinished(batchId, models)
+                }
+            },
+        )
+    }
+}
 
 @Composable
 fun EditorDrawOverlay(

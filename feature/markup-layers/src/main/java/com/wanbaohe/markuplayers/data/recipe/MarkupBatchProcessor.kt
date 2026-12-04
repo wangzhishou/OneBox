@@ -45,7 +45,7 @@ import com.wanbaohe.markuplayers.domain.recipe.BatchReport
 import com.wanbaohe.markuplayers.domain.recipe.ExportEncoded
 import com.wanbaohe.markuplayers.domain.recipe.MarkupBatchCancelledException
 import com.wanbaohe.markuplayers.domain.recipe.MarkupRecipe
-import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
+import com.wanbaohe.core.domain.image.ImageMemoryBudget
 import com.wanbaohe.markuplayers.presentation.export.ExportResolution
 import com.wanbaohe.markuplayers.presentation.tools.adjust.BaseAdjustments
 import com.wanbaohe.markuplayers.presentation.tools.adjust.toColorMatrixValues
