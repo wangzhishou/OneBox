@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Антистресс-шарик</string>
+    <string name="pinball_score">Счёт</string>
+    <string name="pinball_best">Рекорд</string>
+    <string name="pinball_lives">Жизни</string>
+    <string name="pinball_bricks">Блоки</string>
+    <string name="pinball_level">Уровень</string>
+    <string name="pinball_level_lives">Уровень %1$d · Жизни: %2$d</string>
+    <string name="pinball_bricks_remaining">Осталось %1$d</string>
+    <string name="pinball_combo">Комбо ×%1$d</string>
+    <string name="pinball_split_active">Разделение · %1$d шар.</string>
+    <string name="pinball_enlarge_active">Большой шар · %1$d с</string>
+    <string name="pinball_split_description">Блоки +3 · добавляют 3 шарика</string>
+    <string name="pinball_enlarge_description">Блоки роста · увеличивают шар на 12 с</string>
+    <string name="pinball_armor_description">Бронеблоки-замки · нужно 3 удара для прорыва</string>
+    <string name="pinball_aim_hint">Тяните внизу для сдвига · Выше для прицела · Отпустите для пуска</string>
+    <string name="pinball_pause">Пауза</string>
+    <string name="pinball_resume">Продолжить</string>
+    <string name="pinball_restart">Заново</string>
+    <string name="pinball_launch">Запустить шар</string>
+    <string name="pinball_next_level">Следующий уровень</string>
+    <string name="pinball_ready">Готовы расслабиться</string>
+    <string name="pinball_ready_description">Двигайте платформу и разрушайте крепость. Пробивайте бронезамки и попадайте в блоки +3 для лавины шаров.</string>
+    <string name="pinball_ball_ready">Шар готов</string>
+    <string name="pinball_ball_ready_description">Прицельтесь и отпустите палец для запуска.</string>
+    <string name="pinball_paused">Пауза</string>
+    <string name="pinball_paused_description">Игра приостановлена. Продолжайте, когда будете готовы.</string>
+    <string name="pinball_select_level">Выбор уровня</string>
+    <string name="pinball_select_level_description">Выбор уровня начнёт новую игру с него.</string>
+    <string name="pinball_level_option">Уровень %1$d</string>
+    <string name="pinball_game_over">Игра окончена</string>
+    <string name="pinball_level_complete">Стена очищена</string>
+    <string name="pinball_level_complete_description">На следующем уровне лабиринт сложнее, а шар быстрее.</string>
+    <string name="pinball_score_value">Счёт: %1$d</string>
+    <string name="pinball_best_value">Рекорд: %1$d</string>
+    <string name="pinball_back">Назад</string>
+    <string name="pinball_back_to_scene">Посмотреть поле</string>
+    <string name="pinball_show_result">Итоги</string>
+</resources>

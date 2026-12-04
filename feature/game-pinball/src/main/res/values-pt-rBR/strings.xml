@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Bolinha Relax</string>
+    <string name="pinball_score">Pontuação</string>
+    <string name="pinball_best">Recorde</string>
+    <string name="pinball_lives">Vidas</string>
+    <string name="pinball_bricks">Blocos</string>
+    <string name="pinball_level">Fase</string>
+    <string name="pinball_level_lives">Fase %1$d · %2$d vidas</string>
+    <string name="pinball_bricks_remaining">Restam %1$d blocos</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">Divisão · %1$d bolas</string>
+    <string name="pinball_enlarge_active">Bola grande · %1$d s</string>
+    <string name="pinball_split_description">Blocos +3 · cria mais 3 bolas</string>
+    <string name="pinball_enlarge_description">Blocos de aumento · bola maior por 12 s</string>
+    <string name="pinball_armor_description">Blocos blindados · acerte 3 vezes para quebrar</string>
+    <string name="pinball_aim_hint">Deslize embaixo para mover · Arraste acima para mirar · Solte para lançar</string>
+    <string name="pinball_pause">Pausar</string>
+    <string name="pinball_resume">Continuar</string>
+    <string name="pinball_restart">Reiniciar</string>
+    <string name="pinball_launch">Lançar bola</string>
+    <string name="pinball_next_level">Próxima fase</string>
+    <string name="pinball_ready">Hora de relaxar</string>
+    <string name="pinball_ready_description">Arraste para mover a barra e limpar a fortaleza. Quebre as travas e acerte blocos +3 para criar uma tempestade de bolas.</string>
+    <string name="pinball_ball_ready">Bola pronta</string>
+    <string name="pinball_ball_ready_description">Mire a trajetória e solte para lançar.</string>
+    <string name="pinball_paused">Pausado</string>
+    <string name="pinball_paused_description">Sua partida está congelada. Continue quando estiver pronto.</string>
+    <string name="pinball_select_level">Escolher fase</string>
+    <string name="pinball_select_level_description">Selecionar uma fase inicia uma nova partida nela.</string>
+    <string name="pinball_level_option">Fase %1$d</string>
+    <string name="pinball_game_over">Fim de jogo</string>
+    <string name="pinball_level_complete">Parede limpa</string>
+    <string name="pinball_level_complete_description">A próxima fase traz um novo labirinto e bola mais rápida.</string>
+    <string name="pinball_score_value">Pontos: %1$d</string>
+    <string name="pinball_best_value">Recorde: %1$d</string>
+    <string name="pinball_back">Voltar</string>
+    <string name="pinball_back_to_scene">Ver cena</string>
+    <string name="pinball_show_result">Ver resultado</string>
+</resources>

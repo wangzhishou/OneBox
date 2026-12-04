@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">كرة الاسترخاء</string>
+    <string name="pinball_score">نقاط الجولة</string>
+    <string name="pinball_best">الأفضل</string>
+    <string name="pinball_lives">المحاولات</string>
+    <string name="pinball_bricks">المكعبات</string>
+    <string name="pinball_level">المستوى</string>
+    <string name="pinball_level_lives">المستوى %1$d · المحاولات %2$d</string>
+    <string name="pinball_bricks_remaining">متبقٍ %1$d مكعب</string>
+    <string name="pinball_combo">تسلسل ×%1$d</string>
+    <string name="pinball_split_active">انقسام · %1$d كرات</string>
+    <string name="pinball_enlarge_active">تضخيم · %1$d ث</string>
+    <string name="pinball_split_description">مكعبات +3 · تضيف 3 كرات إضافية</string>
+    <string name="pinball_enlarge_description">مكعبات التضخيم · تكبير الكرة لمدة 12 ثانية</string>
+    <string name="pinball_armor_description">مكعبات القفل المدرعة · تتطلب 3 ضربات لكسرها</string>
+    <string name="pinball_aim_hint">اسحب بالأسفل للتحريك · وبالأعلى للتصويب · ارفع إصبعك للإطلاق</string>
+    <string name="pinball_pause">إيقاف مؤقت</string>
+    <string name="pinball_resume">متابعة</string>
+    <string name="pinball_restart">إعادة البدء</string>
+    <string name="pinball_launch">إطلاق الكرة</string>
+    <string name="pinball_next_level">المستوى التالي</string>
+    <string name="pinball_ready">جاهز للاسترخاء</string>
+    <string name="pinball_ready_description">اسحب لتحريك المضرب وتدمير القلعة؛ اكسر مكعبات القفل وأصب مكعبات +3 لإطلاق عاصفة من الكرات.</string>
+    <string name="pinball_ball_ready">الكرة جاهزة</string>
+    <string name="pinball_ball_ready_description">صوّب المسار ثم ارفع إصبعك لإطلاق الكرة.</string>
+    <string name="pinball_paused">متوقف مؤقتاً</string>
+    <string name="pinball_paused_description">تم تجميد تقدمك. تابع عندما تكون مستعداً.</string>
+    <string name="pinball_select_level">اختر المستوى</string>
+    <string name="pinball_select_level_description">اختيار مستوى يبدأ جولة جديدة منه.</string>
+    <string name="pinball_level_option">المستوى %1$d</string>
+    <string name="pinball_game_over">انتهت اللعبة</string>
+    <string name="pinball_level_complete">تم مسح الجدار</string>
+    <string name="pinball_level_complete_description">المستوى التالي يحمل متاهة أصعب وكرة أسرع.</string>
+    <string name="pinball_score_value">النقاط: %1$d</string>
+    <string name="pinball_best_value">الأفضل: %1$d</string>
+    <string name="pinball_back">رجوع</string>
+    <string name="pinball_back_to_scene">معاينة</string>
+    <string name="pinball_show_result">عرض النتيجة</string>
+</resources>

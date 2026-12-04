@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Bóng Nảy Giải Trí</string>
+    <string name="pinball_score">Điểm ván này</string>
+    <string name="pinball_best">Kỷ lục</string>
+    <string name="pinball_lives">Mạng</string>
+    <string name="pinball_bricks">Gạch</string>
+    <string name="pinball_level">Màn</string>
+    <string name="pinball_level_lives">Màn %1$d · %2$d mạng</string>
+    <string name="pinball_bricks_remaining">Còn %1$d viên</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">Phân tách · %1$d bóng</string>
+    <string name="pinball_enlarge_active">Phóng to · %1$d giây</string>
+    <string name="pinball_split_description">Gạch +3 · thêm 3 bóng mỗi lần trúng</string>
+    <string name="pinball_enlarge_description">Gạch phóng to · bóng lớn hơn trong 12 giây</string>
+    <string name="pinball_armor_description">Gạch khóa bọc thép · đập trúng 3 lần để phá</string>
+    <string name="pinball_aim_hint">Kéo dưới để di chuyển · Kéo trên để ngắm · Thả tay để bắn</string>
+    <string name="pinball_pause">Tạm dừng</string>
+    <string name="pinball_resume">Tiếp tục</string>
+    <string name="pinball_restart">Chơi lại</string>
+    <string name="pinball_launch">Bắn bóng</string>
+    <string name="pinball_next_level">Màn tiếp</string>
+    <string name="pinball_ready">Sẵn sàng thư giãn</string>
+    <string name="pinball_ready_description">Kéo để điều khiển thanh đỡ phá sạch pháo đài; phá gạch khóa và bắn trúng gạch +3 để tạo cơn mưa bóng.</string>
+    <string name="pinball_ball_ready">Bóng sẵn sàng</string>
+    <string name="pinball_ball_ready_description">Kéo để ngắm đường bóng rồi thả tay để bắn.</string>
+    <string name="pinball_paused">Đã tạm dừng</string>
+    <string name="pinball_paused_description">Ván chơi đang tạm dừng. Tiếp tục khi bạn sẵn sàng.</string>
+    <string name="pinball_select_level">Chọn màn</string>
+    <string name="pinball_select_level_description">Chọn màn sẽ bắt đầu ván mới từ màn đó.</string>
+    <string name="pinball_level_option">Màn %1$d</string>
+    <string name="pinball_game_over">Kết thúc</string>
+    <string name="pinball_level_complete">Đã dọn sạch tường</string>
+    <string name="pinball_level_complete_description">Màn tiếp theo có mê cung hóc búa hơn và bóng nhanh hơn.</string>
+    <string name="pinball_score_value">Điểm: %1$d</string>
+    <string name="pinball_best_value">Kỷ lục: %1$d</string>
+    <string name="pinball_back">Quay lại</string>
+    <string name="pinball_back_to_scene">Xem bàn chơi</string>
+    <string name="pinball_show_result">Xem kết quả</string>
+</resources>

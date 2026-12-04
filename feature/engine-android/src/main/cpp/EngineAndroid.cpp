@@ -162,13 +162,20 @@ public:
 
     ~NativeHandle() {
         stopSurface();
+        std::lock_guard audioLock(audioMutex_);
         audio_.stop();
     }
 
     void setSurface(JNIEnv* env, ANativeWindow* window, jobject activity) {
         stopSurface();
-        std::lock_guard lock(mutex_);
-        if (window) runtime_ = std::make_unique<RenderRuntime>(*engine_, window, env, activity);
+        {
+            std::lock_guard lock(mutex_);
+            if (window) runtime_ = std::make_unique<RenderRuntime>(*engine_, window, env, activity);
+        }
+        if (window && !paused_.load(std::memory_order_acquire)) {
+            std::lock_guard audioLock(audioMutex_);
+            audio_.start();
+        }
     }
 
     void stopSurface() {
@@ -178,6 +185,24 @@ public:
             runtime = std::move(runtime_);
         }
         runtime.reset();
+        std::lock_guard audioLock(audioMutex_);
+        audio_.stop();
+    }
+
+    void setPaused(bool paused) {
+        paused_.store(paused, std::memory_order_release);
+        engine_->dispatch(Command{
+            static_cast<std::uint32_t>(paused ? CommonCommand::Pause : CommonCommand::Resume),
+            0,
+            {},
+        });
+        std::lock_guard audioLock(audioMutex_);
+        if (paused) {
+            audio_.stop();
+        } else {
+            std::lock_guard lock(mutex_);
+            if (runtime_) audio_.start();
+        }
     }
 
     void resize(int width, int height) {
@@ -191,15 +216,13 @@ private:
     std::unique_ptr<Engine> engine_;
     OboeAudio audio_;
     std::mutex mutex_;
+    std::mutex audioMutex_;
+    std::atomic<bool> paused_{false};
     std::unique_ptr<RenderRuntime> runtime_;
 };
 
 NativeHandle* handle(jlong value) {
     return reinterpret_cast<NativeHandle*>(value);
-}
-
-void dispatch(NativeHandle* target, std::uint32_t type) {
-    if (target) target->engine().dispatch(Command{type, 0, {}});
 }
 
 }  // namespace
@@ -295,8 +318,5 @@ Java_com_wanbaohe_engine_android_EngineNative_nativeReadSnapshot(
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_wanbaohe_engine_android_EngineNative_nativeSetPaused(JNIEnv*, jobject, jlong value, jboolean paused) {
-    onebox::android::dispatch(
-        handle(value),
-        static_cast<std::uint32_t>(paused ? onebox::CommonCommand::Pause : onebox::CommonCommand::Resume)
-    );
+    if (auto* target = handle(value)) target->setPaused(paused == JNI_TRUE);
 }

@@ -39,7 +39,12 @@ struct BoxCollider {
     bool sensor = false;
 };
 
-enum class SdfShape : std::uint32_t { Circle = 0, RoundedBox = 1 };
+enum class SdfShape : std::uint32_t {
+    Circle = 0,
+    RoundedBox = 1,
+    SplitBrick = 2,
+    ArmorBrick = 3,
+};
 
 struct GlowRender {
     SdfShape shape = SdfShape::Circle;

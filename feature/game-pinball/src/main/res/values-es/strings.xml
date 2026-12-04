@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Pelota Relax</string>
+    <string name="pinball_score">Puntuación</string>
+    <string name="pinball_best">Récord</string>
+    <string name="pinball_lives">Vidas</string>
+    <string name="pinball_bricks">Bloques</string>
+    <string name="pinball_level">Nivel</string>
+    <string name="pinball_level_lives">Nivel %1$d · %2$d vidas</string>
+    <string name="pinball_bricks_remaining">Quedan %1$d bloques</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">División · %1$d bolas</string>
+    <string name="pinball_enlarge_active">Bola grande · %1$d s</string>
+    <string name="pinball_split_description">Bloques +3 · añade 3 bolas extra</string>
+    <string name="pinball_enlarge_description">Bloques grandes · agranda la bola 12 s</string>
+    <string name="pinball_armor_description">Bloques blindados · golpea 3 veces para abrir</string>
+    <string name="pinball_aim_hint">Desliza abajo para mover · Arrastra arriba para apuntar · Suelta para lanzar</string>
+    <string name="pinball_pause">Pausar</string>
+    <string name="pinball_resume">Reanudar</string>
+    <string name="pinball_restart">Reiniciar</string>
+    <string name="pinball_launch">Lanzar bola</string>
+    <string name="pinball_next_level">Siguiente nivel</string>
+    <string name="pinball_ready">Listo para jugar</string>
+    <string name="pinball_ready_description">Arrastra para mover la barra y despejar la fortaleza. Rompe los cierres y golpea bloques +3 para desatar una lluvia de bolas.</string>
+    <string name="pinball_ball_ready">Bola lista</string>
+    <string name="pinball_ball_ready_description">Apunta la trayectoria y suelta para lanzar.</string>
+    <string name="pinball_paused">En pausa</string>
+    <string name="pinball_paused_description">La partida está detenida. Reanúdala cuando quieras.</string>
+    <string name="pinball_select_level">Elegir nivel</string>
+    <string name="pinball_select_level_description">Al elegir un nivel comenzará una nueva partida allí.</string>
+    <string name="pinball_level_option">Nivel %1$d</string>
+    <string name="pinball_game_over">Fin de la partida</string>
+    <string name="pinball_level_complete">Muro despejado</string>
+    <string name="pinball_level_complete_description">El siguiente nivel trae un laberinto más exigente y mayor velocidad.</string>
+    <string name="pinball_score_value">Puntos: %1$d</string>
+    <string name="pinball_best_value">Récord: %1$d</string>
+    <string name="pinball_back">Atrás</string>
+    <string name="pinball_back_to_scene">Ver tablero</string>
+    <string name="pinball_show_result">Ver resultado</string>
+</resources>

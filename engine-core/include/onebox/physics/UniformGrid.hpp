@@ -1,7 +1,8 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
-#include <unordered_map>
 #include <vector>
 
 #include "onebox/ecs/Registry.hpp"
@@ -16,22 +17,22 @@ public:
 
     template<typename Callback>
     void forEachNearby(Vec2 minimum, Vec2 maximum, Callback&& callback) const {
-        if (cellSize_ <= 0.0F) return;
-        const int minX = static_cast<int>(std::floor(minimum.x / cellSize_));
-        const int minY = static_cast<int>(std::floor(minimum.y / cellSize_));
-        const int maxX = static_cast<int>(std::floor(maximum.x / cellSize_));
-        const int maxY = static_cast<int>(std::floor(maximum.y / cellSize_));
+        if (cellSize_ <= 0.0F || cols_ <= 0 || rows_ <= 0) return;
+        const int minX = clampCol(static_cast<int>(std::floor(minimum.x * invCellSize_)) + 1);
+        const int minY = clampRow(static_cast<int>(std::floor(minimum.y * invCellSize_)) + 1);
+        const int maxX = clampCol(static_cast<int>(std::floor(maximum.x * invCellSize_)) + 1);
+        const int maxY = clampRow(static_cast<int>(std::floor(maximum.y * invCellSize_)) + 1);
         ++queryStamp_;
         if (queryStamp_ == 0) {
-            seen_.clear();
+            std::fill(seen_.begin(), seen_.end(), 0U);
             queryStamp_ = 1;
         }
         for (int y = minY; y <= maxY; ++y) {
+            const int rowOffset = y * cols_;
             for (int x = minX; x <= maxX; ++x) {
-                const auto bucket = buckets_.find(key(x, y));
-                if (bucket == buckets_.end()) continue;
-                for (const Entity entity : bucket->second) {
-                    if (seen_.size() <= entity) seen_.resize(entity + 1, 0);
+                const auto& bucket = cells_[static_cast<std::size_t>(rowOffset + x)];
+                for (const Entity entity : bucket) {
+                    if (seen_.size() <= entity) seen_.resize(entity + 64U, 0U);
                     if (seen_[entity] == queryStamp_) continue;
                     seen_[entity] = queryStamp_;
                     callback(entity);
@@ -41,14 +42,15 @@ public:
     }
 
 private:
-    static std::uint64_t key(int x, int y) {
-        return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32U)
-            | static_cast<std::uint32_t>(y);
-    }
+    int clampCol(int col) const { return std::clamp(col, 0, cols_ - 1); }
+    int clampRow(int row) const { return std::clamp(row, 0, rows_ - 1); }
 
     Vec2 worldSize_{720.0F, 1280.0F};
-    float cellSize_ = 96.0F;
-    std::unordered_map<std::uint64_t, std::vector<Entity>> buckets_;
+    float cellSize_ = 64.0F;
+    float invCellSize_ = 1.0F / 64.0F;
+    int cols_ = 0;
+    int rows_ = 0;
+    std::vector<std::vector<Entity>> cells_;
     mutable std::vector<std::uint32_t> seen_;
     mutable std::uint32_t queryStamp_ = 0;
 };

@@ -42,6 +42,7 @@ class PinballComponent @AssistedInject internal constructor(
                 remainingBricks = snapshot.integers[3],
                 level = snapshot.integers[5],
                 phase = phase,
+                awaitingInitialStart = snapshot.integers[8] != 0,
                 comboProgress = snapshot.floats[0].coerceIn(0f, 1f),
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],

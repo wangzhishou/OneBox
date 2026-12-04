@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Bola Pantul Santai</string>
+    <string name="pinball_score">Skor ronde</string>
+    <string name="pinball_best">Terbaik</string>
+    <string name="pinball_lives">Nyawa</string>
+    <string name="pinball_bricks">Balok</string>
+    <string name="pinball_level">Level</string>
+    <string name="pinball_level_lives">Level %1$d · %2$d nyawa</string>
+    <string name="pinball_bricks_remaining">Sisa %1$d balok</string>
+    <string name="pinball_combo">Kombo ×%1$d</string>
+    <string name="pinball_split_active">Pecah · %1$d bola</string>
+    <string name="pinball_enlarge_active">Bola besar · %1$d dtk</string>
+    <string name="pinball_split_description">Balok +3 · menambah 3 bola baru</string>
+    <string name="pinball_enlarge_description">Balok pembesar · bola membesar 12 detik</string>
+    <string name="pinball_armor_description">Balok kunci lapis baja · pukul 3 kali untuk menembus</string>
+    <string name="pinball_aim_hint">Geser bawah untuk gerak · Seret atas untuk bidik · Lepas untuk luncur</string>
+    <string name="pinball_pause">Jeda</string>
+    <string name="pinball_resume">Lanjutkan</string>
+    <string name="pinball_restart">Mulai ulang</string>
+    <string name="pinball_launch">Luncurkan bola</string>
+    <string name="pinball_next_level">Level berikutnya</string>
+    <string name="pinball_ready">Siap bersantai</string>
+    <string name="pinball_ready_description">Seret untuk menggerakkan papan dan bersihkan benteng. Hancurkan balok kunci dan kenai balok +3 untuk memicu hujan bola.</string>
+    <string name="pinball_ball_ready">Bola siap</string>
+    <string name="pinball_ball_ready_description">Bidik arah lalu lepaskan jari untuk meluncurkan.</string>
+    <string name="pinball_paused">Dijeda</string>
+    <string name="pinball_paused_description">Permainan dibekukan. Lanjutkan saat siap.</string>
+    <string name="pinball_select_level">Pilih level</string>
+    <string name="pinball_select_level_description">Memilih level akan memulai permainan baru dari sana.</string>
+    <string name="pinball_level_option">Level %1$d</string>
+    <string name="pinball_game_over">Permainan berakhir</string>
+    <string name="pinball_level_complete">Dinding bersih</string>
+    <string name="pinball_level_complete_description">Level berikutnya menghadirkan labirin lebih menantang dan bola lebih cepat.</string>
+    <string name="pinball_score_value">Skor: %1$d</string>
+    <string name="pinball_best_value">Terbaik: %1$d</string>
+    <string name="pinball_back">Kembali</string>
+    <string name="pinball_back_to_scene">Lihat arena</string>
+    <string name="pinball_show_result">Lihat hasil</string>
+</resources>

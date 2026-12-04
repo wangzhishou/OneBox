@@ -29,23 +29,34 @@ void ClearPass::execute(const Registry& registry, RenderBackend& backend) {
 }
 
 void SDFBatchPass::execute(const Registry& registry, RenderBackend& backend) {
-    std::vector<SdfInstance> instances;
+    instances_.clear();
     const auto& renders = registry.pool<GlowRender>();
-    instances.reserve(renders.entities().size());
-    for (const Entity entity : renders.entities()) {
-        if (registry.has<Particle>(entity) || !registry.has<Transform>(entity)) continue;
-        instances.push_back(makeInstance(entity, registry));
+    const auto& particles = registry.pool<Particle>();
+    const auto& transforms = registry.pool<Transform>();
+    if (instances_.capacity() < renders.entities().size()) {
+        instances_.reserve(renders.entities().size());
     }
-    backend.drawSdfBatch(instances);
+    for (const Entity entity : renders.entities()) {
+        if (particles.contains(entity) || !transforms.contains(entity)) continue;
+        instances_.push_back(makeInstance(entity, registry));
+    }
+    backend.drawSdfBatch(instances_);
 }
 
 void ParticlePass::execute(const Registry& registry, RenderBackend& backend) {
-    std::vector<SdfInstance> instances;
-    for (const Entity entity : registry.pool<Particle>().entities()) {
-        if (!registry.has<Transform>(entity) || !registry.has<GlowRender>(entity)) continue;
-        instances.push_back(makeInstance(entity, registry));
+    instances_.clear();
+    const auto& particles = registry.pool<Particle>();
+    if (particles.empty()) return;
+    const auto& transforms = registry.pool<Transform>();
+    const auto& renders = registry.pool<GlowRender>();
+    if (instances_.capacity() < particles.entities().size()) {
+        instances_.reserve(particles.entities().size());
     }
-    backend.drawParticles(instances);
+    for (const Entity entity : particles.entities()) {
+        if (!transforms.contains(entity) || !renders.contains(entity)) continue;
+        instances_.push_back(makeInstance(entity, registry));
+    }
+    backend.drawParticles(instances_);
 }
 
 void PostProcessPass::execute(const Registry&, RenderBackend& backend) {

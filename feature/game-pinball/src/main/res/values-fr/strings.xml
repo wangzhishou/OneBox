@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Casse-Briques Zen</string>
+    <string name="pinball_score">Score actuel</string>
+    <string name="pinball_best">Record</string>
+    <string name="pinball_lives">Vies</string>
+    <string name="pinball_bricks">Briques</string>
+    <string name="pinball_level">Niveau</string>
+    <string name="pinball_level_lives">Niveau %1$d · %2$d vies</string>
+    <string name="pinball_bricks_remaining">%1$d briques restantes</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">Division · %1$d billes</string>
+    <string name="pinball_enlarge_active">Grande bille · %1$d s</string>
+    <string name="pinball_split_description">Briques +3 · ajoute 3 billes</string>
+    <string name="pinball_enlarge_description">Briques géantes · grossit la bille pendant 12 s</string>
+    <string name="pinball_armor_description">Briques blindées · touchez 3 fois pour percer</string>
+    <string name="pinball_aim_hint">Glissez en bas pour bouger · Visez en haut · Relâchez pour lancer</string>
+    <string name="pinball_pause">Pause</string>
+    <string name="pinball_resume">Reprendre</string>
+    <string name="pinball_restart">Recommencer</string>
+    <string name="pinball_launch">Lancer la bille</string>
+    <string name="pinball_next_level">Niveau suivant</string>
+    <string name="pinball_ready">Prêt à jouer</string>
+    <string name="pinball_ready_description">Faites glisser pour déplacer la raquette et vider la forteresse. Brisez les verrous et touchez les briques +3 pour déclencher une pluie de billes.</string>
+    <string name="pinball_ball_ready">Bille prête</string>
+    <string name="pinball_ball_ready_description">Visez puis relâchez pour lancer la prochaine bille.</string>
+    <string name="pinball_paused">En pause</string>
+    <string name="pinball_paused_description">La partie est figée. Reprenez quand vous voulez.</string>
+    <string name="pinball_select_level">Choisir un niveau</string>
+    <string name="pinball_select_level_description">Choisir un niveau lance une nouvelle partie à ce niveau.</string>
+    <string name="pinball_level_option">Niveau %1$d</string>
+    <string name="pinball_game_over">Partie terminée</string>
+    <string name="pinball_level_complete">Mur nettoyé</string>
+    <string name="pinball_level_complete_description">Le niveau suivant propose un labyrinthe plus corsé et une bille plus rapide.</string>
+    <string name="pinball_score_value">Score : %1$d</string>
+    <string name="pinball_best_value">Record : %1$d</string>
+    <string name="pinball_back">Retour</string>
+    <string name="pinball_back_to_scene">Revoir</string>
+    <string name="pinball_show_result">Voir le résultat</string>
+</resources>

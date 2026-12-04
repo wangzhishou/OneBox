@@ -305,7 +305,8 @@ private fun ExportContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = item.title ?: stringResource(R.string.data_sync_unknown_title), style = MaterialTheme.typography.bodyLarge)
                         if (!item.description.isNullOrBlank()) {
-                            Text(text = item.description ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = item.description ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -443,7 +444,8 @@ private fun ImportContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(text = item.title ?: item.name ?: stringResource(R.string.data_sync_unknown_title), style = MaterialTheme.typography.bodyLarge)
                             if (!item.description.isNullOrBlank()) {
-                                Text(text = item.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(text = item.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

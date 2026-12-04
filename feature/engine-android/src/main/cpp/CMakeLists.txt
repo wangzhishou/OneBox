@@ -4,7 +4,8 @@ project(onebox_engine_android LANGUAGES CXX)
 get_filename_component(ONEBOX_PROJECT_ROOT "../../../../.." ABSOLUTE)
 add_subdirectory("${ONEBOX_PROJECT_ROOT}/engine-core" "${CMAKE_BINARY_DIR}/engine-core")
 
-file(GLOB ONEBOX_GAME_MANIFESTS CONFIGURE_DEPENDS "${ONEBOX_PROJECT_ROOT}/game-*/native/CMakeLists.txt")
+# 游戏模块在 feature/game-*/native（历史上在仓库根的 game-*/native，glob 跟着搬过来）
+file(GLOB ONEBOX_GAME_MANIFESTS CONFIGURE_DEPENDS "${ONEBOX_PROJECT_ROOT}/feature/game-*/native/CMakeLists.txt")
 foreach(ONEBOX_GAME_MANIFEST IN LISTS ONEBOX_GAME_MANIFESTS)
     get_filename_component(ONEBOX_GAME_NATIVE_DIR "${ONEBOX_GAME_MANIFEST}" DIRECTORY)
     get_filename_component(ONEBOX_GAME_DIR "${ONEBOX_GAME_NATIVE_DIR}" DIRECTORY)

@@ -450,7 +450,8 @@ private fun DimensionControl(
                 onValueChange = { onConfigChange(config.copy(customWidth = it)) },
                 modifier = Modifier.weight(1f),
             )
-            Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             DimensionField(
                 label = stringResource(R.string.image_export_height),
                 value = config.customHeight,

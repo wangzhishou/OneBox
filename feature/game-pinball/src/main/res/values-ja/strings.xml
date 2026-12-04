@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">爽快ブロック崩し</string>
+    <string name="pinball_score">今回のスコア</string>
+    <string name="pinball_best">ベスト</string>
+    <string name="pinball_lives">ライフ</string>
+    <string name="pinball_bricks">ブロック</string>
+    <string name="pinball_level">ステージ</string>
+    <string name="pinball_level_lives">ステージ %1$d · ライフ %2$d</string>
+    <string name="pinball_bricks_remaining">残り %1$d 個</string>
+    <string name="pinball_combo">コンボ ×%1$d</string>
+    <string name="pinball_split_active">分裂 · %1$d 球</string>
+    <string name="pinball_enlarge_active">巨大化 · %1$d秒</string>
+    <string name="pinball_split_description">+3 分裂ブロック · ボールが 3 個増加</string>
+    <string name="pinball_enlarge_description">巨大化ブロック · 12 秒間ボールが拡大</string>
+    <string name="pinball_armor_description">装甲ロックブロック · 3 回ヒットで破壊</string>
+    <string name="pinball_aim_hint">下で移動 · 上で狙う · 指を離して発射</string>
+    <string name="pinball_pause">一時停止</string>
+    <string name="pinball_resume">再開</string>
+    <string name="pinball_restart">やり直す</string>
+    <string name="pinball_launch">ボール発射</string>
+    <string name="pinball_next_level">次のステージ</string>
+    <string name="pinball_ready">スタート</string>
+    <string name="pinball_ready_description">ドラッグでパドルを操作してブロックを一掃しましょう。ロックを壊して +3 分裂に当てると大量のボールが連鎖します。</string>
+    <string name="pinball_ball_ready">発射準備完了</string>
+    <string name="pinball_ball_ready_description">ドラッグで狙いを定め、指を離して発射します。</string>
+    <string name="pinball_paused">一時停止中</string>
+    <string name="pinball_paused_description">進行を保持しています。準備ができたら再開してください。</string>
+    <string name="pinball_select_level">ステージ選択</string>
+    <string name="pinball_select_level_description">選択したステージから新しいゲームを開始します。</string>
+    <string name="pinball_level_option">ステージ %1$d</string>
+    <string name="pinball_game_over">ゲームオーバー</string>
+    <string name="pinball_level_complete">ステージクリア</string>
+    <string name="pinball_level_complete_description">次のステージはさらに手強い配置になり、球速が上がります。</string>
+    <string name="pinball_score_value">スコア：%1$d</string>
+    <string name="pinball_best_value">ベスト：%1$d</string>
+    <string name="pinball_back">戻る</string>
+    <string name="pinball_back_to_scene">盤面を見る</string>
+    <string name="pinball_show_result">結果を表示</string>
+</resources>

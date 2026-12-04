@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,13 +54,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -72,14 +74,30 @@ import com.wanbaohe.pinball.component.PinballComponent
 import com.wanbaohe.pinball.component.PinballPhase
 import com.wanbaohe.pinball.component.PinballThemeColors
 import com.wanbaohe.pinball.component.PinballUiState
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.ceil
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 private val LevelRows = (1..PINBALL_MAX_LEVEL).chunked(4)
 
+@Immutable
+private data class PinballChromeState(
+    val phase: PinballPhase = PinballPhase.Ready,
+    val awaitingInitialStart: Boolean = true,
+) {
+    val isLiveCanvasInteractive: Boolean
+        get() = phase == PinballPhase.Playing || (phase == PinballPhase.Ready && !awaitingInitialStart)
+}
+
 @Composable
 fun PinballScreen(component: PinballComponent) {
-    val state by component.uiState.collectAsState()
+    val chromeFlow = remember(component) {
+        component.uiState
+            .map { PinballChromeState(phase = it.phase, awaitingInitialStart = it.awaitingInitialStart) }
+            .distinctUntilChanged()
+    }
+    val chrome by chromeFlow.collectAsState(initial = PinballChromeState())
     var isGameOverPanelVisible by remember { mutableStateOf(true) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val colorScheme = MaterialTheme.colorScheme
@@ -92,8 +110,8 @@ fun PinballScreen(component: PinballComponent) {
             colorScheme.onSurface
         },
     )
-    LaunchedEffect(state.phase) {
-        if (state.phase == PinballPhase.GameOver) isGameOverPanelVisible = true
+    LaunchedEffect(chrome.phase) {
+        if (chrome.phase == PinballPhase.GameOver) isGameOverPanelVisible = true
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -126,7 +144,7 @@ fun PinballScreen(component: PinballComponent) {
         modifier = Modifier
             .fillMaxSize()
             .then(
-                if (state.phase == PinballPhase.Playing) {
+                if (chrome.isLiveCanvasInteractive) {
                     Modifier.systemGestureExclusion()
                 } else {
                     Modifier
@@ -145,22 +163,22 @@ fun PinballScreen(component: PinballComponent) {
                 glassBorderWidth = 0.dp,
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
+                    imageVector = Icons.Outlined.LineChevronLeft,
                     contentDescription = stringResource(R.string.pinball_back),
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier,
                 )
             }
         },
         colors = topAppBarColors().copy(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = colorScheme.onSurface,
-            navigationIconContentColor = colorScheme.onSurface,
-            actionIconContentColor = colorScheme.onSurface,
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         actions = {
             when {
-                state.phase == PinballPhase.Playing -> {
+                chrome.isLiveCanvasInteractive -> {
                     GlassIconButton(
                         onClick = component::pause,
                         modifier = Modifier.size(48.dp),
@@ -169,14 +187,14 @@ fun PinballScreen(component: PinballComponent) {
                         glassBorderWidth = 0.dp,
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePauseBars,
+                            imageVector = Icons.Outlined.LinePauseBars,
                             contentDescription = stringResource(R.string.pinball_pause),
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier,
                         )
                     }
                 }
 
-                state.phase == PinballPhase.GameOver && !isGameOverPanelVisible -> {
+                chrome.phase == PinballPhase.GameOver && !isGameOverPanelVisible -> {
                     GlassIconButton(
                         onClick = { isGameOverPanelVisible = true },
                         modifier = Modifier.size(48.dp),
@@ -185,9 +203,9 @@ fun PinballScreen(component: PinballComponent) {
                         glassBorderWidth = 0.dp,
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                            imageVector = Icons.Outlined.Refresh,
                             contentDescription = stringResource(R.string.pinball_show_result),
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier,
                         )
                     }
                 }
@@ -202,22 +220,22 @@ fun PinballScreen(component: PinballComponent) {
             )
         },
         foreground = {
-            GameHud(
-                state = state,
+            GameHudContainer(
+                uiState = component.uiState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(
                         horizontal = AppTheme.dimens.pageHorizontal,
-                        vertical = 16.dp,
+                        vertical = 12.dp,
                     ),
             )
             if (
-                state.phase != PinballPhase.Playing &&
-                (state.phase != PinballPhase.GameOver || isGameOverPanelVisible)
+                !chrome.isLiveCanvasInteractive &&
+                (chrome.phase != PinballPhase.GameOver || isGameOverPanelVisible)
             ) {
-                GameOverlay(
-                    state = state,
+                GameOverlayContainer(
+                    uiState = component.uiState,
                     onLaunch = component::launch,
                     onResume = component::resume,
                     onRestart = component::restart,
@@ -228,47 +246,94 @@ fun PinballScreen(component: PinballComponent) {
             }
         },
     )
-    BackHandler {}
+    BackHandler {
+        if (chrome.phase == PinballPhase.Playing) {
+            component.pause()
+        } else {
+            component.onGoBack()
+        }
+    }
+}
+
+@Composable
+private fun GameHudContainer(
+    uiState: StateFlow<PinballUiState>,
+    modifier: Modifier = Modifier,
+) {
+    val state by uiState.collectAsState()
+    GameHud(state = state, modifier = modifier)
+}
+
+@Composable
+private fun GameOverlayContainer(
+    uiState: StateFlow<PinballUiState>,
+    onLaunch: () -> Unit,
+    onResume: () -> Unit,
+    onRestart: () -> Unit,
+    onBack: () -> Unit,
+    onSelectLevel: (Int) -> Unit,
+    onShowStage: () -> Unit,
+) {
+    val state by uiState.collectAsState()
+    GameOverlay(
+        state = state,
+        onLaunch = onLaunch,
+        onResume = onResume,
+        onRestart = onRestart,
+        onBack = onBack,
+        onSelectLevel = onSelectLevel,
+        onShowStage = onShowStage,
+    )
 }
 
 @Composable
 private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 20.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (state.ballCount > 1) {
+            if (state.phase == PinballPhase.Ready && !state.awaitingInitialStart) {
                 Text(
-                    text = stringResource(R.string.pinball_split_active, state.ballCount),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            if (state.enlargedBallCount > 0) {
-                Text(
-                    text = stringResource(
-                        R.string.pinball_enlarge_active,
-                        ceil(state.enlargeSeconds).toInt(),
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 16.dp),
-                )
-            }
-            if (state.combo > 1) {
-                Text(
-                    text = stringResource(R.string.pinball_combo, state.combo),
+                    text = stringResource(R.string.pinball_aim_hint),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp),
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
                 )
+            } else {
+                if (state.ballCount > 1) {
+                    Text(
+                        text = stringResource(R.string.pinball_split_active, state.ballCount),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                if (state.enlargedBallCount > 0) {
+                    Text(
+                        text = stringResource(
+                            R.string.pinball_enlarge_active,
+                            ceil(state.enlargeSeconds).toInt(),
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(start = 16.dp),
+                    )
+                }
+                if (state.combo > 1) {
+                    Text(
+                        text = stringResource(R.string.pinball_combo, state.combo),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp),
+                    )
+                }
             }
         }
         Row(
@@ -329,6 +394,10 @@ private fun PowerUpLegend() {
             color = MaterialTheme.colorScheme.tertiaryContainer,
             text = stringResource(R.string.pinball_enlarge_description),
         )
+        PowerUpLegendRow(
+            color = MaterialTheme.colorScheme.error,
+            text = stringResource(R.string.pinball_armor_description),
+        )
     }
 }
 
@@ -352,6 +421,7 @@ private fun LevelSelector(
     currentLevel: Int,
     onSelectLevel: (Int) -> Unit,
 ) {
+    val activeSlot = ((currentLevel - 1).coerceAtLeast(0) % PINBALL_MAX_LEVEL) + 1
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -375,7 +445,7 @@ private fun LevelSelector(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 levels.forEach { level ->
-                    val isCurrent = level == currentLevel
+                    val isCurrent = level == activeSlot
                     val levelDescription = stringResource(R.string.pinball_level_option, level)
                     GlassButton(
                         onClick = { onSelectLevel(level) },
@@ -460,7 +530,7 @@ private fun GameDialog(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         icon = {
                             Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
+                                imageVector = Icons.Outlined.LineChevronLeft,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -525,9 +595,9 @@ private fun GameOverlay(
         PinballPhase.Playing -> ""
     }
     val primaryIcon = when (state.phase) {
-        PinballPhase.GameOver -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh
-        PinballPhase.LevelComplete -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight
-        else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay
+        PinballPhase.GameOver -> Icons.Outlined.Refresh
+        PinballPhase.LevelComplete -> Icons.Outlined.LineChevronRight
+        else -> Icons.Outlined.LinePlay
     }
     val primaryAction = when (state.phase) {
         PinballPhase.Paused -> onResume
@@ -550,7 +620,7 @@ private fun GameOverlay(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     icon = {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
+                            imageVector = Icons.Outlined.LineVisibility,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -565,7 +635,7 @@ private fun GameOverlay(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     icon = {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                            imageVector = Icons.Outlined.Refresh,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )

@@ -62,13 +62,17 @@ class EngineController(gameId: String) : Closeable {
         if (handle != 0L) EngineNative.nativeSurfaceDestroyed(handle)
     }
 
-    fun readSnapshot(): EngineSnapshot? {
+    fun readSnapshot(): EngineSnapshot? = readSnapshotIfChanged(lastSequence = -1L)
+
+    fun readSnapshotIfChanged(lastSequence: Long): EngineSnapshot? {
         val currentHandle = handle
         if (currentHandle == 0L || !EngineNative.nativeReadSnapshot(currentHandle, snapshotBuffer)) {
             return null
         }
+        val sequence = snapshotBuffer.getLong(0)
+        if (sequence == lastSequence) return null
         return EngineSnapshot(
-            sequence = snapshotBuffer.getLong(0),
+            sequence = sequence,
             eventSequence = snapshotBuffer.getInt(8),
             eventStrength = snapshotBuffer.getFloat(12),
             integers = IntArray(16) { index -> snapshotBuffer.getInt(16 + index * 4) },

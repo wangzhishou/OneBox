@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">रिलैक्सिंग पिनबॉल</string>
+    <string name="pinball_score">इस राउंड का स्कोर</string>
+    <string name="pinball_best">सर्वश्रेष्ठ</string>
+    <string name="pinball_lives">लाइफ़</string>
+    <string name="pinball_bricks">ईंटें</string>
+    <string name="pinball_level">लेवल</string>
+    <string name="pinball_level_lives">लेवल %1$d · लाइफ़ %2$d</string>
+    <string name="pinball_bricks_remaining">%1$d ईंटें बाकी</string>
+    <string name="pinball_combo">कॉम्बो ×%1$d</string>
+    <string name="pinball_split_active">स्प्लिट · %1$d बॉल</string>
+    <string name="pinball_enlarge_active">बड़ी बॉल · %1$d से॰</string>
+    <string name="pinball_split_description">+3 स्प्लिट ब्लॉक · हर बार 3 नई बॉल जोड़ें</string>
+    <string name="pinball_enlarge_description">ग्रो ब्लॉक · 12 सेकंड के लिए बड़ी बॉल</string>
+    <string name="pinball_armor_description">कवच लॉक ब्लॉक · तोड़ने के लिए 3 बार हिट करें</string>
+    <string name="pinball_aim_hint">नीचे खिसकाकर पैडल चलाएँ · ऊपर निशाना लगाएँ · छोड़ते ही लॉन्च</string>
+    <string name="pinball_pause">रोकें</string>
+    <string name="pinball_resume">जारी रखें</string>
+    <string name="pinball_restart">फिर से शुरू करें</string>
+    <string name="pinball_launch">बॉल लॉन्च करें</string>
+    <string name="pinball_next_level">अगला लेवल</string>
+    <string name="pinball_ready">खेलने के लिए तैयार</string>
+    <string name="pinball_ready_description">पैडल चलाने के लिए ड्रैग करें और किला साफ़ करें; लॉक ब्लॉक तोड़ें और बॉल तूफ़ान के लिए +3 ब्लॉक हिट करें।</string>
+    <string name="pinball_ball_ready">बॉल तैयार</string>
+    <string name="pinball_ball_ready_description">निशाना साधें और लॉन्च करने के लिए उंगली हटाएँ।</string>
+    <string name="pinball_paused">रुका हुआ</string>
+    <string name="pinball_paused_description">आपका खेल रुका है। तैयार होने पर जारी रखें।</string>
+    <string name="pinball_select_level">लेवल चुनें</string>
+    <string name="pinball_select_level_description">लेवल चुनने पर वहाँ से नया खेल शुरू होगा।</string>
+    <string name="pinball_level_option">लेवल %1$d</string>
+    <string name="pinball_game_over">खेल समाप्त</string>
+    <string name="pinball_level_complete">दीवार साफ़</string>
+    <string name="pinball_level_complete_description">अगले लेवल में नई भूलभुलैया और तेज़ बॉल होगी।</string>
+    <string name="pinball_score_value">स्कोर: %1$d</string>
+    <string name="pinball_best_value">सर्वश्रेष्ठ: %1$d</string>
+    <string name="pinball_back">वापस</string>
+    <string name="pinball_back_to_scene">बोर्ड देखें</string>
+    <string name="pinball_show_result">परिणाम देखें</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Rahatlatıcı Top</string>
+    <string name="pinball_score">Tur puanı</string>
+    <string name="pinball_best">En iyi</string>
+    <string name="pinball_lives">Can</string>
+    <string name="pinball_bricks">Tuğla</string>
+    <string name="pinball_level">Seviye</string>
+    <string name="pinball_level_lives">Seviye %1$d · %2$d can</string>
+    <string name="pinball_bricks_remaining">%1$d tuğla kaldı</string>
+    <string name="pinball_combo">Kombo ×%1$d</string>
+    <string name="pinball_split_active">Bölünme · %1$d top</string>
+    <string name="pinball_enlarge_active">Büyük top · %1$d sn</string>
+    <string name="pinball_split_description">+3 bölünme tuğlası · 3 ek top üretir</string>
+    <string name="pinball_enlarge_description">Büyütme tuğlası · topu 12 saniye büyütür</string>
+    <string name="pinball_armor_description">Zırhlı kilit tuğlası · kırmak için 3 kez vurun</string>
+    <string name="pinball_aim_hint">Altta kaydırarak taşı · Üstte nişan al · Bırakınca fırlat</string>
+    <string name="pinball_pause">Duraklat</string>
+    <string name="pinball_resume">Devam et</string>
+    <string name="pinball_restart">Yeniden başlat</string>
+    <string name="pinball_launch">Topu fırlat</string>
+    <string name="pinball_next_level">Sonraki seviye</string>
+    <string name="pinball_ready">Rahatlamaya hazır</string>
+    <string name="pinball_ready_description">Raketle kaleyi temizlemek için sürükleyin; kilit tuğlaları kırıp +3 tuğlaları vurarak top fırtınası başlatın.</string>
+    <string name="pinball_ball_ready">Top hazır</string>
+    <string name="pinball_ball_ready_description">Nişan alın ve fırlatmak için parmağınızı kaldırın.</string>
+    <string name="pinball_paused">Duraklatıldı</string>
+    <string name="pinball_paused_description">Oyun donduruldu. Hazır olduğunuzda devam edin.</string>
+    <string name="pinball_select_level">Seviye seç</string>
+    <string name="pinball_select_level_description">Seviye seçmek oradan yeni bir oyun başlatır.</string>
+    <string name="pinball_level_option">Seviye %1$d</string>
+    <string name="pinball_game_over">Oyun bitti</string>
+    <string name="pinball_level_complete">Duvar temizlendi</string>
+    <string name="pinball_level_complete_description">Sonraki seviyede daha zorlu bir labirent ve daha hızlı top var.</string>
+    <string name="pinball_score_value">Puan: %1$d</string>
+    <string name="pinball_best_value">En iyi: %1$d</string>
+    <string name="pinball_back">Geri</string>
+    <string name="pinball_back_to_scene">Sahneyi gör</string>
+    <string name="pinball_show_result">Sonucu göster</string>
+</resources>

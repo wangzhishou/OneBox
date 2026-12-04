@@ -42,11 +42,17 @@ public:
 class SDFBatchPass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
+
+private:
+    std::vector<SdfInstance> instances_;
 };
 
 class ParticlePass final : public RenderPass {
 public:
     void execute(const Registry& registry, RenderBackend& backend) override;
+
+private:
+    std::vector<SdfInstance> instances_;
 };
 
 class PostProcessPass final : public RenderPass {

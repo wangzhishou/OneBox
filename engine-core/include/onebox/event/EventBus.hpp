@@ -10,7 +10,7 @@
 
 namespace onebox {
 
-template<typename Event, std::size_t Capacity = 1024, std::size_t MaxSubscribers = 16>
+template<typename Event, std::size_t Capacity = 4096, std::size_t MaxSubscribers = 16>
 class EventBus {
 public:
     using Queue = SpscRingBuffer<Event, Capacity>;

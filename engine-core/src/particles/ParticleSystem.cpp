@@ -13,6 +13,9 @@ namespace onebox {
 
 namespace {
 
+inline constexpr std::size_t kMaxParticles = 280;
+inline constexpr int kSparksPerHit = 6;
+
 float random(std::uint32_t& state) {
     state ^= state << 13U;
     state ^= state >> 17U;
@@ -22,23 +25,31 @@ float random(std::uint32_t& state) {
 
 void spawnSparks(EngineContext& context, const CollisionEvent& event, std::uint32_t& randomState) {
     auto& registry = context.registry();
+    auto& particles = registry.pool<Particle>();
+    if (particles.entities().size() >= kMaxParticles) return;
+
     const auto* render = registry.get<GlowRender>(event.entityB);
     const std::array<float, 4> color = render
         ? render->color
         : std::array<float, 4>{0.3F, 0.85F, 1.0F, 1.0F};
-    for (int index = 0; index < 15; ++index) {
+    const int budget = static_cast<int>(std::min<std::size_t>(
+        kSparksPerHit,
+        kMaxParticles - particles.entities().size()
+    ));
+    for (int index = 0; index < budget; ++index) {
         const float angle = random(randomState) * 6.2831853F;
-        const float speed = 90.0F + random(randomState) * 230.0F;
-        const float lifetime = 0.22F + random(randomState) * 0.35F;
+        const float speed = 75.0F + random(randomState) * 210.0F;
+        const float lifetime = 0.18F + random(randomState) * 0.26F;
+        const float size = 3.0F + random(randomState) * 4.5F;
         const Entity particle = registry.create();
         registry.add<Transform>(particle).position = event.point;
         registry.add<Velocity>(particle).value = {std::cos(angle) * speed, std::sin(angle) * speed};
         auto& glow = registry.add<GlowRender>(particle);
         glow.shape = SdfShape::Circle;
-        glow.size = {3.0F + random(randomState) * 5.0F, 3.0F + random(randomState) * 5.0F};
+        glow.size = {size, size};
         glow.color = color;
-        glow.emissive = 1.2F;
-        registry.add<Particle>(particle) = {lifetime, lifetime};
+        glow.emissive = 0.65F;
+        particles.add(particle, lifetime, lifetime);
     }
 }
 
@@ -49,12 +60,16 @@ void particleSystem(EngineContext& context, float deltaSeconds) {
     CollisionEvent event{};
     std::uint32_t randomState = static_cast<std::uint32_t>(context.elapsedSeconds * 1000000.0F) | 1U;
     while (queue.pop(event)) {
-        if (event.impulse > 8.0F) spawnSparks(context, event, randomState);
+        if (event.impulse > 16.0F) spawnSparks(context, event, randomState);
     }
 
     auto& registry = context.registry();
     auto& particles = registry.pool<Particle>();
-    std::vector<Entity> expired;
+    if (particles.empty()) return;
+
+    static thread_local std::vector<Entity> expired;
+    expired.clear();
+    const float drag = std::max(0.0F, 1.0F - 3.4F * deltaSeconds);
     for (const Entity entity : particles.entities()) {
         auto* particle = particles.get(entity);
         particle->remaining -= deltaSeconds;
@@ -62,8 +77,15 @@ void particleSystem(EngineContext& context, float deltaSeconds) {
             expired.push_back(entity);
             continue;
         }
+        if (auto* velocity = registry.get<Velocity>(entity)) {
+            velocity->value = velocity->value * drag;
+            if (auto* transform = registry.get<Transform>(entity)) {
+                transform->position += velocity->value * deltaSeconds;
+            }
+        }
         if (auto* render = registry.get<GlowRender>(entity)) {
-            render->color[3] = std::clamp(particle->remaining / particle->lifetime, 0.0F, 1.0F);
+            const float lifeRatio = std::clamp(particle->remaining / particle->lifetime, 0.0F, 1.0F);
+            render->color[3] = lifeRatio * 0.9F;
         }
     }
     for (const Entity entity : expired) registry.destroy(entity);

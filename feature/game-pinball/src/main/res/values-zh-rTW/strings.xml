@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">解壓彈球</string>
+    <string name="pinball_score">本局得分</string>
+    <string name="pinball_best">最佳</string>
+    <string name="pinball_lives">生命</string>
+    <string name="pinball_bricks">磚塊</string>
+    <string name="pinball_level">關卡</string>
+    <string name="pinball_level_lives">第 %1$d 關 · 生命 %2$d</string>
+    <string name="pinball_bricks_remaining">剩餘 %1$d 塊</string>
+    <string name="pinball_combo">連擊 ×%1$d</string>
+    <string name="pinball_split_active">分裂 · %1$d 球</string>
+    <string name="pinball_enlarge_active">變大 · %1$d 秒</string>
+    <string name="pinball_split_description">+3 分裂色塊 · 每次新增 3 顆彈球</string>
+    <string name="pinball_enlarge_description">變大色塊 · 彈球擴大 12 秒</string>
+    <string name="pinball_armor_description">裝甲鎖孔磚 · 需連續擊中 3 次破壁</string>
+    <string name="pinball_aim_hint">拖底部移位 · 指上方瞄準 · 鬆手發射</string>
+    <string name="pinball_pause">暫停</string>
+    <string name="pinball_resume">繼續</string>
+    <string name="pinball_restart">重新開始</string>
+    <string name="pinball_launch">發射彈球</string>
+    <string name="pinball_next_level">下一關</string>
+    <string name="pinball_ready">開始解壓</string>
+    <string name="pinball_ready_description">拖曳控制擋板清空磚陣；擊穿鎖孔磚並觸發 +3 分裂可引爆滿螢幕彈球風暴。</string>
+    <string name="pinball_ball_ready">彈球就緒</string>
+    <string name="pinball_ball_ready_description">拖曳瞄準路線，鬆手即可發射下一顆彈球。</string>
+    <string name="pinball_paused">已暫停</string>
+    <string name="pinball_paused_description">本局進度已凍結，準備好後繼續。</string>
+    <string name="pinball_select_level">選擇關卡</string>
+    <string name="pinball_select_level_description">選關後將從該關開始新一局。</string>
+    <string name="pinball_level_option">第 %1$d 關</string>
+    <string name="pinball_game_over">遊戲結束</string>
+    <string name="pinball_level_complete">磚牆已清空</string>
+    <string name="pinball_level_complete_description">下一關將切換更精巧的機關佈局，球速更快。</string>
+    <string name="pinball_score_value">分數：%1$d</string>
+    <string name="pinball_best_value">最佳：%1$d</string>
+    <string name="pinball_back">返回</string>
+    <string name="pinball_back_to_scene">回看</string>
+    <string name="pinball_show_result">查看結果</string>
+</resources>

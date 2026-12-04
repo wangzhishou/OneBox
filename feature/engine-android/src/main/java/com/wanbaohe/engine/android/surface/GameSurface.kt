@@ -45,11 +45,9 @@ fun GameSurface(
         var lastHapticSequence = 0
         while (true) {
             withFrameNanos { }
-            val snapshot = view.let { controller.readSnapshot() } ?: continue
-            if (snapshot.sequence != lastSequence) {
-                lastSequence = snapshot.sequence
-                currentOnSnapshot(snapshot)
-            }
+            val snapshot = controller.readSnapshotIfChanged(lastSequence) ?: continue
+            lastSequence = snapshot.sequence
+            currentOnSnapshot(snapshot)
             if (snapshot.eventSequence != lastHapticSequence) {
                 lastHapticSequence = snapshot.eventSequence
                 view.dispatchHaptics(snapshot.eventSequence, snapshot.eventStrength)

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Relaxing Pinball</string>
+    <string name="pinball_score">Puntos ngayon</string>
+    <string name="pinball_best">Pinakamataas</string>
+    <string name="pinball_lives">Buhay</string>
+    <string name="pinball_bricks">Bloke</string>
+    <string name="pinball_level">Antas</string>
+    <string name="pinball_level_lives">Antas %1$d · %2$d buhay</string>
+    <string name="pinball_bricks_remaining">%1$d bloke na lang</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">Hati · %1$d bola</string>
+    <string name="pinball_enlarge_active">Malaking bola · %1$ds</string>
+    <string name="pinball_split_description">+3 split na bloke · nagdaragdag ng 3 bola</string>
+    <string name="pinball_enlarge_description">Grow na bloke · pinalalaki ang bola nang 12 segundo</string>
+    <string name="pinball_armor_description">Armor lock na bloke · tamaan nang 3 beses para mabuksan</string>
+    <string name="pinball_aim_hint">I-slide sa baba para igalaw · I-drag sa taas para umasinta · Bitawan para ibato</string>
+    <string name="pinball_pause">I-pause</string>
+    <string name="pinball_resume">Ituloy</string>
+    <string name="pinball_restart">Ulitin</string>
+    <string name="pinball_launch">Ibato ang bola</string>
+    <string name="pinball_next_level">Susunod na antas</string>
+    <string name="pinball_ready">Handa nang mag-relax</string>
+    <string name="pinball_ready_description">I-drag para igalaw ang paddle at ubusin ang kuta. Basagin ang mga lock na bloke at tamaan ang +3 para sa maraming bola.</string>
+    <string name="pinball_ball_ready">Handa na ang bola</string>
+    <string name="pinball_ball_ready_description">Umasinta at bitawan para ibato ang susunod na bola.</string>
+    <string name="pinball_paused">Naka-pause</string>
+    <string name="pinball_paused_description">Nakahinto ang laro. Ituloy kapag handa ka na.</string>
+    <string name="pinball_select_level">Pumili ng antas</string>
+    <string name="pinball_select_level_description">Magsisimula ng bagong laro sa napiling antas.</string>
+    <string name="pinball_level_option">Antas %1$d</string>
+    <string name="pinball_game_over">Tapos na ang laro</string>
+    <string name="pinball_level_complete">Ubos na ang pader</string>
+    <string name="pinball_level_complete_description">Mas mahirap na maze at mas mabilis na bola sa susunod na antas.</string>
+    <string name="pinball_score_value">Puntos: %1$d</string>
+    <string name="pinball_best_value">Pinakamataas: %1$d</string>
+    <string name="pinball_back">Bumalik</string>
+    <string name="pinball_back_to_scene">Tingnan ang board</string>
+    <string name="pinball_show_result">Ipakita ang resulta</string>
+</resources>

@@ -65,6 +65,19 @@ void main() {
     if (alpha < 0.002) discard;
     float emission = 0.8 + vEmissive * 1.5;
     vec3 light = vColor.rgb * emission;
+    if (vShape > 1.5 && vShape < 2.5) {
+        float crossH = max(abs(p.x) - 0.48, abs(p.y) - 0.13);
+        float crossV = max(abs(p.x) - 0.13, abs(p.y) - 0.48);
+        float crossSdf = min(crossH, crossV);
+        float crossMask = 1.0 - smoothstep(-antialias, antialias, crossSdf);
+        light = mix(light, vec3(0.98, 0.99, 1.0), crossMask * 0.92);
+    } else if (vShape >= 2.5) {
+        float frameSdf = abs(distanceField + 0.30) - 0.085;
+        float frameMask = 1.0 - smoothstep(-antialias, antialias, frameSdf);
+        float innerMask = 1.0 - smoothstep(-antialias, antialias, distanceField + 0.42);
+        light = mix(light, light * 0.72, innerMask * 0.55);
+        light = mix(light, clamp(light * 1.35 + vec3(0.22), 0.0, 1.0), frameMask * 0.85);
+    }
     if (vSphericalShading > 0.0) {
         vec3 normal = vec3(p, sqrt(max(0.0, 1.0 - dot(p, p))));
         vec3 lightDirection = normalize(vec3(-0.45, -0.65, 0.8));
@@ -127,7 +140,7 @@ uniform float uExposure;
 out vec4 fragColor;
 void main() {
     vec4 sceneSample = texture(uTexture, vUv);
-    vec3 bloom = texture(uBloom, vUv).rgb * uBloomStrength;
+    vec3 bloom = uBloomStrength > 0.001 ? texture(uBloom, vUv).rgb * uBloomStrength : vec3(0.0);
     vec2 centered = vUv * 2.0 - 1.0;
     float vignette = 1.0 - dot(centered, centered) * 0.16;
     vec3 color = (sceneSample.rgb + bloom * 0.8) * vignette;
@@ -187,6 +200,17 @@ bool GlRenderer::initialize(int width, int height) {
     compositeProgram_ = createProgram(kFullscreenVertex, kCompositeFragment);
     if (sdfProgram_ == 0 || thresholdProgram_ == 0 || blurProgram_ == 0 || compositeProgram_ == 0) return false;
 
+    sdfWorldSizeLoc_ = glGetUniformLocation(sdfProgram_, "uWorldSize");
+    sdfCameraLoc_ = glGetUniformLocation(sdfProgram_, "uCamera");
+    sdfShapeClipScaleLoc_ = glGetUniformLocation(sdfProgram_, "uShapeClipScale");
+    thresholdTexLoc_ = glGetUniformLocation(thresholdProgram_, "uTexture");
+    blurTexLoc_ = glGetUniformLocation(blurProgram_, "uTexture");
+    blurDirLoc_ = glGetUniformLocation(blurProgram_, "uDirection");
+    compTexLoc_ = glGetUniformLocation(compositeProgram_, "uTexture");
+    compBloomLoc_ = glGetUniformLocation(compositeProgram_, "uBloom");
+    compBloomStrengthLoc_ = glGetUniformLocation(compositeProgram_, "uBloomStrength");
+    compExposureLoc_ = glGetUniformLocation(compositeProgram_, "uExposure");
+
     glGenVertexArrays(1, &vao_);
     glGenVertexArrays(1, &emptyVao_);
     glBindVertexArray(vao_);
@@ -211,6 +235,7 @@ bool GlRenderer::initialize(int width, int height) {
     glEnableVertexAttribArray(4);
     glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(8 * sizeof(float)));
     glVertexAttribDivisor(4, 1);
+    instanceBufferCapacity_ = 0;
     resize(width, height);
     return true;
 }
@@ -238,6 +263,17 @@ void GlRenderer::destroyTarget(Target& target) {
     target = {};
 }
 
+void GlRenderer::ensureBloomTargets() {
+    const int halfWidth = std::max(1, width_ / 2);
+    const int halfHeight = std::max(1, height_ / 2);
+    if (bloomA_.framebuffer == 0 || bloomA_.width != halfWidth || bloomA_.height != halfHeight) {
+        destroyTarget(bloomA_);
+        destroyTarget(bloomB_);
+        bloomA_ = createTarget(halfWidth, halfHeight);
+        bloomB_ = createTarget(halfWidth, halfHeight);
+    }
+}
+
 void GlRenderer::resize(int width, int height) {
     width = std::max(1, width);
     height = std::max(1, height);
@@ -248,8 +284,6 @@ void GlRenderer::resize(int width, int height) {
     destroyTarget(bloomA_);
     destroyTarget(bloomB_);
     scene_ = createTarget(width_, height_);
-    bloomA_ = createTarget(std::max(1, width_ / 2), std::max(1, height_ / 2));
-    bloomB_ = createTarget(std::max(1, width_ / 2), std::max(1, height_ / 2));
 }
 
 void GlRenderer::destroy() {
@@ -266,6 +300,7 @@ void GlRenderer::destroy() {
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     sdfProgram_ = thresholdProgram_ = blurProgram_ = compositeProgram_ = 0;
     quadBuffer_ = instanceBuffer_ = vao_ = emptyVao_ = 0;
+    instanceBufferCapacity_ = 0;
     width_ = height_ = 0;
 }
 
@@ -299,7 +334,8 @@ void GlRenderer::drawParticles(const std::vector<SdfInstance>& instances) {
 void GlRenderer::drawInstances(const std::vector<SdfInstance>& instances) {
     if (instances.empty()) return;
     instanceData_.clear();
-    instanceData_.reserve(instances.size() * 12);
+    const std::size_t floatCount = instances.size() * 12;
+    if (instanceData_.capacity() < floatCount) instanceData_.reserve(floatCount);
     for (const auto& instance : instances) {
         instanceData_.insert(instanceData_.end(), {
             instance.position.x, instance.position.y,
@@ -319,14 +355,24 @@ void GlRenderer::drawInstances(const std::vector<SdfInstance>& instances) {
         glViewport((width_ - viewportWidth) / 2, viewportY, viewportWidth, viewportHeight);
     }
     glUseProgram(sdfProgram_);
-    glUniform2f(glGetUniformLocation(sdfProgram_, "uWorldSize"), 720.0F, 1280.0F);
-    glUniform2f(glGetUniformLocation(sdfProgram_, "uCamera"), cameraOffset_.x, cameraOffset_.y);
+    glUniform2f(sdfWorldSizeLoc_, 720.0F, 1280.0F);
+    glUniform2f(sdfCameraLoc_, cameraOffset_.x, cameraOffset_.y);
     const float shapeClipX = fillViewport_ ? 2.0F * scale / width_ : 2.0F / 720.0F;
     const float shapeClipY = fillViewport_ ? 2.0F * scale / height_ : 2.0F / 1280.0F;
-    glUniform2f(glGetUniformLocation(sdfProgram_, "uShapeClipScale"), shapeClipX, shapeClipY);
+    glUniform2f(sdfShapeClipScaleLoc_, shapeClipX, shapeClipY);
     glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer_);
-    glBufferData(GL_ARRAY_BUFFER, instanceData_.size() * sizeof(float), instanceData_.data(), GL_DYNAMIC_DRAW);
+    const GLsizeiptr byteSize = static_cast<GLsizeiptr>(instanceData_.size() * sizeof(float));
+    if (instanceData_.size() > instanceBufferCapacity_) {
+        instanceBufferCapacity_ = std::max(instanceData_.size(), instanceBufferCapacity_ * 2);
+        glBufferData(
+            GL_ARRAY_BUFFER,
+            static_cast<GLsizeiptr>(instanceBufferCapacity_ * sizeof(float)),
+            nullptr,
+            GL_DYNAMIC_DRAW
+        );
+    }
+    glBufferSubData(GL_ARRAY_BUFFER, 0, byteSize, instanceData_.data());
     glDrawArraysInstanced(GL_TRIANGLES, 0, 6, static_cast<GLsizei>(instances.size()));
 }
 
@@ -335,39 +381,43 @@ void GlRenderer::setTarget(const Target& target) {
     glViewport(0, 0, target.width, target.height);
 }
 
-void GlRenderer::drawFullscreen(GLuint program, GLuint texture, const char* textureUniform) {
+void GlRenderer::drawFullscreen(GLuint program, GLint textureUniformLocation, GLuint texture) {
     glUseProgram(program);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(glGetUniformLocation(program, textureUniform), 0);
+    glUniform1i(textureUniformLocation, 0);
     glBindVertexArray(emptyVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 void GlRenderer::postProcess(bool bloomEnabled) {
     glDisable(GL_BLEND);
-    if (bloomEnabled) {
+    const bool runBloom = bloomEnabled && bloomStrength_ > 0.001F;
+    if (runBloom) {
+        ensureBloomTargets();
         setTarget(bloomA_);
-        drawFullscreen(thresholdProgram_, scene_.texture, "uTexture");
+        drawFullscreen(thresholdProgram_, thresholdTexLoc_, scene_.texture);
         setTarget(bloomB_);
         glUseProgram(blurProgram_);
-        glUniform2f(glGetUniformLocation(blurProgram_, "uDirection"), 1.0F / bloomA_.width, 0.0F);
-        drawFullscreen(blurProgram_, bloomA_.texture, "uTexture");
+        glUniform2f(blurDirLoc_, 1.0F / bloomA_.width, 0.0F);
+        drawFullscreen(blurProgram_, blurTexLoc_, bloomA_.texture);
         setTarget(bloomA_);
         glUseProgram(blurProgram_);
-        glUniform2f(glGetUniformLocation(blurProgram_, "uDirection"), 0.0F, 1.0F / bloomB_.height);
-        drawFullscreen(blurProgram_, bloomB_.texture, "uTexture");
+        glUniform2f(blurDirLoc_, 0.0F, 1.0F / bloomB_.height);
+        drawFullscreen(blurProgram_, blurTexLoc_, bloomB_.texture);
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, width_, height_);
     glUseProgram(compositeProgram_);
-    glUniform1f(glGetUniformLocation(compositeProgram_, "uBloomStrength"), bloomEnabled ? bloomStrength_ : 0.0F);
-    glUniform1f(glGetUniformLocation(compositeProgram_, "uExposure"), toneMappingExposure_);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, bloomA_.texture);
-    glUniform1i(glGetUniformLocation(compositeProgram_, "uBloom"), 1);
+    glUniform1f(compBloomStrengthLoc_, runBloom ? bloomStrength_ : 0.0F);
+    glUniform1f(compExposureLoc_, toneMappingExposure_);
+    if (runBloom) {
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, bloomA_.texture);
+        glUniform1i(compBloomLoc_, 1);
+    }
     glActiveTexture(GL_TEXTURE0);
-    drawFullscreen(compositeProgram_, scene_.texture, "uTexture");
+    drawFullscreen(compositeProgram_, compTexLoc_, scene_.texture);
 }
 
 }  // namespace onebox::android

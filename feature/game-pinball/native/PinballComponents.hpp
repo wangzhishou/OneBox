@@ -7,11 +7,28 @@
 
 namespace onebox::pinball {
 
-inline constexpr float kDefaultBallRadius = 11.0F;
-inline constexpr float kEnlargedBallRadius = 18.0F;
+inline constexpr float kClassicBallRadius = 11.0F;
+inline constexpr float kClassicEnlargedBallRadius = 18.0F;
+inline constexpr float kDenseBallRadius = 8.0F;
+inline constexpr float kDenseEnlargedBallRadius = 12.2F;
 inline constexpr float kEnlargeDurationSeconds = 12.0F;
-inline constexpr std::size_t kMaxBalls = 24;
+inline constexpr std::size_t kMaxClassicBalls = 32;
 inline constexpr std::size_t kMaxFirstLevelBalls = 48;
+inline constexpr std::size_t kMaxDenseBalls = 56;
+inline constexpr std::size_t kAimDotCount = 9;
+
+inline constexpr float defaultBallRadiusForLevel(std::uint32_t level) {
+    return level >= 4U ? kDenseBallRadius : kClassicBallRadius;
+}
+
+inline constexpr float enlargedBallRadiusForLevel(std::uint32_t level) {
+    return level >= 4U ? kDenseEnlargedBallRadius : kClassicEnlargedBallRadius;
+}
+
+inline constexpr std::size_t maxBallsForLevel(std::uint32_t level) {
+    if (level == 1U) return kMaxFirstLevelBalls;
+    return level >= 4U ? kMaxDenseBalls : kMaxClassicBalls;
+}
 
 enum class Phase : std::uint32_t {
     Ready = 0,
@@ -25,6 +42,7 @@ enum class BrickEffect : std::uint32_t {
     Normal = 0,
     Split = 1,
     Enlarge = 2,
+    Armor = 3,
 };
 
 struct PinballPalette {
@@ -39,6 +57,7 @@ struct PinballPalette {
 struct PinballState {
     Entity paddle = kInvalidEntity;
     Entity ball = kInvalidEntity;
+    std::array<Entity, kAimDotCount> aimDots{};
     Phase phase = Phase::Ready;
     Phase phaseBeforePause = Phase::Ready;
     std::uint32_t score = 0;
@@ -47,7 +66,11 @@ struct PinballState {
     std::uint32_t level = 1;
     std::uint32_t remainingBricks = 0;
     float paddleTargetX = 360.0F;
+    float aimAngle = 0.0F;
+    bool aimingActive = false;
+    bool awaitingInitialStart = true;
     float comboSeconds = 0.0F;
+    float stallSeconds = 0.0F;
     float audioCooldown = 0.0F;
     std::uint32_t hapticSequence = 0;
     float hapticStrength = 0.0F;
@@ -61,12 +84,10 @@ struct Ball {
 
 struct Brick {
     int hitPoints = 1;
+    int maxHitPoints = 1;
     std::uint32_t score = 100;
     BrickEffect effect = BrickEffect::Normal;
-};
-
-struct BrickLabel {
-    Entity brick = kInvalidEntity;
+    std::uint8_t variant = 0;
 };
 
 struct Bumper {
@@ -77,9 +98,7 @@ struct PaddleControlTag {};
 struct PaddleTag {};
 struct BorderTag {};
 struct BallMotionTag {};
-struct BrickDamageTag {};
-struct BrickEffectTag {};
-struct ComboScoreTag {};
+struct BrickHitTag {};
 struct RoundTag {};
 struct PentatonicAudioTag {};
 struct HapticsTag {};
