@@ -171,7 +171,10 @@ fun MarkupHomeContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = viewportHeight)
-                            .padding(24.dp)
+                            .padding(
+                                horizontal = OneBoxDesignSystem.screenPadding,
+                                bottom = 24.dp
+                            )
                     ) {
                         ImportCard(
                             onImportClick = galleryPicker::pickImage,
