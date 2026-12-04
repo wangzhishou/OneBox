@@ -130,17 +130,15 @@ android {
     }
 
     /**
-     * 这里设置打包的时候打包几种语言。
-     * 必须包含所有允许用户切换到的语言，否则 AppCompatDelegate.setApplicationLocales()
-     * 切换到一个 APK 中不存在的 locale 时，Android 15 的
-     * ConfigurationController.updateLocaleListFromAppContext 会因 locale list
-     * 不一致而抛出 NPE。
-     * generateLocaleConfig = true 会让 AGP 根据 localeFilters 自动生成 locale_config.xml，
-     * 系统（Android 13+）据此感知 App 支持哪些语言。
+     * 不再启用 AGP 的 generateLocaleConfig = true：
+     * AGP 自动生成 locale_config.xml 时会扫描所有依赖模块（core:r / core:database）的
+     * 全部 16 种语言目录，忽略国内 flavor 的 localeFilters("zh-rCN")，导致国内包在
+     * Android 13+ 系统设置里暴露英文等全部语种，而国内后端并无英文数据。
+     * 改为仅在海外渠道（src/google 与 src/foss 的 AndroidManifest.xml）显式声明
+     * android:localeConfig="@xml/locales_config"；国内渠道不声明 localeConfig。
+     * 注意：google/foss 增删语种时须同步更新 app/src/main/res/xml/locales_config.xml，
+     * 避免 Android 15 切换到包内不存在的 locale 时抛 NPE。
      */
-    androidResources {
-        generateLocaleConfig = true
-    }
 
     // 指定 NDK 版本：r28+ 才支持 16 KB 页大小
     // 版本值统一放在 gradle/libs.versions.toml(feature:xiangqi 的端侧引擎构建任务也用它)

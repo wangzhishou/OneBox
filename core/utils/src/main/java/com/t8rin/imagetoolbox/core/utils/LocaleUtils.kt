@@ -39,6 +39,14 @@ object LocaleUtils {
     private var cachedTag: String? = null
 
     /**
+     * 进程级锁定语言 tag（国内渠道固定 "zh-CN"）。
+     * 一旦锁定，[getCurrentLocaleTag] 与 [refreshCurrentLocaleTag] 恒返回该值，
+     * 避免 Room 分库、MMKV 后缀或发往国内后端的 locale 参数漂移到英文等无数据语种。
+     */
+    @Volatile
+    private var lockedTag: String? = null
+
+    /**
      * 返回当前应用语言 tag（BCP-47 格式）。
      *
      * API 33+ 主源是系统 LocaleManager 的 per-app locales（应用内语言选择/系统
@@ -59,6 +67,7 @@ object LocaleUtils {
      * 后端 go-proxy 会负责把不支持的 zh-XX 变体 fallback 到 zh-CN。
      */
     fun getCurrentLocaleTag(): String {
+        lockedTag?.let { return it }
         return cachedTag ?: computeLocaleTag().also { cachedTag = it }
     }
 
@@ -68,7 +77,16 @@ object LocaleUtils {
      * 否则缓存会让"语言已变化"这件事检测不到。
      */
     fun refreshCurrentLocaleTag(): String {
+        lockedTag?.let { return it }
         return computeLocaleTag().also { cachedTag = it }
+    }
+
+    /**
+     * 启动期锁定当前进程语言 tag（如国内渠道固定 "zh-CN"）。
+     */
+    fun lockLocaleTag(tag: String) {
+        lockedTag = tag
+        cachedTag = tag
     }
 
     /**
@@ -76,6 +94,7 @@ object LocaleUtils {
      * 避免后台初始化在配置回调到达前读到旧语言。
      */
     internal fun overrideCachedTagAtStartup(tag: String) {
+        if (lockedTag != null) return
         cachedTag = tag
     }
 
