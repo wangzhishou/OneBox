@@ -82,8 +82,9 @@ data class TextCardDocument(
 
     val requiresStitchedLongImage: Boolean
         get() = annotations.isNotEmpty() ||
-            (background as? BackgroundSpec.Stationery)?.longImageMode != LongImageMode.Tile &&
-            background is BackgroundSpec.Stationery
+            (background is BackgroundSpec.Stationery &&
+                background.longImageMode != LongImageMode.Tile &&
+                !background.usesNineSlice)
 
     fun block(role: TextCardRole): TextBlock = when (role) {
         TextCardRole.Title -> title

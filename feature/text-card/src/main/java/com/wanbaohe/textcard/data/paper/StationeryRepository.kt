@@ -31,6 +31,8 @@ import com.wanbaohe.textcard.domain.TextCardPaperRepository
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.LongImageMode
+import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
+import com.wanbaohe.textcard.domain.model.NineSliceSpec
 import com.wanbaohe.textcard.domain.model.StationeryPaper
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -154,6 +156,23 @@ internal class StationeryRepository @Inject constructor(
                 right = it.right.validInset(),
             )
         } ?: ContentInsets.Default
+        val parsedNineSlice = NineSliceSpec.fromRatios(
+            topRatio = dto.sliceTopRatio,
+            bottomRatio = dto.sliceBottomRatio,
+            middleMode = when (dto.sliceMiddleMode.lowercase()) {
+                "stretch" -> NineSliceMiddleMode.Stretch
+                else -> NineSliceMiddleMode.Tile
+            },
+        )
+        val longImageMode = when (dto.longImageMode) {
+            "tile" -> LongImageMode.Tile
+            "nine_slice" -> if (parsedNineSlice != null) {
+                LongImageMode.NineSlice
+            } else {
+                LongImageMode.PaginateOnly
+            }
+            else -> LongImageMode.PaginateOnly
+        }
         return StationeryPaper(
             documentId = dto.documentId,
             title = dto.title,
@@ -167,11 +186,8 @@ internal class StationeryRepository @Inject constructor(
             insets = insets,
             defaultTextColor = parseTextColor(dto.defaultTextColor, dto.isDark),
             isDark = dto.isDark,
-            longImageMode = when (dto.longImageMode) {
-                "tile" -> LongImageMode.Tile
-                "nine_slice" -> LongImageMode.NineSlice
-                else -> LongImageMode.PaginateOnly
-            },
+            longImageMode = longImageMode,
+            nineSlice = if (longImageMode == LongImageMode.NineSlice) parsedNineSlice else null,
         )
     }
 

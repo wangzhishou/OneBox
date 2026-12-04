@@ -37,6 +37,9 @@ data class TextCardStationery(
     val defaultTextColor: String? = null,
     val isDark: Boolean = false,
     val longImageMode: String = "paginate_only",
+    val sliceTopRatio: Float? = null,
+    val sliceBottomRatio: Float? = null,
+    val sliceMiddleMode: String = "tile",
 )
 
 @Serializable

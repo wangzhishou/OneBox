@@ -19,17 +19,19 @@
 
 package com.wanbaohe.textcard.di
 
+import com.wanbaohe.interfaces.textcard.TextCardService
 import com.wanbaohe.textcard.data.canvas.PrefsCustomCanvasStore
 import com.wanbaohe.textcard.data.export.AndroidTextCardExportService
 import com.wanbaohe.textcard.data.paper.StationeryRepository
 import com.wanbaohe.textcard.data.project.AndroidTextCardProjectStore
 import com.wanbaohe.textcard.data.render.AndroidTextCardExportRenderer
 import com.wanbaohe.textcard.data.render.AndroidTextCardLayoutEngine
+import com.wanbaohe.textcard.data.service.DefaultTextCardService
 import com.wanbaohe.textcard.data.textimport.AndroidTextCardImportService
 import com.wanbaohe.textcard.domain.CustomCanvasStore
-import com.wanbaohe.textcard.domain.TextCardImportService
 import com.wanbaohe.textcard.domain.TextCardExportRenderer
 import com.wanbaohe.textcard.domain.TextCardExportService
+import com.wanbaohe.textcard.domain.TextCardImportService
 import com.wanbaohe.textcard.domain.TextCardPaperRepository
 import com.wanbaohe.textcard.domain.TextCardProjectStore
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
@@ -76,4 +78,9 @@ internal interface TextCardModule {
     fun exportService(
         impl: AndroidTextCardExportService
     ): TextCardExportService
+
+    @Binds
+    fun textCardService(
+        impl: DefaultTextCardService
+    ): TextCardService
 }

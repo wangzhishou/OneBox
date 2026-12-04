@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -54,10 +55,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -65,6 +69,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -105,9 +110,15 @@ import com.wanbaohe.core.ui.widget.modifier.meshGradient
 import com.wanbaohe.core.ui.widget.text.OutlineParams
 import com.wanbaohe.core.ui.widget.text.OutlinedText
 import com.wanbaohe.textcard.R
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
 import com.wanbaohe.textcard.domain.model.LongImageMode
+import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardDocument
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
@@ -120,6 +131,7 @@ import com.wanbaohe.textcard.domain.model.isRangeEffectivelyBold
 import com.wanbaohe.textcard.domain.model.isRangeEffectivelyItalic
 import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
+import com.wanbaohe.textcard.domain.render.NineSliceGeometry
 import com.wanbaohe.textcard.domain.render.toPointPairs
 import com.wanbaohe.core.ui.widget.editor.EditorDrawOverlay
 import com.wanbaohe.core.ui.widget.editor.EditorDrawSessionState
@@ -346,30 +358,33 @@ private fun BackgroundLayerContent(
                             translationY = background.offsetY * canvasHeightPx
                         }
                 )
-                is BackgroundSpec.Stationery -> if (
-                    background.longImageMode == LongImageMode.Tile
-                ) {
-                    val tileHeightPx = canvasWidthPx *
-                        background.nativeHeight.toFloat() / background.nativeWidth
-                    val tileCount = kotlin.math.ceil(canvasHeightPx / tileHeightPx)
-                        .toInt().coerceAtLeast(1)
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        repeat(tileCount) {
-                            Picture(
-                                model = background.previewModel,
-                                contentDescription = null,
-                                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
-                                showTransparencyChecker = false,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(
-                                        background.nativeWidth.toFloat() / background.nativeHeight
-                                    ),
-                            )
+                is BackgroundSpec.Stationery -> when {
+                    background.usesNineSlice -> NineSliceStationeryBackground(
+                        background = background,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    background.longImageMode == LongImageMode.Tile -> {
+                        val tileHeightPx = canvasWidthPx *
+                            background.nativeHeight.toFloat() / background.nativeWidth
+                        val tileCount = kotlin.math.ceil(canvasHeightPx / tileHeightPx)
+                            .toInt().coerceAtLeast(1)
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            repeat(tileCount) {
+                                Picture(
+                                    model = background.previewModel,
+                                    contentDescription = null,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+                                    showTransparencyChecker = false,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(
+                                            background.nativeWidth.toFloat() / background.nativeHeight
+                                        ),
+                                )
+                            }
                         }
                     }
-                } else {
-                    Picture(
+                    else -> Picture(
                         model = background.previewModel,
                         contentDescription = null,
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -378,6 +393,102 @@ private fun BackgroundLayerContent(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NineSliceStationeryBackground(
+    background: BackgroundSpec.Stationery,
+    modifier: Modifier = Modifier,
+) {
+    val spec = background.nineSlice ?: return
+    val context = LocalContext.current
+    val imageBitmap by produceState<ImageBitmap?>(null, background.previewModel) {
+        value = runCatching {
+            val request = ImageRequest.Builder(context)
+                .data(background.previewModel)
+                .allowHardware(false)
+                .build()
+            val result = context.imageLoader.execute(request)
+            (result as? SuccessResult)?.image?.toBitmap()?.asImageBitmap()
+        }.getOrNull()
+    }
+    val bitmap = imageBitmap
+    if (bitmap == null) {
+        Picture(
+            model = background.previewModel,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            showTransparencyChecker = false,
+            modifier = modifier,
+        )
+        return
+    }
+    Canvas(modifier = modifier) {
+        val layout = NineSliceGeometry.compute(
+            srcWidth = bitmap.width,
+            srcHeight = bitmap.height,
+            dstWidth = size.width,
+            dstHeight = size.height,
+            spec = spec,
+        ) ?: return@Canvas
+        val dstW = size.width.roundToInt().coerceAtLeast(1)
+        val dstH = size.height.roundToInt().coerceAtLeast(1)
+        val dstTopH = layout.dstTopHeight.roundToInt()
+        val dstMiddleTop = layout.dstMiddleTop.roundToInt()
+        val dstMiddleBottom = layout.dstMiddleBottom.roundToInt()
+        val dstBottomH = (dstH - dstMiddleBottom).coerceAtLeast(0)
+        if (layout.srcTopHeight > 0 && dstTopH > 0) {
+            drawImage(
+                image = bitmap,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(layout.srcWidth, layout.srcTopHeight),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(dstW, dstTopH),
+            )
+        }
+        if (layout.hasMiddle && dstMiddleBottom > dstMiddleTop) {
+            val srcMiddleH = layout.srcMiddleBottom - layout.srcMiddleTop
+            when (spec.middleMode) {
+                NineSliceMiddleMode.Stretch -> drawImage(
+                    image = bitmap,
+                    srcOffset = IntOffset(0, layout.srcMiddleTop),
+                    srcSize = IntSize(layout.srcWidth, srcMiddleH),
+                    dstOffset = IntOffset(0, dstMiddleTop),
+                    dstSize = IntSize(dstW, dstMiddleBottom - dstMiddleTop),
+                )
+                NineSliceMiddleMode.Tile -> {
+                    val tileH = layout.middleTileHeight.roundToInt().coerceAtLeast(1)
+                    clipRect(
+                        left = 0f,
+                        top = layout.dstMiddleTop,
+                        right = size.width,
+                        bottom = layout.dstMiddleBottom,
+                    ) {
+                        var top = dstMiddleTop
+                        while (top < dstMiddleBottom) {
+                            drawImage(
+                                image = bitmap,
+                                srcOffset = IntOffset(0, layout.srcMiddleTop),
+                                srcSize = IntSize(layout.srcWidth, srcMiddleH),
+                                dstOffset = IntOffset(0, top),
+                                dstSize = IntSize(dstW, tileH),
+                            )
+                            top += tileH
+                        }
+                    }
+                }
+            }
+        }
+        if (layout.srcBottomTop < layout.srcHeight && dstBottomH > 0) {
+            drawImage(
+                image = bitmap,
+                srcOffset = IntOffset(0, layout.srcBottomTop),
+                srcSize = IntSize(layout.srcWidth, layout.srcHeight - layout.srcBottomTop),
+                dstOffset = IntOffset(0, dstMiddleBottom),
+                dstSize = IntSize(dstW, dstBottomH),
+            )
         }
     }
 }

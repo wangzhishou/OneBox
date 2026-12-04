@@ -37,6 +37,8 @@ import com.wanbaohe.textcard.domain.model.CardTextAlignment
 import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.LongImageMode
 import com.wanbaohe.textcard.domain.model.MeshPoint
+import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
+import com.wanbaohe.textcard.domain.model.NineSliceSpec
 import com.wanbaohe.textcard.domain.model.PaperKind
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardAnchorAffinity
@@ -557,6 +559,7 @@ internal object TextCardDocumentCodec {
             "defaultTextColor" to json(background.defaultTextColor),
             "isDark" to json(background.isDark),
             "longImageMode" to json(background.longImageMode.name),
+            "nineSlice" to nullable(background.nineSlice, ::encodeNineSlice),
         )
         is BackgroundSpec.Image -> obj(
             "type" to json("image"),
@@ -588,10 +591,13 @@ internal object TextCardDocumentCodec {
                 }
             }
             "stationery" -> {
-                value.objectWith(
-                    "type", "paperId", "title", "localPath", "imageUrl", "thumbnailUrl",
-                    "nativeWidth", "nativeHeight", "updatedAt", "insets", "defaultTextColor",
-                    "isDark", "longImageMode"
+                value.objectWithOptional(
+                    required = arrayOf(
+                        "type", "paperId", "title", "localPath", "imageUrl", "thumbnailUrl",
+                        "nativeWidth", "nativeHeight", "updatedAt", "insets", "defaultTextColor",
+                        "isDark", "longImageMode"
+                    ),
+                    optional = setOf("nineSlice"),
                 )
                 BackgroundSpec.Stationery(
                     paperId = value.string("paperId").also {
@@ -614,6 +620,7 @@ internal object TextCardDocumentCodec {
                     defaultTextColor = value.long("defaultTextColor"),
                     isDark = value.boolean("isDark"),
                     longImageMode = enumValue(value.string("longImageMode")),
+                    nineSlice = value["nineSlice"]?.takeIf { it != JsonNull }?.let(::decodeNineSlice),
                 )
             }
             "image" -> {
@@ -647,6 +654,21 @@ internal object TextCardDocumentCodec {
 
     private fun Float.inset(): Float = also {
         if (it !in 0.03f..0.35f) invalid("Content inset must be between 0.03 and 0.35")
+    }
+
+    private fun encodeNineSlice(spec: NineSliceSpec): JsonObject = obj(
+        "topRatio" to json(spec.topRatio),
+        "bottomRatio" to json(spec.bottomRatio),
+        "middleMode" to json(spec.middleMode.name),
+    )
+
+    private fun decodeNineSlice(element: JsonElement): NineSliceSpec {
+        val value = element.objectWith("topRatio", "bottomRatio", "middleMode")
+        return NineSliceSpec.fromRatios(
+            topRatio = value.float("topRatio"),
+            bottomRatio = value.float("bottomRatio"),
+            middleMode = enumValue<NineSliceMiddleMode>(value.string("middleMode")),
+        ) ?: invalid("Invalid nine-slice ratios")
     }
 
     private fun encodeMeshPoint(point: MeshPoint): JsonObject = obj(
