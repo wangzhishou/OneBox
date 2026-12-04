@@ -76,7 +76,7 @@ import com.t8rin.imagetoolbox.feature.compare.presentation.screenLogic.CompareCo
 import com.wanbaohe.crop.presentation.screenLogic.CropComponent
 import com.t8rin.imagetoolbox.feature.delete_exif.presentation.screenLogic.DeleteExifComponent
 import com.t8rin.imagetoolbox.feature.document_scanner.presentation.screenLogic.DocumentScannerComponent
-import com.t8rin.imagetoolbox.feature.draw.presentation.screenLogic.DrawComponent
+import com.wanbaohe.draw.presentation.screenLogic.DrawComponent
 import com.t8rin.imagetoolbox.feature.edit_exif.presentation.screenLogic.EditExifComponent
 import com.t8rin.imagetoolbox.feature.format_conversion.presentation.screenLogic.FormatConversionComponent
 import com.t8rin.imagetoolbox.feature.gif_tools.presentation.screenLogic.GifToolsComponent

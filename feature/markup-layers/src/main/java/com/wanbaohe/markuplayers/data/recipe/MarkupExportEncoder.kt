@@ -31,7 +31,7 @@ import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
 import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.wanbaohe.markuplayers.domain.recipe.ExportEncoded
 import com.wanbaohe.markuplayers.domain.recipe.ExportSizeLimitException
-import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
+import com.wanbaohe.core.domain.image.ImageMemoryBudget
 import com.wanbaohe.markuplayers.presentation.export.ExportSettings
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

@@ -25,7 +25,6 @@
 
 package com.t8rin.imagetoolbox.feature.draw.presentation.components.utils
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.FloodFill

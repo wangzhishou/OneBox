@@ -47,7 +47,7 @@ import com.wanbaohe.markuplayers.domain.model.LayerType
 import com.wanbaohe.markuplayers.domain.model.MarkupLayer
 import com.wanbaohe.markuplayers.domain.model.NormalizedRect
 import com.wanbaohe.markuplayers.domain.model.toImageProcessRect
-import com.wanbaohe.markuplayers.domain.render.ImageMemoryBudget
+import com.wanbaohe.core.domain.image.ImageMemoryBudget
 import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.launch
