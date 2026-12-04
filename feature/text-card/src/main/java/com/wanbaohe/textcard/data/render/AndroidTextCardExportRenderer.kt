@@ -23,6 +23,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.text.TextPaint
 import androidx.compose.ui.geometry.Size
@@ -41,12 +42,15 @@ import com.wanbaohe.textcard.domain.model.CanvasSpec
 import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.ElementTransform
 import com.wanbaohe.textcard.domain.model.LongImageMode
+import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardAnnotation
 import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
 import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
+import com.wanbaohe.textcard.domain.render.NineSliceGeometry
+import com.wanbaohe.textcard.domain.render.NineSliceLayout
 import com.wanbaohe.textcard.domain.render.toPointPairs
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
@@ -187,6 +191,27 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
             data = stationery.localPath ?: stationery.imageUrl,
             size = maxOf(width, height),
         ) ?: return
+        val nineSlice = stationery.nineSlice
+        if (stationery.usesNineSlice && nineSlice != null) {
+            val sliceLayout = NineSliceGeometry.compute(
+                srcWidth = source.width,
+                srcHeight = source.height,
+                dstWidth = width.toFloat(),
+                dstHeight = height.toFloat(),
+                spec = nineSlice,
+            )
+            if (sliceLayout != null) {
+                drawNineSliceBitmap(
+                    canvas = canvas,
+                    source = source,
+                    layout = sliceLayout,
+                    middleMode = nineSlice.middleMode,
+                    dstWidth = width.toFloat(),
+                    dstHeight = height.toFloat(),
+                )
+                return
+            }
+        }
         if (stationery.longImageMode == LongImageMode.Tile) {
             val scale = width.toFloat() / source.width
             val tileHeight = source.height * scale
@@ -369,6 +394,60 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         if (transform.rotation != 0f) rotate(transform.rotation)
         if (transform.scale != 1f) scale(transform.scale, transform.scale)
         translate(-centerX, -centerY)
+    }
+
+    private fun drawNineSliceBitmap(
+        canvas: Canvas,
+        source: Bitmap,
+        layout: NineSliceLayout,
+        middleMode: NineSliceMiddleMode,
+        dstWidth: Float,
+        dstHeight: Float,
+    ) {
+        if (layout.srcTopHeight > 0 && layout.dstTopHeight > 0f) {
+            canvas.drawBitmap(
+                source,
+                Rect(0, 0, layout.srcWidth, layout.srcTopHeight),
+                RectF(0f, 0f, dstWidth, layout.dstTopHeight),
+                BitmapPaint,
+            )
+        }
+        if (layout.hasMiddle) {
+            val srcMiddle = Rect(0, layout.srcMiddleTop, layout.srcWidth, layout.srcMiddleBottom)
+            when (middleMode) {
+                NineSliceMiddleMode.Stretch -> {
+                    canvas.drawBitmap(
+                        source,
+                        srcMiddle,
+                        RectF(0f, layout.dstMiddleTop, dstWidth, layout.dstMiddleBottom),
+                        BitmapPaint,
+                    )
+                }
+                NineSliceMiddleMode.Tile -> {
+                    val checkpoint = canvas.save()
+                    canvas.clipRect(0f, layout.dstMiddleTop, dstWidth, layout.dstMiddleBottom)
+                    var top = layout.dstMiddleTop
+                    while (top < layout.dstMiddleBottom) {
+                        canvas.drawBitmap(
+                            source,
+                            srcMiddle,
+                            RectF(0f, top, dstWidth, top + layout.middleTileHeight),
+                            BitmapPaint,
+                        )
+                        top += layout.middleTileHeight
+                    }
+                    canvas.restoreToCount(checkpoint)
+                }
+            }
+        }
+        if (layout.srcBottomTop < layout.srcHeight && layout.dstBottomHeight > 0f) {
+            canvas.drawBitmap(
+                source,
+                Rect(0, layout.srcBottomTop, layout.srcWidth, layout.srcHeight),
+                RectF(0f, layout.dstMiddleBottom, dstWidth, dstHeight),
+                BitmapPaint,
+            )
+        }
     }
 
     private companion object {

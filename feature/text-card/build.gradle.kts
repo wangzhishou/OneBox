@@ -27,6 +27,7 @@ plugins {
 android.namespace = "com.wanbaohe.textcard"
 
 dependencies {
+    implementation(projects.core.interfaces)
     implementation(projects.core.network)
     implementation(projects.feature.common)
     implementation(libs.kotlinx.serialization.json)

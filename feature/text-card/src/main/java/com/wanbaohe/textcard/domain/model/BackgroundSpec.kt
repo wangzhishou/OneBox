@@ -58,8 +58,11 @@ sealed interface BackgroundSpec {
         val defaultTextColor: Long = 0xFF1F1F1F,
         val isDark: Boolean = false,
         val longImageMode: LongImageMode = LongImageMode.PaginateOnly,
+        val nineSlice: NineSliceSpec? = null,
     ) : BackgroundSpec {
         val previewModel: String get() = localPath ?: thumbnailUrl.ifBlank { imageUrl }
+        val usesNineSlice: Boolean
+            get() = longImageMode == LongImageMode.NineSlice && nineSlice != null
     }
 
     /** 相册自定义图片,居中裁剪铺满;offset 为归一化拖动偏移(X 相对画布宽、Y 相对画布高) */
