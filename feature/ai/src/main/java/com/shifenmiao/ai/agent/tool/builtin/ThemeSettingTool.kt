@@ -158,6 +158,10 @@ class ThemeSettingTool @Inject constructor(
                 type = "number",
                 description = textProvider.string(R.string.agent_tool_theme_setting_param_glass_border_alpha),
             ),
+            "corner_radius" to ToolParameterProperty(
+                type = "number",
+                description = textProvider.string(R.string.agent_tool_theme_setting_param_corner_radius),
+            ),
             "palette_style" to ToolParameterProperty(
                 type = "string",
                 description = textProvider.string(R.string.agent_tool_theme_setting_param_palette_style),
@@ -669,8 +673,27 @@ class ThemeSettingTool @Inject constructor(
             OptionalAlpha.Absent -> Unit
         }
 
-        if (background.cleared) {
-            next = next.copy(customBackgroundImageUri = null)
+        // 组件圆角已归入主题预设, 区间 0.0(直角) ~ 2.0(加倍), 与主题设置页滑杆一致
+        when (val parsed = parseOptionalCornerRadius(params.corner_radius)) {
+            is OptionalAlpha.Set -> {
+                next = next.copy(cornerRadiusScale = parsed.value)
+                changed += "cornerRadius"
+            }
+            OptionalAlpha.Invalid -> return ThemeChangeResult.Invalid(
+                errorResult(
+                    action = "set",
+                    reasonCode = "corner_radius_out_of_range",
+                    message = textProvider.string(
+                        R.string.agent_tool_theme_setting_failed,
+                        "corner_radius=${params.corner_radius}",
+                    ),
+                    validOptions = mapOf("cornerRadiusRange" to "0.0..2.0"),
+                )
+            )
+            OptionalAlpha.Absent -> Unit
+        }
+
+        if (background.cleared) {            next = next.copy(customBackgroundImageUri = null)
             changed += "backgroundImage"
         }
         background.imageUri?.let { uri ->
@@ -789,6 +812,15 @@ class ThemeSettingTool @Inject constructor(
         return OptionalAlpha.Set(raw.toFloat())
     }
 
+    /** 组件圆角区间 [0.0, 2.0]，与 AppThemePreset.MIN_/MAX_CORNER_RADIUS_SCALE 一致 */
+    private fun parseOptionalCornerRadius(raw: Double?): OptionalAlpha {
+        if (raw == null) return OptionalAlpha.Absent
+        if (raw.isNaN() || raw < MIN_CORNER_RADIUS || raw > MAX_CORNER_RADIUS) {
+            return OptionalAlpha.Invalid
+        }
+        return OptionalAlpha.Set(raw.toFloat())
+    }
+
     private fun parseGradientStyle(raw: String?): GradientBackgroundStyle? {
         if (raw.isNullOrBlank()) return null
         return GradientBackgroundStyle.entries2.firstOrNull { it.name.equals(raw, ignoreCase = true) }
@@ -883,6 +915,7 @@ class ThemeSettingTool @Inject constructor(
             "gradientStyle" to theme.gradientBackgroundStyle.name,
             "glassAlpha" to theme.glassBaseAlpha,
             "glassBorderAlpha" to theme.glassBorderAlpha,
+            "cornerRadius" to theme.cornerRadiusScale,
             "backgroundImage" to theme.customBackgroundImageUri,
         )
     }
@@ -910,6 +943,7 @@ class ThemeSettingTool @Inject constructor(
         val gradient_style: String? = null,
         val glass_alpha: Double? = null,
         val glass_border_alpha: Double? = null,
+        val corner_radius: Double? = null,
         val palette_style: String? = null,
         val color_spec: String? = null,
         val expressive_motion: String? = null,
@@ -930,6 +964,7 @@ class ThemeSettingTool @Inject constructor(
             && gradient_style.isNullOrBlank()
             && glass_alpha == null
             && glass_border_alpha == null
+            && corner_radius == null
             && palette_style.isNullOrBlank()
             && color_spec.isNullOrBlank()
             && expressive_motion.isNullOrBlank()
@@ -956,6 +991,10 @@ class ThemeSettingTool @Inject constructor(
         /** 玻璃透明度 / 描边可见度的统一取值范围，与主题设置页滑块一致 */
         const val MIN_ALPHA = 0.0
         const val MAX_ALPHA = 1.0
+
+        /** 组件圆角取值范围，与主题设置页滑块一致 */
+        const val MIN_CORNER_RADIUS = 0.0
+        const val MAX_CORNER_RADIUS = 2.0
 
         /** AI 生成背景积分消耗来源标识 */
         const val POINTS_SOURCE = "agent_theme_background"

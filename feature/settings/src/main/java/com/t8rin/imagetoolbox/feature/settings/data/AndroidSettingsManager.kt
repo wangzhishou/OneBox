@@ -55,7 +55,6 @@ import com.t8rin.imagetoolbox.core.domain.model.SystemBarsVisibility
 import com.t8rin.imagetoolbox.core.domain.utils.ListUtils.toggle
 import com.t8rin.imagetoolbox.core.domain.utils.timestamp
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
-import com.t8rin.imagetoolbox.core.settings.domain.model.AppColorSystem
 import com.t8rin.imagetoolbox.core.settings.domain.model.ColorHarmonizer
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.CopyToClipboardMode
@@ -284,6 +283,13 @@ internal class AndroidSettingsManager @Inject constructor(
             drawContainerShadows = state.drawContainerShadows,
             customBackgroundImageUri = state.customBackgroundImageUri,
             activeThemeId = state.activeThemeId,
+            shapesTypeName = when (state.shapesType) {
+                is ShapeType.Cut -> "Cut"
+                is ShapeType.Squircle -> "Squircle"
+                is ShapeType.Smooth -> "Smooth"
+                else -> "Rounded"
+            },
+            shapesStrength = state.shapesType.strength,
         )
     }
 
@@ -1089,16 +1095,20 @@ internal class AndroidSettingsManager @Inject constructor(
             ?: default.glassBorderAlpha
     }
 
-    override suspend fun setCornerRadiusScale(scale: Float) = edit { preferences ->
+    /**
+     * 把圆角缩放写进 SHAPES_TYPE(保留当前的形状类型, 只改强度)。
+     * 圆角是主题预设的一部分, [applyThemePreset] 走这里, 保证"切主题 = 换圆角"。
+     */
+    private fun MutablePreferences.writeCornerRadiusScale(scale: Float) {
         val normalizedScale = scale.takeIf { it.isFinite() }
             ?.coerceIn(
-                AppColorSystem.MIN_CORNER_RADIUS_SCALE,
-                AppColorSystem.MAX_CORNER_RADIUS_SCALE,
+                AppThemePreset.MIN_CORNER_RADIUS_SCALE,
+                AppThemePreset.MAX_CORNER_RADIUS_SCALE,
             )
             ?: default.shapesType.strength
         val shapesType = currentSettings.shapesType.copy(strength = normalizedScale)
         jsonParser.toJson(shapesType, ShapeType::class.java)?.let { json ->
-            preferences[SHAPES_TYPE] = json
+            this[SHAPES_TYPE] = json
         }
     }
 
@@ -1129,6 +1139,8 @@ internal class AndroidSettingsManager @Inject constructor(
             ?.coerceIn(0f, 1f)
             ?: default.glassBorderAlpha
         it[DRAW_CONTAINER_SHADOWS] = preset.drawContainerShadows
+        // 圆角随主题走: 切主题 / 预览草稿都会把圆角一并切过去。
+        it.writeCornerRadiusScale(preset.cornerRadiusScale)
         val bgUri = preset.customBackgroundImageUri
         if (bgUri != null) {
             it[CUSTOM_BACKGROUND_IMAGE_URI] = bgUri

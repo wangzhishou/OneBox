@@ -1251,6 +1251,8 @@
     <string name="theme_preset_name_ocean_deep">المحيط العميق</string>
     <string name="theme_preset_name_starfield">حقل النجوم</string>
     <string name="theme_preset_name_daybreak">الفجر</string>
+    <string name="theme_preset_name_mono_aurora">أحادي متدفق</string>
+    <string name="theme_preset_name_mono_plain">أحادي صافٍ</string>
     <string name="theme_preset_copy_suffix"> نسخة</string>
     <string name="theme_settings_title">إعدادات المظهر</string>
     <string name="theme_settings_description">خصّص الألوان وتأثيرات الزجاج والخلفيات.</string>

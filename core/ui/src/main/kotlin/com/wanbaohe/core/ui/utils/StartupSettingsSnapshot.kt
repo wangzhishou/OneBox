@@ -25,6 +25,7 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
+import com.t8rin.imagetoolbox.core.settings.domain.model.ShapeType
 
 /**
  * 从 MMKV 同步读取启动关键设置，构建 partial SettingsState。
@@ -69,5 +70,18 @@ fun loadStartupSettingsSnapshot(): SettingsState {
         drawContainerShadows = AppSharedStorage.loadStartupDrawContainerShadows(),
         customBackgroundImageUri = AppSharedStorage.loadStartupCustomBackgroundImageUri(),
         activeThemeId = AppSharedStorage.loadStartupActiveThemeId(),
+        // 圆角已归入主题预设，每套主题可能不同：不同步的话首帧会先按默认圆角画一帧再跳变
+        shapesType = startupShapeType(default.shapesType),
     )
+}
+
+private fun startupShapeType(fallback: ShapeType): ShapeType {
+    val strength = AppSharedStorage.loadStartupShapesStrength()
+    return when (AppSharedStorage.loadStartupShapesTypeName()) {
+        "Cut" -> ShapeType.Cut(strength)
+        "Squircle" -> ShapeType.Squircle(strength)
+        "Smooth" -> ShapeType.Smooth(strength)
+        "Rounded" -> ShapeType.Rounded(strength)
+        else -> fallback.copy(strength = strength)
+    }
 }

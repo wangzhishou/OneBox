@@ -895,6 +895,7 @@
     <string name="agent_tool_manage_chess_import_failed">Impor gagal: %1$s</string>
     <string name="agent_tool_manage_chess_param_ai_as_white">Whether to create a human-vs-AI game with AI playing white, i.e. first move (optional for create; omit it to create a local two-player game)</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">Visibilitas batas kaca. **Tipe angka** (bukan string), rentang [0.0, 1.0], default 0.17 (17%%). 0 menyembunyikan batas sepenuhnya; lebih tinggi = garis luar lebih terlihat. Tidak bergantung pada glass_alpha. Opsional</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">Pembulatan sudut komponen. **Tipe angka** (bukan string), rentang [0.0, 2.0], default 1.0 (100%%). 0 = sudut siku sepenuhnya, 2.0 = dua kali lebih bulat. Disimpan bersama preset tema. Opsional</string>
     <string name="agent_tool_switch_ai_model_title">Ganti Model</string>
     <string name="agent_tool_switch_ai_model_summary">Ganti mesin AI atau model yang dipakai obrolan</string>
     <string name="agent_tool_switch_ai_model_description">Ganti mesin/model AI yang dipakai untuk percakapan saat ini. Gunakan saat pengguna meminta mengganti model (mis. \"gunakan DeepSeek\", \"ganti ke GPT-5\"). engine_name adalah nama mesin/penyedia (mis. deepseek, openai, qwen, kimi, doubao, mimo, gemini, grok, claude); model_name opsional dan jika kosong akan memakai model yang sedang dipakai mesin tersebut; slot memilih slot kerja yang diperbarui: default (obrolan utama) atau fast (tugas cepat).</string>

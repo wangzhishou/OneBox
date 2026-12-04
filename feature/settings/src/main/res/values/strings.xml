@@ -33,6 +33,7 @@
 
     <!-- Colors & motion (global): palette style / contrast / vivid colors / playful motion -->
     <string name="theme_color_system_section">Colors &amp; Motion</string>
+    <string name="theme_color_system_global_hint">Applies to every theme. Switching themes will not change these.</string>
     <string name="theme_palette_style_label">Color style</string>
     <string name="theme_palette_style_hint">Changes how the whole palette grows out of your main color. \"Expressive\" looks the liveliest.</string>
     <string name="theme_contrast_label">Contrast</string>
@@ -50,6 +51,7 @@
     <string name="theme_preset_glass_alpha">Glass Opacity</string>
     <string name="theme_preset_glass_border_alpha">Glass Border Opacity</string>
     <string name="theme_preset_glass_border_alpha_hint">Lower values soften the border; zero hides it. The background is unchanged.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">This page has no backdrop layer, so the outline is not drawn. Turn on the gradient background or set a custom background to use it.</string>
     <string name="theme_preset_preview_gradient">Preview: %s</string>
 
     <!-- Color picker -->

@@ -21,6 +21,7 @@ package com.wanbaohe.core.ui.widget.theme
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -56,8 +58,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -369,7 +372,7 @@ fun ThemePresetCard(
                     .clip(CircleShape),
             )
         } else {
-            ThemeColorPreview(preset.colorTupleString, Modifier.size(36.dp))
+            ThemeMiniPreview(preset, Modifier.size(40.dp))
         }
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -454,45 +457,70 @@ fun ThemePresetCard(
     }
 }
 
+/**
+ * 主题卡片上的迷你预览: 一个"页面"里放一张"卡片"。
+ *
+ * 之前只有四色饼图 + 三个 10dp 小图标, 14 套主题全靠四字名字区分, 看不出
+ * 有没有背景层、卡片透不透、圆角性格。这里把三件事直接画出来:
+ * - 底: 有背景层(网格渐变 / 自定义图)才画渐变, 否则是纯 surface;
+ * - 卡片: 玻璃开启时按 glassBaseAlpha 叠透明度, 关闭时实心;
+ * - 圆角: 以 6dp 为 100% 基准, 0f 直角 / 2f 加倍。
+ */
 @Composable
-fun ThemeColorPreview(
-    colorTupleString: String,
+fun ThemeMiniPreview(
+    preset: AppThemePreset,
     modifier: Modifier = Modifier,
 ) {
-    val colors = remember(colorTupleString) {
-        if (colorTupleString.isBlank()) emptyList()
-        else AppThemePreset.parseColorTuple(colorTupleString).mapNotNull { intColor ->
+    val scheme = MaterialTheme.colorScheme
+    val colors = remember(preset.colorTupleString, preset.isDynamicColors) {
+        if (preset.isDynamicColors) emptyList()
+        else AppThemePreset.parseColorTuple(preset.colorTupleString).mapNotNull { intColor ->
             intColor.takeIf { it != 0 }?.let { Color(it) }
         }
     }
+    val primary = colors.getOrNull(0) ?: scheme.primary
+    val tertiary = colors.getOrNull(2) ?: scheme.tertiary
+    val surface = colors.getOrNull(3) ?: scheme.surface
 
-    if (colors.isEmpty()) {
-        Box(
-            modifier = modifier.background(
-                MaterialTheme.colorScheme.primaryContainer, CircleShape
-            ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme, null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+    val hasBackdrop = preset.isMeshGradientBackgroundEnabled ||
+        preset.customBackgroundImageUri != null
+    val backdropBrush: Brush = if (hasBackdrop) {
+        Brush.linearGradient(listOf(primary, tertiary))
     } else {
-        val segmentAngle = 360f / colors.size
-        Box(modifier = modifier) {
-            androidx.compose.foundation.Canvas(modifier = Modifier.matchParentSize()) {
-                colors.forEachIndexed { index, color ->
-                    rotate(degrees = index * segmentAngle) {
-                        drawArc(
-                            color = color, startAngle = 0f,
-                            sweepAngle = segmentAngle, useCenter = true
-                        )
-                    }
-                }
-            }
-        }
+        SolidColor(surface)
+    }
+
+    // 圆角性格: 6dp = 100%, 0f 直角, 2f 加倍; 上限 12dp 免得预览糊成一个圆
+    val cardCorner = RoundedCornerShape(
+        (6.dp * preset.cornerRadiusScale).coerceIn(0.dp, 12.dp)
+    )
+    val cardColor = if (preset.isGlassmorphismEnabled) {
+        surface.copy(alpha = preset.glassBaseAlpha.coerceIn(0.15f, 1f))
+    } else {
+        scheme.surfaceContainerHigh
+    }
+    // 描边只在真的有背景层时画, 与 effectiveGlassBorderAlpha 的行为保持一致
+    val borderAlpha = if (hasBackdrop) preset.glassBorderAlpha.coerceIn(0f, 1f) else 0f
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(backdropBrush),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 24.dp, height = 16.dp)
+                .clip(cardCorner)
+                .background(cardColor)
+                .then(
+                    if (borderAlpha > 0f) Modifier.border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = borderAlpha),
+                        shape = cardCorner,
+                    ) else Modifier
+                )
+        )
     }
 }
 

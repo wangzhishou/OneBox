@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 144,
-    "identityHash": "763bf96fdd9fecabd6d20a327751664f",
+    "identityHash": "39a38372a8b4e8cb34bf5bf435e4f78e",
     "entities": [
       {
         "tableName": "message",
@@ -2092,7 +2092,7 @@
       },
       {
         "tableName": "theme_preset",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `color_tuple` TEXT NOT NULL, `night_mode` INTEGER NOT NULL, `is_dynamic_colors` INTEGER NOT NULL, `is_glassmorphism_enabled` INTEGER NOT NULL, `is_liquid_glass_enabled` INTEGER NOT NULL, `is_mesh_gradient_bg_enabled` INTEGER NOT NULL, `gradient_bg_style` INTEGER NOT NULL, `glass_base_alpha` REAL NOT NULL, `custom_bg_image_uri` TEXT, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `glass_border_alpha` REAL NOT NULL DEFAULT 0.17, `draw_container_shadows` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `color_tuple` TEXT NOT NULL, `night_mode` INTEGER NOT NULL, `is_dynamic_colors` INTEGER NOT NULL, `is_glassmorphism_enabled` INTEGER NOT NULL, `is_liquid_glass_enabled` INTEGER NOT NULL, `is_mesh_gradient_bg_enabled` INTEGER NOT NULL, `gradient_bg_style` INTEGER NOT NULL, `glass_base_alpha` REAL NOT NULL, `custom_bg_image_uri` TEXT, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `glass_border_alpha` REAL NOT NULL DEFAULT 0.17, `draw_container_shadows` INTEGER NOT NULL DEFAULT 0, `corner_radius_scale` REAL NOT NULL DEFAULT 1.0, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -2184,6 +2184,13 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "cornerRadiusScale",
+            "columnName": "corner_radius_scale",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "1.0"
           }
         ],
         "primaryKey": {
@@ -3070,7 +3077,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '763bf96fdd9fecabd6d20a327751664f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '39a38372a8b4e8cb34bf5bf435e4f78e')"
     ]
   }
 }

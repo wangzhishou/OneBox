@@ -30,6 +30,7 @@
 
     <!-- Cores e movimento (global) -->
     <string name="theme_color_system_section">Cores e movimento</string>
+    <string name="theme_color_system_global_hint">Vale para todos os temas. Trocar de tema não altera isto.</string>
     <string name="theme_palette_style_label">Estilo de cor</string>
     <string name="theme_palette_style_hint">Muda como toda a paleta é gerada a partir da cor principal. Expressivo é o mais vivo.</string>
     <string name="theme_contrast_label">Contraste</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Motor de xadrez Pikafish</string>
     <string name="theme_preset_glass_border_alpha">Opacidade da Borda de Vidro</string>
     <string name="theme_preset_glass_border_alpha_hint">Valores menores suavizam a borda; zero a oculta. O plano de fundo não muda.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Esta página não tem camada de fundo, então a borda não é desenhada. Ative o fundo em gradiente ou defina um fundo personalizado para usá-la.</string>
     <string name="custom_background_ai_generate">Gerar com IA</string>
     <string name="custom_background_ai_title">Imagem de Fundo com IA</string>
     <string name="custom_background_ai_hint">Descreva o plano de fundo, ex.: floresta enevoada ao amanhecer</string>

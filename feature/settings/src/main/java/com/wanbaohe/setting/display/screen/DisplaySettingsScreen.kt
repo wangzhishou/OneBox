@@ -25,7 +25,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +41,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchDefaults
@@ -54,7 +58,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.Navigation
@@ -65,6 +72,8 @@ import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.theme.AppTheme
 import com.smarttoolfactory.colordetector.util.ColorUtil.roundToTwoDigits
+import com.t8rin.dynamic.theme.ColorSpecVersion
+import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.domain.utils.trimTrailingZero
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
@@ -72,16 +81,25 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.palette_selection.getTitle
+import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.theme.ThemeModeSelector
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.setting.display.component.DisplaySettingsComponent
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
+import com.wanbaohe.settings.R as SettingsR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
@@ -96,6 +114,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVibration
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 
 @Composable
 fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
@@ -134,6 +153,8 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     )
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     ThemeSettingItem()
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+                    GlobalAppearanceSettingItem()
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     PointsSettingItem()
                     Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
@@ -242,6 +263,222 @@ fun StartEntrySettingItem(onBeforeNavigate: (() -> Unit)? = null) {
 fun ThemeSettingItem() {
     // 抽屉、显示设置页、顶栏弹窗共用同一个实现, 避免各处长得不一样
     ThemeModeSelector()
+}
+
+// ══════════════════════════════════════════════════════════════
+//  全局外观(调色板风格 / 对比度 / 色彩规范 / Expressive 动效)
+// ══════════════════════════════════════════════════════════════
+
+/**
+ * 这几项**不随主题预设走**: 主题预设只管颜色 / 玻璃 / 背景 / 圆角,
+ * 换肤不会覆盖它们。原先挤在「主题设置」页里, 用户改一半切主题时
+ * 分不清哪些被覆盖哪些保留, 因此物理分区到「显示设置」并明说。
+ * 全部即时落盘, 没有草稿, 也没有撤销。
+ */
+@Composable
+fun GlobalAppearanceSettingItem() {
+    val settingsState = LocalSettingsState.current
+    val settingsManager = LocalSettingsManager.current
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val contrastFormatter = remember {
+        NumberFormat.getNumberInstance().apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 2
+        }
+    }
+    // UiSettingsState 里 themeStyle / themeColorSpec 已经是枚举, 直接用
+    val currentPaletteStyle = settingsState.themeStyle
+    val currentColorSpec = settingsState.themeColorSpec
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .glassBackground(
+                            style = GlassStyle.Regular,
+                            shape = OneBoxDesignSystem.compactBadgeShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                Text(
+                    text = stringResource(SettingsR.string.theme_color_system_section),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Text(
+                text = stringResource(SettingsR.string.theme_color_system_global_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = stringResource(SettingsR.string.theme_palette_style_label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Medium,
+            )
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(OneBoxDesignSystem.microSpacing)
+                    rowGap(OneBoxDesignSystem.microSpacing)
+                },
+            ) {
+                PaletteStyle.entries.forEach { style ->
+                    GlassFilterChip(
+                        selected = style == currentPaletteStyle,
+                        onClick = { scope.launch { settingsManager.setThemeStyle(style.ordinal) } },
+                        label = {
+                            Text(
+                                text = style.getTitle(context),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        },
+                        leadingIcon = if (style == currentPaletteStyle) {
+                            {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        } else null,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            borderColor = Color.Transparent,
+                            selectedBorderColor = Color.Transparent,
+                            enabled = true,
+                            selected = style == currentPaletteStyle,
+                        ),
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(SettingsR.string.theme_palette_style_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(SettingsR.string.theme_contrast_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = contrastFormatter.format(
+                        (settingsState.themeContrastLevel * 100).roundToInt() / 100.0
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            CustomSlider(
+                modifier = Modifier.fillMaxWidth(),
+                value = settingsState.themeContrastLevel.toFloat(),
+                onValueChange = { scope.launch { settingsManager.setThemeContrast(it.toDouble()) } },
+                valueRange = -1f..1f,
+            )
+
+            AppearanceSwitchRow(
+                label = stringResource(SettingsR.string.theme_color_spec_2025),
+                checked = currentColorSpec == ColorSpecVersion.Spec2025,
+                onCheckedChange = {
+                    scope.launch {
+                        settingsManager.setThemeColorSpec(
+                            if (it) ColorSpecVersion.Spec2025.ordinal
+                            else ColorSpecVersion.Spec2021.ordinal
+                        )
+                    }
+                },
+            )
+            Text(
+                text = stringResource(SettingsR.string.theme_color_spec_2025_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            AppearanceSwitchRow(
+                label = stringResource(SettingsR.string.theme_expressive_motion),
+                checked = settingsState.isExpressiveTheme,
+                onCheckedChange = { scope.launch { settingsManager.setExpressiveTheme(it) } },
+            )
+            Text(
+                text = stringResource(SettingsR.string.theme_expressive_motion_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppearanceSwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        GlassSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            thumbContent = {
+                if (checked) Icon(
+                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check, null,
+                    Modifier.size(SwitchDefaults.IconSize),
+                )
+            },
+            colors = AppTheme.colors.switchColors(),
+        )
+    }
 }
 
 @Composable

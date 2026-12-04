@@ -28,6 +28,7 @@
     <string name="theme_preset_custom">Chủ đề tùy chỉnh</string>
     <string name="theme_preset_color_section">Bảng màu</string>
     <string name="theme_color_system_section">Màu sắc &amp; hiệu ứng</string>
+    <string name="theme_color_system_global_hint">Áp dụng cho mọi chủ đề. Đổi chủ đề sẽ không thay đổi các mục này.</string>
     <string name="theme_palette_style_label">Phong cách màu sắc</string>
     <string name="theme_palette_style_hint">Quyết định cách toàn bộ bảng màu biến đổi từ màu chính, chọn \"Biểu cảm\" sẽ sinh động nhất.</string>
     <string name="theme_contrast_label">Độ tương phản</string>
@@ -45,6 +46,7 @@
     <string name="theme_preset_glass_alpha">Độ trong suốt kính</string>
     <string name="theme_preset_glass_border_alpha">Độ trong suốt viền kính</string>
     <string name="theme_preset_glass_border_alpha_hint">Giá trị càng nhỏ, viền càng nhạt; đặt bằng không để ẩn viền, không ảnh hưởng đến nền.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Trang này không có lớp nền nên viền không được vẽ. Bật nền chuyển sắc hoặc đặt nền tùy chỉnh để dùng.</string>
     <string name="theme_preset_preview_gradient">Xem trước: %s</string>
     <string name="theme_color_picker_done">Hoàn tất</string>
     <string name="theme_delete_confirm_title">Xóa chủ đề</string>

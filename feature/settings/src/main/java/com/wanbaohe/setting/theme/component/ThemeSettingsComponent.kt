@@ -276,6 +276,22 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
     }
 
     /**
+     * 组件圆角缩放: 草稿记录 + 立即预览。
+     * 圆角是主题的一部分 —— 改它等于改这个主题, 保存后随主题一起切换。
+     */
+    fun updateDraftCornerRadiusScale(scale: Float) {
+        _editingDraft.value = _editingDraft.value?.copy(
+            cornerRadiusScale = scale.takeIf { it.isFinite() }
+                ?.coerceIn(
+                    AppThemePreset.MIN_CORNER_RADIUS_SCALE,
+                    AppThemePreset.MAX_CORNER_RADIUS_SCALE,
+                )
+                ?: AppThemePreset.DEFAULT_CORNER_RADIUS_SCALE
+        )
+        applyDraftLive()
+    }
+
+    /**
      * 日夜模式: 草稿记录(保存时写回主题) + 立即写全局预览。
      * 草稿里其它字段的编辑不会碰它 —— 只有这里、点选预设、保存这三个明确动作会改。
      */
@@ -511,6 +527,7 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
             glassBaseAlpha = glassBaseAlpha,
             glassBorderAlpha = glassBorderAlpha,
             drawContainerShadows = drawContainerShadows,
+            cornerRadiusScale = cornerRadiusScale,
             customBackgroundImageUri = customBackgroundImageUri,
             nightMode = nightMode,
         )
@@ -532,6 +549,7 @@ class ThemeSettingsComponent @AssistedInject internal constructor(
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
         drawContainerShadows = drawContainerShadows,
+        cornerRadiusScale = cornerRadiusScale,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )
@@ -604,6 +622,7 @@ data class EditingDraft(
     val glassBaseAlpha: Float = 1.0f,
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
     val drawContainerShadows: Boolean = false,
+    val cornerRadiusScale: Float = AppThemePreset.DEFAULT_CORNER_RADIUS_SCALE,
     val customBackgroundImageUri: String? = null,
     val nightMode: NightMode = NightMode.System,
 )

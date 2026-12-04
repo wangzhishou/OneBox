@@ -33,6 +33,7 @@
 
     <!-- 配色与动效(全局):配色风格 / 对比度 / 鲜艳配色 / 灵动动效 -->
     <string name="theme_color_system_section">配色与动效</string>
+    <string name="theme_color_system_global_hint">对所有主题生效，切换主题不会改动这里。</string>
     <string name="theme_palette_style_label">配色风格</string>
     <string name="theme_palette_style_hint">决定整体配色从主色怎么变化，选「富有表现力」最活泼。</string>
     <string name="theme_contrast_label">对比度</string>
@@ -50,6 +51,7 @@
     <string name="theme_preset_glass_alpha">玻璃透明度</string>
     <string name="theme_preset_glass_border_alpha">玻璃边界透明度</string>
     <string name="theme_preset_glass_border_alpha_hint">数值越小，边界越淡；设为零可隐藏描边，不影响背景。</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">当前页面没有背景层，描边不会绘制。开启渐变背景或设置自定义背景后即可使用。</string>
     <string name="theme_preset_preview_gradient">预览：%s</string>
     
     <!-- 颜色选择器 -->

@@ -28,6 +28,7 @@
     <string name="theme_preset_custom">Thème personnalisé</string>
     <string name="theme_preset_color_section">Palette de couleurs</string>
     <string name="theme_color_system_section">Couleurs et animations</string>
+    <string name="theme_color_system_global_hint">S\'applique à tous les thèmes. Changer de thème ne modifie pas ces réglages.</string>
     <string name="theme_palette_style_label">Style de couleurs</string>
     <string name="theme_palette_style_hint">Détermine comment la palette globale varie à partir de la couleur principale ; choisissez « Expressif » pour le plus dynamique.</string>
     <string name="theme_contrast_label">Contraste</string>
@@ -45,6 +46,7 @@
     <string name="theme_preset_glass_alpha">Transparence du verre</string>
     <string name="theme_preset_glass_border_alpha">Transparence des bordures du verre</string>
     <string name="theme_preset_glass_border_alpha_hint">Plus la valeur est faible, plus les bordures sont discrètes ; réglez sur zéro pour masquer le contour sans affecter l\'arrière-plan.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Cette page n\'a pas de couche d\'arrière-plan, le contour n\'est donc pas dessiné. Activez le fond dégradé ou définissez un fond personnalisé pour l\'utiliser.</string>
     <string name="theme_preset_preview_gradient">Aperçu : %s</string>
     <string name="theme_color_picker_done">Terminé</string>
     <string name="theme_delete_confirm_title">Supprimer le thème</string>

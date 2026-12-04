@@ -30,6 +30,7 @@
 
     <!-- Цвета и анимация (глобально) -->
     <string name="theme_color_system_section">Цвета и анимация</string>
+    <string name="theme_color_system_global_hint">Действует для всех тем. Смена темы не изменит эти настройки.</string>
     <string name="theme_palette_style_label">Стиль цвета</string>
     <string name="theme_palette_style_hint">Меняет, как вся палитра строится из основного цвета. Экспрессивный — самый яркий вариант.</string>
     <string name="theme_contrast_label">Контраст</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Шахматный движок Pikafish</string>
     <string name="theme_preset_glass_border_alpha">Непрозрачность границы стекла</string>
     <string name="theme_preset_glass_border_alpha_hint">Меньшие значения делают границу мягче, при нуле она скрыта. Фон не меняется.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">На этой странице нет фонового слоя, поэтому рамка не рисуется. Включите градиентный фон или задайте свой фон, чтобы её использовать.</string>
     <string name="custom_background_ai_generate">Создать с помощью ИИ</string>
     <string name="custom_background_ai_title">Фоновое изображение ИИ</string>
     <string name="custom_background_ai_hint">Опишите фон, например: Туманный лес на рассвете</string>

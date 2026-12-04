@@ -898,6 +898,7 @@
     <string name="agent_tool_manage_chess_import_failed">İçe aktarma başarısız: %1$s</string>
     <string name="agent_tool_manage_chess_param_ai_as_white">Whether to create a human-vs-AI game with AI playing white, i.e. first move (optional for create; omit it to create a local two-player game)</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">Cam kenarlık görünürlüğü. **Sayı türü** (dize DEĞİL), aralık [0.0, 1.0], varsayılan 0.17 (%%17). 0 kenarlığı tamamen gizler; değer yükseldikçe ana hat belirginleşir. glass_alpha\'dan bağımsızdır. İsteğe bağlı</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">Bileşen köşe yuvarlaklığı. **Sayı türü** (dize DEĞİL), aralık [0.0, 2.0], varsayılan 1.0 (%%100). 0 = tamamen dik köşeler, 2.0 = iki kat yuvarlak. Tema ön ayarıyla birlikte kaydedilir. İsteğe bağlı</string>
     <string name="agent_tool_switch_ai_model_title">Model Değiştir</string>
     <string name="agent_tool_switch_ai_model_summary">Sohbette kullanılan AI motorunu veya modelini değiştirin</string>
     <string name="agent_tool_switch_ai_model_description">Geçerli sohbet için kullanılan AI motorunu/modelini değiştirir. Kullanıcı model değiştirmek istediğinde kullanın (örn. \"DeepSeek kullan\", \"GPT-5\'e geç\"). engine_name motor/sağlayıcı adıdır (örn. deepseek, openai, qwen, kimi, doubao, mimo, gemini, grok, claude); model_name isteğe bağlıdır ve atlanırsa motorun geçerli modeli kullanılır; slot güncellenecek çalışma yuvasını seçer: default (ana sohbet) veya fast (hızlı görevler).</string>

@@ -1310,6 +1310,8 @@
     <string name="theme_preset_name_ocean_deep">Bí cảnh đại dương sâu</string>
     <string name="theme_preset_name_starfield">Tinh dã</string>
     <string name="theme_preset_name_daybreak">Ánh bình minh</string>
+    <string name="theme_preset_name_mono_aurora">Đơn sắc Rực rỡ</string>
+    <string name="theme_preset_name_mono_plain">Đơn sắc Tối giản</string>
     <string name="theme_preset_copy_suffix">của bản sao</string>
     <string name="theme_settings_title">Cài đặt chủ đề</string>
     <string name="theme_settings_description">Tùy chỉnh màu sắc, hiệu ứng kính và phong cách nền</string>

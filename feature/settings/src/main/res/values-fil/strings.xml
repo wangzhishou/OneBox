@@ -30,6 +30,7 @@
 
     <!-- Mga Kulay at Animasyon (global) -->
     <string name="theme_color_system_section">Mga Kulay at Animasyon</string>
+    <string name="theme_color_system_global_hint">Nalalapat sa lahat ng tema. Hindi ito magbabago kapag nagpalit ng tema.</string>
     <string name="theme_palette_style_label">Estilo ng kulay</string>
     <string name="theme_palette_style_hint">Binabago kung paano nabubuo ang buong palette mula sa pangunahing kulay. Ang Expressive ang pinakamasigla.</string>
     <string name="theme_contrast_label">Kontrast</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Pikafish Chess Engine</string>
     <string name="theme_preset_glass_border_alpha">Opacity ng Glass Border</string>
     <string name="theme_preset_glass_border_alpha_hint">Ang mas mababang halaga ay nagpapalambot sa border; zero ang nagtatago nito. Hindi nagbabago ang background.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Walang backdrop layer ang pahinang ito, kaya hindi iginuguhit ang hangganan. Buksan ang gradient na background o magtakda ng custom na background para magamit ito.</string>
     <string name="custom_background_ai_generate">Gumawa gamit ang AI</string>
     <string name="custom_background_ai_title">AI Background na Larawan</string>
     <string name="custom_background_ai_hint">Ilarawan ang background, hal. Maulap na gubat sa madaling-araw</string>

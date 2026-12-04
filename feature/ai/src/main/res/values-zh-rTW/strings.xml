@@ -998,6 +998,7 @@
     <string name="agent_tool_memory_write_result_saved">記憶已儲存（id=%1$d）。</string>
     <string name="agent_tool_memory_write_too_long">記憶內容過長：上限 %1$d 字元。請精簡後只保留重點。</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">玻璃描邊可見度。**數字型別**（非字串），範圍 [0.0, 1.0]，預設 0.17（17%%）。0 表示完全隱藏描邊，數值越大描邊越明顯。與 glass_alpha 彼此獨立。選填</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">元件圓角大小。**數字型別**（非字串），範圍 [0.0, 2.0]，預設 1.0（100%%）。0 表示完全直角，2.0 表示圓角加倍。隨主題預設一起儲存。選填</string>
     <string name="agent_tool_use_skill_description">依 name 載入 &lt;available_skills&gt; 清單中某個技能的完整指令。套用任何技能前必須先呼叫本工具。</string>
     <string name="agent_tool_use_skill_none_available">（無）</string>
     <string name="agent_tool_use_skill_not_found">技能 \'%1$s\' 不存在或已停用。可用技能：%2$s</string>

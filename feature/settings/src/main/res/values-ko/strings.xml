@@ -30,6 +30,7 @@
 
     <!-- 색상 및 모션(전역) -->
     <string name="theme_color_system_section">색상 및 모션</string>
+    <string name="theme_color_system_global_hint">모든 테마에 적용되며, 테마를 전환해도 여기는 바뀌지 않습니다.</string>
     <string name="theme_palette_style_label">색상 스타일</string>
     <string name="theme_palette_style_hint">기본 색상에서 전체 팔레트를 어떻게 만드는지 바꿉니다. 표현적 스타일이 가장 생동감 있습니다.</string>
     <string name="theme_contrast_label">대비</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Pikafish 체스 엔진</string>
     <string name="theme_preset_glass_border_alpha">유리 테두리 불투명도</string>
     <string name="theme_preset_glass_border_alpha_hint">값이 낮을수록 테두리가 부드러워지고, 0이면 테두리가 사라집니다. 배경은 그대로 유지됩니다.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">이 페이지에는 배경 레이어가 없어 테두리가 그려지지 않습니다. 그라데이션 배경을 켜거나 사용자 지정 배경을 설정하면 사용할 수 있습니다.</string>
     <string name="custom_background_ai_generate">AI로 생성</string>
     <string name="custom_background_ai_title">AI 배경 이미지</string>
     <string name="custom_background_ai_hint">배경을 설명하세요. 예: 새벽 안개 숲</string>

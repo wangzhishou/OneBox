@@ -30,6 +30,7 @@
 
     <!-- 配色與動效(全域):配色風格 / 對比度 / 鮮豔配色 / 靈感動效 -->
     <string name="theme_color_system_section">配色與動效</string>
+    <string name="theme_color_system_global_hint">對所有主題生效，切換主題不會改動這裡。</string>
     <string name="theme_palette_style_label">配色風格</string>
     <string name="theme_palette_style_hint">決定整體配色從主色怎麼變化，選「富有表現力」最活潑。</string>
     <string name="theme_contrast_label">對比度</string>
@@ -47,6 +48,7 @@
     <string name="theme_preset_glass_alpha">玻璃透明度</string>
     <string name="theme_preset_glass_border_alpha">玻璃邊界透明度</string>
     <string name="theme_preset_glass_border_alpha_hint">數值越小，邊界越淡；設為零可隱藏描邊，不影響背景。</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">目前頁面沒有背景層，描邊不會繪製。開啟漸層背景或設定自訂背景後即可使用。</string>
     <string name="theme_preset_preview_gradient">預覽：%s</string>
     <string name="theme_color_picker_done">完成</string>
     <string name="theme_delete_confirm_title">刪除主題</string>

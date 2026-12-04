@@ -178,6 +178,7 @@
     <string name="agent_tool_theme_setting_param_gradient_style">渐变背景风格名。**必须**从 list 响应的 gradientStyles 中选取（区分大小写）。可选</string>
     <string name="agent_tool_theme_setting_param_glass_alpha">玻璃透明度基准值。**数字类型**（非字符串），范围 [0.0, 1.0]，默认 1.0。越小越透。可选</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">玻璃描边可见度。**数字类型**（非字符串），范围 [0.0, 1.0]，默认 0.17（17%%）。0 表示完全隐藏描边，越大描边越明显。与 glass_alpha 相互独立。可选</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">组件圆角大小。**数字类型**（非字符串），范围 [0.0, 2.0]，默认 1.0（100%%）。0 表示完全直角，2.0 表示圆角加倍。随主题预设一起保存。可选</string>
     <string name="agent_tool_theme_setting_param_palette_style">全局调色板风格，决定配色如何从种子色推导。**必须**从 list 响应的 paletteStyles 中选取（区分大小写）：TonalSpot（默认）/ Neutral / Vibrant / Expressive / Rainbow / FruitSalad / Monochrome / Fidelity / Content。可选</string>
     <string name="agent_tool_theme_setting_param_color_spec">全局 Material 色彩规范版本。取值 Spec2021（默认）或 Spec2025（也接受 "2025"）。Spec2025 即 Material 3 Expressive 规范，配色更饱和鲜艳。可选</string>
     <string name="agent_tool_theme_setting_param_expressive_motion">是否启用 MaterialExpressiveTheme（表达性弹簧动效与形状）。取值同 glass（true / false）。可选</string>

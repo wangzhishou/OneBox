@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -91,16 +90,12 @@ import com.shifenmiao.base.utils.aiImageProcessPointsCost
 import com.shifenmiao.common.ui.BottomSaveCancelBar
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.settings.domain.model.AppColorSystem
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
-import com.t8rin.dynamic.theme.ColorSpecVersion
-import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.t8rin.imagetoolbox.core.utils.getString
@@ -128,7 +123,6 @@ import com.wanbaohe.setting.theme.component.ThemeEditMode
 import com.wanbaohe.setting.theme.component.ThemeSettingsComponent
 import com.wanbaohe.setting.theme.component.ThemeSettingsEvent
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
 import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
@@ -177,45 +171,12 @@ fun ThemeSettingsScreen(
         }
     }
 
-    // ── 全局外观系统(调色板 / 对比度 / 色彩规范 / 组件圆角 / Expressive 动效) ──
-    // 与颜色/玻璃同一套语义: 改完立即预览, 取消 / 放弃修改 / 重置 / 切预设时还原。
-    // 它们不属于任何主题预设(全局生效), 因此"重置"回到的是进入页面时(或上次保存时)的值。
-    val colorSystemSnapshot = remember {
-        mutableStateOf(
-            AppColorSystem(
-                paletteStyle = currentSettingsState.themeStyle,
-                contrastLevel = currentSettingsState.themeContrastLevel,
-                colorSpec = currentSettingsState.themeColorSpec,
-                isExpressiveTheme = currentSettingsState.isExpressiveTheme,
-                cornerRadiusScale = currentSettingsState.shapesType.strength,
-            )
-        )
-    }
-    val currentColorSystem = AppColorSystem(
-        paletteStyle = currentSettingsState.themeStyle,
-        contrastLevel = currentSettingsState.themeContrastLevel,
-        colorSpec = currentSettingsState.themeColorSpec,
-        isExpressiveTheme = currentSettingsState.isExpressiveTheme,
-        cornerRadiusScale = currentSettingsState.shapesType.strength,
-    )
-    val isColorSystemDirty = currentColorSystem != colorSystemSnapshot.value
-
-    /** 还原色彩系统(取消 / 放弃修改 / 重置 / 切预设) */
-    fun discardColorSystemChanges() {
-        val snapshot = colorSystemSnapshot.value
-        scope.launch {
-            settingsManager.setThemeStyle(snapshot.paletteStyle.ordinal)
-            settingsManager.setThemeContrast(snapshot.contrastLevel)
-            settingsManager.setThemeColorSpec(snapshot.colorSpec.ordinal)
-            settingsManager.setExpressiveTheme(snapshot.isExpressiveTheme)
-            settingsManager.setCornerRadiusScale(snapshot.cornerRadiusScale)
-        }
-    }
-
+    // 组件圆角归入主题预设, 跟着草稿走(见 updateDraftCornerRadiusScale)。
+    // 全局外观(调色板风格 / 对比度 / 色彩规范 / Expressive 动效)已迁到「显示设置」,
+    // 这里不再持有它们的脏状态 —— 主题页只管"随主题走"的东西。
     val hasUnsavedChanges = editingDraft != null && (
         component.hasDraftChanged() ||
-            overlayAlphaDirty ||
-            isColorSystemDirty
+            overlayAlphaDirty
     )
     val canReset = editingDraft != null && component.canResetDraft()
     val isSaveAsNew = component.isSaveAsNewMode()
@@ -223,8 +184,7 @@ fun ThemeSettingsScreen(
     // 退出回调读取即时状态，避免使用点击保存前那帧的 hasUnsavedChanges。
     fun hasUnsavedChangesNow(): Boolean = component.editingDraft.value != null && (
         component.hasDraftChanged() ||
-            overlayAlphaDirty ||
-            currentColorSystem != colorSystemSnapshot.value
+            overlayAlphaDirty
     )
 
     fun requestExit() {
@@ -392,9 +352,9 @@ fun ThemeSettingsScreen(
                     drawContainerShadows = draft.drawContainerShadows,
                     glassBaseAlpha = draft.glassBaseAlpha,
                     glassBorderAlpha = draft.glassBorderAlpha,
-                    cornerRadiusScale = currentSettingsState.shapesType.strength,
-                    // 描边只在页面真的铺了背景层时才画(见 effectiveGlassBorderAlpha),
-                    // 所以没有背景层时这一行直接不出现, 不留一个"拉了没反应"的滑杆。
+                    cornerRadiusScale = draft.cornerRadiusScale,
+                    // 描边只在页面真的铺了背景层时才画(见 effectiveGlassBorderAlpha):
+                    // 没有背景层时滑杆保留但禁用, 并说明原因 —— 不整行收起, 免得用户以为功能没了。
                     hasBackdropLayer = draft.isMeshGradientBgEnabled ||
                         draft.customBackgroundImageUri != null,
                     onGlassmorphismChange = { component.updateDraftGlassmorphism(it) },
@@ -402,9 +362,8 @@ fun ThemeSettingsScreen(
                     onDrawContainerShadowsChange = { component.updateDraftDrawContainerShadows(it) },
                     onGlassAlphaChange = { component.updateDraftGlassBaseAlpha(it) },
                     onGlassBorderAlphaChange = { component.updateDraftGlassBorderAlpha(it) },
-                    onCornerRadiusScaleChange = {
-                        scope.launch { settingsManager.setCornerRadiusScale(it) }
-                    },
+                    // 圆角随主题走: 改的是草稿, 保存后成为这个主题的一部分
+                    onCornerRadiusScaleChange = { component.updateDraftCornerRadiusScale(it) },
                 )
 
                 GradientBackgroundCard(
@@ -431,19 +390,7 @@ fun ThemeSettingsScreen(
                 )
             }
 
-            // ── 全局色彩系统: 调色板风格 / 对比度 / 色彩规范 / Expressive 动效 ──
-            // 这几项是即时落盘的全局设置(不属于主题草稿), 放在整页最下面:
-            // 日常改主题只关心上面的配色 / 玻璃 / 背景, 色彩系统属于"高级"项。
-            ColorSystemCard(
-                themeStyle = currentSettingsState.themeStyle,
-                contrastLevel = currentSettingsState.themeContrastLevel,
-                colorSpec = currentSettingsState.themeColorSpec,
-                isExpressiveTheme = currentSettingsState.isExpressiveTheme,
-                onThemeStyleChange = { scope.launch { settingsManager.setThemeStyle(it.ordinal) } },
-                onContrastChange = { scope.launch { settingsManager.setThemeContrast(it) } },
-                onColorSpecChange = { scope.launch { settingsManager.setThemeColorSpec(it.ordinal) } },
-                onExpressiveThemeChange = { scope.launch { settingsManager.setExpressiveTheme(it) } },
-            )
+            // 全局外观已迁到「显示设置」, 主题页只保留"随主题走"的属性。
         }
 
         // ── 底部操作栏：[取消] [重置] [保存/保存为新主题] ──
@@ -459,19 +406,16 @@ fun ThemeSettingsScreen(
             saveText = saveText,
             onCancel = { requestExit() },
             onSave = {
-                // 色彩系统是即时预览(值已落盘), 保存时只把"基线"推进到当前值
-                colorSystemSnapshot.value = currentColorSystem
                 // 遮罩透明度同样是滑动即落盘, 同步清掉脏标记,
                 // 不等 SaveSuccess 事件(否则保存协程跑完前按返回会误弹"放弃修改")
                 overlayAlphaDirty = false
                 component.saveDraft()
             },
             extraActions = {
-                if (canReset || isColorSystemDirty) {
+                if (canReset) {
                     TextButton(
                         onClick = {
                             component.resetDraftToSource()
-                            discardColorSystemChanges()
                         }
                     ) {
                         Icon(
@@ -501,7 +445,6 @@ fun ThemeSettingsScreen(
                 ConfirmButton {
                     restoreOverlayAlphaIfDirty()
                     overlayAlphaDirty = false
-                    discardColorSystemChanges()
                     component.selectPresetForEditing(targetPreset)
                     pendingSelectPreset = null
                 }
@@ -537,7 +480,6 @@ fun ThemeSettingsScreen(
                 showExitConfirmDialog = false
                 restoreOverlayAlphaIfDirty()
                 overlayAlphaDirty = false
-                discardColorSystemChanges()
                 component.restoreAndGoBack()
             },
             onDismiss = { showExitConfirmDialog = false },
@@ -933,48 +875,47 @@ private fun GlassEffectCard(
                         valueRange = 0f..1f,
                     )
 
-                    // 描边只对"有背景层"的页面有意义: 纯色底上卡片靠填充色明度差就分得清,
-                    // 描边不起作用, 所以没有背景层时整行(标题/说明/滑杆)一并收起。
-                    AnimatedVisibility(
-                        visible = hasBackdropLayer,
-                        enter = expandVertically(),
-                        exit = shrinkVertically(),
+                    // 描边只对"有背景层"的页面有意义(见 effectiveGlassBorderAlpha):
+                    // 纯色底上卡片靠填充色明度差就分得清, 描边不起作用。
+                    // 但**不能整行收起来** —— 用户会以为功能没了。改成始终可见 + 禁用 + 说明原因。
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
-                            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.theme_preset_glass_border_alpha),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = FontWeight.Medium,
-                                )
-                                Text(
-                                    text = "${(glassBorderAlpha * 100).toInt()}%",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.theme_preset_glass_border_alpha_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            CustomSlider(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = OneBoxDesignSystem.microSpacing),
-                                value = glassBorderAlpha,
-                                onValueChange = onGlassBorderAlphaChange,
-                                valueRange = 0f..1f,
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.theme_preset_glass_border_alpha),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "${(glassBorderAlpha * 100).toInt()}%",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
+                    Text(
+                        text = stringResource(
+                            if (hasBackdropLayer) R.string.theme_preset_glass_border_alpha_hint
+                            else R.string.theme_preset_glass_border_alpha_no_backdrop_hint
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    CustomSlider(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = OneBoxDesignSystem.microSpacing),
+                        value = glassBorderAlpha,
+                        onValueChange = onGlassBorderAlphaChange,
+                        enabled = hasBackdropLayer,
+                        valueRange = 0f..1f,
+                    )
                 }
             }
 
@@ -1005,7 +946,7 @@ private fun GlassEffectCard(
                 modifier = Modifier.fillMaxWidth(),
                 value = cornerRadiusScale,
                 onValueChange = onCornerRadiusScaleChange,
-                valueRange = AppColorSystem.MIN_CORNER_RADIUS_SCALE..AppColorSystem.MAX_CORNER_RADIUS_SCALE,
+                valueRange = AppThemePreset.MIN_CORNER_RADIUS_SCALE..AppThemePreset.MAX_CORNER_RADIUS_SCALE,
             )
         }
     }
@@ -1563,179 +1504,6 @@ private fun NightModeCard(
                     }
                 },
                 rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            )
-        }
-    }
-}
-
-// ══════════════════════════════════════════════════════════════
-//  色彩系统卡片(全局: 调色板风格 / 对比度 / 色彩规范 / Expressive 动效)
-// ══════════════════════════════════════════════════════════════
-
-@Composable
-private fun ColorSystemCard(
-    themeStyle: PaletteStyle,
-    contrastLevel: Double,
-    colorSpec: ColorSpecVersion,
-    isExpressiveTheme: Boolean,
-    onThemeStyleChange: (PaletteStyle) -> Unit,
-    onContrastChange: (Double) -> Unit,
-    onColorSpecChange: (ColorSpecVersion) -> Unit,
-    onExpressiveThemeChange: (Boolean) -> Unit,
-) {
-    val context = LocalContext.current
-    val contrastFormatter = remember {
-        NumberFormat.getNumberInstance().apply {
-            minimumFractionDigits = 1
-            maximumFractionDigits = 2
-        }
-    }
-
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .glassBackground(
-                            style = GlassStyle.Regular,
-                            shape = OneBoxDesignSystem.compactBadgeShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTheme,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.theme_color_system_section),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.theme_palette_style_label),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
-            )
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    columnGap(OneBoxDesignSystem.microSpacing)
-                    rowGap(OneBoxDesignSystem.microSpacing)
-                },
-            ) {
-                PaletteStyle.entries.forEach { style ->
-                    GlassFilterChip(
-                        selected = style == themeStyle,
-                        onClick = { onThemeStyleChange(style) },
-                        label = {
-                            Text(
-                                text = style.getTitle(context),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                            )
-                        },
-                        leadingIcon = if (style == themeStyle) {
-                            {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                        } else null,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            borderColor = Color.Transparent,
-                            selectedBorderColor = Color.Transparent,
-                            enabled = true,
-                            selected = style == themeStyle,
-                        ),
-                    )
-                }
-            }
-
-            Text(
-                text = stringResource(R.string.theme_palette_style_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.theme_contrast_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = contrastFormatter.format(
-                        (contrastLevel * 100).roundToInt() / 100.0
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            CustomSlider(
-                modifier = Modifier.fillMaxWidth(),
-                value = contrastLevel.toFloat(),
-                onValueChange = { onContrastChange(it.toDouble()) },
-                valueRange = -1f..1f,
-            )
-
-            SwitchRow(
-                label = stringResource(R.string.theme_color_spec_2025),
-                checked = colorSpec == ColorSpecVersion.Spec2025,
-                onCheckedChange = {
-                    onColorSpecChange(
-                        if (it) ColorSpecVersion.Spec2025 else ColorSpecVersion.Spec2021
-                    )
-                },
-            )
-            Text(
-                text = stringResource(R.string.theme_color_spec_2025_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            SwitchRow(
-                label = stringResource(R.string.theme_expressive_motion),
-                checked = isExpressiveTheme,
-                onCheckedChange = onExpressiveThemeChange,
-            )
-            Text(
-                text = stringResource(R.string.theme_expressive_motion_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

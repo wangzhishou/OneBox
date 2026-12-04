@@ -30,6 +30,7 @@
 
     <!-- रंग और मोशन (ग्लोबल) -->
     <string name="theme_color_system_section">रंग और मोशन</string>
+    <string name="theme_color_system_global_hint">सभी थीम पर लागू होता है। थीम बदलने से यह नहीं बदलेगा।</string>
     <string name="theme_palette_style_label">रंग शैली</string>
     <string name="theme_palette_style_hint">यह तय करता है कि मुख्य रंग से पूरी रंग योजना कैसे बने। अभिव्यंजक सबसे जीवंत है।</string>
     <string name="theme_contrast_label">कंट्रास्ट</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Pikafish शतरंज इंजन</string>
     <string name="theme_preset_glass_border_alpha">ग्लास बॉर्डर की अपारदर्शिता</string>
     <string name="theme_preset_glass_border_alpha_hint">कम मान बॉर्डर को हल्का करते हैं; शून्य पर यह छिप जाता है। बैकग्राउंड अपरिवर्तित रहता है।</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">इस पेज पर कोई बैकड्रॉप लेयर नहीं है, इसलिए बॉर्डर नहीं बनता। इसे इस्तेमाल करने के लिए ग्रेडिएंट बैकग्राउंड चालू करें या कस्टम बैकग्राउंड सेट करें।</string>
     <string name="custom_background_ai_generate">AI से बनाएँ</string>
     <string name="custom_background_ai_title">AI बैकग्राउंड छवि</string>
     <string name="custom_background_ai_hint">बैकग्राउंड का वर्णन करें, जैसे भोर के समय धुंध भरा जंगल</string>

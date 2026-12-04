@@ -101,6 +101,9 @@ object AppSharedStorage {
     private const val S_DRAW_CONTAINER_SHADOWS = "s_draw_container_shadows"
     private const val S_CUSTOM_BG_IMAGE_URI = "s_custom_bg_image_uri"
     private const val S_ACTIVE_THEME_ID = "s_active_theme_id"
+    // 组件圆角跟随主题预设后每套主题可能不同，首帧必须同步，否则会先用默认圆角画一帧再跳变
+    private const val S_SHAPES_TYPE_NAME = "s_shapes_type_name"
+    private const val S_SHAPES_STRENGTH = "s_shapes_strength"
 
     private val _isEnableSensor = MutableStateFlow(loadIsEnableSensor())
     val isEnableSensor: StateFlow<Boolean> get() = _isEnableSensor
@@ -499,6 +502,8 @@ object AppSharedStorage {
         drawContainerShadows: Boolean,
         customBackgroundImageUri: String?,
         activeThemeId: String,
+        shapesTypeName: String,
+        shapesStrength: Float,
     ) {
         save(S_FONT_SCALE, fontScale ?: -1f)
         save(S_NIGHT_MODE, nightMode)
@@ -526,6 +531,8 @@ object AppSharedStorage {
         save(S_DRAW_CONTAINER_SHADOWS, drawContainerShadows)
         save(S_CUSTOM_BG_IMAGE_URI, customBackgroundImageUri ?: "")
         save(S_ACTIVE_THEME_ID, activeThemeId)
+        save(S_SHAPES_TYPE_NAME, shapesTypeName)
+        save(S_SHAPES_STRENGTH, shapesStrength)
     }
 
     // ─── 单个启动设置的同步读取方法 ─────────────────────────────────────────
@@ -612,6 +619,19 @@ object AppSharedStorage {
 
     fun loadStartupActiveThemeId(): String =
         load(S_ACTIVE_THEME_ID, "builtin_dynamic") ?: "builtin_dynamic"
+
+    /**
+     * 组件圆角类型名（Rounded / Cut / Squircle / Smooth）。
+     * 不存 ShapeType 对象：core/storage 不依赖 core/settings，只能落原始值。
+     */
+    fun loadStartupShapesTypeName(): String =
+        load(S_SHAPES_TYPE_NAME, "Rounded") ?: "Rounded"
+
+    /** 组件圆角强度 0f..2f（1f = 100% 标准圆角），与 AppThemePreset.cornerRadiusScale 同域 */
+    fun loadStartupShapesStrength(): Float =
+        load(S_SHAPES_STRENGTH, 1f)
+            ?.takeIf { it.isFinite() }
+            ?.coerceIn(0f, 2f) ?: 1f
 
     // ─── 系统预置提示词版本（按语言隔离：预置 prompt 写入各语言自己的 Room 库） ──────────
 

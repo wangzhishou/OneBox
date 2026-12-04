@@ -54,5 +54,9 @@ data class ThemePresetEntity(
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
     @ColumnInfo(name = "draw_container_shadows", defaultValue = "0")
     val drawContainerShadows: Boolean = false,
+    // 组件圆角缩放, 随主题走。DDL 默认 1.0 = 100% 标准圆角:
+    // 老库升级时靠它给已存的用户主题补上"默认圆角", 与内置历史主题保持一致。
+    @ColumnInfo(name = "corner_radius_scale", defaultValue = "1.0")
+    val cornerRadiusScale: Float = 1f,
 )
 

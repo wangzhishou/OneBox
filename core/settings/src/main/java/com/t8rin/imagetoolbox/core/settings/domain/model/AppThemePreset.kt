@@ -43,6 +43,10 @@ import com.shifenmiao.model.theme.ThemeDefaults
  * @param glassBorderAlpha           玻璃描边可见度 (0f..1f)，0 隐藏，1 为完整强度，
  *                                   默认 [ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA]
  * @param drawContainerShadows       是否开启卡片柔和环境投影（随主题预设切换与保存）
+ * @param cornerRadiusScale          组件圆角缩放 (0f 直角 ~ 2f 两倍圆角, 1f 为默认)。
+ *                                   **随主题预设切换**: 之前它是全局外观设置, 切主题不会跟着变,
+ *                                   只能记住"上次调的那个值"; 现在归入预设, 每个主题自带自己的圆角性格。
+ *                                   历史主题(内置与已存的用户主题)一律默认 1f, 即标准圆角。
  * @param customBackgroundImageUri   自定义背景图片 URI（可为 null）
  * @param isBuiltin                  是否为内置主题（内置主题不可删除）
  */
@@ -61,8 +65,27 @@ data class AppThemePreset(
     val isBuiltin: Boolean = true,
     val glassBorderAlpha: Float = ThemeDefaults.DEFAULT_GLASS_BORDER_ALPHA,
     val drawContainerShadows: Boolean = false,
+    val cornerRadiusScale: Float = DEFAULT_CORNER_RADIUS_SCALE,
 ) {
     companion object {
+
+        /** 组件圆角缩放默认值(100%)。所有历史主题都落在这个值上。 */
+        const val DEFAULT_CORNER_RADIUS_SCALE = 1f
+
+        /** 组件圆角缩放下限(0% = 直角) */
+        const val MIN_CORNER_RADIUS_SCALE = 0f
+
+        /** 组件圆角缩放上限(200%) */
+        const val MAX_CORNER_RADIUS_SCALE = 2f
+
+        /**
+         * 「单色」两套主题共用的唯一色种子(primary / secondary / tertiary / surface 全填它)。
+         *
+         * 换色只改这一处。刻意选中低彩度的玉青: surface 也用同一个种子时,
+         * Material 会把它当成中性调色板的种子, 彩度太高会把整页底色染成一片实色,
+         * 文字对比度跟着掉; 这个彩度下页面仍是"带一点青的浅底", 卡片与页面分得开。
+         */
+        private const val MONO_SEED = 0xFF3E9C7E
 
         /**
          * "自定义/未保存"哨兵 id —— 当实际生效的主题配置偏离任何已存预设时使用
@@ -358,6 +381,63 @@ data class AppThemePreset(
             isBuiltin = true,
         )
 
+        /**
+         * 单色流光：四个主题色**完全相同**（primary = secondary = tertiary = surface），
+         * 卡片走玻璃透明，整页铺一层跟随该色相的网格渐变。
+         *
+         * 单一色相下 a1/a2/a3/n1 四条调色板同源，Material 推导出的容器色天然落在同一色阶，
+         * 不会再出现"这张卡偏蓝那张卡偏粉"的拼贴感；背景用 Ethereal（丝雾）——
+         * 它在主色相 ±20°~22° 取邻近色，与单色主题同族，不会引入第二个色相。
+         *
+         * 与 [MonoPlain] 是一组对照：同色、同玻璃，唯一差别是有没有整页背景层。
+         */
+        val MonoAurora = AppThemePreset(
+            id = "builtin_mono_aurora",
+            name = "单色流光",
+            colorTupleString = colorTuple(
+                primary   = MONO_SEED,
+                secondary = MONO_SEED,
+                tertiary  = MONO_SEED,
+                surface   = MONO_SEED,
+            ),
+            nightMode = NightMode.System,
+            isGlassmorphismEnabled = true,
+            isLiquidGlassEnabled = false,
+            isMeshGradientBackgroundEnabled = true,
+            gradientBackgroundStyle = GradientBackgroundStyle.Ethereal,
+            glassBaseAlpha = 0.62f,
+            glassBorderAlpha = 0.42f,
+            drawContainerShadows = false,
+            isBuiltin = true,
+        )
+
+        /**
+         * 单色素底：与 [MonoAurora] 同色、同玻璃，但**没有整页背景层**
+         * （网格渐变关、不带自定义背景图）。
+         *
+         * 用来验证"卡片透明"在纯色底上的表现：此时玻璃描边按设计不画
+         * （见 GlassModifier.effectiveGlassBorderAlpha），卡片只靠填充色的明度差与页面分开，
+         * 所以底色覆盖率比有背景层的那一套略高一点，卡片才不至于糊进页面。
+         */
+        val MonoPlain = AppThemePreset(
+            id = "builtin_mono_plain",
+            name = "单色素底",
+            colorTupleString = colorTuple(
+                primary   = MONO_SEED,
+                secondary = MONO_SEED,
+                tertiary  = MONO_SEED,
+                surface   = MONO_SEED,
+            ),
+            nightMode = NightMode.System,
+            isGlassmorphismEnabled = true,
+            isLiquidGlassEnabled = false,
+            isMeshGradientBackgroundEnabled = false,
+            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
+            glassBaseAlpha = 0.70f,
+            drawContainerShadows = false,
+            isBuiltin = true,
+        )
+
         /** 所有内置主题（按展示顺序）。第一项千色千面固定不动。 */
         val builtinThemes: List<AppThemePreset> = listOf(
             Default,
@@ -372,6 +452,8 @@ data class AppThemePreset(
             LavenderDream,
             SunsetWarm,
             OceanDeep,
+            MonoAurora,
+            MonoPlain,
         )
     }
 }

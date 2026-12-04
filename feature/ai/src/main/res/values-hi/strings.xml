@@ -895,6 +895,7 @@
     <string name="agent_tool_manage_chess_import_failed">आयात विफल: %1$s</string>
     <string name="agent_tool_manage_chess_param_ai_as_white">Whether to create a human-vs-AI game with AI playing white, i.e. first move (optional for create; omit it to create a local two-player game)</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">ग्लास बॉर्डर की दृश्यता। **संख्या प्रकार** (स्ट्रिंग नहीं), सीमा [0.0, 1.0], डिफ़ॉल्ट 0.17 (17%%)। 0 बॉर्डर को पूरी तरह छिपा देता है; अधिक मान = अधिक दिखने वाली रूपरेखा। glass_alpha से स्वतंत्र। वैकल्पिक</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">कंपोनेंट कोनों की गोलाई। **संख्या प्रकार** (स्ट्रिंग नहीं), सीमा [0.0, 2.0], डिफ़ॉल्ट 1.0 (100%%)। 0 = पूरी तरह नुकीले कोने, 2.0 = दोगुनी गोलाई। थीम प्रीसेट के साथ सहेजा जाता है। वैकल्पिक</string>
     <string name="agent_tool_switch_ai_model_title">मॉडल बदलें</string>
     <string name="agent_tool_switch_ai_model_summary">चैट द्वारा उपयोग किए जाने वाले AI इंजन या मॉडल को बदलें</string>
     <string name="agent_tool_switch_ai_model_description">वर्तमान वार्तालाप के लिए उपयोग किए जाने वाले AI इंजन/मॉडल को बदलें। तब उपयोग करें जब उपयोगकर्ता मॉडल बदलने के लिए कहे (जैसे \"use DeepSeek\", \"switch to GPT-5\")। engine_name इंजन/प्रदाता का नाम है (जैसे deepseek, openai, qwen, kimi, doubao, mimo, gemini, grok, claude); model_name वैकल्पिक है और छोड़ने पर इंजन के वर्तमान मॉडल का उपयोग होता है; slot उस कार्य स्लॉट को चुनता है जिसे अपडेट करना है: default (मुख्य चैट) या fast (त्वरित कार्य)।</string>

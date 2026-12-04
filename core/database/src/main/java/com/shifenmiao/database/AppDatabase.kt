@@ -338,37 +338,8 @@ abstract class AppDatabase : RoomDatabase() {
                         *Release140Migrations.app,
                         *Release141Migrations.app,
                         *Release142Migrations.app,
-                        object : Migration(142, 143) {
-                            override fun migrate(db: SupportSQLiteDatabase) {
-                                db.execSQL("""
-                                    CREATE TABLE IF NOT EXISTS editor_ai_usage (
-                                        id TEXT NOT NULL PRIMARY KEY, source TEXT NOT NULL, action TEXT NOT NULL,
-                                        engine TEXT NOT NULL, model TEXT NOT NULL, createdAt INTEGER NOT NULL,
-                                        status TEXT NOT NULL, totalTokens INTEGER, inputTokens INTEGER, outputTokens INTEGER
-                                    )
-                                """.trimIndent())
-                            }
-                        },
-                        object : Migration(143, 144) {
-                            override fun migrate(db: SupportSQLiteDatabase) {
-                                val hasColumn = db.query("PRAGMA table_info(`theme_preset`)").use { cursor ->
-                                    val nameIndex = cursor.getColumnIndexOrThrow("name")
-                                    var found = false
-                                    while (cursor.moveToNext()) {
-                                        if (cursor.getString(nameIndex) == "draw_container_shadows") {
-                                            found = true
-                                            break
-                                        }
-                                    }
-                                    found
-                                }
-                                if (!hasColumn) {
-                                    db.execSQL(
-                                        "ALTER TABLE `theme_preset` ADD COLUMN `draw_container_shadows` INTEGER NOT NULL DEFAULT 0"
-                                    )
-                                }
-                            }
-                        },
+                        *Release143Migrations.app,
+                        *Release144Migrations.app,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

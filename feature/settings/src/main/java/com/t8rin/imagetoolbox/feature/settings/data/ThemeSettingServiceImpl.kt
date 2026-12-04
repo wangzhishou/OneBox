@@ -69,6 +69,7 @@ class ThemeSettingServiceImpl @Inject constructor(
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
         drawContainerShadows = drawContainerShadows,
+        cornerRadiusScale = shapesType.strength,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )
@@ -187,7 +188,6 @@ class ThemeSettingServiceImpl @Inject constructor(
             contrastLevel = state.themeContrastLevel,
             colorSpec = ColorSpecVersion.fromOrdinal(state.themeColorSpec),
             isExpressiveTheme = state.isExpressiveTheme,
-            cornerRadiusScale = state.shapesType.strength,
         )
     }
 
@@ -201,6 +201,5 @@ class ThemeSettingServiceImpl @Inject constructor(
         )
         settingsManager.setThemeColorSpec(system.colorSpec.ordinal)
         settingsManager.setExpressiveTheme(system.isExpressiveTheme)
-        settingsManager.setCornerRadiusScale(system.cornerRadiusScale)
     }
 }

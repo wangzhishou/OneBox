@@ -30,6 +30,7 @@
 
     <!-- 色と動き(全体設定) -->
     <string name="theme_color_system_section">色と動き</string>
+    <string name="theme_color_system_global_hint">すべてのテーマに適用され、テーマを切り替えてもここは変わりません。</string>
     <string name="theme_palette_style_label">カラースタイル</string>
     <string name="theme_palette_style_hint">メインカラーから全体の配色をどう作るかを変えます。「表現力豊か」が最も元気な配色です。</string>
     <string name="theme_contrast_label">コントラスト</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Pikafish チェスエンジン</string>
     <string name="theme_preset_glass_border_alpha">ガラス枠線の不透明度</string>
     <string name="theme_preset_glass_border_alpha_hint">値を小さくすると枠線が柔らかくなり、0 で非表示になります。背景は変わりません。</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">このページには背景レイヤーがないため、枠線は描画されません。グラデーション背景を有効にするか、カスタム背景を設定すると使用できます。</string>
     <string name="custom_background_ai_generate">AI で生成</string>
     <string name="custom_background_ai_title">AI 背景画像</string>
     <string name="custom_background_ai_hint">背景を描写してください（例：夜明けの霧深い森）</string>

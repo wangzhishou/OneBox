@@ -1310,6 +1310,8 @@
     <string name="theme_preset_name_ocean_deep">Grottes marines</string>
     <string name="theme_preset_name_starfield">Ciel étoilé</string>
     <string name="theme_preset_name_daybreak">Aube</string>
+    <string name="theme_preset_name_mono_aurora">Monochrome Flux</string>
+    <string name="theme_preset_name_mono_plain">Monochrome Uni</string>
     <string name="theme_preset_copy_suffix">copie de</string>
     <string name="theme_settings_title">Paramètres du thème</string>
     <string name="theme_settings_description">Couleurs personnalisées, effet verre et style d\'arrière-plan</string>

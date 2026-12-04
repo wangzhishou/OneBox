@@ -30,6 +30,7 @@
 
     <!-- Warna dan Gerakan (global) -->
     <string name="theme_color_system_section">Warna dan Gerakan</string>
+    <string name="theme_color_system_global_hint">Berlaku untuk semua tema. Mengganti tema tidak akan mengubah ini.</string>
     <string name="theme_palette_style_label">Gaya warna</string>
     <string name="theme_palette_style_hint">Mengubah cara seluruh palet terbentuk dari warna utama. Ekspresif paling hidup.</string>
     <string name="theme_contrast_label">Kontras</string>
@@ -346,6 +347,7 @@
     <string name="ai_engine_protocol_pikafish">Mesin Catur Pikafish</string>
     <string name="theme_preset_glass_border_alpha">Opasitas Batas Kaca</string>
     <string name="theme_preset_glass_border_alpha_hint">Nilai lebih rendah melembutkan batas; nol menyembunyikannya. Latar belakang tidak berubah.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Halaman ini tidak punya lapisan latar, jadi batas tidak digambar. Aktifkan latar gradien atau atur latar khusus untuk memakainya.</string>
     <string name="custom_background_ai_generate">Buat dengan AI</string>
     <string name="custom_background_ai_title">Gambar Latar AI</string>
     <string name="custom_background_ai_hint">Deskripsikan latar, mis. Hutan berkabut saat fajar</string>

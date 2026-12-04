@@ -895,6 +895,7 @@
     <string name="agent_tool_manage_chess_import_failed">インポートに失敗しました: %1$s</string>
     <string name="agent_tool_manage_chess_param_ai_as_white">Whether to create a human-vs-AI game with AI playing white, i.e. first move (optional for create; omit it to create a local two-player game)</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">グラス枠線の表示度。**数値型**（文字列ではありません）、範囲 [0.0, 1.0]、既定値 0.17（17%%）。0 で枠線は完全に非表示、値が大きいほど輪郭がはっきりします。glass_alpha とは独立しています。任意</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">コンポーネントの角丸具合。**数値型**（文字列ではありません）、範囲 [0.0, 2.0]、既定値 1.0（100%%）。0 で完全に直角、2.0 で角丸が 2 倍になります。テーマプリセットと一緒に保存されます。任意</string>
     <string name="agent_tool_switch_ai_model_title">モデルを切り替え</string>
     <string name="agent_tool_switch_ai_model_summary">チャットで使用する AI エンジンまたはモデルを切り替えます</string>
     <string name="agent_tool_switch_ai_model_description">現在の会話で使用する AI エンジン／モデルを切り替えます。ユーザーがモデルの変更を求めたとき（例:「DeepSeek を使って」「GPT-5 に切り替えて」）に使用します。engine_name はエンジン／プロバイダー名（例: deepseek、openai、qwen、kimi、doubao、mimo、gemini、grok、claude）、model_name は任意で省略時はエンジンの現在のモデルを使用します。slot は更新する動作スロットを指定します: default（メインチャット）または fast（クイックタスク）。</string>

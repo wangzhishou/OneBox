@@ -28,6 +28,7 @@
     <string name="theme_preset_custom">مظهر مخصص</string>
     <string name="theme_preset_color_section">نظام الألوان</string>
     <string name="theme_color_system_section">الألوان والحركة</string>
+    <string name="theme_color_system_global_hint">ينطبق على كل السمات. تغيير السمة لن يغيّر هذه الإعدادات.</string>
     <string name="theme_palette_style_label">نمط الألوان</string>
     <string name="theme_palette_style_hint">يغيّر طريقة توليد لوحة الألوان كاملة من لونك الأساسي. النمط \"التعبيري\" هو الأكثر حيوية.</string>
     <string name="theme_contrast_label">التباين</string>
@@ -45,6 +46,7 @@
     <string name="theme_preset_glass_alpha">عتامة الزجاج</string>
     <string name="theme_preset_glass_border_alpha">عتامة حدود الزجاج</string>
     <string name="theme_preset_glass_border_alpha_hint">القيم الأقل تخفف الحدود، والصفر يخفيها. لا تتغير الخلفية.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">لا توجد طبقة خلفية في هذه الصفحة، لذلك لا يُرسم الإطار. فعّل الخلفية المتدرجة أو عيّن خلفية مخصصة لاستخدامه.</string>
     <string name="theme_preset_preview_gradient">معاينة: %s</string>
     <string name="theme_color_picker_done">تم</string>
     <string name="theme_delete_confirm_title">حذف المظهر</string>

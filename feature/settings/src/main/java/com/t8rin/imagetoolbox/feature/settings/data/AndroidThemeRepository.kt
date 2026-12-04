@@ -87,6 +87,7 @@ class AndroidThemeRepository @Inject constructor(
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
         drawContainerShadows = drawContainerShadows,
+        cornerRadiusScale = cornerRadiusScale,
         customBackgroundImageUri = customBackgroundImageUri,
         isBuiltin = false,
     )
@@ -104,6 +105,7 @@ class AndroidThemeRepository @Inject constructor(
         glassBaseAlpha = glassBaseAlpha,
         glassBorderAlpha = glassBorderAlpha,
         drawContainerShadows = drawContainerShadows,
+        cornerRadiusScale = cornerRadiusScale,
         customBackgroundImageUri = customBackgroundImageUri,
         createdAt = createdAt,
         updatedAt = System.currentTimeMillis(),

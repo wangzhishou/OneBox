@@ -30,6 +30,7 @@
 
     <!-- Renkler ve Hareket (genel) -->
     <string name="theme_color_system_section">Renkler ve Hareket</string>
+    <string name="theme_color_system_global_hint">Tüm temalar için geçerlidir. Tema değiştirmek burayı etkilemez.</string>
     <string name="theme_palette_style_label">Renk stili</string>
     <string name="theme_palette_style_hint">Tüm paletin ana renkten nasıl oluştuğunu değiştirir. İfade edici en canlı olanıdır.</string>
     <string name="theme_contrast_label">Kontrast</string>
@@ -350,6 +351,7 @@
     <string name="ai_engine_protocol_pikafish">Pikafish Satranç Motoru</string>
     <string name="theme_preset_glass_border_alpha">Cam Kenarlığı Opaklığı</string>
     <string name="theme_preset_glass_border_alpha_hint">Düşük değerler kenarlığı yumuşatır; sıfır kenarlığı gizler. Arka plan değişmez.</string>
+    <string name="theme_preset_glass_border_alpha_no_backdrop_hint">Bu sayfada arka plan katmanı yok, bu yüzden kenarlık çizilmez. Kullanmak için gradyan arka planı açın veya özel bir arka plan ayarlayın.</string>
     <string name="custom_background_ai_generate">AI ile oluştur</string>
     <string name="custom_background_ai_title">AI Arka Plan Görseli</string>
     <string name="custom_background_ai_hint">Arka planı tanımlayın, örn. şafakta sisli orman</string>

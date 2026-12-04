@@ -895,6 +895,7 @@
     <string name="agent_tool_manage_chess_import_failed">가져오기 실패: %1$s</string>
     <string name="agent_tool_manage_chess_param_ai_as_white">Whether to create a human-vs-AI game with AI playing white, i.e. first move (optional for create; omit it to create a local two-player game)</string>
     <string name="agent_tool_theme_setting_param_glass_border_alpha">유리 테두리 표시 여부. **숫자형**(문자열 아님), 범위 [0.0, 1.0], 기본값 0.17(17%%). 0이면 테두리가 완전히 사라지고, 값이 클수록 윤곽선이 더 뚜렷해집니다. glass_alpha와는 무관합니다. 선택 사항</string>
+    <string name="agent_tool_theme_setting_param_corner_radius">컴포넌트 모서리 둥글기. **숫자형**(문자열 아님), 범위 [0.0, 2.0], 기본값 1.0(100%%). 0이면 완전히 직각, 2.0이면 모서리가 두 배로 둥글어집니다. 테마 프리셋과 함께 저장됩니다. 선택 사항</string>
     <string name="agent_tool_switch_ai_model_title">모델 전환</string>
     <string name="agent_tool_switch_ai_model_summary">채팅에 사용할 AI 엔진 또는 모델을 전환합니다</string>
     <string name="agent_tool_switch_ai_model_description">현재 대화에 사용할 AI 엔진/모델을 전환합니다. 사용자가 모델 변경을 요청할 때 사용하세요(예: \"DeepSeek 사용\", \"GPT-5로 전환\"). engine_name은 엔진/제공자 이름(예: deepseek, openai, qwen, kimi, doubao, mimo, gemini, grok, claude)이고, model_name은 선택 사항이며 생략하면 해당 엔진의 현재 모델을 사용합니다. slot은 업데이트할 작업 슬롯을 선택합니다: default(기본 채팅) 또는 fast(빠른 작업).</string>
