@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
@@ -43,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -135,6 +137,8 @@ import com.wanbaohe.textcard.domain.render.NineSliceGeometry
 import com.wanbaohe.textcard.domain.render.toPointPairs
 import com.wanbaohe.core.ui.widget.editor.EditorDrawOverlay
 import com.wanbaohe.core.ui.widget.editor.EditorDrawSessionState
+import com.wanbaohe.textcard.data.render.CardMarkdownBody
+import com.wanbaohe.textcard.data.render.isDarkForMarkdown
 import com.wanbaohe.textcard.presentation.screenLogic.CanvasTextEditSession
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationEditor
 import kotlin.math.roundToInt
@@ -159,6 +163,7 @@ internal fun CardCanvasPreview(
     pageIndex: Int = 0,
     onSegmentTap: (TextCardSegment, Int) -> Unit = { _, _ -> },
     onSegmentEdit: (TextCardSegment, Int) -> Unit = { _, _ -> },
+    onMarkdownEdit: () -> Unit = {},
     onSegmentTransform: (TextCardSegment, TextBlock) -> Unit = { _, _ -> },
     onGestureStart: () -> Unit = {},
     onGestureEnd: () -> Unit = {},
@@ -207,19 +212,46 @@ internal fun CardCanvasPreview(
         )
     } else baseRenderState
     val annotationMode = annotationEditor?.isActive == true
+    val isMarkdownContinuousLongImage = renderState.contentMode ==
+        com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown &&
+        renderState.textBlocks.any { it.id.contains("_long_") }
+    var measuredMarkdownBodyHeightPx by remember(renderState.contentMode, renderState.textBlocks) {
+        mutableIntStateOf(0)
+    }
+    val density = LocalDensity.current
     BoxWithConstraints(
         modifier = modifier
-            .aspectRatio(state.canvas.aspectRatio)
-            .clip(ThemeCorners(cornerRadius))
-            .clipToBounds()
-            .pointerInput(interactive, annotationMode) {
-                if (interactive && annotationMode) {
-                    detectTapGestures(onTap = { onCanvasTap() })
-                }
+            .let { base ->
+                if (isMarkdownContinuousLongImage) base.fillMaxWidth()
+                else base.aspectRatio(state.canvas.aspectRatio)
             }
     ) {
         val canvasWidthPx = constraints.maxWidth.toFloat()
-        val canvasHeightPx = constraints.maxHeight.toFloat()
+        val estimatedHeightPx = (canvasWidthPx / state.canvas.aspectRatio).coerceAtLeast(1f)
+        val canvasHeightPx = if (isMarkdownContinuousLongImage && measuredMarkdownBodyHeightPx > 0) {
+            val bodyBlock = renderState.textBlocks.firstOrNull {
+                it.id.startsWith(TextCardDocument.ROLE_BODY)
+            }
+            val bodyTopPx = bodyBlock?.let { canvasWidthPx * it.baseTopRatio }
+                ?: (estimatedHeightPx * renderState.background.contentInsets.top)
+            val bottomPadPx = (estimatedHeightPx * renderState.background.contentInsets.bottom)
+                .coerceAtMost(estimatedHeightPx * 0.3f)
+            maxOf(canvasWidthPx, bodyTopPx + measuredMarkdownBodyHeightPx + bottomPadPx)
+        } else {
+            if (isMarkdownContinuousLongImage) estimatedHeightPx else constraints.maxHeight.toFloat()
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(with(density) { canvasHeightPx.toDp() })
+                .clip(ThemeCorners(cornerRadius))
+                .clipToBounds()
+                .pointerInput(interactive, annotationMode) {
+                    if (interactive && annotationMode) {
+                        detectTapGestures(onTap = { onCanvasTap() })
+                    }
+                }
+        ) {
         BackgroundLayerContent(
             state = renderState,
             canvasWidthPx = canvasWidthPx,
@@ -232,20 +264,35 @@ internal fun CardCanvasPreview(
         )
         renderState.textBlocks.forEach { block ->
             val segment = renderState.segments.firstOrNull { it.block.id == block.id }
-            val isEditing = segment != null &&
+            val isMarkdownBody = renderState.contentMode ==
+                com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown &&
+                (segment?.role == TextCardRole.Body ||
+                    block.id.startsWith(TextCardDocument.ROLE_BODY))
+            val isEditing = !isMarkdownBody &&
+                segment != null &&
                 editingSession?.block?.id == block.id &&
                 editingSession.pageIndex == pageIndex &&
                 editingState != null
             val placeholder = if (
                 block.id == TextCardDocument.ROLE_BODY && liveDocument?.hasContent == false && !isEditing
             ) {
-                stringResource(R.string.textcard_empty_text_hint)
+                stringResource(
+                    if (renderState.contentMode ==
+                        com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown
+                    ) {
+                        R.string.textcard_markdown_empty_hint
+                    } else {
+                        R.string.textcard_empty_text_hint
+                    }
+                )
             } else null
             if (block.content.isNotBlank() || isEditing || placeholder != null) {
                 CardTextElement(
                     block = block,
                     placeholder = placeholder,
                     segment = segment,
+                    isMarkdownBody = isMarkdownBody,
+                    isDarkBackground = renderState.background.isDarkForMarkdown(block.color),
                     isSelected = !annotationMode && interactive &&
                         segment != null && segment.role == selectedRole,
                     editingSession = editingSession.takeIf { isEditing },
@@ -256,6 +303,12 @@ internal fun CardCanvasPreview(
                     interactive = interactive && !annotationMode,
                     onSegmentTap = onSegmentTap,
                     onSegmentEdit = onSegmentEdit,
+                    onMarkdownEdit = onMarkdownEdit,
+                    onMarkdownHeightMeasured = { heightPx ->
+                        if (isMarkdownContinuousLongImage && heightPx > 0) {
+                            measuredMarkdownBodyHeightPx = heightPx
+                        }
+                    },
                     onSegmentTransform = onSegmentTransform,
                     onGestureStart = onGestureStart,
                     onGestureEnd = onGestureEnd,
@@ -268,7 +321,7 @@ internal fun CardCanvasPreview(
         }
         if (annotationEditor != null) {
             renderState.annotations.forEach { annotation ->
-                CardAnnotationLayer(
+                this@BoxWithConstraints.CardAnnotationLayer(
                     annotation = annotation,
                     editor = annotationEditor,
                     editingState = annotationEditingState.takeIf {
@@ -290,6 +343,7 @@ internal fun CardCanvasPreview(
                 canvasWidthPx = canvasWidthPx,
                 canvasHeightPx = canvasHeightPx,
             )
+        }
         }
     }
 }
@@ -498,6 +552,8 @@ private fun CardTextElement(
     block: TextBlock,
     placeholder: String?,
     segment: TextCardSegment?,
+    isMarkdownBody: Boolean = false,
+    isDarkBackground: Boolean = false,
     isSelected: Boolean,
     editingSession: CanvasTextEditSession?,
     editingState: TextFieldState?,
@@ -507,6 +563,8 @@ private fun CardTextElement(
     interactive: Boolean,
     onSegmentTap: (TextCardSegment, Int) -> Unit,
     onSegmentEdit: (TextCardSegment, Int) -> Unit,
+    onMarkdownEdit: () -> Unit = {},
+    onMarkdownHeightMeasured: (Int) -> Unit = {},
     onSegmentTransform: (TextCardSegment, TextBlock) -> Unit,
     onGestureStart: () -> Unit,
     onGestureEnd: () -> Unit,
@@ -523,7 +581,7 @@ private fun CardTextElement(
         mutableStateOf<LayoutCoordinates?>(null)
     }
     var textLayout by remember(block.id) { mutableStateOf<TextLayoutResult?>(null) }
-    val isEditing = editingSession != null && editingState != null
+    val isEditing = !isMarkdownBody && editingSession != null && editingState != null
     val currentBlock by rememberUpdatedState(localBlock)
 
     LaunchedEffect(block, changing) {
@@ -563,13 +621,25 @@ private fun CardTextElement(
             .then(
                 if (interactive && segment != null && !isEditing) {
                     Modifier
-                        .pointerInput(block.id, isSelected) {
+                        .pointerInput(block.id, isSelected, isMarkdownBody) {
                             detectTapGestures(
                                 onDoubleTap = { position ->
-                                    onSegmentEdit(segment, cursorFor(position))
+                                    if (isMarkdownBody) {
+                                        onMarkdownEdit()
+                                    } else {
+                                        onSegmentEdit(segment, cursorFor(position))
+                                    }
                                 },
                                 onTap = { position ->
-                                    onSegmentTap(segment, cursorFor(position))
+                                    if (isMarkdownBody) {
+                                        if (isSelected || placeholder != null) {
+                                            onMarkdownEdit()
+                                        } else {
+                                            onSegmentTap(segment, 0)
+                                        }
+                                    } else {
+                                        onSegmentTap(segment, cursorFor(position))
+                                    }
                                 }
                             )
                         }
@@ -612,6 +682,16 @@ private fun CardTextElement(
                 onClearSelectionStyles = onClearSelectionStyles,
                 selectionToolbarVisible = selectionToolbarVisible,
                 modifier = Modifier.fillMaxWidth()
+            )
+        } else if (isMarkdownBody && placeholder == null) {
+            CardMarkdownBody(
+                block = localBlock,
+                baseSizePx = canvasWidthPx * localBlock.baseSizeRatio,
+                canvasWidthPx = canvasWidthPx,
+                isDarkBackground = isDarkBackground,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { onMarkdownHeightMeasured(it.height) },
             )
         } else {
             CardText(

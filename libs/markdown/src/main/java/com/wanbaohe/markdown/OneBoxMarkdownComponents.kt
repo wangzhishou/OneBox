@@ -36,6 +36,7 @@ data class OneBoxMarkdownComponents(
         OneBoxMarkdownSelectionInfo,
         OneBoxMarkdownSelectionActions,
     ) -> Unit)? = null,
+    val showCodeBlockHeader: Boolean = true,
 ) {
     companion object {
         val Default = OneBoxMarkdownComponents()

@@ -93,6 +93,7 @@ internal object TextCardDocumentCodec {
             "userCustomizedTextColor" to json(document.userCustomizedTextColor),
             "templateId" to json(document.templateId),
             "showPageNumber" to json(document.showPageNumber),
+            "contentMode" to json(document.contentMode.name),
             "outputMode" to json(document.outputMode.name),
             "exportFormat" to json(document.exportFormat.name),
             "exportQuality" to json(document.exportQuality),
@@ -109,7 +110,12 @@ internal object TextCardDocumentCodec {
                 "backgroundOpacity", "templateId", "showPageNumber", "outputMode",
                 "exportFormat", "exportQuality"
             ),
-            optional = setOf("shareAfterSave", "annotations", "userCustomizedTextColor")
+            optional = setOf(
+                "shareAfterSave",
+                "annotations",
+                "userCustomizedTextColor",
+                "contentMode",
+            )
         )
         return TextCardDocument(
             title = decodeTextBlock(value.getValue("title")),
@@ -122,6 +128,8 @@ internal object TextCardDocumentCodec {
             userCustomizedTextColor = value["userCustomizedTextColor"]?.booleanValue() ?: false,
             templateId = value.string("templateId"),
             showPageNumber = value.boolean("showPageNumber"),
+            contentMode = value["contentMode"]?.stringValue()?.let(::enumValue)
+                ?: com.wanbaohe.textcard.domain.model.TextCardContentMode.PlainText,
             outputMode = enumValue(value.string("outputMode")),
             exportFormat = enumValue(value.string("exportFormat")),
             exportQuality = value.int("exportQuality").also {

@@ -113,6 +113,7 @@ import kotlinx.coroutines.flow.drop
 fun TextCardEditorScreen(component: TextCardComponent) {
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showRecentProjects by rememberSaveable { mutableStateOf(false) }
+    var showMarkdownEditor by rememberSaveable { mutableStateOf(false) }
     var textPanelInitialPage by rememberSaveable { mutableIntStateOf(0) }
     var textPanelVersion by rememberSaveable { mutableIntStateOf(0) }
     val projects by component.projects.collectAsState()
@@ -260,7 +261,11 @@ fun TextCardEditorScreen(component: TextCardComponent) {
     }
     val onCanvasTap = {
         if (!component.document.hasContent && component.canvasTextEditSession == null) {
-            component.beginEmptyBodyEdit()
+            if (component.document.isMarkdownMode) {
+                showMarkdownEditor = true
+            } else {
+                component.beginEmptyBodyEdit()
+            }
         } else {
             finishCanvasEditing()
             component.endTextEdit()
@@ -546,6 +551,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         onSegmentEdit = { segment, cursor ->
                                             onSegmentEdit(segment, index, cursor)
                                         },
+                                        onMarkdownEdit = { showMarkdownEditor = true },
                                         onSegmentTransform = { segment, transformed ->
                                             component.updateTextBlockTransform(
                                                 component.document.block(segment.role).id,
@@ -593,6 +599,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                     onSegmentEdit = { segment, cursor ->
                                         onSegmentEdit(segment, component.currentPage, cursor)
                                     },
+                                    onMarkdownEdit = { showMarkdownEditor = true },
                                     onSegmentTransform = { segment, transformed ->
                                         component.updateTextBlockTransform(
                                             component.document.block(segment.role).id,
@@ -657,6 +664,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         onSegmentEdit = { segment, cursor ->
                                             onSegmentEdit(segment, index, cursor)
                                         },
+                                        onMarkdownEdit = { showMarkdownEditor = true },
                                         onSegmentTransform = { segment, transformed ->
                                             component.updateTextBlockTransform(
                                                 component.document.block(segment.role).id,
@@ -757,6 +765,9 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         if (page == 0) {
                                             ContentPanel(
                                                 states = fieldStates,
+                                                contentMode = component.document.contentMode,
+                                                onContentModeChange = component::updateContentMode,
+                                                onOpenMarkdownEditor = { showMarkdownEditor = true },
                                                 onFocusRole = { role ->
                                                     component.beginTextEdit(
                                                         component.document.block(role).id
@@ -855,6 +866,14 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         visible = showRecentProjects,
         component = component,
         onDismiss = { showRecentProjects = false },
+    )
+    MarkdownCardEditorSheet(
+        visible = showMarkdownEditor,
+        initialMarkdown = component.document.body.content,
+        onDismiss = { showMarkdownEditor = false },
+        onSave = { markdown ->
+            component.updateMarkdownBody(markdown)
+        },
     )
     LoadingDialog(
         visible = component.isSaving || component.isPreparingHandoff || component.isLoadingProject,

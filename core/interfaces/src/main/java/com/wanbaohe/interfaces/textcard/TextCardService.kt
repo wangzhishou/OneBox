@@ -55,6 +55,7 @@ data class TextCardGenerateRequest(
     val showPageNumber: Boolean = true,
     val exportFormat: String = "png",
     val exportQuality: Int = 90,
+    val isMarkdown: Boolean = false,
 )
 
 /**

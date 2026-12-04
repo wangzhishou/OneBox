@@ -25,6 +25,10 @@ enum class TextCardRole {
     Title, Body, Author, Source
 }
 
+enum class TextCardContentMode {
+    PlainText, Markdown
+}
+
 enum class TextCardOutputMode {
     Pages, LongImage
 }
@@ -69,11 +73,15 @@ data class TextCardDocument(
     val userCustomizedTextColor: Boolean = false,
     val templateId: String = "quote_gradient",
     val showPageNumber: Boolean = true,
+    val contentMode: TextCardContentMode = TextCardContentMode.PlainText,
     val outputMode: TextCardOutputMode = TextCardOutputMode.Pages,
     val exportFormat: TextCardExportFormat = TextCardExportFormat.Png,
     val exportQuality: Int = 90,
     val annotations: List<TextCardAnnotation> = emptyList(),
 ) {
+    val isMarkdownMode: Boolean
+        get() = contentMode == TextCardContentMode.Markdown
+
     val textBlocks: List<TextBlock>
         get() = listOf(title, body, author, source)
 

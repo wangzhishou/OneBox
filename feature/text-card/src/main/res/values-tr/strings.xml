@@ -247,4 +247,10 @@
     <string name="textcard_basic_papers">Temel kâğıtlar</string>
     <string name="textcard_gallery_image">Galeri görseli</string>
     <string name="textcard_stationery_download_failed">Kâğıt indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="textcard_mode_plain_text">Düz metin</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Başlıklar, listeler, kod blokları, LaTeX formülleri ve Mermaid diyagramları için Markdown düzenleyiciyi açmak üzere dokunun…</string>
+    <string name="textcard_markdown_empty_hint">Markdown düzenlemek için dokunun (formüller ve diyagramlar)</string>
+    <string name="textcard_open_markdown_editor">Markdown Düzenleyiciyi Aç</string>
+    <string name="textcard_markdown_editor_title">Markdown Düzenleyici</string>
 </resources>

@@ -75,26 +75,120 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
     private suspend fun renderScaled(
         state: TextCardRenderState,
         scale: Float,
-    ): Bitmap = withContext(dispatchersHolder.defaultDispatcher) {
+    ): Bitmap {
         val width = (state.canvas.width * scale).roundToInt().coerceAtLeast(1)
-        val height = (state.canvas.height * scale).roundToInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        try {
-            val canvas = Canvas(bitmap)
-            canvas.drawColor(CardLayout.CARD_BASE_COLOR.toInt())
-            val outputState = state.copy(canvas = CanvasSpec.Custom(width, height))
-            if (state.backgroundVisible) drawBackground(canvas, outputState, width, height)
-            outputState.textBlocks.forEach { block ->
-                drawTextBlock(canvas, block, width, height, outputState.background.contentInsets)
+        val baseHeight = (state.canvas.height * scale).roundToInt().coerceAtLeast(1)
+
+        val markdownBitmaps = mutableMapOf<String, Bitmap>()
+        if (state.contentMode == com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown) {
+            state.textBlocks.forEach { block ->
+                if (block.content.isNotBlank() &&
+                    block.id.startsWith(com.wanbaohe.textcard.domain.model.TextCardDocument.ROLE_BODY)
+                ) {
+                    val contentWidth = (width * block.widthRatio).toInt().coerceAtLeast(1)
+                    val isDark = state.background.isDarkForMarkdown(block.color)
+                    ComposeMarkdownBlockRasterizer.rasterize(
+                        block = block,
+                        canvasWidth = width,
+                        contentWidth = contentWidth,
+                        isDarkBackground = isDark,
+                    )?.let { bmp ->
+                        markdownBitmaps[block.id] = bmp
+                    }
+                }
             }
-            outputState.annotations.forEach { annotation ->
-                drawAnnotation(canvas, annotation, width, height)
-            }
-            bitmap
-        } catch (failure: Throwable) {
-            bitmap.recycle()
-            throw failure
         }
+
+        val isContinuousLongImage = state.textBlocks.any { it.id.contains("_long_") }
+        val finalHeight = if (isContinuousLongImage && markdownBitmaps.isNotEmpty()) {
+            val paddingBottom = (baseHeight * state.background.contentInsets.bottom)
+                .coerceAtMost(baseHeight * 0.3f)
+            val maxContentBottom = state.textBlocks.maxOfOrNull { block ->
+                val top = width * block.baseTopRatio
+                val blockHeight = markdownBitmaps[block.id]?.height?.toFloat()
+                    ?: block.createTextLayout(
+                        width,
+                        (width * block.widthRatio).toInt().coerceAtLeast(1),
+                    ).height.toFloat()
+                top + blockHeight
+            } ?: 0f
+            val needed = ceil(maxContentBottom + paddingBottom).toInt()
+            val maxPixelsHeight = (
+                com.wanbaohe.textcard.domain.model.TextCardDocument.MAX_LONG_IMAGE_PIXELS /
+                    width.toLong().coerceAtLeast(1L)
+                ).toInt()
+            needed.coerceIn(
+                minOf(baseHeight, width),
+                minOf(
+                    com.wanbaohe.textcard.domain.model.TextCardDocument.MAX_LONG_IMAGE_SIDE,
+                    maxPixelsHeight,
+                ).coerceAtLeast(1),
+            )
+        } else {
+            baseHeight
+        }
+
+        return try {
+            withContext(dispatchersHolder.defaultDispatcher) {
+                val bitmap = Bitmap.createBitmap(width, finalHeight, Bitmap.Config.ARGB_8888)
+                try {
+                    val canvas = Canvas(bitmap)
+                    canvas.drawColor(CardLayout.CARD_BASE_COLOR.toInt())
+                    val outputState = state.copy(canvas = CanvasSpec.Custom(width, finalHeight))
+                    if (state.backgroundVisible) {
+                        drawBackground(canvas, outputState, width, finalHeight)
+                    }
+                    outputState.textBlocks.forEach { block ->
+                        val rasterized = markdownBitmaps[block.id]
+                        if (rasterized != null) {
+                            drawRasterizedBlock(
+                                canvas = canvas,
+                                block = block,
+                                bitmap = rasterized,
+                                width = width,
+                                height = finalHeight,
+                                insets = outputState.background.contentInsets,
+                            )
+                        } else {
+                            drawTextBlock(
+                                canvas,
+                                block,
+                                width,
+                                finalHeight,
+                                outputState.background.contentInsets,
+                            )
+                        }
+                    }
+                    outputState.annotations.forEach { annotation ->
+                        drawAnnotation(canvas, annotation, width, finalHeight)
+                    }
+                    bitmap
+                } catch (failure: Throwable) {
+                    bitmap.recycle()
+                    throw failure
+                }
+            }
+        } finally {
+            markdownBitmaps.values.forEach { it.recycle() }
+        }
+    }
+
+    private fun drawRasterizedBlock(
+        canvas: Canvas,
+        block: TextBlock,
+        bitmap: Bitmap,
+        width: Int,
+        height: Int,
+        insets: ContentInsets,
+    ) {
+        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f)
+        val left = leftInset + block.offsetX * width
+        val top = width * block.baseTopRatio + block.offsetY * height
+        canvas.save()
+        canvas.translate(left, top)
+        canvas.applyElementTransform(block, bitmap.width.toFloat(), bitmap.height.toFloat())
+        canvas.drawBitmap(bitmap, 0f, 0f, BitmapPaint)
+        canvas.restore()
     }
 
     private suspend fun drawBackground(

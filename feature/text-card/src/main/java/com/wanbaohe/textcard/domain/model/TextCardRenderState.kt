@@ -37,6 +37,7 @@ data class TextCardRenderState(
     val background: BackgroundSpec,
     val backgroundOpacity: Float = 1f,
     val backgroundVisible: Boolean = true,
+    val contentMode: TextCardContentMode = TextCardContentMode.PlainText,
     val textBlocks: List<TextBlock> = emptyList(),
     val segments: List<TextCardSegment> = emptyList(),
     val annotations: List<TextCardAnnotation> = emptyList(),

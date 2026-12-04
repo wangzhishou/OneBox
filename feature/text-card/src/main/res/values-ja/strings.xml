@@ -247,4 +247,10 @@
     <string name="textcard_basic_papers">基本用紙</string>
     <string name="textcard_gallery_image">ギャラリー画像</string>
     <string name="textcard_stationery_download_failed">用紙をダウンロードできませんでした。接続を確認して再試行してください。</string>
+    <string name="textcard_mode_plain_text">プレーンテキスト</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">タップして Markdown エディタを開く（見出し、リスト、コード、LaTeX 数式、Mermaid 図に対応）…</string>
+    <string name="textcard_markdown_empty_hint">タップして Markdown を編集（数式・図に対応）</string>
+    <string name="textcard_open_markdown_editor">Markdown エディタを開く</string>
+    <string name="textcard_markdown_editor_title">Markdown 編集</string>
 </resources>

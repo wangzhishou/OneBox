@@ -248,4 +248,10 @@
     <string name="textcard_basic_papers">Mga pangunahing papel</string>
     <string name="textcard_gallery_image">Larawan mula sa gallery</string>
     <string name="textcard_stationery_download_failed">Hindi na-download ang papel. Suriin ang koneksyon at subukang muli.</string>
+    <string name="textcard_mode_plain_text">Plain text</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">I-tap upang buksan ang Markdown editor na may mga heading, listahan, code block, LaTeX formula, at Mermaid diagram…</string>
+    <string name="textcard_markdown_empty_hint">I-tap upang i-edit ang Markdown (mga formula at diagram)</string>
+    <string name="textcard_open_markdown_editor">Buksan ang Markdown Editor</string>
+    <string name="textcard_markdown_editor_title">Markdown Editor</string>
 </resources>

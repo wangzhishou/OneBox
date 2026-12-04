@@ -23,6 +23,8 @@ fun OneBoxMarkdown(
     textStyle: TextStyle? = null,
     contentColor: Color? = null,
     blockSpacing: Dp? = null,
+    isDarkSurface: Boolean? = null,
+    useGlassSurface: Boolean = true,
     components: OneBoxMarkdownComponents = OneBoxMarkdownComponents.Default,
     plugins: List<OneBoxMarkdownPlugin> = emptyList(),
 ) {
@@ -46,6 +48,8 @@ fun OneBoxMarkdown(
             textStyle = textStyle,
             contentColor = contentColor,
             blockSpacing = blockSpacing,
+            isDarkSurface = isDarkSurface,
+            useGlassSurface = useGlassSurface,
             components = components,
             directivePlugins = directivePlugins,
         )

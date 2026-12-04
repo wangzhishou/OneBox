@@ -247,4 +247,10 @@
     <string name="textcard_basic_papers">Kertas dasar</string>
     <string name="textcard_gallery_image">Gambar galeri</string>
     <string name="textcard_stationery_download_failed">Gagal mengunduh kertas. Periksa koneksi lalu coba lagi.</string>
+    <string name="textcard_mode_plain_text">Teks biasa</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Ketuk untuk membuka editor Markdown dengan judul, daftar, blok kode, rumus LaTeX, dan diagram Mermaid…</string>
+    <string name="textcard_markdown_empty_hint">Ketuk untuk mengedit Markdown (rumus &amp; diagram)</string>
+    <string name="textcard_open_markdown_editor">Buka Editor Markdown</string>
+    <string name="textcard_markdown_editor_title">Editor Markdown</string>
 </resources>

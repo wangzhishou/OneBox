@@ -245,4 +245,10 @@
     <string name="textcard_basic_papers">Basic papers</string>
     <string name="textcard_gallery_image">Gallery image</string>
     <string name="textcard_stationery_download_failed">Stationery download failed. Check your connection and try again.</string>
+    <string name="textcard_mode_plain_text">Plain text</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">Tap to open the Markdown editor with headings, lists, code blocks, LaTeX formulas, and Mermaid diagrams…</string>
+    <string name="textcard_markdown_empty_hint">Tap to edit Markdown (formulas &amp; diagrams)</string>
+    <string name="textcard_open_markdown_editor">Open Markdown Editor</string>
+    <string name="textcard_markdown_editor_title">Markdown Editor</string>
 </resources>

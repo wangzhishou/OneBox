@@ -254,4 +254,10 @@
     <string name="textcard_basic_papers">أوراق أساسية</string>
     <string name="textcard_gallery_image">صورة من المعرض</string>
     <string name="textcard_stationery_download_failed">فشل تنزيل القرطاسية. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="textcard_mode_plain_text">نص عادي</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">انقر لفتح محرر Markdown مع دعم العناوين والقوائم والرموز ومعادلات LaTeX ومخططات Mermaid…</string>
+    <string name="textcard_markdown_empty_hint">انقر لتحرير Markdown (المعادلات والمخططات)</string>
+    <string name="textcard_open_markdown_editor">فتح محرر Markdown</string>
+    <string name="textcard_markdown_editor_title">محرر Markdown</string>
 </resources>

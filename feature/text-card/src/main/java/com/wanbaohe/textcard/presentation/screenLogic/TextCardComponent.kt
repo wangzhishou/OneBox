@@ -302,8 +302,14 @@ class TextCardComponent @AssistedInject internal constructor(
         annotationEditor.reset()
         _canvasTextEditSession.value = null
         layoutCoordinator.reset()
-        val newDocument = TextCardDocument().updateBlock(TextCardRole.Body) {
-            it.copy(content = initialText.trim())
+        val trimmed = initialText.trim()
+        val initialMode = if (looksLikeMarkdown(trimmed)) {
+            com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown
+        } else {
+            com.wanbaohe.textcard.domain.model.TextCardContentMode.PlainText
+        }
+        val newDocument = TextCardDocument(contentMode = initialMode).updateBlock(TextCardRole.Body) {
+            it.copy(content = trimmed)
         }
         projectCoordinator.startNewProject(newDocument.displayName())
         stationeryCoordinator.resetExplicitSelection()
@@ -752,6 +758,33 @@ class TextCardComponent @AssistedInject internal constructor(
         mutateDocument { it.copy(outputMode = mode) }
     }
 
+    fun updateContentMode(mode: com.wanbaohe.textcard.domain.model.TextCardContentMode) {
+        if (document.contentMode == mode) return
+        endContinuousEdit()
+        endCanvasTextEdit(recompute = false)
+        endTextEdit()
+        mutateDocument { it.copy(contentMode = mode) }
+    }
+
+    fun updateMarkdownBody(markdown: String) {
+        if (document.body.content == markdown && document.isMarkdownMode) return
+        endContinuousEdit()
+        endCanvasTextEdit(recompute = false)
+        endTextEdit()
+        mutateDocument { current ->
+            current.copy(
+                contentMode = com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown,
+            ).updateBlock(TextCardRole.Body) { block ->
+                block.copy(
+                    content = markdown,
+                    styleSpans = emptyList(),
+                    fontSpans = emptyList(),
+                )
+            }
+        }
+        _contentResetVersion.update { it + 1 }
+    }
+
     fun updateShowPageNumber(show: Boolean) {
         mutateDocument { it.copy(showPageNumber = show) }
     }
@@ -868,4 +901,19 @@ class TextCardComponent @AssistedInject internal constructor(
             onNavigate: (Screen) -> Unit,
         ): TextCardComponent
     }
+}
+
+private val MarkdownHeadingRegex = Regex("""(?m)^\s*#{1,6}\s+\S""")
+private val MarkdownTableRegex = Regex("""(?m)^\|.+\|\s*\n\|[\s:|-]+\|""")
+
+/**
+ * 识别从 AI 聊天等入口传入的初始文本是否带有明显 Markdown 特征（代码块、公式、标题、表格），
+ * 命中后默认进入 Markdown 排版模式，避免普通纯文本语录误触发。
+ */
+private fun looksLikeMarkdown(text: String): Boolean {
+    if (text.isBlank()) return false
+    return text.contains("```") ||
+        text.contains("$$") ||
+        MarkdownHeadingRegex.containsMatchIn(text) ||
+        MarkdownTableRegex.containsMatchIn(text)
 }

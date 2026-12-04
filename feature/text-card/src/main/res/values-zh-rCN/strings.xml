@@ -244,4 +244,10 @@
     <string name="textcard_basic_papers">基础纸张</string>
     <string name="textcard_gallery_image">相册图</string>
     <string name="textcard_stationery_download_failed">信纸下载失败，请检查网络后重试</string>
+    <string name="textcard_mode_plain_text">纯文本</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">点击打开 Markdown 编辑器，支持标题、列表、代码块、LaTeX 公式与 Mermaid 流程图…</string>
+    <string name="textcard_markdown_empty_hint">点击编辑 Markdown（支持公式与流程图）</string>
+    <string name="textcard_open_markdown_editor">打开 Markdown 编辑器</string>
+    <string name="textcard_markdown_editor_title">Markdown 编辑</string>
 </resources>

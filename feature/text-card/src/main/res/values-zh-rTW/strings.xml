@@ -249,4 +249,10 @@
     <string name="textcard_basic_papers">基礎紙張</string>
     <string name="textcard_gallery_image">相簿圖片</string>
     <string name="textcard_stationery_download_failed">信紙下載失敗，請檢查網路後重試</string>
+    <string name="textcard_mode_plain_text">純文字</string>
+    <string name="textcard_mode_markdown">Markdown</string>
+    <string name="textcard_markdown_input_hint">點擊開啟 Markdown 編輯器，支援標題、清單、程式碼區塊、LaTeX 公式與 Mermaid 流程圖…</string>
+    <string name="textcard_markdown_empty_hint">點擊編輯 Markdown（支援公式與流程圖）</string>
+    <string name="textcard_open_markdown_editor">開啟 Markdown 編輯器</string>
+    <string name="textcard_markdown_editor_title">Markdown 編輯</string>
 </resources>
