@@ -58,7 +58,7 @@ fun GlassIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     interactionSource: MutableInteractionSource? = null,
@@ -70,7 +70,7 @@ fun GlassIconButton(
 ) {
     val settingsState = LocalSettingsState.current
     val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
-        MaterialTheme.colorScheme.surfaceContainer,
+        MaterialTheme.colorScheme.surfaceContainerLow,
     )
 
     if (!settingsState.isGlassAlphaEnabled || !showBackground) {
@@ -80,7 +80,10 @@ fun GlassIconButton(
             enabled = enabled,
             colors = colors.copy(
                 containerColor = if (showBackground) {
-                    flatGlassContainerColor(color = resolvedContainerColor)
+                    flatGlassContainerColor(
+                        color = resolvedContainerColor,
+                        style = style,
+                    )
                 } else {
                     Color.Transparent
                 },
@@ -107,13 +110,12 @@ fun GlassIconButton(
         LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.glassControlStyle(
+                modifier = Modifier.glassSimpleStyle(
                     style = style,
-                    backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
                     shape = shape,
                     color = resolvedContainerColor,
                     borderWidth = glassBorderWidth,
-                    enabled = enabled,
+                    blurRadius = 16.dp,
                 ),
                 enabled = enabled,
                 colors = IconButtonDefaults.iconButtonColors(
