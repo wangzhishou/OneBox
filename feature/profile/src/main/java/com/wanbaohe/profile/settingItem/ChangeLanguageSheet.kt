@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
@@ -90,7 +91,18 @@ fun ChangeLanguageSheet(
         },
         title = stringResource(R.string.language),
         sheetContent = {
-            val entries = remember { context.getLanguages() }
+            // 国内渠道只保留「跟随系统/简体中文」: 国内包 localeFilters 虽仅 zh-rCN,
+            // 但生成的 locale_config 会并入各 feature 模块资源里的全部 16 种语言,
+            // 不过滤的话面板会把用户带向国内后端没有内容的语言界面(空首页)
+            val entries = remember {
+                context.getLanguages().let { all ->
+                    if (FlavorType.fromName().isOverseas) {
+                        all
+                    } else {
+                        all.filterKeys { it.isBlank() || it.equals("zh-CN", ignoreCase = true) }
+                    }
+                }
+            }
             val selected = remember { context.getCurrentLocaleString() }
             // 每行标题已经是该语言的自称（不随应用语言翻译）；
             // 只有「跟随系统」行需要副标题，显示系统当前语言自己的写法
