@@ -42,7 +42,7 @@ val Icons.Outlined.LineChevronLeft: ImageVector by lazy(LazyThreadSafetyMode.NON
         viewportWidth = 24f,
         viewportHeight = 24f
     ).apply {
-        group(pivotX = 12f, pivotY = 12f, scaleX = 0.75f, scaleY = 0.75f) {
+        group(pivotX = 12f, pivotY = 12f, scaleX = 0.9f, scaleY = 0.9f) {
         path(fill = SolidColor(Color.Black)) {
             moveTo(16.64f, 1.11f)
             curveTo(16.66f, 1.11f, 16.66f, 1.11f, 16.76f, 1.11f)

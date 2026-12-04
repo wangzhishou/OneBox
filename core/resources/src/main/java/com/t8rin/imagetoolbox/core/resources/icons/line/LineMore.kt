@@ -27,8 +27,6 @@ package com.t8rin.imagetoolbox.core.resources.icons.line
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.ImageVector.Builder
 import androidx.compose.ui.graphics.vector.addPathNodes
@@ -36,21 +34,14 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 
 /**
- * 「更多」图标：三个竖排空心圆（来源：用户提供的设计稿，按 24dp 视口手工重建）。
+ * 「更多」图标：三个竖排实心点，24×24 画布内圆心 (12, 6/12/18)、半径 2。
  *
  * 全项目取这个图标的地方（笔记/提示词卡片的右上角、浏览器底栏、WebView 顶栏、
  * 物品分类图标，以及图标注册表里 "MoreVert" 这个 key）都写的是
- * `Icons.Outlined.LineMore`，所以这里名字与签名保持不变、只换里面的矢量内容：
+ * `Icons.Outlined.LineMore`，这里名字与签名保持不变、只换里面的矢量内容：
+ * 从三个空心圈改成三个实心点，笔画重量与 2dp 的返回箭头对齐。
  *
- * - 圆心在 x=12，纵向 4.2 / 12 / 19.8，半径 2.25，描边 1.15（空心圈不是实心点）；
- * - 设计稿是较大尺寸下的 3 圆圈，这里保持同样的「圈径 : 间距 ≈ 1 : 0.7」比例，
- *   只是把笔画提到 1.15，24dp 下不会糊成三个灰点；
- * - 之前用的是 Material 的实心三点 `MoreVert`；全项目的「更多」入口（笔记/提示词
- *   卡片、发现页卡片、待办、棋盘工具条、通知、代码编辑器、云存储等）已统一改引
- *   这里，所以别再往调用点写 `MoreVert`。
- *
- * 用 stroke 而不是填充轮廓：圈是标准几何形，描边渲染在任何尺寸下都不会出现
- * 矢量化描摹（vtracer）在低分辨率源上留下的毛边。
+ * 这里的 Black 只是着色占位，实际颜色由调用点 tint 覆盖，默认继承主题 onSurfaceVariant。
  */
 val Icons.Outlined.LineMore: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
     Builder(
@@ -61,16 +52,13 @@ val Icons.Outlined.LineMore: ImageVector by lazy(LazyThreadSafetyMode.NONE) {
         viewportHeight = 24f
     ).addPath(
         pathData = addPathNodes(
-            "M 12 1.95 C 13.24 1.95 14.25 2.96 14.25 4.2 C 14.25 5.44 13.24 6.45 12 6.45 " +
-                "C 10.76 6.45 9.75 5.44 9.75 4.2 C 9.75 2.96 10.76 1.95 12 1.95 Z " +
-                "M 12 9.75 C 13.24 9.75 14.25 10.76 14.25 12 C 14.25 13.24 13.24 14.25 12 14.25 " +
-                "C 10.76 14.25 9.75 13.24 9.75 12 C 9.75 10.76 10.76 9.75 12 9.75 Z " +
-                "M 12 17.55 C 13.24 17.55 14.25 18.56 14.25 19.8 C 14.25 21.04 13.24 22.05 12 22.05 " +
-                "C 10.76 22.05 9.75 21.04 9.75 19.8 C 9.75 18.56 10.76 17.55 12 17.55 Z"
+            "M 12 4 C 13.1046 4 14 4.8954 14 6 C 14 7.1046 13.1046 8 12 8 " +
+                "C 10.8954 8 10 7.1046 10 6 C 10 4.8954 10.8954 4 12 4 Z " +
+                "M 12 10 C 13.1046 10 14 10.8954 14 12 C 14 13.1046 13.1046 14 12 14 " +
+                "C 10.8954 14 10 13.1046 10 12 C 10 10.8954 10.8954 10 12 10 Z " +
+                "M 12 16 C 13.1046 16 14 16.8954 14 18 C 14 19.1046 13.1046 20 12 20 " +
+                "C 10.8954 20 10 19.1046 10 18 C 10 16.8954 10.8954 16 12 16 Z"
         ),
-        stroke = SolidColor(Color.Black),
-        strokeLineWidth = 1.15f,
-        strokeLineCap = StrokeCap.Round,
-        strokeLineJoin = StrokeJoin.Round,
+        fill = SolidColor(Color.Black),
     ).build()
 }

@@ -408,7 +408,7 @@ private fun ThemeMenuAnchor(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                     contentDescription = stringResource(R.string.action_menu),
-                    tint = contentColor,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
