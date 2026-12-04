@@ -132,7 +132,6 @@ import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
-import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
 import com.wanbaohe.file.browser.R
 import com.wanbaohe.file.browser.model.FileBrowserState
 import com.wanbaohe.file.browser.model.FileBrowserViewMode
@@ -1372,7 +1371,6 @@ private fun FileBrowserBottomBar(
             }
         },
         tabTextStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
-        style = BottomNavigationBarStyle(tabHorizontalPadding = 4.dp)
     )
 }
 

@@ -20,6 +20,8 @@
 package com.wanbaohe.core.ui.widget.navigation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
@@ -35,9 +37,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -53,16 +57,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -70,7 +85,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
@@ -79,6 +96,9 @@ import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Immutable
 data class BottomNavItem(
@@ -118,9 +138,9 @@ data class BottomNavigationBarStyle(
     val selectedItemGlassStyle: GlassStyle = SelectedChromeStyle,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
     val tabItemShape: Shape = ThemeCorners(16.dp),
-    /** 选中胶囊的最大宽度:文字短时胶囊贴合文字,超长不突破该上限,内部跑马灯滚动 */
-    val tabMaxWidth: Dp = 96.dp,
-    val tabHorizontalPadding: Dp = 12.dp,
+    /** 选中胶囊的最大宽度:文字短时胶囊贴合文字,超长不突破该上限,自动缩字显示 */
+    val tabMaxWidth: Dp = 112.dp,
+    val tabHorizontalPadding: Dp = 16.dp,
     val tabVerticalPadding: Dp = 5.dp,
     val tabIconSize: Dp = 22.dp,
     val centerButtonOffsetY: Dp = (-2).dp,
@@ -163,7 +183,36 @@ fun BottomNavigationBar(
                 .padding(top = style.outerTopPadding),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Row(
+            var containerCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            val tabCoords = remember { HashMap<String, LayoutCoordinates>() }
+            val tabBounds = remember { mutableStateMapOf<String, Rect>() }
+
+            fun updateTabBounds(id: String, coords: LayoutCoordinates) {
+                val container = containerCoords ?: return
+                if (!container.isAttached || !coords.isAttached) return
+                val topLeft = container.localPositionOf(coords, Offset.Zero)
+                val size = coords.size
+                if (size.width > 0 && size.height > 0) {
+                    val newRect = Rect(
+                        left = topLeft.x,
+                        top = topLeft.y,
+                        right = topLeft.x + size.width,
+                        bottom = topLeft.y + size.height,
+                    )
+                    if (tabBounds[id] != newRect) {
+                        tabBounds[id] = newRect
+                    }
+                }
+            }
+
+            val selectedItem = remember(items, selectedItemId) {
+                items.firstOrNull { it.id == selectedItemId }
+            }
+            val targetBounds = selectedItemId?.let { tabBounds[it] }
+            val targetIndicatorColor =
+                selectedItem?.selectedContainerColor ?: MaterialTheme.colorScheme.primaryContainer
+
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(bottomBarHeight)
@@ -171,61 +220,201 @@ fun BottomNavigationBar(
                     .let { if (navigationBarsPadding) it.navigationBarsPadding() else it }
                     .let { if (imePadding) it.imePadding() else it }
                     .padding(top = style.innerTopPadding)
-                    .padding(horizontal = style.innerHorizontalPadding),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(horizontal = style.innerHorizontalPadding)
+                    .onGloballyPositioned { coords ->
+                        containerCoords = coords
+                        tabCoords.forEach { (id, childCoords) ->
+                            updateTabBounds(id, childCoords)
+                        }
+                    },
             ) {
-                if (centerAction == null) {
-                    items.forEachIndexed { index, item ->
+                SlidingSelectedIndicator(
+                    selectedItemId = selectedItemId,
+                    targetBounds = targetBounds,
+                    targetColor = targetIndicatorColor,
+                    style = style,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (centerAction == null) {
+                        items.forEachIndexed { index, item ->
+                            BottomNavigationTabContainer {
+                                BottomNavigationTabItem(
+                                    item = item,
+                                    isSelected = selectedItemId == item.id,
+                                    colorIndex = index,
+                                    tabTextStyle = tabTextStyle,
+                                    style = style,
+                                    onPillPositioned = { coords ->
+                                        tabCoords[item.id] = coords
+                                        updateTabBounds(item.id, coords)
+                                    },
+                                    onPillDisposed = {
+                                        tabCoords.remove(item.id)
+                                        tabBounds.remove(item.id)
+                                    },
+                                    onClick = { onItemClick(item) },
+                                )
+                            }
+                        }
+                    } else {
+                        val leftCount = items.size / 2
+                        items.take(leftCount).forEachIndexed { index, item ->
+                            BottomNavigationTabContainer {
+                                BottomNavigationTabItem(
+                                    item = item,
+                                    isSelected = selectedItemId == item.id,
+                                    colorIndex = index,
+                                    tabTextStyle = tabTextStyle,
+                                    style = style,
+                                    onPillPositioned = { coords ->
+                                        tabCoords[item.id] = coords
+                                        updateTabBounds(item.id, coords)
+                                    },
+                                    onPillDisposed = {
+                                        tabCoords.remove(item.id)
+                                        tabBounds.remove(item.id)
+                                    },
+                                    onClick = { onItemClick(item) },
+                                )
+                            }
+                        }
+
                         BottomNavigationTabContainer {
-                            BottomNavigationTabItem(
-                                item = item,
-                                isSelected = selectedItemId == item.id,
-                                colorIndex = index,
-                                tabTextStyle = tabTextStyle,
+                            CenterActionButton(
+                                action = centerAction,
                                 style = style,
-                                onClick = { onItemClick(item) },
+                                onClick = onCenterActionClick,
                             )
                         }
-                    }
-                } else {
-                    val leftCount = items.size / 2
-                    items.take(leftCount).forEachIndexed { index, item ->
-                        BottomNavigationTabContainer {
-                            BottomNavigationTabItem(
-                                item = item,
-                                isSelected = selectedItemId == item.id,
-                                colorIndex = index,
-                                tabTextStyle = tabTextStyle,
-                                style = style,
-                                onClick = { onItemClick(item) },
-                            )
-                        }
-                    }
 
-                    BottomNavigationTabContainer {
-                        CenterActionButton(
-                            action = centerAction,
-                            style = style,
-                            onClick = onCenterActionClick,
-                        )
-                    }
-
-                    items.drop(leftCount).forEachIndexed { relativeIndex, item ->
-                        val absoluteIndex = relativeIndex + leftCount
-                        BottomNavigationTabContainer {
-                            BottomNavigationTabItem(
-                                item = item,
-                                isSelected = selectedItemId == item.id,
-                                colorIndex = absoluteIndex,
-                                tabTextStyle = tabTextStyle,
-                                style = style,
-                                onClick = { onItemClick(item) },
-                            )
+                        items.drop(leftCount).forEachIndexed { relativeIndex, item ->
+                            val absoluteIndex = relativeIndex + leftCount
+                            BottomNavigationTabContainer {
+                                BottomNavigationTabItem(
+                                    item = item,
+                                    isSelected = selectedItemId == item.id,
+                                    colorIndex = absoluteIndex,
+                                    tabTextStyle = tabTextStyle,
+                                    style = style,
+                                    onPillPositioned = { coords ->
+                                        tabCoords[item.id] = coords
+                                        updateTabBounds(item.id, coords)
+                                    },
+                                    onPillDisposed = {
+                                        tabCoords.remove(item.id)
+                                        tabBounds.remove(item.id)
+                                    },
+                                    onClick = { onItemClick(item) },
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SlidingSelectedIndicator(
+    selectedItemId: String?,
+    targetBounds: Rect?,
+    targetColor: Color,
+    style: BottomNavigationBarStyle,
+) {
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val colorEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+
+    val animatedX = remember { Animatable(0f) }
+    val animatedY = remember { Animatable(0f) }
+    val animatedWidth = remember { Animatable(0f) }
+    val animatedHeight = remember { Animatable(0f) }
+    val switchPulseScale = remember { Animatable(1f) }
+
+    var hasSnapped by remember { mutableStateOf(false) }
+    var wasHidden by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedItemId, targetBounds) {
+        if (selectedItemId == null) {
+            wasHidden = true
+            return@LaunchedEffect
+        }
+        val bounds = targetBounds ?: return@LaunchedEffect
+        if (!hasSnapped || wasHidden) {
+            animatedX.snapTo(bounds.left)
+            animatedY.snapTo(bounds.top)
+            animatedWidth.snapTo(bounds.width)
+            animatedHeight.snapTo(bounds.height)
+            hasSnapped = true
+            wasHidden = false
+        } else {
+            coroutineScope {
+                launch { animatedX.animateTo(bounds.left, spatialSpec) }
+                launch { animatedY.animateTo(bounds.top, spatialSpec) }
+                launch { animatedWidth.animateTo(bounds.width, spatialSpec) }
+                launch { animatedHeight.animateTo(bounds.height, spatialSpec) }
+            }
+        }
+    }
+
+    LaunchedEffect(selectedItemId) {
+        if (selectedItemId != null && hasSnapped) {
+            switchPulseScale.snapTo(0.96f)
+            switchPulseScale.animateTo(1f, spatialSpec)
+        }
+    }
+
+    val isVisible = selectedItemId != null && targetBounds != null
+    val indicatorAlpha = animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = effectsSpec,
+        label = "bottom_nav_indicator_alpha",
+    )
+    val indicatorScale = animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0.92f,
+        animationSpec = spatialSpec,
+        label = "bottom_nav_indicator_scale",
+    )
+    val indicatorColor by animateColorAsState(
+        targetValue = targetColor,
+        animationSpec = colorEffectsSpec,
+        label = "bottom_nav_indicator_color",
+    )
+
+    if (hasSnapped) {
+        Box(
+            modifier = Modifier
+                .absoluteOffset {
+                    IntOffset(
+                        x = animatedX.value.roundToInt(),
+                        y = animatedY.value.roundToInt(),
+                    )
+                }
+                .layout { measurable, _ ->
+                    val w = animatedWidth.value.roundToInt().coerceAtLeast(0)
+                    val h = animatedHeight.value.roundToInt().coerceAtLeast(0)
+                    val placeable = measurable.measure(Constraints.fixed(w, h))
+                    layout(w, h) {
+                        placeable.place(0, 0)
+                    }
+                }
+                .graphicsLayer {
+                    val scale = indicatorScale.value * switchPulseScale.value
+                    alpha = indicatorAlpha.value
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .glassSelectedChrome(
+                    style = style.selectedItemGlassStyle,
+                    color = indicatorColor,
+                    shape = style.tabItemShape,
+                ),
+        )
     }
 }
 
@@ -250,15 +439,24 @@ private fun BottomNavigationTabItem(
     colorIndex: Int,
     tabTextStyle: TextStyle,
     style: BottomNavigationBarStyle,
+    onPillPositioned: (LayoutCoordinates) -> Unit,
+    onPillDisposed: () -> Unit,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val defaultSelectedBg = MaterialTheme.colorScheme.primaryContainer
     val defaultSelectedContent = MaterialTheme.colorScheme.onPrimaryContainer
-    val selectedBgColor = item.selectedContainerColor ?: defaultSelectedBg
     val selectedContentColor = item.selectedContentColor ?: defaultSelectedContent
     val unselectedContentColor =
         item.unselectedContentColor ?: MaterialTheme.colorScheme.onSurfaceVariant
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) selectedContentColor else unselectedContentColor,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "bottom_nav_tab_content_color",
+    )
+
+    DisposableEffect(item.id) {
+        onDispose(onPillDisposed)
+    }
 
     Box(
         modifier = Modifier
@@ -279,17 +477,8 @@ private fun BottomNavigationTabItem(
         Column(
             modifier = Modifier
                 .widthIn(max = style.tabMaxWidth)
-                .then(
-                    if (isSelected) {
-                        Modifier.glassSelectedChrome(
-                            style = style.selectedItemGlassStyle,
-                            color = selectedBgColor,
-                            shape = style.tabItemShape,
-                        )
-                    } else {
-                        Modifier.clip(style.tabItemShape)
-                    }
-                )
+                .onGloballyPositioned(onPillPositioned)
+                .clip(style.tabItemShape)
                 .indication(interactionSource, ripple(bounded = true))
                 .padding(
                     horizontal = style.tabHorizontalPadding,
@@ -311,7 +500,7 @@ private fun BottomNavigationTabItem(
                         imageVector = imageVector,
                         contentDescription = item.contentDescription,
                         modifier = Modifier.size(style.tabIconSize),
-                        tint = if (isSelected) selectedContentColor else unselectedContentColor,
+                        tint = contentColor,
                     )
                 }
             }
@@ -328,7 +517,7 @@ private fun BottomNavigationTabItem(
                 ),
                 textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
-                color = if (isSelected) selectedContentColor else unselectedContentColor,
+                color = contentColor,
             )
         }
     }
