@@ -172,7 +172,8 @@ fun MarkupHomeContent(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = viewportHeight)
                             .padding(
-                                horizontal = OneBoxDesignSystem.screenPadding,
+                                start = OneBoxDesignSystem.screenPadding,
+                                end = OneBoxDesignSystem.screenPadding,
                                 bottom = 24.dp
                             )
                     ) {
