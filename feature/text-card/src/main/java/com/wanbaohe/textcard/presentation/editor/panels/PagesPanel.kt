@@ -48,7 +48,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -74,6 +80,8 @@ fun PagesPanel(
 private fun CanvasPagesPanel(component: TextCardComponent, modifier: Modifier = Modifier) {
     var showCustomSizeDialog by remember { mutableStateOf(false) }
     val layout = component.layout
+    val onCollapse = LocalEditorPanelCollapse.current
+    val outputModes = remember { listOf(TextCardOutputMode.Pages, TextCardOutputMode.LongImage) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -130,21 +138,31 @@ private fun CanvasPagesPanel(component: TextCardComponent, modifier: Modifier = 
             }
         }
 
-        // 输出模式 + 页码开关 合并为单行
+        // 输出模式 + 页码开关 + 收起箭头 合并为单行
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_output_pages),
-                selected = component.document.outputMode == TextCardOutputMode.Pages,
-                onClick = { component.updateOutputMode(TextCardOutputMode.Pages) },
-            )
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_output_long_image),
-                selected = component.document.outputMode == TextCardOutputMode.LongImage,
-                onClick = { component.updateOutputMode(TextCardOutputMode.LongImage) },
+            GlassSegmentedButtonRow(
+                options = outputModes,
+                selectedOption = component.document.outputMode,
+                onOptionSelected = component::updateOutputMode,
+                hugContent = true,
+                buttonHeight = 32.dp,
+                label = { mode ->
+                    Text(
+                        text = stringResource(
+                            if (mode == TextCardOutputMode.LongImage) {
+                                R.string.textcard_output_long_image
+                            } else {
+                                R.string.textcard_output_pages
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
+                },
             )
             Spacer(Modifier.weight(1f))
             if (component.document.outputMode == TextCardOutputMode.Pages) {
@@ -158,6 +176,19 @@ private fun CanvasPagesPanel(component: TextCardComponent, modifier: Modifier = 
                     checked = component.document.showPageNumber,
                     onCheckedChange = component::updateShowPageNumber,
                 )
+            }
+            if (onCollapse != null) {
+                EnhancedIconButton(
+                    onClick = onCollapse,
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                        contentDescription = stringResource(R.string.textcard_hide_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
 

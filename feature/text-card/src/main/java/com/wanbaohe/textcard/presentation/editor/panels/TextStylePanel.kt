@@ -611,9 +611,16 @@ internal fun TextCardOptionPill(
     selected: Boolean,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    onCollapse: (() -> Unit)? = null,
 ) {
-    Box(
-        contentAlignment = Alignment.Center,
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .height(36.dp)
             .alpha(if (enabled) 1f else 0.4f)
@@ -625,20 +632,26 @@ internal fun TextCardOptionPill(
                     MaterialTheme.colorScheme.surfaceContainer
                 }
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled) {
+                if (selected && onCollapse != null) onCollapse() else onClick()
+            }
             .padding(horizontal = 14.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            color = contentColor,
             maxLines = 1,
         )
+        if (selected && onCollapse != null) {
+            Icon(
+                imageVector = Icons.Outlined.LineKeyboardArrowDown,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(15.dp),
+            )
+        }
     }
 }
 

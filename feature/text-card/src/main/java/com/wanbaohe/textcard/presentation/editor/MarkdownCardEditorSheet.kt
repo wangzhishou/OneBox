@@ -16,20 +16,28 @@
 
 package com.wanbaohe.textcard.presentation.editor
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.shifenmiao.common.editor.NativeEditorExtraAction
 import com.shifenmiao.common.editor.NativeMarkdownEditor
 import com.shifenmiao.common.editor.NativeMarkdownEditorMode
@@ -44,8 +52,9 @@ import com.wanbaohe.textcard.R
 import kotlinx.coroutines.launch
 
 /**
- * 图文卡片内置的全屏 Markdown 编辑器弹窗：
- * 直接复用项目原生 [NativeMarkdownEditor]，支持所见即所得、源码模式、LaTeX 公式、
+ * 图文卡片内置的全屏 Markdown 编辑器覆盖层：
+ * 直接挂载在当前页面根 Box 上（避免独立 DialogWindow 丢失毛玻璃 Backdrop 与 IME 联动导致白屏/卡住），
+ * 复用项目原生 [NativeMarkdownEditor]，支持所见即所得、源码模式、LaTeX 公式、
  * Mermaid/PlantUML 流程图、代码块、表格与手动分页标记插入。
  */
 @Composable
@@ -55,33 +64,44 @@ internal fun MarkdownCardEditorSheet(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
-    if (!visible) return
-    val editorState = rememberNativeMarkdownEditorState(initialMarkdown)
-    LaunchedEffect(visible, initialMarkdown) {
-        if (visible) editorState.load(initialMarkdown)
-    }
-
-    val pageBreakLabel = stringResource(R.string.textcard_insert_page_break)
-    val scope = rememberCoroutineScope()
-    fun commitAndDismiss() {
-        scope.launch {
-            onSave(editorState.exportMarkdown())
-            onDismiss()
-        }
-    }
-
-    Dialog(
-        onDismissRequest = { commitAndDismiss() },
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(initialOffsetY = { it / 8 }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it / 8 }) + fadeOut(),
+        modifier = Modifier.fillMaxSize(),
     ) {
+        val editorState = rememberNativeMarkdownEditorState(initialMarkdown)
+        LaunchedEffect(initialMarkdown) {
+            editorState.load(initialMarkdown)
+        }
+
+        val pageBreakLabel = stringResource(R.string.textcard_insert_page_break)
+        val scope = rememberCoroutineScope()
+        fun commitAndDismiss() {
+            scope.launch {
+                onSave(editorState.exportMarkdown())
+                onDismiss()
+            }
+        }
+
+        BackHandler(enabled = true) {
+            commitAndDismiss()
+        }
+
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
             color = MaterialTheme.colorScheme.background,
         ) {
             BaseScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding(),
                 title = stringResource(R.string.textcard_markdown_editor_title),
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,

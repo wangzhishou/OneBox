@@ -63,6 +63,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
@@ -120,6 +121,7 @@ fun StationeryPanel(component: TextCardComponent) {
         if (categories.none { it.key == selectedCategory }) selectedCategory = CategoryAll
     }
 
+    val onCollapse = LocalEditorPanelCollapse.current
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -136,6 +138,7 @@ fun StationeryPanel(component: TextCardComponent) {
                         label = category.label,
                         selected = selectedCategory == category.key,
                         onClick = { selectedCategory = category.key },
+                        onCollapse = onCollapse,
                     )
                 }
             }

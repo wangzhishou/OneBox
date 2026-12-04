@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.button.PrimaryButton
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -74,6 +75,9 @@ fun ContentPanel(
     LaunchedEffect(state) {
         snapshotFlow { state.selection }.collect { lastSelection = it }
     }
+    val contentModes = remember {
+        listOf(TextCardContentMode.PlainText, TextCardContentMode.Markdown)
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
@@ -82,18 +86,28 @@ fun ContentPanel(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_mode_plain_text),
-                selected = contentMode == TextCardContentMode.PlainText,
-                onClick = { onContentModeChange(TextCardContentMode.PlainText) },
-            )
-            TextCardOptionPill(
-                label = stringResource(R.string.textcard_mode_markdown),
-                selected = contentMode == TextCardContentMode.Markdown,
-                onClick = { onContentModeChange(TextCardContentMode.Markdown) },
+            GlassSegmentedButtonRow(
+                options = contentModes,
+                selectedOption = contentMode,
+                onOptionSelected = onContentModeChange,
+                hugContent = true,
+                buttonHeight = 32.dp,
+                label = { mode ->
+                    Text(
+                        text = stringResource(
+                            if (mode == TextCardContentMode.Markdown) {
+                                R.string.textcard_mode_markdown
+                            } else {
+                                R.string.textcard_mode_plain_text
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
+                },
             )
             Spacer(Modifier.weight(1f))
             Text(

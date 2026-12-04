@@ -43,6 +43,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,8 +77,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRedo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
@@ -84,10 +88,12 @@ import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
+import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.glassDense
@@ -375,6 +381,9 @@ fun TextCardEditorScreen(component: TextCardComponent) {
     val keyboardBottomPadding = with(androidx.compose.ui.platform.LocalDensity.current) {
         WindowInsets.ime.getBottom(this).toDp()
     }
+    var moreMenuExpanded by remember { mutableStateOf(false) }
+    var undoRedoBarExpanded by rememberSaveable { mutableStateOf(true) }
+    Box(modifier = Modifier.fillMaxSize()) {
     BaseScreen(
         modifier = Modifier.fillMaxSize().padding(bottom = keyboardBottomPadding),
         title = {
@@ -408,76 +417,12 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             scrolledContainerColor = Color.Transparent
         ),
         showNavigationBarsPadding = false,
-        isBackHandler = component.canvasTextEditSession == null &&
+        isBackHandler = !showMarkdownEditor &&
+            component.canvasTextEditSession == null &&
             component.editingTextBlockId == null &&
             component.activePanel == null &&
             !component.annotationEditor.isActive,
         actions = {
-            if (projects.isNotEmpty()) {
-                EnhancedIconButton(onClick = { showRecentProjects = true }) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-                        contentDescription = stringResource(R.string.textcard_recent_projects),
-                    )
-                }
-            }
-            EnhancedIconButton(
-                onClick = {
-                    val drawSession = component.annotationEditor.drawSession
-                    if (drawSession != null) {
-                        drawSession.undo()
-                    } else {
-                        syncCanvasState()
-                        component.undo()
-                    }
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                },
-                enabled = component.annotationEditor.drawSession?.canUndo ?: component.canUndo
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                    contentDescription = stringResource(R.string.textcard_undo)
-                )
-            }
-            EnhancedIconButton(
-                onClick = {
-                    val drawSession = component.annotationEditor.drawSession
-                    if (drawSession != null) {
-                        drawSession.redo()
-                    } else {
-                        syncCanvasState()
-                        component.redo()
-                    }
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                },
-                enabled = component.annotationEditor.drawSession?.canRedo ?: component.canRedo
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
-                    contentDescription = stringResource(R.string.textcard_redo)
-                )
-            }
-            if (component.projectSaveStatus == TextCardProjectSaveStatus.Failed &&
-                component.document.hasContent
-            ) {
-                EnhancedIconButton(
-                    onClick = {
-                        val source = component.document.textBlocks
-                            .map { it.content }
-                            .filter { it.isNotBlank() }
-                            .joinToString("\n\n")
-                        clipboard.setText(AnnotatedString(source))
-                        AppToastHost.showToast(R.string.textcard_source_copied)
-                    }
-                ) {
-                    Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                        contentDescription = stringResource(R.string.textcard_backup_source)
-                    )
-                }
-            }
             EnhancedIconButton(
                 onClick = {
                     finishCanvasEditing()
@@ -489,6 +434,68 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                     contentDescription = stringResource(R.string.textcard_save_now)
                 )
+            }
+            Box {
+                EnhancedIconButton(onClick = { moreMenuExpanded = true }) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
+                        contentDescription = stringResource(R.string.textcard_more_actions),
+                    )
+                }
+                EnhancedDropdownMenu(
+                    expanded = moreMenuExpanded,
+                    onDismissRequest = { moreMenuExpanded = false },
+                ) {
+                    if (projects.isNotEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_recent_projects)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                moreMenuExpanded = false
+                                showRecentProjects = true
+                            },
+                        )
+                    }
+                    if (component.document.hasContent) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_share_images)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                moreMenuExpanded = false
+                                finishCanvasEditing()
+                                component.shareCard()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_backup_source)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                moreMenuExpanded = false
+                                val source = component.document.textBlocks
+                                    .map { it.content }
+                                    .filter { it.isNotBlank() }
+                                    .joinToString("\n\n")
+                                clipboard.setText(AnnotatedString(source))
+                                AppToastHost.showToast(R.string.textcard_source_copied)
+                            },
+                        )
+                    }
+                }
             }
         },
         content = {
@@ -724,6 +731,58 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                         containerHeightPx = constraints.maxHeight.toFloat(),
                     )
                 }
+                CollapsibleFloatingBar(
+                    expanded = undoRedoBarExpanded,
+                    onExpandedChange = { undoRedoBarExpanded = it },
+                    expandContentDescription = stringResource(R.string.textcard_undo),
+                    collapseContentDescription = stringResource(R.string.textcard_hide_options),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 4.dp),
+                ) {
+                    EnhancedIconButton(
+                        onClick = {
+                            val drawSession = component.annotationEditor.drawSession
+                            if (drawSession != null) {
+                                drawSession.undo()
+                            } else {
+                                syncCanvasState()
+                                component.undo()
+                            }
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                        },
+                        enabled = component.annotationEditor.drawSession?.canUndo ?: component.canUndo,
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
+                            contentDescription = stringResource(R.string.textcard_undo),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    EnhancedIconButton(
+                        onClick = {
+                            val drawSession = component.annotationEditor.drawSession
+                            if (drawSession != null) {
+                                drawSession.redo()
+                            } else {
+                                syncCanvasState()
+                                component.redo()
+                            }
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                        },
+                        enabled = component.annotationEditor.drawSession?.canRedo ?: component.canRedo,
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
+                            contentDescription = stringResource(R.string.textcard_redo),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
 
             if (component.annotationEditor.isActive) {
@@ -867,6 +926,11 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         component = component,
         onDismiss = { showRecentProjects = false },
     )
+    LoadingDialog(
+        visible = component.isSaving || component.isPreparingHandoff || component.isLoadingProject,
+        onCancelLoading = component::cancelSaving,
+        canCancel = component.isSaving
+    )
     MarkdownCardEditorSheet(
         visible = showMarkdownEditor,
         initialMarkdown = component.document.body.content,
@@ -875,11 +939,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             component.updateMarkdownBody(markdown)
         },
     )
-    LoadingDialog(
-        visible = component.isSaving || component.isPreparingHandoff || component.isLoadingProject,
-        onCancelLoading = component::cancelSaving,
-        canCancel = component.isSaving
-    )
+    }
 }
 
 private fun TextFieldState.modelStyles() = textStyles
