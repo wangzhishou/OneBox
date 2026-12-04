@@ -76,9 +76,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.text.SuppressSystemTextSelectionMenu
 import com.shifenmiao.common.components.text.TextSelectionAction
+import com.shifenmiao.common.components.text.TextSelectionMenuItem
 import com.shifenmiao.common.components.text.TextSelectionToolbar
 import com.shifenmiao.common.components.text.copySelection
 import com.shifenmiao.common.components.text.selectAllText
+import com.shifenmiao.common.components.text.selectedText
+import com.shifenmiao.common.components.text.toTextSelectionActions
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.SelectAll
@@ -103,6 +106,7 @@ internal fun RecognizedImage(
     selectedIndex: Int?,
     onSelect: (Int?) -> Unit,
     onCopyLine: (String) -> Unit,
+    selectionMenuItems: List<TextSelectionMenuItem>,
     modifier: Modifier = Modifier,
 ) {
     val image = remember(bitmap) { bitmap.asImageBitmap() }
@@ -210,6 +214,7 @@ internal fun RecognizedImage(
                             selected = index == selectedIndex,
                             onSelect = { onSelect(index) },
                             onCopyLine = { onCopyLine(line.text) },
+                            selectionMenuItems = selectionMenuItems,
                             modifier = Modifier
                                 .offset {
                                     IntOffset(
@@ -241,6 +246,7 @@ private fun SelectableRecognizedLine(
     selected: Boolean,
     onSelect: () -> Unit,
     onCopyLine: () -> Unit,
+    selectionMenuItems: List<TextSelectionMenuItem>,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberTextFieldState(line.text)
@@ -287,30 +293,47 @@ private fun SelectableRecognizedLine(
     if (selected && anchorBounds != Rect.Zero) {
         TextSelectionToolbar(
             anchorBounds = anchorBounds,
-            actions = listOf(
-                TextSelectionAction(
-                    key = "copy",
-                    label = stringResource(
-                        if (hasSelection) R.string.ocr_copy_selection else R.string.ocr_copy_line
-                    ),
-                    icon = Icons.Outlined.ContentCopy,
-                    onClick = {
-                        if (hasSelection) {
-                            if (state.copySelection(clipboard)) {
-                                AppToastHost.showToast(R.string.ocr_copied)
+            actions = buildList {
+                add(
+                    TextSelectionAction(
+                        key = "copy",
+                        label = stringResource(
+                            if (hasSelection) R.string.ocr_copy_selection else R.string.ocr_copy_line
+                        ),
+                        icon = Icons.Outlined.ContentCopy,
+                        showLabel = true,
+                        onClick = {
+                            if (hasSelection) {
+                                if (state.copySelection(clipboard)) {
+                                    AppToastHost.showToast(R.string.ocr_copied)
+                                }
+                            } else {
+                                onCopyLine()
                             }
-                        } else {
-                            onCopyLine()
-                        }
-                    },
-                ),
-                TextSelectionAction(
-                    key = "select_all",
-                    label = stringResource(R.string.ocr_select_line),
-                    icon = Icons.Outlined.SelectAll,
-                    onClick = state::selectAllText,
-                ),
-            ),
+                        },
+                    )
+                )
+                add(
+                    TextSelectionAction(
+                        key = "select_all",
+                        label = stringResource(R.string.ocr_select_line),
+                        icon = Icons.Outlined.SelectAll,
+                        showLabel = true,
+                        onClick = state::selectAllText,
+                    )
+                )
+                // 分享 / 图片 / 笔记 / 搜索与 AI 聊天、博客、笔记共用同一套全局菜单项；
+                // 「复制」不取这里的，本行有选区/整行两套语义，由上面的动作自己处理。
+                // 与 AI 聊天一致：图标下方带文字标签，纯图标认不出是什么动作。
+                addAll(
+                    selectionMenuItems
+                        .filterNot { it.key == "copy" }
+                        .toTextSelectionActions(
+                            text = { state.selectedText.ifBlank { line.text } },
+                            showLabel = true,
+                        )
+                )
+            },
         )
     }
 }

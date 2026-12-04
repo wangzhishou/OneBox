@@ -2307,6 +2307,11 @@ sealed class Screen(
         val bookmarkItemId: Int = 0,
         /** 本地 HTML 文件（分享 / 文件浏览器入口），file:// 或 content:// */
         val localUri: Uri? = null,
+        /**
+         * 非空时按「搜索」处理：进浏览器后用当前搜索引擎拼搜索地址，不做「含点即域名」的猜测。
+         * 选中文字里带点又没空格的情况很常见（如 `feature/online.core`），塞进 [url] 会被当成网址。
+         */
+        val searchQuery: String = "",
     ) : Screen(
         id = 1064,
         title = com.shifenmiao.core.R.string.web_browser_title,

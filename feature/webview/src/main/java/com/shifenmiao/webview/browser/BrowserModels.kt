@@ -191,3 +191,12 @@ fun normalizeUrl(input: String, searchEngine: SearchEngine = SearchEngine.GOOGLE
         else -> searchEngine.searchUrl + java.net.URLEncoder.encode(trimmed, "UTF-8")
     }
 }
+
+/**
+ * 明确按「搜索」处理，不做「含点即域名」的猜测。
+ *
+ * 给"选中文字 → 搜索"这类入口用：选中内容常常带点又没空格（`feature/online.core`），
+ * 走 [normalizeUrl] 会被当成网址。搜索引擎由调用方从用户设置里取。
+ */
+fun buildSearchUrl(query: String, searchEngine: SearchEngine): String =
+    searchEngine.searchUrl + java.net.URLEncoder.encode(query.trim(), "UTF-8")

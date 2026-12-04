@@ -57,6 +57,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import com.shifenmiao.common.components.text.TextSelectionMenuItem
+import com.shifenmiao.common.components.text.defaultTextSelectionMenuItems
+import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.data.utils.getPath
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -71,6 +74,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
+import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -91,9 +95,18 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImagePreview
 
 @Composable
-fun OnDeviceOcrScreen(component: OnDeviceOcrComponent) {
+fun OnDeviceOcrScreen(
+    component: OnDeviceOcrComponent,
+    appComponent: AppComponent,
+) {
     val state by component.uiState.collectAsState()
     val context = LocalContext.current
+    // 选中文字后的动作与 AI 聊天/博客/笔记共用同一套全局菜单项，这里多开一个「搜索」
+    val selectionMenuItems = defaultTextSelectionMenuItems(
+        appComponent = appComponent,
+        onNavigate = LocalOnNavigate.current,
+        includeSearch = true,
+    )
     val gallery = rememberImagePicker(onSuccess = component::onImagePicked)
     val camera = rememberImagePicker(mode = ImagePickerMode.CameraCapture) { uris ->
         uris.firstOrNull()?.let(component::onImagePicked)
@@ -189,6 +202,7 @@ fun OnDeviceOcrScreen(component: OnDeviceOcrComponent) {
                             state = state,
                             onSelect = component::select,
                             onCopyLine = { copyText(context, it) },
+                            selectionMenuItems = selectionMenuItems,
                             modifier = Modifier.weight(1f),
                         )
                         else -> PickPane(
@@ -462,6 +476,7 @@ private fun ResultPane(
     state: OnDeviceOcrUiState,
     onSelect: (Int?) -> Unit,
     onCopyLine: (String) -> Unit,
+    selectionMenuItems: List<TextSelectionMenuItem>,
     modifier: Modifier = Modifier,
 ) {
     val preview = state.preview ?: return
@@ -486,6 +501,7 @@ private fun ResultPane(
                 selectedIndex = state.selectedIndex,
                 onSelect = onSelect,
                 onCopyLine = onCopyLine,
+                selectionMenuItems = selectionMenuItems,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

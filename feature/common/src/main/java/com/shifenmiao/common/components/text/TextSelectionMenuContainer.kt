@@ -66,6 +66,28 @@ data class TextSelectionMenuItem(
 )
 
 /**
+ * 把菜单项接到自绘的 [TextSelectionToolbar] 上。
+ *
+ * 给不套 [TextSelectionMenuContainer] 的宿主复用同一套菜单项用:比如只读的
+ * `BasicTextField`,选区来自 `TextFieldState`,拿不到 Foundation 的菜单会话,
+ * 只能自己算锚点、自己弹工具条,但「点了之后拿这段文字做什么」不该再写一遍。
+ *
+ * [text] 每次点击时才求值,宿主自己决定兜底(有选区用选区、没有就用整行)。
+ */
+fun List<TextSelectionMenuItem>.toTextSelectionActions(
+    text: () -> String,
+    showLabel: Boolean = false,
+): List<TextSelectionAction> = map { item ->
+    TextSelectionAction(
+        key = item.key,
+        label = item.label,
+        icon = item.icon,
+        showLabel = showLabel,
+        onClick = { item.onSelected(text()) },
+    )
+}
+
+/**
  * 用自定义浮动工具条替换系统文本选择菜单的通用容器。
  *
  * 覆盖 Compose 的 [LocalTextContextMenuDropdownProvider] / [LocalTextContextMenuToolbarProvider],

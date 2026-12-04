@@ -25,7 +25,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -78,6 +81,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 private val TOOLBAR_ARROW_SIZE = 10.dp
 private val TOOLBAR_CORNER_RADIUS = 20.dp
 private val TOOLBAR_ANCHOR_GAP = 12.dp
+private val TOOLBAR_ACTION_GAP = 2.dp
 
 /**
  * 文字选区浮动操作条(AI 聊天 / 图文卡片 / 图片创作共用)。
@@ -107,6 +111,10 @@ fun TextSelectionToolbar(
     val anchorTop = anchorBounds.top
     val anchorBottom = anchorBounds.bottom
     val gap = with(density) { TOOLBAR_ANCHOR_GAP.toPx() }
+    // 动作行的换行上限：窗口两侧各留一个锚点间距，别让浮层贴到屏幕边
+    val maxActionsWidth = with(density) {
+        (windowSize.width - gap * 2).coerceAtLeast(gap).toDp()
+    }
     val arrowInset = with(density) { (TOOLBAR_CORNER_RADIUS + TOOLBAR_ARROW_SIZE).toPx() }
     var toolbarSize by remember { mutableStateOf(IntSize.Zero) }
     val placement = placeSelectionToolbar(
@@ -205,7 +213,16 @@ fun TextSelectionToolbar(
                         bottom = 6.dp + if (placement.above) TOOLBAR_ARROW_SIZE else 0.dp
                     )
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    // 动作多了带文字标签一行放不下（OCR 选中菜单 6 项），超出窗口宽度就换行，
+                    // 而不是被裁掉。宽屏仍然一行排开。
+                    FlexBox(
+                        config = FlexBoxConfig {
+                            wrap(FlexWrap.Wrap)
+                            gap(TOOLBAR_ACTION_GAP)
+                            alignItems(FlexAlignItems.Center)
+                        },
+                        modifier = Modifier.widthIn(max = maxActionsWidth),
+                    ) {
                         actions.forEach { action ->
                             TextSelectionActionButton(
                                 action = action,

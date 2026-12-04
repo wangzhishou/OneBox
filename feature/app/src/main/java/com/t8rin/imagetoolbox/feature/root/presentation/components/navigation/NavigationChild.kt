@@ -1283,11 +1283,15 @@ sealed interface NavigationChild {
     }
 
     class OnDeviceOcr(
+        private val appComponent: AppComponent,
         val component: OnDeviceOcrComponent
     ) : NavigationChild {
         @Composable
         override fun Content() {
-            OnDeviceOcrScreen(component = component)
+            OnDeviceOcrScreen(
+                component = component,
+                appComponent = appComponent,
+            )
         }
     }
 

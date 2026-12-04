@@ -69,6 +69,8 @@ class BrowserComponent @AssistedInject internal constructor(
     @Assisted val initialUrl: String = "",
     @Assisted val bookmarkItemId: Int = 0,
     @Assisted val initialLocalUri: Uri? = null,
+    /** 非空时按搜索处理：用当前搜索引擎拼地址，见 [buildSearchUrl] */
+    @Assisted("initialSearchQuery") val initialSearchQuery: String = "",
     @Assisted val onEditBookmark: ((itemId: Int, draftId: Long) -> Unit)? = null,
     dispatchersHolder: DispatchersHolder,
     private val repository: BrowserRepository,
@@ -108,7 +110,11 @@ class BrowserComponent @AssistedInject internal constructor(
                 isInitialBookmarkLoaded = true
                 openBookmark(itemId = bookmarkItemId, asNewTab = true)
             }
-            else -> initializeTabs(initialUrl)
+            else -> initializeTabs(
+                url = initialSearchQuery.takeIf { it.isNotBlank() }?.let { query ->
+                    buildSearchUrl(query, _state.value.settings.currentSearchEngine)
+                } ?: initialUrl
+            )
         }
         observeUrlBookmarks()
         observeBookmarkCategories()
@@ -762,6 +768,7 @@ class BrowserComponent @AssistedInject internal constructor(
             initialUrl: String = "",
             bookmarkItemId: Int = 0,
             initialLocalUri: Uri? = null,
+            @Assisted("initialSearchQuery") initialSearchQuery: String = "",
             onEditBookmark: ((itemId: Int, draftId: Long) -> Unit)? = null,
         ): BrowserComponent
     }

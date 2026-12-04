@@ -1266,6 +1266,7 @@ class ChildProvider @Inject constructor(
         )
 
         is Screen.OnDeviceOcr -> NavigationChild.OnDeviceOcr(
+            appComponent = appComponent,
             component = lifeFactories.get().onDeviceOcrComponentFactory(
                 componentContext = componentContext,
                 initialUri = config.initialUri,
@@ -1650,6 +1651,7 @@ class ChildProvider @Inject constructor(
                 initialUrl = config.url,
                 bookmarkItemId = config.bookmarkItemId,
                 initialLocalUri = config.localUri,
+                initialSearchQuery = config.searchQuery,
                 // 收藏查看器底栏的「编辑」入口：直接进编辑页，保存后回到查看器
                 onEditBookmark = { _, draftId ->
                     navigateTo(Screen.CreateHtml(draftId = draftId))
