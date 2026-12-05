@@ -607,6 +607,7 @@ private fun WeightModePanel(
                 modifier = Modifier.fillMaxWidth(),
                 value = component.imageScaleMode,
                 onValueChange = component::setImageScaleMode,
+                useOuterContainer = false,
                 title = {},
             )
         }

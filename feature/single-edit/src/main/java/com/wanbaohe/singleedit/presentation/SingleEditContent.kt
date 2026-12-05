@@ -655,6 +655,7 @@ private fun SingleEditResizePanel(
                     ScaleModeSelector(
                         value = component.imageInfo.imageScaleMode,
                         onValueChange = component::setImageScaleMode,
+                        useOuterContainer = false,
                         title = {},
                     )
                 }

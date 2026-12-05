@@ -578,6 +578,7 @@ private fun LimitsResizeModePanel(
                 modifier = Modifier.fillMaxWidth(),
                 value = component.imageInfo.imageScaleMode,
                 onValueChange = component::setImageScaleMode,
+                useOuterContainer = false,
                 title = {},
             )
         }

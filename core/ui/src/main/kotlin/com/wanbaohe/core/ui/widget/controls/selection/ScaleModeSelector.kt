@@ -103,6 +103,8 @@ fun ScaleModeSelector(
     backgroundColor: Color = Color.Unspecified,
     shape: Shape = ShapeDefaults.extraLarge,
     enableItemsCardBackground: Boolean = true,
+    /** 折叠面板内使用时关掉最外层卡片背景与内边距，只保留标题和选项内容。 */
+    useOuterContainer: Boolean = true,
     titlePadding: PaddingValues = PaddingValues(top = 8.dp),
     titleArrangement: Arrangement.Horizontal = Arrangement.Center,
     entries: List<ImageScaleMode> = ImageScaleMode.defaultEntries(),
@@ -147,11 +149,14 @@ fun ScaleModeSelector(
     }
 
     Column(
-        modifier = modifier
-            .container(
-                shape = shape,
-                color = backgroundColor
-            ),
+        modifier = modifier.then(
+            if (useOuterContainer) {
+                Modifier.container(
+                    shape = shape,
+                    color = backgroundColor
+                )
+            } else Modifier
+        ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
@@ -265,7 +270,7 @@ fun ScaleModeSelector(
             )
         }
 
-        AnimatedVisibility(isColorSpaceSelectionVisible || enableItemsCardBackground) {
+        AnimatedVisibility(useOuterContainer && (isColorSpaceSelectionVisible || enableItemsCardBackground)) {
             Spacer(Modifier.height(8.dp))
         }
     }
