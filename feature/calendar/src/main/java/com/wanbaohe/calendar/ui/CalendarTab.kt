@@ -1553,9 +1553,16 @@ private fun CalendarDayCell(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = if (dayInfo.lunarDayName == dayInfo.solarFestival) {
-                    localizedSolarFestival(dayInfo.lunarDayName)
-                } else dayInfo.lunarDayName,
+                text = when {
+                    dayInfo.solarTerm != null && dayInfo.lunarDayName == dayInfo.solarTerm ->
+                        localizedSolarTerm(dayInfo.lunarDayName)
+                    dayInfo.solarFestival != null && dayInfo.lunarDayName == dayInfo.solarFestival ->
+                        localizedSolarFestival(dayInfo.lunarDayName)
+                    else -> localizedSolarFestival(dayInfo.lunarDayName).let { festival ->
+                        if (festival != dayInfo.lunarDayName) festival
+                        else localizedSolarTerm(dayInfo.lunarDayName)
+                    }
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = subTextColor,
                 textAlign = TextAlign.Center,
@@ -1747,7 +1754,7 @@ private fun SelectedDayCard(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (type == FestivalType.SolarFestival) localizedSolarFestival(fest) else fest,
+                                text = localizedFestivalName(fest, type),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -1903,7 +1910,7 @@ private fun UpcomingFestivalItemCard(item: UpcomingFestivalItem) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${if (item.type == FestivalType.SolarFestival) localizedSolarFestival(item.name) else item.name} · " +
+                    text = "${localizedFestivalName(item.name, item.type)} · " +
                         formatCalendarMonthDay(item.date.monthValue, item.date.dayOfMonth, LocalConfiguration.current.locales[0]),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodySmall

@@ -2316,4 +2316,7 @@
     <string name="pinball_earn_subtitle">Alle 8 Level abschließen und Bonuspunkte gewinnen</string>
     <string name="boardgame_earn_subtitle">KI-Engine in einer Standardpartie besiegen und Punkte sammeln</string>
     <string name="points_reward_boardgame_tag">+%d / Sieg</string>
+    <string name="profile_item_daily_whisper">Assistentenzentrale</string>
+    <string name="profile_item_daily_whisper_sub">Avatare, KI-Geschichten und Schalter</string>
+    <string name="deeplink_not_found">Diese Seite gibt es nicht</string>
 </resources>

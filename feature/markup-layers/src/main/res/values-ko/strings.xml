@@ -246,4 +246,12 @@
     <string name="studio_effect_mask_add">부분 마스크</string>
     <string name="studio_effect_mask_active">마스크 적용됨</string>
     <string name="markup_filter_stack_mode">필터 중첩 모드</string>
+    <string name="markup_templates_title">템플릿</string>
+    <string name="markup_templates_subtitle">준비된 레이아웃, 모든 레이어를 편집할 수 있습니다</string>
+    <string name="markup_template_xhs_cover">샤오홍슈 표지</string>
+    <string name="markup_template_wechat_header">글 머리 이미지</string>
+    <string name="markup_template_daily_quote">오늘의 문장</string>
+    <string name="markup_template_tech_banner">어두운 배너</string>
+    <string name="markup_template_story_poster">세로 스토리</string>
+    <string name="markup_template_promo_card">상품 카드</string>
 </resources>

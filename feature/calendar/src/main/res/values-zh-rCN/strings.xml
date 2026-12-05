@@ -80,6 +80,12 @@
         <item>感恩节</item><item>平安夜</item><item>圣诞节</item>
         <item>母亲节</item><item>父亲节</item><item>地球日</item>
     </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>立春</item><item>雨水</item><item>惊蛰</item><item>春分</item><item>清明</item><item>谷雨</item>
+        <item>立夏</item><item>小满</item><item>芒种</item><item>夏至</item><item>小暑</item><item>大暑</item>
+        <item>立秋</item><item>处暑</item><item>白露</item><item>秋分</item><item>寒露</item><item>霜降</item>
+        <item>立冬</item><item>小雪</item><item>大雪</item><item>冬至</item><item>小寒</item><item>大寒</item>
+    </string-array>
     <string name="calendar_share_month_suffix">月</string>
     <string name="calendar_share_day_suffix">日</string>
     <string name="calendar_share_auspicious_title">吉时</string>

@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">सदा कैलेंडर</string>
     <string name="auspicious_day_tab">शुभ दिन</string>
     <string name="bazi_tab">बाजी</string>
-    <string name="convert_tab">कैलेंडर रूपांतरण</string>
+    <string name="convert_tab">रूपांतरण</string>
     <string name="share_current_tab">साझा करें</string>
     <string name="yi">शुभ</string>
     <string name="ji">अशुभ</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">अभी तक मौसम प्राप्त नहीं हुआ</string>
     <string name="calendar_share_year_suffix">वर्ष</string>
     <string name="calendar_share_yi_seal">शुभ</string>
+    <string-array name="calendar_zodiac_names">
+        <item>चूहा</item><item>भैंस</item><item>बाघ</item><item>खरगोश</item>
+        <item>ड्रैगन</item><item>सांप</item><item>घोड़ा</item><item>बकरी</item>
+        <item>बंदर</item><item>मुर्गा</item><item>कुत्ता</item><item>सूअर</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>मेष</item><item>वृषभ</item><item>मिथुन</item><item>कर्क</item>
+        <item>सिंह</item><item>कन्या</item><item>तुला</item><item>वृश्चिक</item>
+        <item>धनु</item><item>मकर</item><item>कुंभ</item><item>मीन</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>नववर्ष</item><item>वैलेंटाइन</item><item>अप्रैल फूल</item><item>हैलोवीन</item>
+        <item>थैंक्सगिविंग</item><item>क्रिसमस की पूर्वसंध्या</item><item>क्रिसमस</item><item>मातृ दिवस</item>
+        <item>पितृ दिवस</item><item>पृथ्वी दिवस</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>वसंत आरंभ</item><item>वर्षा जल</item><item>कीट जागरण</item><item>वसंत विषुव</item>
+        <item>स्वच्छ चमक</item><item>अनाज वर्षा</item><item>ग्रीष्म आरंभ</item><item>लघु परिपक्वता</item>
+        <item>बालियां</item><item>ग्रीष्म संक्रांति</item><item>लघु ताप</item><item>महा ताप</item>
+        <item>शरद आरंभ</item><item>ताप का अंत</item><item>श्वेत ओस</item><item>शरद विषुव</item>
+        <item>शीत ओस</item><item>पाला</item><item>शीत आरंभ</item><item>लघु हिम</item>
+        <item>महा हिम</item><item>शीत संक्रांति</item><item>लघु शीत</item><item>महा शीत</item>
+    </string-array>
 </resources>

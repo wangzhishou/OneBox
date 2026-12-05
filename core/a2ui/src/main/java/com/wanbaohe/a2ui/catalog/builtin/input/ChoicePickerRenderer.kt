@@ -19,10 +19,15 @@
 
 package com.wanbaohe.a2ui.catalog.builtin.input
 
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import androidx.compose.ui.unit.dp
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.a2ui.catalog.A2uiComponentRenderer
 import com.wanbaohe.a2ui.catalog.A2uiRenderContext
 import com.wanbaohe.a2ui.domain.model.A2uiComponent
@@ -54,15 +59,26 @@ class ChoicePickerRenderer @Inject constructor() : A2uiComponentRenderer {
 
         if (options.isEmpty()) return
 
-        GlassSegmentedButtonRow(
-            options = options.map { it.value },
-            selectedOption = selectedValue,
-            onOptionSelected = { option ->
-                pointerPath?.let { context.updateDataModel(it, JsonPrimitive(option)) }
+        // 等分一行会把长标签拆开并画到相邻格子上。选项按内容宽度换行，每个词都完整。
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                columnGap(8.dp)
+                rowGap(8.dp)
+                alignItems(FlexAlignItems.Center)
             },
-            modifier = Modifier,
-            label = { option -> Text(options.find { it.value == option }?.label ?: option) },
-        )
+        ) {
+            options.forEach { option ->
+                GlassFilterChip(
+                    selected = option.value == selectedValue,
+                    onClick = {
+                        pointerPath?.let { context.updateDataModel(it, JsonPrimitive(option.value)) }
+                    },
+                    label = { Text(option.label) },
+                )
+            }
+        }
     }
 
     private fun parseOptions(json: JsonElement?): List<ChoiceOption> {

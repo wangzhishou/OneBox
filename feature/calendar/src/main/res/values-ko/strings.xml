@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">아직 날씨를 가져오지 못했습니다</string>
     <string name="calendar_share_year_suffix">년</string>
     <string name="calendar_share_yi_seal">길</string>
+    <string-array name="calendar_zodiac_names">
+        <item>쥐</item><item>소</item><item>호랑이</item><item>토끼</item>
+        <item>용</item><item>뱀</item><item>말</item><item>양</item>
+        <item>원숭이</item><item>닭</item><item>개</item><item>돼지</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>양자리</item><item>황소자리</item><item>쌍둥이자리</item><item>게자리</item>
+        <item>사자자리</item><item>처녀자리</item><item>천칭자리</item><item>전갈자리</item>
+        <item>사수자리</item><item>염소자리</item><item>물병자리</item><item>물고기자리</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>신정</item><item>발렌타인데이</item><item>만우절</item><item>할로윈</item>
+        <item>추수감사절</item><item>크리스마스이브</item><item>크리스마스</item><item>어머니날</item>
+        <item>아버지날</item><item>지구의 날</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>입춘</item><item>우수</item><item>경칩</item><item>춘분</item>
+        <item>청명</item><item>곡우</item><item>입하</item><item>소만</item>
+        <item>망종</item><item>하지</item><item>소서</item><item>대서</item>
+        <item>입추</item><item>처서</item><item>백로</item><item>추분</item>
+        <item>한로</item><item>상강</item><item>입동</item><item>소설</item>
+        <item>대설</item><item>동지</item><item>소한</item><item>대한</item>
+    </string-array>
 </resources>

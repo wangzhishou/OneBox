@@ -246,4 +246,12 @@
     <string name="studio_effect_mask_add">Masker Lokal</string>
     <string name="studio_effect_mask_active">Bermasker</string>
     <string name="markup_filter_stack_mode">Tumpuk filter</string>
+    <string name="markup_templates_title">Templat</string>
+    <string name="markup_templates_subtitle">Tata letak siap pakai, setiap lapisan bisa diedit</string>
+    <string name="markup_template_xhs_cover">Sampul Xiaohongshu</string>
+    <string name="markup_template_wechat_header">Kepala artikel</string>
+    <string name="markup_template_daily_quote">Kutipan hari ini</string>
+    <string name="markup_template_tech_banner">Spanduk gelap</string>
+    <string name="markup_template_story_poster">Cerita vertikal</string>
+    <string name="markup_template_promo_card">Kartu produk</string>
 </resources>

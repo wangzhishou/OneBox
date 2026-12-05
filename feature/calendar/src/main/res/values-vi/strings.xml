@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Lịch vạn niên</string>
     <string name="auspicious_day_tab">Chọn ngày</string>
     <string name="bazi_tab">Bát tự</string>
-    <string name="convert_tab">Chuyển đổi lịch</string>
+    <string name="convert_tab">Đổi lịch</string>
     <string name="share_current_tab">Chia sẻ</string>
     <string name="yi">Nên</string>
     <string name="ji">Kiêng</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Chưa lấy được thời tiết</string>
     <string name="calendar_share_year_suffix">Năm</string>
     <string name="calendar_share_yi_seal">Nên</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Chuột</item><item>Trâu</item><item>Hổ</item><item>Mèo</item>
+        <item>Rồng</item><item>Rắn</item><item>Ngựa</item><item>Dê</item>
+        <item>Khỉ</item><item>Gà</item><item>Chó</item><item>Lợn</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Bạch Dương</item><item>Kim Ngưu</item><item>Song Tử</item><item>Cự Giải</item>
+        <item>Sư Tử</item><item>Xử Nữ</item><item>Thiên Bình</item><item>Thiên Yết</item>
+        <item>Nhân Mã</item><item>Ma Kết</item><item>Bảo Bình</item><item>Song Ngư</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Tết Dương lịch</item><item>Lễ tình nhân</item><item>Cá tháng Tư</item><item>Halloween</item>
+        <item>Lễ Tạ ơn</item><item>Đêm Giáng sinh</item><item>Giáng sinh</item><item>Ngày của Mẹ</item>
+        <item>Ngày của Cha</item><item>Ngày Trái Đất</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Lập xuân</item><item>Vũ thủy</item><item>Kinh trập</item><item>Xuân phân</item>
+        <item>Thanh minh</item><item>Cốc vũ</item><item>Lập hạ</item><item>Tiểu mãn</item>
+        <item>Mang chủng</item><item>Hạ chí</item><item>Tiểu thử</item><item>Đại thử</item>
+        <item>Lập thu</item><item>Xử thử</item><item>Bạch lộ</item><item>Thu phân</item>
+        <item>Hàn lộ</item><item>Sương giáng</item><item>Lập đông</item><item>Tiểu tuyết</item>
+        <item>Đại tuyết</item><item>Đông chí</item><item>Tiểu hàn</item><item>Đại hàn</item>
+    </string-array>
 </resources>

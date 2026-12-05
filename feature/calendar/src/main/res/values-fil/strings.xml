@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Perpetwal na Kalendaryo</string>
     <string name="auspicious_day_tab">Mapalad na Araw</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Pag-convert ng Kalendaryo</string>
+    <string name="convert_tab">I-convert</string>
     <string name="share_current_tab">Ibahagi</string>
     <string name="yi">Mapalad</string>
     <string name="ji">Hindi Mapalad</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Wala pang nakuhang panahon</string>
     <string name="calendar_share_year_suffix">Taon</string>
     <string name="calendar_share_yi_seal">Angkop</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Daga</item><item>Kalabaw</item><item>Tigre</item><item>Kuneho</item>
+        <item>Dragon</item><item>Ahas</item><item>Kabayo</item><item>Kambing</item>
+        <item>Unggoy</item><item>Tandang</item><item>Aso</item><item>Baboy</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Aries</item><item>Taurus</item><item>Gemini</item><item>Cancer</item>
+        <item>Leo</item><item>Virgo</item><item>Libra</item><item>Scorpio</item>
+        <item>Sagittarius</item><item>Capricorn</item><item>Aquarius</item><item>Pisces</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Bagong Taon</item><item>Araw ng mga Puso</item><item>Araw ng Lokohan</item><item>Halloween</item>
+        <item>Thanksgiving</item><item>Bisperas ng Pasko</item><item>Pasko</item><item>Araw ng mga Ina</item>
+        <item>Araw ng mga Ama</item><item>Araw ng Daigdig</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Simula ng tagsibol</item><item>Tubig-ulan</item><item>Gising ng mga insekto</item><item>Ekwinoks ng tagsibol</item>
+        <item>Maliwanag</item><item>Ulan ng butil</item><item>Simula ng tag-init</item><item>Munting kasaganaan</item>
+        <item>Uhay</item><item>Solstisyo ng tag-init</item><item>Munting init</item><item>Matinding init</item>
+        <item>Simula ng taglagas</item><item>Wakas ng init</item><item>Puting hamog</item><item>Ekwinoks ng taglagas</item>
+        <item>Malamig na hamog</item><item>Hamog na yelo</item><item>Simula ng taglamig</item><item>Munting niyebe</item>
+        <item>Malakas na niyebe</item><item>Solstisyo ng taglamig</item><item>Munting ginaw</item><item>Matinding ginaw</item>
+    </string-array>
 </resources>

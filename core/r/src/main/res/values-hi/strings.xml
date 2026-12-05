@@ -2316,4 +2316,7 @@
     <string name="pinball_earn_subtitle">बोनस पॉइंट जीतने के लिए सभी 8 लेवल पार करें</string>
     <string name="boardgame_earn_subtitle">पॉइंट जीतने के लिए मानक मैच में AI इंजन को हराएँ</string>
     <string name="points_reward_boardgame_tag">+%d / जीत</string>
+    <string name="profile_item_daily_whisper">सहायक केंद्र</string>
+    <string name="profile_item_daily_whisper_sub">अवतार, AI कथाएँ और स्विच</string>
+    <string name="deeplink_not_found">यह पेज मौजूद नहीं है</string>
 </resources>

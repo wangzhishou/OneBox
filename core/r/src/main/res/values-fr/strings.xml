@@ -1656,10 +1656,10 @@
     <string name="vip_level_description">Consulter les avantages du niveau et la progression de recharge</string>
     <string name="vip_level_current">Niveau actuel</string>
     <string name="vip_level_total_recharged">Recharge cumulée</string>
-    <string name="vip_level_next_level_progress">Encore %s yuans de recharge pour atteindre le niveau suivant</string>
+    <string name="vip_level_next_level_progress">Encore ¥%s pour le niveau suivant</string>
     <string name="vip_level_max_reached">Niveau maximum atteint</string>
-    <string name="vip_level_recharge_amount">Recharge cumulée ≥ %s yuans</string>
-    <string name="vip_level_recharge_from_zero">Recharge cumulée %s yuans</string>
+    <string name="vip_level_recharge_amount">Recharge cumulée ≥ ¥%s</string>
+    <string name="vip_level_recharge_from_zero">Recharge cumulée ¥%s</string>
     <string name="vip_level_0_name">Passant</string>
     <string name="vip_level_0_desc">Nouveau venu, commencez votre voyage</string>
     <string name="vip_level_1_name">Apprenti débutant</string>
@@ -2316,4 +2316,7 @@
     <string name="pinball_earn_subtitle">Terminez les 8 niveaux pour gagner des points bonus</string>
     <string name="boardgame_earn_subtitle">Battez le moteur IA en partie standard pour gagner des points</string>
     <string name="points_reward_boardgame_tag">+%d / vict.</string>
+    <string name="profile_item_daily_whisper">Centre de l\'assistant</string>
+    <string name="profile_item_daily_whisper_sub">Habillages, récits IA et interrupteurs</string>
+    <string name="deeplink_not_found">Cette page n\'existe pas</string>
 </resources>

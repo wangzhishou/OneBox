@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Calendario perpetuo</string>
     <string name="auspicious_day_tab">Día auspicioso</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Conversión de calendario</string>
+    <string name="convert_tab">Conversión</string>
     <string name="share_current_tab">Compartir</string>
     <string name="yi">Auspicioso</string>
     <string name="ji">Desfavorable</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Aún no se ha obtenido el clima</string>
     <string name="calendar_share_year_suffix">año</string>
     <string name="calendar_share_yi_seal">Adecuado</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Rata</item><item>Búfalo</item><item>Tigre</item><item>Conejo</item>
+        <item>Dragón</item><item>Serpiente</item><item>Caballo</item><item>Cabra</item>
+        <item>Mono</item><item>Gallo</item><item>Perro</item><item>Cerdo</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Aries</item><item>Tauro</item><item>Géminis</item><item>Cáncer</item>
+        <item>Leo</item><item>Virgo</item><item>Libra</item><item>Escorpio</item>
+        <item>Sagitario</item><item>Capricornio</item><item>Acuario</item><item>Piscis</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Año Nuevo</item><item>San Valentín</item><item>Día de los Inocentes</item><item>Halloween</item>
+        <item>Acción de Gracias</item><item>Nochebuena</item><item>Navidad</item><item>Día de la Madre</item>
+        <item>Día del Padre</item><item>Día de la Tierra</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Inicio de la primavera</item><item>Agua de lluvia</item><item>Despertar de los insectos</item><item>Equinoccio de primavera</item>
+        <item>Claridad pura</item><item>Lluvia de grano</item><item>Inicio del verano</item><item>Pequeña abundancia</item>
+        <item>Grano en espiga</item><item>Solsticio de verano</item><item>Calor menor</item><item>Calor mayor</item>
+        <item>Inicio del otoño</item><item>Fin del calor</item><item>Rocío blanco</item><item>Equinoccio de otoño</item>
+        <item>Rocío frío</item><item>Caída de escarcha</item><item>Inicio del invierno</item><item>Nieve menor</item>
+        <item>Nieve mayor</item><item>Solsticio de invierno</item><item>Frío menor</item><item>Frío mayor</item>
+    </string-array>
 </resources>

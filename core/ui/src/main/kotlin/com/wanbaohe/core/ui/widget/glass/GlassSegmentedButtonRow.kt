@@ -61,6 +61,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -616,6 +617,7 @@ private fun GlassSegmentedButton(
                         shape = shape,
                         borderWidth = 0.dp,
                     )
+                    .clipToBounds()
                     .clickable(
                         onClick = onClick,
                         indication = null, // 取消默认点击效果，使用玻璃样式自带的高亮
@@ -650,6 +652,7 @@ private fun GlassSegmentedButton(
                 shape = shape,
                 borderWidth = 0.dp,
             )
+            .clipToBounds()
             .clickable(
                 onClick = onClick,
                 indication = null,

@@ -227,4 +227,12 @@
     <string name="studio_effect_mask_add">قناع موضعي</string>
     <string name="studio_effect_mask_active">مقنّع</string>
     <string name="markup_filter_stack_mode">تكديس الفلاتر</string>
+    <string name="markup_templates_title">قوالب</string>
+    <string name="markup_templates_subtitle">تخطيطات جاهزة، ويمكن تعديل كل طبقة</string>
+    <string name="markup_template_xhs_cover">غلاف Xiaohongshu</string>
+    <string name="markup_template_wechat_header">ترويسة المقال</string>
+    <string name="markup_template_daily_quote">اقتباس اليوم</string>
+    <string name="markup_template_tech_banner">لافتة داكنة</string>
+    <string name="markup_template_story_poster">قصة عمودية</string>
+    <string name="markup_template_promo_card">بطاقة منتج</string>
 </resources>

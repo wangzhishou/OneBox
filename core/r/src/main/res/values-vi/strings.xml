@@ -2303,4 +2303,7 @@
     <string name="pinball_earn_subtitle">Vượt qua cả 8 màn để nhận điểm thưởng</string>
     <string name="boardgame_earn_subtitle">Thắng máy AI ở ván tiêu chuẩn để nhận điểm</string>
     <string name="points_reward_boardgame_tag">+%d / thắng</string>
+    <string name="profile_item_daily_whisper">Trung tâm trợ lý</string>
+    <string name="profile_item_daily_whisper_sub">Giao diện, chuyện AI và công tắc</string>
+    <string name="deeplink_not_found">Trang này không tồn tại</string>
 </resources>

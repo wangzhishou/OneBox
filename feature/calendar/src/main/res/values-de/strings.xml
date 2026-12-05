@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Ewiger Kalender</string>
     <string name="auspicious_day_tab">Glückverheißender Tag</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Kalenderumrechnung</string>
+    <string name="convert_tab">Umrechnen</string>
     <string name="share_current_tab">Teilen</string>
     <string name="yi">Glückverheißend</string>
     <string name="ji">Unglückverheißend</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Noch kein Wetter abgerufen</string>
     <string name="calendar_share_year_suffix">Jahr</string>
     <string name="calendar_share_yi_seal">Günstig</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Ratte</item><item>Büffel</item><item>Tiger</item><item>Hase</item>
+        <item>Drache</item><item>Schlange</item><item>Pferd</item><item>Ziege</item>
+        <item>Affe</item><item>Hahn</item><item>Hund</item><item>Schwein</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Widder</item><item>Stier</item><item>Zwillinge</item><item>Krebs</item>
+        <item>Löwe</item><item>Jungfrau</item><item>Waage</item><item>Skorpion</item>
+        <item>Schütze</item><item>Steinbock</item><item>Wassermann</item><item>Fische</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Neujahr</item><item>Valentinstag</item><item>Aprilscherz</item><item>Halloween</item>
+        <item>Erntedank</item><item>Heiligabend</item><item>Weihnachten</item><item>Muttertag</item>
+        <item>Vatertag</item><item>Tag der Erde</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Frühlingsbeginn</item><item>Regenwasser</item><item>Erwachen der Insekten</item><item>Frühlings-Tagundnachtgleiche</item>
+        <item>Klar und hell</item><item>Getreideregen</item><item>Sommerbeginn</item><item>Kleine Fülle</item>
+        <item>Ährenbildung</item><item>Sommersonnenwende</item><item>Kleine Hitze</item><item>Große Hitze</item>
+        <item>Herbstbeginn</item><item>Ende der Hitze</item><item>Weißer Tau</item><item>Herbst-Tagundnachtgleiche</item>
+        <item>Kalter Tau</item><item>Frostfall</item><item>Winterbeginn</item><item>Kleiner Schnee</item>
+        <item>Großer Schnee</item><item>Wintersonnenwende</item><item>Kleine Kälte</item><item>Große Kälte</item>
+    </string-array>
 </resources>

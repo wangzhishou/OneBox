@@ -2316,4 +2316,7 @@
     <string name="pinball_earn_subtitle">Tapusin ang lahat ng 8 antas para makakuha ng puntos</string>
     <string name="boardgame_earn_subtitle">Talunin ang AI engine sa standard na laro para makakuha ng puntos</string>
     <string name="points_reward_boardgame_tag">+%d / panalo</string>
+    <string name="profile_item_daily_whisper">Sentro ng assistant</string>
+    <string name="profile_item_daily_whisper_sub">Mga itsura, kwento ng AI, at mga switch</string>
+    <string name="deeplink_not_found">Walang ganoong pahina</string>
 </resources>

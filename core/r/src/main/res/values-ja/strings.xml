@@ -2309,4 +2309,6 @@
     <string name="pinball_earn_subtitle">全8ステージをクリアしてポイントを獲得</string>
     <string name="boardgame_earn_subtitle">標準対局でAIエンジンに勝利してポイント獲得</string>
     <string name="points_reward_boardgame_tag">+%d / 勝</string>
+    <string name="profile_item_daily_whisper">AIアシスタント</string>
+    <string name="profile_item_daily_whisper_sub">着せ替え、AI物語、アシスタントのスイッチ</string>
 </resources>

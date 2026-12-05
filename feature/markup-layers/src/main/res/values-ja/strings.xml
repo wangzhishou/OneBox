@@ -246,4 +246,12 @@
     <string name="studio_effect_mask_add">部分マスク</string>
     <string name="studio_effect_mask_active">マスク適用中</string>
     <string name="markup_filter_stack_mode">重ねがけモード</string>
+    <string name="markup_templates_title">テンプレート</string>
+    <string name="markup_templates_subtitle">用意されたレイアウト。どのレイヤーも編集できます</string>
+    <string name="markup_template_xhs_cover">小紅書カバー</string>
+    <string name="markup_template_wechat_header">記事ヘッダー</string>
+    <string name="markup_template_daily_quote">今日の一言</string>
+    <string name="markup_template_tech_banner">ダークバナー</string>
+    <string name="markup_template_story_poster">縦型ストーリー</string>
+    <string name="markup_template_promo_card">商品カード</string>
 </resources>

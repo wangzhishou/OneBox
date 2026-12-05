@@ -246,4 +246,12 @@
     <string name="studio_effect_mask_add">Локальная маска</string>
     <string name="studio_effect_mask_active">С маской</string>
     <string name="markup_filter_stack_mode">Стек фильтров</string>
+    <string name="markup_templates_title">Шаблоны</string>
+    <string name="markup_templates_subtitle">Готовые макеты, каждый слой можно править</string>
+    <string name="markup_template_xhs_cover">Обложка Xiaohongshu</string>
+    <string name="markup_template_wechat_header">Шапка статьи</string>
+    <string name="markup_template_daily_quote">Цитата дня</string>
+    <string name="markup_template_tech_banner">Тёмный баннер</string>
+    <string name="markup_template_story_poster">Вертикальная история</string>
+    <string name="markup_template_promo_card">Карточка товара</string>
 </resources>

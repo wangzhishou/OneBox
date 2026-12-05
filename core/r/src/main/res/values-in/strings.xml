@@ -2305,4 +2305,7 @@
     <string name="pinball_earn_subtitle">Selesaikan semua 8 level untuk dapat poin bonus</string>
     <string name="boardgame_earn_subtitle">Kalahkan mesin AI di permainan standar untuk dapat poin</string>
     <string name="points_reward_boardgame_tag">+%d / menang</string>
+    <string name="profile_item_daily_whisper">Pusat asisten</string>
+    <string name="profile_item_daily_whisper_sub">Tampilan, kisah AI, dan sakelar</string>
+    <string name="deeplink_not_found">Halaman ini tidak ada</string>
 </resources>

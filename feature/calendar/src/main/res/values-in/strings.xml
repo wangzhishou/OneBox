@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Kalender Abadi</string>
     <string name="auspicious_day_tab">Hari Baik</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Konversi Kalender</string>
+    <string name="convert_tab">Konversi</string>
     <string name="share_current_tab">Bagikan</string>
     <string name="yi">Baik</string>
     <string name="ji">Kurang Baik</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Cuaca belum tersedia</string>
     <string name="calendar_share_year_suffix">Tahun</string>
     <string name="calendar_share_yi_seal">Baik</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Tikus</item><item>Kerbau</item><item>Harimau</item><item>Kelinci</item>
+        <item>Naga</item><item>Ular</item><item>Kuda</item><item>Kambing</item>
+        <item>Monyet</item><item>Ayam</item><item>Anjing</item><item>Babi</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Aries</item><item>Taurus</item><item>Gemini</item><item>Cancer</item>
+        <item>Leo</item><item>Virgo</item><item>Libra</item><item>Scorpio</item>
+        <item>Sagitarius</item><item>Capricorn</item><item>Aquarius</item><item>Pisces</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Tahun Baru</item><item>Valentine</item><item>April Mop</item><item>Halloween</item>
+        <item>Thanksgiving</item><item>Malam Natal</item><item>Natal</item><item>Hari Ibu</item>
+        <item>Hari Ayah</item><item>Hari Bumi</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Awal musim semi</item><item>Air hujan</item><item>Bangunkan serangga</item><item>Ekuinoks semi</item>
+        <item>Cerah</item><item>Hujan biji</item><item>Awal musim panas</item><item>Kelimpahan kecil</item>
+        <item>Bulir</item><item>Titik balik panas</item><item>Panas kecil</item><item>Panas besar</item>
+        <item>Awal musim gugur</item><item>Akhir panas</item><item>Embun putih</item><item>Ekuinoks gugur</item>
+        <item>Embun dingin</item><item>Turun embun beku</item><item>Awal musim dingin</item><item>Salju kecil</item>
+        <item>Salju besar</item><item>Titik balik dingin</item><item>Dingin kecil</item><item>Dingin besar</item>
+    </string-array>
 </resources>
