@@ -55,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -106,6 +107,7 @@ fun EditorPagedPanel(
     userScrollEnabled: Boolean = true,
     onCollapse: (() -> Unit)? = LocalEditorPanelCollapse.current,
     trailingHeaderContent: (@Composable RowScope.() -> Unit)? = null,
+    onPageChange: (Int) -> Unit = {},
     pageContent: @Composable (pageIndex: Int) -> Unit,
 ) {
     if (tabs.isEmpty()) return
@@ -119,6 +121,7 @@ fun EditorPagedPanel(
     } else {
         pagerState.currentPage
     }
+    LaunchedEffect(currentPage) { onPageChange(currentPage) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
