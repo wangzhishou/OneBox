@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">解压弹球</string>
-    <string name="pinball_score">本局得分</string>
     <string name="pinball_best">最佳</string>
     <string name="pinball_lives">生命</string>
     <string name="pinball_bricks">砖块</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">已暂停</string>
     <string name="pinball_paused_description">本局进度已冻结，准备好后继续。</string>
     <string name="pinball_select_level">选择关卡</string>
-    <string name="pinball_select_level_description">选关后将从该关开始新一局。</string>
     <string name="pinball_level_option">第 %1$d 关</string>
     <string name="pinball_game_over">游戏结束</string>
     <string name="pinball_level_complete">砖墙已清空</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">返回</string>
     <string name="pinball_back_to_scene">回看</string>
     <string name="pinball_show_result">查看结果</string>
+    <string name="pinball_bomb_description">炸弹色块 · 击中引爆周围一片砖块</string>
+    <string name="pinball_clear_progress">本轮 %1$d/%2$d 关 · 累计通关 %3$d · 全通 %4$d 次</string>
+    <string name="pinball_full_clear_reward_hint">通关全部 %1$d 关可奖励 %2$d 积分</string>
+    <string name="pinball_all_levels_complete">8 关全部通关！</string>
+    <string name="pinball_all_levels_reward_description">恭喜通关全部 8 关，已发放 %1$d 积分奖励。</string>
+    <string name="pinball_final_level_complete_description">终关已清空！可从第 1 关开启新一轮挑战。</string>
+    <string name="pinball_play_again_round">再玩一轮</string>
 </resources>

@@ -2,7 +2,11 @@ package com.wanbaohe.pinball.component
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import com.shifenmiao.common.utils.BaseUtils
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.tencent.mmkv.MMKV
+import com.wanbaohe.core.ui.review.ReviewPromptHost
+import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.engine.android.EngineCommands
 import com.wanbaohe.engine.android.EngineController
@@ -12,7 +16,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -23,7 +27,16 @@ class PinballComponent @AssistedInject internal constructor(
 ) : BaseComponent(dispatchersHolder, componentContext) {
     val engineController = EngineController(GAME_ID)
 
-    private val _uiState = MutableStateFlow(PinballUiState())
+    private val mkv by lazy { MMKV.mmkvWithID(MMKV_ID) }
+
+    private val _uiState = MutableStateFlow(
+        PinballUiState(
+            bestScore = mkv.decodeInt(KEY_BEST_SCORE, 0),
+            clearedLevelsMask = mkv.decodeInt(KEY_CLEARED_LEVELS_MASK, 0) and PINBALL_ALL_LEVELS_MASK,
+            totalLevelClears = mkv.decodeInt(KEY_TOTAL_LEVEL_CLEARS, 0),
+            fullClearCount = mkv.decodeInt(KEY_FULL_CLEAR_COUNT, 0),
+        )
+    )
     val uiState = _uiState.asStateFlow()
 
     init {
@@ -33,23 +46,77 @@ class PinballComponent @AssistedInject internal constructor(
     fun updateSnapshot(snapshot: EngineSnapshot) {
         val phase = PinballPhase.entries.getOrElse(snapshot.integers[4]) { PinballPhase.Ready }
         val score = snapshot.integers[0]
-        _uiState.update { current ->
-            val updated = current.copy(
+        val level = snapshot.integers[5].coerceIn(1, PINBALL_MAX_LEVEL)
+
+        val previous = _uiState.value
+        val updated = _uiState.updateAndGet { current ->
+            val bestScore = maxOf(current.bestScore, score)
+            val enteredLevelComplete =
+                phase == PinballPhase.LevelComplete && current.phase != PinballPhase.LevelComplete
+            var clearedMask = current.clearedLevelsMask
+            var totalClears = current.totalLevelClears
+            var fullClears = current.fullClearCount
+            var earnedFullReward = if (phase == PinballPhase.LevelComplete) {
+                current.justEarnedFullClearReward
+            } else {
+                false
+            }
+
+            if (enteredLevelComplete) {
+                totalClears += 1
+                clearedMask = (clearedMask or (1 shl (level - 1))) and PINBALL_ALL_LEVELS_MASK
+                if (clearedMask == PINBALL_ALL_LEVELS_MASK) {
+                    fullClears += 1
+                    clearedMask = 0
+                    earnedFullReward = true
+                }
+            }
+
+            val next = current.copy(
                 score = score,
-                bestScore = maxOf(current.bestScore, score),
+                bestScore = bestScore,
                 combo = snapshot.integers[1],
                 lives = snapshot.integers[2],
                 remainingBricks = snapshot.integers[3],
-                level = snapshot.integers[5],
+                level = level,
                 phase = phase,
                 awaitingInitialStart = snapshot.integers[8] != 0,
                 comboProgress = snapshot.floats[0].coerceIn(0f, 1f),
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],
                 enlargeSeconds = snapshot.floats[1].coerceAtLeast(0f),
+                clearedLevelsMask = clearedMask,
+                totalLevelClears = totalClears,
+                fullClearCount = fullClears,
+                justEarnedFullClearReward = earnedFullReward,
             )
-            if (updated == current) current else updated
+            if (next == current) current else next
         }
+
+        if (updated.bestScore != previous.bestScore) {
+            mkv.encode(KEY_BEST_SCORE, updated.bestScore)
+        }
+        if (updated.totalLevelClears != previous.totalLevelClears) {
+            mkv.encode(KEY_TOTAL_LEVEL_CLEARS, updated.totalLevelClears)
+        }
+        if (updated.clearedLevelsMask != previous.clearedLevelsMask) {
+            mkv.encode(KEY_CLEARED_LEVELS_MASK, updated.clearedLevelsMask)
+        }
+        if (updated.fullClearCount != previous.fullClearCount) {
+            mkv.encode(KEY_FULL_CLEAR_COUNT, updated.fullClearCount)
+            onFullClearReward()
+        }
+    }
+
+    private fun onFullClearReward() {
+        BaseUtils.rewardPoints(
+            points = PINBALL_FULL_CLEAR_REWARD_POINTS,
+            desc = "通关解压弹球全部8关奖励",
+            source = "pinball_game",
+            bizId = "pinball_full_clear_${System.currentTimeMillis()}",
+            showToast = true,
+        )
+        ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
     }
 
     fun launch() = engineController.dispatch(EngineCommands.GAME_SPECIFIC)
@@ -71,11 +138,11 @@ class PinballComponent @AssistedInject internal constructor(
     fun updateTheme(colors: PinballThemeColors) {
         val payload = ByteBuffer.allocate(THEME_PAYLOAD_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
             putInt(colors.border)
-            putInt(colors.primary)
-            putInt(colors.secondary)
-            putInt(colors.tertiary)
-            putInt(colors.onSecondary)
-            putInt(colors.error)
+            putInt(colors.normalBrick)
+            putInt(colors.splitBrick)
+            putInt(colors.enlargeBrick)
+            putInt(colors.bombBrick)
+            putInt(colors.ball)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
     }
@@ -90,6 +157,11 @@ class PinballComponent @AssistedInject internal constructor(
 
     private companion object {
         const val GAME_ID = "pinball"
+        const val MMKV_ID = "pinball"
+        const val KEY_BEST_SCORE = "best_score"
+        const val KEY_CLEARED_LEVELS_MASK = "cleared_levels_mask"
+        const val KEY_TOTAL_LEVEL_CLEARS = "total_level_clears"
+        const val KEY_FULL_CLEAR_COUNT = "full_clear_count"
         const val GAME_COMMAND_THEME = 257
         const val GAME_COMMAND_SELECT_LEVEL = GAME_COMMAND_THEME + 1
         const val THEME_PAYLOAD_BYTES = 24

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">힐링 벽돌깨기</string>
-    <string name="pinball_score">이번 점수</string>
     <string name="pinball_best">최고 기록</string>
     <string name="pinball_lives">생명</string>
     <string name="pinball_bricks">벽돌</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">일시정지됨</string>
     <string name="pinball_paused_description">진행 상황이 멈춰 있습니다. 준비되면 계속하세요.</string>
     <string name="pinball_select_level">스테이지 선택</string>
-    <string name="pinball_select_level_description">선택한 스테이지부터 새 게임을 시작합니다.</string>
     <string name="pinball_level_option">%1$d단계</string>
     <string name="pinball_game_over">게임 오버</string>
     <string name="pinball_level_complete">클리어 완료</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">뒤로</string>
     <string name="pinball_back_to_scene">화면 보기</string>
     <string name="pinball_show_result">결과 보기</string>
+    <string name="pinball_bomb_description">폭탄 블록 · 맞히면 주변 블록을 함께 폭파</string>
+    <string name="pinball_clear_progress">이번 회차 %1$d/%2$d · 누적 클리어 %3$d · 올클리어 %4$d회</string>
+    <string name="pinball_full_clear_reward_hint">전체 %1$d스테이지 클리어 시 %2$d포인트 지급</string>
+    <string name="pinball_all_levels_complete">전체 스테이지 클리어!</string>
+    <string name="pinball_all_levels_reward_description">8개 스테이지를 모두 클리어해 %1$d 보너스 포인트를 받았습니다.</string>
+    <string name="pinball_final_level_complete_description">마지막 스테이지를 돌파했습니다! 1스테이지부터 새 회차를 시작해 보세요.</string>
+    <string name="pinball_play_again_round">새 회차 시작</string>
 </resources>

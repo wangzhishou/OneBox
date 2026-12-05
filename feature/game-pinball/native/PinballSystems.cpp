@@ -8,6 +8,8 @@
 namespace onebox::pinball {
 namespace {
 
+inline constexpr std::size_t kMaxPinballParticles = 260;
+
 std::array<float, 4> mixColor(
     const std::array<float, 4>& a,
     const std::array<float, 4>& b,
@@ -22,6 +24,49 @@ std::array<float, 4> mixColor(
     };
 }
 
+float nextRand(std::uint32_t& state) {
+    state ^= state << 13U;
+    state ^= state >> 17U;
+    state ^= state << 5U;
+    return static_cast<float>(state & 0xFFFFFFU) / static_cast<float>(0x1000000U);
+}
+
+void spawnBrickParticles(
+    EngineContext& context,
+    Vec2 origin,
+    const std::array<float, 4>& color,
+    int count,
+    float speedScale = 1.0F
+) {
+    auto& registry = context.registry();
+    auto& particles = registry.pool<Particle>();
+    if (particles.entities().size() >= kMaxPinballParticles) return;
+
+    const int budget = static_cast<int>(std::min<std::size_t>(
+        static_cast<std::size_t>(count),
+        kMaxPinballParticles - particles.entities().size()
+    ));
+    std::uint32_t rng = static_cast<std::uint32_t>(
+        context.elapsedSeconds * 1000000.0F + origin.x * 37.0F + origin.y * 91.0F
+    ) | 1U;
+    for (int i = 0; i < budget; ++i) {
+        const float angle = nextRand(rng) * 6.2831853F;
+        const float speed = (80.0F + nextRand(rng) * 220.0F) * speedScale;
+        const float lifetime = 0.20F + nextRand(rng) * 0.24F;
+        const float size = (3.4F + nextRand(rng) * 4.4F) * (speedScale > 1.1F ? 1.25F : 1.0F);
+        const Entity particle = registry.create();
+        registry.add<Transform>(particle).position = origin;
+        registry.add<Velocity>(particle).value = {std::cos(angle) * speed, std::sin(angle) * speed};
+        auto& glow = registry.add<GlowRender>(particle);
+        glow.shape = SdfShape::Circle;
+        glow.size = {size, size};
+        glow.color = color;
+        glow.color[3] = 0.95F;
+        glow.emissive = 0.35F;
+        particles.add(particle, lifetime, lifetime);
+    }
+}
+
 void setBallSize(Registry& registry, Entity entity, float radius) {
     if (auto* collider = registry.get<CircleCollider>(entity)) collider->radius = radius;
     if (auto* render = registry.get<GlowRender>(entity)) render->size = {radius * 2.0F, radius * 2.0F};
@@ -33,8 +78,9 @@ Vec2 rotated(const Vec2& value, float angle) {
     return {value.x * cosine - value.y * sine, value.x * sine + value.y * cosine};
 }
 
-float targetSpeedForLevel(std::uint32_t level) {
-    return 560.0F + std::min(level, 10U) * 22.0F;
+float targetSpeedForLevel(std::uint32_t level, bool endgameBoost = false) {
+    const float base = 560.0F + std::min(level, 10U) * 20.0F;
+    return endgameBoost ? base * 1.12F : base;
 }
 
 void splitBall(EngineContext& context, Entity source) {
@@ -78,6 +124,83 @@ bool snapshotEquals(const StateSnapshot& a, const StateSnapshot& b) {
     return true;
 }
 
+void detonateBombs(
+    EngineContext& context,
+    PinballState* gameState,
+    Entity sourceBall,
+    std::vector<Vec2>& pendingBombs
+) {
+    auto& registry = context.registry();
+    const float blastRadius = gameState->level >= 4U ? 66.0F : 76.0F;
+    const float blastRadiusSq = blastRadius * blastRadius;
+    std::size_t cursor = 0;
+    while (cursor < pendingBombs.size()) {
+        const Vec2 center = pendingBombs[cursor++];
+        spawnBrickParticles(context, center, gameState->palette.bombBrick, 14, 1.35F);
+        context.audioEvents().push({196.0F, 0.24F, 0.18F});
+        ++gameState->hapticSequence;
+        gameState->hapticStrength = 0.72F;
+        for (auto& camera : registry.pool<Camera2D>().values()) {
+            camera.trauma = std::min(0.85F, camera.trauma + 0.28F);
+        }
+
+        for (const Entity candidate : registry.pool<Brick>().entities()) {
+            auto* targetBrick = registry.get<Brick>(candidate);
+            const auto* targetTransform = registry.get<Transform>(candidate);
+            if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) continue;
+            const Vec2 delta = targetTransform->position - center;
+            if (dot(delta, delta) > blastRadiusSq) continue;
+
+            --targetBrick->hitPoints;
+            if (targetBrick->hitPoints > 0) {
+                gameState->score += 35U;
+                if (auto* render = registry.get<GlowRender>(candidate)) {
+                    render->color = resolveBrickColor(gameState->palette, *targetBrick);
+                    render->shape = resolveBrickShape(*targetBrick);
+                }
+                continue;
+            }
+
+            ++gameState->combo;
+            gameState->comboSeconds = 2.5F;
+            const std::uint32_t multiplier = 1U + std::min(gameState->combo / 4U, 5U);
+            gameState->score += targetBrick->score * multiplier;
+            if (gameState->remainingBricks > 0) --gameState->remainingBricks;
+
+            if (const auto* render = registry.get<GlowRender>(candidate)) {
+                spawnBrickParticles(context, targetTransform->position, render->color, 4, 1.05F);
+            }
+            if (targetBrick->effect == BrickEffect::Split) {
+                splitBall(context, sourceBall);
+            } else if (targetBrick->effect == BrickEffect::Bomb) {
+                pendingBombs.push_back(targetTransform->position);
+            }
+            targetBrick->hitPoints = -1;
+        }
+    }
+}
+
+bool pointHitsStaticObstacle(EngineContext& context, PinballState* gameState, Vec2 point) {
+    auto& registry = context.registry();
+    const Vec2 extent{4.0F, 4.0F};
+    bool hit = false;
+    context.grid().forEachNearby(point - extent, point + extent, [&](Entity other) {
+        if (hit || other == gameState->paddle) return;
+        const auto* box = registry.get<BoxCollider>(other);
+        const auto* transform = registry.get<Transform>(other);
+        if (!box || !transform) return;
+        if (box->layer != 2U && box->layer != 4U) return;
+        const Vec2 diff = point - transform->position;
+        const Vec2 local = std::abs(transform->rotation) > 0.0001F
+            ? rotated(diff, -transform->rotation)
+            : diff;
+        if (std::abs(local.x) <= box->halfSize.x + 4.0F && std::abs(local.y) <= box->halfSize.y + 4.0F) {
+            hit = true;
+        }
+    });
+    return hit;
+}
+
 }  // namespace
 
 PinballState* state(EngineContext& context) {
@@ -91,24 +214,33 @@ std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Bric
             return palette.splitBrick;
         case BrickEffect::Enlarge:
             return palette.enlargeBrick;
+        case BrickEffect::Bomb:
+            return palette.bombBrick;
         case BrickEffect::Armor: {
-            if (brick.hitPoints >= 3) return mixColor(palette.enlargeBrick, palette.ball, 0.36F);
-            if (brick.hitPoints == 2) return mixColor(palette.enlargeBrick, palette.splitBrick, 0.45F);
-            return mixColor(palette.normalBrick, palette.enlargeBrick, 0.42F);
+            if (brick.hitPoints >= 3) return mixColor(palette.border, palette.bombBrick, 0.35F);
+            if (brick.hitPoints == 2) return mixColor(palette.border, palette.splitBrick, 0.45F);
+            return mixColor(palette.normalBrick, palette.enlargeBrick, 0.40F);
         }
         case BrickEffect::Normal: {
-            const std::array<float, 4> lightTint{
-                std::min(1.0F, palette.normalBrick[0] * 1.16F + 0.07F),
-                std::min(1.0F, palette.normalBrick[1] * 1.12F + 0.05F),
-                std::min(1.0F, palette.normalBrick[2] * 1.08F + 0.04F),
-                palette.normalBrick[3],
-            };
-            const std::array<float, 4> deepShade{
-                palette.normalBrick[0] * 0.78F,
-                palette.normalBrick[1] * 0.80F,
-                palette.normalBrick[2] * 0.84F,
-                palette.normalBrick[3],
-            };
+            const float luma = palette.normalBrick[0] * 0.299F
+                + palette.normalBrick[1] * 0.587F
+                + palette.normalBrick[2] * 0.114F;
+            const std::array<float, 4> lightTint = luma > 0.62F
+                ? mixColor(palette.normalBrick, palette.enlargeBrick, 0.22F)
+                : std::array<float, 4>{
+                    std::min(1.0F, palette.normalBrick[0] * 1.14F + 0.06F),
+                    std::min(1.0F, palette.normalBrick[1] * 1.12F + 0.05F),
+                    std::min(1.0F, palette.normalBrick[2] * 1.10F + 0.04F),
+                    palette.normalBrick[3],
+                };
+            const std::array<float, 4> deepShade = luma < 0.32F
+                ? mixColor(palette.normalBrick, palette.border, 0.26F)
+                : std::array<float, 4>{
+                    palette.normalBrick[0] * 0.84F,
+                    palette.normalBrick[1] * 0.85F,
+                    palette.normalBrick[2] * 0.88F,
+                    palette.normalBrick[3],
+                };
             std::array<float, 4> base = palette.normalBrick;
             if (brick.variant == 1U) {
                 base = lightTint;
@@ -116,7 +248,7 @@ std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Bric
                 base = deepShade;
             }
             if (brick.maxHitPoints > 1 && brick.hitPoints == brick.maxHitPoints) {
-                return mixColor(base, palette.enlargeBrick, 0.30F);
+                return mixColor(base, palette.enlargeBrick, 0.32F);
             }
             return base;
         }
@@ -126,6 +258,7 @@ std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Bric
 
 SdfShape resolveBrickShape(const Brick& brick) {
     if (brick.effect == BrickEffect::Split) return SdfShape::SplitBrick;
+    if (brick.effect == BrickEffect::Bomb) return SdfShape::BombBrick;
     if (brick.effect == BrickEffect::Armor && brick.hitPoints >= 2) return SdfShape::ArmorBrick;
     if (brick.maxHitPoints > 1 && brick.hitPoints >= 2) return SdfShape::ArmorBrick;
     return SdfShape::RoundedBox;
@@ -268,11 +401,17 @@ void aimPreviewSystem(EngineContext& context, float) {
 
     Vec2 cursor = ballTransform->position;
     Vec2 dir{std::sin(gameState->aimAngle), -std::cos(gameState->aimAngle)};
-    constexpr float stepLength = 34.0F;
+    constexpr float stepLength = 28.0F;
     constexpr float minX = 18.0F;
     constexpr float maxX = kWorldWidth - 18.0F;
+    bool blocked = false;
 
     for (std::size_t i = 0; i < gameState->aimDots.size(); ++i) {
+        const Entity dotEntity = gameState->aimDots[i];
+        if (blocked) {
+            if (auto* render = registry.get<GlowRender>(dotEntity)) render->color[3] = 0.0F;
+            continue;
+        }
         cursor = cursor + dir * stepLength;
         if (cursor.x < minX) {
             cursor.x = minX + (minX - cursor.x);
@@ -281,16 +420,18 @@ void aimPreviewSystem(EngineContext& context, float) {
             cursor.x = maxX - (cursor.x - maxX);
             dir.x = -dir.x;
         }
-        const Entity dotEntity = gameState->aimDots[i];
+        if (cursor.y <= kPlayfieldTopY + 10.0F || pointHitsStaticObstacle(context, gameState, cursor)) {
+            blocked = true;
+        }
         if (auto* transform = registry.get<Transform>(dotEntity)) {
             transform->position = cursor;
         }
         if (auto* render = registry.get<GlowRender>(dotEntity)) {
             const float progress = static_cast<float>(i) / static_cast<float>(gameState->aimDots.size());
-            const float dotDiameter = 7.5F - progress * 2.5F;
+            const float dotDiameter = 7.6F - progress * 2.8F;
             render->size = {dotDiameter, dotDiameter};
             render->color = gameState->palette.ball;
-            render->color[3] = (cursor.y > kPlayfieldTopY + 12.0F) ? (0.72F * (1.0F - progress * 0.78F)) : 0.0F;
+            render->color[3] = (cursor.y > kPlayfieldTopY + 6.0F) ? (0.78F * (1.0F - progress * 0.72F)) : 0.0F;
         }
     }
 }
@@ -311,7 +452,8 @@ void paddleBounceSystem(EngineContext& context, float) {
         ? paddleCollider->halfSize.x
         : 72.0F;
     const float horizontalSpin = std::clamp(paddleSpeed * 0.24F, -220.0F, 220.0F);
-    const float speed = targetSpeedForLevel(gameState->level);
+    const bool endgameBoost = gameState->remainingBricks <= 8U && registry.pool<Ball>().entities().size() <= 2U;
+    const float speed = targetSpeedForLevel(gameState->level, endgameBoost);
 
     CollisionEvent event{};
     while (queue.pop(event)) {
@@ -350,16 +492,22 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
     auto* gameState = state(context);
     if (!gameState || gameState->phase != Phase::Playing) return;
     auto& registry = context.registry();
-    gameState->stallSeconds += deltaSeconds;
-    const bool applyAntiStall = gameState->stallSeconds > 6.0F;
-    if (applyAntiStall) gameState->stallSeconds = 2.5F;
+    const auto& ballEntities = registry.pool<Ball>().entities();
+    const bool endgameAssist = gameState->remainingBricks > 0U
+        && gameState->remainingBricks <= 8U
+        && ballEntities.size() <= 2U;
 
-    const float targetSpeed = targetSpeedForLevel(gameState->level);
+    gameState->stallSeconds += deltaSeconds;
+    const float stallThreshold = endgameAssist ? 3.2F : 5.5F;
+    const bool applyAntiStall = gameState->stallSeconds > stallThreshold;
+    if (applyAntiStall) gameState->stallSeconds = 1.8F;
+
+    const float targetSpeed = targetSpeedForLevel(gameState->level, endgameAssist);
     const float defaultRadius = defaultBallRadiusForLevel(gameState->level);
-    constexpr float minVerticalSpeed = 112.0F;
+    constexpr float minVerticalSpeed = 118.0F;
 
     std::size_t index = 0;
-    for (const Entity entity : registry.pool<Ball>().entities()) {
+    for (const Entity entity : ballEntities) {
         auto* ball = registry.get<Ball>(entity);
         if (ball && ball->enlargeSeconds > 0.0F) {
             ball->enlargeSeconds = std::max(0.0F, ball->enlargeSeconds - deltaSeconds);
@@ -369,8 +517,37 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
         if (!velocity || length(velocity->value) < 0.001F) continue;
         Vec2 value = velocity->value;
         if (applyAntiStall) {
-            const float nudge = ((index % 2U == 0U) ? 1.0F : -1.0F) * 0.16F;
-            value = rotated(value, nudge);
+            if (endgameAssist) {
+                const auto* ballTransform = registry.get<Transform>(entity);
+                Vec2 nearestBrickPos{};
+                float nearestDistSq = 1e12F;
+                bool foundBrick = false;
+                if (ballTransform) {
+                    for (const Entity brickEntity : registry.pool<Brick>().entities()) {
+                        const auto* brick = registry.get<Brick>(brickEntity);
+                        const auto* brickTransform = registry.get<Transform>(brickEntity);
+                        if (!brick || brick->hitPoints <= 0 || !brickTransform) continue;
+                        const Vec2 diff = brickTransform->position - ballTransform->position;
+                        const float distSq = dot(diff, diff);
+                        if (distSq < nearestDistSq) {
+                            nearestDistSq = distSq;
+                            nearestBrickPos = brickTransform->position;
+                            foundBrick = true;
+                        }
+                    }
+                }
+                if (foundBrick && ballTransform) {
+                    const Vec2 desired = normalized(nearestBrickPos - ballTransform->position);
+                    const Vec2 current = normalized(value);
+                    value = normalized(current * 0.78F + desired * 0.22F) * targetSpeed;
+                } else {
+                    const float nudge = ((index % 2U == 0U) ? 1.0F : -1.0F) * 0.16F;
+                    value = rotated(value, nudge);
+                }
+            } else {
+                const float nudge = ((index % 2U == 0U) ? 1.0F : -1.0F) * 0.16F;
+                value = rotated(value, nudge);
+            }
         }
         value = normalized(value) * targetSpeed;
         if (std::abs(value.y) < minVerticalSpeed) {
@@ -390,6 +567,9 @@ void brickHitSystem(EngineContext& context, float) {
         return;
     }
     auto& registry = context.registry();
+    static thread_local std::vector<Vec2> pendingBombs;
+    pendingBombs.clear();
+
     CollisionEvent event{};
     while (queue.pop(event)) {
         if (gameState->phase != Phase::Playing || !registry.has<Ball>(event.entityA)) continue;
@@ -402,6 +582,7 @@ void brickHitSystem(EngineContext& context, float) {
                 if (auto* render = registry.get<GlowRender>(event.entityB)) {
                     render->color = resolveBrickColor(gameState->palette, *brick);
                     render->shape = resolveBrickShape(*brick);
+                    spawnBrickParticles(context, event.point, render->color, 3, 0.85F);
                 }
                 continue;
             }
@@ -412,6 +593,10 @@ void brickHitSystem(EngineContext& context, float) {
             gameState->score += brick->score * multiplier;
             if (gameState->remainingBricks > 0) --gameState->remainingBricks;
 
+            if (const auto* render = registry.get<GlowRender>(event.entityB)) {
+                spawnBrickParticles(context, event.point, render->color, 6, 1.0F);
+            }
+
             if (brick->effect == BrickEffect::Split) {
                 splitBall(context, event.entityA);
             } else if (brick->effect == BrickEffect::Enlarge) {
@@ -419,8 +604,16 @@ void brickHitSystem(EngineContext& context, float) {
                     ball->enlargeSeconds = kEnlargeDurationSeconds;
                     setBallSize(registry, event.entityA, enlargedBallRadiusForLevel(gameState->level));
                 }
+            } else if (brick->effect == BrickEffect::Bomb) {
+                if (const auto* brickTransform = registry.get<Transform>(event.entityB)) {
+                    pendingBombs.push_back(brickTransform->position);
+                }
             }
             brick->hitPoints = -1;
+            if (!pendingBombs.empty()) {
+                detonateBombs(context, gameState, event.entityA, pendingBombs);
+                pendingBombs.clear();
+            }
         } else if (const auto* bumper = registry.get<Bumper>(event.entityB)) {
             gameState->score += bumper->score;
         }
@@ -500,8 +693,9 @@ void pentatonicAudioSystem(EngineContext& context, float) {
     while (queue.pop(event)) {
         if (gameState->phase != Phase::Playing || event.impulse < 12.0F || gameState->audioCooldown > 0.0F) continue;
         constexpr std::array<float, 6> scale{261.63F, 293.66F, 329.63F, 392.0F, 440.0F, 523.25F};
-        const float frequency = scale[gameState->combo % scale.size()];
-        const float amplitude = std::clamp(0.08F + event.impulse * 0.00035F, 0.08F, 0.30F);
+        const float octaveBoost = gameState->combo >= 12U ? 1.5F : 1.0F;
+        const float frequency = scale[gameState->combo % scale.size()] * octaveBoost;
+        const float amplitude = std::clamp(0.08F + event.impulse * 0.00035F, 0.08F, 0.28F);
         context.audioEvents().push({frequency, amplitude, 0.13F});
         gameState->audioCooldown = 0.042F;
     }
@@ -543,7 +737,7 @@ void cameraSystem(EngineContext& context, float deltaSeconds) {
 }
 
 void snapshotSystem(EngineContext& context, float) {
-    const auto* gameState = state(context);
+    auto* gameState = state(context);
     if (!gameState) return;
     StateSnapshot snapshot{};
     snapshot.eventSequence = gameState->hapticSequence;
@@ -567,11 +761,9 @@ void snapshotSystem(EngineContext& context, float) {
     snapshot.floats[0] = gameState->comboSeconds / 2.5F;
     snapshot.floats[1] = enlargeSeconds;
 
-    static thread_local StateSnapshot lastPublished{};
-    static thread_local bool hasPublished = false;
-    if (hasPublished && snapshotEquals(snapshot, lastPublished)) return;
-    lastPublished = snapshot;
-    hasPublished = true;
+    if (gameState->hasPublishedSnapshot && snapshotEquals(snapshot, gameState->lastPublishedSnapshot)) return;
+    gameState->lastPublishedSnapshot = snapshot;
+    gameState->hasPublishedSnapshot = true;
     context.snapshots().publish(snapshot);
 }
 

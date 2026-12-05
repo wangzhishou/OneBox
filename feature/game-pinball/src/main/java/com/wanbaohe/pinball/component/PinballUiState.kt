@@ -1,6 +1,8 @@
 package com.wanbaohe.pinball.component
 
 const val PINBALL_MAX_LEVEL = 8
+const val PINBALL_ALL_LEVELS_MASK = (1 shl PINBALL_MAX_LEVEL) - 1
+const val PINBALL_FULL_CLEAR_REWARD_POINTS = 500
 
 enum class PinballPhase {
     Ready,
@@ -15,7 +17,7 @@ data class PinballUiState(
     val bestScore: Int = 0,
     val combo: Int = 0,
     val lives: Int = 3,
-    val remainingBricks: Int = 256,
+    val remainingBricks: Int = 576,
     val level: Int = 1,
     val phase: PinballPhase = PinballPhase.Ready,
     val awaitingInitialStart: Boolean = true,
@@ -23,16 +25,28 @@ data class PinballUiState(
     val ballCount: Int = 1,
     val enlargedBallCount: Int = 0,
     val enlargeSeconds: Float = 0f,
+    val clearedLevelsMask: Int = 0,
+    val totalLevelClears: Int = 0,
+    val fullClearCount: Int = 0,
+    val justEarnedFullClearReward: Boolean = false,
 ) {
     val isLiveCanvasInteractive: Boolean
         get() = phase == PinballPhase.Playing || (phase == PinballPhase.Ready && !awaitingInitialStart)
+
+    val clearedLevelCount: Int
+        get() = Integer.bitCount(clearedLevelsMask and PINBALL_ALL_LEVELS_MASK)
+
+    fun isLevelCleared(level: Int): Boolean {
+        if (level !in 1..PINBALL_MAX_LEVEL) return false
+        return (clearedLevelsMask and (1 shl (level - 1))) != 0
+    }
 }
 
 data class PinballThemeColors(
     val border: Int,
-    val primary: Int,
-    val secondary: Int,
-    val tertiary: Int,
-    val onSecondary: Int,
-    val error: Int,
+    val normalBrick: Int,
+    val splitBrick: Int,
+    val enlargeBrick: Int,
+    val bombBrick: Int,
+    val ball: Int,
 )

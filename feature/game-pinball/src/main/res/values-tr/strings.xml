@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Rahatlatıcı Top</string>
-    <string name="pinball_score">Tur puanı</string>
     <string name="pinball_best">En iyi</string>
     <string name="pinball_lives">Can</string>
     <string name="pinball_bricks">Tuğla</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Duraklatıldı</string>
     <string name="pinball_paused_description">Oyun donduruldu. Hazır olduğunuzda devam edin.</string>
     <string name="pinball_select_level">Seviye seç</string>
-    <string name="pinball_select_level_description">Seviye seçmek oradan yeni bir oyun başlatır.</string>
     <string name="pinball_level_option">Seviye %1$d</string>
     <string name="pinball_game_over">Oyun bitti</string>
     <string name="pinball_level_complete">Duvar temizlendi</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Geri</string>
     <string name="pinball_back_to_scene">Sahneyi gör</string>
     <string name="pinball_show_result">Sonucu göster</string>
+    <string name="pinball_bomb_description">Bomba blokları · vurulunca çevredeki blokları patlatır</string>
+    <string name="pinball_clear_progress">Tur %1$d/%2$d · Geçilen %3$d · Tam bitirme %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Tüm %1$d bölümü bitirerek %2$d puan kazan</string>
+    <string name="pinball_all_levels_complete">Tüm bölümler tamamlandı!</string>
+    <string name="pinball_all_levels_reward_description">8 bölümün tamamını geçtin ve %1$d bonus puan kazandın.</string>
+    <string name="pinball_final_level_complete_description">Son kale temizlendi! 1. bölümden yeni bir tura başla.</string>
+    <string name="pinball_play_again_round">Yeni tur</string>
 </resources>

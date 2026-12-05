@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">रिलैक्सिंग पिनबॉल</string>
-    <string name="pinball_score">इस राउंड का स्कोर</string>
     <string name="pinball_best">सर्वश्रेष्ठ</string>
     <string name="pinball_lives">लाइफ़</string>
     <string name="pinball_bricks">ईंटें</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">रुका हुआ</string>
     <string name="pinball_paused_description">आपका खेल रुका है। तैयार होने पर जारी रखें।</string>
     <string name="pinball_select_level">लेवल चुनें</string>
-    <string name="pinball_select_level_description">लेवल चुनने पर वहाँ से नया खेल शुरू होगा।</string>
     <string name="pinball_level_option">लेवल %1$d</string>
     <string name="pinball_game_over">खेल समाप्त</string>
     <string name="pinball_level_complete">दीवार साफ़</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">वापस</string>
     <string name="pinball_back_to_scene">बोर्ड देखें</string>
     <string name="pinball_show_result">परिणाम देखें</string>
+    <string name="pinball_bomb_description">बम ब्लॉक · टकराने पर आसपास के ब्लॉक उड़ाते हैं</string>
+    <string name="pinball_clear_progress">राउंड %1$d/%2$d · पूरे %3$d · फुल क्लियर %4$d</string>
+    <string name="pinball_full_clear_reward_hint">सभी %1$d लेवल पूरे करें और %2$d पॉइंट पाएं</string>
+    <string name="pinball_all_levels_complete">सभी लेवल पूरे हुए!</string>
+    <string name="pinball_all_levels_reward_description">आपने सभी 8 लेवल पूरे कर लिए और %1$d बोनस पॉइंट जीते।</string>
+    <string name="pinball_final_level_complete_description">अंतिम किला साफ हो गया! लेवल 1 से नया राउंड शुरू करें।</string>
+    <string name="pinball_play_again_round">नया राउंड</string>
 </resources>

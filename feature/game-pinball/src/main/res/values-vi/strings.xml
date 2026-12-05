@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Bóng Nảy Giải Trí</string>
-    <string name="pinball_score">Điểm ván này</string>
     <string name="pinball_best">Kỷ lục</string>
     <string name="pinball_lives">Mạng</string>
     <string name="pinball_bricks">Gạch</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Đã tạm dừng</string>
     <string name="pinball_paused_description">Ván chơi đang tạm dừng. Tiếp tục khi bạn sẵn sàng.</string>
     <string name="pinball_select_level">Chọn màn</string>
-    <string name="pinball_select_level_description">Chọn màn sẽ bắt đầu ván mới từ màn đó.</string>
     <string name="pinball_level_option">Màn %1$d</string>
     <string name="pinball_game_over">Kết thúc</string>
     <string name="pinball_level_complete">Đã dọn sạch tường</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Quay lại</string>
     <string name="pinball_back_to_scene">Xem bàn chơi</string>
     <string name="pinball_show_result">Xem kết quả</string>
+    <string name="pinball_bomb_description">Gạch bom · nổ tung các gạch xung quanh khi trúng</string>
+    <string name="pinball_clear_progress">Lượt %1$d/%2$d · Đã qua %3$d · Toàn bộ %4$d lần</string>
+    <string name="pinball_full_clear_reward_hint">Vượt đủ %1$d màn để nhận thưởng %2$d điểm</string>
+    <string name="pinball_all_levels_complete">Đã vượt hết tất cả màn!</string>
+    <string name="pinball_all_levels_reward_description">Bạn đã vượt trọn 8 màn và nhận thưởng %1$d điểm.</string>
+    <string name="pinball_final_level_complete_description">Đã phá sạch pháo đài cuối! Bắt đầu lượt mới từ màn 1.</string>
+    <string name="pinball_play_again_round">Chơi lượt mới</string>
 </resources>

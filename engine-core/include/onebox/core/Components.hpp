@@ -44,6 +44,7 @@ enum class SdfShape : std::uint32_t {
     RoundedBox = 1,
     SplitBrick = 2,
     ArmorBrick = 3,
+    BombBrick = 4,
 };
 
 struct GlowRender {

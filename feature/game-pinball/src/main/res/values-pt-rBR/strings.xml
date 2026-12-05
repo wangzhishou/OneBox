@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Bolinha Relax</string>
-    <string name="pinball_score">Pontuação</string>
     <string name="pinball_best">Recorde</string>
     <string name="pinball_lives">Vidas</string>
     <string name="pinball_bricks">Blocos</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Pausado</string>
     <string name="pinball_paused_description">Sua partida está congelada. Continue quando estiver pronto.</string>
     <string name="pinball_select_level">Escolher fase</string>
-    <string name="pinball_select_level_description">Selecionar uma fase inicia uma nova partida nela.</string>
     <string name="pinball_level_option">Fase %1$d</string>
     <string name="pinball_game_over">Fim de jogo</string>
     <string name="pinball_level_complete">Parede limpa</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Voltar</string>
     <string name="pinball_back_to_scene">Ver cena</string>
     <string name="pinball_show_result">Ver resultado</string>
+    <string name="pinball_bomb_description">Blocos bomba · explodem os blocos ao redor ao acertar</string>
+    <string name="pinball_clear_progress">Rodada %1$d/%2$d · Concluídos %3$d · Completas %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Conclua todos os %1$d níveis para ganhar %2$d pontos</string>
+    <string name="pinball_all_levels_complete">Todos os níveis concluídos!</string>
+    <string name="pinball_all_levels_reward_description">Você concluiu todos os 8 níveis e ganhou %1$d pontos de bônus.</string>
+    <string name="pinball_final_level_complete_description">Fortaleza final limpa! Comece uma nova rodada a partir do nível 1.</string>
+    <string name="pinball_play_again_round">Nova rodada</string>
 </resources>

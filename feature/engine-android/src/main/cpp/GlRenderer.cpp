@@ -65,18 +65,27 @@ void main() {
     if (alpha < 0.002) discard;
     float emission = 0.8 + vEmissive * 1.5;
     vec3 light = vColor.rgb * emission;
+    float luma = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 contrastInk = luma > 0.58 ? vec3(0.10, 0.11, 0.14) : vec3(0.98, 0.99, 1.0);
     if (vShape > 1.5 && vShape < 2.5) {
-        float crossH = max(abs(p.x) - 0.48, abs(p.y) - 0.13);
-        float crossV = max(abs(p.x) - 0.13, abs(p.y) - 0.48);
+        float crossH = max(abs(p.x) - 0.48, abs(p.y) - 0.14);
+        float crossV = max(abs(p.x) - 0.14, abs(p.y) - 0.48);
         float crossSdf = min(crossH, crossV);
         float crossMask = 1.0 - smoothstep(-antialias, antialias, crossSdf);
-        light = mix(light, vec3(0.98, 0.99, 1.0), crossMask * 0.92);
-    } else if (vShape >= 2.5) {
-        float frameSdf = abs(distanceField + 0.30) - 0.085;
+        light = mix(light, contrastInk, crossMask * 0.90);
+    } else if (vShape >= 2.5 && vShape < 3.5) {
+        float frameSdf = abs(distanceField + 0.30) - 0.09;
         float frameMask = 1.0 - smoothstep(-antialias, antialias, frameSdf);
         float innerMask = 1.0 - smoothstep(-antialias, antialias, distanceField + 0.42);
-        light = mix(light, light * 0.72, innerMask * 0.55);
-        light = mix(light, clamp(light * 1.35 + vec3(0.22), 0.0, 1.0), frameMask * 0.85);
+        light = mix(light, light * (luma > 0.5 ? 0.78 : 0.68), innerMask * 0.55);
+        light = mix(light, contrastInk, frameMask * 0.62);
+    } else if (vShape >= 3.5 && vShape < 4.5) {
+        float diamondSdf = abs(p.x) + abs(p.y) - 0.52;
+        float diamondMask = 1.0 - smoothstep(-antialias, antialias, diamondSdf);
+        float coreSdf = length(p) - 0.18;
+        float coreMask = 1.0 - smoothstep(-antialias, antialias, coreSdf);
+        light = mix(light, contrastInk, diamondMask * 0.85);
+        light = mix(light, vColor.rgb, coreMask * 0.95);
     }
     if (vSphericalShading > 0.0) {
         vec3 normal = vec3(p, sqrt(max(0.0, 1.0 - dot(p, p))));

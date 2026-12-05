@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Relaxing Pinball</string>
-    <string name="pinball_score">Puntos ngayon</string>
     <string name="pinball_best">Pinakamataas</string>
     <string name="pinball_lives">Buhay</string>
     <string name="pinball_bricks">Bloke</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Naka-pause</string>
     <string name="pinball_paused_description">Nakahinto ang laro. Ituloy kapag handa ka na.</string>
     <string name="pinball_select_level">Pumili ng antas</string>
-    <string name="pinball_select_level_description">Magsisimula ng bagong laro sa napiling antas.</string>
     <string name="pinball_level_option">Antas %1$d</string>
     <string name="pinball_game_over">Tapos na ang laro</string>
     <string name="pinball_level_complete">Ubos na ang pader</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Bumalik</string>
     <string name="pinball_back_to_scene">Tingnan ang board</string>
     <string name="pinball_show_result">Ipakita ang resulta</string>
+    <string name="pinball_bomb_description">Bombang bloke · pinasasabog ang mga katabing bloke</string>
+    <string name="pinball_clear_progress">Round %1$d/%2$d · Natapos %3$d · Kumpleto %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Tapusin ang lahat ng %1$d level para sa %2$d puntos</string>
+    <string name="pinball_all_levels_complete">Tapos na ang lahat ng level!</string>
+    <string name="pinball_all_levels_reward_description">Natapos mo ang lahat ng 8 level at nanalo ng %1$d bonus puntos.</string>
+    <string name="pinball_final_level_complete_description">Malinis na ang huling kuta! Magsimula ng bagong round sa level 1.</string>
+    <string name="pinball_play_again_round">Bagong round</string>
 </resources>
