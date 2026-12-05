@@ -150,7 +150,7 @@ fun NewTextInputField(
                     .animateContentSize()
                     .then(
                         if (isMultiline) Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                        else Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                        else Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                     )
             ) {
                 val showPlaceholder = fieldValue.text.isEmpty()
@@ -199,7 +199,7 @@ private fun SingleLineLayout(
         verticalAlignment = Alignment.CenterVertically
     ) {
         leadingIcon?.let {
-            Box(modifier = Modifier.padding(end = 4.dp)) { it() }
+            Box(modifier = Modifier.padding(end = 2.dp)) { it() }
         }
         Box(
             modifier = Modifier
@@ -219,7 +219,7 @@ private fun SingleLineLayout(
             ProvideTextStyle(value = inputTextStyle) { innerTextField() }
         }
         trailingIcon?.let {
-            Box(modifier = Modifier.padding(start = 4.dp)) { it() }
+            Box(modifier = Modifier.padding(start = 2.dp)) { it() }
         }
     }
 }
