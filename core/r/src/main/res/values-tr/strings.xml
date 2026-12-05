@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">Temizle</string>
     <string name="custom_background_overlay_alpha">Katman Opaklığı</string>
     <string name="theme_preset_section">Bir Tema Seçin</string>
-    <string name="theme_preset_create">Yeni Tema</string>
+    <string name="theme_preset_create">Yeni</string>
     <string name="theme_preset_create_title">Yeni Tema</string>
     <string name="theme_preset_name_hint">Tema adı</string>
     <string name="theme_preset_save">Kaydet</string>

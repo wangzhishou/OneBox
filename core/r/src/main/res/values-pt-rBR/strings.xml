@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">Limpar</string>
     <string name="custom_background_overlay_alpha">Opacidade da Sobreposição</string>
     <string name="theme_preset_section">Escolher um Tema</string>
-    <string name="theme_preset_create">Novo Tema</string>
+    <string name="theme_preset_create">Novo</string>
     <string name="theme_preset_create_title">Novo Tema</string>
     <string name="theme_preset_name_hint">Nome do Tema</string>
     <string name="theme_preset_save">Salvar</string>

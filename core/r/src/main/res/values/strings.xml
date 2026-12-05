@@ -1400,7 +1400,7 @@
 
     <!-- Theme Presets -->
     <string name="theme_preset_section">Choose a Theme</string>
-    <string name="theme_preset_create">New Theme</string>
+    <string name="theme_preset_create">New</string>
     <string name="theme_preset_create_title">New Theme</string>
     <string name="theme_preset_name_hint">Theme name</string>
     <string name="theme_preset_save">Save</string>

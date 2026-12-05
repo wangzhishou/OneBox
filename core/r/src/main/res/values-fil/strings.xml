@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">I-clear</string>
     <string name="custom_background_overlay_alpha">Opacity ng Overlay</string>
     <string name="theme_preset_section">Pumili ng Tema</string>
-    <string name="theme_preset_create">Bagong Tema</string>
+    <string name="theme_preset_create">Bago</string>
     <string name="theme_preset_create_title">Bagong Tema</string>
     <string name="theme_preset_name_hint">Pangalan ng Tema</string>
     <string name="theme_preset_save">I-save</string>

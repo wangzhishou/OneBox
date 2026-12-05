@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">साफ़ करें</string>
     <string name="custom_background_overlay_alpha">ओवरले अपारदर्शिता</string>
     <string name="theme_preset_section">थीम चुनें</string>
-    <string name="theme_preset_create">नई थीम</string>
+    <string name="theme_preset_create">नया</string>
     <string name="theme_preset_create_title">नई थीम</string>
     <string name="theme_preset_name_hint">थीम का नाम</string>
     <string name="theme_preset_save">सहेजें</string>

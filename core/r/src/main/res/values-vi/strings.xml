@@ -1285,7 +1285,7 @@
     <string name="custom_background_clear">Xóa</string>
     <string name="custom_background_overlay_alpha">Độ mờ lớp phủ</string>
     <string name="theme_preset_section">Chọn chủ đề</string>
-    <string name="theme_preset_create">Tạo chủ đề mới</string>
+    <string name="theme_preset_create">Tạo mới</string>
     <string name="theme_preset_create_title">Tạo chủ đề mới</string>
     <string name="theme_preset_name_hint">Tên chủ đề</string>
     <string name="theme_preset_save">Lưu</string>

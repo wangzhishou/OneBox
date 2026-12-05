@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">Borrar</string>
     <string name="custom_background_overlay_alpha">Opacidad de superposición</string>
     <string name="theme_preset_section">Elegir un tema</string>
-    <string name="theme_preset_create">Nuevo Tema</string>
+    <string name="theme_preset_create">Nuevo</string>
     <string name="theme_preset_create_title">Nuevo Tema</string>
     <string name="theme_preset_name_hint">Nombre del tema</string>
     <string name="theme_preset_save">Guardar</string>

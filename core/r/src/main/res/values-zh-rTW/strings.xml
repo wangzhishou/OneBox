@@ -1271,7 +1271,7 @@
     <string name="custom_background_clear">清除</string>
     <string name="custom_background_overlay_alpha">遮罩透明度</string>
     <string name="theme_preset_section">選擇主題</string>
-    <string name="theme_preset_create">新增主題</string>
+    <string name="theme_preset_create">新建</string>
     <string name="theme_preset_create_title">新增主題</string>
     <string name="theme_preset_name_hint">主題名稱</string>
     <string name="theme_preset_save">儲存</string>

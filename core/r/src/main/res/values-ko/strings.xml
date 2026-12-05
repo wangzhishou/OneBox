@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">지우기</string>
     <string name="custom_background_overlay_alpha">오버레이 투명도</string>
     <string name="theme_preset_section">테마 선택</string>
-    <string name="theme_preset_create">새 테마</string>
+    <string name="theme_preset_create">새로 만들기</string>
     <string name="theme_preset_create_title">새 테마</string>
     <string name="theme_preset_name_hint">테마 이름</string>
     <string name="theme_preset_save">저장</string>

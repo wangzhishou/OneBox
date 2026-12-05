@@ -1226,7 +1226,7 @@
     <string name="custom_background_clear">مسح</string>
     <string name="custom_background_overlay_alpha">عتامة الطبقة العلوية</string>
     <string name="theme_preset_section">اختر مظهرًا</string>
-    <string name="theme_preset_create">مظهر جديد</string>
+    <string name="theme_preset_create">جديد</string>
     <string name="theme_preset_create_title">مظهر جديد</string>
     <string name="theme_preset_name_hint">اسم المظهر</string>
     <string name="theme_preset_save">حفظ</string>

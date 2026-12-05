@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">Очистить</string>
     <string name="custom_background_overlay_alpha">Непрозрачность оверлея</string>
     <string name="theme_preset_section">Выберите тему</string>
-    <string name="theme_preset_create">Новая тема</string>
+    <string name="theme_preset_create">Новая</string>
     <string name="theme_preset_create_title">Новая тема</string>
     <string name="theme_preset_name_hint">Название темы</string>
     <string name="theme_preset_save">Сохранить</string>

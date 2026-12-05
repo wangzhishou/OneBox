@@ -1140,7 +1140,7 @@
     <string name="custom_background_clear">Bersihkan</string>
     <string name="custom_background_overlay_alpha">Opacity Overlay</string>
     <string name="theme_preset_section">Pilih Tema</string>
-    <string name="theme_preset_create">Tema Baru</string>
+    <string name="theme_preset_create">Baru</string>
     <string name="theme_preset_create_title">Tema Baru</string>
     <string name="theme_preset_name_hint">Nama tema</string>
     <string name="theme_preset_save">Simpan</string>

@@ -1285,7 +1285,7 @@
     <string name="custom_background_clear">Effacer</string>
     <string name="custom_background_overlay_alpha">Opacité du masque</string>
     <string name="theme_preset_section">Choisir un thème</string>
-    <string name="theme_preset_create">Nouveau thème</string>
+    <string name="theme_preset_create">Nouveau</string>
     <string name="theme_preset_create_title">Nouveau thème</string>
     <string name="theme_preset_name_hint">Nom du thème</string>
     <string name="theme_preset_save">Enregistrer</string>

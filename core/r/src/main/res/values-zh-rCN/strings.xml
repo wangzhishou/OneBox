@@ -1511,7 +1511,7 @@
 
     <!-- Theme Presets -->
     <string name="theme_preset_section">选择主题</string>
-    <string name="theme_preset_create">新建主题</string>
+    <string name="theme_preset_create">新建</string>
     <string name="theme_preset_create_title">新建主题</string>
     <string name="theme_preset_name_hint">主题名称</string>
     <string name="theme_preset_save">保存</string>

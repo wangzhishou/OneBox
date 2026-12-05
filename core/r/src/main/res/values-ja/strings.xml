@@ -1141,7 +1141,7 @@
     <string name="custom_background_clear">クリア</string>
     <string name="custom_background_overlay_alpha">オーバーレイの不透明度</string>
     <string name="theme_preset_section">テーマを選択</string>
-    <string name="theme_preset_create">新規テーマ</string>
+    <string name="theme_preset_create">新規</string>
     <string name="theme_preset_create_title">新規テーマ</string>
     <string name="theme_preset_name_hint">テーマ名</string>
     <string name="theme_preset_save">保存</string>
