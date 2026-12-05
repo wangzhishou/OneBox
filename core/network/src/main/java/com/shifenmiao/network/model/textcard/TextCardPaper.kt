@@ -20,38 +20,25 @@
 package com.shifenmiao.network.model.textcard
 
 import com.shifenmiao.model.StrapiImage
-import com.shifenmiao.model.common.Meta
-import com.shifenmiao.model.common.Pagination
 import kotlinx.serialization.Serializable
 
+/**
+ * 后台下发的图文卡片纸张背景(text-card-paper)。
+ *
+ * sort 约定:1–99 是 1.5.x 及更早版本的「举牌」背景,100 起才是新编辑器可用的整图信纸,
+ * 客户端据此过滤,避免旧版人物举牌图混进新信纸列表。
+ */
 @Serializable
-data class TextCardStationery(
+data class TextCardPaper(
+    val id: Int = 0,
     val documentId: String = "",
     val title: String = "",
-    val category: String = "",
-    val categoryLabel: String = "",
     val sort: Int = 0,
     val updatedAt: String = "",
     val image: StrapiImage? = null,
-    val contentInsets: TextCardContentInsets? = null,
-    val defaultTextColor: String? = null,
-    val isDark: Boolean = false,
-    val longImageMode: String = "paginate_only",
-    val sliceTopRatio: Float? = null,
-    val sliceBottomRatio: Float? = null,
-    val sliceMiddleMode: String = "tile",
 )
 
 @Serializable
-data class TextCardContentInsets(
-    val top: Float = 0.075f,
-    val bottom: Float = 0.075f,
-    val left: Float = 0.075f,
-    val right: Float = 0.075f,
-)
-
-@Serializable
-data class TextCardStationeryListResponse(
-    val data: List<TextCardStationery> = emptyList(),
-    val meta: Meta = Meta(pagination = Pagination(page = 1, pageSize = 50, pageCount = 0, total = 0)),
+data class TextCardPaperListResponse(
+    val data: List<TextCardPaper> = emptyList(),
 )

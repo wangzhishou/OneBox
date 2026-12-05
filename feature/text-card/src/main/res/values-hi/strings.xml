@@ -244,6 +244,7 @@
     <string name="textcard_canvas_follow_stationery">स्टेशनरी के अनुसार</string>
     <string name="textcard_canvas_follow_stationery_desc">चुनी गई स्टेशनरी का मूल आकार उपयोग करें</string>
     <string name="textcard_category_all">सभी</string>
+    <string name="textcard_category_papers">कागज़</string>
     <string name="textcard_basic_papers">मूल कागज़</string>
     <string name="textcard_gallery_image">गैलरी छवि</string>
     <string name="textcard_stationery_download_failed">स्टेशनरी डाउनलोड नहीं हो सकी। कनेक्शन जांचें और फिर प्रयास करें।</string>

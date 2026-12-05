@@ -244,6 +244,7 @@
     <string name="textcard_canvas_follow_stationery">Ikuti kertas</string>
     <string name="textcard_canvas_follow_stationery_desc">Gunakan ukuran asli kertas yang dipilih</string>
     <string name="textcard_category_all">Semua</string>
+    <string name="textcard_category_papers">Kertas</string>
     <string name="textcard_basic_papers">Kertas dasar</string>
     <string name="textcard_gallery_image">Gambar galeri</string>
     <string name="textcard_stationery_download_failed">Gagal mengunduh kertas. Periksa koneksi lalu coba lagi.</string>

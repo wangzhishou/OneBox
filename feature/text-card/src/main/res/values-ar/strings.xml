@@ -251,6 +251,7 @@
     <string name="textcard_canvas_follow_stationery">مطابقة القرطاسية</string>
     <string name="textcard_canvas_follow_stationery_desc">استخدام الحجم الأصلي للقرطاسية المحددة</string>
     <string name="textcard_category_all">الكل</string>
+    <string name="textcard_category_papers">ورق</string>
     <string name="textcard_basic_papers">أوراق أساسية</string>
     <string name="textcard_gallery_image">صورة من المعرض</string>
     <string name="textcard_stationery_download_failed">فشل تنزيل القرطاسية. تحقق من الاتصال وحاول مرة أخرى.</string>

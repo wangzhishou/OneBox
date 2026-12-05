@@ -245,6 +245,7 @@
     <string name="textcard_canvas_follow_stationery">Ajustar ao papel</string>
     <string name="textcard_canvas_follow_stationery_desc">Usar o tamanho original do papel selecionado</string>
     <string name="textcard_category_all">Todos</string>
+    <string name="textcard_category_papers">Papel</string>
     <string name="textcard_basic_papers">Papéis básicos</string>
     <string name="textcard_gallery_image">Imagem da galeria</string>
     <string name="textcard_stationery_download_failed">Não foi possível baixar o papel. Verifique a conexão e tente novamente.</string>

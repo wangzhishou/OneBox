@@ -244,6 +244,7 @@
     <string name="textcard_canvas_follow_stationery">Kâğıda uydur</string>
     <string name="textcard_canvas_follow_stationery_desc">Seçilen kâğıdın özgün boyutunu kullan</string>
     <string name="textcard_category_all">Tümü</string>
+    <string name="textcard_category_papers">Kâğıt</string>
     <string name="textcard_basic_papers">Temel kâğıtlar</string>
     <string name="textcard_gallery_image">Galeri görseli</string>
     <string name="textcard_stationery_download_failed">Kâğıt indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>

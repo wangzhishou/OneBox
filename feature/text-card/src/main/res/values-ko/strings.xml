@@ -244,6 +244,7 @@
     <string name="textcard_canvas_follow_stationery">용지에 맞춤</string>
     <string name="textcard_canvas_follow_stationery_desc">선택한 용지의 원래 크기 사용</string>
     <string name="textcard_category_all">전체</string>
+    <string name="textcard_category_papers">종이</string>
     <string name="textcard_basic_papers">기본 용지</string>
     <string name="textcard_gallery_image">갤러리 이미지</string>
     <string name="textcard_stationery_download_failed">용지를 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>

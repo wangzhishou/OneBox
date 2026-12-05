@@ -244,6 +244,7 @@
     <string name="textcard_canvas_follow_stationery">用紙に合わせる</string>
     <string name="textcard_canvas_follow_stationery_desc">選択した用紙の元のサイズを使用</string>
     <string name="textcard_category_all">すべて</string>
+    <string name="textcard_category_papers">用紙</string>
     <string name="textcard_basic_papers">基本用紙</string>
     <string name="textcard_gallery_image">ギャラリー画像</string>
     <string name="textcard_stationery_download_failed">用紙をダウンロードできませんでした。接続を確認して再試行してください。</string>

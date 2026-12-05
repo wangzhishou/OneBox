@@ -22,7 +22,7 @@ package com.wanbaohe.textcard.data.paper
 import android.util.AtomicFile
 import com.shifenmiao.network.NetworkBuilder
 import com.shifenmiao.network.api.ApiService
-import com.shifenmiao.network.model.textcard.TextCardStationery
+import com.shifenmiao.network.model.textcard.TextCardPaper
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.logger.makeLog
 import com.wanbaohe.core.storage.AppStorageRegistry
@@ -31,8 +31,6 @@ import com.wanbaohe.textcard.domain.TextCardPaperRepository
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.LongImageMode
-import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
-import com.wanbaohe.textcard.domain.model.NineSliceSpec
 import com.wanbaohe.textcard.domain.model.StationeryPaper
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -120,24 +118,16 @@ internal class StationeryRepository @Inject constructor(
         }
 
     private suspend fun fetchAllPages(): List<StationeryPaper> {
-        val result = mutableListOf<StationeryPaper>()
-        var page = 1
-        do {
-            val response = apiService.fetchTextCardStationery(page = page)
-            if (!response.isSuccessful) throw IOException("Stationery request failed: ${response.code()}")
-            val body = response.body() ?: throw IOException("Stationery response is empty")
-            result += body.data.mapNotNull(::toDomainPaper)
-            val pagination = body.meta.pagination
-            if (pagination.page != page) {
-                throw IOException("Stationery response page mismatch: expected $page, got ${pagination.page}")
-            }
-            if (pagination.pageCount <= page) break
-            page++
-        } while (true)
-        return result.distinctBy { it.documentId }
+        val response = apiService.fetchTextCardPapers()
+        if (!response.isSuccessful) throw IOException("Stationery request failed: ${response.code()}")
+        val body = response.body() ?: throw IOException("Stationery response is empty")
+        return body.data
+            .filter { it.sort >= StationerySortBase }
+            .mapNotNull(::toDomainPaper)
+            .distinctBy { it.documentId }
     }
 
-    private fun toDomainPaper(dto: TextCardStationery): StationeryPaper? {
+    private fun toDomainPaper(dto: TextCardPaper): StationeryPaper? {
         val image = dto.image ?: return null
         val width = image.width?.takeIf { it in 1..4096 } ?: return null
         val height = image.height?.takeIf { it in 1..16384 } ?: return null
@@ -147,47 +137,23 @@ internal class StationeryRepository @Inject constructor(
                 ?: image.formats?.thumbnail?.url?.takeIf(String::isNotBlank)
                 ?: image.url
         ) ?: imageUrl
-        if (dto.documentId.isBlank() || dto.title.isBlank()) return null
-        val insets = dto.contentInsets?.let {
-            ContentInsets(
-                top = it.top.validInset(),
-                bottom = it.bottom.validInset(),
-                left = it.left.validInset(),
-                right = it.right.validInset(),
-            )
-        } ?: ContentInsets.Default
-        val parsedNineSlice = NineSliceSpec.fromRatios(
-            topRatio = dto.sliceTopRatio,
-            bottomRatio = dto.sliceBottomRatio,
-            middleMode = when (dto.sliceMiddleMode.lowercase()) {
-                "stretch" -> NineSliceMiddleMode.Stretch
-                else -> NineSliceMiddleMode.Tile
-            },
-        )
-        val longImageMode = when (dto.longImageMode) {
-            "tile" -> LongImageMode.Tile
-            "nine_slice" -> if (parsedNineSlice != null) {
-                LongImageMode.NineSlice
-            } else {
-                LongImageMode.PaginateOnly
-            }
-            else -> LongImageMode.PaginateOnly
-        }
+        val title = dto.title.trim()
+        if (title.isBlank()) return null
+        val documentId = dto.documentId.ifBlank { "paper-${dto.id}" }
         return StationeryPaper(
-            documentId = dto.documentId,
-            title = dto.title,
-            category = dto.category.ifBlank { "uncategorized" },
-            categoryLabel = dto.categoryLabel.ifBlank { dto.category },
+            documentId = documentId,
+            title = title,
+            category = StationeryCategory,
+            categoryLabel = "",
             width = width,
             height = height,
             thumbnailUrl = thumbnailUrl,
             imageUrl = imageUrl,
             updatedAt = dto.updatedAt,
-            insets = insets,
-            defaultTextColor = parseTextColor(dto.defaultTextColor, dto.isDark),
-            isDark = dto.isDark,
-            longImageMode = longImageMode,
-            nineSlice = if (longImageMode == LongImageMode.NineSlice) parsedNineSlice else null,
+            insets = ContentInsets.Default,
+            defaultTextColor = DefaultTextColor,
+            isDark = false,
+            longImageMode = LongImageMode.PaginateOnly,
         )
     }
 
@@ -256,22 +222,22 @@ internal class StationeryRepository @Inject constructor(
         return base + if (url.startsWith("/")) url else "/$url"
     }
 
-    private fun parseTextColor(value: String?, isDark: Boolean): Long {
-        val parsed = value?.removePrefix("#")
-            ?.takeIf { it.matches(Regex("[0-9a-fA-F]{6}")) }
-            ?.let { runCatching { it.toLong(16) or 0xFF000000L }.getOrNull() }
-        return parsed ?: if (isDark) 0xFFF5F5F5 else 0xFF1F1F1F
-    }
-
-    private fun Float.validInset(): Float = takeIf { it.isFinite() }
-        ?.coerceIn(0.03f, 0.35f) ?: ContentInsets.DefaultRatio
-
     private fun String.sha256(): String = MessageDigest.getInstance("SHA-256")
         .digest(toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     private companion object {
         const val ManifestName = "stationery_manifest.json"
+
+        /** 1.5.x 及更早版本的「举牌」背景 sort 为 1–99,新编辑器信纸从 100 起。 */
+        const val StationerySortBase = 100
+
+        /** 新信纸都是浅色纸面,统一用深灰正文色。 */
+        const val DefaultTextColor = 0xFF1F1F1F
+
+        /** text-card-paper 没有分类字段,新编辑器统一归到「纸张」分类。 */
+        const val StationeryCategory = "paper"
+
         val unsafeIdChars = Regex("[^A-Za-z0-9_-]")
     }
 }

@@ -242,6 +242,7 @@
     <string name="textcard_canvas_follow_stationery">Follow stationery</string>
     <string name="textcard_canvas_follow_stationery_desc">Use the selected stationery’s original size</string>
     <string name="textcard_category_all">All</string>
+    <string name="textcard_category_papers">Paper</string>
     <string name="textcard_basic_papers">Basic papers</string>
     <string name="textcard_gallery_image">Gallery image</string>
     <string name="textcard_stationery_download_failed">Stationery download failed. Check your connection and try again.</string>

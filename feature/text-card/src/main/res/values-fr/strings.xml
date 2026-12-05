@@ -247,6 +247,7 @@
     <string name="textcard_canvas_follow_stationery">Suivre le papier</string>
     <string name="textcard_canvas_follow_stationery_desc">Utiliser la taille d’origine du papier sélectionné</string>
     <string name="textcard_category_all">Tous</string>
+    <string name="textcard_category_papers">Papier</string>
     <string name="textcard_basic_papers">Papiers de base</string>
     <string name="textcard_gallery_image">Image de la galerie</string>
     <string name="textcard_stationery_download_failed">Échec du téléchargement du papier. Vérifiez la connexion et réessayez.</string>
