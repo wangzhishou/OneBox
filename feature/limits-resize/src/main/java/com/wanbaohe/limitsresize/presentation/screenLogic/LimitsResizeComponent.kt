@@ -88,8 +88,9 @@ class LimitsResizeComponent @AssistedInject internal constructor(
     private val _originalSize: MutableState<IntegerSize?> = mutableStateOf(null)
     val originalSize by _originalSize
 
-    private val _canSave: MutableState<Boolean> = mutableStateOf(false)
-    val canSave by _canSave
+    // 直接从当前位图与尺寸派生，避免图片加载/切换缩放模式后状态滞留。
+    val canSave: Boolean
+        get() = bitmap != null && (imageInfo.width != 0 || imageInfo.height != 0)
 
     private val _uris: MutableState<List<Uri>?> = mutableStateOf(null)
     val uris by _uris
@@ -264,22 +265,14 @@ class LimitsResizeComponent @AssistedInject internal constructor(
     }
 
 
-    private fun updateCanSave() {
-        _canSave.update {
-            _bitmap.value != null && (_imageInfo.value.height != 0 || _imageInfo.value.width != 0)
-        }
-
-        registerChanges()
-    }
-
     fun updateWidth(i: Int) {
         _imageInfo.value = _imageInfo.value.copy(width = i)
-        updateCanSave()
+        registerChanges()
     }
 
     fun updateHeight(i: Int) {
         _imageInfo.value = _imageInfo.value.copy(height = i)
-        updateCanSave()
+        registerChanges()
     }
 
     fun shareBitmaps(onComplete: () -> Unit) {
