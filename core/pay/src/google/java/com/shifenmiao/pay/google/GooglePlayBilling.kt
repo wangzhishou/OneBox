@@ -21,6 +21,7 @@ package com.shifenmiao.pay.google
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.util.Log
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -144,10 +145,14 @@ class GooglePlayBilling : PaymentMethod<PrePayResponse>, PurchasesUpdatedListene
         val list = result.productDetailsList.orEmpty()
         list.forEach { productDetailsCache[it.productId] = it }
         return list.map {
+            val formattedPrice = it.oneTimePurchaseOfferDetailsList
+                ?.firstOrNull()
+                ?.formattedPrice
+                ?: it.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty()
             PlayProductInfo(
                 productId = it.productId,
                 name = it.name,
-                formattedPrice = it.oneTimePurchaseOfferDetails?.formattedPrice.orEmpty(),
+                formattedPrice = formattedPrice,
             )
         }
     }
@@ -206,14 +211,20 @@ class GooglePlayBilling : PaymentMethod<PrePayResponse>, PurchasesUpdatedListene
             onPayFailure(AppContext.getString(R.string.google_pay_product_unavailable))
             return
         }
+        // Billing Library 8.0+ / 9.x 对带 Purchase Option 的一次性商品需传 offerToken
+        val offerToken = productDetails.oneTimePurchaseOfferDetailsList
+            ?.firstOrNull()
+            ?.offerToken
+            ?.takeIf { it.isNotBlank() }
+            ?: productDetails.oneTimePurchaseOfferDetails
+                ?.offerToken
+                ?.takeIf { it.isNotBlank() }
+        val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(productDetails)
+            .apply { if (offerToken != null) setOfferToken(offerToken) }
+            .build()
         val params = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(productDetails)
-                        .build()
-                )
-            )
+            .setProductDetailsParamsList(listOf(productDetailsParams))
             .build()
         val result = billingClient.launchBillingFlow(activity, params)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
@@ -236,12 +247,18 @@ class GooglePlayBilling : PaymentMethod<PrePayResponse>, PurchasesUpdatedListene
 
     override fun pay(context: Context, payPrice: PayPrice, prePayResult: PrePayResponse) {
         val order = prePayResult as? GooglePlayOrder
-        val activity = context as? Activity
+        val activity = context.findActivity()
         if (order == null || activity == null) {
             onPayFailure(AppContext.getString(R.string.pay_error))
             return
         }
         launchPlayPurchase(activity, order.productId)
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext?.findActivity()
+        else -> null
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
