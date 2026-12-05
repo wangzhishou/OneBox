@@ -3,6 +3,7 @@ package com.wanbaohe.pinball.component
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.common.utils.BaseUtils
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.tencent.mmkv.MMKV
 import com.wanbaohe.core.ui.review.ReviewPromptHost
@@ -35,6 +36,7 @@ class PinballComponent @AssistedInject internal constructor(
             clearedLevelsMask = mkv.decodeInt(KEY_CLEARED_LEVELS_MASK, 0) and PINBALL_ALL_LEVELS_MASK,
             totalLevelClears = mkv.decodeInt(KEY_TOTAL_LEVEL_CLEARS, 0),
             fullClearCount = mkv.decodeInt(KEY_FULL_CLEAR_COUNT, 0),
+            fullClearRewardPoints = resolveRewardPoints(),
         )
     )
     val uiState = _uiState.asStateFlow()
@@ -47,6 +49,7 @@ class PinballComponent @AssistedInject internal constructor(
         val phase = PinballPhase.entries.getOrElse(snapshot.integers[4]) { PinballPhase.Ready }
         val score = snapshot.integers[0]
         val level = snapshot.integers[5].coerceIn(1, PINBALL_MAX_LEVEL)
+        val rewardPoints = resolveRewardPoints()
 
         val previous = _uiState.value
         val updated = _uiState.updateAndGet { current ->
@@ -68,7 +71,7 @@ class PinballComponent @AssistedInject internal constructor(
                 if (clearedMask == PINBALL_ALL_LEVELS_MASK) {
                     fullClears += 1
                     clearedMask = 0
-                    earnedFullReward = true
+                    earnedFullReward = rewardPoints > 0
                 }
             }
 
@@ -88,6 +91,7 @@ class PinballComponent @AssistedInject internal constructor(
                 clearedLevelsMask = clearedMask,
                 totalLevelClears = totalClears,
                 fullClearCount = fullClears,
+                fullClearRewardPoints = rewardPoints,
                 justEarnedFullClearReward = earnedFullReward,
             )
             if (next == current) current else next
@@ -104,18 +108,24 @@ class PinballComponent @AssistedInject internal constructor(
         }
         if (updated.fullClearCount != previous.fullClearCount) {
             mkv.encode(KEY_FULL_CLEAR_COUNT, updated.fullClearCount)
-            onFullClearReward()
+            onFullClearReward(rewardPoints)
         }
     }
 
-    private fun onFullClearReward() {
-        BaseUtils.rewardPoints(
-            points = PINBALL_FULL_CLEAR_REWARD_POINTS,
-            desc = "通关解压弹球全部8关奖励",
-            source = "pinball_game",
-            bizId = "pinball_full_clear_${System.currentTimeMillis()}",
-            showToast = true,
-        )
+    private fun resolveRewardPoints(): Int =
+        RemoteConfigStorage.getRemoteConfig().boardGameWinRewardPoints
+            ?: PINBALL_DEFAULT_FULL_CLEAR_REWARD_POINTS
+
+    private fun onFullClearReward(points: Int) {
+        if (points > 0) {
+            BaseUtils.rewardPoints(
+                points = points,
+                desc = "通关解压弹球全部8关奖励",
+                source = "pinball_game",
+                bizId = "pinball_full_clear_${System.currentTimeMillis()}",
+                showToast = true,
+            )
+        }
         ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
     }
 

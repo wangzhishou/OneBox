@@ -2,7 +2,7 @@ package com.wanbaohe.pinball.component
 
 const val PINBALL_MAX_LEVEL = 8
 const val PINBALL_ALL_LEVELS_MASK = (1 shl PINBALL_MAX_LEVEL) - 1
-const val PINBALL_FULL_CLEAR_REWARD_POINTS = 500
+const val PINBALL_DEFAULT_FULL_CLEAR_REWARD_POINTS = 100
 
 enum class PinballPhase {
     Ready,
@@ -28,6 +28,7 @@ data class PinballUiState(
     val clearedLevelsMask: Int = 0,
     val totalLevelClears: Int = 0,
     val fullClearCount: Int = 0,
+    val fullClearRewardPoints: Int = PINBALL_DEFAULT_FULL_CLEAR_REWARD_POINTS,
     val justEarnedFullClearReward: Boolean = false,
 ) {
     val isLiveCanvasInteractive: Boolean

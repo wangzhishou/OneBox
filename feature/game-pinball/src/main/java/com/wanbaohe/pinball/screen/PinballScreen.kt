@@ -70,7 +70,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.engine.android.surface.GameSurface
 import com.wanbaohe.pinball.R
-import com.wanbaohe.pinball.component.PINBALL_FULL_CLEAR_REWARD_POINTS
 import com.wanbaohe.pinball.component.PINBALL_MAX_LEVEL
 import com.wanbaohe.pinball.component.PinballComponent
 import com.wanbaohe.pinball.component.PinballPhase
@@ -446,16 +445,18 @@ private fun LevelSelector(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Text(
-            text = stringResource(
-                R.string.pinball_full_clear_reward_hint,
-                PINBALL_MAX_LEVEL,
-                PINBALL_FULL_CLEAR_REWARD_POINTS,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center,
-        )
+        if (state.fullClearRewardPoints > 0) {
+            Text(
+                text = stringResource(
+                    R.string.pinball_full_clear_reward_hint,
+                    PINBALL_MAX_LEVEL,
+                    state.fullClearRewardPoints,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
         LevelRows.forEach { levels ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -624,7 +625,7 @@ private fun GameOverlay(
         PinballPhase.LevelComplete -> when {
             state.justEarnedFullClearReward -> stringResource(
                 R.string.pinball_all_levels_reward_description,
-                PINBALL_FULL_CLEAR_REWARD_POINTS,
+                state.fullClearRewardPoints,
             )
             isFinalLevelComplete -> stringResource(R.string.pinball_final_level_complete_description)
             else -> stringResource(R.string.pinball_level_complete_description)
