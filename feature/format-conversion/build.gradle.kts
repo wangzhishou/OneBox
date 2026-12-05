@@ -30,8 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.format_conversion"
+android.namespace = "com.wanbaohe.formatconversion"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(projects.feature.compare)
 }

@@ -22,4 +22,8 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.audio_cover_extractor"
+android.namespace = "com.wanbaohe.audiocoverextractor"
+
+dependencies {
+    implementation(projects.feature.common)
+}

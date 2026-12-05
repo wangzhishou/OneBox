@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.palette_tools"
+android.namespace = "com.wanbaohe.palettetools"
 
 dependencies {
     implementation(projects.feature.common)

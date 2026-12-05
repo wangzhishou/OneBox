@@ -22,4 +22,8 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.edit_exif"
+android.namespace = "com.wanbaohe.editexif"
+
+dependencies {
+    implementation(projects.feature.common)
+}

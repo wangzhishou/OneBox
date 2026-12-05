@@ -22,4 +22,8 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.base64_tools"
+android.namespace = "com.wanbaohe.base64tools"
+
+dependencies {
+    implementation(projects.feature.common)
+}
