@@ -200,6 +200,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBusiness
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerCabinet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSend
@@ -278,6 +279,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTv
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnfoldLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnfoldMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerified
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideocam
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVideocamOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewCompact
@@ -1234,6 +1236,7 @@ object IconRegistry {
         "Movie" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie },
         // 音乐播放器条目图标（媒体播放模块 AudioPlayer 页面）
         "MusicNote" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote },
+        "MusicLibrary" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicLibrary },
         "Inbox" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInbox },
         "Translate" to { com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language },
         "TravelExplore" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTravelExplore },
@@ -1284,6 +1287,7 @@ object IconRegistry {
         "SkipNext" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSkipNext },
         "SkipPrevious" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSkipPrevious },
         "Stop" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop },
+        "VideoLibrary" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVideoLibrary },
         "Videocam" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVideocam },
         "VideocamOff" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVideocamOff },
         // Places
