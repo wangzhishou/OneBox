@@ -44,6 +44,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 
 @Composable
 internal fun PageLayout(
@@ -97,7 +98,7 @@ internal fun PageLayout(
             if (isRecommended) {
                 GlassBadge(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    contentColor = tintedGlassContentColor(MaterialTheme.colorScheme.primaryContainer),
                     style = GlassStyle.Medium,
                     borderWidth = 0.dp,
                     modifier = Modifier

@@ -108,11 +108,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
@@ -354,11 +356,14 @@ fun ColumnScope.BuyCoffeeBody(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    val freeBadgeContainer = TonalCardPaletteDefaults.tonedContainer(
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    )
                     PointsSectionHeader(
                         title = stringResource(id = R.string.points_free_section_title),
                         badgeText = stringResource(id = R.string.points_free_badge),
-                        badgeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        badgeContainerColor = freeBadgeContainer,
+                        badgeContentColor = tintedGlassContentColor(freeBadgeContainer),
                         modifier = Modifier.padding(horizontal = AppTheme.dimens.paddingNormal),
                     )
                     LazyRow(
@@ -409,7 +414,7 @@ fun ColumnScope.BuyCoffeeBody(
                         title = stringResource(id = R.string.donate_earn_points),
                         badgeText = stringResource(id = R.string.points_paid_badge),
                         badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        badgeContentColor = tintedGlassContentColor(MaterialTheme.colorScheme.primaryContainer),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = AppTheme.dimens.paddingNormal),
@@ -705,6 +710,10 @@ private fun FreePathCard(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        val accentContainer = TonalCardPaletteDefaults.tonedContainer(
+            MaterialTheme.colorScheme.tertiaryContainer
+        )
+        val accentContent = tintedGlassContentColor(accentContainer)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -712,12 +721,12 @@ private fun FreePathCard(
         ) {
             OneBoxLeadingIconBadge(
                 icon = icon,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                containerColor = accentContainer,
+                iconTint = accentContent,
             )
             GlassBadge(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                containerColor = accentContainer,
+                contentColor = accentContent,
                 style = GlassStyle.Thin,
                 borderWidth = 0.dp,
             ) {
@@ -776,7 +785,7 @@ private fun FossExternalDonateSection(
             title = stringResource(id = R.string.donate_earn_points),
             badgeText = stringResource(id = R.string.foss_donate_external_badge),
             badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            badgeContentColor = tintedGlassContentColor(MaterialTheme.colorScheme.primaryContainer),
             modifier = Modifier.fillMaxWidth(),
         )
         if (isLogin && vipLevel < vipLevelList.last().level) {
