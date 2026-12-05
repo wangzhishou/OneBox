@@ -256,7 +256,7 @@ private fun BlessingGridCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .background(palette.container)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(12.dp),
             ) {
                 BlessingArtworkThumbnail(
