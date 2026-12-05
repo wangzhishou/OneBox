@@ -2311,4 +2311,6 @@
     <string name="invite_earn_entry">Freunde einladen</string>
     <string name="invite_earn_subtitle">Einladungscode teilen oder eingeben für Bonuspunkte</string>
     <string name="points_reward_invite_tag">Bonus</string>
+    <string name="media_picker_partial_access_hint">Eingeschränkter Zugriff auf ausgewählte Fotos</string>
+    <string name="media_picker_manage_access">Mehr auswählen</string>
 </resources>

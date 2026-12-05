@@ -2345,4 +2345,6 @@
     <string name="invite_earn_entry">Пригласить друзей</string>
     <string name="invite_earn_subtitle">Поделитесь или введите код для получения баллов</string>
     <string name="points_reward_invite_tag">Бонус</string>
+    <string name="media_picker_partial_access_hint">Ограниченный доступ к выбранным фото</string>
+    <string name="media_picker_manage_access">Выбрать ещё</string>
 </resources>

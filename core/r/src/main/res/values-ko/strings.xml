@@ -2300,4 +2300,6 @@
     <string name="invite_earn_entry">친구 초대</string>
     <string name="invite_earn_subtitle">초대 코드 공유 또는 입력 시 무료 포인트 지급</string>
     <string name="points_reward_invite_tag">보너스</string>
+    <string name="media_picker_partial_access_hint">선택한 사진에만 접근 가능</string>
+    <string name="media_picker_manage_access">더 선택</string>
 </resources>

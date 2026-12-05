@@ -76,6 +76,7 @@ import com.wanbaohe.core.ui.utils.helper.image_vector.toImageBitmap
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.permission.PermissionStatus
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.hasMediaImagesAccess
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.markPermissionRequested
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.hasPermissionAllowed
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.setPermissionsAllowed
@@ -209,6 +210,13 @@ object ContextUtils {
     }
 
     fun Activity.requestStoragePermission(success: () -> Unit = {}, onFailed: () -> Unit = {}) {
+        // Android 14+ 用户选择"仅允许访问选定照片"时，READ_MEDIA_IMAGES 为 DENIED 而
+        // READ_MEDIA_VISUAL_USER_SELECTED 为 GRANTED；此时已有权限直接放行进入内置选图器，
+        // 避免每次选图都重复弹出系统的"管理可访问照片"弹窗。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && hasMediaImagesAccess()) {
+            success()
+            return
+        }
         val permissions = mutableListOf<String>()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -219,6 +227,9 @@ object ContextUtils {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            permissions.add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
         }
         requestPermissions(
             permissions = permissions.toTypedArray(),

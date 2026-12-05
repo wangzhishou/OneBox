@@ -25,11 +25,13 @@
 
 package com.wanbaohe.core.ui.utils.permission
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -105,6 +107,35 @@ object PermissionUtils {
             permission
         ) == PackageManager.PERMISSION_GRANTED
     }
+
+    /**
+     * 是否已获得图片读取权限：
+     * - Android 14+ (API 34+)：完整相册权限 [Manifest.permission.READ_MEDIA_IMAGES]
+     *   或部分相册权限 [Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED] 任一已授予即放行；
+     * - Android 13 (API 33)：需要 [Manifest.permission.READ_MEDIA_IMAGES]；
+     * - Android 12 及以下：需要 [Manifest.permission.READ_EXTERNAL_STORAGE]。
+     */
+    fun Context.hasMediaImagesAccess(): Boolean = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> {
+            hasPermissionAllowed(Manifest.permission.READ_MEDIA_IMAGES) ||
+                hasPermissionAllowed(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        }
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+            hasPermissionAllowed(Manifest.permission.READ_MEDIA_IMAGES)
+        }
+        else -> {
+            hasPermissionAllowed(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    /**
+     * Android 14+ 是否处于“仅允许访问部分照片”状态：
+     * 未授予完整 [Manifest.permission.READ_MEDIA_IMAGES]，但已授予 [Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED]。
+     */
+    fun Context.isPartialMediaImagesAccess(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            !hasPermissionAllowed(Manifest.permission.READ_MEDIA_IMAGES) &&
+            hasPermissionAllowed(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
 
     fun Context.setPermissionsAllowed(permissions: List<String>) {
         permissions.forEach { permission ->

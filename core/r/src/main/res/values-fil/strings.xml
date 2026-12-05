@@ -2311,4 +2311,6 @@
     <string name="invite_earn_entry">Mag-imbita ng kaibigan</string>
     <string name="invite_earn_subtitle">Ibahagi o ilagay ang invite code para sa bonus na puntos</string>
     <string name="points_reward_invite_tag">Bonus pts</string>
+    <string name="media_picker_partial_access_hint">Limitadong access sa mga napiling larawan</string>
+    <string name="media_picker_manage_access">Pumili ng higit pa</string>
 </resources>

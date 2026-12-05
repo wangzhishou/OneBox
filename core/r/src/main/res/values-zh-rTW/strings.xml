@@ -2303,4 +2303,6 @@
     <string name="invite_earn_entry">邀請好友賺積分</string>
     <string name="invite_earn_subtitle">分享或填寫邀請碼，雙方免費領積分</string>
     <string name="points_reward_invite_tag">送積分</string>
+    <string name="media_picker_partial_access_hint">僅可存取已選照片</string>
+    <string name="media_picker_manage_access">選擇更多</string>
 </resources>

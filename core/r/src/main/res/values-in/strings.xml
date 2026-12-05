@@ -2300,4 +2300,6 @@
     <string name="invite_earn_entry">Undang teman</string>
     <string name="invite_earn_subtitle">Bagikan atau masukkan kode undangan untuk poin gratis</string>
     <string name="points_reward_invite_tag">Bonus poin</string>
+    <string name="media_picker_partial_access_hint">Akses terbatas ke foto yang dipilih</string>
+    <string name="media_picker_manage_access">Pilih lainnya</string>
 </resources>

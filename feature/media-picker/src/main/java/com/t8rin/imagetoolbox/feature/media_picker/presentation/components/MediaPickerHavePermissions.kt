@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -81,6 +82,8 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
@@ -99,7 +102,9 @@ internal fun MediaPickerHavePermissions(
     component: MediaPickerComponent,
     allowedMedia: AllowedMedia,
     allowMultiple: Boolean,
-    onPicked: (List<Uri>) -> Unit
+    onPicked: (List<Uri>) -> Unit,
+    isPartialAccess: Boolean = false,
+    onManagePartialAccess: () -> Unit = {},
 ) {
     var selectedAlbumIndex by rememberSaveable { mutableLongStateOf(-1) }
 
@@ -109,6 +114,45 @@ internal fun MediaPickerHavePermissions(
     }
 
     Column {
+        AnimatedVisibility(visible = isPartialAccess) {
+            GlassSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                style = GlassStyle.Regular,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
+                shape = ShapeDefaults.large,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(com.shifenmiao.core.R.string.media_picker_partial_access_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    GlassTonalButton(
+                        onClick = onManagePartialAccess,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = GlassStyle.Medium,
+                        borderWidth = 0.dp,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = stringResource(com.shifenmiao.core.R.string.media_picker_manage_access),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+        }
         AnimatedVisibility(
             visible = albumsState.albums.size > 1
         ) {

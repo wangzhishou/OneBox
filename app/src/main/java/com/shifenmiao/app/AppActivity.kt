@@ -19,6 +19,7 @@
 
 package com.shifenmiao.app
 
+import android.Manifest
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -52,6 +53,7 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.wanbaohe.core.ui.utils.ComposeActivity
 import com.wanbaohe.core.ui.utils.helper.ContextUtils
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.hasPermissionAllowed
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -357,7 +359,20 @@ class AppActivity : ComposeActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == component.appComponent.getRequestPermissionCode()) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+            // Android 14+ 部分相册授权：仅当本次请求显式包含 READ_MEDIA_VISUAL_USER_SELECTED
+            // 且该权限已授予时，才允许同批的 READ_MEDIA_IMAGES / READ_MEDIA_VIDEO 视为满足；
+            // 同批其他权限（如 READ_MEDIA_AUDIO、POST_NOTIFICATIONS、ACCESS_MEDIA_LOCATION 等）
+            // 仍必须逐一为 GRANTED，避免吞掉其他权限的拒绝结果。
+            val partialVisualMediaGranted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                permissions.contains(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) &&
+                hasPermissionAllowed(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            val allSatisfied = permissions.isNotEmpty() &&
+                permissions.size == grantResults.size &&
+                permissions.indices.all { index ->
+                    grantResults[index] == PackageManager.PERMISSION_GRANTED ||
+                        (partialVisualMediaGranted && isCoveredByPartialVisualMedia(permissions[index]))
+                }
+            if (allSatisfied) {
                 component.appComponent.requestPermissionSuccess()
             } else if (grantResults.any { it == PackageManager.PERMISSION_DENIED }) {
                 // 系统还愿意再弹框时引导"去设置手动授权"是误导, 那是永久拒绝(勾了不再询问)才该说的话
@@ -375,6 +390,10 @@ class AppActivity : ComposeActivity() {
             }
         }
     }
+
+    private fun isCoveredByPartialVisualMedia(permission: String): Boolean =
+        permission == Manifest.permission.READ_MEDIA_IMAGES ||
+            permission == Manifest.permission.READ_MEDIA_VIDEO
 
     private companion object {
         const val PIP_TOGGLE_REQUEST_CODE = 0x50495041

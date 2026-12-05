@@ -2373,4 +2373,6 @@
     <string name="invite_earn_entry">دعوة الأصدقاء</string>
     <string name="invite_earn_subtitle">شارك رمز الدعوة أو أدخله للحصول على نقاط مجانية</string>
     <string name="points_reward_invite_tag">نقاط مجانية</string>
+    <string name="media_picker_partial_access_hint">وصول محدود إلى الصور المحددة</string>
+    <string name="media_picker_manage_access">تحديد المزيد</string>
 </resources>

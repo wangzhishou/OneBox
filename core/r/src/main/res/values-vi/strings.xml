@@ -2298,4 +2298,6 @@
     <string name="invite_earn_entry">Mời bạn bè</string>
     <string name="invite_earn_subtitle">Chia sẻ hoặc nhập mã mời để nhận điểm thưởng</string>
     <string name="points_reward_invite_tag">Thưởng điểm</string>
+    <string name="media_picker_partial_access_hint">Quyền truy cập giới hạn vào ảnh đã chọn</string>
+    <string name="media_picker_manage_access">Chọn thêm</string>
 </resources>

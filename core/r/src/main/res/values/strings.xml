@@ -2504,4 +2504,6 @@
     <string name="invite_earn_entry">Invite friends</string>
     <string name="invite_earn_subtitle">Share or enter an invite code for bonus points</string>
     <string name="points_reward_invite_tag">Bonus pts</string>
+    <string name="media_picker_partial_access_hint">Limited access to selected photos</string>
+    <string name="media_picker_manage_access">Select more</string>
 </resources>

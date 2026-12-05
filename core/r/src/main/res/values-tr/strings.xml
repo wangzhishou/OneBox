@@ -2311,4 +2311,6 @@
     <string name="invite_earn_entry">Arkadaş davet et</string>
     <string name="invite_earn_subtitle">Bonus puan için davet kodunu paylaş veya gir</string>
     <string name="points_reward_invite_tag">Bonus</string>
+    <string name="media_picker_partial_access_hint">Seçilen fotoğraflara sınırlı erişim</string>
+    <string name="media_picker_manage_access">Daha fazla seç</string>
 </resources>

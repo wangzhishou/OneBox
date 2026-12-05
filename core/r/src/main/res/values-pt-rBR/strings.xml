@@ -2311,4 +2311,6 @@
     <string name="invite_earn_entry">Convidar amigos</string>
     <string name="invite_earn_subtitle">Compartilhe ou insira um código para ganhar pontos</string>
     <string name="points_reward_invite_tag">Bônus</string>
+    <string name="media_picker_partial_access_hint">Acesso limitado às fotos selecionadas</string>
+    <string name="media_picker_manage_access">Selecionar mais</string>
 </resources>

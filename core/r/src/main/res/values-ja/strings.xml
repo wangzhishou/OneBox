@@ -2304,4 +2304,6 @@
     <string name="invite_earn_entry">友達を招待</string>
     <string name="invite_earn_subtitle">招待コードの共有・入力で無料ポイント獲得</string>
     <string name="points_reward_invite_tag">ボーナス</string>
+    <string name="media_picker_partial_access_hint">選択した写真のみアクセス可能</string>
+    <string name="media_picker_manage_access">さらに選択</string>
 </resources>

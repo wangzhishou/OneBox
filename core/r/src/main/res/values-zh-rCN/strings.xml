@@ -2470,4 +2470,6 @@
     <string name="invite_earn_entry">邀请好友赚积分</string>
     <string name="invite_earn_subtitle">分享或填写邀请码，双方免费领积分</string>
     <string name="points_reward_invite_tag">送积分</string>
+    <string name="media_picker_partial_access_hint">仅可访问已选照片</string>
+    <string name="media_picker_manage_access">选择更多</string>
 </resources>
