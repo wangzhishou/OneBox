@@ -40,18 +40,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,18 +82,13 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurLinear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.wanbaohe.core.ui.utils.state.derivedValueOf
-import com.wanbaohe.core.ui.widget.buttons.SupportingButton
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButtonGroup
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.saver.ColorSaver
-import com.wanbaohe.core.ui.widget.text.TitleItem
 import kotlin.math.roundToInt
 
 private enum class ResizeSubPanelMode {
@@ -116,9 +109,7 @@ fun ResizeTypeSelector(
     enabled: Boolean,
     value: ResizeType,
     onValueChange: (ResizeType) -> Unit,
-    showHeader: Boolean = true,
 ) {
-    var isSheetVisible by rememberSaveable { mutableStateOf(false) }
     var canvasColor by rememberSaveable(stateSaver = ColorSaver) {
         mutableStateOf(
             when (value) {
@@ -225,72 +216,44 @@ fun ResizeTypeSelector(
         ResizeType.Explicit -> ResizeSubPanelMode.None
     }
 
-    val containerModifier = if (showHeader) {
-        modifier
-            .fillMaxWidth()
-            .container(shape = ShapeDefaults.extraLarge)
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-    } else {
-        modifier.fillMaxWidth()
-    }
-
     Column(
-        modifier = containerModifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (showHeader) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.resize_type),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                SupportingButton(
-                    onClick = { isSheetVisible = true },
-                )
-            }
-        }
-
-        Row(
+        EnhancedButtonGroup(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            EnhancedButtonGroup(
-                modifier = Modifier.weight(1f),
-                enabled = enabled,
-                title = {},
-                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
-                itemCount = ResizeType.entries.size,
-                selectedIndex = derivedValueOf(value) {
-                    ResizeType.entries.indexOfFirst { it::class.isInstance(value) }
-                },
-                onIndexChange = { index ->
-                    onValueChange(
-                        when (index) {
-                            0 -> ResizeType.Explicit
-                            1 -> ResizeType.Flexible
-                            2 -> buildCropOrFit(isFit = false)
-                            3 -> buildCropOrFit(isFit = true)
-                            else -> ResizeType.Explicit
-                        }
-                    )
-                },
-                itemContent = {
-                    Text(stringResource(ResizeType.entries[it].getTitle()))
-                },
-            )
-            if (!showHeader) {
-                SupportingButton(
-                    onClick = { isSheetVisible = true },
+            enabled = enabled,
+            title = {},
+            isScrollable = false,
+            contentPadding = PaddingValues(2.5.dp),
+            itemCount = ResizeType.entries.size,
+            selectedIndex = derivedValueOf(value) {
+                ResizeType.entries.indexOfFirst { it::class.isInstance(value) }
+            },
+            onIndexChange = { index ->
+                onValueChange(
+                    when (index) {
+                        0 -> ResizeType.Explicit
+                        1 -> ResizeType.Flexible
+                        2 -> buildCropOrFit(isFit = false)
+                        3 -> buildCropOrFit(isFit = true)
+                        else -> ResizeType.Explicit
+                    }
                 )
-            }
-        }
+            },
+            itemContent = {
+                Text(
+                    text = stringResource(ResizeType.entries[it].getTitle()),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 11.sp,
+                        maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                    ),
+                )
+            },
+        )
 
         AnimatedContent(
             targetState = subPanelMode,
@@ -316,12 +279,15 @@ fun ResizeTypeSelector(
                         onSelect = { anchor ->
                             onValueChange(ResizeType.Flexible(anchor))
                         },
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
 
                 ResizeSubPanelMode.CropOrFit -> {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CropFitSubTabStrip(
@@ -411,58 +377,19 @@ fun ResizeTypeSelector(
             }
         }
     }
-
-    EnhancedModalBottomSheet(
-        sheetContent = {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                ResizeType.entries.forEachIndexed { index, item ->
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .container(
-                                shape = ShapeDefaults.byIndex(
-                                    index = index,
-                                    size = ResizeType.entries.size,
-                                ),
-                                resultPadding = 0.dp,
-                            )
-                    ) {
-                        TitleItem(text = stringResource(item.getTitle()))
-                        Text(
-                            text = stringResource(item.getSubtitle()),
-                            modifier = Modifier.padding(
-                                start = 16.dp,
-                                end = 16.dp,
-                                bottom = 16.dp,
-                            ),
-                            fontSize = 14.sp,
-                            lineHeight = 18.sp,
-                        )
-                    }
-                }
-            }
-        },
-        visible = isSheetVisible,
-        onDismiss = { isSheetVisible = it },
-        title = stringResource(R.string.resize_type),
-    )
 }
 
 @Composable
 private fun FlexibleAnchorHorizontalStrip(
     selectedAnchor: ResizeAnchor,
     onSelect: (ResizeAnchor) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val entries = remember { ResizeAnchor.entries }
     val scrollState = rememberScrollState()
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .fadingEdges(scrollState)
             .horizontalScroll(scrollState),
@@ -728,11 +655,4 @@ private fun ResizeType.getTitle(): Int = when (this) {
     is ResizeType.Explicit -> R.string.explicit
     is ResizeType.Flexible -> R.string.flexible
     is ResizeType.Fit -> R.string.fit
-}
-
-private fun ResizeType.getSubtitle(): Int = when (this) {
-    is ResizeType.CenterCrop -> R.string.crop_description
-    is ResizeType.Explicit -> R.string.explicit_description
-    is ResizeType.Flexible -> R.string.flexible_description
-    is ResizeType.Fit -> R.string.fit_description
 }

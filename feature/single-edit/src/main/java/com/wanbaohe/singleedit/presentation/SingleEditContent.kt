@@ -651,7 +651,6 @@ private fun SingleEditResizePanel(
                     enabled = component.bitmap != null,
                     value = component.imageInfo.resizeType,
                     onValueChange = component::setResizeType,
-                    showHeader = false,
                 )
             }
 
