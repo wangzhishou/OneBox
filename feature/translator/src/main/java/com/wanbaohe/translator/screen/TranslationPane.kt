@@ -118,10 +118,14 @@ internal fun TranslationPane(
     onFavorite: () -> Unit,
     onOpenLocalModels: () -> Unit,
     onOpenLanguagePicker: (LanguagePickerRequest) -> Unit,
+    isKeyboardOpen: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val currentRecord = state.history.firstOrNull { it.id == state.currentRecordId }
+    // 键盘弹出时把空间让给输入卡；译文还没产生时整张输出卡收起，
+    // 翻译中/已有译文时保留输出卡，避免流式结果被挤没。
+    val collapseOutputCard = isKeyboardOpen && !state.isTranslating && state.outputText.isBlank()
     val inputState = rememberTextFieldState(initialText = state.inputText)
     val latestInputText by rememberUpdatedState(state.inputText)
     val latestOnInputChange by rememberUpdatedState(onInputChange)
@@ -172,7 +176,7 @@ internal fun TranslationPane(
             style = GlassStyle.Thick,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(if (isKeyboardOpen) 2.5f else 1f),
         ) {
             val maxLengthTransformation = remember {
                 InputTransformation {
@@ -298,66 +302,68 @@ internal fun TranslationPane(
             }
         }
 
-        GlassCard(
-            style = GlassStyle.Regular,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        ) {
-            Box(
+        if (!collapseOutputCard) {
+            GlassCard(
+                style = GlassStyle.Regular,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .weight(1f),
             ) {
-                when {
-                    state.isTranslating && state.outputText.isBlank() -> CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                ) {
+                    when {
+                        state.isTranslating && state.outputText.isBlank() -> CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        state.outputText.isNotBlank() -> Text(
+                            text = state.outputText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        else -> Text(
+                            text = stringResource(R.string.translation_output_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    TranslationAction(
+                        icon = Icons.Outlined.ContentCopy,
+                        label = stringResource(R.string.translation_copy),
+                        enabled = state.outputText.isNotBlank(),
+                        onClick = {
+                            copyText(context, state.outputText)
+                            AppToastHost.showToast(com.t8rin.imagetoolbox.core.resources.R.string.copied)
+                        },
                     )
-                    state.outputText.isNotBlank() -> Text(
-                        text = state.outputText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    TranslationAction(
+                        icon = Icons.Outlined.VolumeUp,
+                        label = stringResource(R.string.translation_read_aloud),
+                        enabled = state.outputText.isNotBlank() && !state.isSpeaking,
+                        onClick = onSpeak,
                     )
-                    else -> Text(
-                        text = stringResource(R.string.translation_output_hint),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    TranslationAction(
+                        icon = if (currentRecord?.isFavorite == true) Icons.Outlined.LineStar else Icons.Outlined.LineStar,
+                        label = stringResource(
+                            if (currentRecord?.isFavorite == true) R.string.translation_unfavorite
+                            else R.string.translation_favorite
+                        ),
+                        enabled = currentRecord != null,
+                        onClick = onFavorite,
                     )
                 }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                TranslationAction(
-                    icon = Icons.Outlined.ContentCopy,
-                    label = stringResource(R.string.translation_copy),
-                    enabled = state.outputText.isNotBlank(),
-                    onClick = {
-                        copyText(context, state.outputText)
-                        AppToastHost.showToast(com.t8rin.imagetoolbox.core.resources.R.string.copied)
-                    },
-                )
-                TranslationAction(
-                    icon = Icons.Outlined.VolumeUp,
-                    label = stringResource(R.string.translation_read_aloud),
-                    enabled = state.outputText.isNotBlank() && !state.isSpeaking,
-                    onClick = onSpeak,
-                )
-                TranslationAction(
-                    icon = if (currentRecord?.isFavorite == true) Icons.Outlined.LineStar else Icons.Outlined.LineStar,
-                    label = stringResource(
-                        if (currentRecord?.isFavorite == true) R.string.translation_unfavorite
-                        else R.string.translation_favorite
-                    ),
-                    enabled = currentRecord != null,
-                    onClick = onFavorite,
-                )
             }
         }
 
