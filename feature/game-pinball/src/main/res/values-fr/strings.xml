@@ -35,7 +35,7 @@
     <string name="pinball_back">Retour</string>
     <string name="pinball_back_to_scene">Revoir</string>
     <string name="pinball_show_result">Voir le résultat</string>
-    <string name="pinball_bomb_description">Briques bombe · détruisent les briques voisines à l'impact</string>
+    <string name="pinball_bomb_description">Briques bombe · détruisent les briques voisines à l\'impact</string>
     <string name="pinball_clear_progress">Série %1$d/%2$d · Validés %3$d · Complets %4$d</string>
     <string name="pinball_full_clear_reward_hint">Terminez les %1$d niveaux pour gagner %2$d points</string>
     <string name="pinball_all_levels_complete">Tous les niveaux terminés !</string>
