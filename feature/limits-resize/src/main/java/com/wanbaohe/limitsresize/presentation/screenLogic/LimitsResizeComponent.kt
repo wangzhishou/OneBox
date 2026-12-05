@@ -183,6 +183,10 @@ class LimitsResizeComponent @AssistedInject internal constructor(
             _isImageLoading.value = true
             val size = bitmap?.let { it.width to it.height }
             _originalSize.value = size?.run { IntegerSize(width = first, height = second) }
+            // 首次加载图片时用原图尺寸作为默认目标尺寸，否则 Save 会一直因为宽高为 0 而禁用。
+            if (size != null && _imageInfo.value.width == 0 && _imageInfo.value.height == 0) {
+                _imageInfo.value = _imageInfo.value.copy(width = size.first, height = size.second)
+            }
             _bitmap.value = imageScaler.scaleUntilCanShow(bitmap)
             _previewBitmap.value = preview ?: _bitmap.value
             _isImageLoading.value = false
