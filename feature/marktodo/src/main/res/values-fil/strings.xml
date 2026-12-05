@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Natukoy mula sa pamagat</string>
     <string name="quick_add_remove_token">Alisin ang natukoy na halaga</string>
     <string name="quick_add_inbox">Inbox</string>
-    <string name="quick_add_save_continue">I-save at magdagdag pa</string>
+    <string name="quick_add_draft_cleared">Na-clear ang draft</string>
     <string name="quick_add_saving">Nagse-save…</string>
     <string name="quick_add_submit">Idagdag</string>
     <string name="select_exact_time_hint">Magdagdag ng eksaktong oras (opsyonal)</string>

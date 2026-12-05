@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Kenali dari judul</string>
     <string name="quick_add_remove_token">Hapus hasil pengenalan</string>
     <string name="quick_add_inbox">Kotak masuk</string>
-    <string name="quick_add_save_continue">Simpan dan lanjutkan</string>
+    <string name="quick_add_draft_cleared">Draf dihapus</string>
     <string name="quick_add_saving">Menyimpan…</string>
     <string name="quick_add_submit">Tambah</string>
     <string name="select_exact_time_hint">Tambahkan waktu spesifik (opsional)</string>

@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">تم التعرف عليه من العنوان</string>
     <string name="quick_add_remove_token">إزالة القيمة المتعرّف عليها</string>
     <string name="quick_add_inbox">الوارد</string>
-    <string name="quick_add_save_continue">حفظ وإضافة أخرى</string>
+    <string name="quick_add_draft_cleared">تم مسح المسودة</string>
     <string name="quick_add_saving">جارٍ الحفظ…</string>
     <string name="quick_add_submit">إضافة</string>
     <string name="select_exact_time_hint">إضافة وقت محدد (اختياري)</string>

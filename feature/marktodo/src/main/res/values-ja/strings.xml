@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">タイトルから認識</string>
     <string name="quick_add_remove_token">認識結果を削除</string>
     <string name="quick_add_inbox">受信トレイ</string>
-    <string name="quick_add_save_continue">保存して続ける</string>
+    <string name="quick_add_draft_cleared">下書きをクリアしました</string>
     <string name="quick_add_saving">保存中…</string>
     <string name="quick_add_submit">追加</string>
     <string name="select_exact_time_hint">具体的な時刻を追加（任意）</string>

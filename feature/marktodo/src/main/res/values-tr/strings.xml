@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Başlıktan algılandı</string>
     <string name="quick_add_remove_token">Algılanan değeri kaldır</string>
     <string name="quick_add_inbox">Gelen Kutusu</string>
-    <string name="quick_add_save_continue">Kaydet ve yeni ekle</string>
+    <string name="quick_add_draft_cleared">Taslak temizlendi</string>
     <string name="quick_add_saving">Kaydediliyor…</string>
     <string name="quick_add_submit">Ekle</string>
     <string name="select_exact_time_hint">Belirli saat ekle (isteğe bağlı)</string>

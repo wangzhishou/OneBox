@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Nhận diện từ tiêu đề</string>
     <string name="quick_add_remove_token">Xóa kết quả nhận diện</string>
     <string name="quick_add_inbox">Hộp thư đến</string>
-    <string name="quick_add_save_continue">Lưu và thêm tiếp</string>
+    <string name="quick_add_draft_cleared">Đã xóa bản nháp</string>
     <string name="quick_add_saving">Đang lưu…</string>
     <string name="quick_add_submit">Thêm</string>
     <string name="select_exact_time_hint">Thêm giờ cụ thể (tùy chọn)</string>

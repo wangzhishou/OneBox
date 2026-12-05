@@ -48,6 +48,17 @@ data class QuickAddTodoUiState(
 ) {
     val isTitleValid: Boolean get() = cleanedTitle.isNotBlank()
     val hasTitleError: Boolean get() = showValidationErrors && !isTitleValid
+    val hasUnsavedDraft: Boolean
+        get() = title.isNotBlank() ||
+            note.isNotBlank() ||
+            dueDateMillis != null ||
+            selectedTagNames.isNotEmpty() ||
+            priority != TodoTask.PRIORITY_MEDIUM
+
+    val hasRestorableEdits: Boolean
+        get() = hasUnsavedDraft ||
+            (QuickAddMetadataType.CATEGORY in manuallyEditedMetadata &&
+                selectedCategory?.id != initialCategoryId)
 }
 
 @Immutable
@@ -101,7 +112,7 @@ sealed interface QuickAddTodoUiEvent {
     data object ToggleDetails : QuickAddTodoUiEvent
     data class ToggleDatePicker(val show: Boolean) : QuickAddTodoUiEvent
     data class ToggleTimePicker(val show: Boolean) : QuickAddTodoUiEvent
+    data object ClearDraft : QuickAddTodoUiEvent
     data object ShowAiCreate : QuickAddTodoUiEvent
     data object Submit : QuickAddTodoUiEvent
-    data object SubmitAndContinue : QuickAddTodoUiEvent
 }

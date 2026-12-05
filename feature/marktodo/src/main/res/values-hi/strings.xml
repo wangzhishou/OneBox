@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">शीर्षक से पहचाना गया</string>
     <string name="quick_add_remove_token">पहचाना गया मान हटाएँ</string>
     <string name="quick_add_inbox">इनबॉक्स</string>
-    <string name="quick_add_save_continue">सहेजें और जोड़ें</string>
+    <string name="quick_add_draft_cleared">ड्राफ़्ट साफ़ किया गया</string>
     <string name="quick_add_saving">सहेजा जा रहा है…</string>
     <string name="quick_add_submit">जोड़ें</string>
     <string name="select_exact_time_hint">सटीक समय जोड़ें (वैकल्पिक)</string>

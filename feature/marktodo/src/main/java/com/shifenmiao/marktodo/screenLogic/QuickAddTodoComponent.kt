@@ -124,14 +124,29 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
         } else {
             selectionStore.getLastCategoryId()
         }
-        _uiState.value = QuickAddTodoUiState(
-            isVisible = true,
-            categories = current.categories,
-            tags = current.tags,
-            initialCategoryId = preferredCategoryId,
-            selectedCategory = current.categories.firstOrNull { it.id == preferredCategoryId },
-            titleFocusRequestId = current.titleFocusRequestId + 1,
-        )
+        _uiState.value = if (current.hasRestorableEdits) {
+            val shouldUpdateCategory = useInitialCategory &&
+                QuickAddMetadataType.CATEGORY !in current.manuallyEditedMetadata &&
+                current.recognizedTokens.none { it.type == QuickAddTokenType.CATEGORY }
+            current.copy(
+                isVisible = true,
+                showValidationErrors = false,
+                initialCategoryId = if (shouldUpdateCategory) preferredCategoryId else current.initialCategoryId,
+                selectedCategory = if (shouldUpdateCategory) {
+                    current.categories.firstOrNull { it.id == preferredCategoryId }
+                } else {
+                    current.selectedCategory
+                },
+                titleFocusRequestId = current.titleFocusRequestId + 1,
+            )
+        } else {
+            blankState(
+                current = current,
+                isVisible = true,
+                preferredCategoryId = preferredCategoryId,
+                requestFocus = true,
+            )
+        }
     }
 
     fun close() {
@@ -253,10 +268,61 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
             true
         }
 
+        QuickAddTodoUiEvent.ClearDraft -> clearDraft()
         QuickAddTodoUiEvent.ShowAiCreate -> openAiAssistant()
-        QuickAddTodoUiEvent.Submit -> submit(closeAfterSave = true)
-        QuickAddTodoUiEvent.SubmitAndContinue -> submit(closeAfterSave = false)
+        QuickAddTodoUiEvent.Submit -> submit()
     }
+
+    private fun clearDraft(): Boolean {
+        val current = _uiState.value
+        if (current.isSaving || !current.hasUnsavedDraft) return false
+        val snapshot = current
+        _uiState.value = blankState(
+            current = current,
+            isVisible = current.isVisible,
+            preferredCategoryId = current.initialCategoryId,
+            requestFocus = true,
+        )
+        AppToastHost.showActionToast(
+            message = context.getString(R.string.quick_add_draft_cleared),
+            actionLabel = context.getString(R.string.action_undo),
+            onAction = { restoreDraft(snapshot) },
+        )
+        return true
+    }
+
+    private fun restoreDraft(snapshot: QuickAddTodoUiState) {
+        val latest = _uiState.value
+        if (latest.isSaving || latest.hasUnsavedDraft) return
+        val restoredCategoryId = snapshot.selectedCategory?.id
+        _uiState.value = snapshot.copy(
+            isVisible = true,
+            isSaving = false,
+            showDatePicker = false,
+            showTimePicker = false,
+            showValidationErrors = false,
+            categories = latest.categories,
+            tags = latest.tags,
+            selectedCategory = restoredCategoryId?.let { id ->
+                latest.categories.firstOrNull { it.id == id }
+            },
+            titleFocusRequestId = latest.titleFocusRequestId + 1,
+        )
+    }
+
+    private fun blankState(
+        current: QuickAddTodoUiState,
+        isVisible: Boolean,
+        preferredCategoryId: String?,
+        requestFocus: Boolean,
+    ): QuickAddTodoUiState = QuickAddTodoUiState(
+        isVisible = isVisible,
+        categories = current.categories,
+        tags = current.tags,
+        initialCategoryId = preferredCategoryId,
+        selectedCategory = current.categories.firstOrNull { it.id == preferredCategoryId },
+        titleFocusRequestId = if (requestFocus) current.titleFocusRequestId + 1 else current.titleFocusRequestId,
+    )
 
     private fun openAiAssistant(): Boolean {
         val title = _uiState.value.title.trim()
@@ -275,7 +341,7 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
         return true
     }
 
-    private fun submit(closeAfterSave: Boolean): Boolean {
+    private fun submit(): Boolean {
         val current = _uiState.value
         val title = current.cleanedTitle.trim()
         if (current.isSaving) return false
@@ -299,26 +365,12 @@ class QuickAddTodoComponent @AssistedInject internal constructor(
                 .onSuccess {
                     selectionStore.setLastCategoryId(input.categoryId)
                     AppToastHost.showToast(context.getString(R.string.snackbar_task_added))
-                    val latest = _uiState.value
-                    _uiState.value = if (closeAfterSave) {
-                        latest.copy(
-                            isVisible = false,
-                            isSaving = false,
-                            showDatePicker = false,
-                            showTimePicker = false,
-                        )
-                    } else {
-                        latest.copy(
-                            title = "",
-                            cleanedTitle = "",
-                            recognizedTokens = emptyList(),
-                            preservedContextMetadata = QuickAddMetadataType.entries.toSet(),
-                            suppressedTokenKeys = emptySet(),
-                            showValidationErrors = false,
-                            isSaving = false,
-                            titleFocusRequestId = latest.titleFocusRequestId + 1,
-                        )
-                    }
+                    _uiState.value = blankState(
+                        current = _uiState.value,
+                        isVisible = false,
+                        preferredCategoryId = input.categoryId,
+                        requestFocus = false,
+                    )
                 }
                 .onFailure {
                     _uiState.value = _uiState.value.copy(isSaving = false)
