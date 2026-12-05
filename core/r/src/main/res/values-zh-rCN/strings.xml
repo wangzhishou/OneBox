@@ -2452,4 +2452,13 @@
     <string name="draw_import_keep_strokes">保留笔迹</string>
     <string name="draw_import_clear_strokes">清空笔迹</string>
     <string name="draw_clear_confirm_message">确定清空当前画布上的全部笔迹吗？（清空后仍可撤销）</string>
+    <string name="points_free_section_title">免费获取</string>
+    <string name="points_free_badge">免费</string>
+    <string name="points_paid_badge">即时到账 · VIP</string>
+    <string name="play_game_earn_subtitle">撑过 30 秒挑战，通关即领积分</string>
+    <string name="profile_stats_points_earn_hint">获取积分</string>
+    <string name="points_reward_game_tag">通关 +%d</string>
+    <string name="points_reward_ad_tag">每次 +%d</string>
+    <string name="points_reward_byok_tag">0 积分消耗</string>
+    <string name="points_tier_recommended">推荐</string>
 </resources>

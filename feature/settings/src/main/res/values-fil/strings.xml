@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Pagsasalin</string>
     <string name="local_models_role_cutout">Cutout</string>
+    <string name="ai_service_hub_byok_free_hint">Libre gamit ang sariling API key</string>
+    <string name="ai_service_hub_local_free_hint">Libre ang mga na-download na lokal na modelo</string>
 </resources>

@@ -2280,4 +2280,13 @@
     <string name="draw_import_keep_strokes">Giữ nét vẽ</string>
     <string name="draw_import_clear_strokes">Xóa nét vẽ</string>
     <string name="draw_clear_confirm_message">Xóa toàn bộ nét vẽ trên khung? Bạn vẫn có thể hoàn tác.</string>
+    <string name="points_free_section_title">Cách nhận miễn phí</string>
+    <string name="points_free_badge">Miễn phí</string>
+    <string name="points_paid_badge">Tức thì · VIP</string>
+    <string name="play_game_earn_subtitle">Trụ vững 30 giây để nhận điểm thưởng</string>
+    <string name="profile_stats_points_earn_hint">Nhận điểm</string>
+    <string name="points_reward_game_tag">+%d điểm</string>
+    <string name="points_reward_ad_tag">+%d / lượt</string>
+    <string name="points_reward_byok_tag">0 tốn điểm</string>
+    <string name="points_tier_recommended">Đề xuất</string>
 </resources>

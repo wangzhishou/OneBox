@@ -2293,4 +2293,13 @@
     <string name="draw_import_keep_strokes">Striche behalten</string>
     <string name="draw_import_clear_strokes">Striche löschen</string>
     <string name="draw_clear_confirm_message">Alle Striche auf der Zeichenfläche löschen? Dies lässt sich rückgängig machen.</string>
+    <string name="points_free_section_title">Kostenlos erhalten</string>
+    <string name="points_free_badge">Kostenlos</string>
+    <string name="points_paid_badge">Sofort · VIP</string>
+    <string name="play_game_earn_subtitle">30 Sekunden überleben und Bonuspunkte gewinnen</string>
+    <string name="profile_stats_points_earn_hint">Punkte erhalten</string>
+    <string name="points_reward_game_tag">+%d Pkt.</string>
+    <string name="points_reward_ad_tag">+%d / Spot</string>
+    <string name="points_reward_byok_tag">0 Pkt.</string>
+    <string name="points_tier_recommended">Empfohlen</string>
 </resources>

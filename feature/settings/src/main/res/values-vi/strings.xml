@@ -496,4 +496,6 @@
     <string name="local_models_role_chat">Trò chuyện</string>
     <string name="local_models_role_translation">Dịch</string>
     <string name="local_models_role_cutout">Tách nền</string>
+    <string name="ai_service_hub_byok_free_hint">Miễn phí với khóa API của riêng bạn</string>
+    <string name="ai_service_hub_local_free_hint">Mô hình cục bộ đã tải đều miễn phí</string>
 </resources>

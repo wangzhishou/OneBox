@@ -2293,4 +2293,13 @@
     <string name="draw_import_keep_strokes">Manter traços</string>
     <string name="draw_import_clear_strokes">Limpar traços</string>
     <string name="draw_clear_confirm_message">Limpar todos os traços da tela? Você ainda poderá desfazer.</string>
+    <string name="points_free_section_title">Formas gratuitas</string>
+    <string name="points_free_badge">Grátis</string>
+    <string name="points_paid_badge">Imediato · VIP</string>
+    <string name="play_game_earn_subtitle">Sobreviva 30 s para ganhar pontos bônus</string>
+    <string name="profile_stats_points_earn_hint">Ganhar pontos</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / anúncio</string>
+    <string name="points_reward_byok_tag">0 pts</string>
+    <string name="points_tier_recommended">Recomendado</string>
 </resources>

@@ -68,7 +68,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
 import com.wanbaohe.base.ui.ConfirmDialog
-import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.logic.AppComponent
@@ -480,11 +479,7 @@ private fun ProfileStatsRow(
         horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap)
     ) {
         GlassCard(
-            onClick = {
-                ActionUtils.showLogin(source = "points_card_game") {
-                    onNavigate(Screen.Survive30s)
-                }
-            },
+            onClick = { onNavigate(Screen.BuyCoffee()) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
             style = TonalCardPaletteDefaults.containerStyle,
             colors = tintedGlassCardColors(pointsPalette.containerColor)
@@ -494,7 +489,7 @@ private fun ProfileStatsRow(
                 label = stringResource(R.string.profile_stats_points),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
                 iconTint = pointsPalette.iconContentColor,
-                hint = stringResource(R.string.profile_stats_points_play_hint),
+                hint = stringResource(R.string.profile_stats_points_earn_hint),
             )
         }
 

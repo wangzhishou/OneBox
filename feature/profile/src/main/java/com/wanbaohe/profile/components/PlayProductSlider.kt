@@ -20,6 +20,7 @@
 package com.wanbaohe.profile.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,14 +62,16 @@ import com.shifenmiao.model.pay.google.PlayProduct
 import com.shifenmiao.model.pay.google.PlayProductTierMap
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.components.modifier.pagerAnimation
 import kotlinx.coroutines.launch
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 /**
@@ -133,6 +137,10 @@ internal fun PlayProductSlider(
         }
     }
 
+    val recommendedIndex = remember(products.size) {
+        if (products.size >= 2) 1 else -1
+    }
+
     HorizontalPager(
         modifier = modifier.height(200.dp),
         state = pagerState,
@@ -145,6 +153,7 @@ internal fun PlayProductSlider(
                 thisPageIndex = thisPageIndex,
             ),
             product = products[thisPageIndex],
+            isRecommended = thisPageIndex == recommendedIndex,
         )
     }
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingLarge))
@@ -209,6 +218,7 @@ internal fun PlayProductSlider(
 private fun PlayProductCard(
     modifier: Modifier = Modifier,
     product: PlayProduct,
+    isRecommended: Boolean = false,
 ) {
     // 与国内档位一致的打赏形象(俏皮文案 + 图标); 未知档位回退展示 Play 商品名
     val tier = PlayProductTierMap[product.productId]
@@ -216,49 +226,68 @@ private fun PlayProductCard(
         modifier = modifier,
         colors = tintedGlassCardColors(MaterialTheme.colorScheme.secondaryContainer),
     ) {
-        Column(
-            modifier = Modifier
-                .padding(AppTheme.dimens.paddingNormal)
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            Text(
-                text = product.formattedPrice,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            if (tier != null) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .padding(AppTheme.dimens.paddingNormal)
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) {
                 Text(
-                    text = stringResource(id = tier.name),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    text = product.formattedPrice,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-                Icon(
-                    modifier = Modifier.size(48.dp),
-                    imageVector = tier.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            } else {
+                if (tier != null) {
+                    Text(
+                        text = stringResource(id = tier.name),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    Icon(
+                        modifier = Modifier.size(48.dp),
+                        imageVector = tier.icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                } else {
+                    Text(
+                        text = product.title,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Text(
-                    text = product.title,
+                    text = pluralStringResource(
+                        R.plurals.play_points_count,
+                        product.points.coerceAtLeast(0),
+                        product.points,
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
             }
-            Text(
-                text = pluralStringResource(
-                    R.plurals.play_points_count,
-                    product.points.coerceAtLeast(0),
-                    product.points,
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
+            if (isRecommended) {
+                GlassBadge(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.points_tier_recommended),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
         }
     }
 }

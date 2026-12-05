@@ -269,18 +269,8 @@ fun ProfileSettingItem(
                 setting = setting,
                 themeIndex = themeIndex,
                 onclick = {
-                    // google 渠道(Play Billing)支付入口先登录; 国内渠道直接进入
-                    if (channelConfig.enablePlayBilling) {
-                        ActionUtils.showLogin(source = "ProfileSettingDonate") {
-                            onNavigate(
-                                Screen.BuyCoffee()
-                            )
-                        }
-                    } else {
-                        onNavigate(
-                            Screen.BuyCoffee()
-                        )
-                    }
+                    // 未登录也可先进入积分页浏览免费/BYOK 路径; 支付与玩游戏时再校验登录
+                    onNavigate(Screen.BuyCoffee())
                 },
                 settingsComponent = settingsComponent
             )

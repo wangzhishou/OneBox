@@ -823,8 +823,13 @@ sealed interface NavigationChild {
             onGoBack = appComponent.onGoBack,
             onNavigateToVipLevel = { appComponent.onNavigate(Screen.VipLevel()) },
             onNavigateToAdWatch = { appComponent.onNavigate(Screen.AdWatch) },
+            onNavigateToPlayGame = {
+                com.shifenmiao.base.utils.ActionUtils.showLogin(source = "points_card_game") {
+                    appComponent.onNavigate(Screen.Survive30s)
+                }
+            },
             onNavigateToAddEngine = {
-                appComponent.onNavigate(Screen.AISettings(Screen.AISettings.Type.AddEngine()))
+                appComponent.onNavigate(Screen.AISettings())
             }
         )
     }

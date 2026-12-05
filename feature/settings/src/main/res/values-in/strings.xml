@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">Obrolan</string>
     <string name="local_models_role_translation">Terjemahan</string>
     <string name="local_models_role_cutout">Potong</string>
+    <string name="ai_service_hub_byok_free_hint">Gratis dengan kunci API sendiri</string>
+    <string name="ai_service_hub_local_free_hint">Model lokal yang diunduh gratis</string>
 </resources>

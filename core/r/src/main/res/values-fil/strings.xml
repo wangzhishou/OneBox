@@ -2293,4 +2293,13 @@
     <string name="draw_import_keep_strokes">Panatilihin</string>
     <string name="draw_import_clear_strokes">Burahin</string>
     <string name="draw_clear_confirm_message">Burahin ang lahat ng guhit sa canvas? Maaari mo pa itong i-undo.</string>
+    <string name="points_free_section_title">Libreng paraan</string>
+    <string name="points_free_badge">Libre</string>
+    <string name="points_paid_badge">Agaran · VIP</string>
+    <string name="play_game_earn_subtitle">Makaligtas ng 30 segundo para manalo ng puntos</string>
+    <string name="profile_stats_points_earn_hint">Kumita ng puntos</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / ad</string>
+    <string name="points_reward_byok_tag">0 gastos</string>
+    <string name="points_tier_recommended">Inirerekomenda</string>
 </resources>

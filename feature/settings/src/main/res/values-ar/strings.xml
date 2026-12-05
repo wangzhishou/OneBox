@@ -496,4 +496,6 @@
     <string name="local_models_role_chat">دردشة</string>
     <string name="local_models_role_translation">ترجمة</string>
     <string name="local_models_role_cutout">قص</string>
+    <string name="ai_service_hub_byok_free_hint">مجاني بمفتاح API الخاص بك</string>
+    <string name="ai_service_hub_local_free_hint">النماذج المحلية المحمّلة مجانية</string>
 </resources>

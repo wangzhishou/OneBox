@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">對話</string>
     <string name="local_models_role_translation">翻譯</string>
     <string name="local_models_role_cutout">去背</string>
+    <string name="ai_service_hub_byok_free_hint">自帶 API Key 免費使用</string>
+    <string name="ai_service_hub_local_free_hint">本地模型下載後免費使用</string>
 </resources>

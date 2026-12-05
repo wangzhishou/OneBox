@@ -91,12 +91,16 @@ fun BuyCoffeeDialogModalSheet(
                 appComponent.hideBuyCoffeeDialogModalSheet()
                 appComponent.onNavigate(com.wanbaohe.core.ui.utils.navigation.Screen.AdWatch)
             },
+            onNavigateToPlayGame = {
+                ActionUtils.showLogin(source = "points_card_game") {
+                    appComponent.hideBuyCoffeeDialogModalSheet()
+                    appComponent.onNavigate(com.wanbaohe.core.ui.utils.navigation.Screen.Survive30s)
+                }
+            },
             onNavigateToAddEngine = {
                 appComponent.hideBuyCoffeeDialogModalSheet()
                 appComponent.onNavigate(
-                    com.wanbaohe.core.ui.utils.navigation.Screen.AISettings(
-                        com.wanbaohe.core.ui.utils.navigation.Screen.AISettings.Type.AddEngine()
-                    )
+                    com.wanbaohe.core.ui.utils.navigation.Screen.AISettings()
                 )
             }
         ) {

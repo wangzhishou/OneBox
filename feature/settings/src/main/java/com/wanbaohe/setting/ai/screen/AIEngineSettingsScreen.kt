@@ -19,8 +19,9 @@
 
 package com.wanbaohe.setting.ai.screen
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,9 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -91,8 +89,15 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 fun AIEngineSettingsScreen(
     component: AIEngineSettingsComponent,
 ) {
+    val isRefreshing by component.isRefreshing.collectAsState()
+    val lastRefreshError by component.lastRefreshError.collectAsState()
     BaseScreen(
-        title = stringResource(CoreR.string.profile_item_ai_service_and_models),
+        title = {
+            AIServiceHubTitle(
+                isRefreshing = isRefreshing,
+                refreshError = lastRefreshError,
+            )
+        },
         onGoBack = component.onGoBack,
         supportGlassEffect = true,
         actions = {
@@ -104,6 +109,68 @@ fun AIEngineSettingsScreen(
             modifier = Modifier.weight(1f),
             engineFilter = { !it.requestProtocol.isNonChat },
         )
+    }
+}
+
+/** 「服务与模型」两行顶栏标题: 主标题 + 淡色小字状态行(刷新中 / 失败提示 / 当前 Tab 默认免费提示) */
+@Composable
+internal fun AIServiceHubTitle(
+    isRefreshing: Boolean,
+    refreshError: String?,
+    @StringRes defaultHintRes: Int = R.string.ai_service_hub_byok_free_hint,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(CoreR.string.profile_item_ai_service_and_models),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+        when {
+            isRefreshing -> {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(10.dp),
+                        strokeWidth = 1.5.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                    Text(
+                        text = stringResource(R.string.ai_engine_auto_refreshing),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            !refreshError.isNullOrBlank() -> {
+                Text(
+                    text = stringResource(R.string.ai_engine_refresh_failed, refreshError),
+                    modifier = Modifier.basicMarquee(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            else -> {
+                Text(
+                    text = stringResource(defaultHintRes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }
 
@@ -146,8 +213,6 @@ fun AIEngineSettingsContent(
     val allEngines by component.allEngines.collectAsState()
     val currentAIEngine by component.currentAIEngine.collectAsState()
     val fastAIEngine by component.fastAIEngine.collectAsState()
-    val isRefreshing by component.isRefreshing.collectAsState()
-    val lastRefreshError by component.lastRefreshError.collectAsState()
     val localOwnedEngineKeys by component.localOwnedEngineKeys.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
@@ -160,10 +225,6 @@ fun AIEngineSettingsContent(
 
     val visibleEngines = allEngines.filter(engineFilter)
     Column(modifier = modifier.fillMaxWidth()) {
-        // 目录同步状态钉在标题正下方，不跟列表滚走，也不盖住最后一张卡片
-        AnimatedVisibility(visible = isRefreshing || !lastRefreshError.isNullOrBlank()) {
-            RefreshStatusLine(isRefreshing = isRefreshing, error = lastRefreshError)
-        }
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -507,43 +568,3 @@ private fun EngineBadge(
     }
 }
 
-// 目录刷新状态：贴在大标题下方的一行字。失败用 error 色，刷新中带小圈。
-@Composable
-private fun RefreshStatusLine(
-    isRefreshing: Boolean,
-    error: String?,
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = OneBoxDesignSystem.screenPadding)
-            .padding(top = 2.dp, bottom = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isRefreshing) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(R.string.ai_engine_auto_refreshing),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else if (!error.isNullOrBlank()) {
-            Text(
-                text = stringResource(R.string.ai_engine_refresh_failed, error),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}

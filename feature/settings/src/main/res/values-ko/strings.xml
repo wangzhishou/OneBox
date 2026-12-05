@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">채팅</string>
     <string name="local_models_role_translation">번역</string>
     <string name="local_models_role_cutout">누끼</string>
+    <string name="ai_service_hub_byok_free_hint">내 API 키로 무료 사용</string>
+    <string name="ai_service_hub_local_free_hint">로컬 모델 다운로드 후 무료 사용</string>
 </resources>

@@ -2293,4 +2293,13 @@
     <string name="draw_import_keep_strokes">Conserver</string>
     <string name="draw_import_clear_strokes">Effacer</string>
     <string name="draw_clear_confirm_message">Effacer tous les tracés de la toile ? Vous pourrez toujours annuler.</string>
+    <string name="points_free_section_title">Options gratuites</string>
+    <string name="points_free_badge">Gratuit</string>
+    <string name="points_paid_badge">Instantané · VIP</string>
+    <string name="play_game_earn_subtitle">Tenez 30 secondes pour gagner des points bonus</string>
+    <string name="profile_stats_points_earn_hint">Gagner des points</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / pub</string>
+    <string name="points_reward_byok_tag">0 pt</string>
+    <string name="points_tier_recommended">Recommandé</string>
 </resources>

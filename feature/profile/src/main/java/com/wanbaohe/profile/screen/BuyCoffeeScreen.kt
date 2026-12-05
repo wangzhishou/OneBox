@@ -21,16 +21,17 @@ package com.wanbaohe.profile.screen
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,15 +41,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,12 +65,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.ActionUtils
@@ -74,30 +81,35 @@ import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
-import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.pay.PrePayResponse
 import com.shifenmiao.model.pay.alipay.PayPrice
 import com.shifenmiao.model.pay.google.PlayProduct
 import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.pay.PaymentMethod
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
+import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.profile.components.AnimatedViewPager
 import com.wanbaohe.profile.components.AppTextInfo
 import com.wanbaohe.profile.components.PlayProductSlider
 import com.wanbaohe.profile.viewmodel.PayComponent
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 @Composable
@@ -108,6 +120,7 @@ fun BuyCoffeeScreen(
     onGoBack: () -> Unit = {},
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
+    onNavigateToPlayGame: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BuyCoffeeContainer(
@@ -116,6 +129,7 @@ fun BuyCoffeeScreen(
         onGoBack = onGoBack,
         onNavigateToVipLevel = onNavigateToVipLevel,
         onNavigateToAdWatch = onNavigateToAdWatch,
+        onNavigateToPlayGame = onNavigateToPlayGame,
         onNavigateToAddEngine = onNavigateToAddEngine,
     )
     BackHandler {
@@ -130,6 +144,7 @@ fun BuyCoffeeContainer(
     onGoBack: () -> Unit,
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
+    onNavigateToPlayGame: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BaseScreen(
@@ -143,10 +158,22 @@ fun BuyCoffeeContainer(
             payComponent = payComponent,
             onNavigateToVipLevel = onNavigateToVipLevel,
             onNavigateToAdWatch = onNavigateToAdWatch,
+            onNavigateToPlayGame = onNavigateToPlayGame,
             onNavigateToAddEngine = onNavigateToAddEngine,
         )
     }
 }
+
+@Immutable
+private data class FreePathEntry(
+    val key: String,
+    val icon: ImageVector,
+    val titleRes: Int,
+    val subtitleRes: Int,
+    val rewardTagRes: Int,
+    val rewardAmount: Int? = null,
+    val onClick: () -> Unit,
+)
 
 @Composable
 fun ColumnScope.BuyCoffeeBody(
@@ -155,6 +182,7 @@ fun ColumnScope.BuyCoffeeBody(
     payComponent: PayComponent,
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
+    onNavigateToPlayGame: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
     topContent: @Composable LazyItemScope.() -> Unit = {
         AppTextInfo()
@@ -180,13 +208,72 @@ fun ColumnScope.BuyCoffeeBody(
         }
     }
     val isLoading = payComponent.loadingState
+    val canAddEngine = remember {
+        AiEngineConfig.getCapabilities().canAddEngine || LoginUtils.isAdmin()
+    }
+    // 量化收益直接读取后台 RemoteConfig 字段, 保持与游戏/激励广告实际发奖一致
+    val remoteConfig = remember { RemoteConfigStorage.getRemoteConfig() }
+    val survive30sWinPoints = remoteConfig.survive30sWinPoints ?: DEFAULT_SURVIVE30S_WIN_POINTS
+    val adWatchRewardPoints = remoteConfig.adWatchRewardPoints ?: DEFAULT_AD_WATCH_REWARD_POINTS
+    val freeEntries = remember(
+        payComponent.rewardedAdEnabled,
+        canAddEngine,
+        survive30sWinPoints,
+        adWatchRewardPoints,
+        onNavigateToPlayGame,
+        onNavigateToAdWatch,
+        onNavigateToAddEngine,
+    ) {
+        buildList {
+            if (canAddEngine) {
+                add(
+                    FreePathEntry(
+                        key = "byok",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey,
+                        titleRes = R.string.byok_entry_title,
+                        subtitleRes = R.string.byok_entry_subtitle,
+                        rewardTagRes = R.string.points_reward_byok_tag,
+                        onClick = onNavigateToAddEngine,
+                    )
+                )
+            }
+            if (payComponent.rewardedAdEnabled) {
+                add(
+                    FreePathEntry(
+                        key = "watch_ads",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSlideshow,
+                        titleRes = R.string.ad_watch_earn_entry,
+                        subtitleRes = R.string.ad_watch_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_ad_tag,
+                        rewardAmount = adWatchRewardPoints,
+                        onClick = onNavigateToAdWatch,
+                    )
+                )
+            }
+            add(
+                FreePathEntry(
+                    key = "play_game",
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s,
+                    titleRes = R.string.profile_stats_points_play_hint,
+                    subtitleRes = R.string.play_game_earn_subtitle,
+                    rewardTagRes = R.string.points_reward_game_tag,
+                    rewardAmount = survive30sWinPoints,
+                    onClick = onNavigateToPlayGame,
+                )
+            )
+        }
+    }
+    val hasPaymentOptions = payComponent.playBillingEnabled || payComponent.getPaymentList().isNotEmpty()
+    val freeRowCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+
     LazyColumn(
         modifier
             .weight(1f)
             .fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item {
+        item(key = "points_header", contentType = "header") {
             Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
             if (loginState.isLogin) {
                 Row(
@@ -223,177 +310,325 @@ fun ColumnScope.BuyCoffeeBody(
                 )
             }
         }
-        item {
+        item(key = "top_info", contentType = "info") {
             topContent()
         }
-        // 免费双列:「看广告赚积分」(google=AdMob/国内=穿山甲, foss 无广告)
-        // + 「自带 API Key」(BYOK 直连不扣积分, 仅渠道能力放开或管理员可见), 各半宽卡片
-        val canAddEngine = AiEngineConfig.getCapabilities().canAddEngine || LoginUtils.isAdmin()
-        if (payComponent.rewardedAdEnabled || canAddEngine) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .padding(horizontal = AppTheme.dimens.paddingNormal),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // 免费获取区域: 横向滚动卡片(玩游戏赚积分 / 看广告赚积分 / 自带 API Key)
+        // 用 tertiaryContainer 徽章 + 轻薄 glassRegular 卡片与下方付费区明显区分
+        if (freeEntries.isNotEmpty()) {
+            item(key = "free_section", contentType = "free_section") {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (payComponent.rewardedAdEnabled) {
-                        FreePathCard(
-                            modifier = Modifier.weight(1f),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSlideshow,
-                            title = stringResource(id = R.string.ad_watch_earn_entry),
-                            subtitle = stringResource(id = R.string.ad_watch_earn_subtitle),
-                            onClick = onNavigateToAdWatch,
-                        )
-                    }
-                    if (canAddEngine) {
-                        FreePathCard(
-                            modifier = Modifier.weight(1f),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey,
-                            title = stringResource(id = R.string.byok_entry_title),
-                            subtitle = stringResource(id = R.string.byok_entry_subtitle),
-                            onClick = onNavigateToAddEngine,
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AppTheme.dimens.paddingNormal),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(id = R.string.donate_earn_points),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingLarge))
-            if (payComponent.playBillingEnabled) {
-                // google 渠道: Play 商品(本地化价格 + 积分), 替换人民币硬编码档位
-                val screenWidth = LocalScreenSize.current.width
-                val pageWidth = remember(screenWidth) {
-                    if (screenWidth > 0.dp) screenWidth / 3f else 100.dp
-                }
-                PlayProductSlider(
-                    modifier = Modifier.fillMaxWidth(),
-                    pageSize = pageWidth,
-                    products = playProducts,
-                    loadError = playProductsError,
-                    onRetry = payComponent::retryPlayProducts,
-                    onProductSelected = { product ->
-                        selectedPlayProduct.value = product
-                    },
-                )
-            } else {
-                BuildLoginSlider(
-                    modifier = Modifier.fillMaxWidth(),
-                    onPayPriceSelected = { payPrice ->
-                        payPriceState.value = payPrice
-                    },
-                )
-            }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-        }
-        item {
-            // 支付方式选择(国内 微信/支付宝, google 渠道仅 Google Play), 不带分组标题
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                PaymentMethodSelector(payComponent)
-            }
-        }
-        item {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingLarge))
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                GlassButton(
-                    onClick = {
-                        val handlePayment = {
-                            if (payComponent.playBillingEnabled) {
-                                selectedPlayProduct.value?.let { product ->
-                                    payComponent.payPlayProduct(
-                                        context = context,
-                                        product = product,
-                                        loginComponent = loginComponent,
-                                    )
-                                }
+                    PointsSectionHeader(
+                        title = stringResource(id = R.string.points_free_section_title),
+                        badgeText = stringResource(id = R.string.points_free_badge),
+                        badgeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.padding(horizontal = AppTheme.dimens.paddingNormal),
+                    )
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = AppTheme.dimens.paddingNormal),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        cacheWindow = freeRowCacheWindow,
+                    ) {
+                        items(
+                            items = freeEntries,
+                            key = { it.key },
+                            contentType = { "free_path_card" },
+                        ) { entry ->
+                            val rewardTag = if (entry.rewardAmount != null) {
+                                stringResource(id = entry.rewardTagRes, entry.rewardAmount)
                             } else {
-                                payPriceState.value.userId = loginState.userId
-                                payComponent.prePayInfo(
-                                    context,
-                                    selectedPayment,
-                                    payPriceState.value,
-                                    loginComponent,
-                                )
+                                stringResource(id = entry.rewardTagRes)
                             }
-                        }
-                        if (loginState.isLogin) {
-                            handlePayment.invoke()
-                        } else {
-                            ActionUtils.showLogin(
-                                source = "BuyCoffeeScreen",
-                                onSuccess = {
-                                    handlePayment.invoke()
-                                },
+                            FreePathCard(
+                                icon = entry.icon,
+                                title = stringResource(id = entry.titleRes),
+                                subtitle = stringResource(id = entry.subtitleRes),
+                                rewardTag = rewardTag,
+                                onClick = entry.onClick,
                             )
                         }
-                    },
-                    enabled = !isLoading &&
-                            (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
+                    }
+                }
+            }
+        }
+        // 付费支持区域: 独立 glassMedium 整块容器 + primaryContainer「即时到账 · VIP」徽章 + VIP 升级进度,
+        // 从视觉层级、色彩语义与专属权益上与上方免费区醒目分开
+        if (hasPaymentOptions) {
+            item(key = "paid_section", contentType = "paid_section") {
+                Spacer(modifier = Modifier.height(OneBoxDesignSystem.itemSpacing))
+                Column(
                     modifier = Modifier
-                        .requiredHeight(AppTheme.dimens.normalButtonHeight)
-                        .padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        .fillMaxWidth()
+                        .padding(horizontal = AppTheme.dimens.paddingNormal)
+                        .glassMedium(
+                            shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        )
+                        .padding(vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                    } else {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
-                            contentDescription = null,
+                    PointsSectionHeader(
+                        title = stringResource(id = R.string.donate_earn_points),
+                        badgeText = stringResource(id = R.string.points_paid_badge),
+                        badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = AppTheme.dimens.paddingNormal),
+                    )
+                    if (loginState.isLogin && loginState.vipLevel < vipLevelList.last().level) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        PaidVipProgressBar(
+                            currentLevel = loginState.vipLevel,
+                            totalRecharged = loginState.totalRechargeAmount,
+                            onClick = onNavigateToVipLevel,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AppTheme.dimens.paddingNormal),
                         )
                     }
-                    Text(
-                        text = stringResource(id = R.string.donate_confirm),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+                    if (payComponent.playBillingEnabled) {
+                        // google 渠道: Play 商品(本地化价格 + 积分), 替换人民币硬编码档位
+                        val screenWidth = LocalScreenSize.current.width
+                        val pageWidth = remember(screenWidth) {
+                            if (screenWidth > 0.dp) (screenWidth - 32.dp) / 3f else 100.dp
+                        }
+                        PlayProductSlider(
+                            modifier = Modifier.fillMaxWidth(),
+                            pageSize = pageWidth,
+                            products = playProducts,
+                            loadError = playProductsError,
+                            onRetry = payComponent::retryPlayProducts,
+                            onProductSelected = { product ->
+                                selectedPlayProduct.value = product
+                            },
+                        )
+                    } else {
+                        BuildLoginSlider(
+                            modifier = Modifier.fillMaxWidth(),
+                            onPayPriceSelected = { payPrice ->
+                                payPriceState.value = payPrice
+                            },
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+                    // 支付方式选择(国内 微信/支付宝, google 渠道仅 Google Play)
+                    PaymentMethodSelector(payComponent)
+                    Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+                    GlassButton(
+                        onClick = {
+                            val handlePayment = {
+                                if (payComponent.playBillingEnabled) {
+                                    selectedPlayProduct.value?.let { product ->
+                                        payComponent.payPlayProduct(
+                                            context = context,
+                                            product = product,
+                                            loginComponent = loginComponent,
+                                        )
+                                    }
+                                } else {
+                                    payPriceState.value.userId = loginState.userId
+                                    payComponent.prePayInfo(
+                                        context,
+                                        selectedPayment,
+                                        payPriceState.value,
+                                        loginComponent,
+                                    )
+                                }
+                            }
+                            if (loginState.isLogin) {
+                                handlePayment.invoke()
+                            } else {
+                                ActionUtils.showLogin(
+                                    source = "BuyCoffeeScreen",
+                                    onSuccess = {
+                                        handlePayment.invoke()
+                                    },
+                                )
+                            }
+                        },
+                        enabled = !isLoading &&
+                                (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
+                        modifier = Modifier
+                            .requiredHeight(AppTheme.dimens.normalButtonHeight)
+                            .padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp))
+                        } else {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
+                                contentDescription = null,
+                            )
+                        }
+                        Text(
+                            text = stringResource(id = R.string.donate_confirm),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/** 免费路径卡片: 半宽竖向卡片, 图标徽章 + 主/副标题, 玻璃质感, 留白宽松 */
+/** 分区标题 + 语义徽章: 用容器色徽章一目了然区分免费与付费通道 */
 @Composable
-private fun FreePathCard(
-    icon: ImageVector,
+private fun PointsSectionHeader(
     title: String,
-    subtitle: String,
+    badgeText: String,
+    badgeContainerColor: Color,
+    badgeContentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        GlassBadge(
+            containerColor = badgeContainerColor,
+            contentColor = badgeContentColor,
+            style = GlassStyle.Regular,
+            borderWidth = 0.dp,
+        ) {
+            Text(
+                text = badgeText,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+/** 付费区顶部的紧凑 VIP 升级进度提示条: 强化付费独有的 VIP 升级价值 */
+@Composable
+private fun PaidVipProgressBar(
+    currentLevel: Int,
+    totalRecharged: Double,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val nextLevel = currentLevel + 1
+    val currentRequired = vipLevelList.getOrNull(currentLevel)?.requiredAmount ?: 0
+    val nextRequired = vipLevelList.getOrNull(nextLevel)?.requiredAmount ?: return
+    val progress = remember(totalRecharged, currentRequired, nextRequired) {
+        val range = (nextRequired - currentRequired).toDouble()
+        if (range <= 0) 1f
+        else ((totalRecharged - currentRequired) / range).coerceIn(0.0, 1.0).toFloat()
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 600),
+        label = "paid_vip_progress",
+    )
+    val remaining = (nextRequired - totalRecharged).coerceAtLeast(0.0)
+
     Column(
         modifier = modifier
-            .fillMaxHeight()
             .glassRegular(
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "VIP $currentLevel → VIP $nextLevel",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(
+                    id = R.string.vip_level_next_level_progress,
+                    String.format("%.0f", remaining),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        LinearProgressIndicator(
+            progress = { animatedProgress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(ThemeCorners(OneBoxDesignSystem.pillRadius)),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            strokeCap = StrokeCap.Round,
+        )
+    }
+}
+
+/** 免费路径卡片: 固定宽高的横向滚动卡(宽 176dp 让右侧露边提示可滑动, 顶部右侧标注后台配置的量化收益) */
+@Composable
+private fun FreePathCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    rewardTag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .width(176.dp)
+            .height(176.dp)
+            .glassRegular(
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
+            .clickable(onClick = onClick)
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        OneBoxLeadingIconBadge(icon = icon)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OneBoxLeadingIconBadge(
+                icon = icon,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            GlassBadge(
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                style = GlassStyle.Thin,
+                borderWidth = 0.dp,
+            ) {
+                Text(
+                    text = rewardTag,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
@@ -406,12 +641,14 @@ private fun FreePathCard(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            minLines = 2,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+private const val DEFAULT_SURVIVE30S_WIN_POINTS = 300
+private const val DEFAULT_AD_WATCH_REWARD_POINTS = 50
 
 @Composable
 fun PaymentMethodSelector(
@@ -507,7 +744,7 @@ fun BuildLoginSlider(
 
     val pageWidth = remember(screenWidth) {
         if (screenWidth > 0.dp) {
-            screenWidth / 3f
+            (screenWidth - 32.dp) / 3f
         } else {
             100.dp
         }

@@ -2486,4 +2486,13 @@
     <string name="draw_import_keep_strokes">Keep strokes</string>
     <string name="draw_import_clear_strokes">Clear strokes</string>
     <string name="draw_clear_confirm_message">Clear all strokes on the canvas? You can still undo this action.</string>
+    <string name="points_free_section_title">Free ways</string>
+    <string name="points_free_badge">Free</string>
+    <string name="points_paid_badge">Instant · VIP</string>
+    <string name="play_game_earn_subtitle">Survive 30s to win bonus points</string>
+    <string name="profile_stats_points_earn_hint">Earn points</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / ad</string>
+    <string name="points_reward_byok_tag">0 pts cost</string>
+    <string name="points_tier_recommended">Recommended</string>
 </resources>

@@ -543,4 +543,6 @@
     <string name="local_models_role_chat">对话</string>
     <string name="local_models_role_translation">翻译</string>
     <string name="local_models_role_cutout">抠图</string>
+    <string name="ai_service_hub_byok_free_hint">自带 API Key 免费用</string>
+    <string name="ai_service_hub_local_free_hint">本地模型下载后免费用</string>
 </resources>

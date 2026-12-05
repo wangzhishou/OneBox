@@ -2293,4 +2293,13 @@
     <string name="draw_import_keep_strokes">स्ट्रोक रखें</string>
     <string name="draw_import_clear_strokes">स्ट्रोक मिटाएँ</string>
     <string name="draw_clear_confirm_message">कैनवास के सभी स्ट्रोक मिटाएँ? आप इसे बाद में अनडू कर सकते हैं।</string>
+    <string name="points_free_section_title">मुफ़्त तरीके</string>
+    <string name="points_free_badge">मुफ़्त</string>
+    <string name="points_paid_badge">तुरंत · VIP</string>
+    <string name="play_game_earn_subtitle">बोनस पॉइंट जीतने के लिए 30 सेकंड टिके रहें</string>
+    <string name="profile_stats_points_earn_hint">पॉइंट पाएं</string>
+    <string name="points_reward_game_tag">+%d पॉइंट</string>
+    <string name="points_reward_ad_tag">+%d / विज्ञापन</string>
+    <string name="points_reward_byok_tag">0 खर्च</string>
+    <string name="points_tier_recommended">अनुशंसित</string>
 </resources>

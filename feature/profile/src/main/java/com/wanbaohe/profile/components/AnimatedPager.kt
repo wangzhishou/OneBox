@@ -29,8 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
@@ -122,6 +120,7 @@ internal fun AnimatedViewPager(
                     thisPageIndex = thisPageIndex,
                 ),
             payPrice = priceList[thisPageIndex],
+            isRecommended = priceList[thisPageIndex] == PayPrice.CoffeePrice,
         )
     }
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))

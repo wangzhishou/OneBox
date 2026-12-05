@@ -496,4 +496,6 @@
     <string name="local_models_role_chat">Discussion</string>
     <string name="local_models_role_translation">Traduction</string>
     <string name="local_models_role_cutout">Détourage</string>
+    <string name="ai_service_hub_byok_free_hint">Gratuit avec votre clé API</string>
+    <string name="ai_service_hub_local_free_hint">Les modèles locaux téléchargés sont gratuits</string>
 </resources>

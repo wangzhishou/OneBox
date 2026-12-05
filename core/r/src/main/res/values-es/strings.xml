@@ -2294,4 +2294,13 @@
     <string name="draw_import_keep_strokes">Conservar trazos</string>
     <string name="draw_import_clear_strokes">Borrar trazos</string>
     <string name="draw_clear_confirm_message">¿Borrar todos los trazos del lienzo? Aún podrás deshacer esta acción.</string>
+    <string name="points_free_section_title">Formas gratuitas</string>
+    <string name="points_free_badge">Gratis</string>
+    <string name="points_paid_badge">Al instante · VIP</string>
+    <string name="play_game_earn_subtitle">Sobrevive 30 s para ganar puntos extra</string>
+    <string name="profile_stats_points_earn_hint">Obtener puntos</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / anuncio</string>
+    <string name="points_reward_byok_tag">0 pts</string>
+    <string name="points_tier_recommended">Recomendado</string>
 </resources>

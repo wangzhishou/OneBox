@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">Чат</string>
     <string name="local_models_role_translation">Перевод</string>
     <string name="local_models_role_cutout">Вырезание</string>
+    <string name="ai_service_hub_byok_free_hint">Бесплатно со своим API-ключом</string>
+    <string name="ai_service_hub_local_free_hint">Загруженные локальные модели бесплатны</string>
 </resources>

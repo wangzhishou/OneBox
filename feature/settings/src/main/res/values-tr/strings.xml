@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">Sohbet</string>
     <string name="local_models_role_translation">Çeviri</string>
     <string name="local_models_role_cutout">Kesme</string>
+    <string name="ai_service_hub_byok_free_hint">Kendi API anahtarınla ücretsiz</string>
+    <string name="ai_service_hub_local_free_hint">İndirilen yerel modeller ücretsiz</string>
 </resources>

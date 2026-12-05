@@ -52,7 +52,7 @@ object AdWatchAds {
     const val DAILY_LIMIT = 10
 
     /** 远程配置(adWatchRewardPoints)未下发时的默认单次奖励积分 */
-    const val DEFAULT_REWARD_POINTS = 15
+    const val DEFAULT_REWARD_POINTS = 50
 }
 
 /**

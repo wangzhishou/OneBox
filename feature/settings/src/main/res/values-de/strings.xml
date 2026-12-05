@@ -498,4 +498,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Übersetzung</string>
     <string name="local_models_role_cutout">Freistellen</string>
+    <string name="ai_service_hub_byok_free_hint">Kostenlos mit eigenem API-Schlüssel</string>
+    <string name="ai_service_hub_local_free_hint">Heruntergeladene lokale Modelle sind kostenlos</string>
 </resources>
