@@ -20,6 +20,10 @@
 package com.wanbaohe.profile.screen
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -75,6 +79,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.LoginUtils
 import com.shifenmiao.base.utils.StringUtils
@@ -82,14 +87,19 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.pay.PrePayResponse
 import com.shifenmiao.model.pay.alipay.PayPrice
 import com.shifenmiao.model.pay.google.PlayProduct
 import com.shifenmiao.model.remote.AiEngineConfig
+import com.shifenmiao.model.remote.ExternalDonateChannel
+import com.shifenmiao.model.remote.defaultFossDonateChannels
 import com.shifenmiao.pay.PaymentMethod
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
@@ -264,6 +274,12 @@ fun ColumnScope.BuyCoffeeBody(
         }
     }
     val hasPaymentOptions = payComponent.playBillingEnabled || payComponent.getPaymentList().isNotEmpty()
+    val donateChannels = remember(remoteConfig.fossDonateChannels) {
+        remoteConfig.fossDonateChannels
+            ?.filter { it.title.isNotBlank() && it.url.isNotBlank() }
+            ?.takeIf { it.isNotEmpty() }
+            ?: defaultFossDonateChannels()
+    }
     val freeRowCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
 
     LazyColumn(
@@ -313,7 +329,7 @@ fun ColumnScope.BuyCoffeeBody(
         item(key = "top_info", contentType = "info") {
             topContent()
         }
-        // 免费获取区域: 横向滚动卡片(玩游戏赚积分 / 看广告赚积分 / 自带 API Key)
+        // 免费获取区域: 横向滚动卡片(自带 API Key / 看广告赚积分 / 玩游戏赚积分)
         // 用 tertiaryContainer 徽章 + 轻薄 glassRegular 卡片与下方付费区明显区分
         if (freeEntries.isNotEmpty()) {
             item(key = "free_section", contentType = "free_section") {
@@ -475,6 +491,48 @@ fun ColumnScope.BuyCoffeeBody(
                         )
                     }
                 }
+            }
+        } else if (FlavorType.fromName() == FlavorType.FOSS) {
+            item(key = "foss_donate_section", contentType = "paid_section") {
+                Spacer(modifier = Modifier.height(OneBoxDesignSystem.itemSpacing))
+                FossExternalDonateSection(
+                    channels = donateChannels,
+                    isLogin = loginState.isLogin,
+                    userId = loginState.userId,
+                    vipLevel = loginState.vipLevel,
+                    totalRecharged = loginState.totalRechargeAmount,
+                    onNavigateToVipLevel = onNavigateToVipLevel,
+                    onCopyMemberId = { memberId ->
+                        copyMemberIdToClipboard(context, memberId)
+                        coroutineScope.launch {
+                            AppToastHost.showToast(
+                                context.getString(R.string.foss_donate_id_copied_toast)
+                            )
+                        }
+                    },
+                    onOpenChannel = { channel, memberId ->
+                        if (memberId != null) {
+                            copyMemberIdToClipboard(context, memberId)
+                            coroutineScope.launch {
+                                AppToastHost.showToast(
+                                    context.getString(R.string.foss_donate_id_copied_toast)
+                                )
+                            }
+                        }
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, channel.url.toUri())
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    },
+                    onRequestLogin = {
+                        ActionUtils.showLogin(source = "foss_donate_member_id") {}
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AppTheme.dimens.paddingNormal),
+                )
             }
         }
     }
@@ -645,6 +703,177 @@ private fun FreePathCard(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** FOSS 渠道外部浏览器打赏区: 独立 glassMedium 容器 + 会员号一键复制 + 多渠道外部跳转 */
+@Composable
+private fun FossExternalDonateSection(
+    channels: List<ExternalDonateChannel>,
+    isLogin: Boolean,
+    userId: Int,
+    vipLevel: Int,
+    totalRecharged: Double,
+    onNavigateToVipLevel: () -> Unit,
+    onCopyMemberId: (String) -> Unit,
+    onOpenChannel: (ExternalDonateChannel, String?) -> Unit,
+    onRequestLogin: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val memberId = if (isLogin && userId > 0) userId.toString() else null
+    Column(
+        modifier = modifier
+            .glassMedium(
+                shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
+            .padding(AppTheme.dimens.paddingNormal),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PointsSectionHeader(
+            title = stringResource(id = R.string.donate_earn_points),
+            badgeText = stringResource(id = R.string.foss_donate_external_badge),
+            badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (isLogin && vipLevel < vipLevelList.last().level) {
+            PaidVipProgressBar(
+                currentLevel = vipLevel,
+                totalRecharged = totalRecharged,
+                onClick = onNavigateToVipLevel,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Text(
+            text = stringResource(id = R.string.foss_donate_member_id_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (memberId != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassRegular(
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    )
+                    .clickable { onCopyMemberId(memberId) }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.foss_donate_member_id_label, memberId),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        text = stringResource(id = R.string.copy),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassRegular(
+                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    )
+                    .clickable(onClick = onRequestLogin)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.foss_donate_login_to_view_id),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            channels.forEachIndexed { index, channel ->
+                val isPrimary = index == 0
+                val containerColor = if (isPrimary) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                }
+                val contentColor = if (isPrimary) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
+                val subtitleColor = if (isPrimary) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .glassRegular(
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            color = containerColor,
+                        )
+                        .clickable { onOpenChannel(channel, memberId) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = channel.title,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = contentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        channel.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = subtitleColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenInBrowser,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = contentColor,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun copyMemberIdToClipboard(context: Context, memberId: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText("OneBox Member ID", memberId))
 }
 
 private const val DEFAULT_SURVIVE30S_WIN_POINTS = 300

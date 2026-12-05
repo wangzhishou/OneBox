@@ -1845,9 +1845,9 @@
     <string name="local_model_loading_hint">ローカルモデル %1$s を読み込んでいます。アプリ起動後の初回読み込みには数秒かかります…</string>
     <string name="card_more_actions">その他の操作</string>
     <string name="ad_watch_earn_subtitle">短い広告を見て、毎日無料でポイントを獲得</string>
-    <string name="byok_entry_subtitle">自分のアカウントに接続します。ポイント消費なし、ログインなしでも使えます</string>
-    <string name="byok_entry_title">自分の API キーを使う</string>
-    <string name="byok_login_hint_subtitle">自分の API キーで AI チャットを無料で利用</string>
+    <string name="byok_entry_subtitle">ログイン不要・ポイント消費なしで無料利用</string>
+    <string name="byok_entry_title">API キー・ローカル AI</string>
+    <string name="byok_login_hint_subtitle">自分の API キーやローカルモデルで無料 AI チャット</string>
     <string name="byok_login_hint_title">登録したくない場合</string>
     <string name="donate_earn_points">投げ銭でポイントを獲得</string>
     <string name="expand">展開</string>
@@ -2295,4 +2295,10 @@
     <string name="points_reward_ad_tag">+%d / 回</string>
     <string name="points_reward_byok_tag">消費 0</string>
     <string name="points_tier_recommended">おすすめ</string>
+    <string name="foss_donate_external_badge">外部ブラウザ</string>
+    <string name="foss_donate_member_id_hint">ポイント付与のため、支援メッセージに会員IDをご記入ください。</string>
+    <string name="foss_donate_member_id_label">会員ID：%s</string>
+    <string name="foss_donate_login_to_view_id">ログインして会員IDを表示</string>
+    <string name="foss_donate_open_browser">ブラウザで支援する</string>
+    <string name="foss_donate_id_copied_toast">会員IDをコピーしました。支援メッセージに貼り付けてください</string>
 </resources>

@@ -1667,10 +1667,10 @@
     <string name="ad_watch_description">Watch rewarded ads to earn points.</string>
     <string name="ad_watch_earn_entry">Watch ads to earn points</string>
     <string name="ad_watch_earn_subtitle">Watch a short ad, get free points every day</string>
-    <string name="byok_entry_title">Use your own API key</string>
-    <string name="byok_entry_subtitle">Connects to your own account — no points spent, works without sign-in</string>
+    <string name="byok_entry_title">API Key &amp; Local AI</string>
+    <string name="byok_entry_subtitle">Free with your own key or local models, no sign-in</string>
     <string name="byok_login_hint_title">Don\'t want to sign up?</string>
-    <string name="byok_login_hint_subtitle">Use your own API key for free AI chat</string>
+    <string name="byok_login_hint_subtitle">Free with your own API key or local models</string>
     <string name="donate_earn_points">Donate to earn points</string>
 
     <string name="survive_30s_screen_title">Survive 30 Seconds</string>
@@ -2495,4 +2495,10 @@
     <string name="points_reward_ad_tag">+%d / ad</string>
     <string name="points_reward_byok_tag">0 pts cost</string>
     <string name="points_tier_recommended">Recommended</string>
+    <string name="foss_donate_external_badge">External browser</string>
+    <string name="foss_donate_member_id_hint">Please include your Member ID in the donation note so we can credit your points.</string>
+    <string name="foss_donate_member_id_label">Member ID: %s</string>
+    <string name="foss_donate_login_to_view_id">Sign in to view Member ID</string>
+    <string name="foss_donate_open_browser">Donate in Browser</string>
+    <string name="foss_donate_id_copied_toast">Member ID copied — paste it into the donation note</string>
 </resources>

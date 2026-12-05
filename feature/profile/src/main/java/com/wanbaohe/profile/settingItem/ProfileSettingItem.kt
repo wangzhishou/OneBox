@@ -45,7 +45,9 @@ import com.shifenmiao.common.ui.WeChatConfirmDialog
 import com.shifenmiao.core.constants.Constants
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.channel.FlavorType
+import com.shifenmiao.model.remote.defaultFossDonateChannels
 import com.shifenmiao.network.update.OpenSourceReleaseEntryPoint
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -456,15 +458,20 @@ fun ProfileSettingItem(
         }
 
         ProfileSetting.SupportDeveloper -> {
-            // Ko-fi 打赏页(公开链接), 仅海外渠道可见(ProfileScreen 按 isOverseas 过滤)
+            // 外部打赏页(优先取远程配置 fossDonateChannels 首项, 未下发回退默认 Ko-fi), 仅海外渠道可见
             BaseSettingItem(
                 modifier,
                 setting = setting,
                 themeIndex = themeIndex,
                 onclick = {
+                    val donateUrl = RemoteConfigStorage.getRemoteConfig()
+                        .fossDonateChannels
+                        ?.firstOrNull { it.url.isNotBlank() }
+                        ?.url
+                        ?: defaultFossDonateChannels().first().url
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, "https://ko-fi.com/wangzhishou".toUri())
+                            Intent(Intent.ACTION_VIEW, donateUrl.toUri())
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     }

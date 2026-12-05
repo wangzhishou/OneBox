@@ -1874,9 +1874,9 @@
     <string name="local_model_loading_hint">Загрузка локальной модели %1$s, первая загрузка после запуска приложения занимает несколько секунд…</string>
     <string name="card_more_actions">Другие действия</string>
     <string name="ad_watch_earn_subtitle">Смотрите короткую рекламу и получайте бесплатные баллы каждый день</string>
-    <string name="byok_entry_subtitle">Подключается к вашему аккаунту — баллы не списываются, работает без входа</string>
-    <string name="byok_entry_title">Использовать свой ключ API</string>
-    <string name="byok_login_hint_subtitle">Используйте свой ключ API для бесплатного общения с ИИ</string>
+    <string name="byok_entry_subtitle">Бесплатно со своим ключом или локально, без входа</string>
+    <string name="byok_entry_title">API-ключ и локальный ИИ</string>
+    <string name="byok_login_hint_subtitle">Бесплатно со своим API-ключом или локальными моделями</string>
     <string name="byok_login_hint_title">Не хотите регистрироваться?</string>
     <string name="donate_earn_points">Поддержать и получить баллы</string>
     <string name="expand">Развернуть</string>
@@ -2336,4 +2336,10 @@
     <string name="points_reward_ad_tag">+%d / раз</string>
     <string name="points_reward_byok_tag">0 баллов</string>
     <string name="points_tier_recommended">Рекомендуем</string>
+    <string name="foss_donate_external_badge">Внешний браузер</string>
+    <string name="foss_donate_member_id_hint">Укажите ваш ID участника в комментарии к пожертвованию для начисления баллов.</string>
+    <string name="foss_donate_member_id_label">ID участника: %s</string>
+    <string name="foss_donate_login_to_view_id">Войдите, чтобы увидеть ID</string>
+    <string name="foss_donate_open_browser">Поддержать в браузере</string>
+    <string name="foss_donate_id_copied_toast">ID участника скопирован — вставьте его в комментарий</string>
 </resources>

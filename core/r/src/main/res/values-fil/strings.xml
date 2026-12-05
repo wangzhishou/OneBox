@@ -1852,9 +1852,9 @@
     <string name="local_model_loading_hint">Nilo-load ang lokal na modelo %1$s, ang unang pag-load pagkatapos buksan ang app ay tumatagal ng ilang segundo…</string>
     <string name="card_more_actions">Higit pang aksyon</string>
     <string name="ad_watch_earn_subtitle">Manood ng maikling ad, makakuha ng libreng puntos araw-araw</string>
-    <string name="byok_entry_subtitle">Kumokonekta sa sarili mong account — walang nagagastos na puntos, gumagana kahit walang sign-in</string>
-    <string name="byok_entry_title">Gamitin ang sarili mong API key</string>
-    <string name="byok_login_hint_subtitle">Gamitin ang sarili mong API key para sa libreng AI chat</string>
+    <string name="byok_entry_subtitle">Libre gamit ang sariling key o lokal na modelo, walang login</string>
+    <string name="byok_entry_title">API Key at Lokal na AI</string>
+    <string name="byok_login_hint_subtitle">Libre gamit ang sariling API key o lokal na modelo</string>
     <string name="byok_login_hint_title">Ayaw mong mag-sign up?</string>
     <string name="donate_earn_points">Mag-donate para makakuha ng puntos</string>
     <string name="expand">Palawakin</string>
@@ -2302,4 +2302,10 @@
     <string name="points_reward_ad_tag">+%d / ad</string>
     <string name="points_reward_byok_tag">0 gastos</string>
     <string name="points_tier_recommended">Inirerekomenda</string>
+    <string name="foss_donate_external_badge">Panlabas na browser</string>
+    <string name="foss_donate_member_id_hint">Pakilagay ang iyong Member ID sa mensahe ng donasyon para maibigay ang iyong puntos.</string>
+    <string name="foss_donate_member_id_label">Member ID: %s</string>
+    <string name="foss_donate_login_to_view_id">Mag-sign in para makita ang Member ID</string>
+    <string name="foss_donate_open_browser">Mag-donate sa Browser</string>
+    <string name="foss_donate_id_copied_toast">Nakopya ang Member ID — i-paste sa mensahe ng donasyon</string>
 </resources>

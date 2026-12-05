@@ -1852,9 +1852,9 @@
     <string name="local_model_loading_hint">Lokales Modell %1$s wird geladen. Der erste Ladevorgang nach dem App-Start dauert einige Sekunden…</string>
     <string name="card_more_actions">Weitere Aktionen</string>
     <string name="ad_watch_earn_subtitle">Kurze Werbung ansehen und täglich kostenlos Punkte erhalten</string>
-    <string name="byok_entry_subtitle">Verbindet sich mit Ihrem eigenen Konto – keine Punkte, funktioniert ohne Anmeldung</string>
-    <string name="byok_entry_title">Eigenen API-Schlüssel verwenden</string>
-    <string name="byok_login_hint_subtitle">Mit eigenem API-Schlüssel kostenlos KI-Chat nutzen</string>
+    <string name="byok_entry_subtitle">Kostenlos mit eigenem Key oder lokalen Modellen, ohne Login</string>
+    <string name="byok_entry_title">API-Key &amp; Lokal-KI</string>
+    <string name="byok_login_hint_subtitle">Kostenlos mit eigenem API-Key oder lokalen Modellen</string>
     <string name="byok_login_hint_title">Möchten Sie sich nicht anmelden?</string>
     <string name="donate_earn_points">Mit einer Spende Punkte erhalten</string>
     <string name="expand">Erweitern</string>
@@ -2302,4 +2302,10 @@
     <string name="points_reward_ad_tag">+%d / Spot</string>
     <string name="points_reward_byok_tag">0 Pkt.</string>
     <string name="points_tier_recommended">Empfohlen</string>
+    <string name="foss_donate_external_badge">Externer Browser</string>
+    <string name="foss_donate_member_id_hint">Bitte gib deine Mitglieder-ID in der Spendennachricht an, damit wir deine Punkte gutschreiben können.</string>
+    <string name="foss_donate_member_id_label">Mitglieder-ID: %s</string>
+    <string name="foss_donate_login_to_view_id">Anmelden, um Mitglieder-ID zu sehen</string>
+    <string name="foss_donate_open_browser">Im Browser spenden</string>
+    <string name="foss_donate_id_copied_toast">Mitglieder-ID kopiert — in die Spendennachricht einfügen</string>
 </resources>

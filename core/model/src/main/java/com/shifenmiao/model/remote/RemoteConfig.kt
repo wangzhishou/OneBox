@@ -400,7 +400,23 @@ data class RemoteConfig(
      * 把新模型下载成 Hy-MT2 文件名；未下发或为空时回退 [LocalTranslationModel.DEFAULT_DOWNLOAD_URL]。
      * 必须追加在 Parcelable 末尾。
      */
-    val localTranslationModelV3Url: String? = null
+    val localTranslationModelV3Url: String? = null,
+
+    /**
+     * FOSS 渠道外部浏览器打赏渠道列表（如 Ko-fi、GitHub Sponsors、爱发电等），动态下发；
+     * 每项包含标题与网址，未下发或为空时回退默认 Ko-fi（`https://ko-fi.com/wangzhishou`）。
+     * 必须追加在 Parcelable 末尾。
+     *
+     * 服务端下发示例：
+     * ```json
+     * {
+     *   "fossDonateChannels": [
+     *     { "title": "Ko-fi", "url": "https://ko-fi.com/wangzhishou" }
+     *   ]
+     * }
+     * ```
+     */
+    val fossDonateChannels: List<ExternalDonateChannel>? = defaultFossDonateChannels()
 ) : Parcelable {
 
     /**
@@ -482,7 +498,8 @@ data class RemoteConfig(
         appUpdate = mergeField(net.appUpdate, appUpdate),
         litertOcrModel = mergeField(net.litertOcrModel, litertOcrModel),
         litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel),
-        localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() }
+        localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() },
+        fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() }
     )
 
     /**
@@ -554,7 +571,8 @@ data class RemoteConfig(
                 appUpdate == other.appUpdate &&
                 litertOcrModel == other.litertOcrModel &&
                 litertCutoutModel == other.litertCutoutModel &&
-                localTranslationModelV3Url == other.localTranslationModelV3Url
+                localTranslationModelV3Url == other.localTranslationModelV3Url &&
+                fossDonateChannels == other.fossDonateChannels
     }
 
     override fun hashCode(): Int {
@@ -612,7 +630,8 @@ data class RemoteConfig(
             appUpdate,
             litertOcrModel,
             litertCutoutModel,
-            localTranslationModelV3Url
+            localTranslationModelV3Url,
+            fossDonateChannels
         )
     }
 }
@@ -717,6 +736,27 @@ data class LiteRtCutoutModelConfig(
     /** 最小有效文件字节数，防止下载到损坏文件或错误页 */
     val minBytes: Long? = null,
 ) : Parcelable
+
+/**
+ * 外部浏览器打赏渠道配置（用于 FOSS 等无内置支付渠道的远程下发列表）。
+ */
+@Parcelize
+@Serializable
+data class ExternalDonateChannel(
+    /** 渠道名称，如 "Ko-fi"、"GitHub Sponsors"、"爱发电" */
+    val title: String,
+    /** 外部浏览器打开的打赏链接 */
+    val url: String,
+    /** 可选副标题/说明，留空不展示 */
+    val subtitle: String? = null,
+) : Parcelable
+
+fun defaultFossDonateChannels(): List<ExternalDonateChannel> = listOf(
+    ExternalDonateChannel(
+        title = "Ko-fi",
+        url = "https://ko-fi.com/wangzhishou",
+    ),
+)
 
 @Parcelize
 @Serializable

@@ -1784,10 +1784,10 @@
     <string name="ad_watch_description">看激励广告赚积分。</string>
     <string name="ad_watch_earn_entry">看广告赚积分</string>
     <string name="ad_watch_earn_subtitle">每天看广告，免费领积分</string>
-    <string name="byok_entry_title">使用自己的 API Key</string>
-    <string name="byok_entry_subtitle">直连你的账号，不扣积分，无需登录也能用</string>
+    <string name="byok_entry_title">自带 API / 本地模型</string>
+    <string name="byok_entry_subtitle">免登录不扣积分，免费使用</string>
     <string name="byok_login_hint_title">不想注册？</string>
-    <string name="byok_login_hint_subtitle">用自己的 API Key 免费使用 AI 聊天</string>
+    <string name="byok_login_hint_subtitle">自带 API Key 或本地模型，免费聊 AI</string>
     <string name="donate_earn_points">打赏获取积分</string>
 
     <string name="survive_30s_screen_title">撑30秒赚积分</string>
@@ -2461,4 +2461,10 @@
     <string name="points_reward_ad_tag">每次 +%d</string>
     <string name="points_reward_byok_tag">0 积分消耗</string>
     <string name="points_tier_recommended">推荐</string>
+    <string name="foss_donate_external_badge">外部浏览器</string>
+    <string name="foss_donate_member_id_hint">打赏时请在留言中填上您的会员号，以便为您发放积分。</string>
+    <string name="foss_donate_member_id_label">会员号：%s</string>
+    <string name="foss_donate_login_to_view_id">登录查看会员号</string>
+    <string name="foss_donate_open_browser">前往浏览器打赏</string>
+    <string name="foss_donate_id_copied_toast">已复制会员号，打赏时请粘贴到留言中</string>
 </resources>

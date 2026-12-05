@@ -1895,9 +1895,9 @@
     <string name="time_due_on">مستحق: %s</string>
     <string name="card_more_actions">المزيد من الإجراءات</string>
     <string name="ad_watch_earn_subtitle">شاهد إعلانًا قصيرًا واحصل على نقاط مجانية كل يوم</string>
-    <string name="byok_entry_subtitle">يتصل بحسابك الخاص — دون خصم نقاط ويعمل بلا تسجيل دخول</string>
-    <string name="byok_entry_title">استخدم مفتاح API الخاص بك</string>
-    <string name="byok_login_hint_subtitle">استخدم مفتاح API الخاص بك لمحادثة ذكاء اصطناعي مجانية</string>
+    <string name="byok_entry_subtitle">مجاني بمفتاحك أو بالنماذج المحلية دون تسجيل دخول</string>
+    <string name="byok_entry_title">مفتاح API والذكاء المحلي</string>
+    <string name="byok_login_hint_subtitle">مجاني بمفتاح API الخاص بك أو النماذج المحلية</string>
     <string name="byok_login_hint_title">لا ترغب في التسجيل؟</string>
     <string name="donate_earn_points">تبرّع لتحصل على نقاط</string>
     <string name="expand">توسيع</string>
@@ -2364,4 +2364,10 @@
     <string name="points_reward_ad_tag">+%d / إعلان</string>
     <string name="points_reward_byok_tag">0 نقاط</string>
     <string name="points_tier_recommended">موصى به</string>
+    <string name="foss_donate_external_badge">متصفح خارجي</string>
+    <string name="foss_donate_member_id_hint">يرجى كتابة معرّف العضوية في ملاحظة التبرع لإضافة نقاطك.</string>
+    <string name="foss_donate_member_id_label">معرّف العضوية: %s</string>
+    <string name="foss_donate_login_to_view_id">سجّل الدخول لعرض معرّف العضوية</string>
+    <string name="foss_donate_open_browser">التبرع في المتصفح</string>
+    <string name="foss_donate_id_copied_toast">تم نسخ معرّف العضوية — الصقه في ملاحظة التبرع</string>
 </resources>
