@@ -125,6 +125,9 @@ interface SettingsInteractor : SimpleSettingsInteractor {
     /** 开关 MaterialExpressiveTheme(表达性动效与形状) */
     suspend fun setExpressiveTheme(enabled: Boolean)
 
+    /** 一次性把配色风格 / 对比度 / 色彩规范 / 动效恢复为 SettingsState.Default */
+    suspend fun resetThemeColorAndMotion()
+
     suspend fun toggleInvertColors()
 
     suspend fun toggleScreensSearchEnabled()

@@ -539,6 +539,13 @@ internal class AndroidSettingsManager @Inject constructor(
         it[IS_EXPRESSIVE_THEME] = enabled
     }
 
+    override suspend fun resetThemeColorAndMotion() = edit {
+        it[THEME_STYLE] = default.themeStyle
+        it[THEME_CONTRAST_LEVEL] = default.themeContrastLevel
+        it[THEME_COLOR_SPEC] = default.themeColorSpec
+        it[IS_EXPRESSIVE_THEME] = default.isExpressiveTheme
+    }
+
     override suspend fun toggleInvertColors() = toggle(
         key = INVERT_THEME,
         defaultValue = default.isInvertThemeColors
