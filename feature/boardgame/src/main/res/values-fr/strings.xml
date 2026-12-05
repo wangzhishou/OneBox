@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Échec de l\'enregistrement, veuillez vérifier l\'emplacement d\'enregistrement et réessayer.</string>
     <string name="boardgame_export_share_failed">Impossible d\'ouvrir l\'application de partage, vous pouvez d\'abord enregistrer le fichier.</string>
     <string name="boardgame_export_preview_failed">Impossible de charger l\'aperçu généré, veuillez régénérer.</string>
+    <string name="boardgame_win_reward_login_to_claim">Connectez-vous ou inscrivez-vous pour réclamer vos points de victoire</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Bonus de victoire contre l\'IA au Xiangqi</string>
+    <string name="boardgame_win_reward_desc_chess">Bonus de victoire contre l\'IA aux échecs</string>
+    <string name="boardgame_win_reward_desc_gomoku">Bonus de victoire contre l\'IA au Gomoku</string>
 </resources>

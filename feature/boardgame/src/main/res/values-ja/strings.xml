@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">ファイルを保存できませんでした。保存先を確認して、もう一度お試しください。</string>
     <string name="boardgame_export_share_failed">共有アプリを開けませんでした。代わりにファイルを保存できます。</string>
     <string name="boardgame_export_preview_failed">生成したプレビューを読み込めませんでした。もう一度生成してください。</string>
+    <string name="boardgame_win_reward_login_to_claim">ログインまたは登録して勝利ボーナスポイントを受け取りましょう</string>
+    <string name="boardgame_win_reward_desc_xiangqi">シャンチー AI勝利ボーナス</string>
+    <string name="boardgame_win_reward_desc_chess">チェス AI勝利ボーナス</string>
+    <string name="boardgame_win_reward_desc_gomoku">五目並べ AI勝利ボーナス</string>
 </resources>

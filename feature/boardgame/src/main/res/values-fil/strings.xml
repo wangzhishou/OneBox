@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Hindi mai-save ang file. Tingnan ang destinasyon at subukan muli.</string>
     <string name="boardgame_export_share_failed">Walang mabuksang app para sa pagbabahagi. Maaari mong i-save na lang ang file.</string>
     <string name="boardgame_export_preview_failed">Hindi ma-load ang na-generate na preview. Pakigawa muli.</string>
+    <string name="boardgame_win_reward_login_to_claim">Mag-sign in o magrehistro upang makuha ang iyong puntos sa panalo</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Bonus sa pagkapanalo laban sa AI sa Chinese Chess</string>
+    <string name="boardgame_win_reward_desc_chess">Bonus sa pagkapanalo laban sa AI sa Chess</string>
+    <string name="boardgame_win_reward_desc_gomoku">Bonus sa pagkapanalo laban sa AI sa Gomoku</string>
 </resources>

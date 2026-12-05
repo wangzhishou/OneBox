@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">파일을 저장하지 못했습니다. 저장 위치를 확인한 뒤 다시 시도해 주세요.</string>
     <string name="boardgame_export_share_failed">공유 앱을 열지 못했습니다. 대신 파일을 저장할 수 있습니다.</string>
     <string name="boardgame_export_preview_failed">생성된 미리보기를 불러오지 못했습니다. 다시 생성해 주세요.</string>
+    <string name="boardgame_win_reward_login_to_claim">승리 보너스 포인트를 받으려면 로그인하거나 가입하세요</string>
+    <string name="boardgame_win_reward_desc_xiangqi">중국 장기 AI 승리 보너스</string>
+    <string name="boardgame_win_reward_desc_chess">체스 AI 승리 보너스</string>
+    <string name="boardgame_win_reward_desc_gomoku">오목 AI 승리 보너스</string>
 </resources>

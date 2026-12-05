@@ -33,6 +33,8 @@ import com.shifenmiao.common.manager.AIEngineManager
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.boardgame.reward.BoardGameRewardType
+import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.chess.application.dto.GameDetail
@@ -306,6 +308,7 @@ class ChessGameComponent @AssistedInject constructor(
         lifecycle.doOnStart {
             isVisible = true
             isNavigatingAway = false
+            BoardGameWinRewarder.flushPending()
             if (pendingImmediateStart && uiState.isLoaded) {
                 pendingImmediateStart = false
                 start()
@@ -453,12 +456,17 @@ class ChessGameComponent @AssistedInject constructor(
     }
 
     private fun applyPosition(detail: GameDetail) {
+        val wasLoaded = uiState.isLoaded
+        val previousStatus = uiState.status
         val board = FenCodec.parse(detail.currentFen)
         uiState = uiState.copy(
             boardState = board, legalMoves = GameArbiter.legalMoves(board),
             currentPly = detail.currentPly, history = detail.plies,
             status = detail.status, winnerSide = detail.winnerSide,
         )
+        if (wasLoaded && previousStatus.isPlayable() && detail.status.isTerminal()) {
+            maybeRewardHumanWin(detail)
+        }
     }
 
     val canUndo: Boolean get() = isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isUpdating &&
@@ -659,12 +667,16 @@ class ChessGameComponent @AssistedInject constructor(
         uiState = uiState.copy(isUpdating = true)
         componentScope.launch {
             awaitPendingMoves()
-            if (manageGame.updateAiConfig(gameId, side, config) == null) {
+            val updated = manageGame.updateAiConfig(gameId, side, config)
+            if (updated == null) {
                 uiState = uiState.copy(
                     isLoaded = false, isUpdating = false,
                     errorMessage = AppContext.getString(R.string.chess_game_not_found),
                 )
                 return@launch
+            }
+            if (updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
+                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.CHESS, updated.id)
             }
             chessAiStore.update(chessAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
             uiState = if (side == Side.WHITE) uiState.copy(whiteAiConfig = config, isUpdating = false, errorMessage = "")
@@ -878,7 +890,10 @@ class ChessGameComponent @AssistedInject constructor(
                 val legalMoves = GameArbiter.legalMoves(boardState)
                 val blackInfo = resolveAiDisplay(detail.blackPlayerType, Side.BLACK, detail.blackAiConfig)
                 val whiteInfo = resolveAiDisplay(detail.whitePlayerType, Side.WHITE, detail.whiteAiConfig)
-                if (uiState.status.isPlayable() && detail.status.isTerminal()) showGameOverOverlay = true
+                val wasLoaded = uiState.isLoaded
+                val becameTerminal = wasLoaded && uiState.status.isPlayable() && detail.status.isTerminal()
+                if (becameTerminal) showGameOverOverlay = true
+                recordDisqualifiedAiIfNeeded(detail)
 
                 uiState = uiState.copy(
                     title = detail.title,
@@ -909,6 +924,9 @@ class ChessGameComponent @AssistedInject constructor(
                     origin = detail.origin,
                     isLoaded = true,
                 )
+                if (becameTerminal) {
+                    maybeRewardHumanWin(detail)
+                }
 
                 if (detail.mode == GameMode.ONLINE_PVP && detail.onlineMetadata.roomId.isNotBlank() && !onlineMovesObserved) {
                     onlineMovesObserved = true
@@ -1074,6 +1092,35 @@ class ChessGameComponent @AssistedInject constructor(
         val after = boardBefore.withPieceMoved(move)
         audioFeedback.playForMove(FenCodec.encode(boardBefore), FenCodec.encode(after), audioSettings)
     }
+
+    private fun resolveAiSource(detail: GameDetail): ChessAiSource {
+        val aiSide = if (detail.whitePlayerType == PlayerType.LLM) Side.WHITE else Side.BLACK
+        return (if (aiSide == Side.WHITE) detail.whiteAiConfig else detail.blackAiConfig)?.source
+            ?: currentSourceForSide(aiSide)
+    }
+
+    private fun recordDisqualifiedAiIfNeeded(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        if (!resolveAiSource(detail).isProfessionalEngine()) {
+            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.CHESS, detail.id)
+        }
+    }
+
+    private fun maybeRewardHumanWin(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        val humanWon = (detail.status == GameStatus.WHITE_WINS && detail.whitePlayerType == PlayerType.HUMAN) ||
+            (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN)
+        if (!humanWon) return
+        BoardGameWinRewarder.onHumanWin(
+            gameType = BoardGameRewardType.CHESS,
+            gameId = detail.id,
+            isStandardOpening = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null,
+            isProfessionalEngine = resolveAiSource(detail).isProfessionalEngine(),
+            plyCount = detail.currentPly,
+        )
+    }
+
+    private fun ChessAiSource.isProfessionalEngine(): Boolean = this is ChessAiSource.RemoteEngine
 
     private fun GameStatus.isPlayable(): Boolean = this == GameStatus.PLAYING || this == GameStatus.CHECK
     private fun GameStatus.isTerminal(): Boolean =

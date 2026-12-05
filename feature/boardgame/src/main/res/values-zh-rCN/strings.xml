@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">保存失败，请检查保存位置后重试。</string>
     <string name="boardgame_export_share_failed">无法打开分享应用，可以先保存文件。</string>
     <string name="boardgame_export_preview_failed">无法加载生成的预览，请重新生成。</string>
+    <string name="boardgame_win_reward_login_to_claim">登录或注册后领取获胜积分</string>
+    <string name="boardgame_win_reward_desc_xiangqi">中国象棋战胜 AI 奖励</string>
+    <string name="boardgame_win_reward_desc_chess">国际象棋战胜 AI 奖励</string>
+    <string name="boardgame_win_reward_desc_gomoku">五子棋战胜 AI 奖励</string>
 </resources>

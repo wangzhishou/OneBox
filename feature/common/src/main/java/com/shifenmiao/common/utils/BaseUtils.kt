@@ -141,7 +141,9 @@ object BaseUtils {
         desc: String = "",
         source: String = "",
         bizId: String = "",
-        showToast: Boolean = true
+        showToast: Boolean = true,
+        onSuccess: () -> Unit = {},
+        onFailure: (String) -> Unit = {},
     ) {
         val rewardPoints = RewardPoints().apply {
             this.points = points
@@ -156,9 +158,11 @@ object BaseUtils {
                     if (showToast) {
                         showRewardToast(rewardPoints)
                     }
+                    onSuccess()
                 },
                 onFailure = {
                     AppToastHost.showFailureToast(it)
+                    onFailure(it)
                 }
             )
         )

@@ -31,6 +31,8 @@ import com.shifenmiao.common.manager.AIEngineManager
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.boardgame.reward.BoardGameRewardType
+import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.xiangqi.application.dto.GameDetail
@@ -312,6 +314,7 @@ class XiangqiGameComponent @AssistedInject constructor(
         lifecycle.doOnStart {
             isVisible = true
             isNavigatingAway = false
+            BoardGameWinRewarder.flushPending()
             requestAiMove()
         }
         lifecycle.doOnStop {
@@ -431,6 +434,8 @@ class XiangqiGameComponent @AssistedInject constructor(
     }
 
     private fun applyPosition(detail: GameDetail) {
+        val wasLoaded = uiState.isLoaded
+        val previousStatus = uiState.status
         val board = FenCodec.parse(detail.currentFen)
         uiState = uiState.copy(
             boardState = board,
@@ -440,6 +445,9 @@ class XiangqiGameComponent @AssistedInject constructor(
             status = detail.status,
             winnerSide = detail.winnerSide,
         )
+        if (wasLoaded && previousStatus.isPlayable() && detail.status.isTerminal()) {
+            maybeRewardHumanWin(detail)
+        }
     }
 
     val canUndo: Boolean get() = isVisible && !isNavigatingAway && uiState.isLoaded && !uiState.isUpdating &&
@@ -577,7 +585,10 @@ class XiangqiGameComponent @AssistedInject constructor(
         uiState = uiState.copy(isUpdating = true)
         componentScope.launch {
             awaitPendingMoves()
-            manageGame.updateAiConfig(gameId, side, config)
+            val updated = manageGame.updateAiConfig(gameId, side, config)
+            if (updated != null && updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
+                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, updated.id)
+            }
             xiangqiAiStore.update(xiangqiAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
             uiState = if (side == Side.RED) uiState.copy(redAiConfig = config, isUpdating = false, errorMessage = "")
                 else uiState.copy(blackAiConfig = config, isUpdating = false, errorMessage = "")
@@ -732,10 +743,12 @@ class XiangqiGameComponent @AssistedInject constructor(
                 val redInfo = resolveAiDisplay(detail.mode, detail.redPlayerType, Side.RED, detail.redAiConfig)
                 val blackInfo = resolveAiDisplay(detail.mode, detail.blackPlayerType, Side.BLACK, detail.blackAiConfig)
 
+                val wasLoaded = uiState.isLoaded
                 val previousStatus = uiState.status
-                val becameTerminal = previousStatus.isPlayable() && detail.status.isTerminal()
+                val becameTerminal = wasLoaded && previousStatus.isPlayable() && detail.status.isTerminal()
                 val becamePlayable = detail.status.isPlayable()
                 if (becameTerminal) showGameOverOverlay = true
+                recordDisqualifiedAiIfNeeded(detail)
                 if (becamePlayable) {
                     showGameOverOverlay = true
                     // 新的一局/回到可下状态后允许再提示一次本地引擎接手
@@ -774,6 +787,9 @@ class XiangqiGameComponent @AssistedInject constructor(
                     blackAiConfig = detail.blackAiConfig,
                     origin = detail.origin,
                 )
+                if (becameTerminal) {
+                    maybeRewardHumanWin(detail)
+                }
 
                 if (detail.mode == GameMode.ONLINE_PVP && !onlineMovesObserved) {
                     connectOnlineIfNeeded(detail)
@@ -1014,6 +1030,36 @@ class XiangqiGameComponent @AssistedInject constructor(
             audioSettings,
         )
     }
+
+    private fun resolveAiSource(detail: GameDetail): XiangqiAiSource {
+        val aiSide = if (detail.redPlayerType == PlayerType.LLM) Side.RED else Side.BLACK
+        return (if (aiSide == Side.RED) detail.redAiConfig else detail.blackAiConfig)?.source
+            ?: currentSourceForSide(aiSide)
+    }
+
+    private fun recordDisqualifiedAiIfNeeded(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        if (!resolveAiSource(detail).isProfessionalEngine()) {
+            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, detail.id)
+        }
+    }
+
+    private fun maybeRewardHumanWin(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        val humanWon = (detail.status == GameStatus.RED_WINS && detail.redPlayerType == PlayerType.HUMAN) ||
+            (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN)
+        if (!humanWon) return
+        BoardGameWinRewarder.onHumanWin(
+            gameType = BoardGameRewardType.XIANGQI,
+            gameId = detail.id,
+            isStandardOpening = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null,
+            isProfessionalEngine = resolveAiSource(detail).isProfessionalEngine(),
+            plyCount = detail.currentPly,
+        )
+    }
+
+    private fun XiangqiAiSource.isProfessionalEngine(): Boolean =
+        this is XiangqiAiSource.RemoteEngine || this is XiangqiAiSource.LocalEngine
 
     private fun GameStatus.isPlayable(): Boolean = this == GameStatus.PLAYING || this == GameStatus.CHECK
 

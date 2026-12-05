@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Não foi possível salvar o arquivo. Verifique o destino e tente novamente.</string>
     <string name="boardgame_export_share_failed">Não foi possível abrir um app de compartilhamento. Você pode salvar o arquivo.</string>
     <string name="boardgame_export_preview_failed">Não foi possível carregar a prévia gerada. Gere novamente.</string>
+    <string name="boardgame_win_reward_login_to_claim">Entre ou cadastre-se para resgatar seus pontos de vitória</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Bônus por vencer a IA no Xadrez Chinês</string>
+    <string name="boardgame_win_reward_desc_chess">Bônus por vencer a IA no Xadrez</string>
+    <string name="boardgame_win_reward_desc_gomoku">Bônus por vencer a IA no Gomoku</string>
 </resources>

@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Could not save the file. Check the destination and try again.</string>
     <string name="boardgame_export_share_failed">Could not open a sharing app. You can save the file instead.</string>
     <string name="boardgame_export_preview_failed">Could not load the generated preview. Please generate it again.</string>
+    <string name="boardgame_win_reward_login_to_claim">Sign in or register to claim your win bonus points</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Chinese Chess AI win bonus</string>
+    <string name="boardgame_win_reward_desc_chess">Chess AI win bonus</string>
+    <string name="boardgame_win_reward_desc_gomoku">Gomoku AI win bonus</string>
 </resources>

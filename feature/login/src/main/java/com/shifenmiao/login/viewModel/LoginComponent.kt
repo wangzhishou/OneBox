@@ -337,7 +337,11 @@ class LoginComponent @AssistedInject internal constructor(
     fun onRewardPointsEvent(event: RewardPointsEvent) {
         CoroutineScope(defaultDispatcher).launch {
             val rewardPoints = event.rewardPoints
-            val response = NetworkUtils.safeApiCall {
+            val response = NetworkUtils.safeApiCall(
+                onError = { errorMsg ->
+                    event.onFailure(errorMsg)
+                }
+            ) {
                 apiService.rewardPoints(rewardPoints)
             }
             response?.let {

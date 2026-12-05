@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Dosya kaydedilemedi. Kayıt yerini kontrol edip tekrar deneyin.</string>
     <string name="boardgame_export_share_failed">Paylaşım uygulaması açılamadı. Dosyayı kaydedebilirsiniz.</string>
     <string name="boardgame_export_preview_failed">Oluşturulan önizleme yüklenemedi. Lütfen yeniden oluşturun.</string>
+    <string name="boardgame_win_reward_login_to_claim">Galibiyet bonus puanlarını almak için giriş yapın veya kaydolun</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Çin Satrancı YZ galibiyet bonusu</string>
+    <string name="boardgame_win_reward_desc_chess">Satranç YZ galibiyet bonusu</string>
+    <string name="boardgame_win_reward_desc_gomoku">Gomoku YZ galibiyet bonusu</string>
 </resources>

@@ -416,7 +416,15 @@ data class RemoteConfig(
      * }
      * ```
      */
-    val fossDonateChannels: List<ExternalDonateChannel>? = defaultFossDonateChannels()
+    val fossDonateChannels: List<ExternalDonateChannel>? = defaultFossDonateChannels(),
+
+    /**
+     * 棋类（中国象棋、国际象棋、五子棋）人机标准开局战胜专业引擎单次奖励积分。
+     *
+     * 远端可动态调整；未下发时默认 100 分，下发 <= 0 可关闭奖励。
+     * 必须追加在 Parcelable 末尾。
+     */
+    val boardGameWinRewardPoints: Int? = 100
 ) : Parcelable {
 
     /**
@@ -499,7 +507,8 @@ data class RemoteConfig(
         litertOcrModel = mergeField(net.litertOcrModel, litertOcrModel),
         litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel),
         localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() },
-        fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() }
+        fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() },
+        boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints)
     )
 
     /**
@@ -572,7 +581,8 @@ data class RemoteConfig(
                 litertOcrModel == other.litertOcrModel &&
                 litertCutoutModel == other.litertCutoutModel &&
                 localTranslationModelV3Url == other.localTranslationModelV3Url &&
-                fossDonateChannels == other.fossDonateChannels
+                fossDonateChannels == other.fossDonateChannels &&
+                boardGameWinRewardPoints == other.boardGameWinRewardPoints
     }
 
     override fun hashCode(): Int {
@@ -631,7 +641,8 @@ data class RemoteConfig(
             litertOcrModel,
             litertCutoutModel,
             localTranslationModelV3Url,
-            fossDonateChannels
+            fossDonateChannels,
+            boardGameWinRewardPoints
         )
     }
 }
