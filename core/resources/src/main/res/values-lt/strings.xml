@@ -204,8 +204,4 @@
     <string name="watermark_reset_title">Atkurti vandenženklį</string>
     <string name="watermark_preset_privacy">Privačių duomenų slėpimas</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Rankraštiniai</string>
-    <string name="font_category_multilingual">Daugiakalbis</string>
 </resources>

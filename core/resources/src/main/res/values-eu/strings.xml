@@ -949,8 +949,4 @@
     <string name="watermark_reset_title">Berrezarri uraren marka</string>
     <string name="watermark_preset_privacy">Datu pribatuen ezkutatzea</string>
     <string name="font_filter_all">Denak</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Eskuz idatziak</string>
-    <string name="font_category_multilingual">Hizkuntza anitzeko</string>
 </resources>

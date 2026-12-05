@@ -1043,8 +1043,4 @@
     <string name="watermark_reset_title">Скінуць вадзяны знак</string>
     <string name="watermark_preset_privacy">Прыхаванне асабістых даных</string>
     <string name="font_filter_all">Усе</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Рукапісныя</string>
-    <string name="font_category_multilingual">Шматмоўныя</string>
 </resources>

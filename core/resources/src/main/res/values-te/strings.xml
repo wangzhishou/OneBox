@@ -949,8 +949,4 @@
     <string name="watermark_reset_title">వాటర్‌మార్క్‌ను రీసెట్ చేయండి</string>
     <string name="watermark_preset_privacy">వ్యక్తిగత సమాచారాన్ని దాచడం</string>
     <string name="font_filter_all">అన్నీ</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">చేతి వ్రాత</string>
-    <string name="font_category_multilingual">బహుభాషా</string>
 </resources>

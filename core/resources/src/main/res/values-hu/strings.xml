@@ -1048,8 +1048,4 @@
     <string name="watermark_reset_title">Vízjel visszaállítása</string>
     <string name="watermark_preset_privacy">Személyes adatok elfedése</string>
     <string name="font_filter_all">Minden</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Kézírásos</string>
-    <string name="font_category_multilingual">Többnyelvű</string>
 </resources>

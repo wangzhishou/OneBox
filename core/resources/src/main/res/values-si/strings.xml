@@ -195,8 +195,4 @@
     <string name="watermark_reset_title">ජල සලකුණ නැවත සකසන්න</string>
     <string name="watermark_preset_privacy">පෞද්ගලික තොරතුරු සැඟවීම</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">අත් ලිපි</string>
-    <string name="font_category_multilingual">බහු භාෂා</string>
 </resources>

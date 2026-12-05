@@ -1890,8 +1890,4 @@
     <string name="watermark_reset_title">வாட்டர்மார்க்கை மீட்டமை</string>
     <string name="watermark_preset_privacy">தனிப்பட்ட தகவலை மறைத்தல்</string>
     <string name="font_filter_all">அனைத்து</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">கையெழுத்து</string>
-    <string name="font_category_multilingual">பல்மொழி</string>
 </resources>

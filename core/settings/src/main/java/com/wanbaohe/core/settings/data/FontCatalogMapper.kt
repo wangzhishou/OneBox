@@ -23,21 +23,12 @@ import com.shifenmiao.model.remote.FontCatalogDto
 import com.shifenmiao.model.remote.FontCategoryDto
 import com.shifenmiao.model.remote.FontDto
 import com.wanbaohe.core.settings.domain.model.DownloadableFont
-import com.wanbaohe.core.settings.domain.model.DownloadableFonts
-import com.wanbaohe.core.settings.domain.model.DownloadableFonts.urlsForCurrentFlavor
 import com.wanbaohe.core.settings.domain.model.FontCatalogSnapshot
 import com.wanbaohe.core.settings.domain.model.FontCategory
 import java.io.File
 import java.util.Locale
 
 internal object FontCatalogMapper {
-
-    fun builtIn(): FontCatalogSnapshot = FontCatalogSnapshot(
-        fonts = DownloadableFonts.all.map { font ->
-            font.copy(urls = with(DownloadableFonts) { font.urlsForCurrentFlavor() })
-        },
-        categories = DownloadableFonts.categories,
-    )
 
     fun remote(catalog: FontCatalogDto): FontCatalogSnapshot = FontCatalogSnapshot(
         fonts = catalog.fonts.mapNotNull { it.toDomain() }.sortedBy { it.order },

@@ -168,8 +168,4 @@
     <string name="watermark_reset_title">વોટરમાર્ક રીસેટ કરો</string>
     <string name="watermark_preset_privacy">ખાનગી માહિતી છુપાવો</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">હસ્તલિખિત</string>
-    <string name="font_category_multilingual">બહુભાષી</string>
 </resources>

@@ -949,8 +949,4 @@
     <string name="watermark_reset_title">Resetuj vodeni žig</string>
     <string name="watermark_preset_privacy">Сакривање приватних података</string>
     <string name="font_filter_all">Све</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Рукописни</string>
-    <string name="font_category_multilingual">Вишејезични</string>
 </resources>

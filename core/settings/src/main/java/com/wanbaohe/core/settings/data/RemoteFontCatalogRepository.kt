@@ -43,7 +43,7 @@ internal class RemoteFontCatalogRepository @Inject constructor(
 ) : FontCatalog {
 
     private val refreshMutex = Mutex()
-    private val mutableSnapshots = MutableStateFlow(FontCatalogMapper.builtIn())
+    private val mutableSnapshots = MutableStateFlow(FontCatalogSnapshot.Empty)
     override val snapshots: StateFlow<FontCatalogSnapshot> = mutableSnapshots.asStateFlow()
 
     private var activeRequest: FontCatalogRequest? = null
@@ -54,7 +54,7 @@ internal class RemoteFontCatalogRepository @Inject constructor(
         val request = remoteDataSource.currentRequest()
         if (isFresh(request)) return@withLock
         if (activeRequest != request) {
-            mutableSnapshots.value = FontCatalogMapper.builtIn()
+            mutableSnapshots.value = FontCatalogSnapshot.Empty
             activeRequest = request
         }
         cache.read(request)?.let { catalog ->

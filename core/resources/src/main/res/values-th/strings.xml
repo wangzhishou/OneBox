@@ -949,8 +949,4 @@
     <string name="watermark_reset_title">รีเซ็ตลายน้ำ</string>
     <string name="watermark_preset_privacy">ปกปิดข้อมูลส่วนตัว</string>
     <string name="font_filter_all">ทั้งหมด</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">ลายมือ</string>
-    <string name="font_category_multilingual">หลายภาษา</string>
 </resources>

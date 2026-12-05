@@ -222,8 +222,4 @@
     <string name="watermark_reset_title">Lähtesta vesimärk</string>
     <string name="watermark_preset_privacy">Privaatsete andmete varjamine</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Käsikirjalikud</string>
-    <string name="font_category_multilingual">Mitmekeelne</string>
 </resources>

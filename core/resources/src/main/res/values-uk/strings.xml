@@ -1947,8 +1947,4 @@
     <string name="watermark_reset_title">Скинути водяний знак</string>
     <string name="watermark_preset_privacy">Приховування приватних даних</string>
     <string name="font_filter_all">все</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Рукописні</string>
-    <string name="font_category_multilingual">Багатомовні</string>
 </resources>

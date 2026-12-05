@@ -951,8 +951,4 @@
     <string name="watermark_reset_title">Nulstil vandmærke</string>
     <string name="watermark_preset_privacy">Skjul private data</string>
     <string name="font_filter_all">Alle</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Håndskrevne</string>
-    <string name="font_category_multilingual">Flersproget</string>
 </resources>
