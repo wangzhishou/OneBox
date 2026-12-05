@@ -19,44 +19,57 @@
 
 package com.wanbaohe.core.ui.widget.glass
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
  * 毛玻璃风格 Switch —— 两模式自动适配：
  *
- * 1. **Glassmorphism 开启** → Track 透明 + 统一玻璃背景（支持 Liquid Glass 增强）
- * 2. **Glassmorphism 关闭** → 退化为 M3 [Switch] + 同覆盖率平涂轨道
+ * 1. **Glassmorphism 开启** → 轨道用统一玻璃背景（支持 Liquid Glass 增强）
+ * 2. **Glassmorphism 关闭** → 同覆盖率平涂轨道
  *
- * 玻璃开启时：
- * - Track / Border 颜色强制置为透明
- * - Thumb / Icon 颜色保持原样（由 [colors] 控制）
- * - 背景颜色根据 [checked] 状态自动选择 [checkedGlassColor] / [uncheckedGlassColor]
- * - 取消最小交互尺寸限制，使玻璃背景与 Switch 实际 track 区域（52×32 dp）对齐
+ * 轨道和滑块都不走 Material Switch 的固定胶囊：形状跟 [shape] / [ThemeCorners] 走，
+ * 组件圆角缩到 0 时轨道和滑块一起变成矩形，100% 时仍是原来的胶囊和圆形滑块。
+ * 尺寸与按下放大跟 Material Switch 一致（轨道 52×32 dp，滑块 16 / 24 / 28 dp）。
  *
  * 开启时滑块里放对勾。只有打开的开关保留一圈玻璃描边；关闭态靠一层薄玻璃底托住 thumb，
  * 不再画灰色硬边框，和分段按钮、玻璃卡片的未选中态口径一致。
+ * 玻璃开启时取消最小交互尺寸，让玻璃背景和轨道区域对齐。
  *
  * @param style              毛玻璃浓度等级，默认 [GlassStyle.Regular]
- * @param shape              玻璃背景形状，默认全圆角胶囊
+ * @param shape              轨道形状，默认全圆角胶囊，会跟着组件圆角缩放
  * @param checkedGlassColor  选中时的玻璃底色
  * @param uncheckedGlassColor 未选中时的玻璃底色
  * @param glassBorderWidth   打开且可用时的玻璃描边宽度；关闭和禁用时固定为 0
@@ -115,79 +128,109 @@ fun GlassSwitch(
         colors.uncheckedTrackColor
     }
 
-    // 默认轨道在关玻璃时也使用统一选择态覆盖率；自定义轨道色保持原样。
-    val borderlessColors = SwitchColors(
-        checkedThumbColor = colors.checkedThumbColor,
-        checkedTrackColor = checkedTrackColor,
-        checkedBorderColor = Color.Transparent,
-        checkedIconColor = colors.checkedIconColor,
-        uncheckedThumbColor = colors.uncheckedThumbColor,
-        uncheckedTrackColor = uncheckedTrackColor,
-        uncheckedBorderColor = Color.Transparent,
-        uncheckedIconColor = colors.uncheckedIconColor,
-        disabledCheckedThumbColor = colors.disabledCheckedThumbColor,
-        disabledCheckedTrackColor = colors.disabledCheckedTrackColor,
-        disabledCheckedBorderColor = Color.Transparent,
-        disabledCheckedIconColor = colors.disabledCheckedIconColor,
-        disabledUncheckedThumbColor = colors.disabledUncheckedThumbColor,
-        disabledUncheckedTrackColor = colors.disabledUncheckedTrackColor,
-        disabledUncheckedBorderColor = Color.Transparent,
-        disabledUncheckedIconColor = colors.disabledUncheckedIconColor,
+    val glassEnabled = settingsState.isGlassAlphaEnabled
+    val resolvedInteraction = interactionSource ?: remember { MutableInteractionSource() }
+    val pressed by resolvedInteraction.collectIsPressedAsState()
+    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val targetThumbSize = when {
+        enabled && pressed -> SwitchPressedThumb
+        checked -> SwitchCheckedThumb
+        else -> SwitchUncheckedThumb
+    }
+    val thumbSize by animateDpAsState(targetThumbSize, spatial)
+    val targetOffset = when {
+        enabled && pressed && checked -> SwitchCheckedOffset - SwitchPressOutset
+        enabled && pressed -> SwitchPressOutset
+        checked -> SwitchCheckedOffset
+        else -> (SwitchTrackHeight - SwitchUncheckedThumb) / 2
+    }
+    val thumbOffset by animateDpAsState(targetOffset, spatial)
+    val thumbColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedThumbColor
+            !enabled -> colors.disabledUncheckedThumbColor
+            checked -> colors.checkedThumbColor
+            else -> colors.uncheckedThumbColor
+        },
+        animationSpec = effects,
     )
-
-    // ── 毛玻璃关闭 → 标准 M3 Switch ──
-    if (!settingsState.isGlassAlphaEnabled) {
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = modifier,
-            thumbContent = resolvedThumb,
+    val iconColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedIconColor
+            !enabled -> colors.disabledUncheckedIconColor
+            checked -> colors.checkedIconColor
+            else -> colors.uncheckedIconColor
+        },
+        animationSpec = effects,
+    )
+    val trackColor by animateColorAsState(
+        targetValue = when {
+            !enabled && checked -> colors.disabledCheckedTrackColor
+            !enabled -> colors.disabledUncheckedTrackColor
+            checked -> checkedTrackColor
+            else -> uncheckedTrackColor
+        },
+        animationSpec = effects,
+    )
+    // 滑块原始形状是圆。ThemeCorners(50) 在 100% 时是圆，缩到 0 时是矩形。
+    val thumbShape = ThemeCorners(50)
+    val toggleModifier = if (onCheckedChange != null) {
+        Modifier.toggleable(
+            value = checked,
+            onValueChange = onCheckedChange,
             enabled = enabled,
-            colors = borderlessColors,
-            interactionSource = interactionSource,
+            role = Role.Switch,
+            interactionSource = resolvedInteraction,
+            indication = ripple(bounded = false, radius = SwitchRippleRadius),
         )
-        return
+    } else {
+        Modifier
+    }
+    val trackModifier = if (glassEnabled) {
+        Modifier.glassControlStyle(
+            style = style,
+            backgroundAlpha = if (checked) checkedTrackAlpha else uncheckedTrackAlpha,
+            shape = shape,
+            color = if (checked) checkedGlassColor else uncheckedGlassColor,
+            borderWidth = resolvedBorderWidth,
+            enabled = enabled,
+        )
+    } else {
+        Modifier.clip(shape).background(trackColor)
     }
 
-    // ── 毛玻璃开启 → Track/Border 透明，由玻璃背景接管 ──
-    val transparentTrackColors = SwitchColors(
-        checkedThumbColor = borderlessColors.checkedThumbColor,
-        checkedTrackColor = Color.Transparent,
-        checkedBorderColor = Color.Transparent,
-        checkedIconColor = borderlessColors.checkedIconColor,
-        uncheckedThumbColor = borderlessColors.uncheckedThumbColor,
-        uncheckedTrackColor = Color.Transparent,
-        uncheckedBorderColor = Color.Transparent,
-        uncheckedIconColor = borderlessColors.uncheckedIconColor,
-        disabledCheckedThumbColor = borderlessColors.disabledCheckedThumbColor,
-        disabledCheckedTrackColor = Color.Transparent,
-        disabledCheckedBorderColor = Color.Transparent,
-        disabledCheckedIconColor = borderlessColors.disabledCheckedIconColor,
-        disabledUncheckedThumbColor = borderlessColors.disabledUncheckedThumbColor,
-        disabledUncheckedTrackColor = Color.Transparent,
-        disabledUncheckedBorderColor = Color.Transparent,
-        disabledUncheckedIconColor = borderlessColors.disabledUncheckedIconColor,
-    )
-
-    val glassColor = if (checked) checkedGlassColor else uncheckedGlassColor
-
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = if (checked) checkedTrackAlpha else uncheckedTrackAlpha,
-                shape = shape,
-                color = glassColor,
-                borderWidth = resolvedBorderWidth,
-                enabled = enabled,
-            ),
-            thumbContent = resolvedThumb,
-            enabled = enabled,
-            colors = transparentTrackColors,
-            interactionSource = interactionSource,
-        )
+    Box(
+        modifier
+            .then(toggleModifier)
+            .then(if (glassEnabled) Modifier else Modifier.minimumInteractiveComponentSize())
+            .wrapContentSize(Alignment.Center)
+            .size(SwitchTrackWidth, SwitchTrackHeight)
+            .then(trackModifier),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x = thumbOffset)
+                .size(thumbSize)
+                .clip(thumbShape)
+                .background(thumbColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                resolvedThumb()
+            }
+        }
     }
 }
+
+private val SwitchTrackWidth = 52.dp
+private val SwitchTrackHeight = 32.dp
+private val SwitchCheckedThumb = 24.dp
+private val SwitchUncheckedThumb = 16.dp
+private val SwitchPressedThumb = 28.dp
+private val SwitchPressOutset = 2.dp
+private val SwitchThumbPadding = (SwitchTrackHeight - SwitchCheckedThumb) / 2
+private val SwitchCheckedOffset = SwitchTrackWidth - SwitchCheckedThumb - SwitchThumbPadding
+private val SwitchRippleRadius = 16.dp
 

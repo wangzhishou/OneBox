@@ -46,9 +46,10 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
  * 毛玻璃风格 [IconButton]（标准变体，无填充）—— 参数与 M3 对齐。
  *
  * 外层保留 M3 标准 `48dp` 最小触控热区（[minimumInteractiveComponentSize]），
- * 内部由底层 [IconButton] 渲染 `40dp` 圆形玻璃容器：
- * - 在 `TopAppBar` 中相邻两个按钮自然形成 `8dp` 圆形视觉间距；
- * - 靠边按钮的圆形边缘距屏幕 `8dp`（`4dp` 顶栏内边距 + `4dp` 热区留白），`24dp` 图标本体距边缘 `16dp`。
+ * 内部由底层 [IconButton] 渲染 `40dp` 容器。容器形状默认 [ThemeCorners]，
+ * 跟着组件圆角缩放：100% 仍是圆形，0% 变成矩形。
+ * - 在 `TopAppBar` 中相邻两个按钮自然形成 `8dp` 视觉间距；
+ * - 靠边按钮的边缘距屏幕 `8dp`（`4dp` 顶栏内边距 + `4dp` 热区留白），`24dp` 图标本体距边缘 `16dp`。
  *
  * [showBackground] 为 false 时始终使用透明背景。
  */
@@ -94,6 +95,7 @@ fun GlassIconButton(
                 },
             ),
             interactionSource = interactionSource,
+            shape = shape,
             content = content,
         )
         return
@@ -125,6 +127,7 @@ fun GlassIconButton(
                     disabledContentColor = colors.contentColor(enabled = false),
                 ),
                 interactionSource = interactionSource,
+                shape = shape,
                 content = content,
             )
         }
