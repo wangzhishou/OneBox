@@ -97,14 +97,18 @@ import com.shifenmiao.model.remote.defaultFossDonateChannels
 import com.shifenmiao.pay.PaymentMethod
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
-import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
@@ -135,6 +139,10 @@ fun BuyCoffeeScreen(
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
+    onNavigateToPinball: () -> Unit = {},
+    onNavigateToXiangqi: () -> Unit = {},
+    onNavigateToChess: () -> Unit = {},
+    onNavigateToGomoku: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BuyCoffeeContainer(
@@ -144,6 +152,10 @@ fun BuyCoffeeScreen(
         onNavigateToVipLevel = onNavigateToVipLevel,
         onNavigateToAdWatch = onNavigateToAdWatch,
         onNavigateToPlayGame = onNavigateToPlayGame,
+        onNavigateToPinball = onNavigateToPinball,
+        onNavigateToXiangqi = onNavigateToXiangqi,
+        onNavigateToChess = onNavigateToChess,
+        onNavigateToGomoku = onNavigateToGomoku,
         onNavigateToAddEngine = onNavigateToAddEngine,
     )
     BackHandler {
@@ -159,6 +171,10 @@ fun BuyCoffeeContainer(
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
+    onNavigateToPinball: () -> Unit = {},
+    onNavigateToXiangqi: () -> Unit = {},
+    onNavigateToChess: () -> Unit = {},
+    onNavigateToGomoku: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
 ) {
     BaseScreen(
@@ -173,6 +189,10 @@ fun BuyCoffeeContainer(
             onNavigateToVipLevel = onNavigateToVipLevel,
             onNavigateToAdWatch = onNavigateToAdWatch,
             onNavigateToPlayGame = onNavigateToPlayGame,
+            onNavigateToPinball = onNavigateToPinball,
+            onNavigateToXiangqi = onNavigateToXiangqi,
+            onNavigateToChess = onNavigateToChess,
+            onNavigateToGomoku = onNavigateToGomoku,
             onNavigateToAddEngine = onNavigateToAddEngine,
         )
     }
@@ -197,6 +217,10 @@ fun ColumnScope.BuyCoffeeBody(
     onNavigateToVipLevel: () -> Unit = {},
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
+    onNavigateToPinball: () -> Unit = {},
+    onNavigateToXiangqi: () -> Unit = {},
+    onNavigateToChess: () -> Unit = {},
+    onNavigateToGomoku: () -> Unit = {},
     onNavigateToAddEngine: () -> Unit = {},
     topContent: @Composable LazyItemScope.() -> Unit = {
         AppTextInfo()
@@ -230,12 +254,18 @@ fun ColumnScope.BuyCoffeeBody(
     val remoteConfig = remember { RemoteConfigStorage.getRemoteConfig() }
     val survive30sWinPoints = remoteConfig.survive30sWinPoints ?: DEFAULT_SURVIVE30S_WIN_POINTS
     val adWatchRewardPoints = remoteConfig.adWatchRewardPoints ?: DEFAULT_AD_WATCH_REWARD_POINTS
+    val boardGameWinRewardPoints = remoteConfig.boardGameWinRewardPoints ?: DEFAULT_BOARD_GAME_WIN_REWARD_POINTS
     val freeEntries = remember(
         payComponent.rewardedAdEnabled,
         canAddEngine,
         survive30sWinPoints,
         adWatchRewardPoints,
+        boardGameWinRewardPoints,
         onNavigateToPlayGame,
+        onNavigateToPinball,
+        onNavigateToXiangqi,
+        onNavigateToChess,
+        onNavigateToGomoku,
         onNavigateToAdWatch,
         onNavigateToAddEngine,
     ) {
@@ -290,6 +320,52 @@ fun ColumnScope.BuyCoffeeBody(
                     onClick = onNavigateToPlayGame,
                 )
             )
+            if (boardGameWinRewardPoints > 0) {
+                add(
+                    FreePathEntry(
+                        key = "play_pinball",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePinball,
+                        titleRes = R.string.pinball_screen_title,
+                        subtitleRes = R.string.pinball_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_game_tag,
+                        rewardAmount = boardGameWinRewardPoints,
+                        onClick = onNavigateToPinball,
+                    )
+                )
+                add(
+                    FreePathEntry(
+                        key = "play_xiangqi",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineXiangqi,
+                        titleRes = R.string.xiangqi_title,
+                        subtitleRes = R.string.boardgame_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_boardgame_tag,
+                        rewardAmount = boardGameWinRewardPoints,
+                        onClick = onNavigateToXiangqi,
+                    )
+                )
+                add(
+                    FreePathEntry(
+                        key = "play_chess",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChess,
+                        titleRes = R.string.chess_title,
+                        subtitleRes = R.string.boardgame_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_boardgame_tag,
+                        rewardAmount = boardGameWinRewardPoints,
+                        onClick = onNavigateToChess,
+                    )
+                )
+                add(
+                    FreePathEntry(
+                        key = "play_gomoku",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGomoku,
+                        titleRes = R.string.gomoku_title,
+                        subtitleRes = R.string.boardgame_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_boardgame_tag,
+                        rewardAmount = boardGameWinRewardPoints,
+                        onClick = onNavigateToGomoku,
+                    )
+                )
+            }
         }
     }
     val hasPaymentOptions = payComponent.playBillingEnabled || payComponent.getPaymentList().isNotEmpty()
@@ -930,6 +1006,7 @@ private fun copyMemberIdToClipboard(context: Context, memberId: String) {
 
 private const val DEFAULT_SURVIVE30S_WIN_POINTS = 300
 private const val DEFAULT_AD_WATCH_REWARD_POINTS = 50
+private const val DEFAULT_BOARD_GAME_WIN_REWARD_POINTS = 100
 
 @Composable
 fun PaymentMethodSelector(

@@ -2375,4 +2375,7 @@
     <string name="points_reward_invite_tag">نقاط مجانية</string>
     <string name="media_picker_partial_access_hint">وصول محدود إلى الصور المحددة</string>
     <string name="media_picker_manage_access">تحديد المزيد</string>
+    <string name="pinball_earn_subtitle">أكمل جميع المراحل الثماني لربح نقاط إضافية</string>
+    <string name="boardgame_earn_subtitle">اهزم محرك الذكاء الاصطناعي في مباراة قياسية لربح النقاط</string>
+    <string name="points_reward_boardgame_tag">+%d / فوز</string>
 </resources>

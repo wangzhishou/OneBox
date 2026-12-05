@@ -2313,4 +2313,7 @@
     <string name="points_reward_invite_tag">Bonus pts</string>
     <string name="media_picker_partial_access_hint">Limitadong access sa mga napiling larawan</string>
     <string name="media_picker_manage_access">Pumili ng higit pa</string>
+    <string name="pinball_earn_subtitle">Tapusin ang lahat ng 8 antas para makakuha ng puntos</string>
+    <string name="boardgame_earn_subtitle">Talunin ang AI engine sa standard na laro para makakuha ng puntos</string>
+    <string name="points_reward_boardgame_tag">+%d / panalo</string>
 </resources>

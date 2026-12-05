@@ -2506,4 +2506,7 @@
     <string name="points_reward_invite_tag">Bonus pts</string>
     <string name="media_picker_partial_access_hint">Limited access to selected photos</string>
     <string name="media_picker_manage_access">Select more</string>
+    <string name="pinball_earn_subtitle">Clear all 8 levels to win bonus points</string>
+    <string name="boardgame_earn_subtitle">Beat the AI engine in a standard game to earn points</string>
+    <string name="points_reward_boardgame_tag">+%d / win</string>
 </resources>

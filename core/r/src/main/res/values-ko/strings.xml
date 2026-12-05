@@ -2302,4 +2302,7 @@
     <string name="points_reward_invite_tag">보너스</string>
     <string name="media_picker_partial_access_hint">선택한 사진에만 접근 가능</string>
     <string name="media_picker_manage_access">더 선택</string>
+    <string name="pinball_earn_subtitle">8개 스테이지를 모두 클리어하고 포인트 받기</string>
+    <string name="boardgame_earn_subtitle">표준 대국에서 AI 엔진에 승리하고 포인트 받기</string>
+    <string name="points_reward_boardgame_tag">승리 +%d</string>
 </resources>

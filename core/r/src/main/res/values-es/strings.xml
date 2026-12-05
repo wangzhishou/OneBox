@@ -2314,4 +2314,7 @@
     <string name="points_reward_invite_tag">Puntos extra</string>
     <string name="media_picker_partial_access_hint">Acceso limitado a fotos seleccionadas</string>
     <string name="media_picker_manage_access">Seleccionar más</string>
+    <string name="pinball_earn_subtitle">Supera los 8 niveles para ganar puntos extra</string>
+    <string name="boardgame_earn_subtitle">Vence al motor de IA en una partida estándar para ganar puntos</string>
+    <string name="points_reward_boardgame_tag">+%d / vic.</string>
 </resources>

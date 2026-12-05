@@ -2305,4 +2305,7 @@
     <string name="points_reward_invite_tag">送積分</string>
     <string name="media_picker_partial_access_hint">僅可存取已選照片</string>
     <string name="media_picker_manage_access">選擇更多</string>
+    <string name="pinball_earn_subtitle">通關全部 8 關，即可領取積分獎勵</string>
+    <string name="boardgame_earn_subtitle">人機標準開局戰勝專業引擎領積分</string>
+    <string name="points_reward_boardgame_tag">每勝 +%d</string>
 </resources>

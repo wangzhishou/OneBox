@@ -2313,4 +2313,7 @@
     <string name="points_reward_invite_tag">Bônus</string>
     <string name="media_picker_partial_access_hint">Acesso limitado às fotos selecionadas</string>
     <string name="media_picker_manage_access">Selecionar mais</string>
+    <string name="pinball_earn_subtitle">Conclua os 8 níveis para ganhar pontos bônus</string>
+    <string name="boardgame_earn_subtitle">Vença o motor de IA em uma partida padrão para ganhar pontos</string>
+    <string name="points_reward_boardgame_tag">+%d / vit.</string>
 </resources>
