@@ -47,9 +47,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.wanbaohe.imagestacking.R as StackingR
 import com.wanbaohe.imagestacking.domain.StackingMode
 import com.wanbaohe.base.ui.button.PrimaryButton
@@ -126,6 +130,28 @@ internal fun StackingStartScreen(
             val width = with(LocalDensity.current) {
                 ((maxWidth.roundToPx() - 12.dp.roundToPx() * (columns - 1)) / columns).toDp()
             }
+            // 卡片按最大内容等高：用实际卡片文字宽度测出最长标题/描述的行数，统一作为 minLines。
+            val textMeasurer = rememberTextMeasurer()
+            val textWidthPx = with(LocalDensity.current) { (width - 28.dp).toPx().roundToInt() }
+            val layoutDirection = LocalLayoutDirection.current
+            val titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+            val descriptionStyle = MaterialTheme.typography.bodySmall
+            val maxTitleLines = StackingStartPreset.entries.maxOf { preset ->
+                textMeasurer.measure(
+                    text = stringResource(preset.titleRes),
+                    style = titleStyle,
+                    layoutDirection = layoutDirection,
+                    constraints = Constraints(maxWidth = textWidthPx),
+                ).lineCount
+            }
+            val maxDescriptionLines = StackingStartPreset.entries.maxOf { preset ->
+                textMeasurer.measure(
+                    text = stringResource(preset.descRes),
+                    style = descriptionStyle,
+                    layoutDirection = layoutDirection,
+                    constraints = Constraints(maxWidth = textWidthPx),
+                ).lineCount
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -189,14 +215,15 @@ internal fun StackingStartScreen(
                                 Spacer(Modifier.height(12.dp))
                                 Text(
                                     text = stringResource(preset.titleRes),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = titleStyle,
+                                    minLines = maxTitleLines,
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     text = stringResource(preset.descRes),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = descriptionStyle,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    minLines = maxDescriptionLines,
                                 )
                             }
                         }
