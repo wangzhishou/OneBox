@@ -19,7 +19,6 @@
 
 package com.wanbaohe.profile.components
 
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,13 +28,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -46,19 +42,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ConfirmContentDialog
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
-import com.wanbaohe.core.ui.utils.provider.LocalLoginState
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentPaste
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
+import com.wanbaohe.base.ui.ConfirmContentDialog
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 fun InvitationCodeAction(
@@ -119,7 +119,6 @@ fun InvitationCodeAction(
                     )
                 } else {
                     AppToastHost.showToast(AppContext.getString(R.string.profile_invitation_code_invalid))
-
                 }
             },
             onDismissHandle = {
@@ -158,34 +157,43 @@ fun ShowInvitationCodeDialog(
                     .fillMaxWidth()
                     .padding(8.dp, 16.dp)
             ) {
+                // 我的邀请码玻璃卡片: 整行可点一键复制分享给好友, 与下方填写好友邀请码视觉分区
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .glassRegular(
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                        )
+                        .clickable {
+                            Clipboard.copy(loginState.invitationCode)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(R.string.copy_invitation_code_hint),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    TextButton(
-                        onClick = {
-                            Clipboard.copy(loginState.invitationCode)
-                        },
-                        colors = AppTheme.colors.getSecondaryContainerButtonColors()
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            modifier = Modifier.size(14.dp),
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentCopy,
-                            contentDescription = "invitationCode",
-                        )
-                        Spacer(modifier = Modifier.size(3.dp))
                         SelectionContainer {
                             Text(
                                 text = loginState.invitationCode,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
+                        Icon(
+                            modifier = Modifier.size(16.dp),
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
+                            contentDescription = stringResource(R.string.copy),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                     }
                 }
 
@@ -225,7 +233,7 @@ fun ShowInvitationCodeDialog(
                     trailingIcon = {
                         IconButton(
                             onClick = {
-                                Clipboard.getText{ text ->
+                                Clipboard.getText { text ->
                                     invitationCode = text
                                 }
                             }

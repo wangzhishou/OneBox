@@ -627,7 +627,7 @@
     <string name="ai_bottom_sheet_title">모델 선택</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Tencent Hunyuan은 중국어 작문, 복잡한 논리 추론, 안정적인 작업 실행 능력이 뛰어난 강력한 LLM입니다.</string>
-    <string name="need_coffee">포인트가 부족합니다. 포인트를 더 모아 계속하세요.</string>
+    <string name="need_coffee">포인트 부족</string>
     <string name="need_coffee_description">OneBox의 대부분 기능은 무료입니다. 포인트는 주로 프리미엄 AI 컴퓨팅 및 서버 비용에 사용됩니다. 친구를 초대해 무료 포인트를 얻거나 무료 모델로 전환하세요.</string>
     <string name="free_coffee">무료 포인트 받기</string>
     <string name="current_points">현재 포인트: %s</string>
@@ -2297,4 +2297,7 @@
     <string name="foss_donate_login_to_view_id">로그인하여 회원 ID 보기</string>
     <string name="foss_donate_open_browser">브라우저에서 후원하기</string>
     <string name="foss_donate_id_copied_toast">회원 ID가 복사되었습니다. 후원 메시지에 붙여넣어 주세요</string>
+    <string name="invite_earn_entry">친구 초대</string>
+    <string name="invite_earn_subtitle">초대 코드 공유 또는 입력 시 무료 포인트 지급</string>
+    <string name="points_reward_invite_tag">보너스</string>
 </resources>

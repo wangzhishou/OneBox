@@ -83,8 +83,6 @@ import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.ai.AttachmentPayloadDto
-import com.shifenmiao.model.ai.event.MainClickEvent
-import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.image.ImageViewerInfo
 import com.shifenmiao.model.state.LocalChatUIState
 import com.shifenmiao.model.webview.WebViewParams
@@ -814,9 +812,7 @@ fun ChatErrorMessage(
             error = error,
             onRetry = { aiChatComponent.retryChat() },
             onGetPoints = {
-                appComponent.onRobotClick(
-                    MainClickEvent(type = MainShowType.BUY_COFFEE)
-                )
+                appComponent.onNavigate(Screen.BuyCoffee())
             },
             onSwitchModel = { appComponent.showAIModelsModalSheet() },
         )

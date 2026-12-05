@@ -627,7 +627,7 @@
     <string name="ai_bottom_sheet_title">मॉडल चुनें</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Tencent Hunyuan एक शक्तिशाली LLM है जिसमें मजबूत चीनी लेखन, जटिल तार्किक तर्क और विश्वसनीय कार्य निष्पादन क्षमताएं हैं।</string>
-    <string name="need_coffee">पर्याप्त अंक नहीं हैं। जारी रखने के लिए और अंक प्राप्त करें।</string>
+    <string name="need_coffee">पर्याप्त पॉइंट नहीं</string>
     <string name="need_coffee_description">OneBox की अधिकांश सुविधाएं मुफ्त हैं। अंक मुख्य रूप से प्रीमियम AI कंप्यूट और सर्वर लागत के लिए उपयोग किए जाते हैं। मुफ्त अंक पाने के लिए दोस्तों को आमंत्रित करें, या मुफ्त मॉडल पर स्विच करें।</string>
     <string name="free_coffee">मुफ्त अंक प्राप्त करें</string>
     <string name="current_points">वर्तमान अंक: %s</string>
@@ -2308,4 +2308,7 @@
     <string name="foss_donate_login_to_view_id">मेंबर आईडी देखने के लिए साइन इन करें</string>
     <string name="foss_donate_open_browser">ब्राउज़र में दान करें</string>
     <string name="foss_donate_id_copied_toast">मेंबर आईडी कॉपी हो गई — दान संदेश में पेस्ट करें</string>
+    <string name="invite_earn_entry">दोस्तों को बुलाएं</string>
+    <string name="invite_earn_subtitle">बोनस पॉइंट के लिए इनवाइट कोड शेयर या दर्ज करें</string>
+    <string name="points_reward_invite_tag">बोनस</string>
 </resources>

@@ -627,7 +627,7 @@
     <string name="ai_bottom_sheet_title">Pumili ng Modelo</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Ang Tencent Hunyuan ay isang makapangyarihang LLM na may malakas na pagsusulat sa Tsino, kumplikadong lohikal na pangangatwiran, at maaasahang kakayahan sa pagpapatupad ng gawain.</string>
-    <string name="need_coffee">Kulang ang puntos. Kumuha ng mas maraming puntos para magpatuloy.</string>
+    <string name="need_coffee">Kulang ang puntos</string>
     <string name="need_coffee_description">Karamihan sa mga tampok sa OneBox ay libre. Ang mga puntos ay pangunahing ginagamit para sa premium na AI compute at mga gastos sa server. Mag-imbita ng mga kaibigan para kumita ng libreng puntos, o lumipat sa libreng modelo.</string>
     <string name="free_coffee">Kumuha ng Libreng Puntos</string>
     <string name="current_points">Kasalukuyang puntos: %s</string>
@@ -2308,4 +2308,7 @@
     <string name="foss_donate_login_to_view_id">Mag-sign in para makita ang Member ID</string>
     <string name="foss_donate_open_browser">Mag-donate sa Browser</string>
     <string name="foss_donate_id_copied_toast">Nakopya ang Member ID — i-paste sa mensahe ng donasyon</string>
+    <string name="invite_earn_entry">Mag-imbita ng kaibigan</string>
+    <string name="invite_earn_subtitle">Ibahagi o ilagay ang invite code para sa bonus na puntos</string>
+    <string name="points_reward_invite_tag">Bonus pts</string>
 </resources>

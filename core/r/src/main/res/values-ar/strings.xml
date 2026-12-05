@@ -678,7 +678,7 @@
     <string name="ai_bottom_sheet_title">اختر النموذج</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Tencent Hunyuan نموذج لغوي كبير قوي، يتميّز بكتابة عربية وإنجليزية متقنة واستدلال منطقي معقّد وقدرة موثوقة على تنفيذ المهام.</string>
-    <string name="need_coffee">النقاط غير كافية. احصل على مزيد من النقاط للمتابعة.</string>
+    <string name="need_coffee">النقاط غير كافية</string>
     <string name="need_coffee_description">معظم ميزات OneBox مجانية. تُستخدم النقاط أساسًا لتكاليف الحوسبة السحابية للذكاء الاصطناعي وتكاليف الخادم. ادعُ أصدقاءك للحصول على نقاط مجانية، أو انتقل إلى نموذج مجاني.</string>
     <string name="free_coffee">احصل على نقاط مجانية</string>
     <string name="current_points">النقاط الحالية: %s</string>
@@ -2370,4 +2370,7 @@
     <string name="foss_donate_login_to_view_id">سجّل الدخول لعرض معرّف العضوية</string>
     <string name="foss_donate_open_browser">التبرع في المتصفح</string>
     <string name="foss_donate_id_copied_toast">تم نسخ معرّف العضوية — الصقه في ملاحظة التبرع</string>
+    <string name="invite_earn_entry">دعوة الأصدقاء</string>
+    <string name="invite_earn_subtitle">شارك رمز الدعوة أو أدخله للحصول على نقاط مجانية</string>
+    <string name="points_reward_invite_tag">نقاط مجانية</string>
 </resources>

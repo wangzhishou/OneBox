@@ -627,7 +627,7 @@
     <string name="ai_bottom_sheet_title">Selecionar Modelo</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">O Tencent Hunyuan é um LLM poderoso com forte escrita em chinês, raciocínio lógico complexo e capacidades confiáveis de execução de tarefas.</string>
-    <string name="need_coffee">Pontos insuficientes. Ganhe mais pontos para continuar.</string>
+    <string name="need_coffee">Pontos insuficientes</string>
     <string name="need_coffee_description">A maioria dos recursos do OneBox é gratuita. Os pontos são usados principalmente para computação de IA premium e custos de servidor. Convide amigos para ganhar pontos grátis ou mude para um modelo gratuito.</string>
     <string name="free_coffee">Ganhe Pontos Grátis</string>
     <string name="current_points">Pontos atuais: %s</string>
@@ -2308,4 +2308,7 @@
     <string name="foss_donate_login_to_view_id">Entre para ver seu ID de membro</string>
     <string name="foss_donate_open_browser">Doar no navegador</string>
     <string name="foss_donate_id_copied_toast">ID de membro copiado — cole na mensagem de doação</string>
+    <string name="invite_earn_entry">Convidar amigos</string>
+    <string name="invite_earn_subtitle">Compartilhe ou insira um código para ganhar pontos</string>
+    <string name="points_reward_invite_tag">Bônus</string>
 </resources>

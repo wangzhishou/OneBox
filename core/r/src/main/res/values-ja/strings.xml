@@ -628,7 +628,7 @@
     <string name="ai_bottom_sheet_title">モデルを選択</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">腾讯混元は、中国語の文章作成、複雑な論理的推論、信頼性の高いタスク実行能力を備えた強力なLLMです。</string>
-    <string name="need_coffee">ポイントが不足しています。ポイントを獲得して続行してください。</string>
+    <string name="need_coffee">ポイント不足</string>
     <string name="need_coffee_description">OneBoxのほとんどの機能は無料です。ポイントは主にプレミアムAIコンピューティングとサーバーコストに使用されます。友達を招待して無料ポイントを獲得するか、無料モデルに切り替えてください。</string>
     <string name="free_coffee">無料ポイントを獲得</string>
     <string name="current_points">現在のポイント: %s</string>
@@ -2301,4 +2301,7 @@
     <string name="foss_donate_login_to_view_id">ログインして会員IDを表示</string>
     <string name="foss_donate_open_browser">ブラウザで支援する</string>
     <string name="foss_donate_id_copied_toast">会員IDをコピーしました。支援メッセージに貼り付けてください</string>
+    <string name="invite_earn_entry">友達を招待</string>
+    <string name="invite_earn_subtitle">招待コードの共有・入力で無料ポイント獲得</string>
+    <string name="points_reward_invite_tag">ボーナス</string>
 </resources>

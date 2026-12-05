@@ -101,6 +101,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
+import com.t8rin.imagetoolbox.core.resources.icons.PersonAdd
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
@@ -118,6 +119,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.profile.components.AnimatedViewPager
 import com.wanbaohe.profile.components.AppTextInfo
 import com.wanbaohe.profile.components.PlayProductSlider
+import com.wanbaohe.profile.components.ShowInvitationCodeDialog
 import com.wanbaohe.profile.viewmodel.PayComponent
 import kotlinx.coroutines.launch
 
@@ -218,6 +220,7 @@ fun ColumnScope.BuyCoffeeBody(
         }
     }
     val isLoading = payComponent.loadingState
+    val showInviteDialog = remember { mutableStateOf(false) }
     val canAddEngine = remember {
         AiEngineConfig.getCapabilities().canAddEngine || LoginUtils.isAdmin()
     }
@@ -260,6 +263,20 @@ fun ColumnScope.BuyCoffeeBody(
                     )
                 )
             }
+            add(
+                FreePathEntry(
+                    key = "invite_code",
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
+                    titleRes = R.string.invite_earn_entry,
+                    subtitleRes = R.string.invite_earn_subtitle,
+                    rewardTagRes = R.string.points_reward_invite_tag,
+                    onClick = {
+                        ActionUtils.showLogin(source = "points_card_invite") {
+                            showInviteDialog.value = true
+                        }
+                    },
+                )
+            )
             add(
                 FreePathEntry(
                     key = "play_game",
@@ -535,6 +552,32 @@ fun ColumnScope.BuyCoffeeBody(
                 )
             }
         }
+    }
+
+    if (showInviteDialog.value) {
+        ShowInvitationCodeDialog(
+            isVisible = showInviteDialog,
+            onConfirmHandle = { invitationCode ->
+                val trimmed = invitationCode.trim()
+                if (trimmed == loginState.invitationCode) {
+                    coroutineScope.launch {
+                        AppToastHost.showToast(context.getString(R.string.profile_invitation_code_same))
+                    }
+                } else if (StringUtils.validateInvitationCode(trimmed)) {
+                    loginComponent.applyInvitationCode(
+                        invitationCode = trimmed,
+                        onSuccess = { showInviteDialog.value = false },
+                        onFail = { tips ->
+                            coroutineScope.launch { AppToastHost.showToast(tips) }
+                        }
+                    )
+                } else {
+                    coroutineScope.launch {
+                        AppToastHost.showToast(context.getString(R.string.profile_invitation_code_invalid))
+                    }
+                }
+            },
+        )
     }
 }
 

@@ -706,7 +706,7 @@
     <string name="ai_bottom_sheet_title">Chọn mô hình</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Mô hình ngôn ngữ lớn Tencent Hunyuan do Tencent phát triển, có khả năng sáng tạo tiếng Trung mạnh mẽ, suy luận logic trong ngữ cảnh phức tạp và thực thi nhiệm vụ đáng tin cậy.</string>
-    <string name="need_coffee">Ước tính không đủ điểm, cần nhận thêm điểm</string>
+    <string name="need_coffee">Không đủ điểm</string>
     <string name="need_coffee_description">Các tính năng của APP này được cung cấp miễn phí tối đa; điểm chủ yếu dùng để bù đắp chi phí tính toán của mô hình AI cao cấp và tiêu thụ máy chủ. Mời bạn bè có thể nhận điểm miễn phí, hoặc chuyển sang mô hình lớn miễn phí để tiếp tục sử dụng.</string>
     <string name="free_coffee">Nhận miễn phí</string>
     <string name="current_points">Điểm hiện tại: %s</string>
@@ -2295,4 +2295,7 @@
     <string name="foss_donate_login_to_view_id">Đăng nhập để xem Mã thành viên</string>
     <string name="foss_donate_open_browser">Ủng hộ qua trình duyệt</string>
     <string name="foss_donate_id_copied_toast">Đã sao chép Mã thành viên — hãy dán vào lời nhắn ủng hộ</string>
+    <string name="invite_earn_entry">Mời bạn bè</string>
+    <string name="invite_earn_subtitle">Chia sẻ hoặc nhập mã mời để nhận điểm thưởng</string>
+    <string name="points_reward_invite_tag">Thưởng điểm</string>
 </resources>

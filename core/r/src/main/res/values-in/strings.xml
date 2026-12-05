@@ -627,7 +627,7 @@
     <string name="ai_bottom_sheet_title">Pilih Model</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Tencent Hunyuan adalah LLM yang kuat dengan kemampuan menulis bahasa China yang baik, penalaran logis yang kompleks, dan kemampuan eksekusi tugas yang andal.</string>
-    <string name="need_coffee">Poin tidak cukup. Dapatkan lebih banyak poin untuk melanjutkan.</string>
+    <string name="need_coffee">Poin tidak cukup</string>
     <string name="need_coffee_description">Sebagian besar fitur di OneBox gratis. Poin terutama digunakan untuk komputasi AI premium dan biaya server. Undang teman untuk mendapatkan poin gratis, atau beralih ke model gratis.</string>
     <string name="free_coffee">Dapatkan Poin Gratis</string>
     <string name="current_points">Poin saat ini: %s</string>
@@ -2297,4 +2297,7 @@
     <string name="foss_donate_login_to_view_id">Masuk untuk melihat ID Anggota</string>
     <string name="foss_donate_open_browser">Donasi di Browser</string>
     <string name="foss_donate_id_copied_toast">ID Anggota disalin — tempel di catatan donasi</string>
+    <string name="invite_earn_entry">Undang teman</string>
+    <string name="invite_earn_subtitle">Bagikan atau masukkan kode undangan untuk poin gratis</string>
+    <string name="points_reward_invite_tag">Bonus poin</string>
 </resources>

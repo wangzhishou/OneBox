@@ -103,8 +103,10 @@ object AiUtils {
     private fun checkTokenIsNotOverload(questionMessageEntityList: List<MessageEntity>): Boolean {
         val inputText = concatenateQuestionsAndAnswers(questionMessageEntityList)
         TokenStorage.getLoginInfo()?.let { login ->
+            val points = login.user.points ?: 0
+            if (points <= 0) return false
             StringUtils.calculateTokens(inputText).let { tokens ->
-                return (login.user.points ?: 0) >= BaseUtils.tokenToPoints(tokens) * 2
+                return points >= BaseUtils.tokenToPoints(tokens) * 2
             }
         }
         return false
