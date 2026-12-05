@@ -67,6 +67,15 @@ private const val DARK_CARD_LIGHTNESS = 0.30f
 private const val DARK_CARD_CONTENT_SATURATION = 0.32f
 private const val DARK_CARD_CONTENT_LUMINANCE = 0.72f
 
+/** 卡片配色循环:次要色 → 第三色 → 主色 → 中性面板。 */
+private const val CARD_COLOR_CYCLE = 4
+
+/** 循环里的中性槽位:容器取 surfaceContainerHigh,内容取 onSurfaceVariant。 */
+private const val NEUTRAL_CARD_SLOT = 3
+
+/** HSL 饱和度低于该值视为无彩色:灰主题保持中性,不往内容色里造色相。 */
+private const val ACHROMATIC_SATURATION = 0.08f
+
 @Composable
 private fun uniformCardTint(color: Color): Color {
     val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -74,7 +83,7 @@ private fun uniformCardTint(color: Color): Color {
         val hsl = FloatArray(3)
         ColorUtils.colorToHSL(color.toArgb(), hsl)
         hsl[1] = when {
-            hsl[1] < 0.08f -> 0f
+            hsl[1] < ACHROMATIC_SATURATION -> 0f
             isLight -> LIGHT_CARD_SATURATION
             else -> DARK_CARD_SATURATION
         }
@@ -94,9 +103,35 @@ private fun uniformCardContentColor(color: Color): Color {
         if (isLight) return@remember color
         val hsl = FloatArray(3)
         ColorUtils.colorToHSL(color.toArgb(), hsl)
-        hsl[1] = if (hsl[1] < 0.08f) 0f else DARK_CARD_CONTENT_SATURATION
+        hsl[1] = if (hsl[1] < ACHROMATIC_SATURATION) 0f else DARK_CARD_CONTENT_SATURATION
         hsl[2] = lightnessForLuminance(hsl, DARK_CARD_CONTENT_LUMINANCE)
         Color(ColorUtils.HSLToColor(hsl))
+    }
+}
+
+/**
+ * 中性槽位(第 4 色)的文字/图标色。
+ *
+ * onSurfaceVariant 是 M3 的中性变体色:卡面已被 [uniformCardTint] 染成主题色相,
+ * 文字却仍是低饱和的灰(主题紫下实测 #533F5E,S≈0.2),而强调槽位的 on*Container 是
+ * 满饱和(#7100A5)。四色填成同一个值时,第 4 张卡会明显"掉队"。
+ *
+ * 卡面是彩色时直接沿用强调槽位那一份文字色 —— 和主色卡走同一个函数、同一份输入,
+ * 四色一致时四张卡的文字/图标完全一致。不按卡面色相现算:surfaceContainerHigh 在
+ * tone 90 上转 HSL 会偏 6° 色相,反而对不齐。卡面无彩色(灰主题/灰背景色)时保持
+ * 原样,中性卡依旧是中性卡。
+ */
+@Composable
+private fun neutralSlotContentColor(
+    color: Color,
+    containerColor: Color,
+): Color {
+    val accentContentColor = uniformCardContentColor(MaterialTheme.colorScheme.onPrimaryContainer)
+
+    return remember(color, containerColor, accentContentColor) {
+        val faceHsl = FloatArray(3)
+        ColorUtils.colorToHSL(containerColor.toArgb(), faceHsl)
+        if (faceHsl[1] < ACHROMATIC_SATURATION) color else accentContentColor
     }
 }
 
@@ -135,7 +170,7 @@ object TonalCardPaletteDefaults {
     @Composable
     fun forIndex(index: Int): TonalCardPalette {
         val colors = MaterialTheme.colorScheme
-        val colorIndex = Math.floorMod(index, 4)
+        val colorIndex = Math.floorMod(index, CARD_COLOR_CYCLE)
         val (container, content) = when (colorIndex) {
             0 -> colors.secondaryContainer to colors.onSecondaryContainer
             1 -> colors.tertiaryContainer to colors.onTertiaryContainer
@@ -143,7 +178,12 @@ object TonalCardPaletteDefaults {
             else -> colors.surfaceContainerHigh to colors.onSurfaceVariant
         }
         val containerColor = uniformCardTint(container)
-        val contentColor = uniformCardContentColor(content)
+        // 中性槽位沿用强调槽位的文字色: 否则四色一致时第 4 张卡的文字还是灰的
+        val contentColor = if (colorIndex == NEUTRAL_CARD_SLOT) {
+            neutralSlotContentColor(content, containerColor)
+        } else {
+            uniformCardContentColor(content)
+        }
         return remember(colors, container, content, containerColor, contentColor) {
             TonalCardPalette(
                 containerColor = containerColor,

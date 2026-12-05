@@ -50,6 +50,7 @@ import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
 
@@ -95,8 +96,8 @@ fun TextLogo(
                             }
                         )
                         // 100% 仍是胶囊，0% 变成矩形，跟组件圆角同一套缩放。
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(0.5f),
+                        .glassBackground(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             shape = ThemeCorners(50),
                         )
                         .defaultMinSize(minHeight = 16.dp)
