@@ -30,9 +30,10 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.ascii_art"
+android.namespace = "com.wanbaohe.asciiart"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(projects.feature.filters)
     implementation(libs.onebox.ascii)
 }

@@ -22,4 +22,8 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.mesh_gradients"
+android.namespace = "com.wanbaohe.meshgradients"
+
+dependencies {
+    implementation(projects.feature.common)
+}

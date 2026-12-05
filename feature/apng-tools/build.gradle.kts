@@ -30,9 +30,10 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.apng_tools"
+android.namespace = "com.wanbaohe.apngtools"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(libs.onebox.apng)
     implementation(libs.jxl.coder)
 }

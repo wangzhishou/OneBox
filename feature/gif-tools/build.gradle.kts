@@ -30,9 +30,10 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.gif_tools"
+android.namespace = "com.wanbaohe.giftools"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(libs.onebox.awebp)
     implementation(libs.onebox.gifConverter)
     implementation(libs.jxl.coder)

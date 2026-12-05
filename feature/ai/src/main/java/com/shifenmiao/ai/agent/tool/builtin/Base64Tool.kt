@@ -28,7 +28,7 @@ import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
-import com.t8rin.imagetoolbox.feature.base64_tools.domain.Base64Converter
+import com.wanbaohe.base64tools.domain.Base64Converter
 import javax.inject.Inject
 import kotlin.math.min
 import kotlinx.serialization.Serializable
