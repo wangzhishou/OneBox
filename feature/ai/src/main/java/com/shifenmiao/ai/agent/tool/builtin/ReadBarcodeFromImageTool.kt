@@ -31,7 +31,7 @@ import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.t8rin.imagetoolbox.core.domain.model.QrType
-import com.t8rin.imagetoolbox.feature.scan_qr_code.domain.ImageBarcodeReader
+import com.wanbaohe.scanqrcode.domain.ImageBarcodeReader
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

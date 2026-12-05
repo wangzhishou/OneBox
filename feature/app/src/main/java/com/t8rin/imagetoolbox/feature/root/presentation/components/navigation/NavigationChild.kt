@@ -168,10 +168,10 @@ import com.t8rin.imagetoolbox.feature.pick_color.presentation.PickColorFromImage
 import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
 import com.t8rin.imagetoolbox.feature.resize_convert.presentation.ResizeAndConvertContent
 import com.t8rin.imagetoolbox.feature.resize_convert.presentation.screenLogic.ResizeAndConvertComponent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.ScanCodeContent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.ScanQrCodeContent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanCodeComponent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanQrCodeComponent
+import com.wanbaohe.scanqrcode.presentation.ScanCodeContent
+import com.wanbaohe.scanqrcode.presentation.ScanQrCodeContent
+import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanCodeComponent
+import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanQrCodeComponent
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.singleedit.presentation.SingleEditContent
 import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent

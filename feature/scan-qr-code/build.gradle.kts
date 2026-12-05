@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.scan_qr_code"
+android.namespace = "com.wanbaohe.scanqrcode"
 
 dependencies {
     implementation(projects.feature.common)

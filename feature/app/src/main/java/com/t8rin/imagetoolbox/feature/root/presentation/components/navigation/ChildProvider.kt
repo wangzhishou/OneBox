@@ -140,8 +140,8 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Zip
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.ZipBrowser
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanQrCodeComponent
-import com.t8rin.imagetoolbox.feature.scan_qr_code.presentation.screenLogic.ScanCodeComponent
+import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanQrCodeComponent
+import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanCodeComponent
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.t8rin.imagetoolbox.feature.svg_maker.presentation.screenLogic.SvgMakerComponent
@@ -563,7 +563,8 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 initialQrCodeContent = config.qrCodeContent,
                 uriToAnalyze = config.uriToAnalyze,
-                onGoBack = ::navigateBack
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo
             )
         )
 
