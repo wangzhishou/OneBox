@@ -74,6 +74,10 @@ import com.shifenmiao.common.ui.ImagePickerList
 import com.shifenmiao.common.ui.rememberAddImagePickerState
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.common.ui.rememberSafeImageBitmap
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.export.withFormat
@@ -144,6 +148,16 @@ fun IdPhotoScreen(
     appComponent: AppComponent,
 ) {
     val immersiveModeState = rememberImmersiveModeState()
+
+    // AI 入口积分不足:拉起全局「积分不足」弹层(免费积分/打赏入口),不再叠加 toast
+    val onAiPointsFailure: () -> Unit = {
+        AppEventBus.emit(
+            MainClickEvent(
+                from = MainClickEventFrom.ID_PHOTO,
+                type = MainShowType.BUY_COFFEE,
+            )
+        )
+    }
 
     val selectedUris by component.selectedUris.collectAsState()
     val sizes by component.allSizes.collectAsState()
@@ -636,6 +650,7 @@ fun IdPhotoScreen(
                                                         ActionUtils.ensureLoginAndCheckPoints(
                                                             source = AI_POINTS_SOURCE,
                                                             point = aiImageProcessPointsCost(),
+                                                            onPointsFailure = onAiPointsFailure,
                                                         ) {
                                                             component.applyBeauty(draft)
                                                         }
@@ -728,6 +743,7 @@ fun IdPhotoScreen(
                                                     ActionUtils.ensureLoginAndCheckPoints(
                                                         source = AI_POINTS_SOURCE,
                                                         point = aiImageProcessPointsCost(),
+                                                        onPointsFailure = onAiPointsFailure,
                                                     ) {
                                                         applyBackground()
                                                     }
