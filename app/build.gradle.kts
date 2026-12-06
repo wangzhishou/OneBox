@@ -174,11 +174,8 @@ android {
             buildConfigField("boolean", "ENABLE_HMS", "true")
             buildConfigField("boolean", "ENABLE_GMS", "false")
             buildConfigField("boolean", "ENABLE_PLAY_BILLING", "false")
-            // 国内渠道只打中文包(localeFilters 仅 zh-rCN), 但仍展示语言切换入口:
-            // 给误入英文界面(系统 per-app 语言、旧版本无 zh-CN 锁定兜底等)的用户留
-            // 应用内恢复路径; ChangeLanguageSheet 在国内渠道只列「跟随系统/简体中文」,
-            // 不会把用户带向国内后端没有内容的语言界面
-            buildConfigField("boolean", "SHOW_LANGUAGE_SETTING", "true")
+            // 国内渠道只打中文包, 不展示语言切换入口
+            buildConfigField("boolean", "SHOW_LANGUAGE_SETTING", "false")
         }
     }
 

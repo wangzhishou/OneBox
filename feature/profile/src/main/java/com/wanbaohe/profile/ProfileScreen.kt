@@ -170,8 +170,7 @@ fun ProfileContent(
             ChannelConfigEntryPoint::class.java
         ).getChannelConfig()
     }
-    // 语言切换入口由渠道 buildConfigField 控制: 海外多语言包全量展示; 国内渠道
-    // 也展示(面板仅「跟随系统/简体中文」), 给误入英文界面的用户留恢复路径
+    // 仅打包了多语言资源的渠道(如 google)展示语言切换入口, 由渠道 buildConfigField 控制
     val showLanguageSetting = channelConfig.showLanguageSetting
     // FOSS 渠道页内走外部浏览器打赏 + 免费路径, 同样放开入口; 社区入口全渠道展示
     val showDonateSetting = channelConfig.enablePayment || FlavorType.fromName() == FlavorType.FOSS
