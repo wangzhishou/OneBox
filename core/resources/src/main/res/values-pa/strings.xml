@@ -517,7 +517,7 @@
     <string name="outlined_rect_sub">ਸ਼ੁਰੂਆਤੀ ਬਿੰਦੂ ਤੋਂ ਅੰਤ ਬਿੰਦੂ ਤੱਕ ਬਾਹਰੀ ਰੇਕਟ ਖਿੱਚਦਾ ਹੈ</string>
     <string name="lasso">ਲੱਸੋ</string>
     <string name="lasso_sub">ਦਿੱਤੇ ਮਾਰਗ ਦੁਆਰਾ ਬੰਦ ਭਰੇ ਮਾਰਗ ਨੂੰ ਖਿੱਚਦਾ ਹੈ</string>
-    <string name="free">ਮੁਫ਼ਤ</string>
+    <string name="free">ਮੁਕਤ</string>
     <string name="horizontal_grid">ਹਰੀਜ਼ੱਟਲ ਗਰਿੱਡ</string>
     <string name="vertical_grid">ਵਰਟੀਕਲ ਗਰਿੱਡ</string>
     <string name="stitch_mode">ਸਟੀਚ ਮੋਡ</string>

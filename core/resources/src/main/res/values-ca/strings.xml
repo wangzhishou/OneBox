@@ -556,7 +556,7 @@
     <string name="outlined_rect_sub">Dibuixa el recte delineat des del punt inicial fins al punt final</string>
     <string name="lasso">Lazo</string>
     <string name="lasso_sub">Dibuixa un camí ple tancat per un camí donat</string>
-    <string name="free">Gratuït</string>
+    <string name="free">Lliure</string>
     <string name="horizontal_grid">Quadrícula horitzontal</string>
     <string name="vertical_grid">Quadrícula vertical</string>
     <string name="rows_count">Recompte de files</string>

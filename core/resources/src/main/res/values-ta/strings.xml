@@ -794,7 +794,7 @@
     <string name="outlined_rect_sub">தொடக்கப் புள்ளியிலிருந்து இறுதிப் புள்ளி வரை கோடிட்டுக் காட்டப்பட்ட வளைவை வரைகிறது</string>
     <string name="lasso">லாஸ்ஸோ</string>
     <string name="lasso_sub">கொடுக்கப்பட்ட பாதையின் மூலம் மூடிய நிரப்பப்பட்ட பாதையை வரைகிறது</string>
-    <string name="free">இலவசம்</string>
+    <string name="free">சுதந்திரம்</string>
     <string name="horizontal_grid">கிடைமட்ட கட்டம்</string>
     <string name="vertical_grid">செங்குத்து கட்டம்</string>
     <string name="stitch_mode">தையல் முறை</string>

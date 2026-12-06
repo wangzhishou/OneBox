@@ -491,7 +491,7 @@
     <string name="overwrite_files_sub">Оригінальний файл буде замінено новим замість збереження у вибраній папці. Джерелом зображення для цієї опції має бути \"Провідник\" або GetContent, коли ввімкнути цю опцію, вона буде встановлена автоматично</string>
     <string name="empty">Порожній</string>
     <string name="suffix">Суфікс</string>
-    <string name="free">безкоштовно</string>
+    <string name="free">Вільно</string>
     <string name="emoji_as_color_scheme">Емодзі як колірна схема</string>
     <string name="email">Електронна пошта</string>
     <string name="mask_preview_sub">Намальована маска фільтра буде відрендерена, щоб показати вам приблизний результат</string>

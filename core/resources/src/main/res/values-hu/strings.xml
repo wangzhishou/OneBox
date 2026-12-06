@@ -617,7 +617,7 @@
     <string name="rect_sub">Egyenesen rajzol a kezdőponttól a végpontig</string>
     <string name="oval_sub">Oválisan rajzol a kezdőponttól a végpontig</string>
     <string name="lasso">Lasszó</string>
-    <string name="free">Ingyenes</string>
+    <string name="free">Szabad</string>
     <string name="horizontal_grid">Vízszintes rács</string>
     <string name="vertical_grid">Függőleges rács</string>
     <string name="stitch_mode">Stitch mód</string>

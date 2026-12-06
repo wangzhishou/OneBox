@@ -351,7 +351,7 @@
     <string name="overwrite_files_sub">Jatorrizko fitxategia beste batekin ordezkatuko da hautatutako karpetan gorde beharrean, aukera honek irudiaren iturburua \"Explorer\" edo GetContent izan behar du, hau aldatzean, automatikoki ezarriko da.</string>
     <string name="empty">Hutsik</string>
     <string name="suffix">Atzizkia</string>
-    <string name="free">Doan</string>
+    <string name="free">Askea</string>
     <string name="email">Posta elektronikoa</string>
     <string name="presets_sub_bytes">Hemen aurrez ezarritakoak irteerako fitxategiaren %% zehazten du, hau da, 5 MBko irudian 50 aurrez ezarritakoa hautatzen baduzu, 2,5 MBko irudia lortuko duzu gorde ondoren.</string>
     <string name="randomize_filename">Ausazko fitxategi-izena</string>

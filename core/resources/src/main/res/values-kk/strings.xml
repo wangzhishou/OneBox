@@ -239,7 +239,7 @@
     <string name="vibration_strength">Діріл күші</string>
     <string name="overwrite_file_requirements">Файлдарды қайта жазу үшін \"Explorer\" кескін көзін пайдалану керек, суреттерді қайталап көріңіз, біз сурет көзін қажеттіге өзгерттік</string>
     <string name="overwrite_files">Файлдарды қайта жазу</string>
-    <string name="free">Тегін</string>
+    <string name="free">Еркін</string>
     <string name="images_overwritten">Бастапқы тағайындалған жерде қайта жазылған кескіндер</string>
     <string name="file_explorer_picker_sub">Кескінді таңдау үшін GetContent мақсатын пайдаланыңыз. Барлық жерде жұмыс істейді, бірақ кейбір құрылғыларда таңдалған кескіндерді қабылдауда мәселелер бар екені белгілі. Бұл менің кінәм емес.</string>
     <string name="options_arrangement">Опцияларды реттеу</string>

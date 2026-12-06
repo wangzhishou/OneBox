@@ -565,7 +565,7 @@
     <string name="app_bars_shadow">Barre d\'application</string>
     <string name="highlighter_sub">Dessiner un tracé de surligneur semi-transparent et net</string>
     <string name="lasso_sub">Dessiner un tracé fermé et rempli selon le chemin donné</string>
-    <string name="free">Gratuit</string>
+    <string name="free">Libre</string>
     <string name="double_arrow">Double flèche</string>
     <string name="arrow">Flèche</string>
     <string name="full_filter_sub">Appliquer n\'importe quelle chaîne de filtres à une ou plusieurs images données</string>

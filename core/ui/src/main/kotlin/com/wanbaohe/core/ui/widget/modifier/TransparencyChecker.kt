@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.theme.blend
+import kotlin.math.ceil
 
 
 fun Modifier.transparencyChecker(
@@ -49,25 +50,31 @@ fun Modifier.transparencyChecker(
         val width = this.size.width
         val height = this.size.height
 
-        val checkerWidthPx = checkerWidth.toPx()
-        val checkerHeightPx = checkerHeight.toPx()
+        val checkerWidthPx = checkerWidth.toPx().coerceAtLeast(1f)
+        val checkerHeightPx = checkerHeight.toPx().coerceAtLeast(1f)
 
-        val horizontalSteps = (width / checkerWidthPx).toInt()
-        val verticalSteps = (height / checkerHeightPx).toInt()
+        val horizontalSteps = ceil(width / checkerWidthPx).toInt()
+        val verticalSteps = ceil(height / checkerHeightPx).toInt()
+
+        val grayTileColor = scheme.surfaceColorAtElevation(20.dp)
+        val lightTileColor = scheme.surface
+        val baseColor = grayTileColor.blend(lightTileColor, 0.5f)
 
         onDrawBehind {
-            drawRect(
-                scheme.surfaceColorAtElevation(20.dp).blend(scheme.surface, 0.5f)
-            )
-            for (y in 0..verticalSteps) {
-                for (x in 0..horizontalSteps) {
+            drawRect(baseColor)
+            for (y in 0 until verticalSteps) {
+                val top = y * checkerHeightPx
+                val tileHeight = minOf(checkerHeightPx, height - top)
+                if (tileHeight <= 0f) continue
+                for (x in 0 until horizontalSteps) {
+                    val left = x * checkerWidthPx
+                    val tileWidth = minOf(checkerWidthPx, width - left)
+                    if (tileWidth <= 0f) continue
                     val isGrayTile = ((x + y) % 2 == 1)
                     drawRect(
-                        color = if (isGrayTile) {
-                            scheme.surfaceColorAtElevation(20.dp)
-                        } else scheme.surface,
-                        topLeft = Offset(x * checkerWidthPx, y * checkerHeightPx),
-                        size = Size(checkerWidthPx, checkerHeightPx)
+                        color = if (isGrayTile) grayTileColor else lightTileColor,
+                        topLeft = Offset(left, top),
+                        size = Size(tileWidth, tileHeight),
                     )
                 }
             }

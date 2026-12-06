@@ -377,7 +377,7 @@
     <string name="overwrite_files">החלף קבצים</string>
     <string name="search_option">חיפוש</string>
     <string name="search_option_sub">מאפשר חיפוש בכל הכלים הזמינים במסך הראשי</string>
-    <string name="free">חינם</string>
+    <string name="free">חופשי</string>
     <string name="images_overwritten">תמונות שהוחלפו ביעד המקורי</string>
     <string name="cannot_change_image_format">לא ניתן לשנות את פורמט התמונה כאשר אפשרות החלפת קבצים מופעלת</string>
     <string name="emoji_as_color_scheme">אמוג\'י בתור ערכת צבעים</string>

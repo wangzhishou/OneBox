@@ -558,7 +558,7 @@
     <string name="app_bars_shadow">應用程式列</string>
     <string name="highlighter_sub">繪製半透明銳化螢光筆路徑</string>
     <string name="lasso_sub">按給定路徑繪製封閉填滿路徑</string>
-    <string name="free">免費</string>
+    <string name="free">自由</string>
     <string name="double_arrow">雙箭頭</string>
     <string name="arrow">箭頭</string>
     <string name="full_filter_sub">對給定的單張或多張圖片套用任意濾鏡鏈</string>

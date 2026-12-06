@@ -129,6 +129,7 @@ internal fun CropCanvas(
             Box(
                 modifier = Modifier
                     .matchParentSize()
+                    .clipToBounds()
                     .imageMask(maskBitmap, state.spec.cropRect),
             ) {
                 Image(

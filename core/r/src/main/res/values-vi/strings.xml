@@ -644,7 +644,7 @@
     <string name="ai_history_rename_hint">Nhập tiêu đề phiên mới</string>
     <string name="ai_history_rename_empty">Vui lòng nhập tiêu đề phiên</string>
     <string name="confirm">Xác nhận</string>
-    <string name="free">Miễn phí</string>
+    <string name="free">Tự do</string>
     <string name="price_free">Miễn phí</string>
     <string name="token_price">Mỗi 1000 ký tự tiêu tốn khoảng %s điểm</string>
     <string name="max_length_error">Số ký tự vượt quá giới hạn</string>

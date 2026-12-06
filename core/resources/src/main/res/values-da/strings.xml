@@ -346,7 +346,7 @@
     <string name="overwrite_files">Overskriv filer</string>
     <string name="empty">Tom</string>
     <string name="suffix">Suffiks</string>
-    <string name="free">Gratis</string>
+    <string name="free">Fri</string>
     <string name="presets_sub" formatted="false">Hvis du har valgt forudindstilling 125, vil billedet blive gemt som 125 % størrelse af det originale billede. Hvis du vælger forudindstilling 50, vil billedet blive gemt med 50 % størrelse</string>
     <string name="presets_sub_bytes">Forudindstilling her bestemmer %% af filstørrelsen. Hvis du vælger 50%% på 5mb billede, vil du få 2,5mb billede efter lagring</string>
     <string name="randomize_filename_sub">Hvis det er aktiveret, vil outputfilnavnet være helt tilfældigt</string>

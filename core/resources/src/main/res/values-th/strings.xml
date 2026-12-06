@@ -360,7 +360,7 @@
     <string name="suffix">คำต่อท้าย</string>
     <string name="search_option">ค้นหา</string>
     <string name="search_option_sub">ช่วยให้สามารถค้นหาตัวเลือกที่มีอยู่ทั้งหมดบนหน้าจอหลักได้</string>
-    <string name="free">ฟรี</string>
+    <string name="free">อิสระ</string>
     <string name="images_overwritten">รูปภาพถูกเขียนทับที่ปลายทางเดิม</string>
     <string name="emoji_as_color_scheme">อิโมจิเป็นโครงร่างสี</string>
     <string name="backup_sub">สำรองการตั้งค่าแอปของคุณเป็นไฟล์</string>

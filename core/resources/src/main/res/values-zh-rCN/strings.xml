@@ -586,7 +586,7 @@
     <string name="app_bars_shadow">应用程序栏</string>
     <string name="highlighter_sub">绘制半透明锐化荧光笔路径</string>
     <string name="lasso_sub">按给定路径绘制封闭填充路径</string>
-    <string name="free">免费</string>
+    <string name="free">自由</string>
     <string name="double_arrow">双箭头</string>
     <string name="arrow">箭头</string>
     <string name="full_filter_sub">对给定的单张或多张图片应用任意滤镜链</string>

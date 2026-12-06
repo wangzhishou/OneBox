@@ -549,7 +549,7 @@
     <string name="app_bars_shadow">Barras de aplicación</string>
     <string name="highlighter_sub">Dibuja trazos de resaltador semitransparentes y nítidos</string>
     <string name="lasso_sub">Dibuja una ruta cerrada y rellena a lo largo de la ruta dada</string>
-    <string name="free">Gratis</string>
+    <string name="free">Libre</string>
     <string name="double_arrow">Flecha doble</string>
     <string name="arrow">Flecha</string>
     <string name="full_filter_sub">Aplica cualquier cadena de filtros a una imagen única o a un conjunto de imágenes</string>
