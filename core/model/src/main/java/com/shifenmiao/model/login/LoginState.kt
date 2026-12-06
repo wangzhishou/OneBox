@@ -36,6 +36,11 @@ data class LoginState(
     val emailOrMobile: String = "",
     val password: String = "",
     val verificationCode: String = "",
+    val captchaRequired: Boolean = false,
+    val captchaToken: String = "",
+    val captchaImageBase64: String? = null,
+    val captchaCode: String = "",
+    val isCaptchaLoading: Boolean = false,
     val errorState: LoginErrorState = LoginErrorState(),
     val isLogin: Boolean = false,
     /**
@@ -111,5 +116,6 @@ data class LoginErrorState(
     val emailOrMobileErrorState: ErrorState = ErrorState(),
     val passwordErrorState: ErrorState = ErrorState(),
     val verificationCodeErrorState: ErrorState = ErrorState(),
+    val captchaErrorState: ErrorState = ErrorState(),
 )
 

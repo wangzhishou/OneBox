@@ -55,8 +55,10 @@ import com.wanbaohe.base.ui.ErrorTextInputField
 import com.wanbaohe.base.ui.clearFocusOnKeyboardDismiss
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
+import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -77,8 +79,12 @@ fun PhoneBody(
     loginComponent: LoginComponent,
     sendType: Int = 0
 ) {
+    val loginState = LocalLoginState.current
     val isError = remember { mutableStateOf(false) }
     val sendOkPhone = remember { mutableStateOf("") }
+    LaunchedEffect(loginComponent, sendType) {
+        loginComponent.prepareSmsCaptcha()
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val focusRequester = remember { FocusRequester() }
@@ -137,6 +143,20 @@ fun PhoneBody(
             isError.value = false
         }
     }
+    if (loginState.captchaRequired) {
+        CaptchaInputRow(
+            captchaCode = loginState.captchaCode,
+            captchaImageBase64 = loginState.captchaImageBase64,
+            isLoading = loginState.isCaptchaLoading,
+            isError = loginState.errorState.captchaErrorState.hasError,
+            errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
+            onCodeChange = {
+                loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
+            },
+            onRefresh = loginComponent::refreshLoginCaptcha,
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall),
+        )
+    }
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
     Row(
         verticalAlignment = Alignment.CenterVertically
@@ -190,7 +210,10 @@ fun PhoneBody(
             onSendSuccess = {
                 sendOkPhone.value = phoneNumber.value
             },
-            sendType = sendType
+            sendType = sendType,
+            captchaReady = loginState.captchaToken.isNotEmpty() &&
+                loginState.captchaCode.length == 6 &&
+                !loginState.isCaptchaLoading,
         )
     }
 
@@ -203,11 +226,13 @@ fun SendCodeButton(
     validatedFail: () -> Unit,
     onSendSuccess: () -> Unit,
     sendType: Int,
+    captchaReady: Boolean,
 ) {
 
     val codeSent = remember { mutableStateOf(false) }
     val countdown = remember { mutableIntStateOf(0) }
     val timer = remember { mutableStateOf<Job?>(null) }
+    val captchaRequiredMessage = stringResource(R.string.captcha_code_required)
 
     if (countdown.intValue > 0) {
         LaunchedEffect(countdown.intValue) {
@@ -218,8 +243,13 @@ fun SendCodeButton(
 
     GlassTonalButton(
         onClick = {
-            if (StringUtils.isValidChinesePhoneNumber(phoneNumber)) {
-                loginComponent.sendCode(
+            when {
+                !StringUtils.isValidChinesePhoneNumber(phoneNumber) -> validatedFail.invoke()
+                !captchaReady -> {
+                    loginComponent.prepareSmsCaptcha()
+                    AppToastHost.showToast(captchaRequiredMessage)
+                }
+                else -> loginComponent.sendCode(
                     value = phoneNumber,
                     sendType = sendType,
                     onError = {
@@ -238,8 +268,6 @@ fun SendCodeButton(
                         codeSent.value = false
                     }
                 }
-            } else {
-                validatedFail.invoke()
             }
         },
         enabled = countdown.intValue == 0,

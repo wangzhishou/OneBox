@@ -2353,4 +2353,10 @@
     <string name="profile_item_daily_whisper">Центр ассистента</string>
     <string name="profile_item_daily_whisper_sub">Образы, истории ИИ и переключатели</string>
     <string name="deeplink_not_found">Этой страницы нет</string>
+    <string name="captcha_code_label">Код с изображения</string>
+    <string name="captcha_code_required">Введите 6 цифр, показанных на изображении</string>
+    <string name="captcha_code_invalid">Неверный, истёкший или уже использованный код. Введите код с нового изображения.</string>
+    <string name="captcha_refresh">Обновить код с изображения</string>
+    <string name="captcha_image">Изображение с проверочным кодом</string>
+    <string name="captcha_load_failed">Не удалось загрузить код с изображения. Повторите попытку.</string>
 </resources>

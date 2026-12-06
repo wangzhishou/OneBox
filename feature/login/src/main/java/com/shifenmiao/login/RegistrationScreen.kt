@@ -115,6 +115,10 @@ fun RegistrationScreen(
                             )
                         )
                     },
+                    onCaptchaCodeChange = {
+                        loginComponent.onRegistrationUiEvent(RegistrationUiEvent.CaptchaCodeChanged(it))
+                    },
+                    onCaptchaRefresh = loginComponent::refreshRegistrationCaptcha,
                     onSubmit = {
                         if (isUserAgreementChecked.value.not()) {
                             ActionUtils.showToast(R.string.please_agree_to_the_user_agreement)

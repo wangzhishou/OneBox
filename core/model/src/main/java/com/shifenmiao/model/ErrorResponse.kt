@@ -24,6 +24,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ErrorResponse(
     val status: Int = 0,
+    val code: String = "",
     val name: String = "",
     val message: String = "",
     val details: DataValue = DataValue.StringValue(""),

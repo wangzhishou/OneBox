@@ -2475,4 +2475,10 @@
     <string name="pinball_earn_subtitle">通关全部 8 关，即可领取积分奖励</string>
     <string name="boardgame_earn_subtitle">人机标准开局战胜专业引擎领积分</string>
     <string name="points_reward_boardgame_tag">每胜 +%d</string>
+    <string name="captcha_code_label">图形验证码</string>
+    <string name="captcha_code_required">请输入图片中的 6 位数字</string>
+    <string name="captcha_code_invalid">验证码错误、已过期或已使用，请使用新图重试</string>
+    <string name="captcha_refresh">刷新图形验证码</string>
+    <string name="captcha_image">图形验证码图片</string>
+    <string name="captcha_load_failed">图形验证码加载失败，请稍后重试</string>
 </resources>

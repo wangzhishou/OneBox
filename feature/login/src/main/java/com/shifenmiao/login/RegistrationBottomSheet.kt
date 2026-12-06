@@ -128,6 +128,10 @@ fun RegistrationBottomSheet(
                                 )
                             )
                         },
+                        onCaptchaCodeChange = {
+                            loginComponent.onRegistrationUiEvent(RegistrationUiEvent.CaptchaCodeChanged(it))
+                        },
+                        onCaptchaRefresh = loginComponent::refreshRegistrationCaptcha,
                         onSubmit = {
                             loginComponent.onRegistrationUiEvent(registrationUiEvent = RegistrationUiEvent.Submit)
                         }

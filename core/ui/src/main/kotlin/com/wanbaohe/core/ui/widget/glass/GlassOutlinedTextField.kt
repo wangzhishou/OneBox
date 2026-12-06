@@ -31,6 +31,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -331,6 +335,100 @@ fun GlassOutlinedTextField(
         cursorColor = cursorColor,
         isFocused = isFocused,
         contentPadding = resolvedContentPadding,
+    )
+}
+
+/** [TextFieldState] 版本，使用 Compose 新的状态驱动输入 API。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GlassOutlinedTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    textStyle: TextStyle = LocalTextStyle.current,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+    interactionSource: MutableInteractionSource? = null,
+    shape: Shape = GlassTextFieldShape,
+    colors: TextFieldColors = AppTheme.colors.getOutlinedTextFieldColors(),
+    style: GlassStyle = GlassStyle.Medium,
+    visualPreset: GlassTextFieldVisualPreset = GlassTextFieldVisualPreset.Balanced,
+    glassColor: Color = Color.Unspecified,
+    glassBorderWidth: Dp = 0.68.dp,
+    focusedAlphaBoost: Float = 0.06f,
+    contentPadding: PaddingValues? = null,
+) {
+    val singleLine = lineLimits == TextFieldLineLimits.SingleLine
+    val resolvedContentPadding = contentPadding ?: glassTextFieldContentPadding(
+        hasLabel = label != null,
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+    )
+    @Suppress("NAME_SHADOWING")
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val containerColor = glassColor.takeUnless { it == Color.Unspecified }
+        ?: MaterialTheme.colorScheme.surfaceContainerLow
+    val cursorColor = if (isError) colors.errorCursorColor else colors.cursorColor
+    val resolvedColors = resolveGlassDecorationColors(colors = colors, isGlassActive = true)
+    val visualEnabled = enabled && !readOnly
+    val mergedTextStyle = textStyle.merge(
+        TextStyle(
+            color = textStyle.color.takeOrElse {
+                colors.textColor(enabled = visualEnabled, isError = isError, focused = isFocused)
+            }
+        )
+    )
+
+    BasicTextField(
+        state = state,
+        modifier = modifier.glassDecorationModifier(label = label),
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = mergedTextStyle,
+        cursorBrush = SolidColor(if (readOnly) Color.Transparent else cursorColor),
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
+        inputTransformation = inputTransformation,
+        interactionSource = interactionSource,
+        lineLimits = lineLimits,
+        decorator = { innerTextField ->
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = state.text.toString(),
+                innerTextField = innerTextField,
+                enabled = visualEnabled,
+                singleLine = singleLine,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                isError = isError,
+                label = label,
+                placeholder = placeholder,
+                supportingText = supportingText,
+                colors = resolvedColors,
+                contentPadding = resolvedContentPadding,
+                container = {
+                    GlassOutlinedContainer(
+                        style = style,
+                        visualPreset = visualPreset,
+                        focusedAlphaBoost = focusedAlphaBoost,
+                        shape = shape,
+                        color = containerColor,
+                        borderWidth = glassBorderWidth,
+                        enabled = enabled,
+                        readOnly = readOnly,
+                        isError = isError,
+                        isFocused = isFocused,
+                    )
+                },
+            )
+        },
     )
 }
 

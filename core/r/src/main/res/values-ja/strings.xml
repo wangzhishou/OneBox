@@ -2311,4 +2311,10 @@
     <string name="points_reward_boardgame_tag">+%d / 勝</string>
     <string name="profile_item_daily_whisper">AIアシスタント</string>
     <string name="profile_item_daily_whisper_sub">着せ替え、AI物語、アシスタントのスイッチ</string>
+    <string name="captcha_code_label">画像認証コード</string>
+    <string name="captcha_code_required">画像に表示された6桁の数字を入力</string>
+    <string name="captcha_code_invalid">コードが正しくないか、期限切れまたは使用済みです。新しい画像のコードを入力してください。</string>
+    <string name="captcha_refresh">画像認証コードを更新</string>
+    <string name="captcha_image">画像認証コード</string>
+    <string name="captcha_load_failed">画像認証コードを読み込めませんでした。もう一度お試しください。</string>
 </resources>

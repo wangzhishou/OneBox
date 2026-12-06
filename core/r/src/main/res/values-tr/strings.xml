@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">Asistan merkezi</string>
     <string name="profile_item_daily_whisper_sub">Görünümler, AI hikâyeleri ve anahtarlar</string>
     <string name="deeplink_not_found">Bu sayfa yok</string>
+    <string name="captcha_code_label">Görseldeki kod</string>
+    <string name="captcha_code_required">Görseldeki 6 rakamı girin</string>
+    <string name="captcha_code_invalid">Kod yanlış, süresi dolmuş veya kullanılmış. Yeni görseldeki kodu girin.</string>
+    <string name="captcha_refresh">Görseldeki kodu yenile</string>
+    <string name="captcha_image">Doğrulama kodu görseli</string>
+    <string name="captcha_load_failed">Görseldeki kod yüklenemedi. Tekrar deneyin.</string>
 </resources>

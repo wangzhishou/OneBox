@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">Sentro ng assistant</string>
     <string name="profile_item_daily_whisper_sub">Mga itsura, kwento ng AI, at mga switch</string>
     <string name="deeplink_not_found">Walang ganoong pahina</string>
+    <string name="captcha_code_label">Code sa larawan</string>
+    <string name="captcha_code_required">Ilagay ang 6 na numero sa larawan</string>
+    <string name="captcha_code_invalid">Mali, nag-expire, o nagamit na ang code. Ilagay ang code sa bagong larawan.</string>
+    <string name="captcha_refresh">I-refresh ang code sa larawan</string>
+    <string name="captcha_image">Larawan ng verification code</string>
+    <string name="captcha_load_failed">Hindi na-load ang code sa larawan. Subukang muli.</string>
 </resources>

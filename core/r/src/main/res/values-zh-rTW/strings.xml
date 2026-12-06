@@ -2311,4 +2311,10 @@
     <string name="profile_item_daily_whisper">AI 助手中心</string>
     <string name="profile_item_daily_whisper_sub">角色換膚、AI 物語與助手功能開關</string>
     <string name="deeplink_not_found">沒有這個頁面</string>
+    <string name="captcha_code_label">圖形驗證碼</string>
+    <string name="captcha_code_required">請輸入圖片中的 6 位數字</string>
+    <string name="captcha_code_invalid">驗證碼錯誤、已過期或已使用，請使用新圖重試</string>
+    <string name="captcha_refresh">重新整理圖形驗證碼</string>
+    <string name="captcha_image">圖形驗證碼圖片</string>
+    <string name="captcha_load_failed">圖形驗證碼載入失敗，請稍後重試</string>
 </resources>

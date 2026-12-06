@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">Central do assistente</string>
     <string name="profile_item_daily_whisper_sub">Visuais, relatos de IA e interruptores</string>
     <string name="deeplink_not_found">Esta página não existe</string>
+    <string name="captcha_code_label">Código da imagem</string>
+    <string name="captcha_code_required">Digite os 6 dígitos mostrados na imagem</string>
+    <string name="captcha_code_invalid">O código está incorreto, expirou ou já foi usado. Digite o código da nova imagem.</string>
+    <string name="captcha_refresh">Atualizar código da imagem</string>
+    <string name="captcha_image">Imagem do código de verificação</string>
+    <string name="captcha_load_failed">Não foi possível carregar o código da imagem. Tente novamente.</string>
 </resources>

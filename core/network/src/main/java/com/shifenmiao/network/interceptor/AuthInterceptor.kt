@@ -33,6 +33,7 @@ class AuthInterceptor : Interceptor {
      */
     private val anonymousPaths = setOf(
         "/api/auth/local",
+        "/api/captcha",
         "/api/register",
         "/api/login",
         "/api/forgot-password",
@@ -48,7 +49,7 @@ class AuthInterceptor : Interceptor {
      * （APIAuthMiddleware 只认 API token，用户 JWT 会判 "Invalid or expired token"）。
      */
     private val apiTokenOnlyPaths = setOf(
-        "/api/auth/send-code",
+        "/api/auth/send-code-v2",
         "/api/auth/phone"
     )
 

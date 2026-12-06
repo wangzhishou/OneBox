@@ -2308,4 +2308,10 @@
     <string name="profile_item_daily_whisper">Pusat asisten</string>
     <string name="profile_item_daily_whisper_sub">Tampilan, kisah AI, dan sakelar</string>
     <string name="deeplink_not_found">Halaman ini tidak ada</string>
+    <string name="captcha_code_label">Kode gambar</string>
+    <string name="captcha_code_required">Masukkan 6 digit yang ditampilkan pada gambar</string>
+    <string name="captcha_code_invalid">Kode salah, kedaluwarsa, atau sudah digunakan. Masukkan kode dari gambar baru.</string>
+    <string name="captcha_refresh">Segarkan kode gambar</string>
+    <string name="captcha_image">Gambar kode verifikasi</string>
+    <string name="captcha_load_failed">Kode gambar gagal dimuat. Coba lagi.</string>
 </resources>

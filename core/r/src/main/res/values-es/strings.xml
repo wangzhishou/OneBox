@@ -2319,4 +2319,10 @@
     <string name="points_reward_boardgame_tag">+%d / vic.</string>
     <string name="profile_item_daily_whisper">Centro del asistente</string>
     <string name="profile_item_daily_whisper_sub">Aspectos, relatos de IA e interruptores</string>
+    <string name="captcha_code_label">Código de la imagen</string>
+    <string name="captcha_code_required">Ingresa los 6 dígitos de la imagen</string>
+    <string name="captcha_code_invalid">El código es incorrecto, expiró o ya se usó. Ingresa el código de la nueva imagen.</string>
+    <string name="captcha_refresh">Actualizar código de la imagen</string>
+    <string name="captcha_image">Imagen de verificación</string>
+    <string name="captcha_load_failed">No se pudo cargar el código. Inténtalo de nuevo.</string>
 </resources>

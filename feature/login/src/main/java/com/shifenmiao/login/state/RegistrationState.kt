@@ -30,6 +30,11 @@ data class RegistrationState(
     val username: String = "",
     val password: String = "",
     val confirmPassword: String = "",
+    val captchaRequired: Boolean = false,
+    val captchaToken: String = "",
+    val captchaImageBase64: String? = null,
+    val captchaCode: String = "",
+    val isCaptchaLoading: Boolean = false,
     val errorState: RegistrationErrorState = RegistrationErrorState(),
     val isSubmitting: Boolean = false,
     val isRegistrationSuccessful: Boolean = false
@@ -43,5 +48,6 @@ data class RegistrationErrorState(
     val emailIdErrorState: ErrorState = ErrorState(),
     val usernameErrorState: ErrorState = ErrorState(),
     val passwordErrorState: ErrorState = ErrorState(),
-    val confirmPasswordErrorState: ErrorState = ErrorState()
+    val confirmPasswordErrorState: ErrorState = ErrorState(),
+    val captchaErrorState: ErrorState = ErrorState(),
 )

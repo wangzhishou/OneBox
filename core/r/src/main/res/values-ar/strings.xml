@@ -2381,4 +2381,10 @@
     <string name="profile_item_daily_whisper">مركز المساعد</string>
     <string name="profile_item_daily_whisper_sub">المظاهر وحكايات الذكاء ومفاتيح المساعد</string>
     <string name="deeplink_not_found">هذه الصفحة غير موجودة</string>
+    <string name="captcha_code_label">رمز التحقق من الصورة</string>
+    <string name="captcha_code_required">أدخل الأرقام الستة الظاهرة في الصورة</string>
+    <string name="captcha_code_invalid">رمز التحقق غير صحيح أو منتهي أو مستخدم. أدخل الرمز من الصورة الجديدة.</string>
+    <string name="captcha_refresh">تحديث رمز التحقق</string>
+    <string name="captcha_image">صورة رمز التحقق</string>
+    <string name="captcha_load_failed">تعذر تحميل رمز التحقق. حاول مرة أخرى.</string>
 </resources>

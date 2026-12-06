@@ -2306,4 +2306,10 @@
     <string name="profile_item_daily_whisper">Trung tâm trợ lý</string>
     <string name="profile_item_daily_whisper_sub">Giao diện, chuyện AI và công tắc</string>
     <string name="deeplink_not_found">Trang này không tồn tại</string>
+    <string name="captcha_code_label">Mã trong hình</string>
+    <string name="captcha_code_required">Nhập 6 chữ số hiển thị trong hình</string>
+    <string name="captcha_code_invalid">Mã không đúng, đã hết hạn hoặc đã được sử dụng. Nhập mã trong hình mới.</string>
+    <string name="captcha_refresh">Làm mới mã trong hình</string>
+    <string name="captcha_image">Hình ảnh mã xác minh</string>
+    <string name="captcha_load_failed">Không thể tải mã trong hình. Vui lòng thử lại.</string>
 </resources>

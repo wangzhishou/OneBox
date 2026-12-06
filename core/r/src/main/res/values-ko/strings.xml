@@ -2308,4 +2308,10 @@
     <string name="profile_item_daily_whisper">AI 어시스턴트</string>
     <string name="profile_item_daily_whisper_sub">아바타, AI 이야기, 도우미 스위치</string>
     <string name="deeplink_not_found">이 페이지는 없습니다</string>
+    <string name="captcha_code_label">이미지 인증 코드</string>
+    <string name="captcha_code_required">이미지에 표시된 6자리 숫자를 입력하세요</string>
+    <string name="captcha_code_invalid">코드가 잘못되었거나 만료되었거나 이미 사용되었습니다. 새 이미지의 코드를 입력하세요.</string>
+    <string name="captcha_refresh">이미지 인증 코드 새로고침</string>
+    <string name="captcha_image">이미지 인증 코드</string>
+    <string name="captcha_load_failed">이미지 인증 코드를 불러오지 못했습니다. 다시 시도하세요.</string>
 </resources>

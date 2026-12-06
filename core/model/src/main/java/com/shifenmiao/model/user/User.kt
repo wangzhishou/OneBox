@@ -62,7 +62,9 @@ data class GoogleLoginRequest(
 @Serializable
 data class LoginRequest(
     val identifier: String,
-    val password: String
+    val password: String,
+    val captchaToken: String? = null,
+    val captchaCode: String? = null,
 ) : Parcelable
 
 @Parcelize
@@ -70,8 +72,16 @@ data class LoginRequest(
 data class RegisterRequest(
     val username: String,
     val email: String,
-    val password: String
+    val password: String,
+    val captchaToken: String? = null,
+    val captchaCode: String? = null,
 ) : Parcelable
+
+@Serializable
+data class CaptchaResponse(
+    val captchaToken: String = "",
+    val captchaImage: String = "",
+)
 
 @Parcelize
 @Serializable

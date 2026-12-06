@@ -105,6 +105,11 @@ class LoginStateHolder @Inject constructor(
             vipLevel = user.vipLevel ?: 0,
             totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
             confirmed = user.confirmed,
+            captchaRequired = false,
+            captchaToken = "",
+            captchaImageBase64 = null,
+            captchaCode = "",
+            isCaptchaLoading = false,
         )
         val isWechat = user.openid?.isNotEmpty() ?: false
         analyticsManager.logEvent(

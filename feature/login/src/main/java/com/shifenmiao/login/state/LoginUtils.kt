@@ -47,3 +47,13 @@ var codeIsDigitErrorState = ErrorState(
     hasError = true,
     errorMessageStringResource = R.string.login_error_msg_invalid_verification_code
 )
+
+val captchaEmptyErrorState = ErrorState(
+    hasError = true,
+    errorMessageStringResource = R.string.captcha_code_required
+)
+
+val captchaInvalidErrorState = ErrorState(
+    hasError = true,
+    errorMessageStringResource = R.string.captcha_code_invalid
+)

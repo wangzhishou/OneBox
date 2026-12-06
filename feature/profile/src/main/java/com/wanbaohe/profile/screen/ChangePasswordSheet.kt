@@ -55,6 +55,8 @@ import com.wanbaohe.base.ui.PasswordTextField
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
+import com.shifenmiao.login.state.LoginUiEvent
+import com.shifenmiao.login.ui.CaptchaInputRow
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
@@ -82,6 +84,9 @@ fun ChangePasswordSheet(
     var isPasswordError by remember { mutableStateOf(false) }
     var isConfirmError by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(usePhone) {
+        if (usePhone) loginComponent.prepareSmsCaptcha()
+    }
 
     EnhancedModalBottomSheet(
         visible = true,
@@ -103,7 +108,20 @@ fun ChangePasswordSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            if (usePhone && loginState.captchaRequired) {
+                CaptchaInputRow(
+                    captchaCode = loginState.captchaCode,
+                    captchaImageBase64 = loginState.captchaImageBase64,
+                    isLoading = loginState.isCaptchaLoading,
+                    isError = loginState.errorState.captchaErrorState.hasError,
+                    errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
+                    onCodeChange = {
+                        loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
+                    },
+                    onRefresh = loginComponent::refreshLoginCaptcha,
+                )
+                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -140,7 +158,10 @@ fun ChangePasswordSheet(
                 SendChangePasswordCodeButton(
                     usePhone = usePhone,
                     phone = loginState.phone,
-                    loginComponent = loginComponent
+                    loginComponent = loginComponent,
+                    captchaReady = loginState.captchaToken.isNotEmpty() &&
+                        loginState.captchaCode.length == 6,
+                    captchaLoading = loginState.isCaptchaLoading,
                 )
             }
             Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
@@ -206,6 +227,8 @@ private fun SendChangePasswordCodeButton(
     usePhone: Boolean,
     phone: String,
     loginComponent: LoginComponent,
+    captchaReady: Boolean,
+    captchaLoading: Boolean,
 ) {
     val countdown = remember { mutableIntStateOf(0) }
     var isSending by remember { mutableStateOf(false) }
@@ -220,6 +243,11 @@ private fun SendChangePasswordCodeButton(
     GlassTonalButton(
         onClick = {
             if (isSending) return@GlassTonalButton
+            if (usePhone && !captchaReady) {
+                loginComponent.prepareSmsCaptcha()
+                ActionUtils.showToast(R.string.captcha_code_required)
+                return@GlassTonalButton
+            }
             isSending = true
             val onSendSuccess = {
                 if (!usePhone) {
@@ -246,7 +274,7 @@ private fun SendChangePasswordCodeButton(
                 )
             }
         },
-        enabled = countdown.intValue == 0 && !isSending,
+        enabled = countdown.intValue == 0 && !isSending && !captchaLoading,
         colors = AppTheme.colors.getSecondaryContainerButtonColors(),
         shape = OneBoxDesignSystem.pillShape,
     ) {

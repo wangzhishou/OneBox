@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">Centre de l\'assistant</string>
     <string name="profile_item_daily_whisper_sub">Habillages, récits IA et interrupteurs</string>
     <string name="deeplink_not_found">Cette page n\'existe pas</string>
+    <string name="captcha_code_label">Code de l’image</string>
+    <string name="captcha_code_required">Saisissez les 6 chiffres affichés dans l’image</string>
+    <string name="captcha_code_invalid">Le code est incorrect, expiré ou déjà utilisé. Saisissez le code de la nouvelle image.</string>
+    <string name="captcha_refresh">Actualiser le code de l’image</string>
+    <string name="captcha_image">Image de vérification</string>
+    <string name="captcha_load_failed">Impossible de charger le code de l’image. Réessayez.</string>
 </resources>

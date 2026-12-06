@@ -41,6 +41,8 @@ fun RegistrationInputs(
     onEmailIdChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
+    onCaptchaCodeChange: (String) -> Unit,
+    onCaptchaRefresh: () -> Unit,
     onSubmit: () -> Unit,
 ) {
     // Login Inputs Section
@@ -84,6 +86,19 @@ fun RegistrationInputs(
             errorText = stringResource(id = registrationState.errorState.confirmPasswordErrorState.errorMessageStringResource),
         )
 
+        if (registrationState.captchaRequired) {
+            CaptchaInputRow(
+                captchaCode = registrationState.captchaCode,
+                captchaImageBase64 = registrationState.captchaImageBase64,
+                isLoading = registrationState.isCaptchaLoading,
+                isError = registrationState.errorState.captchaErrorState.hasError,
+                errorText = stringResource(registrationState.errorState.captchaErrorState.errorMessageStringResource),
+                onCodeChange = onCaptchaCodeChange,
+                onRefresh = onCaptchaRefresh,
+                modifier = Modifier.padding(top = AppTheme.dimens.paddingLarge),
+            )
+        }
+
         // Registration Submit Button
         PrimaryButton(
             modifier = Modifier
@@ -91,7 +106,7 @@ fun RegistrationInputs(
                 .padding(top = AppTheme.dimens.paddingExtraLarge)
                 .requiredHeight(AppTheme.dimens.normalButtonHeight),
             text = stringResource(id = R.string.registration_button_text),
-            enable = enabled,
+            enable = enabled && !registrationState.isCaptchaLoading,
             onClick = onSubmit
         )
 

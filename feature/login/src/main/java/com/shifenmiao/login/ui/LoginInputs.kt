@@ -50,6 +50,8 @@ fun LoginInputs(
     loginState: LoginState,
     onEmailOrMobileChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
+    onCaptchaCodeChange: (String) -> Unit,
+    onCaptchaRefresh: () -> Unit,
     onSubmit: () -> Unit,
     onForgotPasswordClick: () -> Unit,
     onNavigateToRegistration: () -> Unit
@@ -90,6 +92,19 @@ fun LoginInputs(
             errorText = stringResource(id = loginState.errorState.passwordErrorState.errorMessageStringResource),
         )
 
+        if (loginState.captchaRequired) {
+            CaptchaInputRow(
+                captchaCode = loginState.captchaCode,
+                captchaImageBase64 = loginState.captchaImageBase64,
+                isLoading = loginState.isCaptchaLoading,
+                isError = loginState.errorState.captchaErrorState.hasError,
+                errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
+                onCodeChange = onCaptchaCodeChange,
+                onRefresh = onCaptchaRefresh,
+                modifier = Modifier.padding(top = AppTheme.dimens.paddingNormal),
+            )
+        }
+
         // Forgot Password
         Text(
             modifier = Modifier
@@ -109,7 +124,7 @@ fun LoginInputs(
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingNormal)
                 .requiredHeight(AppTheme.dimens.normalButtonHeight),
-            enable = !loginState.isLoggingIn,
+            enable = !loginState.isLoggingIn && !loginState.isCaptchaLoading,
             text = stringResource(id = R.string.login_button_text),
             onClick = onSubmit
         )

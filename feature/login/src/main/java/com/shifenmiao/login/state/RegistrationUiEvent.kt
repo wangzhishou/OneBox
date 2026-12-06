@@ -27,5 +27,6 @@ sealed class RegistrationUiEvent {
     data class UsernameChanged(val inputValue: String) : RegistrationUiEvent()
     data class PasswordChanged(val inputValue: String) : RegistrationUiEvent()
     data class ConfirmPasswordChanged(val inputValue: String) : RegistrationUiEvent()
+    data class CaptchaCodeChanged(val inputValue: String) : RegistrationUiEvent()
     data object Submit : RegistrationUiEvent()
 }

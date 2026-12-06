@@ -65,6 +65,7 @@ import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.RewardPoints
 import com.shifenmiao.model.remote.FontCatalogEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
+import com.shifenmiao.model.user.CaptchaResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
 import com.shifenmiao.model.user.RegisterRequest
@@ -253,12 +254,12 @@ interface ApiService {
         @Query("userId") userId: Int = 0
     ): Response<Status>
 
-    @POST("user/send-code")
+    @POST("user/send-code-v2")
     suspend fun sendCode(
         @Body smsRequest: SMSRequest
     ): Response<Status>
 
-    @POST("api/auth/send-code")
+    @POST("api/auth/send-code-v2")
     suspend fun sendCodeNoCheck(
         @Body smsRequest: SMSRequest
     ): Response<Status>
@@ -322,6 +323,9 @@ interface ApiService {
 
     @POST("api/auth/local")
     suspend fun login(@Body loginRequest: LoginRequest): Response<Login>
+
+    @GET("api/captcha")
+    suspend fun getCaptcha(): Response<CaptchaResponse>
 
     @POST("api/register")
     suspend fun register(@Body loginRequest: RegisterRequest): Response<Login>

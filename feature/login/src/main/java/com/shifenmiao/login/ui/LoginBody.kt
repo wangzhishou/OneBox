@@ -86,7 +86,10 @@ fun LoginBody(
         GlassSegmentedButtonRow(
             options = options,
             selectedOption = selectedLoginType,
-            onOptionSelected = { selectedLoginType = it },
+            onOptionSelected = {
+                selectedLoginType = it
+                loginComponent.onLoginMethodChanged()
+            },
             modifier = Modifier.fillMaxWidth(),
             buttonHeight = AppTheme.dimens.normalButtonHeight,
             selectedIcon = {
@@ -290,6 +293,10 @@ fun EmailLoginBox(
                 )
             )
         },
+        onCaptchaCodeChange = {
+            loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
+        },
+        onCaptchaRefresh = loginComponent::refreshLoginCaptcha,
         onSubmit = {
             loginWithAgreementCheck(
                 isUserAgreementChecked = isUserAgreementChecked.value,

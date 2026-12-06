@@ -43,6 +43,8 @@ import com.shifenmiao.login.state.RegistrationUiEvent
 import com.shifenmiao.login.state.codeEmptyErrorState
 import com.shifenmiao.login.state.codeIsDigitErrorState
 import com.shifenmiao.login.state.codeLengthErrorState
+import com.shifenmiao.login.state.captchaEmptyErrorState
+import com.shifenmiao.login.state.captchaInvalidErrorState
 import com.shifenmiao.login.state.confirmPasswordEmptyErrorState
 import com.shifenmiao.login.state.emailEmptyErrorState
 import com.shifenmiao.login.state.emailOrMobileEmptyErrorState
@@ -58,6 +60,7 @@ import com.shifenmiao.model.pay.wechat.WechatPayQueryRequest
 import com.shifenmiao.model.pay.wechat.WechatPayResult
 import com.shifenmiao.model.points.ConsumePointsEvent
 import com.shifenmiao.model.points.RewardPointsEvent
+import com.shifenmiao.model.user.CaptchaResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
 import com.shifenmiao.model.user.RegisterRequest
@@ -99,9 +102,12 @@ import com.wanbaohe.core.ui.utils.BaseComponent
 import com.t8rin.imagetoolbox.core.utils.appContext
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.atomic.AtomicLong
 
 private const val MAX_USERNAME_RETRY = 3
 private const val DEFAULT_USERNAME_PREFIX = "user"
+private const val CAPTCHA_REQUIRED = "CAPTCHA_REQUIRED"
+private const val CAPTCHA_INVALID = "CAPTCHA_INVALID"
 
 /** 拉起微信后等授权回调的上限：超时基本可以认定微信不会回话了，直接复位 loading */
 private const val WECHAT_AUTH_CALLBACK_TIMEOUT_MS = 90_000L
@@ -184,6 +190,7 @@ class LoginComponent @AssistedInject internal constructor(
         private set
 
     private var forgotPasswordTimerJob: kotlinx.coroutines.Job? = null
+    private val captchaRequestGeneration = AtomicLong(0)
 
     /** 微信授权回调看门狗 */
     private var wechatAuthWatchdog: kotlinx.coroutines.Job? = null
@@ -226,11 +233,169 @@ class LoginComponent @AssistedInject internal constructor(
     }
 
     fun onDestroy() {
+        captchaRequestGeneration.incrementAndGet()
         wechatAuthWatchdog?.cancel()
         wechatResumeRecoveryJob?.cancel()
         forgotPasswordTimerJob?.cancel()
         clearLoginHandle()
         clearBindPhoneEvent()
+    }
+
+    private fun resetLoginCaptchaState() {
+        captchaRequestGeneration.incrementAndGet()
+        loginStateHolder.update {
+            it.copy(
+                captchaRequired = false,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = false,
+                errorState = it.errorState.copy(captchaErrorState = ErrorState()),
+            )
+        }
+    }
+
+    private fun resetRegistrationCaptchaState() {
+        captchaRequestGeneration.incrementAndGet()
+        updateRegistrationState {
+            it.copy(
+                captchaRequired = false,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = false,
+                errorState = it.errorState.copy(captchaErrorState = ErrorState()),
+            )
+        }
+    }
+
+    fun onLoginMethodChanged() {
+        resetLoginCaptchaState()
+    }
+
+    private suspend fun fetchCaptcha(onFailure: (String) -> Unit): CaptchaResponse? {
+        var networkError: String? = null
+        val response = NetworkUtils.safeApiCall(onError = { networkError = it }) {
+            apiService.getCaptcha()
+        }
+        if (response == null) {
+            onFailure(networkError ?: AppContext.getString(R.string.captcha_load_failed))
+            return null
+        }
+        if (!response.isSuccessful) {
+            NetworkUtils.handleErrorResponse(response, onFriendlyErrorTip = onFailure)
+            return null
+        }
+        val captcha = response.body()
+        if (captcha == null || captcha.captchaToken.isBlank() || captcha.captchaImage.isBlank()) {
+            onFailure(AppContext.getString(R.string.captcha_load_failed))
+            return null
+        }
+        return captcha
+    }
+
+    fun refreshLoginCaptcha() {
+        if (loginState.value.isCaptchaLoading) return
+        val requestGeneration = captchaRequestGeneration.incrementAndGet()
+        loginStateHolder.update {
+            it.copy(
+                captchaRequired = true,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = true,
+            )
+        }
+        componentScope.launch(defaultDispatcher) {
+            val captcha = fetchCaptcha(ActionUtils::showError)
+            loginStateHolder.update { state ->
+                if (requestGeneration != captchaRequestGeneration.get() || !state.captchaRequired) {
+                    return@update state
+                }
+                state.copy(
+                    captchaToken = captcha?.captchaToken.orEmpty(),
+                    captchaImageBase64 = captcha?.captchaImage,
+                    isCaptchaLoading = false,
+                )
+            }
+        }
+    }
+
+    fun refreshRegistrationCaptcha() {
+        if (registrationState.value.isCaptchaLoading) return
+        val requestGeneration = captchaRequestGeneration.incrementAndGet()
+        updateRegistrationState {
+            it.copy(
+                captchaRequired = true,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = true,
+            )
+        }
+        componentScope.launch(defaultDispatcher) {
+            val captcha = fetchCaptcha(ActionUtils::showError)
+            updateRegistrationState { state ->
+                if (requestGeneration != captchaRequestGeneration.get() || !state.captchaRequired) {
+                    return@updateRegistrationState state
+                }
+                state.copy(
+                    captchaToken = captcha?.captchaToken.orEmpty(),
+                    captchaImageBase64 = captcha?.captchaImage,
+                    isCaptchaLoading = false,
+                )
+            }
+        }
+    }
+
+    fun prepareSmsCaptcha() {
+        if (loginState.value.captchaToken.isEmpty() && !loginState.value.isCaptchaLoading) {
+            refreshLoginCaptcha()
+        }
+    }
+
+    private fun handleLoginCaptchaError(code: String): Boolean {
+        if (code != CAPTCHA_REQUIRED && code != CAPTCHA_INVALID) return false
+        loginStateHolder.update {
+            it.copy(
+                captchaRequired = true,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = false,
+                errorState = it.errorState.copy(
+                    captchaErrorState = if (code == CAPTCHA_INVALID) {
+                        captchaInvalidErrorState
+                    } else {
+                        captchaEmptyErrorState
+                    }
+                ),
+            )
+        }
+        refreshLoginCaptcha()
+        return true
+    }
+
+    private fun handleRegistrationCaptchaError(code: String): Boolean {
+        if (code != CAPTCHA_REQUIRED && code != CAPTCHA_INVALID) return false
+        updateRegistrationState {
+            it.copy(
+                captchaRequired = true,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = false,
+                errorState = it.errorState.copy(
+                    captchaErrorState = if (code == CAPTCHA_INVALID) {
+                        captchaInvalidErrorState
+                    } else {
+                        captchaEmptyErrorState
+                    }
+                ),
+            )
+        }
+        refreshRegistrationCaptcha()
+        return true
     }
 
     /**
@@ -372,14 +537,18 @@ class LoginComponent @AssistedInject internal constructor(
     }
 
     fun showRegistration() {
+        resetLoginCaptchaState()
+        resetRegistrationCaptchaState()
         loginStateHolder.updateLoginStyle(LoginStyle.REGISTRATION)
     }
 
     fun hideRegistration() {
+        resetRegistrationCaptchaState()
         loginStateHolder.updateLoginStyle(LoginStyle.LOGIN)
     }
 
     fun showForgotPassword() {
+        resetLoginCaptchaState()
         loginStateHolder.updateLoginStyle(LoginStyle.FORGOT)
     }
 
@@ -427,6 +596,7 @@ class LoginComponent @AssistedInject internal constructor(
 
     private fun updateUserState(login: Login) {
         loginStateHolder.updateLoginState(login)
+        resetRegistrationCaptchaState()
     }
 
     /**
@@ -545,12 +715,25 @@ class LoginComponent @AssistedInject internal constructor(
                 // 不再请求 Strapi 原生的 /api/auth/local
                 apiService.loginUnified(
                     loginRequest = LoginRequest(
-                        identifier,
-                        password
+                        identifier = identifier,
+                        password = password,
+                        captchaToken = loginState.value.captchaToken.takeIf { it.isNotEmpty() },
+                        captchaCode = loginState.value.captchaCode.takeIf { it.isNotEmpty() },
                     )
                 )
             }
             if (response == null) {
+                endLogin()
+                return@launch
+            }
+            if (!response.isSuccessful) {
+                val errorResult = NetworkUtils.parseErrorResponse(response)
+                if (handleLoginCaptchaError(errorResult.code)) {
+                    endLogin()
+                    return@launch
+                }
+                NetworkUtils.handleErrorResult(errorResult, onFail)
+                callbackHolder.invokeFailOnce(response)
                 endLogin()
                 return@launch
             }
@@ -579,8 +762,8 @@ class LoginComponent @AssistedInject internal constructor(
 
     /**
      * 邮箱注册不再要求用户单独填写用户名：
-     * 用邮箱前缀生成候选用户名，若与已有用户重名则追加随机数字后缀自动重试。
-     * 请求体格式与旧版一致（仍携带 username），服务端无需改动，旧版 App 不受影响。
+     * 未触发图码时优先使用邮箱前缀，重名后追加随机数字后缀；触发图码后首次即使用随机后缀。
+     * 图码已被消费时若仍撞名，换新图而不是用旧 token 重试。
      */
     private fun registerWithEmail(
         email: String,
@@ -598,7 +781,7 @@ class LoginComponent @AssistedInject internal constructor(
                     .ifBlank { DEFAULT_USERNAME_PREFIX }
 
                 for (attempt in 0..MAX_USERNAME_RETRY) {
-                    val username = if (attempt == 0) {
+                    val username = if (attempt == 0 && !registrationState.value.captchaRequired) {
                         baseUsername
                     } else {
                         "$baseUsername${(1000..9999).random()}"
@@ -609,9 +792,11 @@ class LoginComponent @AssistedInject internal constructor(
                     ) {
                         apiService.register(
                             loginRequest = RegisterRequest(
-                                username,
-                                email,
-                                password
+                                username = username,
+                                email = email,
+                                password = password,
+                                captchaToken = registrationState.value.captchaToken.takeIf { it.isNotEmpty() },
+                                captchaCode = registrationState.value.captchaCode.takeIf { it.isNotEmpty() },
                             )
                         )
                     }
@@ -620,14 +805,24 @@ class LoginComponent @AssistedInject internal constructor(
                         return@launch
                     }
                     if (!response.isSuccessful) {
+                        val errorResult = NetworkUtils.parseErrorResponse(response)
+                        if (handleRegistrationCaptchaError(errorResult.code)) {
+                            return@launch
+                        }
                         var errorMessage = ""
-                        NetworkUtils.handleErrorResponse(
-                            response,
+                        NetworkUtils.handleErrorResult(
+                            errorResult,
                             onFriendlyErrorTip = { errorMessage = it }
                         )
-                        if (attempt < MAX_USERNAME_RETRY &&
-                            errorMessage.contains("Username already taken", ignoreCase = true)
-                        ) {
+                        val usernameTaken = errorMessage.contains("Username already taken", ignoreCase = true)
+                        if (usernameTaken && registrationState.value.captchaRequired) {
+                            updateRegistrationState {
+                                it.copy(errorState = it.errorState.copy(captchaErrorState = captchaEmptyErrorState))
+                            }
+                            refreshRegistrationCaptcha()
+                            return@launch
+                        }
+                        if (attempt < MAX_USERNAME_RETRY && usernameTaken) {
                             continue
                         }
                         onFail(errorMessage)
@@ -955,6 +1150,9 @@ class LoginComponent @AssistedInject internal constructor(
             when (loginUiEvent) {
                 // Email/Mobile changed
                 is LoginUiEvent.EmailOrMobileChanged -> {
+                    if (loginState.value.emailOrMobile != loginUiEvent.inputValue) {
+                        resetLoginCaptchaState()
+                    }
                     loginStateHolder.update { state ->
                         state.copy(
                             emailOrMobile = loginUiEvent.inputValue,
@@ -983,6 +1181,15 @@ class LoginComponent @AssistedInject internal constructor(
                                     passwordEmptyErrorState
                                 }
                             )
+                        )
+                    }
+                }
+
+                is LoginUiEvent.CaptchaCodeChanged -> {
+                    loginStateHolder.update { state ->
+                        state.copy(
+                            captchaCode = loginUiEvent.inputValue,
+                            errorState = state.errorState.copy(captchaErrorState = ErrorState()),
                         )
                     }
                 }
@@ -1081,6 +1288,13 @@ class LoginComponent @AssistedInject internal constructor(
                 false
             }
 
+            loginState.value.captchaRequired && loginState.value.captchaCode.length != 6 -> {
+                loginStateHolder.update {
+                    it.copy(errorState = LoginErrorState(captchaErrorState = captchaEmptyErrorState))
+                }
+                false
+            }
+
             // No errors
             else -> {
                 loginStateHolder.update { it.copy(errorState = LoginErrorState()) }
@@ -1161,6 +1375,9 @@ class LoginComponent @AssistedInject internal constructor(
 
             // Email id changed event
             is RegistrationUiEvent.EmailChanged -> {
+                if (registrationState.value.emailId != registrationUiEvent.inputValue) {
+                    resetRegistrationCaptchaState()
+                }
                 updateRegistrationState { state ->
                     state.copy(
                         emailId = registrationUiEvent.inputValue,
@@ -1245,6 +1462,15 @@ class LoginComponent @AssistedInject internal constructor(
             }
 
 
+            is RegistrationUiEvent.CaptchaCodeChanged -> {
+                updateRegistrationState { state ->
+                    state.copy(
+                        captchaCode = registrationUiEvent.inputValue,
+                        errorState = state.errorState.copy(captchaErrorState = ErrorState()),
+                    )
+                }
+            }
+
             // Submit Registration event
             is RegistrationUiEvent.Submit -> {
                 val inputsValidated = validateRegistrationInputs()
@@ -1328,6 +1554,13 @@ class LoginComponent @AssistedInject internal constructor(
                             confirmPasswordErrorState = passwordMismatchErrorState
                         )
                     )
+                }
+                false
+            }
+
+            state.captchaRequired && state.captchaCode.length != 6 -> {
+                updateRegistrationState {
+                    it.copy(errorState = RegistrationErrorState(captchaErrorState = captchaEmptyErrorState))
                 }
                 false
             }
@@ -1426,12 +1659,14 @@ class LoginComponent @AssistedInject internal constructor(
 
     fun showBindPhone() {
         CoroutineScope(defaultDispatcher).launch {
+            resetLoginCaptchaState()
             loginStateHolder.showBindPhone()
         }
     }
 
     fun hideBind() {
         CoroutineScope(defaultDispatcher).launch {
+            resetLoginCaptchaState()
             loginStateHolder.hideBindPhone()
         }
     }
@@ -1450,7 +1685,9 @@ class LoginComponent @AssistedInject internal constructor(
                 ) {
                     apiService.sendCode(
                         smsRequest = SMSRequest(
-                            phone = value
+                            phone = value,
+                            captchaToken = loginState.value.captchaToken,
+                            captchaCode = loginState.value.captchaCode,
                         )
                     )
                 }
@@ -1460,24 +1697,43 @@ class LoginComponent @AssistedInject internal constructor(
                 ) {
                     apiService.sendCodeNoCheck(
                         smsRequest = SMSRequest(
-                            phone = value
+                            phone = value,
+                            captchaToken = loginState.value.captchaToken,
+                            captchaCode = loginState.value.captchaCode,
                         )
                     )
                 }
             }
             if (response != null) {
                 if (response.isSuccessful) {
+                    loginStateHolder.update {
+                        it.copy(
+                            captchaToken = "",
+                            captchaImageBase64 = null,
+                            captchaCode = "",
+                            isCaptchaLoading = false,
+                        )
+                    }
                     onSuccess()
                 } else {
-                    NetworkUtils.handleErrorResponse(
-                        response,
-                        onFriendlyErrorTip = {
-                            onError(it)
-                        }) {
-                        makeLog {
-                            "sendCode" + it
-                        }
+                    val errorResult = NetworkUtils.parseErrorResponse(response)
+                    if (handleLoginCaptchaError(errorResult.code)) {
+                        onError(
+                            AppContext.getString(
+                                if (errorResult.code == CAPTCHA_INVALID) {
+                                    R.string.captcha_code_invalid
+                                } else {
+                                    R.string.captcha_code_required
+                                }
+                            )
+                        )
+                        return@launch
                     }
+                    NetworkUtils.handleErrorResult(
+                        errorResult,
+                        onFriendlyErrorTip = { onError(it) },
+                        onFail = { makeLog { "sendCode$it" } }
+                    )
                 }
             }
         }

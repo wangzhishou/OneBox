@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">Assistentenzentrale</string>
     <string name="profile_item_daily_whisper_sub">Avatare, KI-Geschichten und Schalter</string>
     <string name="deeplink_not_found">Diese Seite gibt es nicht</string>
+    <string name="captcha_code_label">Bildcode</string>
+    <string name="captcha_code_required">Gib den 6-stelligen Code aus dem Bild ein</string>
+    <string name="captcha_code_invalid">Der Code ist falsch, abgelaufen oder wurde bereits verwendet. Verwende den Code aus dem neuen Bild.</string>
+    <string name="captcha_refresh">Bildcode aktualisieren</string>
+    <string name="captcha_image">Bild mit Bestätigungscode</string>
+    <string name="captcha_load_failed">Bildcode konnte nicht geladen werden. Bitte versuche es erneut.</string>
 </resources>

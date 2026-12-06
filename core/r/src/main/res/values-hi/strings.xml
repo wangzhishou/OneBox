@@ -2319,4 +2319,10 @@
     <string name="profile_item_daily_whisper">सहायक केंद्र</string>
     <string name="profile_item_daily_whisper_sub">अवतार, AI कथाएँ और स्विच</string>
     <string name="deeplink_not_found">यह पेज मौजूद नहीं है</string>
+    <string name="captcha_code_label">चित्र में दिया कोड</string>
+    <string name="captcha_code_required">चित्र में दिखाए गए 6 अंक दर्ज करें</string>
+    <string name="captcha_code_invalid">कोड गलत, समाप्त या पहले से इस्तेमाल किया गया है। नए चित्र का कोड दर्ज करें।</string>
+    <string name="captcha_refresh">चित्र का कोड रीफ़्रेश करें</string>
+    <string name="captcha_image">सत्यापन कोड वाला चित्र</string>
+    <string name="captcha_load_failed">चित्र का कोड लोड नहीं हो सका। फिर से प्रयास करें।</string>
 </resources>
