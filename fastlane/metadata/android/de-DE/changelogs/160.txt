@@ -1,0 +1,3 @@
+• Optimierte Installationspaketgröße und geringerer Speicherbedarf.
+• Schnellerer App-Start und flüssigeres Scrollen.
+• Aktualisierte Designs und ein frisches visuelles Erlebnis.

@@ -1,0 +1,3 @@
+• Tamanho do pacote de instalação otimizado, reduzindo o download e o espaço ocupado.
+• Inicialização mais rápida e rolagem mais fluida.
+• Temas atualizados e experiência visual renovada.
