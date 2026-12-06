@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Farben und Bewegung</string>
     <string name="theme_color_system_global_hint">Gilt für alle Themes. Ein Themenwechsel ändert diese Einstellungen nicht.</string>
     <string name="theme_palette_style_label">Farbstil</string>
-    <string name="theme_palette_style_hint">Ändert, wie die ganze Farbpalette aus der Hauptfarbe entsteht. Expressiv ist am lebendigsten.</string>
+    <string name="theme_palette_style_switch_default">%1$s nutzen</string>
+    <string name="theme_palette_style_primary_only_hint">Der globale Palettenstil ist „%1$s“: Nur die Hauptfarbe wird verwendet, die übrigen drei werden automatisch abgeleitet.</string>
     <string name="theme_contrast_label">Kontrast</string>
     <string name="theme_color_spec_2025">Kräftige Farben</string>
     <string name="theme_color_spec_2025_hint">Macht alle Farben satter und leuchtender (neues Farbschema).</string>

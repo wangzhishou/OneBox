@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">色と動き</string>
     <string name="theme_color_system_global_hint">すべてのテーマに適用され、テーマを切り替えてもここは変わりません。</string>
     <string name="theme_palette_style_label">カラースタイル</string>
-    <string name="theme_palette_style_hint">メインカラーから全体の配色をどう作るかを変えます。「表現力豊か」が最も元気な配色です。</string>
+    <string name="theme_palette_style_switch_default">%1$sに戻す</string>
+    <string name="theme_palette_style_primary_only_hint">全体の配色スタイルが「%1$s」のため、メインカラーのみ反映され、他の3色は自動生成されます。</string>
     <string name="theme_contrast_label">コントラスト</string>
     <string name="theme_color_spec_2025">鮮やかな配色</string>
     <string name="theme_color_spec_2025_hint">すべての色がより濃く鮮やかになります(新しい配色仕様)。</string>

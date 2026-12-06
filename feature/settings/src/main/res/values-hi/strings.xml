@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">रंग और मोशन</string>
     <string name="theme_color_system_global_hint">सभी थीम पर लागू होता है। थीम बदलने से यह नहीं बदलेगा।</string>
     <string name="theme_palette_style_label">रंग शैली</string>
-    <string name="theme_palette_style_hint">यह तय करता है कि मुख्य रंग से पूरी रंग योजना कैसे बने। अभिव्यंजक सबसे जीवंत है।</string>
+    <string name="theme_palette_style_switch_default">%1$s अपनाएं</string>
+    <string name="theme_palette_style_primary_only_hint">ग्लोबल पैलेट शैली \"%1$s\" है: केवल मुख्य रंग लागू होता है, बाकी तीनों रंग अपने आप बनते हैं।</string>
     <string name="theme_contrast_label">कंट्रास्ट</string>
     <string name="theme_color_spec_2025">चमकीले रंग</string>
     <string name="theme_color_spec_2025_hint">सभी रंगों को अधिक गाढ़ा और चमकीला बनाता है (नई रंग योजना)।</string>

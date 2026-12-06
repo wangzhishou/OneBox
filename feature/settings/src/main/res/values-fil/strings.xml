@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Mga Kulay at Animasyon</string>
     <string name="theme_color_system_global_hint">Nalalapat sa lahat ng tema. Hindi ito magbabago kapag nagpalit ng tema.</string>
     <string name="theme_palette_style_label">Estilo ng kulay</string>
-    <string name="theme_palette_style_hint">Binabago kung paano nabubuo ang buong palette mula sa pangunahing kulay. Ang Expressive ang pinakamasigla.</string>
+    <string name="theme_palette_style_switch_default">Gamitin ang %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Ang pandaigdigang istilo ng paleta ay \"%1$s\": pangunahing kulay lang ang ginagamit at awtomatikong binubuo ang tatlo pa.</string>
     <string name="theme_contrast_label">Kontrast</string>
     <string name="theme_color_spec_2025">Masiglang mga kulay</string>
     <string name="theme_color_spec_2025_hint">Ginagawang mas matingkad at mas saturated ang lahat ng kulay (bagong color scheme).</string>

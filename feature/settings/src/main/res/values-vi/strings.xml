@@ -30,7 +30,8 @@
     <string name="theme_color_system_section">Màu sắc &amp; hiệu ứng</string>
     <string name="theme_color_system_global_hint">Áp dụng cho mọi chủ đề. Đổi chủ đề sẽ không thay đổi các mục này.</string>
     <string name="theme_palette_style_label">Phong cách màu sắc</string>
-    <string name="theme_palette_style_hint">Quyết định cách toàn bộ bảng màu biến đổi từ màu chính, chọn \"Biểu cảm\" sẽ sinh động nhất.</string>
+    <string name="theme_palette_style_switch_default">Dùng %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Kiểu bảng màu toàn cục là \"%1$s\": chỉ áp dụng màu chính, ba màu còn lại được tạo tự động.</string>
     <string name="theme_contrast_label">Độ tương phản</string>
     <string name="theme_color_spec_2025">Màu rực rỡ</string>
     <string name="theme_color_spec_2025_hint">Khi bật, màu sắc sẽ đậm đà và rực rỡ hơn (bảng màu phiên bản mới).</string>

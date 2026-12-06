@@ -89,6 +89,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.palette_selection.getSubtitle
 import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -416,7 +417,7 @@ fun GlobalAppearanceSettingItem() {
             }
 
             Text(
-                text = stringResource(SettingsR.string.theme_palette_style_hint),
+                text = currentPaletteStyle.getSubtitle(context),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

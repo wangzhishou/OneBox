@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Renkler ve Hareket</string>
     <string name="theme_color_system_global_hint">Tüm temalar için geçerlidir. Tema değiştirmek burayı etkilemez.</string>
     <string name="theme_palette_style_label">Renk stili</string>
-    <string name="theme_palette_style_hint">Tüm paletin ana renkten nasıl oluştuğunu değiştirir. İfade edici en canlı olanıdır.</string>
+    <string name="theme_palette_style_switch_default">%1$s kullan</string>
+    <string name="theme_palette_style_primary_only_hint">Genel palet stili \"%1$s\": yalnızca ana renk uygulanır, diğer üçü otomatik olarak türetilir.</string>
     <string name="theme_contrast_label">Kontrast</string>
     <string name="theme_color_spec_2025">Canlı renkler</string>
     <string name="theme_color_spec_2025_hint">Tüm renkleri daha yoğun ve canlı yapar (yeni renk şeması).</string>

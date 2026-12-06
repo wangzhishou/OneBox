@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">색상 및 모션</string>
     <string name="theme_color_system_global_hint">모든 테마에 적용되며, 테마를 전환해도 여기는 바뀌지 않습니다.</string>
     <string name="theme_palette_style_label">색상 스타일</string>
-    <string name="theme_palette_style_hint">기본 색상에서 전체 팔레트를 어떻게 만드는지 바꿉니다. 표현적 스타일이 가장 생동감 있습니다.</string>
+    <string name="theme_palette_style_switch_default">%1$s 사용</string>
+    <string name="theme_palette_style_primary_only_hint">전역 팔레트 스타일이 \"%1$s\"로 설정되어 기본 색상만 적용되며 나머지 세 색상은 자동 생성됩니다.</string>
     <string name="theme_contrast_label">대비</string>
     <string name="theme_color_spec_2025">선명한 색상</string>
     <string name="theme_color_spec_2025_hint">모든 색상을 더 진하고 선명하게 만듭니다(새 색상 사양).</string>

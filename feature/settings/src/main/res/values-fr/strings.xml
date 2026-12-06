@@ -30,7 +30,8 @@
     <string name="theme_color_system_section">Couleurs et animations</string>
     <string name="theme_color_system_global_hint">S\'applique à tous les thèmes. Changer de thème ne modifie pas ces réglages.</string>
     <string name="theme_palette_style_label">Style de couleurs</string>
-    <string name="theme_palette_style_hint">Détermine comment la palette globale varie à partir de la couleur principale ; choisissez « Expressif » pour le plus dynamique.</string>
+    <string name="theme_palette_style_switch_default">Passer à %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Le style de palette global est « %1$s » : seule la couleur principale s\'applique, les trois autres sont dérivées automatiquement.</string>
     <string name="theme_contrast_label">Contraste</string>
     <string name="theme_color_spec_2025">Couleurs vives</string>
     <string name="theme_color_spec_2025_hint">Une fois activé, les couleurs sont plus saturées et plus vives (nouvelle palette de couleurs).</string>

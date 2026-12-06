@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Цвета и анимация</string>
     <string name="theme_color_system_global_hint">Действует для всех тем. Смена темы не изменит эти настройки.</string>
     <string name="theme_palette_style_label">Стиль цвета</string>
-    <string name="theme_palette_style_hint">Меняет, как вся палитра строится из основного цвета. Экспрессивный — самый яркий вариант.</string>
+    <string name="theme_palette_style_switch_default">Вернуть «%1$s»</string>
+    <string name="theme_palette_style_primary_only_hint">Глобальный стиль палитры — «%1$s»: действует только основной цвет, остальные три подбираются автоматически.</string>
     <string name="theme_contrast_label">Контраст</string>
     <string name="theme_color_spec_2025">Насыщенные цвета</string>
     <string name="theme_color_spec_2025_hint">Делает все цвета более насыщенными и яркими (новая цветовая схема).</string>

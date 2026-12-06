@@ -35,7 +35,8 @@
     <string name="theme_color_system_section">Colors &amp; Motion</string>
     <string name="theme_color_system_global_hint">Applies to every theme. Switching themes will not change these.</string>
     <string name="theme_palette_style_label">Color style</string>
-    <string name="theme_palette_style_hint">Changes how the whole palette grows out of your main color. \"Expressive\" looks the liveliest.</string>
+    <string name="theme_palette_style_switch_default">Use %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Global palette style is \"%1$s\": only the primary color applies; the other three are generated automatically.</string>
     <string name="theme_contrast_label">Contrast</string>
     <string name="theme_color_spec_2025">Vivid colors</string>
     <string name="theme_color_spec_2025_hint">Makes every color richer and more saturated (new color scheme).</string>
