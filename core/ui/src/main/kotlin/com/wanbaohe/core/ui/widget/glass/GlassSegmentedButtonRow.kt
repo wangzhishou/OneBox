@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
 // ──────────────────────────────────────────────────────────────
 //  毛玻璃分段选择按钮行 —— 替代 Material3 SingleChoiceSegmentedButtonRow
@@ -161,9 +162,9 @@ fun <T> GlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
     selectedColorForOption: ((T) -> Color)? = null,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -227,8 +228,8 @@ fun <T> GlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -484,9 +485,9 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
     selectedColorForOption: ((T) -> Color)? = null,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -576,7 +577,7 @@ private fun GlassSegmentedButton(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
     contentHorizontalPadding: Dp = 0.dp,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     selectedIcon: (@Composable () -> Unit)? = null,

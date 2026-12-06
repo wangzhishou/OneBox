@@ -84,6 +84,7 @@ private fun normalizeInHct(
     chroma: Float,
     tone: Float,
 ): Color {
+    if (color == Color.Transparent || color == Color.Unspecified) return color
     val hct = FloatArray(3)
     ColorUtils.colorToM3HCT(color.toArgb(), hct)
     val targetChroma = if (hct[1] < ACHROMATIC_CHROMA) 0f else chroma

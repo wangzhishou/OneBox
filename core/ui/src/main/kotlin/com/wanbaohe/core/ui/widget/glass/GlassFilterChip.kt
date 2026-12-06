@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -96,6 +97,22 @@ fun GlassFilterChip(
         colors.containerColor == MaterialTheme.colorScheme.surfaceContainerLow &&
             colors.selectedContainerColor == MaterialTheme.colorScheme.primaryContainer
         )
+    // 选中态底色与文字对齐 HCT 色阶，避免 Spec2025 等高饱和容器色在芯片上过艳或字发黑
+    val resolvedSelectedGlassColor = TonalCardPaletteDefaults.tonedContainer(glassSelectedContainerColor)
+    val tonedSelectedContent = TonalCardPaletteDefaults.tonedContent(glassSelectedContainerColor)
+    val schemeOnPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val alignedSelectedLabelColor = if (
+        colors.selectedLabelColor == materialColors.selectedLabelColor ||
+        colors.selectedLabelColor == schemeOnPrimaryContainer
+    ) tonedSelectedContent else colors.selectedLabelColor
+    val alignedSelectedLeadingIconColor = if (
+        colors.selectedLeadingIconColor == materialColors.selectedLeadingIconColor ||
+        colors.selectedLeadingIconColor == schemeOnPrimaryContainer
+    ) tonedSelectedContent else colors.selectedLeadingIconColor
+    val alignedSelectedTrailingIconColor = if (
+        colors.selectedTrailingIconColor == materialColors.selectedTrailingIconColor ||
+        colors.selectedTrailingIconColor == schemeOnPrimaryContainer
+    ) tonedSelectedContent else colors.selectedTrailingIconColor
 
     LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
         if (!settingsState.isGlassAlphaEnabled && !usesSurfaceStyle) {
@@ -123,7 +140,7 @@ fun GlassFilterChip(
                     },
                     selectedContainerColor = if (usesDefaultContainerColors) {
                         flatGlassContainerColor(
-                            color = glassSelectedContainerColor,
+                            color = resolvedSelectedGlassColor,
                             style = style,
                             backgroundAlpha = glassSelectionBackgroundAlpha(style, selected = true),
                         )
@@ -135,6 +152,9 @@ fun GlassFilterChip(
                     } else {
                         colors.selectedContainerColor
                     },
+                    selectedLabelColor = alignedSelectedLabelColor,
+                    selectedLeadingIconColor = alignedSelectedLeadingIconColor,
+                    selectedTrailingIconColor = alignedSelectedTrailingIconColor,
                     disabledContainerColor = if (style == GlassStyle.None) {
                         flatGlassContainerColor(
                             color = colors.disabledContainerColor,
@@ -159,7 +179,7 @@ fun GlassFilterChip(
                 interactionSource = interactionSource,
             )
         } else {
-            val containerColor = if (selected) glassSelectedContainerColor else glassContainerColor
+            val containerColor = if (selected) resolvedSelectedGlassColor else glassContainerColor
             val surfaceModifier = if (usesSurfaceStyle) {
                 val surfaceStyle = if (selected) selectedSurfaceStyle ?: style else style
                 modifier.glassSimpleStyle(
@@ -183,6 +203,9 @@ fun GlassFilterChip(
                 selectedContainerColor = Color.Transparent,
                 disabledContainerColor = Color.Transparent,
                 disabledSelectedContainerColor = Color.Transparent,
+                selectedLabelColor = alignedSelectedLabelColor,
+                selectedLeadingIconColor = alignedSelectedLeadingIconColor,
+                selectedTrailingIconColor = alignedSelectedTrailingIconColor,
             )
 
             FilterChip(
