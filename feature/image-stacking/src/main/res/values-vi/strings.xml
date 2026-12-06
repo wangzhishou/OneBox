@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Chọn cảnh xếp chồng</string>
+    <string name="stacking_start_subtitle">Chọn hiệu ứng mong muốn trước, rồi chọn một loạt ảnh</string>
+    <string name="stacking_start_pick_photos">Chọn ảnh</string>
+    <string name="stacking_mode_remove_passersby">Xóa người đi đường</string>
+    <string name="stacking_mode_remove_passersby_desc">Xếp chồng trung vị với căn chỉnh cầm tay để xóa đám đông di chuyển (nên dùng từ 3 ảnh)</string>
+    <string name="stacking_mode_denoise">Giảm nhiễu / Phơi sáng chậm</string>
+    <string name="stacking_mode_denoise_desc">Lấy trung bình các khung để giảm nhiễu ban đêm và làm mượt dòng nước</string>
+    <string name="stacking_mode_light_trails">Vệt sáng</string>
+    <string name="stacking_mode_light_trails_desc">Giữ các pixel sáng nhất cho vệt sao và đèn giao thông</string>
+    <string name="stacking_mode_darken">Tối hơn</string>
+    <string name="stacking_mode_darken_desc">Giữ các pixel tối nhất trong tất cả khung</string>
+    <string name="stacking_mode_custom">Lớp tùy chỉnh</string>
+    <string name="stacking_mode_custom_desc">Tùy chỉnh thủ công độ mờ, chế độ hòa trộn và vị trí từng khung</string>
+    <string name="stacking_tab_mode">Chế độ</string>
+    <string name="stacking_tab_images">Ảnh (%1$d)</string>
+    <string name="stacking_auto_align">Tự căn chỉnh cầm tay</string>
+    <string name="stacking_auto_align_sub">Căn chỉnh đặc trưng OpenCV để bù rung tay</string>
+    <string name="stacking_equal_opacity">Hòa trộn đều theo trình tự</string>
+    <string name="stacking_apply_blend_all">Áp dụng hòa trộn cho tất cả</string>
+    <string name="stacking_hold_compare">Nhấn giữ để so sánh với ảnh gốc</string>
+    <string name="stacking_badge_original">Bản gốc</string>
+    <string name="stacking_need_more_images">Thêm ít nhất một ảnh nữa để xếp chồng</string>
+    <string name="stacking_two_frame_hint">2 khung chỉ được lấy trung bình; thêm 3–5 ảnh trở lên để xóa người đi đường sạch sẽ</string>
+    <string name="stacking_canvas_size">Kích thước khung vẽ</string>
+    <string name="stacking_frame_label">Khung %1$d</string>
+    <string name="stacking_move_left">Di chuyển sang trái</string>
+    <string name="stacking_move_right">Di chuyển sang phải</string>
+    <string name="stacking_set_base">Đặt làm khung gốc</string>
+</resources>

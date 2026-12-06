@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">اختر مشهد التراكم</string>
+    <string name="stacking_start_subtitle">اختر أولاً التأثير المطلوب، ثم اختر سلسلة من الصور</string>
+    <string name="stacking_start_pick_photos">اختر الصور</string>
+    <string name="stacking_mode_remove_passersby">إزالة المارة</string>
+    <string name="stacking_mode_remove_passersby_desc">تراكم متوسط مع محاذاة بالإمساك باليد لإزالة الأشخاص المتحركين (يُنصح بـ 3 صور أو أكثر)</string>
+    <string name="stacking_mode_denoise">تقليل الضوضاء / تعريض طويل</string>
+    <string name="stacking_mode_denoise_desc">متوسط الإطارات لتقليل ضوضاء الليل وتنعيم الماء</string>
+    <string name="stacking_mode_light_trails">مسارات الضوء</string>
+    <string name="stacking_mode_light_trails_desc">احتفظ بأكثر البكسلات إشراقاً لمسارات النجوم وأضواء المرور</string>
+    <string name="stacking_mode_darken">تعتيق</string>
+    <string name="stacking_mode_darken_desc">احتفظ بأكثر البكسلات قتامةً في جميع الإطارات</string>
+    <string name="stacking_mode_custom">طبقات مخصصة</string>
+    <string name="stacking_mode_custom_desc">اضبط الشفافية ووضع الدمج وموضع كل إطار يدوياً</string>
+    <string name="stacking_tab_mode">الوضع</string>
+    <string name="stacking_tab_images">الصور (%1$d)</string>
+    <string name="stacking_auto_align">محاذاة تلقائية بالإمساك باليد</string>
+    <string name="stacking_auto_align_sub">محاذاة ميزات OpenCV لتعويض اهتزاز اليد</string>
+    <string name="stacking_equal_opacity">دمج متساوٍ تدريجي</string>
+    <string name="stacking_apply_blend_all">تطبيق الدمج على الكل</string>
+    <string name="stacking_hold_compare">اضغط مطولاً للمقارنة مع الأصل</string>
+    <string name="stacking_badge_original">الأصل</string>
+    <string name="stacking_need_more_images">أضف صورة واحدة على الأقل للتراكم</string>
+    <string name="stacking_two_frame_hint">يتم متوسط إطارين فقط؛ أضف 3–5 صور أو أكثر لإزالة المارة بشكل نظيف</string>
+    <string name="stacking_canvas_size">حجم اللوحة</string>
+    <string name="stacking_frame_label">الإطار %1$d</string>
+    <string name="stacking_move_left">نقل لليسار</string>
+    <string name="stacking_move_right">نقل لليمين</string>
+    <string name="stacking_set_base">تعيين كإطار أساسي</string>
+</resources>

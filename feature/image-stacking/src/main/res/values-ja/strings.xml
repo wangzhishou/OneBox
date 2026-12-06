@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">スタックするシーンを選択</string>
+    <string name="stacking_start_subtitle">まず目的の効果を選び、連写した写真を選択してください</string>
+    <string name="stacking_start_pick_photos">写真を選択</string>
+    <string name="stacking_mode_remove_passersby">通行人を除去</string>
+    <string name="stacking_mode_remove_passersby_desc">手持ち補正付きの中央値スタックで動く人々を消去します（3枚以上推奨）</string>
+    <string name="stacking_mode_denoise">ノイズ低減 / スローシャッター</string>
+    <string name="stacking_mode_denoise_desc">フレームを平均化して夜景ノイズを抑え、水を滑らかにします</string>
+    <string name="stacking_mode_light_trails">光の軌跡</string>
+    <string name="stacking_mode_light_trails_desc">星や車のライトの軌跡のために最も明るいピクセルを保持します</string>
+    <string name="stacking_mode_darken">暗くする</string>
+    <string name="stacking_mode_darken_desc">すべてのフレームの最も暗いピクセルを保持します</string>
+    <string name="stacking_mode_custom">カスタムレイヤー</string>
+    <string name="stacking_mode_custom_desc">各フレームの不透明度、合成モード、位置を手動で調整します</string>
+    <string name="stacking_tab_mode">モード</string>
+    <string name="stacking_tab_images">画像 (%1$d)</string>
+    <string name="stacking_auto_align">手持ち自動補正</string>
+    <string name="stacking_auto_align_sub">OpenCVの特徴点マッチングで手ぶれを補正します</string>
+    <string name="stacking_equal_opacity">段階的な均等ブレンド</string>
+    <string name="stacking_apply_blend_all">すべてにブレンドを適用</string>
+    <string name="stacking_hold_compare">長押しして元画像と比較</string>
+    <string name="stacking_badge_original">元画像</string>
+    <string name="stacking_need_more_images">スタック用に写真をもう1枚以上追加してください</string>
+    <string name="stacking_two_frame_hint">2枚は平均合成のみです。通行人の除去には3〜5枚以上追加してください</string>
+    <string name="stacking_canvas_size">キャンバスサイズ</string>
+    <string name="stacking_frame_label">フレーム %1$d</string>
+    <string name="stacking_move_left">左へ移動</string>
+    <string name="stacking_move_right">右へ移動</string>
+    <string name="stacking_set_base">基準フレームに設定</string>
+</resources>

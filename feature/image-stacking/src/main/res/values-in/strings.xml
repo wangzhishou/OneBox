@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Pilih adegan tumpukan</string>
+    <string name="stacking_start_subtitle">Pilih efek yang diinginkan, lalu pilih rangkaian foto</string>
+    <string name="stacking_start_pick_photos">Pilih foto</string>
+    <string name="stacking_mode_remove_passersby">Hilangkan orang lewat</string>
+    <string name="stacking_mode_remove_passersby_desc">Tumpukan median dengan penyejajaran genggam untuk menghapus kerumunan yang bergerak (disarankan 3+ foto)</string>
+    <string name="stacking_mode_denoise">Peredam bising / Rana panjang</string>
+    <string name="stacking_mode_denoise_desc">Rata-ratakan frame untuk mengurangi bising malam dan menghaluskan air</string>
+    <string name="stacking_mode_light_trails">Jejak cahaya</string>
+    <string name="stacking_mode_light_trails_desc">Pertahankan piksel paling terang untuk jejak bintang dan lampu lalu lintas</string>
+    <string name="stacking_mode_darken">Gelapkan</string>
+    <string name="stacking_mode_darken_desc">Pertahankan piksel paling gelap di semua frame</string>
+    <string name="stacking_mode_custom">Lapisan kustom</string>
+    <string name="stacking_mode_custom_desc">Atur manual opasitas, mode campuran, dan posisi tiap frame</string>
+    <string name="stacking_tab_mode">Mode</string>
+    <string name="stacking_tab_images">Gambar (%1$d)</string>
+    <string name="stacking_auto_align">Penyejajaran otomatis genggam</string>
+    <string name="stacking_auto_align_sub">Penyejajaran fitur OpenCV untuk mengompensasi goyangan tangan</string>
+    <string name="stacking_equal_opacity">Campuran merata bertahap</string>
+    <string name="stacking_apply_blend_all">Terapkan campuran ke semua</string>
+    <string name="stacking_hold_compare">Tahan untuk membandingkan dengan asli</string>
+    <string name="stacking_badge_original">Asli</string>
+    <string name="stacking_need_more_images">Tambahkan setidaknya satu foto lagi untuk ditumpuk</string>
+    <string name="stacking_two_frame_hint">2 frame hanya dirata-ratakan; tambahkan 3–5+ foto untuk menghapus orang lewat dengan bersih</string>
+    <string name="stacking_canvas_size">Ukuran kanvas</string>
+    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_move_left">Geser ke kiri</string>
+    <string name="stacking_move_right">Geser ke kanan</string>
+    <string name="stacking_set_base">Jadikan frame dasar</string>
+</resources>

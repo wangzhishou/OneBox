@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Stapelszene auswählen</string>
+    <string name="stacking_start_subtitle">Wählen Sie zuerst den gewünschten Effekt und dann eine Reihe von Fotos aus</string>
+    <string name="stacking_start_pick_photos">Fotos auswählen</string>
+    <string name="stacking_mode_remove_passersby">Passanten entfernen</string>
+    <string name="stacking_mode_remove_passersby_desc">Median-Stapel mit Handy-Ausrichtung, um sich bewegende Menschen zu entfernen (3+ Fotos empfohlen)</string>
+    <string name="stacking_mode_denoise">Rauschreduzierung / Langzeitbelichtung</string>
+    <string name="stacking_mode_denoise_desc">Frames mitteln, um Nachtrauschen zu reduzieren und Wasser zu glätten</string>
+    <string name="stacking_mode_light_trails">Lichtspuren</string>
+    <string name="stacking_mode_light_trails_desc">Die hellsten Pixel für Sternspuren und Verkehrslichtspuren beibehalten</string>
+    <string name="stacking_mode_darken">Abdunkeln</string>
+    <string name="stacking_mode_darken_desc">Die dunkelsten Pixel aller Frames beibehalten</string>
+    <string name="stacking_mode_custom">Eigene Ebenen</string>
+    <string name="stacking_mode_custom_desc">Deckkraft, Mischmodus und Position pro Frame manuell anpassen</string>
+    <string name="stacking_tab_mode">Modus</string>
+    <string name="stacking_tab_images">Bilder (%1$d)</string>
+    <string name="stacking_auto_align">Automatische Handy-Ausrichtung</string>
+    <string name="stacking_auto_align_sub">OpenCV-Merkmalsausrichtung zum Ausgleich von Handbewegungen</string>
+    <string name="stacking_equal_opacity">Gleichmäßige Mischung</string>
+    <string name="stacking_apply_blend_all">Mischmodus auf alle anwenden</string>
+    <string name="stacking_hold_compare">Halten, um das Original zu vergleichen</string>
+    <string name="stacking_badge_original">Original</string>
+    <string name="stacking_need_more_images">Mindestens ein weiteres Foto zum Stapeln hinzufügen</string>
+    <string name="stacking_two_frame_hint">2 Frames werden gemittelt; fügen Sie 3–5+ Fotos für saubere Entfernung von Passanten hinzu</string>
+    <string name="stacking_canvas_size">Leinwandgröße</string>
+    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_move_left">Nach links verschieben</string>
+    <string name="stacking_move_right">Nach rechts verschieben</string>
+    <string name="stacking_set_base">Als Basisframe festlegen</string>
+</resources>

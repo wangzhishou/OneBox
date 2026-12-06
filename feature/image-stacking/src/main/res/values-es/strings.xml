@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Elige una escena de apilamiento</string>
+    <string name="stacking_start_subtitle">Elige primero el efecto deseado y después una ráfaga de fotos</string>
+    <string name="stacking_start_pick_photos">Seleccionar fotos</string>
+    <string name="stacking_mode_remove_passersby">Eliminar transeúntes</string>
+    <string name="stacking_mode_remove_passersby_desc">Apilamiento mediano con alineación a pulso para borrar multitudes en movimiento (se recomiendan 3+ fotos)</string>
+    <string name="stacking_mode_denoise">Reducción de ruido / Obturación lenta</string>
+    <string name="stacking_mode_denoise_desc">Promedia los fotogramas para reducir el ruido nocturno y suavizar el agua</string>
+    <string name="stacking_mode_light_trails">Estelas de luz</string>
+    <string name="stacking_mode_light_trails_desc">Conserva los píxeles más brillantes para estelas de estrellas y luces de tráfico</string>
+    <string name="stacking_mode_darken">Oscurecer</string>
+    <string name="stacking_mode_darken_desc">Conserva los píxeles más oscuros de todos los fotogramas</string>
+    <string name="stacking_mode_custom">Capas personalizadas</string>
+    <string name="stacking_mode_custom_desc">Ajusta manualmente la opacidad, el modo de fusión y la posición de cada fotograma</string>
+    <string name="stacking_tab_mode">Modo</string>
+    <string name="stacking_tab_images">Imágenes (%1$d)</string>
+    <string name="stacking_auto_align">Alineación automática a pulso</string>
+    <string name="stacking_auto_align_sub">Alineación de características OpenCV para compensar el movimiento de la mano</string>
+    <string name="stacking_equal_opacity">Fusión equitativa progresiva</string>
+    <string name="stacking_apply_blend_all">Aplicar fusión a todo</string>
+    <string name="stacking_hold_compare">Mantén pulsado para comparar con el original</string>
+    <string name="stacking_badge_original">Original</string>
+    <string name="stacking_need_more_images">Añade al menos una foto más para apilar</string>
+    <string name="stacking_two_frame_hint">2 fotogramas se promedian; añade 3–5+ fotos para eliminar transeúntes con limpieza</string>
+    <string name="stacking_canvas_size">Tamaño del lienzo</string>
+    <string name="stacking_frame_label">Fotograma %1$d</string>
+    <string name="stacking_move_left">Mover a la izquierda</string>
+    <string name="stacking_move_right">Mover a la derecha</string>
+    <string name="stacking_set_base">Establecer como base</string>
+</resources>

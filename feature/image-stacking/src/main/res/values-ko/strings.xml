@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">스택 장면 선택</string>
+    <string name="stacking_start_subtitle">원하는 효과를 먼저 고른 다음 연속 촬영한 사진을 선택하세요</string>
+    <string name="stacking_start_pick_photos">사진 선택</string>
+    <string name="stacking_mode_remove_passersby">행인 제거</string>
+    <string name="stacking_mode_remove_passersby_desc">손떨림 보정이 있는 중간값 스택으로 움직이는 군중을 지웁니다(3장 이상 권장)</string>
+    <string name="stacking_mode_denoise">노이즈 감소 / 장시간 노출</string>
+    <string name="stacking_mode_denoise_desc">프레임을 평균 내어 야간 노이즈를 줄이고 물결을 부드럽게 합니다</string>
+    <string name="stacking_mode_light_trails">빛의 궤적</string>
+    <string name="stacking_mode_light_trails_desc">별과 교통 신호등의 궤적을 위해 가장 밝은 픽셀을 유지합니다</string>
+    <string name="stacking_mode_darken">어둡게</string>
+    <string name="stacking_mode_darken_desc">모든 프레임에서 가장 어두운 픽셀을 유지합니다</string>
+    <string name="stacking_mode_custom">사용자 지정 레이어</string>
+    <string name="stacking_mode_custom_desc">각 프레임의 불투명도, 블렌드 모드, 위치를 수동으로 조정합니다</string>
+    <string name="stacking_tab_mode">모드</string>
+    <string name="stacking_tab_images">이미지 (%1$d)</string>
+    <string name="stacking_auto_align">손떨림 자동 보정</string>
+    <string name="stacking_auto_align_sub">OpenCV 특징점 정렬로 손떨림을 보상합니다</string>
+    <string name="stacking_equal_opacity">점진적 균등 블렌드</string>
+    <string name="stacking_apply_blend_all">모두에 블렌드 적용</string>
+    <string name="stacking_hold_compare">길게 눌러 원본과 비교</string>
+    <string name="stacking_badge_original">원본</string>
+    <string name="stacking_need_more_images">스택할 사진을 한 장 더 추가하세요</string>
+    <string name="stacking_two_frame_hint">2장은 평균 합성만 됩니다. 행인 제거에는 3~5장 이상 추가하세요</string>
+    <string name="stacking_canvas_size">캔버스 크기</string>
+    <string name="stacking_frame_label">프레임 %1$d</string>
+    <string name="stacking_move_left">왼쪽으로 이동</string>
+    <string name="stacking_move_right">오른쪽으로 이동</string>
+    <string name="stacking_set_base">기준 프레임으로 설정</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Choisissez une scène d\'empilement</string>
+    <string name="stacking_start_subtitle">Choisissez d\'abord l\'effet souhaité, puis une série de photos</string>
+    <string name="stacking_start_pick_photos">Sélectionner des photos</string>
+    <string name="stacking_mode_remove_passersby">Supprimer les passants</string>
+    <string name="stacking_mode_remove_passersby_desc">Empilement médian avec alignement tenu en main pour effacer les foules en mouvement (3 photos ou plus recommandées)</string>
+    <string name="stacking_mode_denoise">Réduction du bruit / Pose longue</string>
+    <string name="stacking_mode_denoise_desc">Moyennez les images pour réduire le bruit de nuit et lisser l\'eau</string>
+    <string name="stacking_mode_light_trails">Traînées de lumière</string>
+    <string name="stacking_mode_light_trails_desc">Conservez les pixels les plus lumineux pour les traînées d\'étoiles et de feux de circulation</string>
+    <string name="stacking_mode_darken">Assombrir</string>
+    <string name="stacking_mode_darken_desc">Conservez les pixels les plus sombres de toutes les images</string>
+    <string name="stacking_mode_custom">Calques personnalisés</string>
+    <string name="stacking_mode_custom_desc">Ajustez manuellement l\'opacité, le mode de fusion et la position de chaque image</string>
+    <string name="stacking_tab_mode">Mode</string>
+    <string name="stacking_tab_images">Images (%1$d)</string>
+    <string name="stacking_auto_align">Alignement automatique à main levée</string>
+    <string name="stacking_auto_align_sub">Alignement par points caractéristiques OpenCV pour compenser les tremblements de la main</string>
+    <string name="stacking_equal_opacity">Fusion progressive équilibrée</string>
+    <string name="stacking_apply_blend_all">Appliquer la fusion à tout</string>
+    <string name="stacking_hold_compare">Maintenez pour comparer avec l\'original</string>
+    <string name="stacking_badge_original">Original</string>
+    <string name="stacking_need_more_images">Ajoutez au moins une photo de plus pour l\'empilement</string>
+    <string name="stacking_two_frame_hint">2 images sont moyennées ; ajoutez 3 à 5 photos ou plus pour supprimer proprement les passants</string>
+    <string name="stacking_canvas_size">Taille du canevas</string>
+    <string name="stacking_frame_label">Image %1$d</string>
+    <string name="stacking_move_left">Déplacer à gauche</string>
+    <string name="stacking_move_right">Déplacer à droite</string>
+    <string name="stacking_set_base">Définir comme image de base</string>
+</resources>

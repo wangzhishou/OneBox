@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Escolha uma cena de empilhamento</string>
+    <string name="stacking_start_subtitle">Escolha primeiro o efeito desejado e depois uma sequência de fotos</string>
+    <string name="stacking_start_pick_photos">Selecionar fotos</string>
+    <string name="stacking_mode_remove_passersby">Remover transeuntes</string>
+    <string name="stacking_mode_remove_passersby_desc">Empilhamento mediano com alinhamento manual para apagar multidões em movimento (recomenda-se 3+ fotos)</string>
+    <string name="stacking_mode_denoise">Redução de ruído / Longa exposição</string>
+    <string name="stacking_mode_denoise_desc">Média dos quadros para reduzir o ruído noturno e suavizar a água</string>
+    <string name="stacking_mode_light_trails">Trilhas de luz</string>
+    <string name="stacking_mode_light_trails_desc">Mantenha os pixels mais brilhantes para trilhas de estrelas e luzes de trânsito</string>
+    <string name="stacking_mode_darken">Escurecer</string>
+    <string name="stacking_mode_darken_desc">Mantenha os pixels mais escuros em todos os quadros</string>
+    <string name="stacking_mode_custom">Camadas personalizadas</string>
+    <string name="stacking_mode_custom_desc">Ajuste manualmente a opacidade, o modo de mesclagem e a posição de cada quadro</string>
+    <string name="stacking_tab_mode">Modo</string>
+    <string name="stacking_tab_images">Imagens (%1$d)</string>
+    <string name="stacking_auto_align">Alinhamento automático com a mão</string>
+    <string name="stacking_auto_align_sub">Alinhamento de recursos OpenCV para compensar o tremor da mão</string>
+    <string name="stacking_equal_opacity">Mesclagem equitativa progressiva</string>
+    <string name="stacking_apply_blend_all">Aplicar mesclagem a todos</string>
+    <string name="stacking_hold_compare">Pressione e segure para comparar com o original</string>
+    <string name="stacking_badge_original">Original</string>
+    <string name="stacking_need_more_images">Adicione pelo menos mais uma foto para empilhar</string>
+    <string name="stacking_two_frame_hint">2 quadros são apenas mediados; adicione 3–5+ fotos para remover transeuntes com limpeza</string>
+    <string name="stacking_canvas_size">Tamanho da tela</string>
+    <string name="stacking_frame_label">Quadro %1$d</string>
+    <string name="stacking_move_left">Mover para a esquerda</string>
+    <string name="stacking_move_right">Mover para a direita</string>
+    <string name="stacking_set_base">Definir como quadro base</string>
+</resources>

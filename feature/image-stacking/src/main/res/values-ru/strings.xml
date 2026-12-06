@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Выберите сцену стека</string>
+    <string name="stacking_start_subtitle">Сначала выберите нужный эффект, затем серию снимков</string>
+    <string name="stacking_start_pick_photos">Выбрать фото</string>
+    <string name="stacking_mode_remove_passersby">Удалить прохожих</string>
+    <string name="stacking_mode_remove_passersby_desc">Медианный стек с выравниванием по руке для удаления движущихся людей (рекомендуется 3+ фото)</string>
+    <string name="stacking_mode_denoise">Шумоподавление / Длинная выдержка</string>
+    <string name="stacking_mode_denoise_desc">Усреднение кадров для снижения шума при ночной съёмке и сглаживания воды</string>
+    <string name="stacking_mode_light_trails">Световые следы</string>
+    <string name="stacking_mode_light_trails_desc">Сохраните самые яркие пиксели для следов звёзд и фар</string>
+    <string name="stacking_mode_darken">Затемнение</string>
+    <string name="stacking_mode_darken_desc">Сохраните самые тёмные пиксели во всех кадрах</string>
+    <string name="stacking_mode_custom">Свои слои</string>
+    <string name="stacking_mode_custom_desc">Вручную настройте прозрачность, режим наложения и положение каждого кадра</string>
+    <string name="stacking_tab_mode">Режим</string>
+    <string name="stacking_tab_images">Изображения (%1$d)</string>
+    <string name="stacking_auto_align">Автовыравнивание вручную</string>
+    <string name="stacking_auto_align_sub">Выравнивание по признакам OpenCV для компенсации дрожания рук</string>
+    <string name="stacking_equal_opacity">Плавное равномерное наложение</string>
+    <string name="stacking_apply_blend_all">Применить наложение ко всем</string>
+    <string name="stacking_hold_compare">Удерживайте, чтобы сравнить с оригиналом</string>
+    <string name="stacking_badge_original">Оригинал</string>
+    <string name="stacking_need_more_images">Добавьте ещё хотя бы одну фотографию для стека</string>
+    <string name="stacking_two_frame_hint">2 кадра объединяются со средним; добавьте 3–5+ фото для чистого удаления прохожих</string>
+    <string name="stacking_canvas_size">Размер холста</string>
+    <string name="stacking_frame_label">Кадр %1$d</string>
+    <string name="stacking_move_left">Переместить влево</string>
+    <string name="stacking_move_right">Переместить вправо</string>
+    <string name="stacking_set_base">Сделать базовым кадром</string>
+</resources>
