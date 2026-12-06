@@ -78,7 +78,7 @@
     <string name="theme_mode_editing_user">Édition · l\'enregistrement mettra à jour ce thème</string>
     <string name="theme_mode_creating_new">Nouveau thème · l\'enregistrement créera un nouveau thème</string>
     <string name="theme_mode_creating_from">Basé sur « %s » · l\'enregistrement créera un nouveau thème</string>
-    <string name="theme_save_as_new">Enregistrer comme nouveau thème</string>
+    <string name="theme_save_as_new">Enregistrer comme nouveau</string>
     <string name="theme_reset_to_source">Réinitialiser</string>
     <string name="theme_preset_copy">Copier le thème</string>
     <string name="theme_switch_confirm_title">Changer de thème</string>

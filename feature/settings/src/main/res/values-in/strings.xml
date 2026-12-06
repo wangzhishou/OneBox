@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Mengedit · Menyimpan akan memperbarui tema ini</string>
     <string name="theme_mode_creating_new">Tema Baru · Menyimpan akan membuat tema baru</string>
     <string name="theme_mode_creating_from">Berdasarkan \"%s\" · Menyimpan akan membuat tema baru</string>
-    <string name="theme_save_as_new">Simpan sebagai Tema Baru</string>
+    <string name="theme_save_as_new">Simpan tema baru</string>
     <string name="theme_reset_to_source">Atur Ulang</string>
     <string name="theme_preset_copy">Duplikat Tema</string>
     <string name="theme_switch_confirm_title">Ganti Tema</string>

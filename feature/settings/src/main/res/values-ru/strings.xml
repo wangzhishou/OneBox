@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Редактирование · Сохранение обновит эту тему</string>
     <string name="theme_mode_creating_new">Новая тема · Сохранение создаст новую тему</string>
     <string name="theme_mode_creating_from">На основе \"%s\" · Сохранение создаст новую тему</string>
-    <string name="theme_save_as_new">Сохранить как новую тему</string>
+    <string name="theme_save_as_new">Сохранить как новую</string>
     <string name="theme_reset_to_source">Сбросить</string>
     <string name="theme_preset_copy">Дублировать тему</string>
     <string name="theme_switch_confirm_title">Переключить тему</string>

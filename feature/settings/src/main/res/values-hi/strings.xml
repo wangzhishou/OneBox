@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">संपादन · सहेजने पर यह थीम अपडेट होगी</string>
     <string name="theme_mode_creating_new">नई थीम · सहेजने पर नई थीम बनेगी</string>
     <string name="theme_mode_creating_from">\"%s\" पर आधारित · सहेजने पर नई थीम बनेगी</string>
-    <string name="theme_save_as_new">नई थीम के रूप में सहेजें</string>
+    <string name="theme_save_as_new">नई थीम सहेजें</string>
     <string name="theme_reset_to_source">रीसेट</string>
     <string name="theme_preset_copy">थीम डुप्लिकेट करें</string>
     <string name="theme_switch_confirm_title">थीम बदलें</string>

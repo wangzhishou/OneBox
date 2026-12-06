@@ -97,7 +97,7 @@
     <string name="theme_mode_creating_from">Based on \"%s\" · Saving will create a new theme</string>
 
     <!-- Action buttons -->
-    <string name="theme_save_as_new">Save as New Theme</string>
+    <string name="theme_save_as_new">Save as New</string>
     <string name="theme_reset_to_source">Reset</string>
     <string name="theme_preset_copy">Duplicate Theme</string>
 

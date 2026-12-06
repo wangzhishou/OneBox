@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Düzenleniyor · Kaydetmek bu temayı güncelleyecek</string>
     <string name="theme_mode_creating_new">Yeni Tema · Kaydetmek yeni bir tema oluşturacak</string>
     <string name="theme_mode_creating_from">\"%s\" Tabanlı · Kaydetmek yeni bir tema oluşturacak</string>
-    <string name="theme_save_as_new">Yeni Tema Olarak Kaydet</string>
+    <string name="theme_save_as_new">Yeni tema kaydet</string>
     <string name="theme_reset_to_source">Sıfırla</string>
     <string name="theme_preset_copy">Temayı Çoğalt</string>
     <string name="theme_switch_confirm_title">Temayı Değiştir</string>

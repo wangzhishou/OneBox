@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -399,6 +400,10 @@ fun ThemeSettingsScreen(
         } else {
             stringResource(R.string.theme_preset_save)
         }
+        // 窄屏上「重置 + 取消 + 保存」三颗文字按钮排不下(小语种文案尤其长),
+        // 把重置收成图标, 宽度让给主按钮, 避免保存按钮被压得折行/截断。
+        val compactActions = LocalConfiguration.current.screenWidthDp < 420
+        val resetLabel = stringResource(R.string.theme_reset_to_source)
 
         BottomSaveCancelBar(
             cancelEnabled = editingDraft != null,
@@ -416,18 +421,25 @@ fun ThemeSettingsScreen(
                     TextButton(
                         onClick = {
                             component.resetDraftToSource()
-                        }
+                        },
+                        modifier = if (compactActions) {
+                            Modifier.semantics { contentDescription = resetLabel }
+                        } else {
+                            Modifier
+                        },
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(if (compactActions) 18.dp else 16.dp),
                         )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text(
-                            text = stringResource(R.string.theme_reset_to_source),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                        if (!compactActions) {
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Text(
+                                text = resetLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
                 }
             },

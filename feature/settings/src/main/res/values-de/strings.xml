@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Bearbeitung · Speichern aktualisiert dieses Design</string>
     <string name="theme_mode_creating_new">Neues Design · Speichern erstellt ein neues Design</string>
     <string name="theme_mode_creating_from">Basiert auf \"%s\" · Speichern erstellt ein neues Design</string>
-    <string name="theme_save_as_new">Als neues Design speichern</string>
+    <string name="theme_save_as_new">Als neu speichern</string>
     <string name="theme_reset_to_source">Zurücksetzen</string>
     <string name="theme_preset_copy">Design duplizieren</string>
     <string name="theme_switch_confirm_title">Design wechseln</string>

@@ -78,7 +78,7 @@
     <string name="theme_mode_editing_user">Đang chỉnh sửa · Lưu sẽ cập nhật chủ đề này</string>
     <string name="theme_mode_creating_new">Chủ đề mới · Lưu sẽ tạo chủ đề mới</string>
     <string name="theme_mode_creating_from">Dựa trên「%s」· Lưu sẽ tạo chủ đề mới</string>
-    <string name="theme_save_as_new">Lưu thành chủ đề mới</string>
+    <string name="theme_save_as_new">Lưu chủ đề mới</string>
     <string name="theme_reset_to_source">Đặt lại</string>
     <string name="theme_preset_copy">Sao chép chủ đề</string>
     <string name="theme_switch_confirm_title">Chuyển chủ đề</string>

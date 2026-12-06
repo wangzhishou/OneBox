@@ -80,7 +80,7 @@
     <string name="theme_mode_editing_user">編輯中 · 儲存將更新此主題</string>
     <string name="theme_mode_creating_new">新建主題 · 儲存將建立新主題</string>
     <string name="theme_mode_creating_from">基於「%s」· 儲存將建立新主題</string>
-    <string name="theme_save_as_new">儲存為新主題</string>
+    <string name="theme_save_as_new">另存為</string>
     <string name="theme_reset_to_source">重設</string>
     <string name="theme_preset_copy">複製主題</string>
     <string name="theme_switch_confirm_title">切換主題</string>

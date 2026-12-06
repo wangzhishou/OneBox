@@ -97,7 +97,7 @@
     <string name="theme_mode_creating_from">基于「%s」· 保存将创建新主题</string>
 
     <!-- 操作按钮 -->
-    <string name="theme_save_as_new">保存为新主题</string>
+    <string name="theme_save_as_new">另存为</string>
     <string name="theme_reset_to_source">重置</string>
     <string name="theme_preset_copy">复制主题</string>
 

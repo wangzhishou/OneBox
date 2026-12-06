@@ -55,8 +55,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -432,6 +435,8 @@ fun OneBoxPillButton(
             text = text,
             style = textStyle.copy(color = contentColor),
             maxLines = if (textAutoSize == null) Int.MAX_VALUE else 1,
+            // 自动降字号仍放不下时（极窄屏 + 长语种）用省略号收尾, 不要硬裁半个字
+            overflow = if (textAutoSize == null) TextOverflow.Clip else TextOverflow.Ellipsis,
             autoSize = textAutoSize,
         )
     }
@@ -460,6 +465,8 @@ fun OnePrimaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     iconTint: Color = Color.Unspecified,
+    /** 传了就不折行：按可用宽度自动降字号（底部操作栏等宽度受限的场景） */
+    textAutoSize: TextAutoSize? = null,
 ) {
     OneBoxPillButton(
         text = text,
@@ -468,6 +475,7 @@ fun OnePrimaryButton(
         enabled = enabled,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        textAutoSize = textAutoSize,
         leadingIcon = leadingIcon?.let { icon ->
             {
                 OneBoxButtonIcon(
@@ -491,12 +499,15 @@ fun OneSecondaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
     iconTint: Color = Color.Unspecified,
+    /** 传了就不折行：按可用宽度自动降字号（底部操作栏等宽度受限的场景） */
+    textAutoSize: TextAutoSize? = null,
 ) {
     OneBoxPillButton(
         text = text,
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
+        textAutoSize = textAutoSize,
         leadingIcon = leadingIcon?.let { icon ->
             {
                 OneBoxButtonIcon(
@@ -519,6 +530,7 @@ fun OneBoxDangerButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    textAutoSize: TextAutoSize? = null,
 ) {
     OneBoxPillButton(
         text = text,
@@ -527,6 +539,7 @@ fun OneBoxDangerButton(
         enabled = enabled,
         containerColor = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        textAutoSize = textAutoSize,
         leadingIcon = leadingIcon?.let { icon ->
             { OneBoxButtonIcon(icon, tint = MaterialTheme.colorScheme.onErrorContainer) }
         },
@@ -555,6 +568,17 @@ fun OneBoxBottomActionBar(
     /** false 表示外层（BaseScreen）已经加过导航栏内边距，避免叠两次 */
     applyNavigationBarsPadding: Boolean = true,
 ) {
+    // 底部栏永远单行：小语种长文案（pt/de/ru…）按可用宽度降字号, 不再折成两行把按钮撑高
+    val actionLabelStyle = MaterialTheme.typography.bodyLarge
+    val actionLabelAutoSize = remember(actionLabelStyle.fontSize) {
+        val maxSize = actionLabelStyle.fontSize.takeIf { it.isSpecified } ?: 16.sp
+        val minSize = 10.sp
+        TextAutoSize.StepBased(
+            minFontSize = if (maxSize > minSize) minSize else maxSize,
+            maxFontSize = maxSize,
+            stepSize = 0.5.sp,
+        )
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -588,6 +612,7 @@ fun OneBoxBottomActionBar(
                         onClick = onDangerClick,
                         enabled = dangerEnabled,
                         leadingIcon = dangerIcon,
+                        textAutoSize = actionLabelAutoSize,
                     )
                 }
                 if (!secondaryText.isNullOrBlank() && onSecondaryClick != null) {
@@ -597,6 +622,7 @@ fun OneBoxBottomActionBar(
                         enabled = secondaryEnabled,
                         leadingIcon = secondaryIcon,
                         iconTint = secondaryIconTint,
+                        textAutoSize = actionLabelAutoSize,
                     )
                 }
                 OnePrimaryButton(
@@ -605,6 +631,7 @@ fun OneBoxBottomActionBar(
                     enabled = primaryEnabled,
                     leadingIcon = primaryIcon,
                     iconTint = primaryIconTint,
+                    textAutoSize = actionLabelAutoSize,
                 )
             }
         }

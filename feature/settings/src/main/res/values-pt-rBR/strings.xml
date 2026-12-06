@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Editando · Salvar atualizará este tema</string>
     <string name="theme_mode_creating_new">Novo Tema · Salvar criará um novo tema</string>
     <string name="theme_mode_creating_from">Baseado em \"%s\" · Salvar criará um novo tema</string>
-    <string name="theme_save_as_new">Salvar como Novo Tema</string>
+    <string name="theme_save_as_new">Salvar como novo</string>
     <string name="theme_reset_to_source">Redefinir</string>
     <string name="theme_preset_copy">Duplicar Tema</string>
     <string name="theme_switch_confirm_title">Alternar Tema</string>

@@ -77,7 +77,7 @@
     <string name="theme_mode_editing_user">Pag-edit · Ang pag-save ay mag-a-update sa temang ito</string>
     <string name="theme_mode_creating_new">Bagong Tema · Ang pag-save ay gagawa ng bagong tema</string>
     <string name="theme_mode_creating_from">Batay sa \"%s\" · Ang pag-save ay gagawa ng bagong tema</string>
-    <string name="theme_save_as_new">I-save bilang Bagong Tema</string>
+    <string name="theme_save_as_new">I-save bilang bagong tema</string>
     <string name="theme_reset_to_source">I-reset</string>
     <string name="theme_preset_copy">I-duplicate ang Tema</string>
     <string name="theme_switch_confirm_title">Lumipat ng Tema</string>
