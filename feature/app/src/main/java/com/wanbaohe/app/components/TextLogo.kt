@@ -28,10 +28,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,8 +91,8 @@ fun TextLogo(
                 )
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 2.dp)
-                        .padding(bottom = 12.dp)
+                        .padding(start = 4.dp)
+                        .wrapContentWidth()
                         .scaleOnTap(
                             onRelease = {
                                 if (BuildConfig.DEBUG) AppToastHost.showConfetti()
@@ -100,8 +103,7 @@ fun TextLogo(
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             shape = ThemeCorners(50),
                         )
-                        .defaultMinSize(minHeight = 16.dp)
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -113,7 +115,14 @@ fun TextLogo(
                             titleText
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
-                        fontSize = 9.sp,
+                        style = TextStyle(
+                            fontSize = 9.sp,
+                            lineHeight = 11.sp,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
                     )
                 }
             }
