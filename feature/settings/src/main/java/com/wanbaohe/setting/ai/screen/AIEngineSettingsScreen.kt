@@ -63,6 +63,7 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.providerBrandIcon
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.remote.AiEngineConfig
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -161,14 +162,19 @@ internal fun AIServiceHubTitle(
                 )
             }
             else -> {
-                Text(
-                    text = stringResource(defaultHintRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
+                // 「自带 API Key 免费用」是海外 BYOK 引导，国内渠道不展示
+                val showDefaultHint = FlavorType.fromName().isOverseas ||
+                    defaultHintRes != R.string.ai_service_hub_byok_free_hint
+                if (showDefaultHint) {
+                    Text(
+                        text = stringResource(defaultHintRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

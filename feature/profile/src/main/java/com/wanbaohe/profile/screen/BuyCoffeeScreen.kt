@@ -81,7 +81,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.shifenmiao.base.utils.ActionUtils
-import com.shifenmiao.base.utils.LoginUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
@@ -247,8 +246,9 @@ fun ColumnScope.BuyCoffeeBody(
     }
     val isLoading = payComponent.loadingState
     val showInviteDialog = remember { mutableStateOf(false) }
-    val canAddEngine = remember {
-        AiEngineConfig.getCapabilities().canAddEngine || LoginUtils.isAdmin()
+    // 自带 API / 本地模型是海外 BYOK 引导。国内走网关积分，积分页不展示这条入口。
+    val showByokEntry = remember {
+        AiEngineConfig.getCapabilities().canAddEngine
     }
     // 量化收益直接读取后台 RemoteConfig 字段, 保持与游戏/激励广告实际发奖一致
     val remoteConfig = remember { RemoteConfigStorage.getRemoteConfig() }
@@ -257,7 +257,7 @@ fun ColumnScope.BuyCoffeeBody(
     val boardGameWinRewardPoints = remoteConfig.boardGameWinRewardPoints ?: DEFAULT_BOARD_GAME_WIN_REWARD_POINTS
     val freeEntries = remember(
         payComponent.rewardedAdEnabled,
-        canAddEngine,
+        showByokEntry,
         survive30sWinPoints,
         adWatchRewardPoints,
         boardGameWinRewardPoints,
@@ -270,7 +270,7 @@ fun ColumnScope.BuyCoffeeBody(
         onNavigateToAddEngine,
     ) {
         buildList {
-            if (canAddEngine) {
+            if (showByokEntry) {
                 add(
                     FreePathEntry(
                         key = "byok",
