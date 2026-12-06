@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
  */
 class EditorInkCanvasDrawer {
     private val renderer = EditorInkStrokeRenderer()
-    private val transform = Matrix()
+    private val threadLocalTransform = ThreadLocal.withInitial { Matrix() }
     private val decodeCache = Collections.synchronizedMap(
         WeakHashMap<DrawStroke, androidx.ink.strokes.Stroke>()
     )
@@ -66,6 +66,7 @@ class EditorInkCanvasDrawer {
             null
         }
         if (inkStroke != null && snapshot != null && snapshot.canvasWidth > 0f && snapshot.canvasHeight > 0f) {
+            val transform = threadLocalTransform.get() ?: Matrix()
             transform.setScale(
                 targetWidth / snapshot.canvasWidth,
                 targetHeight / snapshot.canvasHeight,

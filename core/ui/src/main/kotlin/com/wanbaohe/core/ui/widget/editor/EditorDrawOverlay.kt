@@ -28,6 +28,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +85,14 @@ fun EditorInkInputLayer(
         )
     }
 
+    // InProgressStrokes 内部会在首次组合时缓存 nextBrush 与 onStrokesFinished 回调，
+    // 必须通过 rememberUpdatedState 读取最新画笔与画布尺寸，避免调节粗细/颜色/笔刷/面板开合后仍沿用旧值。
+    val latestBrush by rememberUpdatedState(currentBrush)
+    val latestBrushType by rememberUpdatedState(brushType)
+    val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
+    val latestCanvasHeightPx by rememberUpdatedState(canvasHeightPx)
+    val latestOnStrokesFinished by rememberUpdatedState(onStrokesFinished)
+
     Box(modifier = modifier) {
         if (pendingStrokes.isNotEmpty()) {
             EditorInkStrokeCanvas(
@@ -92,16 +101,20 @@ fun EditorInkInputLayer(
             )
         }
         InProgressStrokes(
-            defaultBrush = currentBrush,
-            nextBrush = { currentBrush },
+            defaultBrush = latestBrush,
+            nextBrush = { latestBrush },
             onStrokesFinished = { finished ->
                 val models = finished.mapNotNull { stroke ->
-                    stroke.toEditorDrawStroke(brushType, canvasWidthPx, canvasHeightPx)
+                    stroke.toEditorDrawStroke(
+                        type = latestBrushType,
+                        canvasWidthPx = latestCanvasWidthPx,
+                        canvasHeightPx = latestCanvasHeightPx,
+                    )
                 }
                 if (models.isNotEmpty()) {
                     val batchId = inkBatchCounter.getAndIncrement()
                     pendingBatches = pendingBatches + PendingInkBatch(batchId, finished)
-                    onStrokesFinished(batchId, models)
+                    latestOnStrokesFinished(batchId, models)
                 }
             },
         )
@@ -116,6 +129,8 @@ fun EditorDrawOverlay(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
+    val latestCanvasHeightPx by rememberUpdatedState(canvasHeightPx)
     var pendingStrokes by remember(session) { mutableStateOf<List<Stroke>>(emptyList()) }
     SideEffect {
         if (pendingStrokes.isNotEmpty()) {
@@ -170,7 +185,7 @@ fun EditorDrawOverlay(
                 nextBrush = { session.currentInkBrush() },
                 onStrokesFinished = { finished ->
                     pendingStrokes = pendingStrokes + finished
-                    session.addStrokes(finished, canvasWidthPx, canvasHeightPx)
+                    session.addStrokes(finished, latestCanvasWidthPx, latestCanvasHeightPx)
                 },
             )
         }

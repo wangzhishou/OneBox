@@ -334,14 +334,21 @@ internal fun PluginStrokeInputLayer(
                             activeTick++
                             val snapshot = latestCaptureSnapshot()
                             if (snapshot != null) {
+                                val clampedOffset = Offset(
+                                    x = (currentPos.x / sizeSnapshot.width.coerceAtLeast(1) * snapshot.width)
+                                        .coerceIn(0f, (snapshot.width - 1).coerceAtLeast(0).toFloat()),
+                                    y = (currentPos.y / sizeSnapshot.height.coerceAtLeast(1) * snapshot.height)
+                                        .coerceIn(0f, (snapshot.height - 1).coerceAtLeast(0).toFloat()),
+                                )
                                 scope.launch {
                                     component.setProcessingEffect(true)
                                     val filledPath = withContext(Dispatchers.Default) {
                                         snapshot.asImageBitmap().floodFill(
-                                            offset = currentPos,
+                                            offset = clampedOffset,
                                             tolerance = pathMode.tolerance,
                                         )
                                     }
+                                    val snapshotSize = IntegerSize(snapshot.width, snapshot.height)
                                     snapshot.recycle()
                                     component.setProcessingEffect(false)
                                     if (filledPath != null) {
@@ -353,7 +360,7 @@ internal fun PluginStrokeInputLayer(
                                                 drawColor = color,
                                                 isErasing = false,
                                                 drawMode = mode,
-                                                canvasSize = sizeSnapshot,
+                                                canvasSize = snapshotSize,
                                                 drawPathMode = pathMode,
                                                 drawLineStyle = lineStyle,
                                             )
@@ -361,6 +368,23 @@ internal fun PluginStrokeInputLayer(
                                     }
                                 }
                             }
+                            return@awaitEachGesture
+                        }
+
+                        // 几何/直线模式零距离轻触不写入空白历史元素
+                        val isDragShapeMode = !eraser &&
+                            pathMode !is DrawPathMode.Free &&
+                            pathMode !is DrawPathMode.Lasso &&
+                            pathMode !is DrawPathMode.Spray &&
+                            pathMode !is DrawPathMode.PointingArrow &&
+                            pathMode !is DrawPathMode.DoublePointingArrow
+                        if (isDragShapeMode && (currentPos - downPos).getDistance() < 1f) {
+                            activePath = null
+                            activeTick++
+                            onLiveErasePathChanged(null, 0f)
+                            effectPreviewJob?.cancel()
+                            effectPreviewBitmap?.let { if (!it.isRecycled) it.recycle() }
+                            effectPreviewBitmap = null
                             return@awaitEachGesture
                         }
 
@@ -389,7 +413,12 @@ internal fun PluginStrokeInputLayer(
                                 val measure = PathMeasure().apply { setPath(workingPath, false) }
                                 val lastPt = measure.getPosition(measure.length).takeOrElse { currentPos }
                                 workingPath.moveTo(lastPt.x, lastPt.y)
-                                workingPath.lineTo(currentPos.x, currentPos.y)
+                                if (measure.length == 0f && lastPt == currentPos) {
+                                    // 避免零长度段在方头/虚线/模糊模式下被 Skia 跳过渲染
+                                    workingPath.lineTo(currentPos.x + 0.1f, currentPos.y + 0.1f)
+                                } else {
+                                    workingPath.lineTo(currentPos.x, currentPos.y)
+                                }
                             },
                         )
 

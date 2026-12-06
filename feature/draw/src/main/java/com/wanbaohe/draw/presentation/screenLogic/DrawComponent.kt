@@ -273,6 +273,9 @@ class DrawComponent @AssistedInject internal constructor(
                 if (previous is DrawBrush.Plugin && previous.mode is DrawMode.Neon) {
                     _brushSoftness.value = 0.pt
                 }
+                if (!brush.capabilities.supportsSoftness) {
+                    _brushSoftness.value = 0.pt
+                }
                 _strokeWidth.value = strokeWidth.coerceIn(2.pt, 100.pt)
             }
 
@@ -303,8 +306,9 @@ class DrawComponent @AssistedInject internal constructor(
 
                     else -> Unit
                 }
-                if (brush.mode !is DrawMode.Neon &&
-                    previous is DrawBrush.Plugin && previous.mode is DrawMode.Neon
+                if (!brush.capabilities.supportsSoftness ||
+                    (brush.mode !is DrawMode.Neon &&
+                        previous is DrawBrush.Plugin && previous.mode is DrawMode.Neon)
                 ) {
                     _brushSoftness.value = 0.pt
                 }
@@ -323,7 +327,7 @@ class DrawComponent @AssistedInject internal constructor(
     }
 
     fun updateStrokeWidth(width: Pt) {
-        val range = selectedBrush.capabilities.strokeWidthRange
+        val range = if (isEraser) 2f..100f else selectedBrush.capabilities.strokeWidthRange
         _strokeWidth.value = width.coerceIn(range.start.pt, range.endInclusive.pt)
     }
 
@@ -352,11 +356,14 @@ class DrawComponent @AssistedInject internal constructor(
 
     fun updateDrawPathMode(mode: DrawPathMode) {
         _drawPathMode.value = mode
+        _isEraser.value = false
         _isPanMode.value = false
     }
 
     fun updateDrawLineStyle(style: DrawLineStyle) {
         _drawLineStyle.value = style
+        _isEraser.value = false
+        _isPanMode.value = false
         if (style !is DrawLineStyle.None) {
             val current = selectedBrush
             if (current is DrawBrush.Plugin && !current.capabilities.supportsLineStyle) {
