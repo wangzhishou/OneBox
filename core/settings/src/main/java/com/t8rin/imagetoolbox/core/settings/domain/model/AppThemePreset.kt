@@ -78,14 +78,16 @@ data class AppThemePreset(
         /** 组件圆角缩放上限(200%) */
         const val MAX_CORNER_RADIUS_SCALE = 2f
 
-        /**
-         * 「单色」两套主题共用的唯一色种子(primary / secondary / tertiary / surface 全填它)。
-         *
-         * 换色只改这一处。刻意选中低彩度的玉青: surface 也用同一个种子时,
-         * Material 会把它当成中性调色板的种子, 彩度太高会把整页底色染成一片实色,
-         * 文字对比度跟着掉; 这个彩度下页面仍是"带一点青的浅底", 卡片与页面分得开。
-         */
-        private const val MONO_SEED = 0xFF3E9C7E
+        /** 锐紫单色种子：四色全同 #A63AE1，配 0% 直角与实心无背景。 */
+        private const val SHARP_VIOLET_SEED = 0xFFA63AE1
+
+        /** 云线主题壁纸（R2 `themes/cloud-pastel.webp`） */
+        const val CLOUD_LINE_BACKGROUND_URL =
+            "https://images.oneboxable.com/themes/cloud-pastel.webp"
+
+        /** 昴星团主题壁纸（R2 `themes/nebula-purple.webp`） */
+        const val PLEIADES_BACKGROUND_URL =
+            "https://images.oneboxable.com/themes/nebula-purple.webp"
 
         /**
          * "自定义/未保存"哨兵 id —— 当实际生效的主题配置偏离任何已存预设时使用
@@ -113,12 +115,11 @@ data class AppThemePreset(
         ): String = listOf(primary.toInt(), secondary.toInt(), tertiary.toInt(), surface.toInt())
             .joinToString("*")
 
-        // ── 内置主题 ──
+        // ── 精品内置主题（7 套，定位互不重叠）──
 
         /**
-         * 默认主题「千色千面」(壁纸动态取色)。
-         * 刻意不带玻璃透明: 首启要的是流畅, 玻璃是用户自己到主题设置里打开的加特效。
-         * 其余内置预设保留各自的玻璃观感(卡片上有透明角标提示), 由用户主动点选。
+         * 1. 千色千面（默认主题，壁纸动态取色）。
+         * 刻意不带玻璃透明与背景层，首启优先保证极速流畅。
          */
         val Default = AppThemePreset(
             id = "builtin_dynamic",
@@ -134,8 +135,7 @@ data class AppThemePreset(
         )
 
         /**
-         * 品牌紫 + 冰青，背景用极光（青绿光幕和紫罗兰），跟这两色是同一族。
-         * 磨砂玻璃开、液态玻璃关，日夜跟随系统。
+         * 2. 品牌色：紫青双色 + 极光流光 + 磨砂玻璃，日夜跟随系统。
          */
         val LogoTheme = AppThemePreset(
             id = "builtin_logo",
@@ -158,10 +158,33 @@ data class AppThemePreset(
             isBuiltin = true,
         )
 
-        // ── 预制主题 ──
-        // 性能优先：液态玻璃仅「星野」开启，卡片阴影仅「朝晖」开启，其余预置全部关闭以保证滚动流畅。
-        // 每套均拉开背景流光与主/辅/三级容器色相区分度，避免单色相糊成一片。
+        /**
+         * 3. 锐紫：四色全同 #A63AE1 + 0% 直角 + 实心无玻璃无背景，极简利落风格。
+         */
+        val SharpViolet = AppThemePreset(
+            id = "builtin_sharp_violet",
+            name = "锐紫",
+            colorTupleString = colorTuple(
+                primary   = SHARP_VIOLET_SEED,
+                secondary = SHARP_VIOLET_SEED,
+                tertiary  = SHARP_VIOLET_SEED,
+                surface   = SHARP_VIOLET_SEED,
+            ),
+            nightMode = NightMode.System,
+            isDynamicColors = false,
+            isGlassmorphismEnabled = false,
+            isLiquidGlassEnabled = false,
+            isMeshGradientBackgroundEnabled = false,
+            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
+            glassBaseAlpha = 1.0f,
+            drawContainerShadows = false,
+            cornerRadiusScale = 0f,
+            isBuiltin = true,
+        )
 
+        /**
+         * 4. 樱花粉：浅色暖调流光 + 磨砂玻璃 + 柔和微大圆角。
+         */
         val SakuraPink = AppThemePreset(
             id = "builtin_sakura_pink",
             name = "樱花粉",
@@ -179,51 +202,61 @@ data class AppThemePreset(
             glassBaseAlpha = 0.74f,
             glassBorderAlpha = 0.42f,
             drawContainerShadows = false,
+            cornerRadiusScale = 1.15f,
             isBuiltin = true,
         )
 
-        val MintFresh = AppThemePreset(
-            id = "builtin_mint_fresh",
-            name = "薄荷苏打",
+        /**
+         * 5. 云线：浅色粉蓝云朵壁纸 + 磨砂玻璃（网格渐变关闭以免遮挡壁纸）。
+         */
+        val CloudLine = AppThemePreset(
+            id = "builtin_cloud_line",
+            name = "云线",
             colorTupleString = colorTuple(
-                primary   = 0xFF0E9F8B,
-                secondary = 0xFF3A7BD5,
-                tertiary  = 0xFFE59A3C,
-                surface   = 0xFFF3FBF9,
+                primary   = 0xFFB7E3FB,
+                secondary = 0xFFABE0FD,
+                tertiary  = 0xFFB7CAFA,
+                surface   = 0xFFE4C3EA,
             ),
             nightMode = NightMode.Light,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.MintBreeze,
-            glassBaseAlpha = 0.76f,
-            glassBorderAlpha = 0.40f,
+            isMeshGradientBackgroundEnabled = false,
+            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
+            glassBaseAlpha = 0.72f,
+            glassBorderAlpha = 0.42f,
             drawContainerShadows = false,
+            customBackgroundImageUri = CLOUD_LINE_BACKGROUND_URL,
             isBuiltin = true,
         )
 
-        /** 暗色 + 磨砂，不叠加液态玻璃。冷靛星夜背景配钴蓝/冰青/星云紫，层次清晰。 */
-        val StarryBlue = AppThemePreset(
-            id = "builtin_starry_blue",
-            name = "晨雾蓝",
+        /**
+         * 6. 昴星团：深空紫靛星云壁纸 + 磨砂玻璃（暗色模式，与「云线」成一浅一深一对）。
+         */
+        val Pleiades = AppThemePreset(
+            id = "builtin_pleiades",
+            name = "昴星团",
             colorTupleString = colorTuple(
-                primary   = 0xFF6B8AFF,
-                secondary = 0xFF47C1D6,
-                tertiary  = 0xFFB88CFF,
-                surface   = 0xFFEEF2FF,
+                primary   = 0xFF443784,
+                secondary = 0xFF322B71,
+                tertiary  = 0xFF252266,
+                surface   = 0xFF1C1B5A,
             ),
             nightMode = NightMode.Dark,
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
+            isMeshGradientBackgroundEnabled = false,
             gradientBackgroundStyle = GradientBackgroundStyle.StarryNight,
-            glassBaseAlpha = 0.78f,
-            glassBorderAlpha = 0.44f,
+            glassBaseAlpha = 0.68f,
+            glassBorderAlpha = 0.46f,
             drawContainerShadows = false,
+            customBackgroundImageUri = PLEIADES_BACKGROUND_URL,
             isBuiltin = true,
         )
 
-        /** 只有磨砂，没有渐变，用来看一块平的灰底。 */
+        /**
+         * 7. 简约灰：中性素底磨砂（无渐变背景），适合偏好干净无干扰观感的用户。
+         */
         val PureGray = AppThemePreset(
             id = "builtin_pure_gray",
             name = "简约灰",
@@ -240,201 +273,7 @@ data class AppThemePreset(
             gradientBackgroundStyle = GradientBackgroundStyle.Classic,
             glassBaseAlpha = 0.86f,
             drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        val PureGlassGray = AppThemePreset(
-            id = "builtin_pure_glass_gray",
-            name = "烟雾灰",
-            colorTupleString = colorTuple(
-                primary   = 0xFF4B6B8A,
-                secondary = 0xFF8C7A6B,
-                tertiary  = 0xFF5D8A82,
-                surface   = 0xFFF4F6F9,
-            ),
-            nightMode = NightMode.System,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
-            glassBaseAlpha = 0.76f,
-            glassBorderAlpha = 0.42f,
-            drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        val LavenderDream = AppThemePreset(
-            id = "builtin_lavender_dream",
-            name = "薰衣草田",
-            colorTupleString = colorTuple(
-                primary   = 0xFF7C5CD6,
-                secondary = 0xFF4A90C8,
-                tertiary  = 0xFFD97296,
-                surface   = 0xFFF8F5FE,
-            ),
-            nightMode = NightMode.Light,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.Lavender,
-            glassBaseAlpha = 0.74f,
-            glassBorderAlpha = 0.42f,
-            drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        val SunsetWarm = AppThemePreset(
-            id = "builtin_sunset_warm",
-            name = "焦糖拿铁",
-            colorTupleString = colorTuple(
-                primary   = 0xFFC46D3B,
-                secondary = 0xFF4D808A,
-                tertiary  = 0xFFC9647A,
-                surface   = 0xFFFDF8F3,
-            ),
-            nightMode = NightMode.Light,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
-            glassBaseAlpha = 0.76f,
-            glassBorderAlpha = 0.42f,
-            drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        /** 暗色 + 磨砂，深渊蓝青背景配明亮海青、宝石蓝与暖珊瑚金点缀。 */
-        val OceanDeep = AppThemePreset(
-            id = "builtin_ocean_deep",
-            name = "深海秘境",
-            colorTupleString = colorTuple(
-                primary   = 0xFF1AA6B7,
-                secondary = 0xFF5C8CE6,
-                tertiary  = 0xFFE3A857,
-                surface   = 0xFFE8F7FA,
-            ),
-            nightMode = NightMode.Dark,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.Ocean,
-            glassBaseAlpha = 0.74f,
-            glassBorderAlpha = 0.46f,
-            drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        /**
-         * 星野：夜色湖面壁纸，图在 R2 `themes/starfield-night.jpg`。
-         * 网格渐变关掉，否则会盖住照片。液态玻璃叠在图上，描边拉高一点，卡片边才站得住。
-         * 配色取湖面那道月光金、地平线的青和雪峰的冷灰；surface 仍用浅种子，暗色由 [NightMode.Dark] 生成。
-         */
-        const val STARFIELD_BACKGROUND_URL =
-            "https://images.oneboxable.com/themes/starfield-night.jpg"
-
-        val StarField = AppThemePreset(
-            id = "builtin_starfield",
-            name = "星野",
-            colorTupleString = colorTuple(
-                primary   = 0xFFC9A36E,
-                secondary = 0xFF6E929C,
-                tertiary  = 0xFFA8B7BC,
-                surface   = 0xFFE7EBED,
-            ),
-            nightMode = NightMode.Dark,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = true,
-            isMeshGradientBackgroundEnabled = false,
-            gradientBackgroundStyle = GradientBackgroundStyle.StarryNight,
-            glassBaseAlpha = 0.68f,
-            glassBorderAlpha = 0.46f,
-            customBackgroundImageUri = STARFIELD_BACKGROUND_URL,
-            isBuiltin = true,
-        )
-
-        /**
-         * 朝晖：清晨湖面壁纸，图在 R2 `themes/daybreak.jpg`。
-         * 和星野一对，这张给浅色。网格渐变关掉，否则会盖住照片。
-         * 配色取日出的暖光、雾蓝的山和很浅的天；照片偏亮，玻璃比星野稍实一点。
-         */
-        const val DAYBREAK_BACKGROUND_URL =
-            "https://images.oneboxable.com/themes/daybreak.jpg"
-
-        val Daybreak = AppThemePreset(
-            id = "builtin_daybreak",
-            name = "朝晖",
-            colorTupleString = colorTuple(
-                primary   = 0xFFD4A48A,
-                secondary = 0xFF7E9AA3,
-                tertiary  = 0xFFC5D0D2,
-                surface   = 0xFFF3F6F7,
-            ),
-            nightMode = NightMode.Light,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = false,
-            gradientBackgroundStyle = GradientBackgroundStyle.WarmGlow,
-            glassBaseAlpha = 0.76f,
-            glassBorderAlpha = 0.38f,
-            drawContainerShadows = true,
-            customBackgroundImageUri = DAYBREAK_BACKGROUND_URL,
-            isBuiltin = true,
-        )
-
-        /**
-         * 单色流光：四个主题色**完全相同**（primary = secondary = tertiary = surface），
-         * 卡片走玻璃透明，整页铺一层跟随该色相的网格渐变。
-         *
-         * 单一色相下 a1/a2/a3/n1 四条调色板同源，Material 推导出的容器色天然落在同一色阶，
-         * 不会再出现"这张卡偏蓝那张卡偏粉"的拼贴感；背景用 Ethereal（丝雾）——
-         * 它在主色相 ±20°~22° 取邻近色，与单色主题同族，不会引入第二个色相。
-         *
-         * 与 [MonoPlain] 是一组对照：同色、同玻璃，唯一差别是有没有整页背景层。
-         */
-        val MonoAurora = AppThemePreset(
-            id = "builtin_mono_aurora",
-            name = "单色流光",
-            colorTupleString = colorTuple(
-                primary   = MONO_SEED,
-                secondary = MONO_SEED,
-                tertiary  = MONO_SEED,
-                surface   = MONO_SEED,
-            ),
-            nightMode = NightMode.System,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.Ethereal,
-            glassBaseAlpha = 0.62f,
-            glassBorderAlpha = 0.42f,
-            drawContainerShadows = false,
-            isBuiltin = true,
-        )
-
-        /**
-         * 单色素底：与 [MonoAurora] 同色、同玻璃，但**没有整页背景层**
-         * （网格渐变关、不带自定义背景图）。
-         *
-         * 用来验证"卡片透明"在纯色底上的表现：此时玻璃描边按设计不画
-         * （见 GlassModifier.effectiveGlassBorderAlpha），卡片只靠填充色的明度差与页面分开，
-         * 所以底色覆盖率比有背景层的那一套略高一点，卡片才不至于糊进页面。
-         */
-        val MonoPlain = AppThemePreset(
-            id = "builtin_mono_plain",
-            name = "单色素底",
-            colorTupleString = colorTuple(
-                primary   = MONO_SEED,
-                secondary = MONO_SEED,
-                tertiary  = MONO_SEED,
-                surface   = MONO_SEED,
-            ),
-            nightMode = NightMode.System,
-            isGlassmorphismEnabled = true,
-            isLiquidGlassEnabled = false,
-            isMeshGradientBackgroundEnabled = false,
-            gradientBackgroundStyle = GradientBackgroundStyle.Classic,
-            glassBaseAlpha = 0.70f,
-            drawContainerShadows = false,
+            cornerRadiusScale = 0.85f,
             isBuiltin = true,
         )
 
@@ -442,18 +281,11 @@ data class AppThemePreset(
         val builtinThemes: List<AppThemePreset> = listOf(
             Default,
             LogoTheme,
-            StarField,
-            Daybreak,
+            SharpViolet,
             SakuraPink,
-            PureGlassGray,
-            MintFresh,
-            StarryBlue,
+            CloudLine,
+            Pleiades,
             PureGray,
-            LavenderDream,
-            SunsetWarm,
-            OceanDeep,
-            MonoAurora,
-            MonoPlain,
         )
     }
 }

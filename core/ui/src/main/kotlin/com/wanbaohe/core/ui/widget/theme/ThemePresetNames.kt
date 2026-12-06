@@ -34,18 +34,11 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 fun AppThemePreset.builtinNameResId(): Int? = when (id) {
     AppThemePreset.Default.id -> R.string.theme_preset_name_dynamic
     AppThemePreset.LogoTheme.id -> R.string.theme_preset_name_logo
+    AppThemePreset.SharpViolet.id -> R.string.theme_preset_name_sharp_violet
     AppThemePreset.SakuraPink.id -> R.string.theme_preset_name_sakura_pink
-    AppThemePreset.MintFresh.id -> R.string.theme_preset_name_mint_fresh
-    AppThemePreset.StarryBlue.id -> R.string.theme_preset_name_starry_blue
+    AppThemePreset.CloudLine.id -> R.string.theme_preset_name_cloud_line
+    AppThemePreset.Pleiades.id -> R.string.theme_preset_name_pleiades
     AppThemePreset.PureGray.id -> R.string.theme_preset_name_pure_gray
-    AppThemePreset.PureGlassGray.id -> R.string.theme_preset_name_pure_glass_gray
-    AppThemePreset.LavenderDream.id -> R.string.theme_preset_name_lavender_dream
-    AppThemePreset.SunsetWarm.id -> R.string.theme_preset_name_sunset_warm
-    AppThemePreset.OceanDeep.id -> R.string.theme_preset_name_ocean_deep
-    AppThemePreset.StarField.id -> R.string.theme_preset_name_starfield
-    AppThemePreset.Daybreak.id -> R.string.theme_preset_name_daybreak
-    AppThemePreset.MonoAurora.id -> R.string.theme_preset_name_mono_aurora
-    AppThemePreset.MonoPlain.id -> R.string.theme_preset_name_mono_plain
     // 旧版本在中文界面保存的用户主题, 名字是内置主题的中文原名:
     // 按内置名反查一次, 让它们在其它语言下也能显示本地化名
     else -> AppThemePreset.builtinThemes

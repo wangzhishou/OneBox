@@ -176,14 +176,11 @@
     <string-array name="agent_tool_theme_setting_builtin_presets">
         <item>builtin_dynamic|千色千面 (Default / 动态取色)</item>
         <item>builtin_logo|品牌色 (LogoTheme)</item>
+        <item>builtin_sharp_violet|锐紫 (SharpViolet / 直角单色)</item>
         <item>builtin_sakura_pink|樱花粉 (SakuraPink)</item>
-        <item>builtin_mint_fresh|薄荷苏打 (MintFresh)</item>
-        <item>builtin_starry_blue|晨雾蓝 (StarryBlue)</item>
+        <item>builtin_cloud_line|云线 (CloudLine / 粉蓝云朵壁纸)</item>
+        <item>builtin_pleiades|昴星团 (Pleiades / 深空星云壁纸)</item>
         <item>builtin_pure_gray|简约灰 (PureGray)</item>
-        <item>builtin_pure_glass_gray|烟雾灰 (PureGlassGray)</item>
-        <item>builtin_lavender_dream|薰衣草田 (LavenderDream)</item>
-        <item>builtin_sunset_warm|焦糖拿铁 (SunsetWarm)</item>
-        <item>builtin_ocean_deep|深海秘境 (OceanDeep)</item>
     </string-array>
 
     <string-array name="agent_tool_checksum_keywords">

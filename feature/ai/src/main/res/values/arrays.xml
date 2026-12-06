@@ -65,14 +65,11 @@
     <string-array name="agent_tool_theme_setting_builtin_presets">
         <item>builtin_dynamic|Default (dynamic colors from wallpaper)</item>
         <item>builtin_logo|LogoTheme (brand colors)</item>
+        <item>builtin_sharp_violet|SharpViolet (sharp square mono)</item>
         <item>builtin_sakura_pink|SakuraPink</item>
-        <item>builtin_mint_fresh|MintSoda</item>
-        <item>builtin_starry_blue|MorningHaze (dark mode)</item>
+        <item>builtin_cloud_line|CloudLine (pastel clouds wallpaper)</item>
+        <item>builtin_pleiades|Pleiades (deep nebula wallpaper, dark mode)</item>
         <item>builtin_pure_gray|PureGray (minimal)</item>
-        <item>builtin_pure_glass_gray|SmokeGrey</item>
-        <item>builtin_lavender_dream|LavenderField</item>
-        <item>builtin_sunset_warm|CaramelLatte</item>
-        <item>builtin_ocean_deep|DeepOcean (dark mode)</item>
     </string-array>
 
     <!-- 中文 agent 工具关键词/示例,英文未翻译,默认配置保留以兜底 -->
