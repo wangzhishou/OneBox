@@ -41,8 +41,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -55,6 +55,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -66,6 +67,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -73,8 +77,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.base.manager.DeleteConfirmationManager
 import com.shifenmiao.base.provider.LocalDataDraftHelper
@@ -164,7 +170,9 @@ fun FavoriteScreen(
     appComponent: AppComponent,
     favoriteComponent: FavoriteComponent
 ) {
-    val lazyListState = rememberLazyListState()
+    // 不用 rememberLazyListState: 它会把下标写进 saveable。
+    // 操作记录回填把视口锚走之后,这个下标被存下来,下次进来就停在中部。
+    val lazyListState = remember { LazyListState() }
 
     // 动态获取当前顶部可见的 Section 标题：避免在滚动每帧 map/toString 分配新列表
     val currentTitleRes by remember {
@@ -238,10 +246,23 @@ private fun ContentListSection(
     val onNavigate = LocalOnNavigate.current
     val carouselCardLayout = FeaturedCardLayout.spacious()
     val favoritedRows = remember(favoritedItems) { favoritedItems.chunked(2) }
+    val historyHeadId = if (activityLogItems.itemCount > 0) {
+        activityLogItems.peek(0)?.id
+    } else {
+        null
+    }
+    val listStructure = "${recentItems.size}:${recommended.size}:${editableItems.size}:" +
+        "${favoritedItems.size}:${activityLogItems.itemCount}:${historyHeadId ?: -1L}"
+    val headPin = remember { DiscoverHeadPin() }
+    val headFollow = remember(lazyListState) {
+        DiscoverHeadFollowConnection(headPin) { lazyListState.isAtListHead() }
+    }
+    PinDiscoverListToHead(headPin, lazyListState, listStructure)
 
     LazyColumn(
         state = lazyListState,
         modifier = modifier
+            .nestedScroll(headFollow)
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
             .fillMaxSize(),
         horizontalAlignment = Alignment.Start,
@@ -379,7 +400,7 @@ private fun ContentListSection(
             items(
                 count = activityLogItems.itemCount,
                 key = { index ->
-                    activityLogItems[index]?.let { "${KEY_HISTORY}_${it.id}" }
+                    activityLogItems.peek(index)?.let { "${KEY_HISTORY}_${it.id}" }
                         ?: "${KEY_HISTORY}_placeholder_$index"
                 },
                 contentType = { "history_item" }
@@ -407,7 +428,7 @@ private fun ContentListSection(
                     )
                 }
             }
-        } else {
+        } else if (activityLogItems.loadState.refresh is LoadState.NotLoading) {
             item(key = "${KEY_HISTORY}_empty", contentType = "history_empty") {
                 EmptyHistoryPlaceholder()
             }
@@ -1115,6 +1136,70 @@ private fun recordDayHeaderText(date: Date): String {
         }
         val dateText = SimpleDateFormat(pattern, locale).format(date)
         listOfNotNull(dayLabel, dateText).joinToString(" · ")
+    }
+}
+
+/**
+ * 发现页还停在顶部时，下一次测量钉在第 0 项。
+ *
+ * 最近 / 精选 / 我的和操作记录都是进页面后才从数据库回来的。
+ * 这些条目有稳定 key，插到当前第一项前面时，LazyColumn 会把视口留在原来那一项上。
+ * 内容一长，进页面就停在操作记录，而不是顶部。
+ * 人已经滑离顶部后不再钉；滑回贴顶再恢复。
+ */
+@Composable
+private fun PinDiscoverListToHead(
+    pin: DiscoverHeadPin,
+    listState: LazyListState,
+    structure: String,
+) {
+    val scrolling = listState.isScrollInProgress
+    SideEffect {
+        if (scrolling) return@SideEffect
+        val atHead = listState.isAtListHead()
+        val first = pin.structure == null
+        if (first) {
+            pin.structure = structure
+            pin.followsHead = atHead
+            return@SideEffect
+        }
+        if (atHead) pin.followsHead = true
+        val changed = pin.structure != structure
+        pin.structure = structure
+        if (!changed || !pin.followsHead) return@SideEffect
+        // 贴顶时一次就能丢掉上次布局记住的 key；已经被锚走时要连调两次。
+        listState.requestScrollToItem(0)
+        listState.requestScrollToItem(0)
+    }
+}
+
+private fun LazyListState.isAtListHead(): Boolean =
+    firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0
+
+private class DiscoverHeadPin {
+    var structure: String? = null
+    var followsHead: Boolean = true
+}
+
+/** 手指滑离贴顶位置就停止跟随；滑回贴顶或惯性落在贴顶上再恢复。 */
+private class DiscoverHeadFollowConnection(
+    private val pin: DiscoverHeadPin,
+    private val atHead: () -> Boolean,
+) : NestedScrollConnection {
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        if (source == NestedScrollSource.UserInput && consumed != Offset.Zero) {
+            pin.followsHead = atHead()
+        }
+        return Offset.Zero
+    }
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        pin.followsHead = atHead()
+        return Velocity.Zero
     }
 }
 

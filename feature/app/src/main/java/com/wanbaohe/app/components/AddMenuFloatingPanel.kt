@@ -48,7 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.base.ui.shapes.BubbleShape
 import com.t8rin.imagetoolbox.core.resources.icons.ChatPlus
 import com.t8rin.imagetoolbox.core.resources.icons.ImageToText
@@ -80,7 +80,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
-import com.wanbaohe.core.ui.widget.glass.glassDense
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.R as ToolboxR
 
@@ -92,36 +92,6 @@ private data class AddMenuItem(
     val label: Int,
     val onClick: () -> Unit
 )
-
-private enum class AddMenuItemTheme {
-    PRIMARY,
-    SECONDARY,
-    TERTIARY,
-    SURFACE,
-}
-
-private fun addMenuItemThemeForIndex(index: Int): AddMenuItemTheme = when (index % 4) {
-    0 -> AddMenuItemTheme.PRIMARY
-    1 -> AddMenuItemTheme.SECONDARY
-    2 -> AddMenuItemTheme.TERTIARY
-    else -> AddMenuItemTheme.SURFACE
-}
-
-@Composable
-private fun addMenuItemBackground(theme: AddMenuItemTheme): Color = when (theme) {
-    AddMenuItemTheme.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
-    AddMenuItemTheme.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer
-    AddMenuItemTheme.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer
-    AddMenuItemTheme.SURFACE -> MaterialTheme.colorScheme.surfaceContainerHigh
-}
-
-@Composable
-private fun addMenuItemContentColor(theme: AddMenuItemTheme): Color = when (theme) {
-    AddMenuItemTheme.PRIMARY -> MaterialTheme.colorScheme.onPrimaryContainer
-    AddMenuItemTheme.SECONDARY -> MaterialTheme.colorScheme.onSecondaryContainer
-    AddMenuItemTheme.TERTIARY -> MaterialTheme.colorScheme.onTertiaryContainer
-    AddMenuItemTheme.SURFACE -> MaterialTheme.colorScheme.onSurfaceVariant
-}
 
 /**
  * 底部导航栏 ADD 按钮的可展开浮动面板。
@@ -450,9 +420,8 @@ private fun AddMenuGridItem(
     themeIndex: Int,
     modifier: Modifier = Modifier,
 ) {
-    val theme = addMenuItemThemeForIndex(themeIndex)
-    val backgroundColor = addMenuItemBackground(theme)
-    val contentColor = addMenuItemContentColor(theme)
+    // 和发现页「最近」大卡同一套四色轮换: 只留色相, 浓淡交给 GlassStyle
+    val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
     Column(
         modifier = modifier
             .clickable(
@@ -467,10 +436,11 @@ private fun AddMenuGridItem(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .glassDense(
-                    shape = MaterialTheme.shapes.large,
-                    color = backgroundColor,
-                    borderWidth = 0.0.dp
+                .glassBackground(
+                    style = TonalCardPaletteDefaults.containerStyle,
+                    shape = TonalCardPaletteDefaults.shape,
+                    color = palette.containerColor,
+                    borderWidth = 0.dp,
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -478,7 +448,7 @@ private fun AddMenuGridItem(
                 imageVector = item.icon,
                 contentDescription = null,
                 modifier = Modifier.size(26.dp),
-                tint = contentColor
+                tint = palette.iconContentColor
             )
         }
 
@@ -487,7 +457,7 @@ private fun AddMenuGridItem(
         Text(
             text = stringResource(item.label),
             style = MaterialTheme.typography.labelMedium,
-            color = contentColor,
+            color = palette.titleColor,
             // 葡语等长标签按可用宽度自动降字号,仍放不下时折成两行,最后才 Ellipsis(与底栏同一做法)
             maxLines = 2,
             autoSize = TextAutoSize.StepBased(

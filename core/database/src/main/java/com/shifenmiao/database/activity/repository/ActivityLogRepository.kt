@@ -60,7 +60,13 @@ class ActivityLogRepository @Inject constructor(
      */
     fun observePaged(pageSize: Int = 20): Flow<PagingData<ActivityLogEntry>> {
         return Pager(
-            config = PagingConfig(pageSize = pageSize, prefetchDistance = 2),
+            // 关掉占位: 占位行先以 0 高度进列表, 数据库回填后 key 从 placeholder 换成真实 id,
+            // LazyColumn 会把视口锚在旧行上, 发现页内容一长就不再停在顶部。
+            config = PagingConfig(
+                pageSize = pageSize,
+                prefetchDistance = 2,
+                enablePlaceholders = false,
+            ),
             pagingSourceFactory = { dao.pagingSource() }
         ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
     }
