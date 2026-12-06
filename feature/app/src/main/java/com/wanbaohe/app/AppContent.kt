@@ -397,7 +397,13 @@ private fun AppOverlayHost(
                     event.onSuccess()
                     verifyContactEvent = null
                 },
-                onDismiss = { verifyContactEvent = null }
+                onDismiss = {
+                    event.onDismiss()
+                    verifyContactEvent = null
+                },
+                onSwitchToBindPhone = {
+                    verifyContactEvent = null
+                },
             )
         }
     }

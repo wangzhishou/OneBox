@@ -686,7 +686,9 @@ class GomokuGameComponent @AssistedInject constructor(
         val config = GameAiPlayerConfig.capture(GomokuAiSource.WorkingModel, engine.copy(model = model))
         if (!config.isSupported) return
         ActionUtils.ensureLoginAndCheckPoints(
-            source = "gomoku_switch_model", point = config.source.startPoints,
+            source = "gomoku_switch_model",
+            point = config.source.startPoints,
+            requireVerified = false,
             onSuccess = {
                 if (isVisible && !isNavigatingAway && !uiState.isUpdating && setupDraft == null) {
                     when (uiState.mode.engineSlotFor(side)) {
@@ -705,7 +707,9 @@ class GomokuGameComponent @AssistedInject constructor(
         val config = GameAiPlayerConfig.capture(source, currentEngineForSide(side))
         if (source.requiresLogin) {
             ActionUtils.ensureLoginAndCheckPoints(
-                source = "gomoku_switch_ai", point = source.startPoints,
+                source = "gomoku_switch_ai",
+                point = source.startPoints,
+                requireVerified = false,
                 onSuccess = { saveAiConfig(side, config) },
             )
         } else saveAiConfig(side, config)
@@ -813,6 +817,7 @@ class GomokuGameComponent @AssistedInject constructor(
                     onFailure()
                 },
                 onPointsFailure = onFailure,
+                onVerifyDismiss = onFailure,
                 onSuccess = onSuccess,
             )
         } else onSuccess()

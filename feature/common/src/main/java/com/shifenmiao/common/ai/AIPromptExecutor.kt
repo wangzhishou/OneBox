@@ -273,7 +273,11 @@ class AIPromptExecutor @Inject constructor(
         when (AiRequestUrlResolver.resolveRequestRoute(engine)) {
             AiRequestUrlResolver.RequestRoute.DIRECT -> onAllowed()
             AiRequestUrlResolver.RequestRoute.PROXY -> {
-                ActionUtils.showLogin(source = source) { onAllowed() }
+                ActionUtils.showLogin(source = source) {
+                    ActionUtils.ensureContactVerified(source = source) {
+                        onAllowed()
+                    }
+                }
             }
             AiRequestUrlResolver.RequestRoute.UNAVAILABLE -> {
                 ActionUtils.showError(R.string.ai_chat_engine_unavailable_toast)

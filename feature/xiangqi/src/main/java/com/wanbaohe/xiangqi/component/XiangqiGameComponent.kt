@@ -552,6 +552,7 @@ class XiangqiGameComponent @AssistedInject constructor(
         ActionUtils.ensureLoginAndCheckPoints(
             source = "xiangqi_switch_model",
             point = XiangqiAiSource.WorkingModel.startPoints,
+            requireVerified = false,
             onSuccess = {
                 when (uiState.mode) {
                     GameMode.LLM_VS_LLM -> {
@@ -572,6 +573,7 @@ class XiangqiGameComponent @AssistedInject constructor(
             ActionUtils.ensureLoginAndCheckPoints(
                 source = "xiangqi_switch_ai",
                 point = source.startPoints,
+                requireVerified = false,
                 onSuccess = { saveAiConfig(side, GameAiPlayerConfig.capture(source, currentEngineForSide(side))) },
             )
         } else {
@@ -677,6 +679,7 @@ class XiangqiGameComponent @AssistedInject constructor(
                     onFailure()
                 },
                 onPointsFailure = onFailure,
+                onVerifyDismiss = onFailure,
                 onSuccess = onSuccess,
             )
         } else {

@@ -28,6 +28,8 @@ import com.shifenmiao.model.imageprocess.ImageProcessRect
 import com.shifenmiao.model.imageprocess.ImageProcessResponse
 import com.shifenmiao.model.imageprocess.ImageSegmentRequest
 import com.shifenmiao.network.api.BaiduImageProcessApiService
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.logger.makeLog
 import kotlinx.coroutines.CancellationException
@@ -73,7 +75,7 @@ class BaiduImageProcessRepository @Inject constructor(
         val encoded = withContext(encodingDispatcher) { encodeWithinLimit(prepare(bitmap)) }
         val response = call(op, encoded, rect)
         if (!response.isSuccessful) {
-            error("请求失败: ${response.code()} ${response.message()}")
+            throw GatewayHttpException(HttpErrorBodyParser.parse(response))
         }
         val body = response.body() ?: error("响应体为空")
         val resultBase64 = body.image ?: body.foreground

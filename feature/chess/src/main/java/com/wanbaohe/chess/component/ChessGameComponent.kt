@@ -634,6 +634,7 @@ class ChessGameComponent @AssistedInject constructor(
         ActionUtils.ensureLoginAndCheckPoints(
             source = "chess_switch_model",
             point = ChessAiSource.WorkingModel.startPoints,
+            requireVerified = false,
             onSuccess = {
                 if (!canChangeOpponent(side)) return@ensureLoginAndCheckPoints
                 when (uiState.mode.engineSlotFor(side)) {
@@ -651,7 +652,12 @@ class ChessGameComponent @AssistedInject constructor(
         if (!canChangeOpponent(side) || source == saved?.takeIf { it.isSupported }?.source) return
         val save = { saveAiConfig(side, GameAiPlayerConfig.capture(source, currentEngineForSide(side))) }
         if (source.requiresLogin) {
-            ActionUtils.ensureLoginAndCheckPoints(source = "chess_switch_ai", point = source.startPoints, onSuccess = save)
+            ActionUtils.ensureLoginAndCheckPoints(
+                source = "chess_switch_ai",
+                point = source.startPoints,
+                requireVerified = false,
+                onSuccess = save,
+            )
         } else save()
     }
 
@@ -754,6 +760,7 @@ class ChessGameComponent @AssistedInject constructor(
                     onFailure()
                 },
                 onPointsFailure = onFailure,
+                onVerifyDismiss = onFailure,
                 onSuccess = onSuccess,
             )
         } else onSuccess()

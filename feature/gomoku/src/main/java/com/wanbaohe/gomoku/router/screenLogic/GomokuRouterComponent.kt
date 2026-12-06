@@ -319,6 +319,7 @@ class GomokuRouterComponent @AssistedInject constructor(
                     point = configs.maxOf { it.source.startPoints },
                     onLoginFailure = { isStartingPreparation = false },
                     onPointsFailure = { isStartingPreparation = false },
+                    onVerifyDismiss = { isStartingPreparation = false },
                     onSuccess = start,
                 )
             } else start()

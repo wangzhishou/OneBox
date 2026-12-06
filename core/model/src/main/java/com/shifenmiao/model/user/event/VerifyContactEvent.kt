@@ -26,4 +26,5 @@ package com.shifenmiao.model.user.event
 data class VerifyContactEvent(
     var source: String = "VerifyContactEvent",
     var onSuccess: () -> Unit = {},
+    var onDismiss: () -> Unit = {},
 )

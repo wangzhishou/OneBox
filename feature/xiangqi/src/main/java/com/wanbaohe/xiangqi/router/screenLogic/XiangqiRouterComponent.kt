@@ -359,6 +359,7 @@ class XiangqiRouterComponent @AssistedInject constructor(
                             ActionUtils.showToast(com.shifenmiao.core.R.string.login_failed)
                         },
                         onPointsFailure = { finishPreparationStart(attempt) },
+                        onVerifyDismiss = { finishPreparationStart(attempt) },
                         onSuccess = start,
                     )
                 } else {
