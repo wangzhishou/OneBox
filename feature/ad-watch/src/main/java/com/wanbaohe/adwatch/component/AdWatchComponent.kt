@@ -21,6 +21,7 @@ package com.wanbaohe.adwatch.component
 
 import android.app.Activity
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.doOnStart
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.storage.RemoteConfigStorage
@@ -41,12 +42,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * 广告看看看主组件: 播放激励广告, 看完发系统积分。
@@ -74,6 +79,18 @@ class AdWatchComponent @AssistedInject internal constructor(
 
     private var settleJob: Job? = null
 
+    /**
+     * 最近一次从服务端 /user/me 同步到的实时积分基准及单调请求序号:
+     * 仅接受来自服务端的新鲜响应并按序号防乱序回写, 绝不回退到本地缓存做“余额增长=本次到账”判断。
+     */
+    private val syncSeq = AtomicLong(0L)
+    @Volatile
+    private var lastAppliedSyncSeq = 0L
+    @Volatile
+    private var syncedServerPoints: Int? = null
+    @Volatile
+    private var syncedUserId: String? = null
+
     private val _uiState = MutableStateFlow(
         AdWatchUiState(
             rewardPoints = rewardPoints,
@@ -84,16 +101,70 @@ class AdWatchComponent @AssistedInject internal constructor(
     )
     val uiState = _uiState.asStateFlow()
 
-    /** 单次奖励积分: 远程配置 adWatchRewardPoints, 未下发默认 50 */
+    /** 单次奖励积分: 远程配置 adWatchRewardPoints, 未下发默认 15 (与服务端一致) */
     private val rewardPoints: Int
         get() = RemoteConfigStorage.getRemoteConfig().adWatchRewardPoints
             ?: AdWatchAds.DEFAULT_REWARD_POINTS
 
+    /** 是否已切换至第三方平台 SSV 服务端回调入账模式 */
+    private val isSsvEnabled: Boolean
+        get() = RemoteConfigStorage.getRemoteConfig().adWatchSsvEnabled == true
+
+    private fun currentUserId(): String? {
+        if (!TokenStorage.isLogin()) return null
+        return TokenStorage.getLoginInfo()?.user?.id?.takeIf { it > 0 }?.toString()
+    }
+
     init {
-        rewardedAdController.preload()
+        rewardedAdController.preload(currentUserId())
         if (TokenStorage.isLogin()) {
             flushPending()
+            syncCurrentPointsFromServer()
         }
+        lifecycle.doOnStart {
+            if (isSsvEnabled && TokenStorage.isLogin()) {
+                syncCurrentPointsFromServer()
+            }
+        }
+    }
+
+    private fun syncCurrentPointsFromServer() {
+        componentScope.launch {
+            fetchFreshServerPoints()
+        }
+    }
+
+    /** 顺序等待单次 /user/me 响应, 并用单调序号防止并发请求乱序回写 syncedServerPoints */
+    private suspend fun fetchFreshServerPoints(): Int? {
+        val uid = currentUserId() ?: return null
+        val reqSeq = syncSeq.incrementAndGet()
+        val login = withTimeoutOrNull(SERVER_SYNC_TIMEOUT_MS) {
+            suspendCancellableCoroutine<com.shifenmiao.model.user.Login?> { cont ->
+                val finished = AtomicBoolean(false)
+                BaseUtils.refreshUserProfile(
+                    onSuccess = { resp ->
+                        if (finished.compareAndSet(false, true) && cont.isActive) {
+                            cont.resume(resp)
+                        }
+                    },
+                    onFailure = {
+                        if (finished.compareAndSet(false, true) && cont.isActive) {
+                            cont.resume(null)
+                        }
+                    },
+                )
+            }
+        } ?: return null
+        if (currentUserId() != uid) return null
+        val latest = login.user.points ?: return null
+        synchronized(syncSeq) {
+            if (reqSeq >= lastAppliedSyncSeq) {
+                lastAppliedSyncSeq = reqSeq
+                syncedUserId = uid
+                syncedServerPoints = latest
+            }
+        }
+        return latest
     }
 
     private fun todayKey(): String =
@@ -117,8 +188,16 @@ class AdWatchComponent @AssistedInject internal constructor(
         }
     }
 
-    /** 点击「观看」: 次数门控 → 播放激励广告。未登录直接看。 */
+    /** 点击「观看」: SSV 模式下先引导登录确保 userId 透传准确, 再校验当日次数并播放激励广告。 */
     fun onWatchClick(activity: Activity) {
+        if (isSsvEnabled && !TokenStorage.isLogin()) {
+            ActionUtils.showToast(R.string.ad_watch_login_to_claim)
+            ActionUtils.showLogin(source = SOURCE) {
+                rewardedAdController.preload(currentUserId())
+                publishCounts()
+            }
+            return
+        }
         if (TokenStorage.isLogin()) {
             flushPending()
         }
@@ -135,15 +214,19 @@ class AdWatchComponent @AssistedInject internal constructor(
         settleJob?.cancel()
         rewardRecorded.set(false)
         settleAfterClose = false
+        // 仅使用同一账号本次会话已从服务端拉取的新鲜基准; 未拿到或切号则保持 null, 不回退过期本地缓存
+        val uid = currentUserId()
+        val pointsBaseline: Int? = if (uid != null && uid == syncedUserId) syncedServerPoints else null
         _uiState.update { it.copy(isShowing = true) }
         rewardedAdController.show(
             activity = activity,
+            userId = currentUserId(),
             onEarned = {
                 if (!rewardRecorded.compareAndSet(false, true)) return@show
-                componentScope.launch { onRewardEarned() }
+                componentScope.launch { onRewardEarned(pointsBaseline) }
             },
             onClosed = {
-                componentScope.launch { finishShowing() }
+                componentScope.launch { finishShowing(pointsBaseline) }
             },
             onError = {
                 componentScope.launch {
@@ -151,7 +234,7 @@ class AdWatchComponent @AssistedInject internal constructor(
                     settleAfterClose = false
                     _uiState.update { it.copy(isShowing = false) }
                     if (shouldSettle) {
-                        scheduleSettle()
+                        scheduleSettle(pointsBaseline)
                     } else if (!rewardRecorded.get()) {
                         ActionUtils.showToast(R.string.ad_watch_ad_not_ready)
                     }
@@ -160,36 +243,66 @@ class AdWatchComponent @AssistedInject internal constructor(
         )
     }
 
-    /** 激励到账: 计入今日次数, 积分先挂起, 广告关掉再发或提示登录。 */
-    private fun onRewardEarned() {
+    /** 激励到账: 计入今日次数; SSV 模式由服务端异步入账, 旧模式保留挂起补发。 */
+    private fun onRewardEarned(pointsBaseline: Int?) {
         mmkv.encode(todayKey(), watchedToday() + 1)
-        mmkv.encode(KEY_PENDING, pendingPoints() + rewardPoints)
+        if (!isSsvEnabled) {
+            mmkv.encode(KEY_PENDING, pendingPoints() + rewardPoints)
+        }
         publishCounts()
         if (_uiState.value.isShowing) {
             settleAfterClose = true
         } else {
-            scheduleSettle()
+            scheduleSettle(pointsBaseline)
         }
     }
 
-    private fun finishShowing() {
+    private fun finishShowing(pointsBaseline: Int?) {
         val shouldSettle = settleAfterClose
         settleAfterClose = false
         _uiState.update { it.copy(isShowing = false) }
         if (shouldSettle) {
-            scheduleSettle()
+            scheduleSettle(pointsBaseline)
         }
     }
 
-    /** 等广告页退场后再发积分或弹登录, 登录页才能露出来 */
-    private fun scheduleSettle() {
+    /** 等广告页退场后再同步余额(SSV)或发积分/弹登录 */
+    private fun scheduleSettle(pointsBaseline: Int?) {
         settleJob?.cancel()
         settleJob = componentScope.launch {
             delay(300.milliseconds)
-            if (TokenStorage.isLogin()) {
+            if (isSsvEnabled) {
+                refreshPointsAfterSsv(pointsBaseline)
+            } else if (TokenStorage.isLogin()) {
                 flushPending()
             } else if (pendingPoints() > 0) {
                 promptLoginToClaim()
+            }
+        }
+    }
+
+    /**
+     * SSV 服务端入账后逐个等待响应的退避轮询刷新 /user/me:
+     * - 每次必须等上一次请求完成/超时后再进入下一轮退避, 避免并发乱序;
+     * - 仅当播放前已取得新鲜服务端基准 [pointsBaseline] 且最新余额高于基准时, 才提示本次到账 [rewardPoints];
+     * - 若播放前未取得服务端基准 ([pointsBaseline] == null), 仅静默同步最新余额, 不做“余额增长=本次到账”的误判。
+     */
+    private suspend fun refreshPointsAfterSsv(pointsBaseline: Int?) {
+        if (!TokenStorage.isLogin()) return
+        val expectedPoints = rewardPoints
+        for (waitMs in SSV_POLL_BACKOFF_MS) {
+            if (!TokenStorage.isLogin()) return
+            if (waitMs > 0L) {
+                delay(waitMs.milliseconds)
+            }
+            val latest = fetchFreshServerPoints() ?: continue
+            if (pointsBaseline != null && latest > pointsBaseline) {
+                BaseUtils.showRewardPointsToast(expectedPoints)
+                return
+            }
+            // 无新鲜基准时至少同步到最新服务端余额即可, 避免误报到账提示
+            if (pointsBaseline == null && waitMs >= SSV_POLL_BACKOFF_MS[1]) {
+                return
             }
         }
     }
@@ -217,13 +330,15 @@ class AdWatchComponent @AssistedInject internal constructor(
 
     /** 加载失败后重试 */
     fun retryLoad() {
-        rewardedAdController.preload()
+        rewardedAdController.preload(currentUserId())
     }
 
     private companion object {
         const val SOURCE = "ad_watch"
         const val REWARD_DESC = "观看激励广告奖励"
         const val KEY_PENDING = "pending_points"
+        const val SERVER_SYNC_TIMEOUT_MS = 8_000L
+        val SSV_POLL_BACKOFF_MS = longArrayOf(0L, 1500L, 3000L, 5000L)
     }
 
     @AssistedFactory

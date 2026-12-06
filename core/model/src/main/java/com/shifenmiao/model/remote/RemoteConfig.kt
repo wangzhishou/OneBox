@@ -304,9 +304,9 @@ data class RemoteConfig(
     /**
      * 躲避 30 秒小游戏通关奖励积分。
      *
-     * 远端可动态调整，用于运营活动或 AB 实验；未下发时默认 300 分。
+     * 远端可动态调整，用于运营活动或 AB 实验；未下发时默认 100 分（与服务端策略一致）。
      */
-    val survive30sWinPoints: Int? = 300,
+    val survive30sWinPoints: Int? = 100,
 
     /**
      * 「广告看看看」单次激励广告观看奖励积分。
@@ -315,6 +315,14 @@ data class RemoteConfig(
      * 消费端(feature/ad-watch)回退到本地默认 15 分。
      */
     val adWatchRewardPoints: Int? = null,
+
+    /**
+     * 「广告看看看」是否启用第三方广告平台服务端回调 (SSV) 入账。
+     *
+     * `true` 时客户端看完激励广告不再直报 `/user/reward-points`，改为刷新 `/user/me` 同步服务端已入账余额；
+     * 在 AdMob / GroMore 后台配置完成并校验回调后由远程配置统一切换。
+     */
+    val adWatchSsvEnabled: Boolean? = null,
 
     /**
      * 祈福墙各 tab 文案，远程下发。
@@ -501,6 +509,7 @@ data class RemoteConfig(
         aigcSubjectUscc = mergeField(net.aigcSubjectUscc, aigcSubjectUscc) { !it.isNullOrBlank() },
         survive30sWinPoints = mergeField(net.survive30sWinPoints, survive30sWinPoints),
         adWatchRewardPoints = mergeField(net.adWatchRewardPoints, adWatchRewardPoints),
+        adWatchSsvEnabled = mergeField(net.adWatchSsvEnabled, adWatchSsvEnabled),
         blessingWallTabTexts = mergeField(net.blessingWallTabTexts, blessingWallTabTexts),
         voiceInput = mergeField(net.voiceInput, voiceInput),
         appUpdate = mergeField(net.appUpdate, appUpdate),
@@ -575,6 +584,7 @@ data class RemoteConfig(
                 aigcSubjectUscc == other.aigcSubjectUscc &&
                 survive30sWinPoints == other.survive30sWinPoints &&
                 adWatchRewardPoints == other.adWatchRewardPoints &&
+                adWatchSsvEnabled == other.adWatchSsvEnabled &&
                 blessingWallTabTexts == other.blessingWallTabTexts &&
                 voiceInput == other.voiceInput &&
                 appUpdate == other.appUpdate &&
@@ -635,6 +645,7 @@ data class RemoteConfig(
             aigcSubjectUscc,
             survive30sWinPoints,
             adWatchRewardPoints,
+            adWatchSsvEnabled,
             blessingWallTabTexts,
             voiceInput,
             appUpdate,

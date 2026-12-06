@@ -2370,7 +2370,7 @@
     <string name="media_picker_manage_access">تحديد المزيد</string>
     <string name="pinball_earn_subtitle">أكمل جميع المراحل الثماني لربح نقاط إضافية</string>
     <string name="boardgame_earn_subtitle">اهزم محرك الذكاء الاصطناعي في مباراة قياسية لربح النقاط</string>
-    <string name="points_reward_boardgame_tag">+%d / فوز</string>
+    <string name="points_reward_boardgame_tag">+%d نقطة</string>
     <string name="profile_item_daily_whisper">مركز المساعد</string>
     <string name="profile_item_daily_whisper_sub">المظاهر وحكايات الذكاء ومفاتيح المساعد</string>
     <string name="deeplink_not_found">هذه الصفحة غير موجودة</string>

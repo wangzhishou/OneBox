@@ -2297,7 +2297,7 @@
     <string name="media_picker_manage_access">더 선택</string>
     <string name="pinball_earn_subtitle">8개 스테이지를 모두 클리어하고 포인트 받기</string>
     <string name="boardgame_earn_subtitle">표준 대국에서 AI 엔진에 승리하고 포인트 받기</string>
-    <string name="points_reward_boardgame_tag">승리 +%d</string>
+    <string name="points_reward_boardgame_tag">+%d P</string>
     <string name="profile_item_daily_whisper">AI 어시스턴트</string>
     <string name="profile_item_daily_whisper_sub">아바타, AI 이야기, 도우미 스위치</string>
     <string name="deeplink_not_found">이 페이지는 없습니다</string>

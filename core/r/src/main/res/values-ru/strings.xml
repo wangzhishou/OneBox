@@ -2342,7 +2342,7 @@
     <string name="media_picker_manage_access">Выбрать ещё</string>
     <string name="pinball_earn_subtitle">Пройдите все 8 уровней и получите бонусные баллы</string>
     <string name="boardgame_earn_subtitle">Победите ИИ-движок в стандартной партии и получите баллы</string>
-    <string name="points_reward_boardgame_tag">+%d / победа</string>
+    <string name="points_reward_boardgame_tag">+%d</string>
     <string name="profile_item_daily_whisper">Центр ассистента</string>
     <string name="profile_item_daily_whisper_sub">Образы, истории ИИ и переключатели</string>
     <string name="deeplink_not_found">Этой страницы нет</string>

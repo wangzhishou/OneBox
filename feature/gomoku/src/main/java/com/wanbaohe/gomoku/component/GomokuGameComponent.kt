@@ -36,6 +36,7 @@ import com.shifenmiao.model.ModelProvider.AppJson
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.boardgame.reward.BoardGameRewardType
 import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.gomoku.application.dto.GameDetail
@@ -154,6 +155,7 @@ class GomokuGameComponent @AssistedInject constructor(
     private val aiEngineManager: AIEngineManager,
     private val gomokuAiStore: GomokuAiStore,
     private val onlinePlay: OnlinePlayUseCase,
+    private val gameRewardSession: GameRewardSessionManager,
     aiEngineCatalogManager: AIEngineCatalogManager,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
@@ -400,7 +402,7 @@ class GomokuGameComponent @AssistedInject constructor(
         lifecycle.doOnStart {
             isVisible = true
             isNavigatingAway = false
-            BoardGameWinRewarder.flushPending()
+            BoardGameWinRewarder.flushPending(gameRewardSession)
             maybeStartImmediately()
             requestAiMove()
         }
@@ -727,7 +729,7 @@ class GomokuGameComponent @AssistedInject constructor(
             awaitPendingMoves()
             val updated = manageGame.updateAiConfig(gameId, side, config)
             if (updated != null && updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
-                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, updated.id)
+                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, updated.id, gameRewardSession)
             }
             updated?.let(::applyPosition)
             gomokuAiStore.update(gomokuAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
@@ -1217,8 +1219,22 @@ class GomokuGameComponent @AssistedInject constructor(
 
     private fun recordDisqualifiedAiIfNeeded(detail: GameDetail) {
         if (detail.mode != GameMode.HUMAN_VS_LLM) return
-        if (!resolveAiSource(detail).isProfessionalEngine()) {
-            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, detail.id)
+        val isPro = resolveAiSource(detail).isProfessionalEngine()
+        if (!isPro) {
+            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, detail.id, gameRewardSession)
+            return
+        }
+        if (detail.status.isPlayable()) {
+            val isStandard = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null
+            componentScope.launch {
+                BoardGameWinRewarder.ensureSession(
+                    sessionManager = gameRewardSession,
+                    gameType = BoardGameRewardType.GOMOKU,
+                    gameId = detail.id,
+                    isStandardOpening = isStandard,
+                    isProfessionalEngine = true,
+                )
+            }
         }
     }
 
@@ -1227,12 +1243,15 @@ class GomokuGameComponent @AssistedInject constructor(
         val humanWon = (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN) ||
             (detail.status == GameStatus.WHITE_WINS && detail.whitePlayerType == PlayerType.HUMAN)
         if (!humanWon) return
+        val moveSequence = detail.plies.take(detail.currentPly).joinToString(",") { it.moveUcci }
         BoardGameWinRewarder.onHumanWin(
             gameType = BoardGameRewardType.GOMOKU,
             gameId = detail.id,
             isStandardOpening = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null,
             isProfessionalEngine = resolveAiSource(detail).isProfessionalEngine(),
             plyCount = detail.currentPly,
+            sessionManager = gameRewardSession,
+            moveSequence = moveSequence,
         )
     }
 

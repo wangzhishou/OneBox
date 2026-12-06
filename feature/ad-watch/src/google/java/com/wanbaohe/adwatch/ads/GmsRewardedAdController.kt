@@ -30,6 +30,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -71,7 +72,7 @@ class GmsRewardedAdController @Inject constructor(
         }
     }
 
-    override fun preload() = onMain {
+    override fun preload(userId: String?) = onMain {
         preloadInternal()
     }
 
@@ -114,6 +115,7 @@ class GmsRewardedAdController @Inject constructor(
 
     override fun show(
         activity: Activity,
+        userId: String?,
         onEarned: () -> Unit,
         onClosed: () -> Unit,
         onError: () -> Unit,
@@ -121,15 +123,23 @@ class GmsRewardedAdController @Inject constructor(
         val ad = rewardedAd
         if (ad == null) {
             onError()
-            preload()
+            preload(userId)
             return@onMain
+        }
+        val uid = userId?.trim().orEmpty()
+        if (uid.isNotEmpty()) {
+            ad.setServerSideVerificationOptions(
+                ServerSideVerificationOptions.Builder()
+                    .setUserId(uid)
+                    .build()
+            )
         }
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 rewardedAd = null
                 _status.value = RewardedAdStatus.IDLE
                 onClosed()
-                preload()
+                preload(userId)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {

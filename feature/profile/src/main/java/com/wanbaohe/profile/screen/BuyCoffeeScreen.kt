@@ -1004,8 +1004,8 @@ private fun copyMemberIdToClipboard(context: Context, memberId: String) {
     clipboard.setPrimaryClip(ClipData.newPlainText("OneBox Member ID", memberId))
 }
 
-private const val DEFAULT_SURVIVE30S_WIN_POINTS = 300
-private const val DEFAULT_AD_WATCH_REWARD_POINTS = 50
+private const val DEFAULT_SURVIVE30S_WIN_POINTS = 100
+private const val DEFAULT_AD_WATCH_REWARD_POINTS = 15
 private const val DEFAULT_BOARD_GAME_WIN_REWARD_POINTS = 100
 
 @Composable

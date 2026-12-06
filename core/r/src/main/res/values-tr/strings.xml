@@ -2308,7 +2308,7 @@
     <string name="media_picker_manage_access">Daha fazla seç</string>
     <string name="pinball_earn_subtitle">Bonus puan kazanmak için 8 seviyenin tamamını geç</string>
     <string name="boardgame_earn_subtitle">Puan kazanmak için standart oyunda yapay zekayı yen</string>
-    <string name="points_reward_boardgame_tag">+%d / galibiyet</string>
+    <string name="points_reward_boardgame_tag">+%d puan</string>
     <string name="profile_item_daily_whisper">Asistan merkezi</string>
     <string name="profile_item_daily_whisper_sub">Görünümler, AI hikâyeleri ve anahtarlar</string>
     <string name="deeplink_not_found">Bu sayfa yok</string>

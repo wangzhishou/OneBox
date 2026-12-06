@@ -63,6 +63,8 @@ import com.shifenmiao.model.pay.wechat.WechatPrepayRequest
 import com.shifenmiao.model.pay.wechat.WechatPrepayResponse
 import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.RewardPoints
+import com.wanbaohe.core.model.points.StartGameSessionRequest
+import com.wanbaohe.core.model.points.StartGameSessionResponse
 import com.shifenmiao.model.remote.FontCatalogEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
 import com.shifenmiao.model.user.CaptchaResponse
@@ -369,6 +371,12 @@ interface ApiService {
     /** 验证码确认邮箱,成功返回完整登录响应(confirmed=true) */
     @POST("user/confirm-email")
     suspend fun confirmEmail(@Body request: ConfirmEmailRequest): Response<Login>
+
+    @GET("user/me")
+    suspend fun getCurrentUser(): Response<Login>
+
+    @POST("game/session/start")
+    suspend fun startGameSession(@Body request: StartGameSessionRequest): Response<StartGameSessionResponse>
 
     @POST("user/consume-points")
     suspend fun consumePoints(@Body consumePoints: ConsumePoints): Response<Login>

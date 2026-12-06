@@ -51,8 +51,8 @@ object AdWatchAds {
     /** 每日观看上限次数 */
     const val DAILY_LIMIT = 10
 
-    /** 远程配置(adWatchRewardPoints)未下发时的默认单次奖励积分 */
-    const val DEFAULT_REWARD_POINTS = 50
+    /** 远程配置(adWatchRewardPoints)未下发时的默认单次奖励积分（与服务端一致） */
+    const val DEFAULT_REWARD_POINTS = 15
 }
 
 /**
@@ -72,18 +72,20 @@ interface RewardedAdController {
     /** 当前渠道是否支持激励广告(仅 google 渠道为 true) */
     val isSupported: Boolean
 
-    /** 预加载一条激励广告; 已有就绪广告或正在加载时不重复请求 */
-    fun preload()
+    /** 预加载一条激励广告; 已有同 userId 的就绪广告或正在加载时不重复请求 */
+    fun preload(userId: String? = null)
 
     /**
      * 展示激励广告。
      *
-     * onEarned: 用户看完广告获得奖励(此时应发放积分);
+     * userId: 当前登录用户 ID, 透传给 AdMob / GroMore 服务端奖励验证 (SSV);
+     * onEarned: 用户看完广告获得奖励;
      * onClosed: 广告关闭(无论是否获得奖励, 内部随后会自动预加载下一条);
      * onError: 广告未就绪或展示失败。
      */
     fun show(
         activity: Activity,
+        userId: String? = null,
         onEarned: () -> Unit,
         onClosed: () -> Unit,
         onError: () -> Unit,

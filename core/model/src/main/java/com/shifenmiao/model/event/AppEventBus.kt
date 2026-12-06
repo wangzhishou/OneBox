@@ -27,6 +27,7 @@ import com.shifenmiao.model.points.RewardPointsEvent
 import com.shifenmiao.model.user.event.BindPhoneEvent
 import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.model.wechat.event.WechatEvent
+import com.wanbaohe.core.model.user.RefreshUserEvent
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
@@ -74,6 +75,10 @@ object AppEventBus {
     private val _rewardPointsEvents = MutableSharedFlow<RewardPointsEvent>(extraBufferCapacity = 4)
     val rewardPointsEvents = _rewardPointsEvents.asSharedFlow()
     fun emit(event: RewardPointsEvent) = _rewardPointsEvents.tryEmit(event)
+
+    private val _refreshUserEvents = MutableSharedFlow<RefreshUserEvent>(extraBufferCapacity = 4)
+    val refreshUserEvents = _refreshUserEvents.asSharedFlow()
+    fun emit(event: RefreshUserEvent) = _refreshUserEvents.tryEmit(event)
     private val _permissionEvents = MutableSharedFlow<RequestPermissionEvent>(extraBufferCapacity = 4)
     val permissionEvents = _permissionEvents.asSharedFlow()
     fun emit(event: RequestPermissionEvent) = _permissionEvents.tryEmit(event)

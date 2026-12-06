@@ -33,6 +33,7 @@ import com.shifenmiao.model.ai.AiModel
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.boardgame.reward.BoardGameRewardType
 import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.xiangqi.application.dto.GameDetail
@@ -154,6 +155,7 @@ class XiangqiGameComponent @AssistedInject constructor(
     private val onlinePlay: OnlinePlayUseCase,
     private val localEngine: LocalXiangqiEngine,
     private val engineWeights: XiangqiEngineWeights,
+    private val gameRewardSession: GameRewardSessionManager,
     aiEngineCatalogManager: AIEngineCatalogManager,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
@@ -314,7 +316,7 @@ class XiangqiGameComponent @AssistedInject constructor(
         lifecycle.doOnStart {
             isVisible = true
             isNavigatingAway = false
-            BoardGameWinRewarder.flushPending()
+            BoardGameWinRewarder.flushPending(gameRewardSession)
             requestAiMove()
         }
         lifecycle.doOnStop {
@@ -589,7 +591,7 @@ class XiangqiGameComponent @AssistedInject constructor(
             awaitPendingMoves()
             val updated = manageGame.updateAiConfig(gameId, side, config)
             if (updated != null && updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
-                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, updated.id)
+                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, updated.id, gameRewardSession)
             }
             xiangqiAiStore.update(xiangqiAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
             uiState = if (side == Side.RED) uiState.copy(redAiConfig = config, isUpdating = false, errorMessage = "")
@@ -1042,8 +1044,22 @@ class XiangqiGameComponent @AssistedInject constructor(
 
     private fun recordDisqualifiedAiIfNeeded(detail: GameDetail) {
         if (detail.mode != GameMode.HUMAN_VS_LLM) return
-        if (!resolveAiSource(detail).isProfessionalEngine()) {
-            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, detail.id)
+        val isPro = resolveAiSource(detail).isProfessionalEngine()
+        if (!isPro) {
+            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.XIANGQI, detail.id, gameRewardSession)
+            return
+        }
+        if (detail.status.isPlayable()) {
+            val isStandard = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null
+            componentScope.launch {
+                BoardGameWinRewarder.ensureSession(
+                    sessionManager = gameRewardSession,
+                    gameType = BoardGameRewardType.XIANGQI,
+                    gameId = detail.id,
+                    isStandardOpening = isStandard,
+                    isProfessionalEngine = true,
+                )
+            }
         }
     }
 
@@ -1052,12 +1068,15 @@ class XiangqiGameComponent @AssistedInject constructor(
         val humanWon = (detail.status == GameStatus.RED_WINS && detail.redPlayerType == PlayerType.HUMAN) ||
             (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN)
         if (!humanWon) return
+        val moveSequence = detail.plies.take(detail.currentPly).joinToString(",") { it.moveUcci }
         BoardGameWinRewarder.onHumanWin(
             gameType = BoardGameRewardType.XIANGQI,
             gameId = detail.id,
             isStandardOpening = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null,
             isProfessionalEngine = resolveAiSource(detail).isProfessionalEngine(),
             plyCount = detail.currentPly,
+            sessionManager = gameRewardSession,
+            moveSequence = moveSequence,
         )
     }
 

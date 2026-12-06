@@ -2308,7 +2308,7 @@
     <string name="media_picker_manage_access">Selecionar mais</string>
     <string name="pinball_earn_subtitle">Conclua os 8 níveis para ganhar pontos bônus</string>
     <string name="boardgame_earn_subtitle">Vença o motor de IA em uma partida padrão para ganhar pontos</string>
-    <string name="points_reward_boardgame_tag">+%d / vit.</string>
+    <string name="points_reward_boardgame_tag">+%d pts</string>
     <string name="profile_item_daily_whisper">Central do assistente</string>
     <string name="profile_item_daily_whisper_sub">Visuais, relatos de IA e interruptores</string>
     <string name="deeplink_not_found">Esta página não existe</string>

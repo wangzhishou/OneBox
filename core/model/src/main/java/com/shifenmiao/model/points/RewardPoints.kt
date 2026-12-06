@@ -29,5 +29,7 @@ class RewardPoints {
     var desc: String = ""
     var source: String = ""
     var bizId: String = ""
+    var proofHash: String = ""
+    var integrityToken: String = ""
 }
 

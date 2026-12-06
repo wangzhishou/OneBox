@@ -2,10 +2,10 @@ package com.wanbaohe.pinball.component
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.tencent.mmkv.MMKV
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
@@ -18,6 +18,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -25,6 +26,7 @@ class PinballComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
     dispatchersHolder: DispatchersHolder,
+    private val gameRewardSession: GameRewardSessionManager,
 ) : BaseComponent(dispatchersHolder, componentContext) {
     val engineController = EngineController(GAME_ID)
 
@@ -43,6 +45,13 @@ class PinballComponent @AssistedInject internal constructor(
 
     init {
         componentContext.lifecycle.doOnDestroy(engineController::close)
+        ensureRewardSession()
+    }
+
+    private fun ensureRewardSession() {
+        componentScope.launch {
+            gameRewardSession.ensureStarted(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
+        }
     }
 
     fun updateSnapshot(snapshot: EngineSnapshot) {
@@ -118,24 +127,44 @@ class PinballComponent @AssistedInject internal constructor(
 
     private fun onFullClearReward(points: Int) {
         if (points > 0) {
-            BaseUtils.rewardPoints(
+            val state = _uiState.value
+            val proofPayload = buildString {
+                append("pinball|")
+                append("score=").append(state.score).append('|')
+                append("totalClears=").append(state.totalLevelClears).append('|')
+                append("fullClears=").append(state.fullClearCount).append('|')
+                append("lives=").append(state.lives).append('|')
+                append("combo=").append(state.combo)
+            }
+            gameRewardSession.claim(
+                source = REWARD_SOURCE,
+                bindingKey = REWARD_SOURCE,
                 points = points,
                 desc = "通关解压弹球全部8关奖励",
-                source = "pinball_game",
-                bizId = "pinball_full_clear_${System.currentTimeMillis()}",
+                proofPayload = proofPayload,
                 showToast = true,
+                onSuccess = {
+                    // 本轮核销完成后为下一轮预签会话
+                    ensureRewardSession()
+                },
             )
         }
         ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
     }
 
-    fun launch() = engineController.dispatch(EngineCommands.GAME_SPECIFIC)
+    fun launch() {
+        ensureRewardSession()
+        engineController.dispatch(EngineCommands.GAME_SPECIFIC)
+    }
 
     fun pause() = engineController.setPaused(true)
 
     fun resume() = engineController.setPaused(false)
 
-    fun restart() = engineController.dispatch(EngineCommands.RESET)
+    fun restart() {
+        ensureRewardSession()
+        engineController.dispatch(EngineCommands.RESET)
+    }
 
     fun selectLevel(level: Int) {
         if (_uiState.value.phase == PinballPhase.Playing) return
@@ -167,6 +196,7 @@ class PinballComponent @AssistedInject internal constructor(
 
     private companion object {
         const val GAME_ID = "pinball"
+        const val REWARD_SOURCE = "pinball_game"
         const val MMKV_ID = "pinball"
         const val KEY_BEST_SCORE = "best_score"
         const val KEY_CLEARED_LEVELS_MASK = "cleared_levels_mask"

@@ -29,6 +29,8 @@ import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.login.state.LoginStateHolder
+import com.shifenmiao.login.state.ProfileRefreshGuard
+import com.shifenmiao.login.state.ProfileUpdateResult
 import com.shifenmiao.model.login.LoginChannelConfig
 import com.shifenmiao.model.login.ErrorState
 import com.shifenmiao.model.login.LoginErrorState
@@ -60,6 +62,7 @@ import com.shifenmiao.model.pay.wechat.WechatPayQueryRequest
 import com.shifenmiao.model.pay.wechat.WechatPayResult
 import com.shifenmiao.model.points.ConsumePointsEvent
 import com.shifenmiao.model.points.RewardPointsEvent
+import com.wanbaohe.core.model.user.RefreshUserEvent
 import com.shifenmiao.model.user.CaptchaResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
@@ -226,6 +229,9 @@ class LoginComponent @AssistedInject internal constructor(
         }
         componentScope.launch {
             AppEventBus.rewardPointsEvents.collect { onRewardPointsEvent(it) }
+        }
+        componentScope.launch {
+            AppEventBus.refreshUserEvents.collect { onRefreshUserEvent(it) }
         }
         componentScope.launch {
             AppEventBus.bindPhoneEvents.collect { onBindPhoneEvent(it) }
@@ -483,6 +489,7 @@ class LoginComponent @AssistedInject internal constructor(
 
 
     fun onConsumePointsEvent(consumePointsEvent: ConsumePointsEvent) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val consumePoints = consumePointsEvent.consumePoints
             val response = NetworkUtils.safeApiCall {
@@ -490,32 +497,75 @@ class LoginComponent @AssistedInject internal constructor(
             }
             response?.let {
                 responseHandle(
-                    response,
-                    consumePointsEvent.onSuccess,
-                    consumePointsEvent.onFailure,
-                    true
+                    response = it,
+                    onSuccess = consumePointsEvent.onSuccess,
+                    onFail = consumePointsEvent.onFailure,
+                    onlyUpdate = true,
+                    updateGuard = guard,
                 )
             }
         }
     }
 
     fun onRewardPointsEvent(event: RewardPointsEvent) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val rewardPoints = event.rewardPoints
+            val response = NetworkUtils.safeApiCall(
+                onError = { errorMsg ->
+                    event.notifyFailure(null, "", errorMsg)
+                }
+            ) {
+                apiService.rewardPoints(rewardPoints)
+            }
+            response?.let { resp ->
+                if (resp.isSuccessful) {
+                    responseHandle(
+                        response = resp,
+                        onSuccess = event.onSuccess,
+                        onFail = { msg -> event.notifyFailure(resp.code(), "", msg) },
+                        onlyUpdate = true,
+                        updateGuard = guard,
+                    )
+                } else {
+                    val errorResult = NetworkUtils.parseErrorResponse(resp)
+                    NetworkUtils.handleErrorResult(
+                        errorResult = errorResult,
+                        onFriendlyErrorTip = { msg ->
+                            event.notifyFailure(resp.code(), errorResult.code, msg)
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    fun onRefreshUserEvent(event: RefreshUserEvent) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
+        if (guard.userId <= 0) {
+            event.onFailure("not_logged_in")
+            return
+        }
+        CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = { errorMsg ->
                     event.onFailure(errorMsg)
                 }
             ) {
-                apiService.rewardPoints(rewardPoints)
+                apiService.getCurrentUser()
             }
-            response?.let {
-                responseHandle(
-                    response,
-                    event.onSuccess,
-                    event.onFailure,
-                    true
-                )
+            response?.let { resp ->
+                val body = resp.body()
+                if (resp.isSuccessful && body != null && body.jwt.isNotEmpty()) {
+                    // 先经全局守卫校验账号/代数/序号再落 TokenStorage, 防止切号或慢响应污染全局登录态
+                    if (loginStateHolder.applyProfileRefresh(body, guard) == ProfileUpdateResult.APPLIED) {
+                        event.onSuccess(body)
+                    } else {
+                        event.onFailure("stale_profile_refresh")
+                    }
+                } else {
+                    NetworkUtils.handleErrorResponse(resp, onFriendlyErrorTip = event.onFailure)
+                }
             }
         }
     }
@@ -563,34 +613,43 @@ class LoginComponent @AssistedInject internal constructor(
         response: Response<Login>,
         onSuccess: (str: Response<Login>) -> Unit = { _ -> },
         onFail: (str: String) -> Unit = { _ -> },
-        onlyUpdate: Boolean = false
+        onlyUpdate: Boolean = false,
+        updateGuard: ProfileRefreshGuard? = null,
     ) {
         if (response.isSuccessful) {
             val loginResponse = response.body()
             if (loginResponse == null) {
                 onFail(AppContext.getContext().getString(R.string.login_response_empty))
                 callbackHolder.invokeFailOnce(response)
-                endLogin()
+                if (!onlyUpdate) endLogin()
                 return
             }
             if (loginResponse.jwt.isNotEmpty()) {
+                if (onlyUpdate) {
+                    // 非登录回包一律经全局守卫校验账号与序号: 绝不借积分/资料回包切号或用旧余额覆盖新余额
+                    val result = updateGuard?.let { loginStateHolder.applyProfileRefresh(loginResponse, it) }
+                        ?: ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED
+                    if (result == ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED) {
+                        return
+                    }
+                    onSuccess(response)
+                    return
+                }
                 updateUserState(loginResponse)
                 callbackHolder.invokeSuccessOnce(response)
                 onSuccess(response)
-                if (!onlyUpdate) {
-                    invokeGooglePushAfterLogin()
-                    endLogin()
-                    detectBindPhone()
-                }
+                invokeGooglePushAfterLogin()
+                endLogin()
+                detectBindPhone()
             } else {
                 NetworkUtils.handleErrorResponse(response, onFail)
                 callbackHolder.invokeFailOnce(response)
-                endLogin()
+                if (!onlyUpdate) endLogin()
             }
         } else {
             NetworkUtils.handleErrorResponse(response, onFail)
             callbackHolder.invokeFailOnce(response)
-            endLogin()
+            if (!onlyUpdate) endLogin()
         }
     }
 
@@ -998,6 +1057,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit,
         onFail: (String) -> Unit
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val lastPoints = loginState.value.points
             val response = NetworkUtils.safeApiCall(
@@ -1031,7 +1091,8 @@ class LoginComponent @AssistedInject internal constructor(
                 onFail = {
                     onFail(it)
                 },
-                onlyUpdate = true
+                onlyUpdate = true,
+                updateGuard = guard,
             )
         }
     }
@@ -1041,6 +1102,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit,
         onFail: (String) -> Unit
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = { errorMsg ->
@@ -1063,7 +1125,8 @@ class LoginComponent @AssistedInject internal constructor(
                 onFail = {
                     onFail(it)
                 },
-                onlyUpdate = true
+                onlyUpdate = true,
+                updateGuard = guard,
             )
         }
     }
@@ -1073,6 +1136,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit,
         onFail: (String) -> Unit
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = { errorMsg ->
@@ -1098,7 +1162,8 @@ class LoginComponent @AssistedInject internal constructor(
                 onFail = {
                     onFail(it)
                 },
-                onlyUpdate = true
+                onlyUpdate = true,
+                updateGuard = guard,
             )
         }
     }
@@ -1111,6 +1176,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit,
         onFail: (String) -> Unit
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = { errorMsg ->
@@ -1136,7 +1202,8 @@ class LoginComponent @AssistedInject internal constructor(
                 onFail = {
                     onFail(it)
                 },
-                onlyUpdate = true
+                onlyUpdate = true,
+                updateGuard = guard,
             )
         }
     }
@@ -1745,6 +1812,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: (str: Response<Login>) -> Unit = { _ -> },
         onFail: (str: String) -> Unit = { _ -> }
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall {
                 apiService.bindPhone(
@@ -1766,7 +1834,9 @@ class LoginComponent @AssistedInject internal constructor(
                     onFail = {
                         onFail(it)
                         bindPhoneEvent.onError(it)
-                    }
+                    },
+                    onlyUpdate = true,
+                    updateGuard = guard,
                 )
             }
         }
@@ -1780,6 +1850,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit = {},
         onFail: (str: String) -> Unit = { _ -> }
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = onFail
@@ -1791,7 +1862,8 @@ class LoginComponent @AssistedInject internal constructor(
                     response = it,
                     onSuccess = { onSuccess() },
                     onFail = onFail,
-                    onlyUpdate = true
+                    onlyUpdate = true,
+                    updateGuard = guard,
                 )
             }
         }
@@ -1838,6 +1910,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit = {},
         onFail: (str: String) -> Unit = { _ -> }
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = onFail
@@ -1854,7 +1927,8 @@ class LoginComponent @AssistedInject internal constructor(
                     response = it,
                     onSuccess = { onSuccess() },
                     onFail = onFail,
-                    onlyUpdate = true
+                    onlyUpdate = true,
+                    updateGuard = guard,
                 )
             }
         }
@@ -1967,6 +2041,7 @@ class LoginComponent @AssistedInject internal constructor(
         onSuccess: () -> Unit = {},
         onFail: (str: String) -> Unit = { _ -> }
     ) {
+        val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val response = NetworkUtils.safeApiCall(
                 onError = onFail
@@ -1978,7 +2053,8 @@ class LoginComponent @AssistedInject internal constructor(
                     response = it,
                     onSuccess = { onSuccess() },
                     onFail = onFail,
-                    onlyUpdate = true
+                    onlyUpdate = true,
+                    updateGuard = guard,
                 )
             }
         }
