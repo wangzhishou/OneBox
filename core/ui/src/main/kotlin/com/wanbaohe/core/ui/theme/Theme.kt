@@ -36,6 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import com.t8rin.dynamic.theme.DynamicTheme
 import com.t8rin.dynamic.theme.rememberDynamicThemeState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
@@ -149,14 +153,103 @@ internal fun modifiedColorScheme(): ColorScheme {
 
     return remember(scheme) {
         derivedStateOf {
+            val isLight = scheme.surface.luminance() > 0.5f
+            val (primaryContainer, onPrimaryContainer) = guardContainerPair(
+                container = scheme.primaryContainer,
+                content = scheme.onPrimaryContainer,
+                isLight = isLight,
+            )
+            val (secondaryContainer, onSecondaryContainer) = guardContainerPair(
+                container = scheme.secondaryContainer,
+                content = scheme.onSecondaryContainer,
+                isLight = isLight,
+            )
+            val (tertiaryContainer, onTertiaryContainer) = guardContainerPair(
+                container = scheme.tertiaryContainer,
+                content = scheme.onTertiaryContainer,
+                isLight = isLight,
+            )
             scheme.copy(
+                primaryContainer = primaryContainer,
+                onPrimaryContainer = onPrimaryContainer,
+                secondaryContainer = secondaryContainer,
+                onSecondaryContainer = onSecondaryContainer,
+                tertiaryContainer = tertiaryContainer,
+                onTertiaryContainer = onTertiaryContainer,
                 errorContainer = scheme.errorContainer.blend(
                     color = scheme.primary,
                     fraction = 0.15f
-                )
+                ),
             )
         }
     }.value
 }
+
+/**
+ * 容器与前景色的全局 HCT 护栏：
+ * - Spec2021 柔和容器基本原样放行；
+ * - Spec2025 / Fidelity / Content 产出的高彩深底（如 Tone 58、C=80）和近纯黑/反白前景色
+ *   被柔和收回同一视觉家族，避免全 App 滑块、开关、按钮、横幅出现荧光块与黑字。
+ */
+private fun guardContainerPair(
+    container: Color,
+    content: Color,
+    isLight: Boolean,
+): Pair<Color, Color> {
+    val containerHct = FloatArray(3)
+    val contentHct = FloatArray(3)
+    ColorUtils.colorToM3HCT(container.toArgb(), containerHct)
+    ColorUtils.colorToM3HCT(content.toArgb(), contentHct)
+
+    val containerChroma = containerHct[1]
+    val safeContainerTone = if (isLight) {
+        containerHct[2].coerceAtLeast(GUARD_LIGHT_CONTAINER_MIN_TONE)
+    } else {
+        containerHct[2].coerceIn(GUARD_DARK_CONTAINER_MIN_TONE, GUARD_DARK_CONTAINER_MAX_TONE)
+    }
+    val safeContainerChroma = containerChroma.coerceAtMost(GUARD_CONTAINER_MAX_CHROMA)
+    val safeContainer = Color(
+        ColorUtils.M3HCTToColor(containerHct[0], safeContainerChroma, safeContainerTone)
+    )
+
+    val isChromatic = containerChroma >= GUARD_ACHROMATIC_CHROMA
+    val contentLostIdentity = isChromatic && (
+        contentHct[1] < GUARD_ACHROMATIC_CHROMA ||
+            (isLight && (contentHct[2] > 60f || contentHct[2] < 15f)) ||
+            (!isLight && contentHct[2] < 50f)
+        )
+    val safeContentHue = if (contentLostIdentity) containerHct[0] else contentHct[0]
+    val safeContentTone = if (isLight) {
+        contentHct[2].coerceIn(GUARD_LIGHT_CONTENT_MIN_TONE, GUARD_LIGHT_CONTENT_MAX_TONE)
+    } else {
+        contentHct[2].coerceIn(GUARD_DARK_CONTENT_MIN_TONE, GUARD_DARK_CONTENT_MAX_TONE)
+    }
+    val safeContentChroma = when {
+        !isChromatic -> contentHct[1].coerceAtMost(GUARD_NEUTRAL_CONTENT_MAX_CHROMA)
+        contentLostIdentity -> if (isLight) GUARD_LIGHT_CONTENT_DEFAULT_CHROMA else GUARD_DARK_CONTENT_DEFAULT_CHROMA
+        else -> contentHct[1].coerceAtMost(
+            if (isLight) GUARD_LIGHT_CONTENT_MAX_CHROMA else GUARD_DARK_CONTENT_MAX_CHROMA
+        )
+    }
+    val safeContent = Color(
+        ColorUtils.M3HCTToColor(safeContentHue, safeContentChroma, safeContentTone)
+    )
+    return safeContainer to safeContent
+}
+
+private const val GUARD_ACHROMATIC_CHROMA = 8f
+private const val GUARD_CONTAINER_MAX_CHROMA = 34f
+private const val GUARD_LIGHT_CONTAINER_MIN_TONE = 82f
+private const val GUARD_DARK_CONTAINER_MIN_TONE = 24f
+private const val GUARD_DARK_CONTAINER_MAX_TONE = 34f
+private const val GUARD_LIGHT_CONTENT_MIN_TONE = 26f
+private const val GUARD_LIGHT_CONTENT_MAX_TONE = 34f
+private const val GUARD_DARK_CONTENT_MIN_TONE = 86f
+private const val GUARD_DARK_CONTENT_MAX_TONE = 94f
+private const val GUARD_LIGHT_CONTENT_MAX_CHROMA = 48f
+private const val GUARD_DARK_CONTENT_MAX_CHROMA = 32f
+private const val GUARD_LIGHT_CONTENT_DEFAULT_CHROMA = 42f
+private const val GUARD_DARK_CONTENT_DEFAULT_CHROMA = 26f
+private const val GUARD_NEUTRAL_CONTENT_MAX_CHROMA = 4f
 
 const val DisabledAlpha = 0.38f

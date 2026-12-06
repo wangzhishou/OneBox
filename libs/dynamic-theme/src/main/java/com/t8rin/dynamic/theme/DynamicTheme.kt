@@ -700,15 +700,28 @@ fun Context.getColorScheme(
             }
         }
 
-        val n1 = colorTuple.surface?.toArgb().let {
-            if (it != null) {
-                TonalPalette.fromInt(it)
-            } else {
-                TonalPalette.fromHueAndChroma(hue, (chroma / 12.0).coerceAtMost(4.0))
-            }
+        // 保留用户所选背景色的色相，但夹紧中性色板色度上限：
+        // 避免高饱和背景色（如锐紫 #A63AE1, C≈80）直接喂给 neutral/neutralVariant 后，
+        // 在 Spec2025 下把 onSurfaceVariant / outline / 开关描边全都拉成荧光高彩；
+        // n1 上限 12 既能保持正文与边框柔和雅致，又能让 surfaceContainerHigh 保留色相特征（C≈11–12）。
+        val surfaceHct = colorTuple.surface?.toArgb()?.let { Hct.fromInt(it) }
+        val n1 = if (surfaceHct != null) {
+            TonalPalette.fromHueAndChroma(
+                surfaceHct.hue,
+                surfaceHct.chroma.coerceAtMost(12.0),
+            )
+        } else {
+            TonalPalette.fromHueAndChroma(hue, (chroma / 12.0).coerceAtMost(4.0))
         }
 
-        val n2 = TonalPalette.fromInt(n1.tone(90))
+        val n2 = if (surfaceHct != null) {
+            TonalPalette.fromHueAndChroma(
+                surfaceHct.hue,
+                surfaceHct.chroma.coerceAtMost(14.0),
+            )
+        } else {
+            TonalPalette.fromInt(n1.tone(90))
+        }
 
         val scheme = when (style) {
             PaletteStyle.TonalSpot -> DynamicScheme(
