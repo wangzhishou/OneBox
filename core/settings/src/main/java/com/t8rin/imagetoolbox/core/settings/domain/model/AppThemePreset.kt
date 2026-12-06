@@ -198,7 +198,7 @@ data class AppThemePreset(
             isGlassmorphismEnabled = true,
             isLiquidGlassEnabled = false,
             isMeshGradientBackgroundEnabled = true,
-            gradientBackgroundStyle = GradientBackgroundStyle.SakuraMist,
+            gradientBackgroundStyle = GradientBackgroundStyle.MorningMist,
             glassBaseAlpha = 0.74f,
             glassBorderAlpha = 0.42f,
             drawContainerShadows = false,
