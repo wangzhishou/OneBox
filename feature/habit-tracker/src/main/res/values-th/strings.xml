@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_title">เช็คอิน</string>
+    <string name="habit_tab_checkin">เช็คอิน</string>
+    <string name="habit_tab_stats">ข้อมูล</string>
+    <string name="habit_add">เพิ่มนิสัย</string>
+    <string name="habit_summary_rate">อัตราการเช็คอิน</string>
+    <string name="habit_summary_done">เช็คอินแล้ว</string>
+    <string name="habit_summary_missed">ยังไม่เช็คอิน</string>
+    <string name="habit_today_section">เช็คอินวันนี้</string>
+    <string name="habit_edit_mode">แก้ไข</string>
+    <string name="habit_edit_done">เสร็จสิ้น</string>
+    <string name="habit_empty_list">ยังไม่มีนิสัย กด + ที่มุมขวาบนเพื่อสร้าง</string>
+    <string name="habit_delete_habit">ลบนิสัย</string>
+    <string-array name="habit_weekdays_short">
+        <item>จ</item>
+        <item>อ</item>
+        <item>พ</item>
+        <item>พฤ</item>
+        <item>ศ</item>
+        <item>ส</item>
+        <item>อา</item>
+    </string-array>
+    <string name="habit_stats_week_trend">แนวโน้มสัปดาห์นี้</string>
+    <string name="habit_stats_distribution">การกระจายการเช็คอิน</string>
+    <string name="habit_stats_rate_trend">แนวโน้มอัตราการเช็คอิน</string>
+    <string name="habit_stats_not_started">ยังไม่เริ่ม</string>
+    <string name="habit_stats_total_habits">นิสัยทั้งหมด</string>
+    <string name="habit_stats_empty">ยังไม่มีข้อมูล</string>
+    <string name="habit_last_7_days">7 วันที่ผ่านมา</string>
+    <string name="habit_last_30_days">30 วันที่ผ่านมา</string>
+    <string name="habit_add_title">เพิ่มนิสัย</string>
+    <string name="habit_edit_title">แก้ไขนิสัย</string>
+    <string name="habit_edit_name_label">ชื่อนิสัย</string>
+    <string name="habit_edit_name_hint">ป้อนชื่อนิสัย</string>
+    <string name="habit_edit_icon_label">เลือกไอคอน</string>
+    <string name="habit_edit_color_label">เลือกสี</string>
+    <string name="habit_edit_color_auto_hint">ใช้สีธีมอัตโนมัติเมื่อไม่ได้เลือก</string>
+    <string name="habit_edit_repeat_label">ความถี่ในการทำซ้ำ</string>
+    <string name="habit_repeat_daily">ทุกวัน</string>
+    <string name="habit_repeat_weekly">ทุกสัปดาห์</string>
+    <string name="habit_repeat_monthly">ทุกเดือน</string>
+    <string name="habit_repeat_custom">กำหนดเอง</string>
+    <string name="habit_repeat_daily_desc">ทำซ้ำทุกวัน</string>
+    <string name="habit_repeat_times_week_label">จำนวนครั้งต่อสัปดาห์</string>
+    <string name="habit_repeat_times_month_label">จำนวนครั้งต่อเดือน</string>
+    <string name="habit_edit_reminder_label">เวลาแจ้งเตือน</string>
+    <string name="habit_edit_reminder_none">ไม่แจ้งเตือน</string>
+    <string name="habit_edit_reminder_subtitle">แจ้งเตือนให้เช็คอินในเวลานี้</string>
+    <string name="habit_edit_reminder_clear">ล้าง</string>
+    <string name="habit_edit_note_label">หมายเหตุ (ไม่บังคับ)</string>
+    <string name="habit_edit_note_hint">เพิ่มหมายเหตุ...</string>
+    <string name="habit_edit_stats_label">สถิติการเช็คอิน</string>
+    <string name="habit_edit_stats_subtitle">เมื่อเปิดใช้งานจะแสดงสถิติอัตราการเช็คอินและจำนวนวันเช็คอินต่อเนื่อง</string>
+    <string name="habit_save">บันทึก</string>
+    <string name="habit_name_required">กรุณาป้อนชื่อนิสัย</string>
+    <string name="habit_saved">บันทึกแล้ว</string>
+    <string name="habit_freq_daily">ทุกวัน</string>
+    <string name="habit_freq_weekly_times">%1$d ครั้ง/สัปดาห์</string>
+    <string name="habit_freq_monthly_times">%1$d ครั้ง/เดือน</string>
+    <string name="habit_preset_drink_water">ดื่มน้ำวันละแปดแก้ว</string>
+    <string name="habit_preset_wake_early">ตื่นเช้า</string>
+    <string name="habit_preset_exercise">ออกกำลังกาย</string>
+    <string name="habit_preset_reading">อ่านหนังสือ</string>
+    <string name="habit_preset_meditation">สมาธิ</string>
+    <string name="habit_preset_no_stay_up">ไม่นอนดึก</string>
+    <string name="habit_notification_channel_name">การแจ้งเตือนนิสัย</string>
+    <string name="habit_notification_channel_desc">การแจ้งเตือนเช็คอินนิสัยประจำวัน</string>
+    <string name="habit_notification_text">ถึงเวลาเช็คอินแล้ว:%1$s</string>
+    <string name="habit_streak_days">เช็คอินต่อเนื่อง %1$d วัน</string>
+    <string name="agent_tool_add_habit_title">เพิ่มนิสัยใหม่</string>
+    <string name="agent_tool_add_habit_summary">สร้างนิสัยใหม่ในการเช็คอินนิสัย</string>
+    <string name="agent_tool_add_habit_description">สร้างนิสัยใหม่ในโมดูลเช็คอินนิสัย รองรับการกำหนดชื่อ ไอคอน ความถี่ในการทำซ้ำ (ทุกวัน / สัปดาห์ละ N ครั้ง / เดือนละ N ครั้ง / กำหนดวันในสัปดาห์เอง) เวลาแจ้งเตือนประจำวันและหมายเหตุ (ไม่บังคับ)</string>
+    <string name="agent_tool_add_habit_param_name">ชื่อนิสัย เช่น \"ดื่มน้ำวันละแปดแก้ว\"</string>
+    <string name="agent_tool_add_habit_param_icon">คีย์ไอคอน ตัวเลือก:waterdrop(ดื่มน้ำ), sunrise(ตื่นเช้า), running(ออกกำลังกาย), book(อ่านหนังสือ), meditation(สมาธิ), moon(เข้านอนเร็ว), toothbrush(แปรงฟัน), pill(กินยา), fruit(ผลไม้), writing(เขียน), piggybank(ออมเงิน), dumbbell(ฟิตเนส)</string>
+    <string name="agent_tool_add_habit_param_repeat_type">ประเภทการทำซ้ำ:daily(ทุกวัน)/ weekly_times(สัปดาห์ละ N ครั้ง)/ monthly_times(เดือนละ N ครั้ง)/ custom_weekdays(กำหนดวันในสัปดาห์เอง)</string>
+    <string name="agent_tool_add_habit_param_repeat_target">จำนวนครั้งต่อสัปดาห์หรือต่อเดือน 1-30 ใช้ได้เฉพาะ weekly_times / monthly_times</string>
+    <string name="agent_tool_add_habit_param_weekdays">กำหนดวันในสัปดาห์เอง อาร์เรย์ 1-7 (1=จันทร์, 7=อาทิตย์) ใช้ได้เฉพาะ custom_weekdays</string>
+    <string name="agent_tool_add_habit_param_remind_time">เวลาแจ้งเตือนประจำวัน HH:mm (รูปแบบ 24 ชั่วโมง) ไม่บังคับ</string>
+    <string name="agent_tool_add_habit_param_note">หมายเหตุ ไม่บังคับ</string>
+    <string name="agent_tool_add_habit_success">สร้างนิสัยแล้ว</string>
+    <string name="agent_tool_add_habit_failed">สร้างนิสัยล้มเหลว:%1$s</string>
+    <string-array name="agent_tool_add_habit_keywords">
+        <item>นิสัย</item>
+        <item>เช็คอิน</item>
+        <item>เพิ่มนิสัยใหม่</item>
+        <item>สร้างนิสัย</item>
+    </string-array>
+    <string-array name="agent_tool_add_habit_examples">
+        <item>ช่วยเพิ่มนิสัยดื่มน้ำวันละแปดแก้วให้หน่อย</item>
+        <item>สร้างนิสัยวิ่งสัปดาห์ละ 3 ครั้ง</item>
+    </string-array>
+    <string name="agent_tool_check_in_habit_title">เช็คอินนิสัย</string>
+    <string name="agent_tool_check_in_habit_summary">เช็คอินหนึ่งวันสำหรับนิสัยที่ระบุ</string>
+    <string name="agent_tool_check_in_habit_description">ทำเครื่องหมายนิสัยหนึ่งว่ามีการเช็คอินในวันที่ระบุ (ค่าเริ่มต้นคือวันนี้) ใช้ habit_id เพื่อระบุให้แม่นยำ หรือใช้ habit_name เพื่อจับคู่แบบคลุมเครือ การเช็คอินซ้ำในวันเดียวกันจะไม่สร้างบันทึกซ้ำ</string>
+    <string name="agent_tool_check_in_habit_param_habit_id">ID นิสัย ใช้ก่อนเมื่อทราบ มิฉะนั้นใช้ habit_name ในการจับคู่</string>
+    <string name="agent_tool_check_in_habit_param_habit_name">ชื่อนิสัย จับคู่แบบคลุมเครือเมื่อไม่ได้ระบุ habit_id</string>
+    <string name="agent_tool_check_in_habit_param_date">วันที่เช็คอิน yyyy-MM-dd ค่าเริ่มต้นคือวันนี้ ต้องไม่ใช่วันในอนาคต</string>
+    <string name="agent_tool_check_in_habit_success">เช็คอินสำเร็จ</string>
+    <string name="agent_tool_check_in_habit_already">นิสัยนี้เช็คอินแล้วในวันนี้</string>
+    <string name="agent_tool_check_in_habit_not_found">ไม่พบนิสัย:%1$s</string>
+    <string name="agent_tool_check_in_habit_failed">เช็คอินล้มเหลว:%1$s</string>
+    <string-array name="agent_tool_check_in_habit_keywords">
+        <item>นิสัย</item>
+        <item>เช็คอิน</item>
+        <item>เสร็จสิ้น</item>
+    </string-array>
+    <string-array name="agent_tool_check_in_habit_examples">
+        <item>ช่วยเช็คอินนิสัยวิ่งของวันนี้ให้หน่อย</item>
+        <item>ทำเครื่องหมายการอ่านของเมื่อวานว่าเสร็จสิ้น</item>
+    </string-array>
+    <string name="agent_tool_query_habits_title">สอบถามนิสัย</string>
+    <string name="agent_tool_query_habits_summary">สอบถามรายการนิสัย สถานะการทำวันนี้ และอัตราการเช็คอินสัปดาห์นี้</string>
+    <string name="agent_tool_query_habits_description">สอบถามรายการนิสัย: สถานะการเช็คอินวันนี้ของแต่ละนิสัย จำนวนวันเช็คอินต่อเนื่องของนิสัยรายวัน และอัตราการเช็คอินโดยรวมของสัปดาห์นี้</string>
+    <string name="agent_tool_query_habits_section_today">วันนี้</string>
+    <string name="agent_tool_query_habits_weekly_rate">อัตราการเช็คอินสัปดาห์นี้</string>
+    <string name="agent_tool_query_habits_empty">ยังไม่ได้สร้างนิสัยใดๆ</string>
+    <string name="agent_tool_query_habits_failed">สอบถามนิสัยล้มเหลว:%1$s</string>
+    <string-array name="agent_tool_query_habits_keywords">
+        <item>นิสัย</item>
+        <item>สถานะการเช็คอิน</item>
+        <item>เช็คอินต่อเนื่อง</item>
+    </string-array>
+    <string-array name="agent_tool_query_habits_examples">
+        <item>วันนี้ยังมีนิสัยใดที่ยังไม่ได้เช็คอิน?</item>
+        <item>ดูอัตราการเช็คอินนิสัยของฉันในสัปดาห์นี้</item>
+    </string-array>
+    <string name="agent_tool_habit_label_date">วันที่</string>
+    <string name="agent_tool_habit_label_repeat">ความถี่</string>
+    <string name="agent_tool_habit_label_reminder">การแจ้งเตือน</string>
+    <string name="agent_tool_habit_label_name">ชื่อ</string>
+    <string name="agent_tool_habit_open_link">เปิดการเช็คอินนิสัย</string>
+    <string name="agent_tool_habit_edit_link">ดูนิสัย</string>
+    <string name="agent_tool_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+</resources>

@@ -1,0 +1,5 @@
+• Nowe języki: hiszpański i portugalski brazylijski
+• Wybór lokalizacji korzysta teraz z autouzupełniania Google Places
+• Swobodnie dostosuj prompty systemowe, bez wymogu VIP
+• Strona internetowa do przesyłania plików jest teraz przetłumaczona na Twój język
+• Poprawki błędów i ulepszenia wydajności

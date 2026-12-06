@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_detect_text_tab">Виявлення тексту</string>
+    <string name="ai_detect_image_tab">Виявлення зображень</string>
+    <string name="ai_detect_text_hint">Вставте або введіть текст для перевірки…</string>
+    <string name="ai_detect_button">Почати перевірку</string>
+    <string name="ai_detect_detecting">Перевірка…</string>
+    <string name="ai_detect_upload_hint">Натисніть, щоб завантажити або вставити зображення…</string>
+    <string name="ai_detect_upload_format">Підтримуються JPG / PNG / WebP, розмір понад 300×300, не більше 10 МБ</string>
+    <string name="ai_detect_change_image">Змінити зображення</string>
+    <string name="ai_detect_probability_label">Ймовірність створення ШІ</string>
+    <string name="ai_detect_verdict_likely_ai">Ймовірно, створено ШІ</string>
+    <string name="ai_detect_verdict_maybe_ai">Можливо, створено ШІ</string>
+    <string name="ai_detect_verdict_likely_human">Ймовірно, створено людиною</string>
+    <string name="ai_detect_recheck">Перевірити знову</string>
+    <string name="ai_detect_view_detail">Докладніше</string>
+    <string name="ai_detect_collapse_detail">Згорнути</string>
+    <string name="ai_detect_segment_human">Людина</string>
+    <string name="ai_detect_segment_ai">ШІ</string>
+    <string name="ai_detect_segment_suspected">Ймовірно, ШІ</string>
+    <string name="ai_detect_labels_ratio_title">Частка міток</string>
+    <string name="ai_detect_image_confidence_detail">Впевненість моделі в тому, що зображення створене ШІ, становить %1$d%%. Чим вище значення, тим більша ймовірність створення ШІ.</string>
+    <string name="ai_detect_history">Історія перевірок</string>
+    <string name="ai_detect_history_empty">Записів перевірок немає</string>
+    <string name="ai_detect_clear_all">Очистити</string>
+    <string name="ai_detect_clear_confirm">Очистити всю історію перевірок?</string>
+    <string name="ai_detect_confirm">Підтвердити</string>
+    <string name="ai_detect_cancel">Скасувати</string>
+    <string name="ai_detect_delete">Видалити</string>
+    <string name="ai_detect_type_text">Текст</string>
+    <string name="ai_detect_type_image">Зображення</string>
+    <string name="ai_detect_detail_title">Деталі перевірки</string>
+    <string name="ai_detect_error_image_too_large">Розмір зображення не може перевищувати 10 МБ</string>
+    <string name="ai_detect_error_image_too_small">Розмір зображення має бути більшим за 300×300</string>
+    <string name="ai_detect_error_image_unreadable">Не вдалося прочитати це зображення</string>
+    <string name="ai_detect_error_network">Не вдалося виконати перевірку, спробуйте пізніше</string>
+    <string name="agent_tool_detect_ai_text_title">Виявлення AI-тексту</string>
+    <string name="agent_tool_detect_ai_text_summary">Перевіряє, чи текст схожий на згенерований AI, повертає частку ймовірного AI, висновок і позначки сегментів</string>
+    <string name="agent_tool_detect_ai_text_param_text">Простий текст для перевірки</string>
+    <string name="agent_tool_detect_ai_text_error_args">Помилка параметра: text має бути непорожнім рядком</string>
+    <string name="agent_tool_detect_ai_image_title">Виявлення AI-зображень</string>
+    <string name="agent_tool_detect_ai_image_summary">Перевіряє, чи зображення схоже на згенероване AI, повертає впевненість AI-генерації та висновок</string>
+    <string name="agent_tool_detect_ai_image_param_image_uri">URI зображення для перевірки, підтримує content:// і file://, можна отримати з вкладень діалогу або результатів інструмента browse_files</string>
+    <string name="agent_tool_detect_ai_image_error_args">Помилка параметра: image_uri має бути непорожнім рядком</string>
+</resources>

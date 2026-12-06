@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_empty">Brak wiadomości</string>
+    <string name="notification_mark_all_read">Wszystko przeczytane</string>
+    <string name="notification_login_hint">Zaloguj się, aby zobaczyć odpowiedzi na komentarze, odpowiedzi na opinie i powiadomienia systemowe</string>
+    <string name="notification_load_failed">Nie udało się wczytać wiadomości</string>
+    <string name="notification_retry">Ponów</string>
+    <string name="notification_type_comment_reply">Odpowiedź na komentarz</string>
+    <string name="notification_type_system">Powiadomienie systemowe</string>
+    <string name="notification_type_feedback_reply">Odpowiedź na opinię</string>
+    <string name="notification_section_my_comments">Mój komentarz</string>
+    <string name="notification_section_replies">Odpowiedź użytkownika</string>
+    <string name="notification_you_commented">Skomentowałeś w „%1$s”:</string>
+    <string name="notification_you_commented_fallback">W komentarzu napisałeś:</string>
+    <string name="notification_replied_to_you">%1$s odpowiedział na Twój komentarz:</string>
+    <string name="notification_from_source">Od: %1$s</string>
+    <string name="notification_replier_anonymous">Użytkownik</string>
+    <string name="notification_section_messages">Powiadomienie</string>
+</resources>

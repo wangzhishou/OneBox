@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swap_images">สลับรูปภาพ</string>
+    <string name="rotate_images">หมุนรูปภาพ</string>
+    <string name="toggle_image_labels">สลับแท็บรูปภาพ</string>
+    <string name="compare_start_title">เปรียบเทียบสองรูปภาพ</string>
+    <string name="compare_start_subtitle">เลือกภาพ A และภาพ B แยกกัน หรือเลือกทั้งสองภาพพร้อมกันเพื่อเข้าสู่การเปรียบเทียบโดยตรง</string>
+    <string name="compare_slot_a">ภาพ A (อ้างอิง)</string>
+    <string name="compare_slot_b">ภาพ B (เปรียบเทียบ)</string>
+    <string name="compare_slot_hint">แตะเพื่อเลือก</string>
+    <string name="compare_pick_pair">เลือกสองภาพพร้อมกัน</string>
+    <string name="compare_replace_a">เปลี่ยนภาพ A</string>
+    <string name="compare_replace_b">เปลี่ยนภาพ B</string>
+    <string name="compare_auto_align">จัดแนวอัตโนมัติ</string>
+    <string name="compare_aligning">กำลังจัดแนว…</string>
+    <string name="compare_aligned">จัดแนวอัตโนมัติแล้ว</string>
+    <string name="compare_align_failed">จุดอ้างอิงไม่เพียงพอ ไม่สามารถจัดแนวได้</string>
+    <string name="compare_param_position">ตำแหน่งแบ่ง %1$d%%</string>
+    <string name="compare_param_opacity">ความโปร่งใส %1$d%%</string>
+    <string name="compare_param_sensitivity">ความไวต่อความแตกต่าง %1$d</string>
+    <string name="compare_tap_hint">แตะหน้าจอเพื่อสลับภาพ A / ภาพ B</string>
+    <string name="compare_mode_slide">ม้วน</string>
+    <string name="compare_mode_side_by_side">เคียงข้าง</string>
+    <string name="compare_mode_tap">กะพริบ</string>
+    <string name="compare_mode_transparency">ซ้อนทับ</string>
+    <string name="compare_mode_diff">หาจุดต่าง</string>
+    <string name="compare_immersive">เต็มหน้าจอ</string>
+</resources>

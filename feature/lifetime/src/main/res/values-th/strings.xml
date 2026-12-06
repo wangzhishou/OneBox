@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_title">นาฬิกาทรายแห่งเวลา</string>
+    <string name="lifetime_loading">กำลังคำนวณเวลาของคุณ…</string>
+    <string name="lifetime_unit_years">ปี</string>
+    <string name="lifetime_unit_months">เดือน</string>
+    <string name="lifetime_unit_days">วัน</string>
+    <string name="lifetime_unit_hours">ชั่วโมง</string>
+    <string name="lifetime_unit_minutes">นาที</string>
+    <string name="lifetime_unit_seconds">วินาที</string>
+    <string name="lifetime_time_card_label">ชีวิตที่ผ่านมา</string>
+    <string name="lifetime_remaining_time_label">ชีวิตที่เหลืออยู่</string>
+    <string name="lifetime_life_journey">การเดินทางของชีวิต</string>
+    <string name="lifetime_progress_label">ความคืบหน้า</string>
+    <string name="lifetime_remaining_estimate">คาดว่าอีก %1$d ปี</string>
+    <string name="lifetime_milestone_section">วันครบรอบ</string>
+    <string name="lifetime_countdown_section">วันนับถอยหลัง</string>
+    <string name="lifetime_frequency_section">ความถี่ของเวลา</string>
+    <string name="lifetime_add">เพิ่ม</string>
+    <string name="lifetime_add_event">เพิ่มความถี่ของเวลา</string>
+    <string name="lifetime_edit_event">แก้ไขความถี่ของเวลา</string>
+    <string name="lifetime_add_milestone">เพิ่มวันครบรอบ</string>
+    <string name="lifetime_edit_milestone">แก้ไขวันครบรอบ</string>
+    <string name="lifetime_event_name_label">ชื่อเหตุการณ์</string>
+    <string name="lifetime_milestone_name_hint">ชื่อวันครบรอบ</string>
+    <string name="lifetime_event_name_placeholder">รับประทานอาหาร</string>
+    <string name="lifetime_choose_icon">เลือกไอคอน</string>
+    <string name="lifetime_frequency_label">ความถี่</string>
+    <string name="lifetime_unit_label">หน่วย</string>
+    <string name="lifetime_times_per_period">จำนวนครั้งต่อรอบ</string>
+    <string name="lifetime_add_to_timeline">บันทึกความถี่ของเวลา</string>
+    <string name="lifetime_default_times_per_period">1</string>
+    <string name="lifetime_validation_event_name_required">กรุณากรอกชื่อเหตุการณ์</string>
+    <string name="lifetime_validation_times_per_period_required">กรุณากรอกจำนวนครั้งที่มากกว่า 0</string>
+    <string name="lifetime_validation_milestone_name_required">กรุณากรอกชื่อวันครบรอบ</string>
+    <string name="lifetime_validation_milestone_target_date_required">กรุณาเลือกวันที่เป้าหมาย</string>
+    <string name="lifetime_select_birthday">เลือกวันเกิด</string>
+    <string name="lifetime_confirm">ยืนยัน</string>
+    <string name="lifetime_cancel">ยกเลิก</string>
+    <string name="lifetime_settings">ตั้งจุดเริ่มต้น</string>
+    <string name="lifetime_birth_date">วันเกิด</string>
+    <string name="lifetime_target_age">ความยาวชีวิตที่คาดหวัง</string>
+    <string name="lifetime_target_age_description">ความยาวชีวิตที่คุณคาดหวังจะกำหนดช่วงการแสดงผลของ \"นาฬิกาทรายแห่งเวลา\" ซึ่งแสดงถึงวิสัยทัศน์ส่วนตัวของคุณต่อชีวิตที่สมบูรณ์</string>
+    <string name="lifetime_tap_to_change">แตะเพื่อแก้ไข</string>
+    <string name="lifetime_update_settings">เข้าสู่นาฬิกาทรายแห่งเวลา</string>
+    <string name="lifetime_hide_progress">ซ่อนความคืบหน้าชีวิต</string>
+    <string name="lifetime_welcome_title">นาฬิกาทรายแห่งเวลา</string>
+    <string name="lifetime_welcome_subtitle">เวลาไม่เคยรอใคร แต่คุณจดจำมันได้</string>
+    <string name="lifetime_welcome_start">เริ่ม</string>
+    <string name="lifetime_demo_hint">ข้อมูลตัวอย่าง — แตะเพื่อตั้งวันเกิดจริงของคุณ</string>
+    <string name="lifetime_demo_action">ไปตั้งค่า</string>
+    <string name="lifetime_empty_events_title">ยังไม่มีความถี่ของเวลา</string>
+    <string name="lifetime_empty_events_subtitle">เพิ่มสิ่งที่คุณใส่ใจ เช่น กินข้าว อ่านหนังสือ ท่องเที่ยว…</string>
+    <string name="lifetime_empty_milestones_title">ยังไม่มีวันครบรอบ</string>
+    <string name="lifetime_empty_milestones_subtitle">เรียนจบ 1000 วัน วันเกิด 30 ปี… บันทึกช่วงเวลาสำคัญของคุณ</string>
+    <string name="lifetime_empty_countdown_title">ยังไม่มีวันนับถอยหลัง</string>
+    <string name="lifetime_empty_countdown_subtitle">ระบบได้เพิ่มวันหยุดใน 3 เดือนข้างหน้าให้อัตโนมัติแล้ว เพิ่มวันสำคัญของคุณเอง</string>
+    <string name="lifetime_recommend_events_title">แนะนำความถี่ของเวลาต่อไปนี้ให้คุณ</string>
+    <string name="lifetime_event_date">วันที่ของเหตุการณ์</string>
+    <string name="lifetime_select_date">เลือกวันที่</string>
+    <string name="lifetime_event_picker_title">เลือกความถี่ของเวลา</string>
+    <string name="lifetime_event_picker_add">เพิ่ม</string>
+    <string name="lifetime_event_picker_recommended">แนะนำ</string>
+    <string name="lifetime_event_picker_preset">เหตุการณ์ที่ตั้งไว้ล่วงหน้า</string>
+    <string name="lifetime_event_picker_custom">ความถี่ของเวลาของฉัน</string>
+    <string name="lifetime_event_added">เพิ่มแล้ว</string>
+    <string name="lifetime_event_saved">เพิ่มความถี่ของเวลาแล้ว</string>
+    <string name="lifetime_event_updated">อัปเดตความถี่ของเวลาแล้ว</string>
+    <string name="lifetime_event_deleted">ลบความถี่ของเวลาแล้ว</string>
+    <string name="lifetime_frequency_one_time">ครั้งเดียว</string>
+    <string name="lifetime_frequency_daily">ทุกวัน</string>
+    <string name="lifetime_frequency_weekly">ทุกสัปดาห์</string>
+    <string name="lifetime_frequency_monthly">ทุกเดือน</string>
+    <string name="lifetime_frequency_yearly">ทุกปี</string>
+    <string name="lifetime_card_flip_hint">แตะเพื่อพลิก</string>
+    <string name="lifetime_completed_label">เสร็จสิ้น</string>
+    <string name="lifetime_remaining_label">รอดำเนินการ</string>
+    <string name="lifetime_milestone_target_date">วันที่เป้าหมาย</string>
+    <string name="lifetime_milestone_target_days">จำนวนวันเป้าหมาย</string>
+    <string name="lifetime_milestone_start_date">วันที่เริ่มต้น</string>
+    <string name="lifetime_milestone_note">หมายเหตุ</string>
+    <string name="lifetime_action_frequency_events">เหตุการณ์ตามความถี่</string>
+    <string name="lifetime_action_milestones">วันครบรอบ</string>
+    <string name="lifetime_action_countdown">วันนับถอยหลัง</string>
+    <string name="lifetime_milestone_days_until">อีก %1$d วัน</string>
+    <string name="lifetime_milestone_days_today">คือวันนี้</string>
+    <string name="lifetime_milestone_days_past">ผ่านไปแล้ว %1$d วัน</string>
+    <string name="lifetime_delete_confirm_title">ยืนยันการลบ</string>
+    <string name="lifetime_delete_confirm_message">เมื่อลบแล้วจะไม่สามารถกู้คืนได้ ยืนยันที่จะลบวันครบรอบนี้หรือไม่?</string>
+    <string name="lifetime_delete">ลบ</string>
+    <string name="lifetime_note_placeholder">บันทึกความหมายของวันครบรอบนี้สำหรับคุณ…</string>
+    <string name="lifetime_milestone_name_placeholder">ครบ 1000 วันสำเร็จการศึกษา</string>
+    <string name="lifetime_milestone_note_placeholder">ไม่บังคับ บันทึกความหมายของวันครบรอบนี้…</string>
+    <string name="lifetime_note_edit">แก้ไขบันทึก</string>
+    <string name="lifetime_note_delete">ลบบันทึก</string>
+    <string name="lifetime_note_add">เพิ่มบันทึก</string>
+    <string name="lifetime_note_dialog_title">บันทึก</string>
+    <string name="lifetime_note_save">บันทึก</string>
+    <string name="lifetime_note_empty">ยังไม่มีบันทึก</string>
+    <string name="lifetime_insight_current_title">แรงบันดาลใจวันนี้</string>
+    <string name="lifetime_insight_refresh">เปลี่ยนรายการ</string>
+    <string name="lifetime_insight_loading">AI กำลังคิด…</string>
+    <string name="lifetime_insight_empty">ยังไม่มีแรงบันดาลใจ แตะ「เปลี่ยนรายการ」เพื่อสร้าง</string>
+    <string name="lifetime_insight_history_title">แรงบันดาลใจย้อนหลัง</string>
+    <string name="lifetime_insight_history_empty">ยังไม่มีประวัติ</string>
+    <string name="lifetime_add_countdown">เพิ่มวันนับถอยหลัง</string>
+    <string name="lifetime_edit_countdown">แก้ไขวันนับถอยหลัง</string>
+    <string name="lifetime_countdown_detail_title">รายละเอียดวันนับถอยหลัง</string>
+    <string name="lifetime_countdown_name_label">ชื่อวันนับถอยหลัง</string>
+    <string name="lifetime_countdown_name_placeholder">วันเงินเดือนออก วันโบนัส วันครบรอบ…</string>
+    <string name="lifetime_countdown_target_date">วันที่เป้าหมาย</string>
+    <string name="lifetime_countdown_lunar_target">คำนวณตามปฏิทินจันทรคติ (วนซ้ำอัตโนมัติทุกปี)</string>
+    <string name="lifetime_countdown_lunar_target_help">เหมาะสำหรับวันเกิดตามปฏิทินจันทรคติ เทศกาลประเพณี และกรณีที่วนซ้ำทุกปี</string>
+    <string name="lifetime_countdown_note_placeholder">ไม่บังคับ บันทึกความหมายของวันนับถอยหลังนี้…</string>
+    <string name="lifetime_countdown_holiday_badge">เทศกาล</string>
+    <string name="lifetime_countdown_holiday_hint">วันนับถอยหลังนี้ระบบเพิ่มให้อัตโนมัติตามปฏิทินจันทรคติ/สุริยคติ และมีผลทุกปี สามารถลบแล้วเพิ่มเองได้</string>
+    <string name="lifetime_event_picker_delete">ลบ</string>
+    <string name="lifetime_date_ymd">%1$d ปี %2$d เดือน %3$d วัน</string>
+    <string name="lifetime_lunar_date">จันทรคติ %1$s年 %2$s%3$s</string>
+    <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
+    <string name="lifetime_status_today">วันนี้</string>
+    <string name="lifetime_unit_days_until">วันข้างหน้า</string>
+    <string name="lifetime_unit_days_past">วันที่แล้ว</string>
+    <string name="lifetime_unit_months_until"> เดือน</string>
+    <string name="lifetime_unit_months_past"> เดือนที่แล้ว</string>
+    <string name="lifetime_unit_years_until"> ปี</string>
+    <string name="lifetime_unit_years_past"> ปีที่แล้ว</string>
+    <string name="lifetime_status_tomorrow">พรุ่งนี้</string>
+    <string name="lifetime_status_day_after_tomorrow">มะรืนนี้</string>
+    <string name="lifetime_status_days_until">อีก %1$d วัน</string>
+    <string name="lifetime_status_days_past">ผ่านมา %1$d วัน</string>
+    <string name="lifetime_status_months_until">อีก %1$d เดือน</string>
+    <string name="lifetime_status_months_past">ผ่านมา %1$d เดือน</string>
+    <string name="lifetime_status_years_until">อีก %1$d ปี</string>
+    <string name="lifetime_status_years_past">ผ่านมา %1$d ปี</string>
+    <string name="lifetime_preset_name_spring_festival">ตรุษจีน</string>
+    <string name="lifetime_preset_name_lantern_festival">เทศกาลโคมไฟ</string>
+    <string name="lifetime_preset_name_longtaitou">เทศกาลมังกรเงยหน้า</string>
+    <string name="lifetime_preset_name_shangsi">เทศกาลซางซื่อ</string>
+    <string name="lifetime_preset_name_dragon_boat">เทศกาลตวนอู่</string>
+    <string name="lifetime_preset_name_qixi">เทศกาลชีซี</string>
+    <string name="lifetime_preset_name_zhongyuan">เทศกาลจงหยวน</string>
+    <string name="lifetime_preset_name_mid_autumn">เทศกาลไหว้พระจันทร์</string>
+    <string name="lifetime_preset_name_double_ninth">เทศกาลฉงหยาง</string>
+    <string name="lifetime_preset_name_hanyi">เทศกาลฮั่นอี</string>
+    <string name="lifetime_preset_name_xiayuan">เทศกาลเซี่ยหยวน</string>
+    <string name="lifetime_preset_name_laba">เทศกาลล่าปา</string>
+    <string name="lifetime_preset_name_little_new_year">เสี่ยวเหนียน</string>
+    <string name="lifetime_preset_name_chinese_new_years_eve">วันส่งท้ายปีเก่า</string>
+    <string name="lifetime_preset_name_new_years_day">วันขึ้นปีใหม่</string>
+    <string name="lifetime_preset_name_valentines">วันวาเลนไทน์</string>
+    <string name="lifetime_preset_name_womens_day">วันสตรี</string>
+    <string name="lifetime_preset_name_arbor_day">วันปลูกต้นไม้</string>
+    <string name="lifetime_preset_name_consumer_rights_day">วันคุ้มครองผู้บริโภค</string>
+    <string name="lifetime_preset_name_april_fools">วันเมษาโกหก</string>
+    <string name="lifetime_preset_name_earth_day">วันคุ้มครองโลก</string>
+    <string name="lifetime_preset_name_labor_day">วันแรงงาน</string>
+    <string name="lifetime_preset_name_youth_day">วันเยาวชน</string>
+    <string name="lifetime_preset_name_nurses_day">วันพยาบาล</string>
+    <string name="lifetime_preset_name_childrens_day">วันเด็ก</string>
+    <string name="lifetime_preset_name_environment_day">วันสิ่งแวดล้อม</string>
+    <string name="lifetime_preset_name_party_founding_day">วันก่อตั้งพรรค</string>
+    <string name="lifetime_preset_name_army_day">วันกองทัพ</string>
+    <string name="lifetime_preset_name_victory_day">ชัยชนะสงครามต่อต้านญี่ปุ่น</string>
+    <string name="lifetime_preset_name_teachers_day">วันครู</string>
+    <string name="lifetime_preset_name_national_day">วันชาติ</string>
+    <string name="lifetime_preset_name_singles_day">วันคนโสด</string>
+    <string name="lifetime_preset_name_national_memorial_day">วันรำลึกแห่งชาติ</string>
+    <string name="lifetime_preset_name_christmas_eve">คริสต์มาสอีฟ</string>
+    <string name="lifetime_preset_name_christmas">คริสต์มาส</string>
+    <string name="lifetime_preset_name_halloween">ฮาโลวีน</string>
+    <string name="lifetime_preset_name_thanksgiving">วันขอบคุณพระเจ้า</string>
+    <string name="lifetime_preset_name_black_friday">แบล็กฟรายเดย์</string>
+    <string name="lifetime_preset_name_mothers_day">วันแม่</string>
+    <string name="lifetime_preset_name_fathers_day">วันพ่อ</string>
+    <string name="lifetime_preset_name_new_years_eve">คืนส่งท้ายปี</string>
+    <string name="lifetime_preset_name_eating">กินข้าว</string>
+    <string name="lifetime_preset_name_sleeping">นอนหลับ</string>
+    <string name="lifetime_preset_name_journaling">เขียนไดอารี่</string>
+    <string name="lifetime_preset_name_exercise">ออกกำลังกาย</string>
+    <string name="lifetime_preset_name_reading">อ่านหนังสือ</string>
+    <string name="lifetime_preset_name_movies">ดูหนัง</string>
+    <string name="lifetime_preset_name_travel">ท่องเที่ยว</string>
+    <string name="lifetime_event_unit_times">ครั้ง</string>
+    <string name="lifetime_event_unit_meals">มื้อ</string>
+    <string name="lifetime_event_unit_entries">บท</string>
+    <string name="lifetime_event_unit_books">เล่ม</string>
+    <string name="lifetime_event_unit_movies">ภาค</string>
+    <string name="lifetime_event_unit_episodes">ตอน</string>
+    <string name="lifetime_event_unit_km">กิโลเมตร</string>
+    <string name="lifetime_event_unit_meters">เมตร</string>
+    <string name="lifetime_event_unit_steps">ก้าว</string>
+    <string name="lifetime_event_unit_minutes">นาที</string>
+    <string name="lifetime_event_unit_hours">ชั่วโมง</string>
+    <string name="lifetime_event_unit_items">ชิ้น</string>
+    <string name="lifetime_event_unit_cups">แก้ว</string>
+    <string name="lifetime_event_unit_bottles">ขวด</string>
+    <string name="lifetime_event_unit_packs">ซอง</string>
+    <string name="lifetime_event_unit_boxes">กล่อง</string>
+    <string name="agent_tool_lifetime_unknown_error">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="agent_tool_lifetime_open_link">เปิดไทม์ไลน์ชีวิต</string>
+    <string name="agent_tool_lifetime_invalid_date">รูปแบบวันที่ \"%1$s\" ไม่ถูกต้อง โปรดใช้ yyyy-MM-dd เช่น 2026-12-31</string>
+    <string name="agent_tool_lifetime_invalid_type">ประเภท \"%1$s\" ไม่ถูกต้อง โปรดใช้ countdown หรือ milestone</string>
+    <string name="agent_tool_lifetime_label_target_date">วันที่เป้าหมาย</string>
+    <string name="agent_tool_lifetime_label_note">หมายเหตุ</string>
+    <string name="agent_tool_lifetime_section_countdown">นับถอยหลัง</string>
+    <string name="agent_tool_lifetime_section_milestone">หมุดหมายชีวิต</string>
+    <string name="agent_tool_lifetime_days_left">เหลืออีก %1$d วัน</string>
+    <string name="agent_tool_lifetime_days_ago">ผ่านไปแล้ว %1$d วัน</string>
+    <string name="agent_tool_lifetime_today">วันนี้แล้ว</string>
+    <string name="agent_tool_lifetime_reached">สำเร็จแล้ว</string>
+    <string name="agent_tool_lifetime_date_unknown">รอกำหนดวันที่</string>
+    <string name="agent_tool_add_countdown_event_title">สร้างการนับถอยหลังใหม่</string>
+    <string name="agent_tool_add_countdown_event_summary">สร้างวันนับถอยหลังพร้อมชื่อและวันที่เป้าหมาย</string>
+    <string name="agent_tool_add_countdown_event_description">สร้างวันนับถอยหลังในไทม์ไลน์ชีวิต ต้องระบุ name และ target_date; วันที่เป้าหมายเป็นวันที่แบบเกรกอเรียนครั้งเดียว (yyyy-MM-dd) ไม่รองรับการทำซ้ำหรือวันนับถอยหลังแบบจันทรคติ note ไม่บังคับ</string>
+    <string name="agent_tool_add_countdown_event_param_name">ชื่อวันนับถอยหลัง จำเป็น เช่น \"สอบเข้ามหาวิทยาลัย\"</string>
+    <string name="agent_tool_add_countdown_event_param_target_date">วันที่เป้าหมาย yyyy-MM-dd เช่น 2026-12-31</string>
+    <string name="agent_tool_add_countdown_event_param_note">หมายเหตุวันนับถอยหลัง ไม่บังคับ</string>
+    <string name="agent_tool_add_countdown_event_name_required">พารามิเตอร์ name จำเป็นและต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_add_countdown_event_failed">สร้างวันนับถอยหลังล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_add_countdown_event_keywords">
+        <item>countdown</item>
+        <item>days matter</item>
+        <item>anniversary</item>
+        <item>วันนับถอยหลัง</item>
+        <item>นับถอยหลัง</item>
+        <item>วันครบรอบ</item>
+    </string-array>
+    <string-array name="agent_tool_add_countdown_event_examples">
+        <item>Add a countdown: New Year 2027-01-01</item>
+        <item>帮我建一个倒数日:高考 2027-06-07</item>
+        <item>添加倒数日 结婚纪念日 2026-10-01</item>
+    </string-array>
+    <string name="agent_tool_add_life_milestone_title">สร้างหมุดหมายชีวิตใหม่</string>
+    <string name="agent_tool_add_life_milestone_summary">บันทึกหมุดหมายชีวิตพร้อมชื่อและวันที่เป้าหมาย</string>
+    <string name="agent_tool_add_life_milestone_description">สร้างหมุดหมายส่วนตัว (เช่น วันเป้าหมาย วันครบรอบ) ในไทม์ไลน์ชีวิต ต้องระบุ name และ target_date (yyyy-MM-dd); note ไม่บังคับ</string>
+    <string name="agent_tool_add_life_milestone_param_name">ชื่อหมุดหมาย จำเป็น เช่น \"มาราธอนครั้งแรก\"</string>
+    <string name="agent_tool_add_life_milestone_param_target_date">วันที่เป้าหมาย yyyy-MM-dd เช่น 2027-05-01</string>
+    <string name="agent_tool_add_life_milestone_param_note">หมายเหตุหมุดหมาย ไม่บังคับ</string>
+    <string name="agent_tool_add_life_milestone_name_required">พารามิเตอร์ name จำเป็นและต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_add_life_milestone_failed">สร้างหมุดหมายชีวิตล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_add_life_milestone_keywords">
+        <item>milestone</item>
+        <item>goal</item>
+        <item>life event</item>
+        <item>หมุดหมาย</item>
+        <item>เหตุการณ์ชีวิต</item>
+        <item>เป้าหมาย</item>
+    </string-array>
+    <string-array name="agent_tool_add_life_milestone_examples">
+        <item>บันทึกเหตุการณ์สำคัญ: วิ่งมาราธอนครั้งแรก 2026-11-15</item>
+        <item>บันทึกเหตุการณ์สำคัญ: วิ่งมาราธอนครั้งแรก 2026-11-15</item>
+        <item>เพิ่มเหตุการณ์สำคัญในชีวิต ซื้อบ้าน 2027-05-01</item>
+    </string-array>
+    <string name="agent_tool_query_life_events_title">ค้นหาเหตุการณ์ในชีวิต</string>
+    <string name="agent_tool_query_life_events_summary">แสดงรายการนับถอยหลังและเหตุการณ์สำคัญในชีวิต พร้อมจำนวนวันที่เหลือ</string>
+    <string name="agent_tool_query_life_events_description">ค้นหาการนับถอยหลังและเหตุการณ์สำคัญส่วนตัวในไทม์ไลน์ชีวิต type กรองผลลัพธ์: countdown, milestone หรือ all (ค่าเริ่มต้น) limit จำกัดจำนวนรายการต่อประเภท (ค่าเริ่มต้น 20 สูงสุด 50) แต่ละรายการประกอบด้วย id (ส่งให้ delete_lifetime_entry ได้) ชื่อ วันที่เป้าหมาย และจำนวนวันที่เหลือ</string>
+    <string name="agent_tool_query_life_events_param_type">กรองตามประเภท: countdown, milestone หรือ all (ค่าเริ่มต้น)</string>
+    <string name="agent_tool_query_life_events_param_limit">จำนวนรายการสูงสุดต่อประเภท 1-50 ค่าเริ่มต้น 20</string>
+    <string name="agent_tool_query_life_events_empty">ยังไม่มีรายการ</string>
+    <string name="agent_tool_query_life_events_failed">ค้นหาเหตุการณ์ในชีวิตล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_query_life_events_keywords">
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>query</item>
+        <item>นับถอยหลัง</item>
+        <item>เหตุการณ์สำคัญ</item>
+        <item>เหลืออีกกี่วัน</item>
+    </string-array>
+    <string-array name="agent_tool_query_life_events_examples">
+        <item>ฉันมีการนับถอยหลังอะไรบ้าง?</item>
+        <item>ฉันมีการนับถอยหลังอะไรบ้าง?</item>
+        <item>แสดงเหตุการณ์สำคัญในชีวิตทั้งหมด</item>
+        <item>เหลืออีกกี่วันถึงการนับถอยหลังครั้งถัดไป</item>
+    </string-array>
+    <string name="agent_tool_delete_lifetime_entry_title">ลบเหตุการณ์ในชีวิต</string>
+    <string name="agent_tool_delete_lifetime_entry_summary">ลบการนับถอยหลังหรือเหตุการณ์สำคัญในชีวิตตาม id</string>
+    <string name="agent_tool_delete_lifetime_entry_description">ลบการนับถอยหลังหรือเหตุการณ์สำคัญส่วนตัวในไทม์ไลน์ชีวิต type (countdown หรือ milestone) และ id จำเป็นต้องระบุ; id มาจากผลลัพธ์ของ query_life_events การลบไม่สามารถย้อนกลับได้</string>
+    <string name="agent_tool_delete_lifetime_entry_param_type">ประเภท: countdown หรือ milestone</string>
+    <string name="agent_tool_delete_lifetime_entry_param_id">id ของรายการ มาจากผลลัพธ์ของ query_life_events</string>
+    <string name="agent_tool_delete_lifetime_entry_id_required">พารามิเตอร์ id จำเป็นต้องระบุและต้องเป็นตัวเลข</string>
+    <string name="agent_tool_delete_lifetime_entry_not_found">ไม่พบรายการที่มี id %1$d</string>
+    <string name="agent_tool_delete_lifetime_entry_deleted">ลบ \"%1$s\" แล้ว</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_title">ลบเหตุการณ์ในชีวิต</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_presentation">ลบการนับถอยหลังหรือเหตุการณ์สำคัญในชีวิต ไม่สามารถกู้คืนได้หลังลบ</string>
+    <string name="agent_tool_delete_lifetime_entry_failed">ลบเหตุการณ์ชีวิตไม่สำเร็จ: %1$s</string>
+    <string-array name="agent_tool_delete_lifetime_entry_keywords">
+        <item>delete</item>
+        <item>remove</item>
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>ลบ</item>
+        <item>นับถอยหลัง</item>
+        <item>หมุดหมาย</item>
+    </string-array>
+    <string-array name="agent_tool_delete_lifetime_entry_examples">
+        <item>Delete the countdown with id 3</item>
+        <item>ลบนับถอยหลังที่มี id 3</item>
+        <item>ลบหมุดหมาย 5</item>
+    </string-array>
+</resources>

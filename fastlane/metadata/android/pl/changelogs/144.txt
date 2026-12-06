@@ -1,0 +1,3 @@
+• Naprawiono: zapisywanie własnego tokena API dla wbudowanych dostawców AI (DeepSeek itp.) kończyło się błędem „Save failed”
+• Naprawiono: nieaktywne linki w oknie polityki prywatności na niektórych urządzeniach
+• Poprawki błędów i ulepszenia wydajności

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Wybierz scenariusz stosu</string>
+    <string name="stacking_start_subtitle">Najpierw wybierz docelowy efekt, a następnie wybierz serię zdjęć do automatycznego złożenia</string>
+    <string name="stacking_start_pick_photos">Wybierz zdjęcia, aby rozpocząć</string>
+    <string name="stacking_mode_remove_passersby">Usuwanie przechodniów z ręki</string>
+    <string name="stacking_mode_remove_passersby_desc">Po automatycznym wyrównaniu obliczana jest mediana stosu, usuwająca poruszających się pieszych i pojazdy (zalecane 3 lub więcej zdjęć)</string>
+    <string name="stacking_mode_denoise">Redukcja szumów i długi czas naświetlania</string>
+    <string name="stacking_mode_denoise_desc">Uśrednianie wielu klatek zmniejsza szumy nocne lub symuluje gładki przepływ wody</string>
+    <string name="stacking_mode_light_trails">Smugi gwiazd i świateł</string>
+    <string name="stacking_mode_light_trails_desc">Zachowuje najjaśniejszy piksel z każdej klatki, łatwo tworzy malowanie światłem, smugi świateł i smugi gwiazd</string>
+    <string name="stacking_mode_darken">Zachowanie cieni</string>
+    <string name="stacking_mode_darken_desc">Zachowuje najciemniejszy piksel z każdej klatki</string>
+    <string name="stacking_mode_custom">Niestandardowe warstwy</string>
+    <string name="stacking_mode_custom_desc">Dostosuj przezroczystość, tryb mieszania, pozycję i skalę dla każdej klatki</string>
+    <string name="stacking_tab_mode">Tryb</string>
+    <string name="stacking_tab_images">Obrazy (%1$d)</string>
+    <string name="stacking_auto_align">Automatyczne wyrównanie z ręki</string>
+    <string name="stacking_auto_align_sub">Użyj punktów charakterystycznych OpenCV, aby usunąć przesunięcia z ręcznego fotografowania</string>
+    <string name="stacking_equal_opacity">Równomierne składanie w kolejności</string>
+    <string name="stacking_apply_blend_all">Zastosuj tryb mieszania do wszystkich</string>
+    <string name="stacking_hold_compare">Przytrzymaj ekran, aby porównać z oryginałem</string>
+    <string name="stacking_badge_original">Oryginał</string>
+    <string name="stacking_need_more_images">Dodaj co najmniej 1 więcej zdjęcie, aby wykonać składanie stosu</string>
+    <string name="stacking_two_frame_hint">2 zdjęcia są tylko uśredniane; zaleca się dodanie 3–5 lub więcej zdjęć seryjnych, aby czysto usunąć przechodniów</string>
+    <string name="stacking_canvas_size">Rozmiar płótna</string>
+    <string name="stacking_frame_label">Klatka %1$d</string>
+    <string name="stacking_move_left">Przesuń do przodu</string>
+    <string name="stacking_move_right">Przesuń do tyłu</string>
+    <string name="stacking_set_base">Ustaw jako klatkę odniesienia</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rich_text_bold">ตัวหนา</string>
+    <string name="rich_text_italic">ตัวเอียง</string>
+    <string name="rich_text_underline">ขีดเส้นใต้</string>
+    <string name="rich_text_strikethrough">ขีดฆ่า</string>
+    <string name="rich_text_inline_code">โค้ดในบรรทัด</string>
+    <string name="rich_text_body">ข้อความปกติ</string>
+    <string name="rich_text_bullet_list">• รายการ</string>
+    <string name="rich_text_clear_formatting">ล้างรูปแบบ</string>
+</resources>

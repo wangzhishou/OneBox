@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_editor_placeholder">ป้อนโค้ดที่นี่…</string>
+    <string name="code_editor_toolbar_undo">เลิกทำ</string>
+    <string name="code_editor_toolbar_redo">ทำซ้ำ</string>
+    <string name="code_editor_toolbar_find">ค้นหา</string>
+    <string name="code_editor_toolbar_copy">คัดลอก</string>
+    <string name="code_editor_toolbar_paste">วาง</string>
+    <string name="code_editor_toolbar_select_all">เลือกทั้งหมด</string>
+    <string name="code_editor_toolbar_word_wrap">ขึ้นบรรทัดใหม่</string>
+    <string name="code_editor_cut">ตัด</string>
+    <string name="code_editor_indent">เพิ่มการเยื้อง</string>
+    <string name="code_editor_outdent">ลดการเยื้อง</string>
+    <string name="code_editor_symbols">สัญลักษณ์</string>
+    <string name="code_editor_comment">คอมเมนต์</string>
+    <string name="code_editor_duplicate_line">คัดลอกบรรทัดปัจจุบัน</string>
+    <string name="code_editor_move_line_up">เลื่อนขึ้นหนึ่งบรรทัด</string>
+    <string name="code_editor_move_line_down">เลื่อนลงหนึ่งบรรทัด</string>
+    <string name="code_editor_find_placeholder">ค้นหาในไฟล์</string>
+    <string name="code_editor_find_previous">ผลลัพธ์ก่อนหน้า</string>
+    <string name="code_editor_find_next">ผลลัพธ์ถัดไป</string>
+    <string name="code_editor_find_close">ปิดการค้นหา</string>
+    <string name="code_editor_find_empty">ไม่พบผลลัพธ์</string>
+    <string name="code_editor_find_position">%1$d/%2$d</string>
+    <string name="code_editor_draft_restored">กู้คืนฉบับร่างที่ยังไม่ได้บันทึกครั้งล่าสุดแล้ว</string>
+    <string name="code_editor_format_json">จัดรูปแบบ JSON</string>
+    <string name="code_editor_json_formatted">จัดรูปแบบ JSON แล้ว</string>
+    <string name="code_editor_json_invalid">ไวยากรณ์ JSON ผิดพลาดที่บรรทัด %1$d ข้อความเดิมไม่ถูกแก้ไข</string>
+    <string name="code_editor_json_too_large">JSON ใหญ่เกินไปหรือซ้อนกันลึกเกินไป ไม่สามารถจัดรูปแบบได้</string>
+    <string name="code_editor_expand_all">ขยายบล็อกโค้ดทั้งหมด</string>
+    <string name="code_editor_expand_line">ขยายบล็อกโค้ดที่บรรทัด %1$d</string>
+    <string name="code_editor_fold_line">ยุบบล็อกโค้ดที่บรรทัด %1$d</string>
+</resources>

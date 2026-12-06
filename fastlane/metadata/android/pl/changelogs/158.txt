@@ -1,0 +1,4 @@
+• Zgłaszanie treści wygenerowanych przez AI, z opcjami kopiowania i udostępniania przy każdej odpowiedzi
+• Nowy natywny edytor notatek Markdown z wprowadzaniem głosowym
+• Szybsze długie odpowiedzi AI oraz ulepszone tworzenie i eksport obrazów
+• Naprawione awarie wyboru AI, problemy ze strumieniowaniem i błędy lokalizacji

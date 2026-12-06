@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_title">บันทึกประจำเดือน</string>
+    <string name="period_stats_title">สถิติรอบเดือน</string>
+    <string name="period_detail_title">รายละเอียดบันทึก</string>
+    <string name="period_add_title">เพิ่มบันทึก</string>
+    <string name="period_edit_title">แก้ไขบันทึก</string>
+    <string name="period_tab_records">บันทึก</string>
+    <string name="period_tab_stats">ข้อมูล</string>
+    <string name="period_search">ค้นหา</string>
+    <string name="period_search_hint">ค้นหาบันทึกหรืออาการ</string>
+    <string name="period_add">เพิ่ม</string>
+    <string name="period_save">บันทึก</string>
+    <string name="period_cancel">ยกเลิก</string>
+    <string name="period_delete">ลบ</string>
+    <string name="period_loading">กำลังโหลด…</string>
+    <string name="period_saved">บันทึกแล้ว</string>
+    <string name="period_record_added">บันทึกแล้ว</string>
+    <string name="period_deleted">ลบบันทึกแล้ว</string>
+    <string name="period_save_failed">บันทึกไม่สำเร็จ</string>
+    <string name="period_toast_recorded">บันทึกประจำเดือนแล้ว</string>
+    <string name="period_empty_title">ยังไม่มีบันทึก</string>
+    <string name="period_empty_subtitle">บอก AI เกี่ยวกับสถานะของคุณ สร้างบันทึกประจำเดือนได้ในคลิกเดียว</string>
+    <string name="period_ai_quick_record">บันทึกด่วนด้วย AI</string>
+    <string name="period_manual_record">บันทึกด้วยตนเอง</string>
+    <string name="period_empty_example">เช่น \"เมื่อวานฉันมีประจำเดือน ปวดท้องค่อนข้างมาก\"</string>
+    <string name="period_ai_assist_title">ผู้ช่วยบันทึกประจำเดือน</string>
+    <string name="period_ai_assist_fill_in">เมื่อวานมีประจำเดือน ปวดท้องมาก ช่วยบันทึกให้หน่อย</string>
+    <string name="period_ai_assist_prompt">คุณคือผู้ช่วยบันทึกประจำเดือนของผู้ใช้ เมื่อผู้ใช้อธิบายสถานะประจำเดือน ปริมาณ อาการ หรืออารมณ์ ให้ใช้เครื่องมือ add_period_record เพื่อบันทึก (วันที่ในรูปแบบ yyyy-MM-dd) เมื่อผู้ใช้ถามความยาวรอบเดือน ประจำเดือนครั้งถัดไป หรือสถิติ ให้ใช้ query_period_records ตอบ เมื่อต้องแก้ไขบันทึกให้ใช้ update_period_record เมื่อต้องลบบันทึกให้ใช้ delete_period_record หลังบันทึกทุกครั้งให้ยืนยันสั้นๆ</string>
+    <string name="period_record_count">%1$d รายการ</string>
+    <string name="period_month_group_pattern">M月 yyyy</string>
+    <string name="period_short_date_pattern">d M月</string>
+    <string name="period_note_counter">%1$d/%2$d</string>
+    <string name="period_symptoms_multi_hint">(เลือกได้หลายข้อ)</string>
+    <string name="period_cycle_day">วันที่ %1$d ของรอบ</string>
+    <string name="period_cycle_day_unknown">วันที่ — ของรอบ</string>
+    <string name="period_status_period">ช่วงมีประจำเดือน</string>
+    <string name="period_status_ovulation">ช่วงตกไข่</string>
+    <string name="period_status_normal">ปกติ</string>
+    <string name="period_status_start">เริ่ม</string>
+    <string name="period_status_mid">ช่วงมีประจำเดือน</string>
+    <string name="period_status_end">สิ้นสุด</string>
+    <string name="period_calendar_prev">เดือนก่อน</string>
+    <string name="period_calendar_next">เดือนถัดไป</string>
+    <string name="period_field_date">วันที่</string>
+    <string name="period_field_status">สถานะประจำเดือน</string>
+    <string name="period_field_flow">ปริมาณ</string>
+    <string name="period_field_symptoms">อาการ</string>
+    <string name="period_field_mood">อารมณ์</string>
+    <string name="period_field_note">บันทึก</string>
+    <string name="period_note_hint">กรอกบันทึก (ไม่บังคับ)</string>
+    <string name="period_delete_record">ลบบันทึก</string>
+    <string name="period_delete_confirm_title">ลบบันทึกนี้?</string>
+    <string name="period_delete_confirm_message">เมื่อลบแล้วจะไม่สามารถกู้คืนได้</string>
+    <string name="period_flow_none">ไม่มี</string>
+    <string name="period_flow_light">เล็กน้อย</string>
+    <string name="period_flow_medium">ปานกลาง</string>
+    <string name="period_flow_heavy">มาก</string>
+    <string name="period_mood_very_happy">ดีมาก</string>
+    <string name="period_mood_happy">ดี</string>
+    <string name="period_mood_normal">เฉยๆ</string>
+    <string name="period_mood_sad">เศร้า</string>
+    <string name="period_mood_very_sad">เศร้ามาก</string>
+    <string name="period_symptom_abdominal_pain">ปวดท้อง</string>
+    <string name="period_symptom_headache">ปวดหัว</string>
+    <string name="period_symptom_back_pain">ปวดหลัง</string>
+    <string name="period_symptom_mood_swings">อารมณ์แปรปรวน</string>
+    <string name="period_symptom_breast_tenderness">เจ็บคัดเต้านม</string>
+    <string name="period_symptom_fatigue">อ่อนเพลีย</string>
+    <string name="period_symptom_nausea">คลื่นไส้</string>
+    <string name="period_symptom_insomnia">นอนไม่หลับ</string>
+    <string name="period_symptom_appetite_change">ความอยากอาหารเปลี่ยน</string>
+    <string name="period_symptom_acne">สิว</string>
+    <string name="period_symptom_edema">บวมน้ำ</string>
+    <string name="period_stats_range_6m">ครึ่งปี</string>
+    <string name="period_stats_range_day">วัน</string>
+    <string name="period_stats_range_week">สัปดาห์</string>
+    <string name="period_stats_range_month">เดือน</string>
+    <string name="period_stats_avg_cycle">รอบเดือนเฉลี่ย</string>
+    <string name="period_stats_avg_period">ระยะมีประจำเดือนเฉลี่ย</string>
+    <string name="period_stats_next">คาดการณ์ครั้งถัดไป</string>
+    <string name="period_stats_vs_prev">%1$+d วันจากรอบก่อน</string>
+    <string name="period_stats_vs_prev_na">—</string>
+    <string name="period_stats_trend_title">แนวโน้มความยาวรอบเดือน</string>
+    <string name="period_stats_trend_empty">ต้องบันทึกการเริ่มรอบเดือนอย่างน้อยสองครั้ง</string>
+    <string name="period_stats_symptom_title">การกระจายของอาการ</string>
+    <string name="period_stats_symptom_empty">ยังไม่มีข้อมูลอาการ</string>
+    <string name="period_stats_symptom_center">จำนวนอาการทั้งหมด</string>
+    <string name="period_day_unit">วัน</string>
+    <string name="period_month_unit">เดือน</string>
+    <string name="period_next_label">คาดการณ์ครั้งถัดไป</string>
+    <string name="period_days_until">อีก %1$d วัน</string>
+    <string name="period_timeline_title">ไทม์ไลน์</string>
+    <string name="period_timeline_start">เริ่มรอบเดือน</string>
+    <string name="period_timeline_end">คาดว่าจะสิ้นสุดรอบเดือน</string>
+    <string name="period_log_record_created">เพิ่มบันทึกรอบเดือน</string>
+    <string name="period_log_record_updated">อัปเดตบันทึกรอบเดือน</string>
+    <string name="period_log_record_deleted">ลบบันทึกรอบเดือน</string>
+    <string name="agent_tool_add_period_record_title">เพิ่มบันทึกรอบเดือน</string>
+    <string name="agent_tool_add_period_record_summary">บันทึกวันเริ่ม/สิ้นสุดรอบเดือน ปริมาณ อาการ และอารมณ์</string>
+    <string name="agent_tool_add_period_record_description">บันทึกรอบเดือนหนึ่งรายการ: วันที่ (yyyy-MM-dd), is_period_start / is_period_end (ไม่บังคับ), flow_intensity (NONE/LIGHT/MEDIUM/HEAVY), อาร์เรย์อาการ, mood (VERY_HAPPY/HAPPY/NORMAL/SAD/VERY_SAD) และหมายเหตุ เมื่อผู้ใช้ระบุข้อเท็จจริงเกี่ยวกับรอบเดือน (มีประจำเดือน ปวดท้อง ปริมาณ) นี่คือคำขอบันทึก: เรียกใช้เครื่องมือนี้เพื่อเขียน ห้ามเปลี่ยนเป็นคำแนะนำทางการแพทย์ หากเริ่มเมื่อวาน ให้ date เป็นเมื่อวานและ is_period_start=true และบันทึกอาการปวดท้องใน symptoms</string>
+    <string name="agent_tool_add_period_record_failed">เพิ่มบันทึกรอบเดือนไม่สำเร็จ: %1$s</string>
+    <string name="agent_tool_query_period_records_title">สอบถามบันทึกรอบเดือน</string>
+    <string name="agent_tool_query_period_records_summary">สอบถามบันทึก สถิติรอบเดือน และการคาดการณ์ครั้งถัดไป</string>
+    <string name="agent_tool_query_period_records_description">สอบถามบันทึกรอบเดือนล่าสุด พร้อมรอบเดือนเฉลี่ย ระยะเวลาเฉลี่ย และวันที่คาดการณ์ครั้งถัดไป มี limit ได้ (ไม่บังคับ)</string>
+    <string name="agent_tool_query_period_records_empty">ยังไม่มีบันทึกรอบเดือน</string>
+    <string name="agent_tool_query_period_records_failed">สอบถามบันทึกรอบเดือนไม่สำเร็จ: %1$s</string>
+    <string name="agent_tool_update_period_record_title">อัปเดตบันทึกรอบเดือน</string>
+    <string name="agent_tool_update_period_record_summary">อัปเดตบันทึกรอบเดือนที่มีอยู่ตาม record_id</string>
+    <string name="agent_tool_update_period_record_description">อัปเดตบันทึกรอบเดือน ระบุ record_id และฟิลด์ที่ต้องการแก้ไข (date, is_period_start, is_period_end, flow_intensity, symptoms, mood, note)</string>
+    <string name="agent_tool_update_period_record_failed">อัปเดตบันทึกรอบเดือนไม่สำเร็จ: %1$s</string>
+    <string name="agent_tool_delete_period_record_title">ลบบันทึกรอบเดือน</string>
+    <string name="agent_tool_delete_period_record_summary">ลบบันทึกรอบเดือนตาม record_id</string>
+    <string name="agent_tool_delete_period_record_description">ลบบันทึกรอบเดือนอย่างถาวร ต้องระบุ record_id และต้องได้รับการยืนยันจากผู้ใช้</string>
+    <string name="agent_tool_delete_period_record_done">ลบบันทึกรอบเดือน %1$s แล้ว</string>
+    <string name="agent_tool_delete_period_record_failed">ลบบันทึกรอบเดือนไม่สำเร็จ: %1$s</string>
+    <string name="agent_tool_period_param_date">วันที่บันทึก, yyyy-MM-dd</string>
+    <string name="agent_tool_period_param_is_start">วันนั้นเป็นวันเริ่มรอบเดือนหรือไม่</string>
+    <string name="agent_tool_period_param_is_end">วันนั้นเป็นวันสิ้นสุดรอบเดือนหรือไม่</string>
+    <string name="agent_tool_period_param_flow">ความเข้มของปริมาณ: NONE, LIGHT, MEDIUM หรือ HEAVY</string>
+    <string name="agent_tool_period_param_symptoms">อาร์เรย์อาการ เช่น ABDOMINAL_PAIN, HEADACHE, FATIGUE</string>
+    <string name="agent_tool_period_param_mood">อารมณ์: VERY_HAPPY, HAPPY, NORMAL, SAD หรือ VERY_SAD</string>
+    <string name="agent_tool_period_param_note">หมายเหตุ (ไม่บังคับ)</string>
+    <string name="agent_tool_period_param_record_id">รหัสบันทึกประจำเดือน</string>
+    <string name="agent_tool_period_param_limit">จำนวนรายการสูงสุดที่ส่งคืน (1-50)</string>
+    <string name="agent_tool_period_label_date">วันที่</string>
+    <string name="agent_tool_period_label_flow">ปริมาณ</string>
+    <string name="agent_tool_period_label_symptoms">อาการ</string>
+    <string name="agent_tool_period_open_link">เปิดบันทึกประจำเดือน</string>
+    <string name="agent_tool_period_detail_link">เปิดรายละเอียดบันทึก</string>
+    <string name="agent_tool_period_no_next">ข้อมูลไม่เพียงพอ</string>
+    <string name="agent_tool_period_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string-array name="agent_tool_add_period_record_keywords">
+        <item>period</item>
+        <item>menstruation</item>
+        <item>cycle</item>
+        <item>ประจำเดือน</item>
+        <item>รอบเดือน</item>
+        <item>เมนส์</item>
+    </string-array>
+    <string-array name="agent_tool_add_period_record_examples">
+        <item>I started my period today with mild cramps</item>
+        <item>ช่วยบันทึกให้หน่อยว่าวันนี้ประจำเดือนมา ปริมาณปานกลาง</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_keywords">
+        <item>cycle</item>
+        <item>next period</item>
+        <item>รอบเดือน</item>
+        <item>คาดการณ์</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_examples">
+        <item>When is my next period?</item>
+        <item>รอบเดือนของฉันตรงเวลาไหม?</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_keywords">
+        <item>update period</item>
+        <item>แก้ไขบันทึกประจำเดือน</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_examples">
+        <item>Update yesterday\'s record to heavy flow</item>
+        <item>เปลี่ยนปริมาณในบันทึกของเมื่อวานเป็นมาก</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_keywords">
+        <item>delete period</item>
+        <item>ลบบันทึกประจำเดือน</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_examples">
+        <item>Delete the period record from yesterday</item>
+        <item>ลบบันทึกประจำเดือนของเมื่อวาน</item>
+    </string-array>
+</resources>

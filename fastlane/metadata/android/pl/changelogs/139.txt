@@ -1,0 +1,4 @@
+• Nowość: kompilacja F-Droid (foss) — w pełni otwartoźródłowa wersja bez zastrzeżonych SDK
+• Nowość: pozycja „Wesprzyj twórcę” (Ko-fi) dla użytkowników z zagranicy
+• Poprawka: wybór plików nie prosi już przedwcześnie o uprawnienia do pamięci
+• Poprawki błędów i usprawnienia wydajności

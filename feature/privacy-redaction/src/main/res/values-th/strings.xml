@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_redaction">ปิดบังข้อมูลส่วนตัว</string>
+    <string name="privacy_redaction_subtitle">ตรวจจับในเครื่อง ปิดบังอัตโนมัติ</string>
+    <string name="privacy_regions_found">%1$d พื้นที่</string>
+    <string name="privacy_rescan">ตรวจจับใหม่</string>
+    <string name="privacy_analysis_failed">ตรวจจับไม่สำเร็จ</string>
+    <string name="privacy_no_regions">ไม่พบหมายเลขโทรศัพท์ เลขบัตร หรืออีเมล</string>
+    <string name="privacy_preparing_model">กำลังเตรียมโมเดล…</string>
+    <string name="privacy_model_percent">ดาวน์โหลดโมเดล %1$d%%</string>
+    <string name="privacy_recognizing">กำลังตรวจจับ…</string>
+    <string name="privacy_mosaic">โมเสก</string>
+    <string name="privacy_solid">สีทึบ</string>
+    <string name="privacy_strength">ความเข้มของการปิดบัง</string>
+    <string name="privacy_add_region">เพิ่มพื้นที่</string>
+    <string name="privacy_finish_drawing">เสร็จสิ้นการเลือก</string>
+    <string name="privacy_disable">ออกจากการปิดบัง</string>
+    <string name="privacy_category_phone">หมายเลขโทรศัพท์</string>
+    <string name="privacy_category_id">เลขบัตรประชาชน</string>
+    <string name="privacy_category_bank">หมายเลขบัตรธนาคาร</string>
+    <string name="privacy_category_email">อีเมล</string>
+    <string name="privacy_category_manual">พื้นที่กำหนดเอง</string>
+    <string name="privacy_scale">ย่อ/ขยายพื้นที่ปิดบัง</string>
+    <string name="privacy_rotate">หมุนพื้นที่ปิดบัง</string>
+    <string name="privacy_resize">ปรับพื้นที่ปิดบัง</string>
+</resources>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poem_page_title">Китайська класична поезія</string>
+    <string name="poem_latest">Нещодавно згенеровано</string>
+    <string name="poem_generate">Згенерувати вірш</string>
+    <string name="poem_generate_random">Випадкова генерація</string>
+    <string name="poem_generating_pinyin">Генерація піньїну…</string>
+    <string name="poem_ai_pinyin">AI піньїн</string>
+    <string name="poem_pinyin_done">Піньїн згенеровано</string>
+    <string name="poem_recite">Декламація вірша</string>
+    <string name="poem_recite_stop">Зупинити декламацію</string>
+    <string name="poem_search">Пошук</string>
+    <string name="poem_history">Історія</string>
+    <string name="poem_ai_insight">AI тлумачення</string>
+    <string name="poem_favorite">Додати в обране</string>
+    <string name="poem_favorited">В обраному</string>
+    <string name="poem_retry">Повторити</string>
+    <string name="poem_load_failed">Не вдалося завантажити, спробуйте пізніше</string>
+    <string name="poem_generating_insight">Генерація тлумачення…</string>
+    <string name="poem_generating_translation">Генерація перекладу…</string>
+    <string name="poem_insight_title">Поетичне тлумачення</string>
+    <string name="poem_translation_title">Сучасний переклад</string>
+    <string name="poem_regenerate">Згенерувати знову</string>
+    <string name="poem_insight_empty_hint">Натисніть, щоб згенерувати поетичне тлумачення, яке допоможе зрозуміти глибинний сенс вірша</string>
+    <string name="poem_translation_empty_hint">Натисніть, щоб згенерувати сучасний переклад, який допоможе зрозуміти сучасне значення вірша</string>
+    <string name="poem_generate_click">Натисніть, щоб згенерувати</string>
+    <string name="poem_history_title">Історія</string>
+    <string name="poem_clear_history">Очистити історію</string>
+    <string name="poem_clear_history_confirm">Очистити історію? Вірші в обраному буде збережено.</string>
+    <string name="poem_confirm">Підтвердити</string>
+    <string name="poem_cancel">Скасувати</string>
+    <string name="poem_empty_title">Ще не згенеровано жодного вірша</string>
+    <string name="poem_empty_subtitle">Натисніть кнопку нижче, щоб почати</string>
+    <string name="poem_search_hint">Пошук віршів / поетів / ключових слів</string>
+    <string name="poem_filter_dynasty">Династія</string>
+    <string name="poem_filter_type">Жанр</string>
+    <string name="poem_filter_author">Поет</string>
+    <string name="poem_filter_all">Усі</string>
+    <string name="poem_search_results">Результати пошуку</string>
+    <string name="poem_result_count">Усього %1$d віршів</string>
+    <string name="poem_search_empty">Результатів пошуку немає</string>
+    <string name="poem_history_empty">Історія відсутня</string>
+    <string name="poem_favorites_only">Лише обране</string>
+    <string name="poem_delete">Видалити</string>
+    <string name="agent_tool_search_poem_title">Пошук віршів</string>
+    <string name="agent_tool_search_poem_summary">Пошук китайських класичних віршів за ключовим словом</string>
+    <string name="agent_tool_search_poem_description">Пошук китайських класичних віршів за ключовим словом із зіставленням назви, поета та рядків. Ключові слова з 3 і більше символів використовують повнотекстовий пошук; коротші (наприклад, ім\'я поета з двох символів) — наближений вибір із фільтрацією. Повертає id вірша, назву, поета, династію та уривок; використовуйте get_poem_detail з id або назвою, щоб отримати повний текст.</string>
+    <string name="agent_tool_search_poem_param_query">Ключове слово: фрагмент рядка, назва вірша або ім\'я поета</string>
+    <string name="agent_tool_search_poem_param_max_results">Максимальна кількість результатів, 1-20, за замовчуванням 10</string>
+    <string name="agent_tool_search_poem_query_required">query не може бути порожнім</string>
+    <string name="agent_tool_search_poem_empty">Не знайдено віршів, пов\'язаних із «%1$s»</string>
+    <string name="agent_tool_search_poem_failed">Не вдалося виконати пошук віршів: %1$s</string>
+    <string-array name="agent_tool_search_poem_keywords">
+        <item>Класичні вірші</item>
+        <item>Вірші</item>
+        <item>Рядки</item>
+        <item>Поет</item>
+        <item>poem</item>
+        <item>poetry</item>
+    </string-array>
+    <string-array name="agent_tool_search_poem_examples">
+        <item>Знайти вірші про місяць</item>
+        <item>Знайти кілька віршів Лі Бо</item>
+        <item>Search poems about autumn</item>
+    </string-array>
+    <string name="agent_tool_get_poem_detail_title">Деталі вірша</string>
+    <string name="agent_tool_get_poem_detail_summary">Отримати повний текст вірша разом із згенерованим перекладом та тлумаченням</string>
+    <string name="agent_tool_get_poem_detail_description">Отримати повний текст китайського класичного вірша; якщо раніше було згенеровано сучасний AI-переклад і поетичне тлумачення, повернути їх разом. Можна передати poem_id (id з результатів search_poem) або назву вірша; назву можна поєднати з author для уточнення. Вірші, отримані онлайн, зберігаються в локальній базі, тому посилання на сторінку деталей стає доступним.</string>
+    <string name="agent_tool_get_poem_detail_param_poem_id">id вірша, тобто id з результатів search_poem</string>
+    <string name="agent_tool_get_poem_detail_param_title">Назва вірша, використовується, якщо poem_id невідомий</string>
+    <string name="agent_tool_get_poem_detail_param_author">Ім\'я поета, необов\'язково, поєднується з назвою для уточнення</string>
+    <string name="agent_tool_get_poem_detail_id_or_title_required">Будь ласка, вкажіть poem_id або title</string>
+    <string name="agent_tool_get_poem_detail_not_found">Вірш не знайдено: %1$s</string>
+    <string name="agent_tool_get_poem_detail_failed">Не вдалося отримати деталі вірша: %1$s</string>
+    <string-array name="agent_tool_get_poem_detail_keywords">
+        <item>Деталі вірша</item>
+        <item>Повний текст</item>
+        <item>Переклад</item>
+        <item>Тлумачення</item>
+        <item>poem detail</item>
+    </string-array>
+    <string-array name="agent_tool_get_poem_detail_examples">
+        <item>Дай мені повний текст «Думки тихої ночі»</item>
+        <item>Отримати вірш з id 123</item>
+        <item>Show the full text of 静夜思</item>
+    </string-array>
+    <string name="agent_tool_query_poem_favorites_title">Улюблені вірші</string>
+    <string name="agent_tool_query_poem_favorites_summary">Переглянути локально збережені улюблені вірші</string>
+    <string name="agent_tool_query_poem_favorites_description">Показати список локально збережених улюблених віршів користувача з id, назвою, поетом, династією та уривком. Лише локальний запит, мережа не потрібна.</string>
+    <string name="agent_tool_query_poem_favorites_param_max_results">Максимальна кількість результатів, 1-50, за замовчуванням 20</string>
+    <string name="agent_tool_query_poem_favorites_empty">Ще немає улюблених віршів</string>
+    <string name="agent_tool_query_poem_favorites_failed">Не вдалося отримати улюблені вірші: %1$s</string>
+    <string-array name="agent_tool_query_poem_favorites_keywords">
+        <item>Улюблене</item>
+        <item>Улюблені вірші</item>
+        <item>favorite poems</item>
+        <item>favorites</item>
+    </string-array>
+    <string-array name="agent_tool_query_poem_favorites_examples">
+        <item>Які вірші я додав до улюблених</item>
+        <item>List my favorite poems</item>
+    </string-array>
+    <string name="agent_tool_poem_open_detail_link">Переглянути вірш</string>
+    <string name="agent_tool_poem_open_search_link">Відкрити пошук віршів</string>
+    <string name="agent_tool_poem_open_home_link">Відкрити китайську класичну поезію</string>
+    <string name="agent_tool_poem_unknown_error">Невідома помилка</string>
+    <string name="poem_log_favorited">Додати «%1$s» до обраного</string>
+    <string name="poem_log_unfavorited">Видалити «%1$s» з обраного</string>
+    <string name="poem_log_deleted">Видалити «%1$s»</string>
+    <string name="poem_make_card">Створити текстову картку</string>
+</resources>

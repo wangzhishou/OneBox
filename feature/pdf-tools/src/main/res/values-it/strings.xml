@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_conversion_activity_app_title">Strumenti PDF</string>
+    <string name="pdf_conversion_activity_images_to_pdf">Immagini → PDF</string>
+    <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Selezione manuale pagine</string>
+    <string name="pdf_split_mode_interval">Dividi per numero di pagine</string>
+    <string name="pdf_split_pages_per_file">Pagine per file</string>
+    <string name="pdf_split_interval_summary">Totale %1$d pagine → dividi in %2$d PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">Solo 1 pagina, nessuna divisione necessaria</string>
+</resources>

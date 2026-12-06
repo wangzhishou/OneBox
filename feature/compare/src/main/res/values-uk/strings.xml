@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swap_images">Поміняти зображення</string>
+    <string name="rotate_images">Повернути зображення</string>
+    <string name="toggle_image_labels">Перемкнути вкладку зображень</string>
+    <string name="compare_start_title">Порівняти два зображення</string>
+    <string name="compare_start_subtitle">Виберіть зображення A та B окремо або позначте обидва одразу для порівняння</string>
+    <string name="compare_slot_a">Зображення A (еталон)</string>
+    <string name="compare_slot_b">Зображення B (порівняння)</string>
+    <string name="compare_slot_hint">Натисніть, щоб вибрати</string>
+    <string name="compare_pick_pair">Вибрати два одразу</string>
+    <string name="compare_replace_a">Змінити A</string>
+    <string name="compare_replace_b">Змінити B</string>
+    <string name="compare_auto_align">Автовирівнювання</string>
+    <string name="compare_aligning">Вирівнювання…</string>
+    <string name="compare_aligned">Автоматично вирівняно</string>
+    <string name="compare_align_failed">Недостатньо характерних точок для вирівнювання</string>
+    <string name="compare_param_position">Позиція розділення %1$d%%</string>
+    <string name="compare_param_opacity">Прозорість накладання %1$d%%</string>
+    <string name="compare_param_sensitivity">Чутливість до різниці %1$d</string>
+    <string name="compare_tap_hint">Натисніть на зображення, щоб перемкнути A / B</string>
+    <string name="compare_mode_slide">Шторка</string>
+    <string name="compare_mode_side_by_side">Поруч</string>
+    <string name="compare_mode_tap">Блимання</string>
+    <string name="compare_mode_transparency">Накладання</string>
+    <string name="compare_mode_diff">Знайти відмінності</string>
+    <string name="compare_immersive">На весь екран</string>
+</resources>

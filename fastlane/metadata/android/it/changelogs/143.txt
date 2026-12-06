@@ -1,0 +1,6 @@
+• Risolto: crash all'avvio quando l'Assistente è impostato come schermata iniziale
+• Tema: i bordi in vetro ora seguono il cambio del livello di sfondo
+• Novità: goniometro con sfondo fotocamera e misurazione a due punti con righello
+• Motore offline sul dispositivo per Scacchi, Xiangqi e Gomoku
+• AI: risolte le chiamate agli strumenti di Anthropic e la gestione dei motori personalizzati
+• Correzioni di bug e miglioramenti delle prestazioni

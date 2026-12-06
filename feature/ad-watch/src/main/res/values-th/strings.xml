@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_watch_title">ดูโฆษณา</string>
+    <string name="ad_watch_headline_1">แบรนด์ใหญ่ทุ่มเงินลงโฆษณา เขากำลังเล่นการตลาดอะไร?</string>
+    <string name="ad_watch_headline_2">โฆษณาที่บริษัทใหญ่ลงทุน หน้าตาเป็นอย่างไร?</string>
+    <string name="ad_watch_headline_3">15 วินาที ดูจุดแข็งของแต่ละแบรนด์</string>
+    <string name="ad_watch_headline_4">คนอื่นจ่ายเงินแย่งความสนใจ คุณได้คะแนนฟรี</string>
+    <string name="ad_watch_headline_5">สนามแข่งโฆษณาของเจ้าของแบรนด์ ดูฟรี</string>
+    <string name="ad_watch_subtitle">ดูโฆษณา 15 วินาที รับ %1$d คะแนน</string>
+    <string name="ad_watch_cta">ดูโฆษณา · +%1$d คะแนน</string>
+    <string name="ad_watch_remaining">วันนี้เหลือ %1$d/%2$d ครั้ง</string>
+    <string name="ad_watch_daily_limit_reached">ใช้สิทธิ์วันนี้หมดแล้ว กลับมาพรุ่งนี้</string>
+    <string name="ad_watch_loading">กำลังโหลดโฆษณา…</string>
+    <string name="ad_watch_load_failed">โหลดโฆษณาไม่สำเร็จ</string>
+    <string name="ad_watch_retry">ลองใหม่</string>
+    <string name="ad_watch_ad_not_ready">โฆษณายังไม่พร้อม กรุณาลองใหม่ภายหลัง</string>
+    <string name="ad_watch_login_to_claim">เข้าสู่ระบบหรือสมัครสมาชิกเพื่อรับคะแนน</string>
+</resources>

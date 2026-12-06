@@ -1,0 +1,5 @@
+• Nuove lingue: spagnolo e portoghese brasiliano
+• Il selettore di posizione ora utilizza il completamento automatico di Google Places
+• Personalizza liberamente i prompt di sistema, senza bisogno di VIP
+• La pagina web per il trasferimento file ora è localizzata nella tua lingua
+• Correzioni di bug e miglioramenti delle prestazioni

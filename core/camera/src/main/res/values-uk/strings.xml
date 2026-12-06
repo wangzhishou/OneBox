@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_capture_title">Зробити фото</string>
+    <string name="camera_confirm_title">Підтвердити фото</string>
+    <string name="camera_crop_title">Обрізати</string>
+    <string name="camera_back">Назад</string>
+    <string name="camera_flash_off">Вимкнути спалах</string>
+    <string name="camera_flash_auto">Автоспалах</string>
+    <string name="camera_flash_on">Увімкнути спалах</string>
+    <string name="camera_grid_on">Показати сітку</string>
+    <string name="camera_grid_off">Приховати сітку</string>
+    <string name="camera_switch">Перемкнути камеру</string>
+    <string name="camera_shutter">Зробити фото</string>
+    <string name="camera_last_photo">Попереднє фото</string>
+    <string name="camera_ratio_original">Оригінал</string>
+    <string name="camera_ratio_fullscreen">На весь екран</string>
+    <string name="camera_ratio_free">Вільно</string>
+    <string name="camera_retake">Перезняти</string>
+    <string name="camera_edit">Редагувати</string>
+    <string name="camera_use_photo">Використати фото</string>
+    <string name="camera_done">Готово та зберегти</string>
+    <string name="camera_capture_failed">Не вдалося зробити фото. Спробуйте ще раз.</string>
+    <string name="camera_unavailable">Не вдалося відкрити камеру цього пристрою.</string>
+    <string name="camera_other_unavailable">Інша камера недоступна.</string>
+    <string name="camera_image_failed">Не вдалося обробити фото. Спробуйте ще раз.</string>
+</resources>

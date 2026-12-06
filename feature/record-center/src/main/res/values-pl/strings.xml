@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_center_title">Zapisy zdrowotne</string>
+    <string name="record_center_type_heart_rate_title">Zapis tętna</string>
+    <string name="record_center_type_heart_rate_desc">Zapisuj i zarządzaj danymi tętna, monitoruj zdrowie serca</string>
+    <string name="record_center_type_blood_pressure_title">Zapis ciśnienia krwi</string>
+    <string name="record_center_type_blood_pressure_desc">Zapisuj i zarządzaj danymi ciśnienia krwi, śledź trendy zmian ciśnienia</string>
+    <string name="record_center_type_blood_glucose_title">Zapis glukozy</string>
+    <string name="record_center_type_blood_glucose_desc">Zapisuj i zarządzaj danymi glukozy, pomóż kontrolować poziom cukru we krwi</string>
+    <string name="record_center_type_weight_title">Zapis wagi</string>
+    <string name="record_center_type_weight_desc">Zapisuj i zarządzaj danymi wagi, śledź zmiany wagi</string>
+    <string name="record_center_type_bmi_title">Zapis BMI</string>
+    <string name="record_center_type_bmi_desc">Zapisuj i zarządzaj danymi BMI, oceniaj stan zdrowia związany z wagą</string>
+    <string name="record_center_type_body_fat_title">Zapis tkanki tłuszczowej</string>
+    <string name="record_center_type_body_fat_desc">Zapisuj i zarządzaj danymi tkanki tłuszczowej, poznaj zmiany składu ciała</string>
+    <string name="record_center_type_uric_acid_title">Zapis kwasu moczowego</string>
+    <string name="record_center_type_uric_acid_desc">Zapisuj i zarządzaj danymi kwasu moczowego, zapobiegaj dnie i kontroluj ją</string>
+    <string name="record_center_type_blood_lipid_title">Zapis lipidów</string>
+    <string name="record_center_type_blood_lipid_desc">Zapisuj i zarządzaj danymi lipidów, monitoruj poziom lipidów</string>
+    <string name="record_center_type_blood_oxygen_title">Zapis saturacji</string>
+    <string name="record_center_type_blood_oxygen_desc">Zapisuj i zarządzaj danymi saturacji, monitoruj zdrowie układu oddechowego i krążenia</string>
+    <string name="record_center_type_body_temperature_title">Zapis temperatury</string>
+    <string name="record_center_type_body_temperature_desc">Zapisuj i zarządzaj danymi temperatury, śledź zmiany temperatury</string>
+    <string name="record_center_type_sleep_duration_title">Zapis snu</string>
+    <string name="record_center_type_sleep_duration_desc">Zapisuj i zarządzaj czasem snu, popraw jakość snu</string>
+    <string name="record_center_type_waist_circumference_title">Zapis obwodu pasa</string>
+    <string name="record_center_type_waist_circumference_desc">Zapisuj i zarządzaj danymi obwodu pasa, dbaj o zdrowie brzucha</string>
+    <string name="record_center_field_heart_rate_value">Tętno</string>
+    <string name="record_center_field_bp_systolic">Ciśnienie skurczowe</string>
+    <string name="record_center_field_bp_diastolic">Ciśnienie rozkurczowe</string>
+    <string name="record_center_field_glucose_value">Glukoza</string>
+    <string name="record_center_field_weight_value">Waga</string>
+    <string name="record_center_field_bmi_value">BMI</string>
+    <string name="record_center_field_body_fat_value">Procent tkanki tłuszczowej</string>
+    <string name="record_center_field_uric_acid_value">Kwas moczowy</string>
+    <string name="record_center_field_lipid_total_cholesterol">Cholesterol całkowity</string>
+    <string name="record_center_field_lipid_triglyceride">Trójglicerydy</string>
+    <string name="record_center_field_lipid_ldl">Lipoproteiny LDL</string>
+    <string name="record_center_field_lipid_hdl">Lipoproteiny HDL</string>
+    <string name="record_center_field_blood_oxygen_value">Saturacja tlenem</string>
+    <string name="record_center_field_body_temperature_value">Temperatura ciała</string>
+    <string name="record_center_field_sleep_duration_value">Czas snu</string>
+    <string name="record_center_field_waist_circumference_value">Obwód talii</string>
+    <string name="record_center_ref_heart_rate">Norma 60-100 bpm</string>
+    <string name="record_center_ref_blood_pressure">Norma 90-140/60-90 mmHg</string>
+    <string name="record_center_ref_blood_glucose">Na czczo norma 3,9-6,1 mmol/L</string>
+    <string name="record_center_ref_bmi">Norma 18,5-24</string>
+    <string name="record_center_ref_uric_acid">M 208-428 / K 155-357 μmol/L</string>
+    <string name="record_center_ref_blood_lipid">Cholesterol całkowity &lt;5,2 mmol/L</string>
+    <string name="record_center_ref_blood_oxygen">Norma 95-100%</string>
+    <string name="record_center_ref_body_temperature">Norma 36,0-37,3 °C</string>
+    <string name="record_center_ref_sleep_duration">Zalecane 7-9 godzin</string>
+    <string name="record_center_ref_waist_circumference">M &lt;90 / K &lt;85 cm</string>
+    <string name="record_center_label_time">Czas zapisu</string>
+    <string name="record_center_label_note">Uwagi</string>
+    <string name="record_center_action_save">Zapisz</string>
+    <string name="record_center_action_delete">Usuń</string>
+    <string name="record_center_add_record">Dodaj wpis</string>
+    <string name="record_center_edit_record">Edytuj wpis</string>
+    <string name="record_center_empty">Brak wpisów</string>
+    <string name="record_center_stats_latest">Najnowsze</string>
+    <string name="record_center_stats_average">Średnia</string>
+    <string name="record_center_stats_max">Najwyższy</string>
+    <string name="record_center_stats_min">Najniższy</string>
+    <string name="record_center_range_7d">Ostatnie 7 dni</string>
+    <string name="record_center_range_30d">Ostatnie 30 dni</string>
+    <string name="record_center_range_all">Wszystko</string>
+    <string name="record_center_range_days">Ostatnie %1$d dni</string>
+    <string name="record_center_today">Dzisiaj</string>
+    <string name="record_center_yesterday">Wczoraj</string>
+    <string name="record_center_days_ago">%1$d dni temu</string>
+    <string name="record_center_delete_confirm_title">Usuń wpis</string>
+    <string name="record_center_delete_confirm_message">Czy na pewno chcesz usunąć ten wpis? Po usunięciu nie będzie można go przywrócić.</string>
+    <string name="record_center_confirm">Potwierdź</string>
+    <string name="record_center_cancel">Anuluj</string>
+    <string name="record_center_save_success">Zapisano</string>
+    <string name="record_center_range_all_label">Wszystkie wpisy</string>
+    <string name="record_center_tab_records">Wpisy</string>
+    <string name="record_center_tab_trends">Trendy</string>
+    <string name="record_center_tab_mine">Moje</string>
+    <string name="record_center_no_record">Brak wpisów</string>
+    <string name="record_center_trend_empty">Brak trendów</string>
+    <string name="record_center_vs_last_week">W porównaniu do zeszłego tygodnia</string>
+    <string name="record_center_ai_insight">Interpretacja AI</string>
+    <string name="record_center_ai_insight_hint">Pozwól AI zinterpretować trendy danych z tego okresu</string>
+    <string name="record_center_ai_insight_generate">Wygeneruj interpretację</string>
+    <string name="record_center_ai_insight_regenerate">Wygeneruj ponownie</string>
+    <string name="record_center_ai_insight_retry">Ponów</string>
+    <string name="record_center_ai_insight_loading">Generowanie interpretacji…</string>
+    <string name="record_center_ai_insight_error">Nie udało się wygenerować interpretacji, spróbuj ponownie później</string>
+    <string name="record_center_ai_insight_points_hint">Każda interpretacja zużywa %1$d punktów</string>
+    <string name="record_center_profile_title">Podstawowe informacje</string>
+    <string name="record_center_profile_hint">Używane przez AI, aby lepiej dopasować się do Twojej sytuacji</string>
+    <string name="record_center_profile_unset">Nie ustawiono, dotknij, aby uzupełnić</string>
+    <string name="record_center_profile_gender_male">Mężczyzna</string>
+    <string name="record_center_profile_gender_female">Kobieta</string>
+    <string name="record_center_profile_field_gender">Płeć</string>
+    <string name="record_center_profile_field_age">Wiek</string>
+    <string name="record_center_profile_field_height">Wzrost (cm)</string>
+    <string name="record_center_profile_field_weight">Waga (kg)</string>
+    <string name="record_center_profile_age_placeholder">Podaj wiek</string>
+    <string name="record_center_profile_height_placeholder">Podaj wzrost</string>
+    <string name="record_center_profile_weight_placeholder">Podaj wagę</string>
+    <string name="record_center_profile_age_years">%1$d lat</string>
+    <string name="record_center_profile_invalid">Podaj prawidłową wartość</string>
+    <string name="record_center_empty_go_ai">Przejdź do zapisów asystenta AI</string>
+    <string name="record_center_empty_title">Brak zapisów zdrowotnych</string>
+    <string name="record_center_empty_description">Możesz dodać wpis ręcznie lub opowiedzieć AI o swojej sytuacji, aby szybko go zapisała</string>
+    <string name="record_center_empty_range_title">Brak zapisów w tym zakresie czasu</string>
+    <string name="record_center_empty_range_description">Możesz zmienić zakres czasu powyżej lub dodać wpis ręcznie</string>
+    <string name="record_center_add_manually">Dodaj ręcznie</string>
+    <string name="record_center_ai_assist_title">Asystent zapisów zdrowotnych</string>
+    <string name="record_center_ai_assist_prompt">Jesteś asystentem zapisów zdrowotnych użytkownika. Gdy użytkownik opisuje dane zdrowotne językiem naturalnym (np. „dziś ciśnienie 120/80”, „glukoza na czczo 5,2”), użyj narzędzia add_health_record, aby je zapisać. Po zapisaniu krótko potwierdź typ, wartość i czas. Jeśli użytkownik nie podał czasu, zapisz jako teraz.</string>
+    <string name="record_center_ai_assist_fill_in">Dziś ciśnienie 120/80, zapisz to w zapisach zdrowotnych</string>
+    <string name="record_center_cd_switch_to_grid">Przełącz na widok siatki</string>
+    <string name="record_center_cd_switch_to_list">Przełącz na widok listy</string>
+    <string name="record_center_error_unknown_type">Nieznany typ zapisu: %1$s</string>
+    <string name="record_center_error_missing_field">Brak wymaganego pola: %1$s</string>
+    <string name="record_center_error_unknown_field">Nieobsługiwane pole: %1$s</string>
+    <string name="record_center_error_out_of_range">%1$s poza rozsądnym zakresem (%2$s ~ %3$s)</string>
+    <string name="record_center_error_not_found">Zapis nie istnieje</string>
+    <string name="record_center_error_invalid_number">Podaj prawidłową liczbę</string>
+    <string name="record_center_error_required">Pole wymagane</string>
+    <string name="record_center_error_out_of_range_short">Poza zakresem (%1$s ~ %2$s)</string>
+    <string name="record_center_log_created">Dodaj rekord zdrowotny</string>
+    <string name="record_center_log_updated">Zaktualizuj rekord zdrowotny</string>
+    <string name="record_center_log_deleted">Usuń rekord zdrowotny</string>
+    <string name="agent_tool_add_health_record_title">Dodaj rekord zdrowotny</string>
+    <string name="agent_tool_add_health_record_summary">Zapisuj dane zdrowotne, takie jak ciśnienie krwi, tętno, waga itp.</string>
+    <string name="agent_tool_add_health_record_description">Dodaj rekord zdrowotny. Tryb pojedynczy: przekaż na najwyższym poziomie record_type i values (opcjonalnie happened_at/note). Tryb wsadowy: przekaż tablicę records, aby dodać wiele rekordów naraz; każde pole ma te same pola co w trybie pojedynczym, każdy wpis jest przetwarzany niezależnie, a częściowe niepowodzenie nie wpływa na inne wpisy. values to obiekt JSON w formacie nazwa_pola→wartość; nazwy pól i jednostki zależą od record_type. Obsługiwane typy rekordów i pola:</string>
+    <string name="agent_tool_add_health_record_param_records">Tryb wsadowy: tablica rekordów, każdy zawiera record_type i values (opcjonalnie happened_at/note); po przekazaniu ignorowane są najwyższego poziomu record_type/values</string>
+    <string name="agent_tool_add_health_record_param_record_type">Typ rekordu, jedna z wartości wyliczeniowych</string>
+    <string name="agent_tool_add_health_record_param_values">Wartości pól, obiekt JSON w formacie nazwa_pola→wartość, np. {\"systolic\": 120, \"diastolic\": 80}</string>
+    <string name="agent_tool_add_health_record_param_happened_at">Znacznik czasu pomiaru w milisekundach, domyślnie bieżący czas</string>
+    <string name="agent_tool_add_health_record_param_note">Notatka, opcjonalna</string>
+    <string name="agent_tool_add_health_record_success">Zapisano</string>
+    <string name="agent_tool_add_health_record_failed">Nie udało się dodać rekordu zdrowotnego: %1$s</string>
+    <string name="agent_tool_add_health_record_batch_empty">records nie może być puste</string>
+    <string name="agent_tool_add_health_record_batch_success_count">Sukces: %1$d</string>
+    <string name="agent_tool_add_health_record_batch_failure_count">Niepowodzenie: %1$d</string>
+    <string name="agent_tool_add_health_record_batch_section_success">Udane rekordy</string>
+    <string name="agent_tool_add_health_record_batch_section_failure">Nieudane rekordy</string>
+    <string-array name="agent_tool_add_health_record_keywords">
+        <item>Rekord zdrowotny</item>
+        <item>Ciśnienie krwi</item>
+        <item>Tętno</item>
+        <item>Waga</item>
+        <item>Cukier we krwi</item>
+        <item>BMI</item>
+    </string-array>
+    <string-array name="agent_tool_add_health_record_examples">
+        <item>Zapisz ciśnienie 120/80</item>
+        <item>Zapisz wagę 65,5 kg</item>
+        <item>Dodaj cukier na czczo 5,6</item>
+    </string-array>
+    <string name="agent_tool_query_health_records_title">Zapytaj o rekordy zdrowotne</string>
+    <string name="agent_tool_query_health_records_summary">Sprawdź ostatnie zapisy i statystyki wybranego wskaźnika zdrowia</string>
+    <string name="agent_tool_query_health_records_description">Sprawdź zapisy zdrowia określonego typu z ostatnich N dni (domyślnie 30 dni) i podaj statystyki średniej/maksymalnej/minimalnej według pól wykresu. Obsługiwane typy zapisów i pola:</string>
+    <string name="agent_tool_query_health_records_param_record_type">Typ zapisu, jedna z wartości wyliczeniowych</string>
+    <string name="agent_tool_query_health_records_param_days">Liczba dni wstecz, domyślnie 30</string>
+    <string name="agent_tool_query_health_records_empty">Brak zapisów w tym okresie</string>
+    <string name="agent_tool_query_health_records_failed">Nie udało się sprawdzić zapisów zdrowia: %1$s</string>
+    <string name="agent_tool_query_health_records_section_stats">Statystyki</string>
+    <string name="agent_tool_query_health_records_section_records">Szczegóły zapisów</string>
+    <string-array name="agent_tool_query_health_records_keywords">
+        <item>Zapisy zdrowia</item>
+        <item>Historia ciśnienia krwi</item>
+        <item>Trend wagi</item>
+        <item>Statystyki glukozy</item>
+    </string-array>
+    <string-array name="agent_tool_query_health_records_examples">
+        <item>Pokaż moje ciśnienie krwi z tego miesiąca</item>
+        <item>Jak zmieniła się waga w ostatnich 30 dniach</item>
+        <item>Jakie jest średnie tętno w tym tygodniu</item>
+    </string-array>
+    <string name="agent_tool_get_health_summary_title">Przegląd danych zdrowotnych</string>
+    <string name="agent_tool_get_health_summary_summary">Najnowsze wartości różnych wskaźników zdrowia</string>
+    <string name="agent_tool_get_health_summary_description">Pobierz najnowszy zapis każdego typu zapisu zdrowia wraz z jednostką i zakresem referencyjnym.</string>
+    <string name="agent_tool_get_health_summary_empty">Brak zapisów zdrowia</string>
+    <string name="agent_tool_get_health_summary_failed">Nie udało się pobrać przeglądu zdrowia: %1$s</string>
+    <string-array name="agent_tool_get_health_summary_keywords">
+        <item>Przegląd zdrowia</item>
+        <item>Najnowsze dane zdrowotne</item>
+        <item>Ogólny stan zdrowia</item>
+    </string-array>
+    <string-array name="agent_tool_get_health_summary_examples">
+        <item>Pokaż mi przegląd danych zdrowotnych</item>
+        <item>Jakie są moje ostatnie wskaźniki</item>
+    </string-array>
+    <string name="agent_tool_record_center_open_link">Otwórz zapisy zdrowia</string>
+    <string name="agent_tool_record_center_field_optional">(opcjonalne)</string>
+    <string name="agent_tool_record_center_unknown_error">Nieznany błąd</string>
+</resources>

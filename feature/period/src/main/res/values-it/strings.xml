@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_title">Registro del ciclo</string>
+    <string name="period_stats_title">Statistiche del ciclo</string>
+    <string name="period_detail_title">Dettagli del record</string>
+    <string name="period_add_title">Nuovo record</string>
+    <string name="period_edit_title">Modifica record</string>
+    <string name="period_tab_records">Record</string>
+    <string name="period_tab_stats">Dati</string>
+    <string name="period_search">Cerca</string>
+    <string name="period_search_hint">Cerca note o sintomi</string>
+    <string name="period_add">Aggiungi</string>
+    <string name="period_save">Salva</string>
+    <string name="period_cancel">Annulla</string>
+    <string name="period_delete">Elimina</string>
+    <string name="period_loading">Caricamento…</string>
+    <string name="period_saved">Salvato</string>
+    <string name="period_record_added">Registrato</string>
+    <string name="period_deleted">Record eliminato</string>
+    <string name="period_save_failed">Salvataggio non riuscito</string>
+    <string name="period_toast_recorded">Ciclo registrato</string>
+    <string name="period_empty_title">Nessun record</string>
+    <string name="period_empty_subtitle">Racconta la tua situazione all\'AI e genera il record del ciclo con un tocco</string>
+    <string name="period_ai_quick_record">Registrazione rapida AI</string>
+    <string name="period_manual_record">Registrazione manuale</string>
+    <string name="period_empty_example">Ad esempio: \"Ieri mi è venuto il ciclo, ho un dolore addominale abbastanza forte\"</string>
+    <string name="period_ai_assist_title">Assistente del ciclo</string>
+    <string name="period_ai_assist_fill_in">Ieri mi è venuto il ciclo, dolore addominale forte, registralo per me</string>
+    <string name="period_ai_assist_prompt">Sei l\'assistente del ciclo dell\'utente. Quando l\'utente descrive lo stato del ciclo, il flusso, i sintomi o l\'umore, registra con lo strumento add_period_record (data in formato yyyy-MM-dd). Quando l\'utente chiede la durata del ciclo, il prossimo ciclo o le statistiche, rispondi con query_period_records. Per correggere un record usa update_period_record, per eliminarlo usa delete_period_record. Dopo ogni registrazione, conferma brevemente.</string>
+    <string name="period_record_count">%1$d record</string>
+    <string name="period_month_group_pattern">MMMM yyyy</string>
+    <string name="period_short_date_pattern">d MMM</string>
+    <string name="period_note_counter">%1$d/%2$d</string>
+    <string name="period_symptoms_multi_hint">(selezione multipla)</string>
+    <string name="period_cycle_day">Giorno %1$d del ciclo</string>
+    <string name="period_cycle_day_unknown">Giorno — del ciclo</string>
+    <string name="period_status_period">Mestruazioni</string>
+    <string name="period_status_ovulation">Ovulazione</string>
+    <string name="period_status_normal">Normale</string>
+    <string name="period_status_start">Inizio</string>
+    <string name="period_status_mid">Mestruazioni</string>
+    <string name="period_status_end">Fine</string>
+    <string name="period_calendar_prev">Mese precedente</string>
+    <string name="period_calendar_next">Mese successivo</string>
+    <string name="period_field_date">Data</string>
+    <string name="period_field_status">Stato del ciclo</string>
+    <string name="period_field_flow">Intensità del flusso</string>
+    <string name="period_field_symptoms">Sintomi</string>
+    <string name="period_field_mood">Umore</string>
+    <string name="period_field_note">Note</string>
+    <string name="period_note_hint">Inserisci una nota (facoltativo)</string>
+    <string name="period_delete_record">Elimina record</string>
+    <string name="period_delete_confirm_title">Eliminare questo record?</string>
+    <string name="period_delete_confirm_message">L\'eliminazione è irreversibile.</string>
+    <string name="period_flow_none">Nessuno</string>
+    <string name="period_flow_light">Leggero</string>
+    <string name="period_flow_medium">Medio</string>
+    <string name="period_flow_heavy">Forte</string>
+    <string name="period_mood_very_happy">Molto felice</string>
+    <string name="period_mood_happy">Felice</string>
+    <string name="period_mood_normal">Neutro</string>
+    <string name="period_mood_sad">Triste</string>
+    <string name="period_mood_very_sad">Tristezza</string>
+    <string name="period_symptom_abdominal_pain">Mal di pancia</string>
+    <string name="period_symptom_headache">Mal di testa</string>
+    <string name="period_symptom_back_pain">Mal di schiena</string>
+    <string name="period_symptom_mood_swings">Sbalzi d\'umore</string>
+    <string name="period_symptom_breast_tenderness">Tensione al seno</string>
+    <string name="period_symptom_fatigue">Stanchezza</string>
+    <string name="period_symptom_nausea">Nausea</string>
+    <string name="period_symptom_insomnia">Insonnia</string>
+    <string name="period_symptom_appetite_change">Cambio di appetito</string>
+    <string name="period_symptom_acne">Brufoli</string>
+    <string name="period_symptom_edema">Gonfiore</string>
+    <string name="period_stats_range_6m">6 mesi</string>
+    <string name="period_stats_range_day">Giorno</string>
+    <string name="period_stats_range_week">Settimana</string>
+    <string name="period_stats_range_month">Mese</string>
+    <string name="period_stats_avg_cycle">Ciclo medio</string>
+    <string name="period_stats_avg_period">Mestruazione media</string>
+    <string name="period_stats_next">Prossima previsione</string>
+    <string name="period_stats_vs_prev">%1$+d giorni rispetto al precedente</string>
+    <string name="period_stats_vs_prev_na">—</string>
+    <string name="period_stats_trend_title">Andamento durata ciclo</string>
+    <string name="period_stats_trend_empty">Servono almeno due inizi di mestruazione registrati</string>
+    <string name="period_stats_symptom_title">Distribuzione sintomi</string>
+    <string name="period_stats_symptom_empty">Nessun dato sui sintomi</string>
+    <string name="period_stats_symptom_center">Totale sintomi</string>
+    <string name="period_day_unit">giorni</string>
+    <string name="period_month_unit">mesi</string>
+    <string name="period_next_label">Prossima previsione</string>
+    <string name="period_days_until">Tra %1$d giorni</string>
+    <string name="period_timeline_title">Cronologia</string>
+    <string name="period_timeline_start">Inizio del ciclo</string>
+    <string name="period_timeline_end">Fine prevista del ciclo</string>
+    <string name="period_log_record_created">Aggiungi registrazione del ciclo</string>
+    <string name="period_log_record_updated">Aggiorna registrazione del ciclo</string>
+    <string name="period_log_record_deleted">Elimina registrazione del ciclo</string>
+    <string name="agent_tool_add_period_record_title">Aggiungi registrazione del ciclo</string>
+    <string name="agent_tool_add_period_record_summary">Registra inizio/fine del ciclo, flusso, sintomi e umore</string>
+    <string name="agent_tool_add_period_record_description">Registra un ciclo: data (yyyy-MM-dd), facoltativi is_period_start / is_period_end, flow_intensity (NONE/LIGHT/MEDIUM/HEAVY), array di sintomi, mood (VERY_HAPPY/HAPPY/NORMAL/SAD/VERY_SAD) e nota. Quando l\'utente dichiara fatti sul ciclo (mestruazioni, ciclo, dolore addominale, flusso), questa è una richiesta di registrazione: chiama questo strumento per scrivere, non trasformarla in consigli medici. Se è iniziato ieri, date è ieri e is_period_start=true; il dolore addominale va inserito in symptoms.</string>
+    <string name="agent_tool_add_period_record_failed">Aggiunta della registrazione del ciclo non riuscita: %1$s</string>
+    <string name="agent_tool_query_period_records_title">Consulta registrazioni del ciclo</string>
+    <string name="agent_tool_query_period_records_summary">Consulta registrazioni, statistiche del ciclo e prossima previsione</string>
+    <string name="agent_tool_query_period_records_description">Consulta le registrazioni recenti del ciclo, la durata media del ciclo, la durata media delle mestruazioni e la data prevista della prossima mestruazione. limit facoltativo.</string>
+    <string name="agent_tool_query_period_records_empty">Non ci sono ancora registrazioni del ciclo.</string>
+    <string name="agent_tool_query_period_records_failed">Consultazione delle registrazioni del ciclo non riuscita: %1$s</string>
+    <string name="agent_tool_update_period_record_title">Aggiorna registrazione del ciclo</string>
+    <string name="agent_tool_update_period_record_summary">Aggiorna una registrazione del ciclo esistente tramite record_id</string>
+    <string name="agent_tool_update_period_record_description">Aggiorna una registrazione del ciclo. Fornisci record_id e i campi da modificare (date, is_period_start, is_period_end, flow_intensity, symptoms, mood, note).</string>
+    <string name="agent_tool_update_period_record_failed">Aggiornamento della registrazione del ciclo non riuscito: %1$s</string>
+    <string name="agent_tool_delete_period_record_title">Elimina registrazione del ciclo</string>
+    <string name="agent_tool_delete_period_record_summary">Elimina una registrazione del ciclo tramite record_id</string>
+    <string name="agent_tool_delete_period_record_description">Elimina definitivamente una registrazione del ciclo. Richiede record_id e la conferma dell\'utente.</string>
+    <string name="agent_tool_delete_period_record_done">Registrazione del ciclo %1$s eliminata</string>
+    <string name="agent_tool_delete_period_record_failed">Eliminazione della registrazione del ciclo non riuscita: %1$s</string>
+    <string name="agent_tool_period_param_date">Data della registrazione, yyyy-MM-dd</string>
+    <string name="agent_tool_period_param_is_start">Indica se quel giorno è l\'inizio del ciclo</string>
+    <string name="agent_tool_period_param_is_end">Indica se quel giorno è la fine del ciclo</string>
+    <string name="agent_tool_period_param_flow">Intensità del flusso: NONE, LIGHT, MEDIUM o HEAVY</string>
+    <string name="agent_tool_period_param_symptoms">Array di sintomi, ad es. ABDOMINAL_PAIN, HEADACHE, FATIGUE</string>
+    <string name="agent_tool_period_param_mood">Umore: VERY_HAPPY, HAPPY, NORMAL, SAD o VERY_SAD</string>
+    <string name="agent_tool_period_param_note">Nota facoltativa</string>
+    <string name="agent_tool_period_param_record_id">ID registrazione ciclo</string>
+    <string name="agent_tool_period_param_limit">Numero massimo di risultati (1-50)</string>
+    <string name="agent_tool_period_label_date">Data</string>
+    <string name="agent_tool_period_label_flow">Flusso</string>
+    <string name="agent_tool_period_label_symptoms">Sintomi</string>
+    <string name="agent_tool_period_open_link">Apri registrazione ciclo</string>
+    <string name="agent_tool_period_detail_link">Apri dettagli registrazione</string>
+    <string name="agent_tool_period_no_next">Dati insufficienti</string>
+    <string name="agent_tool_period_unknown_error">Errore sconosciuto</string>
+    <string-array name="agent_tool_add_period_record_keywords">
+        <item>period</item>
+        <item>menstruation</item>
+        <item>cycle</item>
+        <item>mestruazioni</item>
+        <item>mestruazioni</item>
+        <item>ciclo</item>
+    </string-array>
+    <string-array name="agent_tool_add_period_record_examples">
+        <item>I started my period today with mild cramps</item>
+        <item>帮我记一下今天来月经了，流量中等</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_keywords">
+        <item>cycle</item>
+        <item>next period</item>
+        <item>ciclo</item>
+        <item>previsione</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_examples">
+        <item>When is my next period?</item>
+        <item>我周期准不准？</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_keywords">
+        <item>update period</item>
+        <item>Modifica registrazione ciclo</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_examples">
+        <item>Update yesterday\'s record to heavy flow</item>
+        <item>把昨天的记录流量改成重</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_keywords">
+        <item>delete period</item>
+        <item>Elimina registrazione ciclo</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_examples">
+        <item>Delete the period record from yesterday</item>
+        <item>Elimina la registrazione del ciclo di ieri</item>
+    </string-array>
+</resources>

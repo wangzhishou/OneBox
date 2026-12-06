@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_create_title">Crea archivio</string>
+    <string name="zip_add_files">Aggiungi file</string>
+    <string name="zip_empty_title">Nessun file aggiunto</string>
+    <string name="zip_empty_message">Tocca in alto a destra per aggiungere e selezionare i file da comprimere</string>
+    <string name="zip_added_files">File aggiunti</string>
+    <string name="zip_save_archive">Salva come archivio</string>
+    <string name="zip_saved_message">Archivio salvato</string>
+    <string name="zip_remove_file">Rimuovi file</string>
+    <string name="zip_browse_title">Archivio</string>
+    <string name="zip_extract_all">Estrai tutti i file</string>
+    <string name="zip_extract_file">Estrai questo file</string>
+    <string name="zip_entry_details">Informazioni file</string>
+    <string name="zip_open_failed">Impossibile aprire questo archivio</string>
+    <string name="zip_only_zip_supported">Al momento è supportata solo la visualizzazione di archivi ZIP</string>
+    <string name="zip_retry">Riprova</string>
+    <string name="zip_details_path">Percorso</string>
+    <string name="zip_details_size">Dimensione originale</string>
+    <string name="zip_details_compressed_size">Dimensione compressa</string>
+    <string name="zip_details_modified">Data di modifica</string>
+    <string name="zip_file_saved">File estratti</string>
+    <string name="zip_share">Condividi</string>
+    <string name="zip_unknown_size">Sconosciuto</string>
+    <string name="zip_loading">Lettura dell\'archivio in corso…</string>
+    <string name="zip_empty_folder">Questa cartella è vuota</string>
+    <string name="zip_empty_archive">Questo archivio non contiene file</string>
+    <string name="zip_more_actions">Altre azioni</string>
+    <string name="zip_progress_percent">%1$d%%</string>
+    <string name="zip_encrypted_unsupported">Questo archivio è protetto da password e non può essere estratto per ora</string>
+    <string name="zip_archive_closed">L\'archivio è stato chiuso, riaprilo</string>
+    <string name="zip_encrypted_open">L\'apertura di archivi protetti da password non è ancora supportata</string>
+    <plurals name="zip_file_count">
+        <item quantity="other">%d file</item>
+    </plurals>
+    <plurals name="zip_added_summary">
+        <item quantity="other">%1$d file in totale · %2$s complessivi</item>
+    </plurals>
+    <plurals name="zip_archive_summary">
+        <item quantity="other">%1$d file · %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary_compressed">
+        <item quantity="other">%1$d file · %2$s · compressi al %3$d%%</item>
+    </plurals>
+    <plurals name="zip_extract_success">
+        <item quantity="other">%d file estratti</item>
+    </plurals>
+    <string name="zip_extract_destination_unavailable">Nessuna estrazione: il sistema non consente all\'app di scrivere direttamente nella directory principale di Download. Seleziona o crea una sottocartella al suo interno.</string>
+</resources>

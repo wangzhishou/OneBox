@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_conversion_activity_app_title">เครื่องมือ PDF</string>
+    <string name="pdf_conversion_activity_images_to_pdf">รูปภาพ → PDF</string>
+    <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">เลือกหน้าด้วยตนเอง</string>
+    <string name="pdf_split_mode_interval">แยกตามจำนวนหน้า</string>
+    <string name="pdf_split_pages_per_file">จำนวนหน้าต่อไฟล์</string>
+    <string name="pdf_split_interval_summary">ทั้งหมด %1$d หน้า → แยกเป็น %2$d PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">มีเพียง 1 หน้า ไม่ต้องแยก</string>
+</resources>

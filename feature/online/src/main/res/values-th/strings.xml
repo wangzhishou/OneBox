@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mini_program_jump_confirm">กำลังจะออกและเปิดใน WeChat หรือไม่?</string>
+    <string name="mini_program_redirecting">กำลังเปลี่ยนเส้นทาง…</string>
+    <string name="note_menu_copy_all">คัดลอกทั้งหมด</string>
+    <string name="note_menu_settings">การตั้งค่า</string>
+    <string name="note_ai_action_format">จัดรูปแบบด้วย AI</string>
+    <string name="note_ai_action_expand">ขยายความด้วย AI</string>
+    <string name="note_ai_action_polish">ขัดเกลาด้วย AI</string>
+    <string name="note_ai_action_condense">ย่อด้วย AI</string>
+    <string name="note_ai_action_checklist">สกัดสิ่งที่ต้องทำด้วย AI</string>
+    <string name="note_ai_action_summary">สร้างสรุปด้วย AI</string>
+    <string name="note_ai_prompt_label">พรอมต์</string>
+    <string name="note_ai_prompt_hint">บอก AI ว่าต้องการแก้ไขโน้ตนี้อย่างไร</string>
+    <string name="note_ai_original_label">ต้นฉบับ</string>
+    <string name="note_ai_original_meta">ต้นฉบับ · %1$d ตัวอักษร</string>
+    <string name="note_ai_result_label">ผลลัพธ์ AI</string>
+    <string name="note_ai_panel_generate">สร้าง</string>
+    <string name="note_ai_regenerate">สร้างใหม่</string>
+    <string name="note_ai_stop">หยุด</string>
+    <string name="note_ai_copy">คัดลอก</string>
+    <string name="note_ai_copied">คัดลอกแล้ว</string>
+    <string name="note_ai_apply_replace">แทนที่ต้นฉบับ</string>
+    <string name="note_ai_apply_append">ต่อท้าย</string>
+    <string name="note_ai_apply_prepend">แทรกที่จุดเริ่มต้น</string>
+    <string name="note_ai_undo_apply">เลิกทำ</string>
+    <string name="note_ai_applied">นำไปใช้กับโน้ตแล้ว สามารถเลิกทำได้ก่อนปิดแผง</string>
+    <string name="note_ai_panel_generating">กำลังสร้าง…</string>
+    <string name="note_ai_empty_hint">เลือกการกระทำ ปรับพรอมต์ แล้วจึงสร้าง</string>
+    <string name="note_ai_empty_result">AI ส่งคืนผลลัพธ์ว่างเปล่า ลองใหม่หรือเปลี่ยนเอนจิน</string>
+    <string name="note_ai_no_engine">ไม่มีเอนจิน AI ที่ใช้ได้ โปรดเพิ่มใน «การตั้งค่า → เอนจิน AI» ก่อน</string>
+    <string name="note_ai_result_meta">%1$s · %2$d โทเคน</string>
+    <string name="note_ai_too_short">กรุณาเขียนเนื้อหาลงในโน้ตก่อน</string>
+    <string name="note_ai_keepalive_title">AI กำลังประมวลผลโน้ต</string>
+    <string name="note_ai_billing_desc">การเขียนโน้ตด้วย AI</string>
+    <string name="note_ai_system_prompt">คุณคือตัวแก้ไข Markdown ของแอปโน้ต จงแก้ไขโน้ตตามคำสั่งของผู้ใช้ โดยคงภาษาต้นฉบับ ข้อเท็จจริง ตัวเลข ลิงก์ คำสั่งรูปภาพ เสียง และวิดีโอ ตาราง และโค้ดไว้ ให้ส่งออกเฉพาะข้อความ Markdown ฉบับสมบูรณ์ที่แก้ไขแล้วเท่านั้น ห้ามอธิบาย ห้ามมีคำนำหรือคำต่อท้าย ห้ามใส่กรอบโค้ดบล็อก</string>
+    <string name="note_ai_input_template">คำสั่ง:\n%1$s\n\nMarkdown ต้นฉบับ:\n%2$s</string>
+    <string name="note_ai_prompt_format">จัดรูปแบบโน้ตนี้: แก้ไขลำดับชั้นหัวข้อ ทำให้รายการ การเยื้อง และบรรทัดว่างเป็นแบบเดียวกัน แยกย่อหน้าที่ยาวเกินไปออก และจัดกลุ่มประเด็นต่อเนื่องให้เป็นรายการหรือตาราง โดยไม่เปลี่ยนความหมายและข้อเท็จจริงเดิม</string>
+    <string name="note_ai_prompt_expand">ขยายความโน้ตนี้: เพิ่มคำอธิบาย ตัวอย่าง และรายละเอียดให้เนื้อหาครบถ้วนขึ้น โดยคงมุมมองและข้อเท็จจริงเดิมไว้ ห้ามแต่งข้อมูลหรือประสบการณ์ส่วนตัวขึ้นมา</string>
+    <string name="note_ai_prompt_polish">ขัดเกลาโน้ตนี้: แก้คำผิดและไวยากรณ์ ทำให้การสื่อสารลื่นไหลและเป็นธรรมชาติขึ้น ปรับศัพท์และน้ำเสียงให้สอดคล้องกัน โดยไม่เปลี่ยนความหมายและปริมาณข้อมูล</string>
+    <string name="note_ai_prompt_condense">ย่อโน้ตนี้: คงข้อมูลหลักและโครงสร้างไว้ ลบส่วนที่ซ้ำซ้อนและฟุ่มเฟือยออก โดยไม่สูญเสียข้อเท็จจริงสำคัญ</string>
+    <string name="note_ai_prompt_checklist">สกัดรายการสิ่งที่ต้องทำที่ปฏิบัติได้จากโน้ตนี้ ส่งออกเป็นรายการช่องทำเครื่องหมาย Markdown (- [ ]) หนึ่งรายการต่อหนึ่งการกระทำ หากต้นฉบับมีเวลาหรือผู้รับผิดชอบให้ระบุมาด้วย ขึ้นต้นด้วย «## สิ่งที่ต้องทำ» และส่งออกเฉพาะรายการสิ่งที่ต้องทำเท่านั้น</string>
+    <string name="note_ai_prompt_summary">เขียนบทสรุปความยาว 2–4 ประโยคสำหรับโน้ตนี้ ขึ้นต้นด้วย «## บทสรุป» และส่งออกเฉพาะส่วนบทสรุปเท่านั้น</string>
+    <string name="prompt_save_confirm_title">บันทึกพรอมต์</string>
+</resources>

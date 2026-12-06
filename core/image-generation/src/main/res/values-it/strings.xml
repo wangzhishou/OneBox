@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openai_image_token_required">Chiave API OpenAI non inserita. Configurala nella pagina delle impostazioni di generazione immagini prima di procedere.</string>
+</resources>

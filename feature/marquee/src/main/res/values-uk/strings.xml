@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="marquee_fullscreen_landscape_locked">Альбомну орієнтацію зафіксовано</string>
+    <string name="marquee_fullscreen_landscape_locked_label">Зафіксувати альбомну орієнтацію</string>
+    <string name="marquee_fullscreen_follow_rotation">Слідувати за обертанням</string>
+</resources>

@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_tab">Календар</string>
+    <string name="calendar_screen_title">Вічний календар</string>
+    <string name="auspicious_day_tab">Вибір дати</string>
+    <string name="bazi_tab">Бацзи</string>
+    <string name="convert_tab">Конвертація календаря</string>
+    <string name="share_current_tab">Поділитися</string>
+    <string name="yi">Сприятливо</string>
+    <string name="ji">Уникати</string>
+    <string name="calendar_share_page_title">Поділитися календарем</string>
+    <string name="calendar_share_preview_size">%1$d × %2$d · PNG</string>
+    <string name="calendar_share_color_title">Кольорова схема</string>
+    <string name="calendar_share_content_title">Показ на картці</string>
+    <string name="calendar_share_style_theme">За темою</string>
+    <string name="calendar_share_style_vermilion">Кіновар</string>
+    <string name="calendar_share_style_ink_green">Темно-синій</string>
+    <string name="calendar_share_style_gold_ink">Чорне золото</string>
+    <string name="calendar_share_toggle_today">Свято сьогодні</string>
+    <string name="calendar_share_toggle_upcoming">Майбутні свята</string>
+    <string name="calendar_share_toggle_weather">Погода</string>
+    <string name="calendar_share_toggle_note">Побажання</string>
+    <string name="calendar_share_weather_loading">Погода…</string>
+    <string name="calendar_share_weather_title">Погода</string>
+    <string name="calendar_share_weather_unavailable">Погоду ще не отримано</string>
+    <string name="calendar_share_weather_today_only">Погода доступна лише на сьогодні</string>
+    <string name="calendar_share_note_title_section">Напишіть побажання</string>
+    <string name="calendar_share_note_label">Побажання</string>
+    <string name="calendar_share_note_placeholder">Порожнє поле не відображається, до 80 символів</string>
+    <string name="calendar_share_note_counter">%1$d/%2$d</string>
+    <string name="calendar_share_ai_write">Написати за допомогою ШІ</string>
+    <string name="calendar_share_ai_generating">Генерація…</string>
+    <string name="calendar_share_ai_hint">AI створить фразу з урахуванням дати, китайського календаря, сприятливих і несприятливих справ та погоди; після створення її можна редагувати.</string>
+    <string name="calendar_share_save">Зберегти зображення</string>
+    <string name="calendar_share_share">Поділитися зображенням</string>
+    <string name="calendar_share_saved_gallery">Збережено в галерею (%1$s)</string>
+    <string name="calendar_share_saved_app">Збережено в каталог застосунку (%1$s)</string>
+    <string name="calendar_share_save_failed">Не вдалося зберегти</string>
+    <string name="calendar_share_render_failed">Не вдалося відтворити картку</string>
+    <string name="calendar_share_retry">Повторити</string>
+    <string name="calendar_share_lunar_prefix">Китайський календар</string>
+    <string name="calendar_share_yi_seal">Сприятливо</string>
+    <string name="calendar_share_ji_seal">Несприятливо</string>
+    <string name="calendar_share_blessing">Усього найкращого, миру й добробуту</string>
+    <string name="calendar_share_brand">WanBaoHe · Вічний календар</string>
+    <string name="calendar_share_year_suffix">рік</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Щур</item>
+        <item>Бик</item>
+        <item>Тигр</item>
+        <item>Кріль</item>
+        <item>Дракон</item>
+        <item>Змія</item>
+        <item>Кінь</item>
+        <item>Коза</item>
+        <item>Мавпа</item>
+        <item>Півень</item>
+        <item>Пес</item>
+        <item>Свиня</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Овен</item>
+        <item>Тілець</item>
+        <item>Близнюки</item>
+        <item>Рак</item>
+        <item>Лев</item>
+        <item>Діва</item>
+        <item>Терези</item>
+        <item>Скорпіон</item>
+        <item>Стрілець</item>
+        <item>Козеріг</item>
+        <item>Водолій</item>
+        <item>Риби</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Новий рік</item>
+        <item>День Валентина</item>
+        <item>День сміху</item>
+        <item>Гелловін</item>
+        <item>День подяки</item>
+        <item>Святвечір</item>
+        <item>Різдво</item>
+        <item>День матері</item>
+        <item>День батька</item>
+        <item>День Землі</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Початок весни</item>
+        <item>Дощі</item>
+        <item>Пробудження комах</item>
+        <item>Весняне рівнодення</item>
+        <item>Цінмін</item>
+        <item>Хлібні дощі</item>
+        <item>Початок літа</item>
+        <item>Мале наповнення</item>
+        <item>Колосіння</item>
+        <item>Літнє сонцестояння</item>
+        <item>Мала спека</item>
+        <item>Велика спека</item>
+        <item>Початок осені</item>
+        <item>Кінець спеки</item>
+        <item>Біла роса</item>
+        <item>Осіннє рівнодення</item>
+        <item>Холодна роса</item>
+        <item>Випадання інею</item>
+        <item>Початок зими</item>
+        <item>Малий сніг</item>
+        <item>Великий сніг</item>
+        <item>Зимове сонцестояння</item>
+        <item>Малі холоди</item>
+        <item>Великі холоди</item>
+    </string-array>
+    <string name="calendar_share_month_suffix">місяць</string>
+    <string name="calendar_share_day_suffix">день</string>
+    <string name="calendar_share_auspicious_title">Сприятлива година</string>
+    <string name="calendar_share_transparent_background">Прозорий фон</string>
+    <string name="calendar_share_today_prefix">Сьогодні</string>
+    <string name="calendar_share_selected_day_prefix">Цього дня</string>
+    <string name="calendar_share_upcoming_prefix">Майбутнє</string>
+    <string name="calendar_share_note_title">Думки дня</string>
+    <string name="calendar_share_air_prefix">Повітря</string>
+    <string name="solar_term_label">Сезон</string>
+    <string name="today">Сьогодні</string>
+    <string name="natal_chart">Карта народження</string>
+    <string name="natal_chart_label">NATAL CHART</string>
+    <string name="day_master">Денний стовп</string>
+    <string name="dayun_trend">Динаміка великих циклів</string>
+    <string name="wuxing_dist">Розподіл п\'яти елементів</string>
+    <string name="yearly_fortune">Детальний прогноз на рік</string>
+    <string name="switch_year">Змінити рік</string>
+    <string name="previous_year">Попередній рік</string>
+    <string name="next_year">Наступний рік</string>
+    <string name="previous_month">Попередній місяць</string>
+    <string name="next_month">Наступний місяць</string>
+    <string name="select_year_title">Виберіть рік</string>
+    <string name="input_year_menu">Введіть рік...</string>
+    <string name="confirm">OK</string>
+    <string name="cancel">Скасувати</string>
+    <string name="fortune_score">FORTUNE:%1$d%%</string>
+    <string name="career_level">CAREER:%1$s</string>
+    <string name="solar_to_lunar">Сонячний у місячний</string>
+    <string name="lunar_to_solar">Місячний у сонячний</string>
+    <string name="convert_action">Конвертувати</string>
+    <string name="convert_calculate_action">Обчислити результат конвертації</string>
+    <string name="convert_result">Результат конвертації</string>
+    <string name="convert_result_en">CONVERSION RESULT</string>
+    <string name="convert_top_caption">TIME ALIGNMENT</string>
+    <string name="convert_page_title">Конвертація календаря</string>
+    <string name="convert_page_desc">Вільно переміщайтеся між григоріанським і місячним календарями, точно обчислюйте стовпи, зодіак і сезонні вузли, з\'єднуючи минуле й майбутнє в часових координатах.</string>
+    <string name="input_date_en">INPUT DATE</string>
+    <string name="solar_date_input_title">Григоріанська дата</string>
+    <string name="lunar_date_input_title">Місячна дата</string>
+    <string name="switch_to_lunar">Перейти до місячного</string>
+    <string name="switch_to_solar">Перейти до григоріанського</string>
+    <string name="select_bazi_date">Виберіть дату Бацзи</string>
+    <string name="select_convert_date">Виберіть дату конвертації</string>
+    <string name="leap_month_label">Введення високосного місяця</string>
+    <string name="leap_prefix">Високосний</string>
+    <string name="input_solar_date">Введіть григоріанську дату</string>
+    <string name="input_lunar_date">Введіть місячну дату</string>
+    <string name="solar_date">Сонячний календар</string>
+    <string name="year_label_en_zh">YEAR / Рік</string>
+    <string name="month_label_en_zh">MONTH / Місяць</string>
+    <string name="day_label_en_zh">DAY / День</string>
+    <string name="ganzhi_label">Гань-чжи</string>
+    <string name="ganzhi_label_long">Рік Гань-чжи</string>
+    <string name="zodiac_label">Зодіак</string>
+    <string name="constellation_label">Сузір\'я</string>
+    <string name="festival_info_label">Святкові дні</string>
+    <string name="current_time_slot_label">Час доби</string>
+    <string name="chong_sha_label">Напрямок конфлікту</string>
+    <string name="solar_term_today_label">Сезонний термін сьогодні</string>
+    <string name="none_label">Немає</string>
+    <string name="no_festival_today">Сьогодні без свят</string>
+    <string name="lunar_festival_label">Свято за місячним календарем</string>
+    <string name="solar_festival_label">Свято за сонячним календарем</string>
+    <string name="convert_failed">Помилка конвертації, перевірте дату</string>
+    <string name="convert_year_range_error">Рік має бути в діапазоні 1900-2100</string>
+    <string name="convert_month_range_error">Місяць має бути в діапазоні 1-12</string>
+    <string name="convert_day_range_error">День має бути в діапазоні 1-%1$d</string>
+    <string name="year_label">Рік</string>
+    <string name="month_label">Місяць</string>
+    <string name="day_label">День</string>
+    <string name="year_pillar">Стовп року</string>
+    <string name="month_pillar">Стовп місяця</string>
+    <string name="day_pillar">Стовп дня</string>
+    <string name="hour_pillar">Стовп години</string>
+    <string name="strength_strong">Сильне тіло</string>
+    <string name="strength_weak">Слабке тіло</string>
+    <string name="wisdom_cycles">WISDOM OF CYCLES</string>
+    <string name="wisdom_desc">Доля схожа на витончену шахову партію: лише знаючи розподіл своїх п\'яти стихій, можна знайти власну рівновагу в цьому безмежному всесвіті.</string>
+    <string name="week_sun">Нд</string>
+    <string name="week_mon">Пн</string>
+    <string name="week_tue">Вт</string>
+    <string name="week_wed">Ср</string>
+    <string name="week_thu">Чт</string>
+    <string name="week_fri">Пт</string>
+    <string name="week_sat">Сб</string>
+    <string name="extremely_strong">Дуже сильна</string>
+    <string name="very_weak">Слабка</string>
+    <string name="balanced">Збалансована</string>
+    <string name="buddhist_calendar">Буддійський календар</string>
+    <string name="buddhist_calendar_desc">Починається з року паринірвани Шак\'ямуні, поширений у країнах тгеравади</string>
+    <string name="buddhist_year_label">Літочислення буддійського календаря</string>
+    <string name="buddhist_era_label">Ера паринірвани Будди</string>
+    <string name="buddhist_date_label">Дата буддійського календаря</string>
+    <string name="buddhist_festivals_label">Заборонені дні карми</string>
+    <string name="buddhist_memorial_label">Буддійські пам\'ятні дні</string>
+    <string name="buddhist_zhai_label">Інформація про пісні дні</string>
+    <string name="buddhist_xiu_label">Сузір\'я</string>
+    <string name="foto_month_zhai">Місячний пісний місяць</string>
+    <string name="foto_zhai_shuo_wang">Пісні дні молодика й повні</string>
+    <string name="foto_zhai_six">Шість пісних днів</string>
+    <string name="foto_zhai_ten">Десять пісних днів</string>
+    <string name="foto_zhai_guan_yin">Пісний день Гуаньїнь</string>
+    <string name="foto_yang_gong">Табу Ян Ґуна</string>
+    <string name="daoist_calendar">Даоський календар</string>
+    <string name="daoist_calendar_desc">Починається з року сходження на трон Хуан-ді, традиційне даоське літочислення</string>
+    <string name="daoist_year_label">Літочислення даоського календаря</string>
+    <string name="daoist_era_label">Ера Хуан-ді</string>
+    <string name="daoist_date_label">Дата за даоським календарем</string>
+    <string name="daoist_festivals_label">Даоські свята</string>
+    <string name="daoist_special_label">Особливі дні</string>
+    <string name="tao_san_hui">Дні трьох зборів</string>
+    <string name="tao_san_yuan">Дні трьох юанів</string>
+    <string name="tao_ba_jie">Вісім святкових днів</string>
+    <string name="tao_wu_la">П\'ять днів ла</string>
+    <string name="tao_ba_hui">Вісім днів зборів</string>
+    <string name="tao_wu_day">День у</string>
+    <string name="tao_tian_she">День небесного прощення</string>
+    <string name="none_data">Немає</string>
+    <string name="bazi_ai_interpret_title">AI-аналіз карти</string>
+    <string name="bazi_ai_interpret_desc">Отримайте персоналізований аналіз вашої карти Бацзи за допомогою AI</string>
+    <string name="bazi_ai_interpret_btn">Аналізувати зараз</string>
+    <string name="agent_tool_lunar_calendar_title">Пошук за місячним календарем</string>
+    <string name="agent_tool_lunar_calendar_summary">Перегляд місячної інформації, сприятливих/несприятливих дій, годин, сезонів і стовпів для вказаної дати</string>
+    <string name="agent_tool_lunar_calendar_param_year">Рік за григоріанським календарем (1900–2100)</string>
+    <string name="agent_tool_lunar_calendar_param_month">Місяць за григоріанським календарем (1–12)</string>
+    <string name="agent_tool_lunar_calendar_param_day">День за григоріанським календарем (1–31)</string>
+    <string name="agent_tool_lunar_calendar_error_date">Неправильний або непідтримуваний формат дати</string>
+    <string name="agent_tool_bazi_title">Розрахунок карти Бацзи</string>
+    <string name="agent_tool_bazi_summary">Обчислення чотирьох стовпів Бацзи, п\'яти елементів, великих циклів і років за датою та часом народження</string>
+    <string name="agent_tool_bazi_param_year">Рік народження (1900–2100)</string>
+    <string name="agent_tool_bazi_param_month">Місяць народження (1–12)</string>
+    <string name="agent_tool_bazi_param_day">День народження (1–31)</string>
+    <string name="agent_tool_bazi_param_hour">Година народження (0–23, 24-годинний формат)</string>
+    <string name="agent_tool_bazi_error_date">Неправильний або непідтримуваний формат дати народження</string>
+    <string name="agent_tool_auspicious_day_title">Пошук сприятливих днів</string>
+    <string name="agent_tool_auspicious_day_summary">Пошук майбутніх сприятливих днів або днів, яких слід уникати, за видом діяльності</string>
+    <string name="agent_tool_auspicious_day_param_items">Список справ, наприклад: весілля, переїзд, відкриття бізнесу, подорож тощо</string>
+    <string name="agent_tool_auspicious_day_param_is_avoid">Чи це режим табу/уникнення, true=пошук несприятливих днів, false=пошук сприятливих днів</string>
+    <string name="agent_tool_auspicious_day_param_range">Діапазон пошуку в днях (за замовчуванням 90 днів)</string>
+    <string name="agent_tool_auspicious_day_error_param">Помилка формату параметрів: items має бути масивом рядків</string>
+    <string name="agent_tool_auspicious_day_no_result">Не знайдено дат, що відповідають умовам</string>
+    <string name="agent_tool_auspicious_day_error">Не вдалося виконати запит вибору дати</string>
+    <string name="agent_tool_lunar_convert_title">Перетворення календаря</string>
+    <string name="agent_tool_lunar_convert_summary">Двостороннє перетворення між григоріанським і місячним календарем, підтримка високосних місяців</string>
+    <string name="agent_tool_lunar_convert_param_direction">Напрямок перетворення</string>
+    <string name="agent_tool_lunar_convert_param_year">Рік</string>
+    <string name="agent_tool_lunar_convert_param_month">Місяць (1–12)</string>
+    <string name="agent_tool_lunar_convert_param_day">День (1–31)</string>
+    <string name="agent_tool_lunar_convert_param_is_leap">Чи це високосний місяць (діє лише для місячного→григоріанського)</string>
+    <string name="agent_tool_lunar_convert_error">Помилка перетворення, перевірте, чи дата дійсна</string>
+    <string name="time_slot_deity">Божество дня</string>
+    <string name="chong_label">Протистояння</string>
+    <string name="sha_label">Злий дух</string>
+    <string name="buddhist_year_value">Рік Будди %1$d</string>
+    <string name="daoist_year_value">Рік Дао %1$d</string>
+    <string name="gregorian_era_offset">Н. е. %1$d + %2$d</string>
+    <string name="and_more_items"> та ще %1$d</string>
+    <string name="jishen_direction">Напрямки сприятливих божеств</string>
+    <string name="xi_shen">Бог радості</string>
+    <string name="cai_shen">Бог багатства</string>
+    <string name="fu_shen">Бог щастя</string>
+    <string name="calendar_elements">Елементи календаря</string>
+    <string name="chong_sha_zhishen">Протистояння, злий дух, божество-вартовий</string>
+    <string name="pengzu_taboos">Сто табу Пен-цзу</string>
+    <string name="taishen_nine_star">Божество плоду та дев\'ять зірок</string>
+    <string name="jishen_yiqu">Сприятливі божества</string>
+    <string name="xiongshen_yiji">Несприятливі божества</string>
+    <string name="year_month_format">%1$d рік %2$d місяць</string>
+    <string name="year_value_format">%1$d рік</string>
+    <string name="date_ymd_format">%1$d рік %2$d місяць %3$d день</string>
+    <string name="month_day_format">%1$d місяць %2$d день</string>
+    <string name="full_solar_date_format">%1$d рік %2$d місяць %3$d день %4$s</string>
+    <string name="zodiac_chip">Зодіак %1$s</string>
+    <string name="constellation_chip">%1$s</string>
+    <string name="upcoming_festivals_title">Сонячні терміни та свята на наступні 30 днів</string>
+    <string name="intl_festival_label">Міжнародні свята</string>
+    <string name="legal_holiday_label">Державні свята</string>
+    <string name="days_until">Залишилось %1$d днів</string>
+    <string name="lunar_label">Місячний календар</string>
+    <string name="current_dayun">Зараз період «%1$s», %2$s.</string>
+    <string name="select_ji_items">Виберіть уникати</string>
+    <string name="select_yi_items">Виберіть сприятливі справи</string>
+    <string name="searching">Пошук…</string>
+    <string name="auspicious_days_count">Сприятливі дні на наступні 90 днів (%1$d)</string>
+    <string name="inauspicious_days_count">Несприятливі дні на наступні 90 днів (%1$d)</string>
+    <string name="no_auspicious_days">Немає відповідних сприятливих днів на наступні 90 днів</string>
+    <string name="no_inauspicious_days">Немає відповідних несприятливих днів на наступні 90 днів</string>
+    <string name="avoid_mode_title">Уникати несприятливих справ</string>
+    <string name="lucky_mode_title">Вибір сприятливих днів</string>
+    <string name="avoid_mode_desc">Виберіть справи, яких слід уникати, і ми відфільтруємо дати на наступні 90 днів</string>
+    <string name="lucky_mode_desc">Виберіть сприятливі справи, і ми відфільтруємо сприятливі дні на наступні 90 днів</string>
+    <string name="empty_guide_avoid">Виберіть справи, яких слід уникати</string>
+    <string name="empty_guide_yi">Виберіть сприятливі справи для пошуку</string>
+    <string name="empty_guide_avoid_hint">Натисніть на справу вище, щоб побачити відповідні несприятливі дні</string>
+    <string name="empty_guide_yi_hint">Натисніть на справу вище, щоб побачити відповідні сприятливі дні</string>
+    <string name="view_calendar">Переглянути календар</string>
+    <string name="dayun_year_range">%1$d–%2$d</string>
+    <string name="dayun_current">Зараз</string>
+</resources>

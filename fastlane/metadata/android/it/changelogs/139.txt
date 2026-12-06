@@ -1,0 +1,4 @@
+• Novità: build F-Droid (foss) — variante completamente open source senza SDK proprietari
+• Novità: voce Sostieni lo sviluppatore (Ko-fi) per gli utenti esteri
+• Correzione: il selettore file non richiede più prematuramente l'autorizzazione allo spazio di archiviazione
+• Correzioni di bug e miglioramenti delle prestazioni

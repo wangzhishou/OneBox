@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_editor_placeholder">Inserisci il codice qui…</string>
+    <string name="code_editor_toolbar_undo">Annulla</string>
+    <string name="code_editor_toolbar_redo">Ripeti</string>
+    <string name="code_editor_toolbar_find">Trova</string>
+    <string name="code_editor_toolbar_copy">Copia</string>
+    <string name="code_editor_toolbar_paste">Incolla</string>
+    <string name="code_editor_toolbar_select_all">Seleziona tutto</string>
+    <string name="code_editor_toolbar_word_wrap">Nuova riga</string>
+    <string name="code_editor_cut">Taglia</string>
+    <string name="code_editor_indent">Rientro</string>
+    <string name="code_editor_outdent">Riduci rientro</string>
+    <string name="code_editor_symbols">Simboli</string>
+    <string name="code_editor_comment">Commento</string>
+    <string name="code_editor_duplicate_line">Copia riga corrente</string>
+    <string name="code_editor_move_line_up">Sposta riga su</string>
+    <string name="code_editor_move_line_down">Sposta riga giù</string>
+    <string name="code_editor_find_placeholder">Trova nel file</string>
+    <string name="code_editor_find_previous">Corrispondenza precedente</string>
+    <string name="code_editor_find_next">Corrispondenza successiva</string>
+    <string name="code_editor_find_close">Chiudi ricerca</string>
+    <string name="code_editor_find_empty">Nessuna corrispondenza</string>
+    <string name="code_editor_find_position">%1$d/%2$d</string>
+    <string name="code_editor_draft_restored">Bozza non salvata ripristinata</string>
+    <string name="code_editor_format_json">Formatta JSON</string>
+    <string name="code_editor_json_formatted">JSON formattato</string>
+    <string name="code_editor_json_invalid">Errore di sintassi JSON alla riga %1$d, testo originale invariato.</string>
+    <string name="code_editor_json_too_large">JSON troppo grande o troppo annidato per la formattazione.</string>
+    <string name="code_editor_expand_all">Espandi tutti i blocchi di codice</string>
+    <string name="code_editor_expand_line">Espandi il blocco di codice alla riga %1$d</string>
+    <string name="code_editor_fold_line">Comprimi il blocco di codice alla riga %1$d</string>
+</resources>

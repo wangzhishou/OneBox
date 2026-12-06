@@ -1,0 +1,4 @@
+• Nowość: paleta kolorów i narzędzia AI do kolorów
+• Czat AI renderuje teraz diagramy Mermaid/PlantUML/DOT oraz wzory matematyczne
+• Filtrowanie na ekranie głównym i stronicowane karty tekstowe
+• Nieudana opinia informuje teraz o przyczynie i zachowuje Twój tekst

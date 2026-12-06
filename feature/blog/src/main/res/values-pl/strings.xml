@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_submit_feedback_title">Prześlij opinię</string>
+    <string name="agent_tool_submit_feedback_summary">Prześlij zespołowi deweloperskiemu sugestie, zgłoszenia problemów lub prośby o funkcje</string>
+    <string name="agent_tool_submit_feedback_description">Przekaż zespołowi deweloperskiemu sugestie, zgłoszenia problemów lub prośby o funkcje użytkownika. Logowanie nie jest wymagane. content to wymagana treść opinii; opcjonalne dane kontaktowe zostaną dołączone na końcu treści, aby deweloper mógł się skontaktować.</string>
+    <string name="agent_tool_submit_feedback_param_content">Treść opinii, wymagana, maksymalnie 2000 znaków. Opisz szczegółowo napotkany problem, sugestię lub pożądaną funkcję.</string>
+    <string name="agent_tool_submit_feedback_param_contact">Opcjonalne dane kontaktowe (e-mail, QQ, WeChat itp.), aby deweloper mógł się skontaktować w sprawie opinii.</string>
+    <string name="agent_tool_submit_feedback_success">Opinia została pomyślnie przesłana, dziękujemy za Twoją opinię! Zespół deweloperski zapozna się z nią jak najszybciej, odpowiedź możesz sprawdzić na stronie opinii.</string>
+    <string name="agent_tool_submit_feedback_failed">Nie udało się przesłać opinii: %1$s</string>
+    <string name="agent_tool_submit_feedback_error_empty_content">Treść opinii nie może być pusta</string>
+    <string name="agent_tool_submit_feedback_error_too_long">Treść opinii przekracza limit długości (maksymalnie %1$d znaków)</string>
+    <string name="agent_tool_submit_feedback_contact_label">Dane kontaktowe</string>
+    <string name="agent_tool_submit_feedback_unknown_error">Nieznany błąd</string>
+    <string name="agent_tool_submit_feedback_open_link">Zobacz moje opinie</string>
+    <string-array name="agent_tool_submit_feedback_keywords">
+        <item>Opinia</item>
+        <item>Sugestia</item>
+        <item>Uwaga</item>
+        <item>Problem</item>
+        <item>Prośba o funkcję</item>
+    </string-array>
+    <string-array name="agent_tool_submit_feedback_examples">
+        <item>Prześlij opinię: proszę o obsługę automatycznego przełączania trybu nocnego</item>
+        <item>Chcę zgłosić problem: funkcja skanowania kodu czasami się zawiesza</item>
+        <item>Prześlij opinię: sugeruję dodanie funkcji zbiorczej zmiany nazw, mój e-mail to test@example.com</item>
+    </string-array>
+</resources>

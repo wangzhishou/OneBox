@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Розбий кульки</string>
+    <string name="pinball_best">Найкращий</string>
+    <string name="pinball_lives">Життя</string>
+    <string name="pinball_bricks">Блоки</string>
+    <string name="pinball_level">Рівень</string>
+    <string name="pinball_level_lives">Рівень %1$d · Життя %2$d</string>
+    <string name="pinball_bricks_remaining">Залишилось %1$d</string>
+    <string name="pinball_combo">Комбо ×%1$d</string>
+    <string name="pinball_split_active">Розщеплення · %1$d кульок</string>
+    <string name="pinball_enlarge_active">Збільшення · %1$d с</string>
+    <string name="pinball_split_description">+3 блоки розщеплення · щоразу додає 3 кульки</string>
+    <string name="pinball_enlarge_description">Блок збільшення · кулька більшає на 12 секунд</string>
+    <string name="pinball_armor_description">Броньований блок із замком · потрібно влучити 3 рази поспіль</string>
+    <string name="pinball_aim_hint">Тягніть платформу внизу · цільтеся вище · відпустіть, щоб запустити</string>
+    <string name="pinball_pause">Пауза</string>
+    <string name="pinball_resume">Продовжити</string>
+    <string name="pinball_restart">Почати заново</string>
+    <string name="pinball_launch">Запустити кульку</string>
+    <string name="pinball_next_level">Наступний рівень</string>
+    <string name="pinball_ready">Почати</string>
+    <string name="pinball_ready_description">Рухайте платформу, щоб очистити блоки; пробийте блок із замком і активуйте +3 розщеплення, щоб викликати бурю кульок на весь екран.</string>
+    <string name="pinball_ball_ready">Кулька готова</string>
+    <string name="pinball_ball_ready_description">Проведіть, щоб прицілитися, і відпустіть, щоб запустити наступну кульку.</string>
+    <string name="pinball_paused">Пауза</string>
+    <string name="pinball_paused_description">Прогрес гри заморожено. Продовжте, коли будете готові.</string>
+    <string name="pinball_select_level">Вибір рівня</string>
+    <string name="pinball_level_option">Рівень %1$d</string>
+    <string name="pinball_game_over">Гра завершена</string>
+    <string name="pinball_level_complete">Стіну блоків зруйновано</string>
+    <string name="pinball_level_complete_description">На наступному рівні буде складніше розташування механізмів і швидші кульки.</string>
+    <string name="pinball_score_value">Рахунок: %1$d</string>
+    <string name="pinball_best_value">Найкращий: %1$d</string>
+    <string name="pinball_back">Назад</string>
+    <string name="pinball_back_to_scene">Повтор</string>
+    <string name="pinball_show_result">Переглянути результат</string>
+    <string name="pinball_bomb_description">Бомба · вибухає та знищує сусідні блоки</string>
+    <string name="pinball_clear_progress">Цей раунд %1$d/%2$d · Усього пройдено %3$d · Повних проходжень %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Пройдіть усі %1$d рівнів, щоб отримати %2$d очок</string>
+    <string name="pinball_all_levels_complete">Усі 8 рівнів пройдено!</string>
+    <string name="pinball_all_levels_reward_description">Вітаємо з проходженням усіх 8 рівнів! Нараховано %1$d очок.</string>
+    <string name="pinball_final_level_complete_description">Останній рівень очищено! Почніть нове коло з 1-го рівня.</string>
+    <string name="pinball_play_again_round">Грати ще раунд</string>
+</resources>

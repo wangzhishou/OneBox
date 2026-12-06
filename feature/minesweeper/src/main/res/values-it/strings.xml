@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="minesweeper_title">Campo minato</string>
+    <string name="minesweeper_restart">Ricomincia</string>
+    <string name="minesweeper_sound_on">Audio attivato</string>
+    <string name="minesweeper_sound_off">Audio disattivato</string>
+    <string name="minesweeper_mode_dig">Modalità scavo</string>
+    <string name="minesweeper_mode_flag">Modalità bandiera</string>
+    <string name="minesweeper_hint_dig">Tocca per scoprire la casella</string>
+    <string name="minesweeper_hint_flag">Tocca per posizionare la bandiera</string>
+    <string name="minesweeper_time">Tempo</string>
+    <string name="minesweeper_mines_left">Mine rimanenti</string>
+    <string name="minesweeper_won">Hai vinto</string>
+    <string name="minesweeper_lost">Hai colpito una mina</string>
+    <string name="minesweeper_play_again">Gioca ancora</string>
+    <string name="minesweeper_result_detail">Tempo %1$d s</string>
+    <string name="minesweeper_fullscreen">Schermo intero</string>
+    <string name="minesweeper_exit_fullscreen">Esci da schermo intero</string>
+    <string name="minesweeper_share">Condividi</string>
+</resources>

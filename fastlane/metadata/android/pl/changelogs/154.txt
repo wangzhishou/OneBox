@@ -1,0 +1,4 @@
+• Ulepszone zakładki listy zadań i interakcje
+• Naprawiono problemy z podglądem PDF i lokalizacją
+• Naprawiono awarię podczas wklejania tokenów usług AI
+• Ulepszone tłumaczenie i przywracanie historii

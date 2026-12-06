@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Вибір сцени накладання</string>
+    <string name="stacking_start_subtitle">Спочатку виберіть цільовий ефект, потім оберіть серію знімків для автоматичного об\'єднання</string>
+    <string name="stacking_start_pick_photos">Почати вибір зображень</string>
+    <string name="stacking_mode_remove_passersby">Видалення перехожих з рук</string>
+    <string name="stacking_mode_remove_passersby_desc">Після автоматичного вирівнювання обчислюється медіанний стек для видалення рухомих пішоходів і автомобілів (рекомендується 3+ знімки)</string>
+    <string name="stacking_mode_denoise">Шумозаглушення та довга витримка</string>
+    <string name="stacking_mode_denoise_desc">Усереднення кількох кадрів для зменшення шуму нічних знімків або імітації плавної течії води</string>
+    <string name="stacking_mode_light_trails">Зоряні та автомобільні треки</string>
+    <string name="stacking_mode_light_trails_desc">Зберігає найяскравіші пікселі кожного кадру для легкого створення світлових картин, треків авто та зірок</string>
+    <string name="stacking_mode_darken">Збереження тіней</string>
+    <string name="stacking_mode_darken_desc">Зберігає найтемніші пікселі кожного кадру</string>
+    <string name="stacking_mode_custom">Власні шари</string>
+    <string name="stacking_mode_custom_desc">Покадрове регулювання прозорості, режиму накладання, положення та масштабу</string>
+    <string name="stacking_tab_mode">Режим</string>
+    <string name="stacking_tab_images">Зображення (%1$d)</string>
+    <string name="stacking_auto_align">Автоматичне вирівнювання з рук</string>
+    <string name="stacking_auto_align_sub">Вирівнювання за характерними точками OpenCV для усунення зсуву під час зйомки з рук</string>
+    <string name="stacking_equal_opacity">Рівноважне об\'єднання за порядком</string>
+    <string name="stacking_apply_blend_all">Застосувати режим накладання до всіх</string>
+    <string name="stacking_hold_compare">Утримуйте екран для порівняння з оригіналом</string>
+    <string name="stacking_badge_original">Оригінал</string>
+    <string name="stacking_need_more_images">Додайте ще принаймні 1 фото для накладання</string>
+    <string name="stacking_two_frame_hint">2 зображення лише усереднюються; рекомендується додати 3–5+ знімків серії для чистого видалення перехожих</string>
+    <string name="stacking_canvas_size">Розмір полотна</string>
+    <string name="stacking_frame_label">Кадр %1$d</string>
+    <string name="stacking_move_left">Перемістити вперед</string>
+    <string name="stacking_move_right">Перемістити назад</string>
+    <string name="stacking_set_base">Зробити опорним кадром</string>
+</resources>

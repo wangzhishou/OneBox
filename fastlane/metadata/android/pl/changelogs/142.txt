@@ -1,0 +1,7 @@
+• Poprawiono: awaria przy uruchamianiu, gdy Asystent jest ustawiony jako ekran startowy
+• Nowość: kątomierz z tłem z kamery i pomiarem linijką dwupunktową
+• Gry offline Szachy, Xiangqi i Gomoku korzystają teraz z silnika na urządzeniu
+• AI: poprawiono wywoływanie narzędzi Anthropic oraz dodawanie/edycję/usuwanie niestandardowych silników
+• AI: długie bloki rozumowania można zwijać, historia czatu zapisuje się stabilniej
+• Wyraźniejsze szklane karty, pola wprowadzania i dzienne tła
+• Poprawki błędów i ulepszenia wydajności

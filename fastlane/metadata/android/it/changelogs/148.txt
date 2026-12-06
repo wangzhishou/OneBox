@@ -1,0 +1,6 @@
+• Editor markup ricostruito: modifica il testo direttamente sulla tela, pannelli più puliti
+• Scacchi, Xiangqi e Gomoku: layout migliorati, pratica di setup, suggerimenti sulle mosse ed esportazione GIF delle partite
+• Segnalibri unificati: preferiti del browser e del web in un unico posto, con categorie e icone
+• Assistente AI: modalità singola Agent più semplice, schede di avvio rapido, la cronologia non si rigenera più automaticamente
+• Nuovo look predefinito: tema Material 3 solido (il vetro ora è opzionale), colori d'accento unificati
+• Avvio dell'editor più rapido; correzioni ai dialoghi dei deep link e dell'esportazione

@@ -1,0 +1,3 @@
+• Risolto: il salvataggio del proprio token API per i provider AI integrati (DeepSeek, ecc.) non riusciva e mostrava "Salvataggio non riuscito"
+• Risolto: i link nella finestra dell'informativa sulla privacy non rispondevano su alcuni dispositivi
+• Correzioni di bug e miglioramenti delle prestazioni

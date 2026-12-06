@@ -1,0 +1,7 @@
+• Nowość: pamięć i umiejętności agenta — pamięta, jak pracujesz
+• Nowość: wprowadzanie głosowe AI z wielosegmentowym dyktowaniem
+• Nowość: centrum dokumentacji zdrowotnej — wskaźniki, wpisy zbiorcze, analizy AI, śledzenie cyklu
+• Nowość: wykrywanie treści AI oraz obsługa języka chińskiego tradycyjnego
+• Nowość: Ad Watch — opcjonalne reklamy z nagrodą w postaci punktów AI
+• Przebudowane koło decyzyjne, motyw Material 3 Expressive, Menedżer elementów ze statystykami
+• Poprawki błędów i ulepszenia wydajności

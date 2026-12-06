@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teleprompter_title">ทีเลอร์โปรเตอร์</string>
+    <string name="teleprompter_my_scripts">เอกสารของฉัน</string>
+    <string name="teleprompter_recent_scripts">เอกสารล่าสุด</string>
+    <plurals name="teleprompter_scripts_total">
+        <item quantity="other">เอกสารทั้งหมด %d รายการ</item>
+    </plurals>
+    <string name="teleprompter_empty">ยังไม่มีเอกสาร แตะ + ที่มุมขวาบนเพื่อสร้างใหม่</string>
+    <string name="teleprompter_empty_title">ยังไม่มีเอกสาร</string>
+    <string name="teleprompter_empty_description">คุณสามารถสร้างเอกสารใหม่ด้วยตัวเอง หรือบอกความต้องการให้ AI ช่วยสร้างให้อย่างรวดเร็ว</string>
+    <string name="teleprompter_empty_go_ai">ให้ AI ช่วยเขียน</string>
+    <string name="teleprompter_ai_assist_title">ผู้ช่วยเขียนสคริปต์</string>
+    <string name="teleprompter_ai_assist_prompt">คุณคือผู้ช่วยเขียนสคริปต์ทีเลอร์โปรเตอร์ของผู้ใช้ เมื่อผู้ใช้อธิบายสถานการณ์ ระยะเวลาหรือหัวข้อ ให้ใช้เครื่องมือ manage_teleprompter เพื่อสร้างหรืออัปเดตเอกสาร เวลาเขียนให้ใช้ภาษาพูด ประโยคสั้น เหมาะกับการอ่านออกเสียง และควบคุมจำนวนคำตามระยะเวลาที่ผู้ใช้กำหนด (ภาษาจีนประมาณ 4 ตัวอักษรต่อวินาที) หลังสร้างเสร็จให้ยืนยันชื่อเรื่องและจำนวนคำสั้นๆ</string>
+    <string name="teleprompter_ai_assist_fill_in">เขียนบทเปิดงาน 30 วินาที แล้วบันทึกลงทีเลอร์โปรเตอร์</string>
+    <plurals name="teleprompter_word_count">
+        <item quantity="other">%d ตัวอักษร</item>
+    </plurals>
+    <string name="teleprompter_new_script">สร้างเอกสารใหม่</string>
+    <string name="teleprompter_edit_script">แก้ไขเอกสาร</string>
+    <string name="teleprompter_title_hint">ชื่อเอกสาร</string>
+    <string name="teleprompter_content_hint">พิมพ์เนื้อหาทีเลอร์โปรเตอร์ที่นี่…</string>
+    <string name="teleprompter_reading_time_seconds">ประมาณ %d วินาที</string>
+    <string name="teleprompter_reading_time_minutes">ประมาณ %1$d นาที %2$d วินาที</string>
+    <string name="teleprompter_reading_time_minutes_exact">ประมาณ %d นาที</string>
+    <string name="teleprompter_save">บันทึก</string>
+    <string name="teleprompter_play">เล่น</string>
+    <string name="teleprompter_delete">ลบ</string>
+    <string name="teleprompter_delete_confirm">ยืนยันการลบเอกสารนี้หรือไม่?</string>
+    <string name="teleprompter_confirm">ยืนยัน</string>
+    <string name="teleprompter_cancel">ยกเลิก</string>
+    <string name="teleprompter_saved">บันทึกเอกสารแล้ว</string>
+    <string name="teleprompter_deleted">ลบเอกสารแล้ว</string>
+    <string name="teleprompter_title_required">กรุณากรอกชื่อเอกสาร</string>
+    <string name="teleprompter_progress">ความคืบหน้า</string>
+    <string name="teleprompter_font_size">ขนาดตัวอักษร</string>
+    <string name="teleprompter_scroll_speed">ความเร็วการเลื่อน</string>
+    <string name="teleprompter_mirror">กระจก</string>
+    <string name="teleprompter_reset">รีเซ็ต</string>
+    <string name="teleprompter_exit">ออก</string>
+    <string name="teleprompter_pause">หยุดชั่วคราว</string>
+    <string name="teleprompter_resume">ดำเนินการต่อ</string>
+    <string name="teleprompter_tap_to_control">แตะหน้าจอเพื่อแสดงแผงควบคุม</string>
+    <string name="teleprompter_more_actions">การดำเนินการเพิ่มเติม</string>
+    <string name="agent_tool_manage_teleprompter_title">จัดการสคริปต์ทีเลอร์โปรเตอร์</string>
+    <string name="agent_tool_manage_teleprompter_summary">ค้นหา สร้าง อัปเดต ลบสคริปต์ทีเลอร์โปรเตอร์ และเข้าสู่หน้าจอแก้ไขหรือเล่นได้โดยตรง</string>
+    <string name="agent_tool_manage_teleprompter_param_action">การดำเนินการ: list แสดงสคริปต์ทั้งหมด; get อ่านรายละเอียดสคริปต์; create สร้างสคริปต์; update อัปเดตสคริปต์; delete ลบสคริปต์</string>
+    <string name="agent_tool_manage_teleprompter_param_script_id">ID สคริปต์ จำเป็นสำหรับ get / update / delete สามารถรับได้จากผลลัพธ์ list</string>
+    <string name="agent_tool_manage_teleprompter_param_title">ชื่อสคริปต์ จำเป็นสำหรับ create และไม่บังคับสำหรับ update (หากไม่ส่งจะคงชื่อเดิม)</string>
+    <string name="agent_tool_manage_teleprompter_param_content">เนื้อหาสคริปต์ แนะนำให้ระบุสำหรับ create และไม่บังคับสำหรับ update (หากไม่ส่งจะคงเนื้อหาเดิม)</string>
+    <string name="agent_tool_manage_teleprompter_created">สร้างสคริปต์《%s》แล้ว</string>
+    <string name="agent_tool_manage_teleprompter_updated">อัปเดตสคริปต์《%s》แล้ว</string>
+    <string name="agent_tool_manage_teleprompter_deleted">ลบสคริปต์แล้ว</string>
+    <string name="agent_tool_manage_teleprompter_not_found">ไม่พบสคริปต์: %s</string>
+    <string name="agent_tool_manage_teleprompter_missing_script_id">ขาดพารามิเตอร์ที่จำเป็น script_id</string>
+    <string name="agent_tool_manage_teleprompter_missing_title">ขาดพารามิเตอร์ที่จำเป็น title</string>
+    <string name="agent_tool_manage_teleprompter_unknown_action">ไม่รองรับ action ค่าที่เลือกได้: list / get / create / update / delete</string>
+    <string name="agent_tool_manage_teleprompter_failed">การดำเนินการสคริปต์ทีเลอร์โปรเตอร์ล้มเหลว: %s</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_list">เปิดทีเลอร์โปรเตอร์</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_list">ดูสคริปต์ทีเลอร์โปรเตอร์ทั้งหมด</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_edit">แก้ไขสคริปต์</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_edit">เปิดหน้าแก้ไขของสคริปต์นี้</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_play">เล่นสคริปต์</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_play">เริ่มเล่นทีเลอร์โปรเตอร์ทันที</string>
+    <string name="teleprompter_log_created_title">สร้างสคริปต์ทีเลอร์โปรเตอร์ใหม่: %1$s</string>
+    <string name="teleprompter_log_updated_title">อัปเดตสคริปต์ทีเลอร์โปรเตอร์: %1$s</string>
+    <string name="teleprompter_log_deleted_title">ลบสคริปต์พร้อมท์: %1$s</string>
+    <string name="teleprompter_log_created_desc">สร้างสคริปต์พร้อมท์ \"%1$s\" (%2$d คำ)</string>
+    <string name="teleprompter_log_updated_desc">อัปเดตสคริปต์พร้อมท์ \"%1$s\" (%2$d คำ)</string>
+    <string name="teleprompter_log_deleted_desc">ลบสคริปต์พร้อมท์ \"%1$s\"</string>
+    <plurals name="teleprompter_word_count_latin">
+        <item quantity="other">%d คำ</item>
+    </plurals>
+</resources>

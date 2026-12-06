@@ -1,0 +1,3 @@
+• Ulepszone tłumaczenia, reguły liczby mnogiej i formaty dat w całej aplikacji
+• Naprawiono obcinanie tekstu w Karcie tekstowej, grach planszowych, Narzędziach kolorów i edytorze adnotacji
+• Zlokalizowano kalkulator kredytu i specyfikacje zdjęć do dokumentów; ulepszono ponawianie komentarzy i tekst statusu AI

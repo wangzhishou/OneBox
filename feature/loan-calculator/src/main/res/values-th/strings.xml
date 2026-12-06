@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_calc_title">เครื่องคำนวณสินเชื่อ</string>
+    <string name="loan_calc_amount_label">จำนวนเงินกู้</string>
+    <string name="loan_calc_amount_hint">กรุณากรอกจำนวนเงิน</string>
+    <string name="loan_calc_term_label">จำนวนงวด</string>
+    <string name="loan_calc_term_hint">เลือก</string>
+    <string name="loan_calc_rate_label">อัตราดอกเบี้ยต่อปี (%)</string>
+    <string name="loan_calc_rate_hint">กรุณากรอกอัตราดอกเบี้ยต่อปี</string>
+    <string name="loan_calc_monthly_rate_label">อัตราดอกเบี้ยต่อเดือน (%)</string>
+    <string name="loan_calc_monthly_rate_hint">กรุณากรอกอัตราดอกเบี้ยต่อเดือน</string>
+    <string name="loan_calc_method_label">วิธีชำระคืน</string>
+    <string name="loan_calc_method_hint">เลือก</string>
+    <string name="loan_calc_start">เริ่มคำนวณ</string>
+    <string name="loan_calc_cancel">ยกเลิก</string>
+    <string name="loan_method_equal_installment">เงินต้นและดอกเบี้ยเท่ากันทุกงวด</string>
+    <string name="loan_method_equal_installment_desc">ค่างวด เงินต้น และดอกเบี้ยเท่ากันทุกเดือน</string>
+    <string name="loan_method_equal_payment">ผ่อนชำระเท่ากันทุกงวด</string>
+    <string name="loan_method_equal_payment_desc">ค่างวดเท่ากันทุกเดือน เงินต้นเพิ่มขึ้นทุกเดือน ดอกเบี้ยลดลงทุกเดือน</string>
+    <string name="loan_method_equal_principal">เงินต้นเท่ากันทุกงวด</string>
+    <string name="loan_method_equal_principal_desc">ค่างวดลดลงทุกเดือน เงินต้นเท่ากันทุกเดือน ดอกเบี้ยลดลงทุกเดือน</string>
+    <string name="loan_method_interest_first">จ่ายดอกเบี้ยก่อนเงินต้น</string>
+    <string name="loan_method_interest_first_desc">จ่ายดอกเบี้ยคงที่ทุกเดือน ชำระเงินต้นทั้งหมดเมื่อครบกำหนด</string>
+    <string name="loan_result_monthly_payment">ค่างวดเฉลี่ยต่อเดือน</string>
+    <string name="loan_result_total_interest">ดอกเบี้ยรวม</string>
+    <string name="loan_result_total_repayment">ยอดชำระรวม</string>
+    <string name="loan_result_schedule_title">แผนการชำระคืน</string>
+    <string name="loan_result_month">งวดที่</string>
+    <string name="loan_result_monthly_col">ค่างวดต่อเดือน</string>
+    <string name="loan_result_principal_col">เงินต้น</string>
+    <string name="loan_result_interest_col">ดอกเบี้ย</string>
+    <string name="loan_result_remaining_col">เงินต้นคงเหลือ</string>
+    <string name="loan_input_error_amount">กรุณากรอกจำนวนเงินกู้ที่ถูกต้อง</string>
+    <string name="loan_input_error_term">กรุณาเลือกระยะเวลากู้</string>
+    <string name="loan_input_error_rate">กรุณากรอกอัตราดอกเบี้ยต่อปีที่ถูกต้อง</string>
+    <string name="loan_input_error_method">กรุณาเลือกวิธีการชำระคืน</string>
+    <plurals name="loan_term_months">
+        <item quantity="other">%1$d เดือน</item>
+    </plurals>
+    <plurals name="loan_term_years_count">
+        <item quantity="other">%1$d ปี</item>
+    </plurals>
+    <string name="loan_term_years">%1$s (%2$s)</string>
+    <string name="loan_term_years_months">%1$s%2$s</string>
+    <string name="loan_term_picker_title">เลือกระยะเวลากู้</string>
+</resources>

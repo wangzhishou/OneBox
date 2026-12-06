@@ -1,0 +1,4 @@
+• Segnala i contenuti generati dall'AI, con azioni di copia e condivisione su ogni risposta
+• Nuovo editor nativo di note Markdown con input vocale
+• Risposte AI lunghe più veloci, oltre a creazione ed esportazione di immagini migliorate
+• Risolti i crash della selezione AI, i problemi di streaming e i bug di localizzazione

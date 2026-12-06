@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_palette_deeplink_label">Відкрити інструмент кольорів</string>
+    <string name="agent_tool_palette_deeplink_guidance">Відкрити інструмент кольорів, переглянути, редагувати та використовувати збережені палітри</string>
+    <string name="agent_tool_palette_deeplink_open_group">Відкрити палітру: %1$s</string>
+    <string name="agent_tool_palette_list_title">Показати палітри</string>
+    <string name="agent_tool_palette_list_summary">Показати збережені користувачем палітри та їхні кольори</string>
+    <string name="agent_tool_palette_list_param_include_colors">Чи повертати кольори кожної групи, типово true</string>
+    <string name="agent_tool_palette_list_empty">Користувач ще не зберігав палітр</string>
+    <string name="agent_tool_palette_generate_title">Згенерувати колірну схему</string>
+    <string name="agent_tool_palette_generate_summary">Згенерувати узгоджену колірну схему з початкового кольору, без збереження</string>
+    <string name="agent_tool_palette_generate_param_seed">Початковий колір у шістнадцятковому форматі, напр. #4F5B92</string>
+    <string name="agent_tool_palette_generate_param_harmony">Правило схеми: complementary, analogous, analogous_complementary, triadic, split_complementary, tetradic, square</string>
+    <string name="agent_tool_palette_generate_param_count">Кількість кольорів, 2-16, типово 5</string>
+    <string name="agent_tool_palette_generate_invalid_seed">Не вдалося розібрати початковий колір, потрібен шістнадцятковий формат, як #4F5B92</string>
+    <string name="agent_tool_palette_generate_invalid_harmony">Немає такого правила схеми, використовуйте наведені значення</string>
+    <string name="agent_tool_palette_save_title">Зберегти палітру</string>
+    <string name="agent_tool_palette_save_summary">Створити нову палітру або оновити наявну за назвою (перезаписати чи додати кольори)</string>
+    <string name="agent_tool_palette_save_param_name">Назва палітри; палітру з такою назвою буде оновлено</string>
+    <string name="agent_tool_palette_save_param_colors">Масив шістнадцяткових кольорів, напр. [\"#4F5B92\", \"#E3E7F3\"]</string>
+    <string name="agent_tool_palette_save_param_mode">replace (типово) перезаписує наявні кольори, append додає до наявної палітри й показує зверху</string>
+    <string name="agent_tool_palette_save_missing_name">Потрібно вказати назву палітри</string>
+    <string name="agent_tool_palette_save_missing_colors">У запиті немає коректних шістнадцяткових кольорів</string>
+    <string name="agent_tool_palette_save_too_many">Досягнуто ліміту кількості палітр або перевищено ліміт кількості кольорів</string>
+    <string name="agent_tool_palette_delete_title">Видалити палітру</string>
+    <string name="agent_tool_palette_delete_summary">Видалити збережену палітру за назвою або id</string>
+    <string name="agent_tool_palette_delete_param_name">Назва палітри (або id)</string>
+    <string name="agent_tool_palette_delete_param_id">id палітри (або name)</string>
+    <string name="agent_tool_palette_delete_missing_target">Потрібно вказати назву палітри або id</string>
+    <string name="agent_tool_palette_delete_not_found">Відповідну палітру не знайдено</string>
+    <string name="agent_tool_palette_delete_ok">Палітру видалено</string>
+    <string name="agent_tool_palette_unknown_action">Невідома операція</string>
+    <string name="agent_tool_palette_failed">Не вдалося виконати операцію з палітрою: %1$s</string>
+    <string-array name="agent_tool_palette_keywords">
+        <item>палітра</item>
+        <item>колір</item>
+        <item>колірна схема</item>
+        <item>hex</item>
+        <item>колірна схема</item>
+        <item>палітра</item>
+        <item>поєднання кольорів</item>
+    </string-array>
+    <string-array name="agent_tool_palette_examples">
+        <item>Створи мені палітру в стилі Моранді та збережи її</item>
+        <item>Згенеруй тріаду кольорів на основі #4F5B92</item>
+        <item>Збережи мої фірмові кольори як палітру</item>
+        <item>Покажи список моїх збережених палітр</item>
+        <item>Видали палітру «Весняна візуалізація»</item>
+    </string-array>
+    <string name="activity_log_palette_created">Створити палітру: %1$s</string>
+    <string name="activity_log_palette_updated">Оновити палітру: %1$s</string>
+    <string name="activity_log_palette_deleted">Видалити палітру: %1$s</string>
+    <string name="color_tools_extract_from_image">Витягти палітру з зображення</string>
+    <string name="color_tools_wcag_contrast">Контраст WCAG</string>
+    <string name="color_tools_on_white">На білому тлі</string>
+    <string name="color_tools_on_black">На чорному тлі</string>
+    <string name="color_tools_histogram_rgb">Гістограма RGB</string>
+    <string name="color_tools_histogram_brightness">Гістограма яскравості</string>
+    <string name="color_tools_histogram_camera">Гістограма камери</string>
+    <string name="palette_name_exists">Палітра з такою назвою вже існує</string>
+</resources>

@@ -1,0 +1,3 @@
+• Novità: Text Card — trasforma il testo in splendide card condivisibili con diversi stili di carta e dimensioni della tela
+• Novità: Divinazione I Ching — lancia un esagramma a sei linee e visualizza gli esagrammi originale e mutato con interpretazione AI
+• Correzioni di bug e miglioramenti delle prestazioni

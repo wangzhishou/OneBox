@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="minesweeper_title">Сапер</string>
+    <string name="minesweeper_restart">Перезапустити</string>
+    <string name="minesweeper_sound_on">Звук увімкнено</string>
+    <string name="minesweeper_sound_off">Звук вимкнено</string>
+    <string name="minesweeper_mode_dig">Режим копання</string>
+    <string name="minesweeper_mode_flag">Режим прапорця</string>
+    <string name="minesweeper_hint_dig">Натисніть, щоб відкрити клітинку</string>
+    <string name="minesweeper_hint_flag">Натисніть, щоб поставити прапорець</string>
+    <string name="minesweeper_time">Час</string>
+    <string name="minesweeper_mines_left">Залишилось мін</string>
+    <string name="minesweeper_won">Перемога</string>
+    <string name="minesweeper_lost">Ви підірвалися</string>
+    <string name="minesweeper_play_again">Ще раз</string>
+    <string name="minesweeper_result_detail">Час: %1$d с</string>
+    <string name="minesweeper_fullscreen">На весь екран</string>
+    <string name="minesweeper_exit_fullscreen">Вийти з повноекранного режиму</string>
+    <string name="minesweeper_share">Поділитися</string>
+</resources>

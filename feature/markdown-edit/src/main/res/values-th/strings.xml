@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insert_code_block">แทรกบล็อกโค้ด</string>
+    <string name="code_label">โค้ด</string>
+    <string name="enter_code_hint">ป้อนโค้ด...</string>
+    <string name="select_language">เลือกภาษา:</string>
+    <string name="search_language">ค้นหาภาษา</string>
+    <string name="search_language_hint">ป้อนชื่อภาษา...</string>
+    <string name="or_enter_image_url">หรือป้อนที่อยู่รูปภาพออนไลน์:</string>
+    <string name="image_description_label">คำอธิบายรูปภาพ</string>
+    <string name="image_description_hint">คำบรรยายรูปภาพ</string>
+    <string name="image_url_label">ที่อยู่รูปภาพ</string>
+    <string name="link_text_placeholder">ข้อความที่แสดง</string>
+    <string name="resize_image">ปรับขนาดรูปภาพ</string>
+    <string name="markdown_image_resize_width">ความกว้าง</string>
+    <string name="original_width">ความกว้างเดิม: %1$dpx</string>
+    <string name="markdown_placeholder">ป้อนเนื้อหา...</string>
+    <string name="markdown_editor_source_placeholder">ซอร์สโค้ด Markdown...</string>
+    <string name="markdown_editor_toolbar_undo">เลิกทำ</string>
+    <string name="markdown_editor_toolbar_redo">ทำซ้ำ</string>
+    <string name="markdown_editor_toolbar_heading_1">หัวข้อระดับ 1</string>
+    <string name="markdown_editor_toolbar_heading_2">หัวข้อระดับ 2</string>
+    <string name="markdown_editor_toolbar_heading_3">หัวข้อระดับ 3</string>
+    <string name="markdown_editor_toolbar_bold">ตัวหนา</string>
+    <string name="markdown_editor_toolbar_italic">ตัวเอียง</string>
+    <string name="markdown_editor_toolbar_strikethrough">ขีดฆ่า</string>
+    <string name="markdown_editor_toolbar_inline_code">โค้ดในบรรทัด</string>
+    <string name="markdown_editor_toolbar_bullet_list">รายการไม่มีลำดับ</string>
+    <string name="markdown_editor_toolbar_ordered_list">รายการมีลำดับ</string>
+    <string name="markdown_editor_toolbar_task_list">รายการงาน</string>
+    <string name="markdown_editor_toolbar_blockquote">อ้างอิง</string>
+    <string name="markdown_editor_toolbar_code_block">บล็อกโค้ด</string>
+    <string name="markdown_editor_toolbar_link">ลิงก์</string>
+    <string name="markdown_editor_toolbar_image">รูปภาพ</string>
+    <string name="markdown_editor_toolbar_divider">เส้นแบ่ง</string>
+    <string name="markdown_editor_toolbar_copy">คัดลอก</string>
+    <string name="markdown_editor_toolbar_paste">วาง</string>
+    <string name="markdown_editor_toolbar_select_all">เลือกทั้งหมด</string>
+    <string name="markdown_editor_toolbar_view_source">ดูซอร์สโค้ด Markdown</string>
+</resources>

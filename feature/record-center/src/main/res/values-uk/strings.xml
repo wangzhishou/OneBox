@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_center_title">Записи здоров\'я</string>
+    <string name="record_center_type_heart_rate_title">Запис пульсу</string>
+    <string name="record_center_type_heart_rate_desc">Записуйте та керуйте даними пульсу, стежте за здоров\'ям серця</string>
+    <string name="record_center_type_blood_pressure_title">Запис тиску</string>
+    <string name="record_center_type_blood_pressure_desc">Записуйте та керуйте даними тиску, відстежуйте тенденції змін</string>
+    <string name="record_center_type_blood_glucose_title">Запис цукру в крові</string>
+    <string name="record_center_type_blood_glucose_desc">Записуйте та керуйте даними цукру в крові, допомагайте контролювати рівень</string>
+    <string name="record_center_type_weight_title">Запис ваги</string>
+    <string name="record_center_type_weight_desc">Записуйте та керуйте даними ваги, відстежуйте зміни</string>
+    <string name="record_center_type_bmi_title">Запис ІМТ</string>
+    <string name="record_center_type_bmi_desc">Записуйте та керуйте даними ІМТ, оцінюйте стан ваги</string>
+    <string name="record_center_type_body_fat_title">Запис жиру в організмі</string>
+    <string name="record_center_type_body_fat_desc">Записуйте та керуйте даними жиру, розумійте зміни складу тіла</string>
+    <string name="record_center_type_uric_acid_title">Запис сечової кислоти</string>
+    <string name="record_center_type_uric_acid_desc">Записуйте та керуйте даними сечової кислоти, профілактика подагри</string>
+    <string name="record_center_type_blood_lipid_title">Запис ліпідів крові</string>
+    <string name="record_center_type_blood_lipid_desc">Записуйте та керуйте даними ліпідів, стежте за рівнем</string>
+    <string name="record_center_type_blood_oxygen_title">Запис кисню в крові</string>
+    <string name="record_center_type_blood_oxygen_desc">Записуйте та керуйте даними кисню, стежте за дихальною системою</string>
+    <string name="record_center_type_body_temperature_title">Запис температури</string>
+    <string name="record_center_type_body_temperature_desc">Записуйте та керуйте даними температури, відстежуйте зміни</string>
+    <string name="record_center_type_sleep_duration_title">Запис сну</string>
+    <string name="record_center_type_sleep_duration_desc">Записуйте та керуйте тривалістю сну, покращуйте якість</string>
+    <string name="record_center_type_waist_circumference_title">Запис обхвату талії</string>
+    <string name="record_center_type_waist_circumference_desc">Записуйте та керуйте даними обхвату талії, дбайте про здоров\'я живота</string>
+    <string name="record_center_field_heart_rate_value">Пульс</string>
+    <string name="record_center_field_bp_systolic">Систолічний тиск</string>
+    <string name="record_center_field_bp_diastolic">Діастолічний тиск</string>
+    <string name="record_center_field_glucose_value">Цукор у крові</string>
+    <string name="record_center_field_weight_value">Вага</string>
+    <string name="record_center_field_bmi_value">BMI</string>
+    <string name="record_center_field_body_fat_value">Відсоток жиру в організмі</string>
+    <string name="record_center_field_uric_acid_value">Сечова кислота</string>
+    <string name="record_center_field_lipid_total_cholesterol">Загальний холестерин</string>
+    <string name="record_center_field_lipid_triglyceride">Тригліцериди</string>
+    <string name="record_center_field_lipid_ldl">ЛПНЩ</string>
+    <string name="record_center_field_lipid_hdl">ЛПВЩ</string>
+    <string name="record_center_field_blood_oxygen_value">Насичення киснем крові</string>
+    <string name="record_center_field_body_temperature_value">Температура тіла</string>
+    <string name="record_center_field_sleep_duration_value">Тривалість сну</string>
+    <string name="record_center_field_waist_circumference_value">Обхват талії</string>
+    <string name="record_center_ref_heart_rate">Норма 60-100 уд/хв</string>
+    <string name="record_center_ref_blood_pressure">Норма 90-140/60-90 мм рт. ст.</string>
+    <string name="record_center_ref_blood_glucose">Натще норма 3.9-6.1 ммоль/л</string>
+    <string name="record_center_ref_bmi">Норма 18.5-24</string>
+    <string name="record_center_ref_uric_acid">Чол. 208-428 / Жін. 155-357 мкмоль/л</string>
+    <string name="record_center_ref_blood_lipid">Загальний холестерин &lt;5.2 ммоль/л</string>
+    <string name="record_center_ref_blood_oxygen">Норма 95-100%</string>
+    <string name="record_center_ref_body_temperature">Норма 36.0-37.3 °C</string>
+    <string name="record_center_ref_sleep_duration">Рекомендовано 7-9 годин</string>
+    <string name="record_center_ref_waist_circumference">Чол. &lt;90 / Жін. &lt;85 см</string>
+    <string name="record_center_label_time">Час запису</string>
+    <string name="record_center_label_note">Примітка</string>
+    <string name="record_center_action_save">Зберегти</string>
+    <string name="record_center_action_delete">Видалити</string>
+    <string name="record_center_add_record">Додати запис</string>
+    <string name="record_center_edit_record">Редагувати запис</string>
+    <string name="record_center_empty">Записів немає</string>
+    <string name="record_center_stats_latest">Останній</string>
+    <string name="record_center_stats_average">Середнє</string>
+    <string name="record_center_stats_max">Максимум</string>
+    <string name="record_center_stats_min">Мінімум</string>
+    <string name="record_center_range_7d">Останні 7 днів</string>
+    <string name="record_center_range_30d">Останні 30 днів</string>
+    <string name="record_center_range_all">Усі</string>
+    <string name="record_center_range_days">Останні %1$d днів</string>
+    <string name="record_center_today">Сьогодні</string>
+    <string name="record_center_yesterday">Учора</string>
+    <string name="record_center_days_ago">%1$d днів тому</string>
+    <string name="record_center_delete_confirm_title">Видалити запис</string>
+    <string name="record_center_delete_confirm_message">Ви впевнені, що хочете видалити цей запис? Після видалення його неможливо відновити.</string>
+    <string name="record_center_confirm">Підтвердити</string>
+    <string name="record_center_cancel">Скасувати</string>
+    <string name="record_center_save_success">Збережено</string>
+    <string name="record_center_range_all_label">Усі записи</string>
+    <string name="record_center_tab_records">Записи</string>
+    <string name="record_center_tab_trends">Тенденції</string>
+    <string name="record_center_tab_mine">Моє</string>
+    <string name="record_center_no_record">Записів немає</string>
+    <string name="record_center_trend_empty">Тенденцій немає</string>
+    <string name="record_center_vs_last_week">Порівняно з минулим тижнем</string>
+    <string name="record_center_ai_insight">AI-аналіз</string>
+    <string name="record_center_ai_insight_hint">Дозвольте AI проаналізувати тенденції даних за цей період</string>
+    <string name="record_center_ai_insight_generate">Створити аналіз</string>
+    <string name="record_center_ai_insight_regenerate">Повторний аналіз</string>
+    <string name="record_center_ai_insight_retry">Повторити</string>
+    <string name="record_center_ai_insight_loading">Створення аналізу…</string>
+    <string name="record_center_ai_insight_error">Не вдалося створити аналіз. Спробуйте пізніше</string>
+    <string name="record_center_ai_insight_points_hint">Кожен аналіз витрачає %1$d балів</string>
+    <string name="record_center_profile_title">Основна інформація</string>
+    <string name="record_center_profile_hint">Використовується для AI-аналізу, що краще відповідає вашим умовам</string>
+    <string name="record_center_profile_unset">Не встановлено, натисніть, щоб заповнити</string>
+    <string name="record_center_profile_gender_male">Чоловіча</string>
+    <string name="record_center_profile_gender_female">Жіноча</string>
+    <string name="record_center_profile_field_gender">Стать</string>
+    <string name="record_center_profile_field_age">Вік</string>
+    <string name="record_center_profile_field_height">Зріст (см)</string>
+    <string name="record_center_profile_field_weight">Вага (кг)</string>
+    <string name="record_center_profile_age_placeholder">Введіть вік</string>
+    <string name="record_center_profile_height_placeholder">Введіть зріст</string>
+    <string name="record_center_profile_weight_placeholder">Введіть вагу</string>
+    <string name="record_center_profile_age_years">%1$d років</string>
+    <string name="record_center_profile_invalid">Введіть дійсне значення</string>
+    <string name="record_center_empty_go_ai">Перейти до записів AI-асистента</string>
+    <string name="record_center_empty_title">Ще немає записів здоров\'я</string>
+    <string name="record_center_empty_description">Ви можете додати запис вручну або розповісти AI про свій стан, щоб він швидко його записав</string>
+    <string name="record_center_empty_range_title">Немає записів за цей період</string>
+    <string name="record_center_empty_range_description">Можна змінити період вище або додати запис вручну</string>
+    <string name="record_center_add_manually">Додати вручну</string>
+    <string name="record_center_ai_assist_title">Асистент записів здоров\'я</string>
+    <string name="record_center_ai_assist_prompt">Ви — асистент записів здоров\'я користувача. Коли користувач описує дані про здоров\'я природною мовою (наприклад, «сьогодні тиск 120/80», «глюкоза натще 5.2»), використовуйте інструмент add_health_record, щоб допомогти йому записати. Після запису коротко підтвердьте тип, значення та час. Якщо користувач не вказав час, записуйте за поточним часом.</string>
+    <string name="record_center_ai_assist_fill_in">Сьогодні тиск 120/80, допоможи записати в записи здоров\'я</string>
+    <string name="record_center_cd_switch_to_grid">Перемкнути на сітчастий вигляд</string>
+    <string name="record_center_cd_switch_to_list">Перемкнути на список</string>
+    <string name="record_center_error_unknown_type">Невідомий тип запису: %1$s</string>
+    <string name="record_center_error_missing_field">Відсутнє обов\'язкове поле: %1$s</string>
+    <string name="record_center_error_unknown_field">Непідтримуване поле: %1$s</string>
+    <string name="record_center_error_out_of_range">%1$s поза допустимим діапазоном (%2$s ~ %3$s)</string>
+    <string name="record_center_error_not_found">Запис не існує</string>
+    <string name="record_center_error_invalid_number">Введіть дійсне число</string>
+    <string name="record_center_error_required">Обов\'язкове поле</string>
+    <string name="record_center_error_out_of_range_short">Поза діапазоном (%1$s ~ %2$s)</string>
+    <string name="record_center_log_created">Додати запис здоров\'я</string>
+    <string name="record_center_log_updated">Оновити запис здоров\'я</string>
+    <string name="record_center_log_deleted">Видалити запис здоров\'я</string>
+    <string name="agent_tool_add_health_record_title">Додати запис здоров\'я</string>
+    <string name="agent_tool_add_health_record_summary">Записуйте показники здоров\'я: тиск, пульс, вагу тощо</string>
+    <string name="agent_tool_add_health_record_description">Додати запис здоров\'я. Одиночний режим: на верхньому рівні передайте record_type і values (необов\'язково happened_at/note). Пакетний режим: передайте масив records, щоб додати кілька записів одразу; поля кожного елемента як в одиночному режимі, елементи обробляються незалежно, частковий збій не впливає на інші. values — JSON-об\'єкт «назва поля→числове значення», назви полів і одиниці визначаються record_type. Підтримувані типи записів і поля:</string>
+    <string name="agent_tool_add_health_record_param_records">Пакетний режим: масив записів, кожен містить record_type і values (необов\'язково happened_at/note); після передачі верхньорівневі record_type/values ігноруються</string>
+    <string name="agent_tool_add_health_record_param_record_type">Тип запису, одне зі значень переліку</string>
+    <string name="agent_tool_add_health_record_param_values">Значення полів, JSON-об\'єкт «назва поля→числове значення», напр. {\"systolic\": 120, \"diastolic\": 80}</string>
+    <string name="agent_tool_add_health_record_param_happened_at">Мітка часу вимірювання в мілісекундах, за замовчуванням поточний час</string>
+    <string name="agent_tool_add_health_record_param_note">Примітка, необов\'язково</string>
+    <string name="agent_tool_add_health_record_success">Збережено</string>
+    <string name="agent_tool_add_health_record_failed">Не вдалося додати запис здоров\'я: %1$s</string>
+    <string name="agent_tool_add_health_record_batch_empty">records не може бути порожнім</string>
+    <string name="agent_tool_add_health_record_batch_success_count">Успішно: %1$d</string>
+    <string name="agent_tool_add_health_record_batch_failure_count">Невдач: %1$d</string>
+    <string name="agent_tool_add_health_record_batch_section_success">Успішні записи</string>
+    <string name="agent_tool_add_health_record_batch_section_failure">Невдалі записи</string>
+    <string-array name="agent_tool_add_health_record_keywords">
+        <item>Записи здоров\'я</item>
+        <item>Артеріальний тиск</item>
+        <item>Пульс</item>
+        <item>Вага</item>
+        <item>Цукор у крові</item>
+        <item>ІМТ</item>
+    </string-array>
+    <string-array name="agent_tool_add_health_record_examples">
+        <item>Запиши тиск 120/80</item>
+        <item>Запиши вагу 65,5 кг</item>
+        <item>Додай цукор натще 5.6</item>
+    </string-array>
+    <string name="agent_tool_query_health_records_title">Запити записів здоров\'я</string>
+    <string name="agent_tool_query_health_records_summary">Запит останніх записів і статистики певного типу показників здоров\'я</string>
+    <string name="agent_tool_query_health_records_description">Запит записів здоров\'я вказаного типу за останні N днів (за замовчуванням 30 днів) зі статистикою середнього/максимального/мінімального значення за полями графіка. Підтримувані типи записів і поля:</string>
+    <string name="agent_tool_query_health_records_param_record_type">Тип запису, одне з перелічених значень</string>
+    <string name="agent_tool_query_health_records_param_days">Кількість днів для пошуку назад, за замовчуванням 30</string>
+    <string name="agent_tool_query_health_records_empty">За цей період записів немає</string>
+    <string name="agent_tool_query_health_records_failed">Не вдалося отримати записи здоров\'я: %1$s</string>
+    <string name="agent_tool_query_health_records_section_stats">Статистика</string>
+    <string name="agent_tool_query_health_records_section_records">Деталі записів</string>
+    <string-array name="agent_tool_query_health_records_keywords">
+        <item>Записи здоров\'я</item>
+        <item>Історія тиску</item>
+        <item>Тенденція ваги</item>
+        <item>Статистика цукру в крові</item>
+    </string-array>
+    <string-array name="agent_tool_query_health_records_examples">
+        <item>Покажи мій тиск за цей місяць</item>
+        <item>Як змінювалася вага за останні 30 днів</item>
+        <item>Який середній пульс цього тижня</item>
+    </string-array>
+    <string name="agent_tool_get_health_summary_title">Огляд даних здоров\'я</string>
+    <string name="agent_tool_get_health_summary_summary">Останні значення різних показників здоров\'я</string>
+    <string name="agent_tool_get_health_summary_description">Отримати найновіший запис кожного типу з одиницями та референсними діапазонами.</string>
+    <string name="agent_tool_get_health_summary_empty">Записів здоров\'я немає</string>
+    <string name="agent_tool_get_health_summary_failed">Не вдалося отримати огляд здоров\'я: %1$s</string>
+    <string-array name="agent_tool_get_health_summary_keywords">
+        <item>Огляд здоров\'я</item>
+        <item>Останні дані здоров\'я</item>
+        <item>Стан здоров\'я</item>
+    </string-array>
+    <string-array name="agent_tool_get_health_summary_examples">
+        <item>Покажи огляд даних здоров\'я</item>
+        <item>Які мої останні показники</item>
+    </string-array>
+    <string name="agent_tool_record_center_open_link">Відкрити записи здоров\'я</string>
+    <string name="agent_tool_record_center_field_optional">(необов\'язково)</string>
+    <string name="agent_tool_record_center_unknown_error">Невідома помилка</string>
+</resources>

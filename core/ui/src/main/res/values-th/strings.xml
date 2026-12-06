@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="date_picker_title">เลือกวันที่</string>
+    <string name="date_picker_confirm">ยืนยัน</string>
+    <string name="date_picker_cancel">ยกเลิก</string>
+    <string name="date_picker_apply">ใช้งาน</string>
+    <string name="date_picker_input_title">กรุณากรอกวันที่</string>
+    <string name="date_picker_input_hint">คำแนะนำ: หลังกรอกเสร็จแล้วให้กดปุ่ม \"ใช้งาน\"</string>
+    <string name="date_picker_edit">แก้ไข</string>
+    <string name="date_picker_select_year_month">เลือกปีและเดือน</string>
+    <string name="date_picker_year_input">ปี</string>
+    <string name="date_picker_year_label">ปี</string>
+    <string name="date_picker_month_label">เดือน</string>
+    <string name="date_picker_day_label">วัน</string>
+    <string name="date_picker_current_year">ปีนี้</string>
+    <string name="blessing_effect_merit_plus_one">โชคดี +1</string>
+    <string name="date_picker_month_format">%d เดือน</string>
+    <string name="date_picker_previous_month">เดือนก่อน</string>
+    <string name="date_picker_next_month">เดือนถัดไป</string>
+    <string name="date_picker_year_format">%d ปี</string>
+    <string name="date_picker_year_month_format">%1$d ปี %2$d เดือน</string>
+    <string name="date_picker_date_format">%1$d ปี %2$d เดือน %3$d วัน</string>
+    <string name="date_picker_weekday_sun">อา</string>
+    <string name="date_picker_weekday_mon">จ</string>
+    <string name="date_picker_weekday_tue">อ</string>
+    <string name="date_picker_weekday_wed">พ</string>
+    <string name="date_picker_weekday_thu">พฤ</string>
+    <string name="date_picker_weekday_fri">ศ</string>
+    <string name="date_picker_weekday_sat">ส</string>
+    <string name="time_range_picker_title">เลือกช่วงเวลา</string>
+    <string name="time_picker_title">เลือกเวลา</string>
+    <string name="time_range_picker_start_time">เวลาเริ่มต้น</string>
+    <string name="time_range_picker_end_time">เวลาสิ้นสุด</string>
+    <string name="time_range_picker_hour">ชั่วโมง</string>
+    <string name="time_range_picker_minute">นาที</string>
+    <string name="time_range_picker_hint">คำแนะนำ: ป้อนชั่วโมง 0-23 และนาที 0-59</string>
+    <string name="date_range_picker_title">เลือกช่วงวันที่</string>
+    <string name="date_range_start">วันที่เริ่มต้น</string>
+    <string name="date_range_end">วันที่สิ้นสุด</string>
+    <string name="week_selector_week_title">%1$d/%2$d · สัปดาห์ที่ %3$d</string>
+    <string name="icon_picker_icon_count">%1$d ไอคอน</string>
+    <string name="icon_picker_title">เลือกไอคอน</string>
+    <string name="icon_picker_search_hint">ค้นหาชื่อไอคอน…</string>
+    <string name="icon_picker_tab_app">แอป</string>
+    <string name="icon_picker_tab_material">ทั่วไป</string>
+    <string name="icon_picker_tab_all">ทั้งหมด</string>
+    <string-array name="week_selector_weekdays_short">
+        <item>จ</item>
+        <item>อ</item>
+        <item>พ</item>
+        <item>พฤ</item>
+        <item>ศ</item>
+        <item>ส</item>
+        <item>อา</item>
+    </string-array>
+</resources>

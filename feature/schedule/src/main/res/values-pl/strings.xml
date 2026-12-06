@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_screen_title">Harmonogram</string>
+    <string name="schedule_sync_card_title">Architektura synchronizacji gotowa</string>
+    <string name="schedule_sync_card_description">Ten moduł został wydzielony z niezależną domeną zdarzeń, kursorem synchronizacji i polami mostu zadań; przyszłe podłączenie Kalendarza Google nie będzie zaśmiecać modułów kalendarza wiecznego ani zadań.</string>
+    <string name="schedule_sync_ready">Zapisano kursor synchronizacji</string>
+    <string name="schedule_sync_not_connected">Konto niepołączone</string>
+    <string name="schedule_event_count_label">Zdarzenia: %1$d</string>
+    <string name="schedule_linked_task_chip">Powiązano kontekst zadania</string>
+    <string name="schedule_last_error_label">Ostatni błąd: %1$s</string>
+    <string name="schedule_action_card_title">Najpierw uruchom lokalną domenę zdarzeń</string>
+    <string name="schedule_action_create_local">Dodaj lokalne wydarzenie</string>
+    <string name="schedule_action_create_focus">Utwórz wydarzenie w dniu fokusu</string>
+    <string name="schedule_action_open_todo">Otwórz zadania</string>
+    <string name="schedule_action_open_calendar">Otwórz kalendarz wieczny</string>
+    <string name="schedule_event_section_title">Lista wydarzeń</string>
+    <string name="schedule_loading">Ładowanie harmonogramu…</string>
+    <string name="schedule_empty_title">Brak wydarzeń</string>
+    <string name="schedule_empty_description">Ustaw termin w zadaniach, a następnie dodaj do harmonogramu. Otrzymasz przypomnienie o czasie.</string>
+    <string name="schedule_all_day">Cały dzień</string>
+    <string name="schedule_day_empty">Brak planów na ten dzień</string>
+    <string name="schedule_day_today">Dzisiaj · %1$s</string>
+    <string name="schedule_day_tomorrow">Jutro · %1$s</string>
+    <string name="schedule_day_yesterday">Wczoraj · %1$s</string>
+    <string name="schedule_current_task">Bieżące zadania</string>
+    <string name="schedule_open_task">Otwórz zadania</string>
+    <string name="schedule_notification_channel_name">Harmonogram</string>
+    <string name="schedule_notification_channel_desc">Przypomnienie o czasie po dodaniu zadania do harmonogramu</string>
+    <string name="schedule_notification_timed">Czas minął</string>
+    <string name="schedule_notification_all_day">Termin dziś</string>
+    <string name="schedule_provider_local">Lokalne</string>
+    <string name="schedule_provider_system">Kalendarz systemowy</string>
+    <string name="schedule_provider_google">Kalendarz Google</string>
+    <string name="schedule_event_time_range">%1$s - %2$s</string>
+    <string name="schedule_status_local_only">Tylko lokalnie</string>
+    <string name="schedule_status_pending_upload">Do przesłania</string>
+    <string name="schedule_status_synced">Zsynchronizowano</string>
+    <string name="schedule_status_pending_delete">Do usunięcia</string>
+    <string name="schedule_status_conflict">Konflikt</string>
+    <string name="schedule_status_failed">Synchronizacja nie powiodła się</string>
+    <string name="schedule_linked_task_badge">Mostek zadań</string>
+    <string name="schedule_quick_event_title">Nowe wydarzenie lokalne</string>
+    <string name="schedule_focus_event_title">Wydarzenie w centrum uwagi</string>
+    <string name="schedule_linked_task_description">Powiązane zadanie: %1$s</string>
+    <string name="schedule_save_to_system_calendar">Zapisz bezpośrednio w kalendarzu systemowym</string>
+    <string name="schedule_export_to_system_calendar">Dodaj do kalendarza systemowego</string>
+    <string name="schedule_system_calendar_unavailable">Brak dostępnej aplikacji kalendarza na tym urządzeniu</string>
+    <string name="schedule_no_writable_calendar">Brak kalendarza systemowego do zapisu</string>
+    <string name="schedule_saved_to_system_calendar">Zapisano w kalendarzu systemowym</string>
+    <string name="schedule_save_to_system_calendar_failed">Nie udało się zapisać w kalendarzu systemowym, spróbuj ponownie później</string>
+    <string name="schedule_calendar_permission_denied">Do bezpośredniego zapisu w kalendarzu systemowym wymagane jest uprawnienie do kalendarza</string>
+    <string name="schedule_choose_calendar_title">Wybierz kalendarz docelowy</string>
+    <string name="schedule_calendar_primary_badge">Kalendarz główny</string>
+    <string name="schedule_dialog_close">Zamknij</string>
+    <string name="schedule_permission_dialog_title">Wymagane uprawnienie do kalendarza</string>
+    <string name="schedule_permission_dialog_message">Włącz uprawnienia do odczytu i zapisu kalendarza w ustawieniach systemowych, aby móc zapisywać bezpośrednio w kalendarzu systemowym.</string>
+    <string name="schedule_open_settings">Przejdź do ustawień</string>
+    <string name="agent_tool_schedule_unknown_error">Nieznany błąd</string>
+    <string name="agent_tool_schedule_open_link">Otwórz wydarzenie</string>
+    <string name="agent_tool_schedule_label_start">Początek</string>
+    <string name="agent_tool_schedule_label_end">Koniec</string>
+    <string name="agent_tool_schedule_label_all_day">Wydarzenie całodniowe</string>
+    <string name="agent_tool_schedule_label_location">Miejsce</string>
+    <string name="agent_tool_schedule_invalid_datetime">Nieprawidłowy format czasu „%1$s”. Użyj formatu ISO, np. 2026-09-10T14:00 lub 2026-09-10.</string>
+    <string name="agent_tool_schedule_invalid_date">Nieprawidłowy format daty „%1$s”. Użyj yyyy-MM-dd, np. 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_title">Nowe wydarzenie</string>
+    <string name="agent_tool_add_schedule_event_summary">Utwórz lokalne wydarzenie z tytułem, czasem, notatką i miejscem.</string>
+    <string name="agent_tool_add_schedule_event_description">Utwórz lokalne wydarzenie w kalendarzu. Pola title i start są wymagane; jeśli end zostanie pominięte, domyślnie wynosi godzinę po czasie rozpoczęcia (dla wydarzeń całodniowych — następny dzień). Czas w formacie ISO: 2026-09-10T14:00, 2026-09-10T14:00:00+08:00 lub sama data 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_param_title">Tytuł wydarzenia, wymagany.</string>
+    <string name="agent_tool_add_schedule_event_param_start">Czas rozpoczęcia w formacie ISO, np. 2026-09-10T14:00; sama data oznacza 00:00 tego dnia.</string>
+    <string name="agent_tool_add_schedule_event_param_end">Czas zakończenia w formacie ISO, opcjonalny; domyślnie godzina po rozpoczęciu, dla wydarzeń całodniowych — następny dzień.</string>
+    <string name="agent_tool_add_schedule_event_param_all_day">Czy wydarzenie jest całodniowe, domyślnie false.</string>
+    <string name="agent_tool_add_schedule_event_param_description">Notatka wydarzenia, opcjonalna.</string>
+    <string name="agent_tool_add_schedule_event_param_location">Miejsce wydarzenia, opcjonalne.</string>
+    <string name="agent_tool_add_schedule_event_title_required">Parametr title jest wymagany i nie może być pusty.</string>
+    <string name="agent_tool_add_schedule_event_failed">Nie udało się utworzyć wydarzenia: %1$s</string>
+    <string-array name="agent_tool_add_schedule_event_keywords">
+        <item>Wydarzenie</item>
+        <item>Kalendarz</item>
+        <item>Przypomnienie</item>
+        <item>Harmonogram</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Nowe wydarzenie</item>
+    </string-array>
+    <string-array name="agent_tool_add_schedule_event_examples">
+        <item>Przypomnij mi o spotkaniu jutro o 15:00</item>
+        <item>Utwórz całodniowe wydarzenie 20 września: ślub przyjaciela</item>
+        <item>Zaplanuj trening w poniedziałek od 10:00 do 11:00, miejsce: siłownia</item>
+    </string-array>
+    <string name="agent_tool_query_schedule_events_title">Zapytaj o wydarzenia</string>
+    <string name="agent_tool_query_schedule_events_summary">Wyszukaj lokalne wydarzenia w zakresie dat.</string>
+    <string name="agent_tool_query_schedule_events_description">Wyszukaj lokalne wydarzenia, które nakładają się na podany zakres dat. start_date domyślnie oznacza dziś, end_date domyślnie 6 dni później (czyli domyślne okno 7 dni). Zwracane jest maksymalnie 50 pozycji w kolejności rosnącej według czasu rozpoczęcia; każda zawiera id, tytuł, czas, miejsce i notatkę; id można przekazać do delete_schedule_event, aby usunąć wydarzenie.</string>
+    <string name="agent_tool_query_schedule_events_param_start_date">Data początkowa zakresu, yyyy-MM-dd; domyślnie dziś.</string>
+    <string name="agent_tool_query_schedule_events_param_end_date">Data końcowa zakresu (włącznie), yyyy-MM-dd; domyślnie 6 dni po start_date.</string>
+    <string name="agent_tool_query_schedule_events_end_before_start">end_date nie może być wcześniejsza niż start_date.</string>
+    <string name="agent_tool_query_schedule_events_empty">Brak wydarzeń w tym zakresie</string>
+    <string name="agent_tool_query_schedule_events_failed">Nie udało się wyszukać wydarzeń: %1$s</string>
+    <string-array name="agent_tool_query_schedule_events_keywords">
+        <item>Harmonogram</item>
+        <item>Kalendarz</item>
+        <item>Zaplanuj</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Sprawdź harmonogram</item>
+        <item>Co mam dziś w planach</item>
+    </string-array>
+    <string-array name="agent_tool_query_schedule_events_examples">
+        <item>Co mam dziś w planach</item>
+        <item>Pokaż harmonogram na ten tydzień</item>
+        <item>Sprawdź harmonogram od 10 do 15 września</item>
+    </string-array>
+    <string name="agent_tool_delete_schedule_event_title">Usuń wydarzenie</string>
+    <string name="agent_tool_delete_schedule_event_summary">Usuń lokalne wydarzenie według identyfikatora.</string>
+    <string name="agent_tool_delete_schedule_event_description">Usuń lokalne wydarzenie według event_id (zwykle z wyników query_schedule_events). Usunięcie powiązań synchronizacji, np. z kalendarzem systemowym, jest nieodwracalne — przed wykonaniem wymagane jest potwierdzenie użytkownika.</string>
+    <string name="agent_tool_delete_schedule_event_param_event_id">Identyfikator wydarzenia do usunięcia, z wyników query_schedule_events.</string>
+    <string name="agent_tool_delete_schedule_event_id_required">Parametr event_id jest wymagany.</string>
+    <string name="agent_tool_delete_schedule_event_not_found">Nie znaleziono wydarzenia: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_deleted">Usunięto: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_failed">Nie udało się usunąć wydarzenia: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_confirm_title">Usuń wydarzenie</string>
+    <string name="agent_tool_delete_schedule_event_confirm_presentation">Trwale usuń to wydarzenie</string>
+    <string-array name="agent_tool_delete_schedule_event_keywords">
+        <item>Harmonogram</item>
+        <item>Kalendarz</item>
+        <item>Usuń wydarzenie</item>
+        <item>Anuluj wydarzenie</item>
+        <item>schedule</item>
+        <item>delete event</item>
+    </string-array>
+    <string-array name="agent_tool_delete_schedule_event_examples">
+        <item>Usuń jutrzejsze spotkanie o 15:00</item>
+        <item>Odwołaj piątkowy trening</item>
+    </string-array>
+</resources>

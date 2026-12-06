@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_create_title">Utwórz archiwum</string>
+    <string name="zip_add_files">Dodaj pliki</string>
+    <string name="zip_empty_title">Nie dodano jeszcze plików</string>
+    <string name="zip_empty_message">Dotknij w prawym górnym rogu, aby dodać pliki do skompresowania</string>
+    <string name="zip_added_files">Dodane pliki</string>
+    <string name="zip_save_archive">Zapisz jako archiwum</string>
+    <string name="zip_saved_message">Archiwum zostało zapisane</string>
+    <string name="zip_remove_file">Usuń plik</string>
+    <string name="zip_browse_title">Archiwum</string>
+    <string name="zip_extract_all">Wypakuj wszystkie pliki</string>
+    <string name="zip_extract_file">Wypakuj ten plik</string>
+    <string name="zip_entry_details">Informacje o pliku</string>
+    <string name="zip_open_failed">Nie można otworzyć tego archiwum</string>
+    <string name="zip_only_zip_supported">Obecnie obsługiwane jest tylko przeglądanie archiwów ZIP</string>
+    <string name="zip_retry">Ponów</string>
+    <string name="zip_details_path">Ścieżka</string>
+    <string name="zip_details_size">Rozmiar oryginalny</string>
+    <string name="zip_details_compressed_size">Rozmiar po kompresji</string>
+    <string name="zip_details_modified">Data modyfikacji</string>
+    <string name="zip_file_saved">Plik został wypakowany</string>
+    <string name="zip_share">Udostępnij</string>
+    <string name="zip_unknown_size">Nieznane</string>
+    <string name="zip_loading">Odczytywanie archiwum…</string>
+    <string name="zip_empty_folder">Ten folder jest pusty</string>
+    <string name="zip_empty_archive">To archiwum nie zawiera plików</string>
+    <string name="zip_more_actions">Więcej opcji</string>
+    <string name="zip_progress_percent">%1$d%%</string>
+    <string name="zip_encrypted_unsupported">To archiwum jest zabezpieczone hasłem i nie można go teraz wypakować</string>
+    <string name="zip_archive_closed">Archiwum zostało zamknięte, otwórz je ponownie</string>
+    <string name="zip_encrypted_open">Otwieranie archiwów z hasłem nie jest jeszcze obsługiwane</string>
+    <plurals name="zip_file_count">
+        <item quantity="other">%d plików</item>
+    </plurals>
+    <plurals name="zip_added_summary">
+        <item quantity="other">Łącznie %1$d plików · razem %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary">
+        <item quantity="other">%1$d plików · %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary_compressed">
+        <item quantity="other">%1$d plików · %2$s · skompresowano %3$d%%</item>
+    </plurals>
+    <plurals name="zip_extract_success">
+        <item quantity="other">Rozpakowano %d plików</item>
+    </plurals>
+    <string name="zip_extract_destination_unavailable">Nie rozpakowano: system nie pozwala aplikacji zapisywać bezpośrednio w katalogu głównym Download. Wybierz podkatalog (lub utwórz nowy).</string>
+</resources>

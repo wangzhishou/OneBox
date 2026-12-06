@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_center_title">Registro salute</string>
+    <string name="record_center_type_heart_rate_title">Registro frequenza cardiaca</string>
+    <string name="record_center_type_heart_rate_desc">Registra e gestisci i dati della frequenza cardiaca, monitora la salute del cuore</string>
+    <string name="record_center_type_blood_pressure_title">Registro pressione sanguigna</string>
+    <string name="record_center_type_blood_pressure_desc">Registra e gestisci i dati della pressione sanguigna, monitora le tendenze</string>
+    <string name="record_center_type_blood_glucose_title">Registro glicemia</string>
+    <string name="record_center_type_blood_glucose_desc">Registra e gestisci i dati della glicemia, aiuta a controllare i livelli di zucchero nel sangue</string>
+    <string name="record_center_type_weight_title">Registro peso</string>
+    <string name="record_center_type_weight_desc">Registra e gestisci i dati del peso, monitora le variazioni di peso</string>
+    <string name="record_center_type_bmi_title">Registro BMI</string>
+    <string name="record_center_type_bmi_desc">Registra e gestisci i dati BMI, valuta lo stato di salute del peso</string>
+    <string name="record_center_type_body_fat_title">Registro grasso corporeo</string>
+    <string name="record_center_type_body_fat_desc">Registra e gestisci i dati del grasso corporeo, comprendi i cambiamenti della composizione corporea</string>
+    <string name="record_center_type_uric_acid_title">Registro acido urico</string>
+    <string name="record_center_type_uric_acid_desc">Registra e gestisci i dati dell\'acido urico, previeni e controlla la gotta</string>
+    <string name="record_center_type_blood_lipid_title">Registro lipidi nel sangue</string>
+    <string name="record_center_type_blood_lipid_desc">Registra e gestisci i dati dei lipidi nel sangue, monitora i livelli lipidici</string>
+    <string name="record_center_type_blood_oxygen_title">Registro saturazione di ossigeno</string>
+    <string name="record_center_type_blood_oxygen_desc">Registra e gestisci i dati della saturazione di ossigeno, monitora la salute del sistema respiratorio e circolatorio</string>
+    <string name="record_center_type_body_temperature_title">Registro temperatura corporea</string>
+    <string name="record_center_type_body_temperature_desc">Registra e gestisci i dati della temperatura corporea, monitora le variazioni</string>
+    <string name="record_center_type_sleep_duration_title">Registro sonno</string>
+    <string name="record_center_type_sleep_duration_desc">Registra e gestisci la durata del sonno, migliora la qualità del riposo</string>
+    <string name="record_center_type_waist_circumference_title">Registro circonferenza vita</string>
+    <string name="record_center_type_waist_circumference_desc">Registra e gestisci i dati della circonferenza vita, attenzione alla salute addominale</string>
+    <string name="record_center_field_heart_rate_value">Frequenza cardiaca</string>
+    <string name="record_center_field_bp_systolic">Pressione sistolica</string>
+    <string name="record_center_field_bp_diastolic">Pressione diastolica</string>
+    <string name="record_center_field_glucose_value">Glicemia</string>
+    <string name="record_center_field_weight_value">Peso</string>
+    <string name="record_center_field_bmi_value">BMI</string>
+    <string name="record_center_field_body_fat_value">Percentuale di grasso corporeo</string>
+    <string name="record_center_field_uric_acid_value">Acido urico</string>
+    <string name="record_center_field_lipid_total_cholesterol">Colesterolo totale</string>
+    <string name="record_center_field_lipid_triglyceride">Trigliceridi</string>
+    <string name="record_center_field_lipid_ldl">LDL</string>
+    <string name="record_center_field_lipid_hdl">HDL</string>
+    <string name="record_center_field_blood_oxygen_value">Saturazione di ossigeno</string>
+    <string name="record_center_field_body_temperature_value">Temperatura corporea</string>
+    <string name="record_center_field_sleep_duration_value">Durata del sonno</string>
+    <string name="record_center_field_waist_circumference_value">Circonferenza vita</string>
+    <string name="record_center_ref_heart_rate">Normale 60-100 bpm</string>
+    <string name="record_center_ref_blood_pressure">Normale 90-140/60-90 mmHg</string>
+    <string name="record_center_ref_blood_glucose">A digiuno normale 3.9-6.1 mmol/L</string>
+    <string name="record_center_ref_bmi">Normale 18.5-24</string>
+    <string name="record_center_ref_uric_acid">Uomo 208-428 / Donna 155-357 μmol/L</string>
+    <string name="record_center_ref_blood_lipid">Colesterolo totale &lt;5.2 mmol/L</string>
+    <string name="record_center_ref_blood_oxygen">Normale 95-100%</string>
+    <string name="record_center_ref_body_temperature">Normale 36.0-37.3 °C</string>
+    <string name="record_center_ref_sleep_duration">Consigliato 7-9 ore</string>
+    <string name="record_center_ref_waist_circumference">Uomo &lt;90 / Donna &lt;85 cm</string>
+    <string name="record_center_label_time">Ora di registrazione</string>
+    <string name="record_center_label_note">Note</string>
+    <string name="record_center_action_save">Salva</string>
+    <string name="record_center_action_delete">Elimina</string>
+    <string name="record_center_add_record">Aggiungi record</string>
+    <string name="record_center_edit_record">Modifica record</string>
+    <string name="record_center_empty">Nessun record</string>
+    <string name="record_center_stats_latest">Più recente</string>
+    <string name="record_center_stats_average">Media</string>
+    <string name="record_center_stats_max">Massimo</string>
+    <string name="record_center_stats_min">Minimo</string>
+    <string name="record_center_range_7d">Ultimi 7 giorni</string>
+    <string name="record_center_range_30d">Ultimi 30 giorni</string>
+    <string name="record_center_range_all">Tutto</string>
+    <string name="record_center_range_days">Ultimi %1$d giorni</string>
+    <string name="record_center_today">Oggi</string>
+    <string name="record_center_yesterday">Ieri</string>
+    <string name="record_center_days_ago">%1$d giorni fa</string>
+    <string name="record_center_delete_confirm_title">Elimina record</string>
+    <string name="record_center_delete_confirm_message">Vuoi eliminare questo record? L\'operazione non può essere annullata.</string>
+    <string name="record_center_confirm">Conferma</string>
+    <string name="record_center_cancel">Annulla</string>
+    <string name="record_center_save_success">Salvato</string>
+    <string name="record_center_range_all_label">Tutti i record</string>
+    <string name="record_center_tab_records">Record</string>
+    <string name="record_center_tab_trends">Tendenze</string>
+    <string name="record_center_tab_mine">Profilo</string>
+    <string name="record_center_no_record">Nessun record</string>
+    <string name="record_center_trend_empty">Nessuna tendenza</string>
+    <string name="record_center_vs_last_week">Rispetto alla settimana scorsa</string>
+    <string name="record_center_ai_insight">Interpretazione AI</string>
+    <string name="record_center_ai_insight_hint">Lascia che l\'AI interpreti le tendenze dei dati di questo periodo</string>
+    <string name="record_center_ai_insight_generate">Genera interpretazione</string>
+    <string name="record_center_ai_insight_regenerate">Rigenera interpretazione</string>
+    <string name="record_center_ai_insight_retry">Riprova</string>
+    <string name="record_center_ai_insight_loading">Generazione dell\'interpretazione in corso…</string>
+    <string name="record_center_ai_insight_error">Generazione dell\'interpretazione non riuscita, riprova più tardi</string>
+    <string name="record_center_ai_insight_points_hint">Ogni interpretazione consuma %1$d crediti</string>
+    <string name="record_center_profile_title">Informazioni di base</string>
+    <string name="record_center_profile_hint">Per un\'interpretazione AI più adatta alla tua situazione</string>
+    <string name="record_center_profile_unset">Non impostato, tocca per completare</string>
+    <string name="record_center_profile_gender_male">Uomo</string>
+    <string name="record_center_profile_gender_female">Donna</string>
+    <string name="record_center_profile_field_gender">Sesso</string>
+    <string name="record_center_profile_field_age">Età</string>
+    <string name="record_center_profile_field_height">Altezza (cm)</string>
+    <string name="record_center_profile_field_weight">Peso (kg)</string>
+    <string name="record_center_profile_age_placeholder">Inserisci l\'età</string>
+    <string name="record_center_profile_height_placeholder">Inserisci l\'altezza</string>
+    <string name="record_center_profile_weight_placeholder">Inserisci il peso</string>
+    <string name="record_center_profile_age_years">%1$d anni</string>
+    <string name="record_center_profile_invalid">Inserisci un valore valido</string>
+    <string name="record_center_empty_go_ai">Vai ai record dell\'assistente AI</string>
+    <string name="record_center_empty_title">Nessun record di salute</string>
+    <string name="record_center_empty_description">Puoi aggiungerne uno manualmente oppure raccontare la tua situazione all\'AI per registrarla rapidamente</string>
+    <string name="record_center_empty_range_title">Nessun record in questo intervallo di tempo</string>
+    <string name="record_center_empty_range_description">Puoi cambiare l\'intervallo di tempo sopra o aggiungere un record manualmente</string>
+    <string name="record_center_add_manually">Aggiungi manualmente</string>
+    <string name="record_center_ai_assist_title">Assistente record di salute</string>
+    <string name="record_center_ai_assist_prompt">Sei l\'assistente per i record di salute dell\'utente. Quando l\'utente descrive dati sanitari in linguaggio naturale (ad esempio «oggi pressione 120/80» «glicemia a digiuno 5.2»), usa lo strumento add_health_record per registrarglieli. Dopo la registrazione, conferma brevemente tipo, valore e orario. Se l\'utente non indica l\'orario, registra con l\'ora attuale.</string>
+    <string name="record_center_ai_assist_fill_in">Oggi pressione 120/80, registrala nei record di salute</string>
+    <string name="record_center_cd_switch_to_grid">Passa alla vista a griglia</string>
+    <string name="record_center_cd_switch_to_list">Passa alla vista a elenco</string>
+    <string name="record_center_error_unknown_type">Tipo di record sconosciuto: %1$s</string>
+    <string name="record_center_error_missing_field">Campo obbligatorio mancante: %1$s</string>
+    <string name="record_center_error_unknown_field">Campo non supportato: %1$s</string>
+    <string name="record_center_error_out_of_range">%1$s fuori dall\'intervallo ragionevole (%2$s ~ %3$s)</string>
+    <string name="record_center_error_not_found">Il record non esiste</string>
+    <string name="record_center_error_invalid_number">Inserisci un numero valido</string>
+    <string name="record_center_error_required">Campo obbligatorio</string>
+    <string name="record_center_error_out_of_range_short">Fuori intervallo (%1$s ~ %2$s)</string>
+    <string name="record_center_log_created">Aggiungi record salute</string>
+    <string name="record_center_log_updated">Aggiorna record salute</string>
+    <string name="record_center_log_deleted">Elimina record salute</string>
+    <string name="agent_tool_add_health_record_title">Aggiungi record salute</string>
+    <string name="agent_tool_add_health_record_summary">Registra dati di salute come pressione, frequenza cardiaca, peso, ecc.</string>
+    <string name="agent_tool_add_health_record_description">Aggiungi un record salute. Modalità singola: passa record_type e values al livello superiore (happened_at/note opzionali). Modalità batch: passa un array records per aggiungere più record in una volta; ogni elemento ha gli stessi campi della modalità singola ed è gestito in modo indipendente, un fallimento parziale non influisce sugli altri. values è un oggetto JSON nome_campo→valore; i nomi dei campi e le unità dipendono da record_type. Tipi di record supportati e campi:</string>
+    <string name="agent_tool_add_health_record_param_records">Modalità batch: array di record, ognuno con record_type e values (happened_at/note opzionali); se fornito, record_type/values di livello superiore vengono ignorati</string>
+    <string name="agent_tool_add_health_record_param_record_type">Tipo di record, uno dei valori dell\'enum</string>
+    <string name="agent_tool_add_health_record_param_values">Valori dei campi, oggetto JSON nome_campo→valore, es. {\"systolic\": 120, \"diastolic\": 80}</string>
+    <string name="agent_tool_add_health_record_param_happened_at">Timestamp in millisecondi della misurazione, predefinito ora corrente</string>
+    <string name="agent_tool_add_health_record_param_note">Nota, opzionale</string>
+    <string name="agent_tool_add_health_record_success">Salvato</string>
+    <string name="agent_tool_add_health_record_failed">Aggiunta record salute non riuscita: %1$s</string>
+    <string name="agent_tool_add_health_record_batch_empty">records non può essere vuoto</string>
+    <string name="agent_tool_add_health_record_batch_success_count">Riusciti %1$d</string>
+    <string name="agent_tool_add_health_record_batch_failure_count">Falliti %1$d</string>
+    <string name="agent_tool_add_health_record_batch_section_success">Record riusciti</string>
+    <string name="agent_tool_add_health_record_batch_section_failure">Record falliti</string>
+    <string-array name="agent_tool_add_health_record_keywords">
+        <item>Record salute</item>
+        <item>Pressione</item>
+        <item>Frequenza cardiaca</item>
+        <item>Peso</item>
+        <item>Glicemia</item>
+        <item>BMI</item>
+    </string-array>
+    <string-array name="agent_tool_add_health_record_examples">
+        <item>Registra pressione 120/80</item>
+        <item>Registra peso 65,5 kg</item>
+        <item>Aggiungi glicemia a digiuno 5,6</item>
+    </string-array>
+    <string name="agent_tool_query_health_records_title">Cerca record salute</string>
+    <string name="agent_tool_query_health_records_summary">Consulta i record e le statistiche recenti di un tipo di indicatore sanitario</string>
+    <string name="agent_tool_query_health_records_description">Consulta i record sanitari del tipo specificato negli ultimi N giorni (predefinito 30 giorni) e fornisci statistiche di media/massimo/minimo in base ai campi del grafico. Tipi di record e campi supportati:</string>
+    <string name="agent_tool_query_health_records_param_record_type">Tipo di record, uno dei valori dell\'enumerazione</string>
+    <string name="agent_tool_query_health_records_param_days">Numero di giorni da consultare a ritroso, predefinito 30</string>
+    <string name="agent_tool_query_health_records_empty">Nessun record in questo periodo</string>
+    <string name="agent_tool_query_health_records_failed">Impossibile consultare i record sanitari: %1$s</string>
+    <string name="agent_tool_query_health_records_section_stats">Statistiche</string>
+    <string name="agent_tool_query_health_records_section_records">Dettagli record</string>
+    <string-array name="agent_tool_query_health_records_keywords">
+        <item>Record sanitari</item>
+        <item>Cronologia pressione sanguigna</item>
+        <item>Andamento del peso</item>
+        <item>Statistiche glicemia</item>
+    </string-array>
+    <string-array name="agent_tool_query_health_records_examples">
+        <item>Mostrami la mia pressione sanguigna di questo mese</item>
+        <item>Come è cambiato il mio peso negli ultimi 30 giorni</item>
+        <item>Qual è la frequenza cardiaca media di questa settimana</item>
+    </string-array>
+    <string name="agent_tool_get_health_summary_title">Panoramica dei dati sanitari</string>
+    <string name="agent_tool_get_health_summary_summary">Valori più recenti di ciascun indicatore sanitario</string>
+    <string name="agent_tool_get_health_summary_description">Ottieni il record più recente per ogni tipo di record sanitario, con unità e intervallo di riferimento.</string>
+    <string name="agent_tool_get_health_summary_empty">Nessun record sanitario</string>
+    <string name="agent_tool_get_health_summary_failed">Impossibile ottenere la panoramica sanitaria: %1$s</string>
+    <string-array name="agent_tool_get_health_summary_keywords">
+        <item>Panoramica sanitaria</item>
+        <item>Dati sanitari più recenti</item>
+        <item>Profilo sanitario</item>
+    </string-array>
+    <string-array name="agent_tool_get_health_summary_examples">
+        <item>Mostrami la panoramica dei dati sanitari</item>
+        <item>Quali sono i miei indicatori più recenti</item>
+    </string-array>
+    <string name="agent_tool_record_center_open_link">Apri record sanitari</string>
+    <string name="agent_tool_record_center_field_optional">(facoltativo)</string>
+    <string name="agent_tool_record_center_unknown_error">Errore sconosciuto</string>
+</resources>

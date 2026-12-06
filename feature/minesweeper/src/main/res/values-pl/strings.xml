@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="minesweeper_title">Saper</string>
+    <string name="minesweeper_restart">Restart</string>
+    <string name="minesweeper_sound_on">Dźwięk włączony</string>
+    <string name="minesweeper_sound_off">Dźwięk wyłączony</string>
+    <string name="minesweeper_mode_dig">Tryb odkrywania</string>
+    <string name="minesweeper_mode_flag">Tryb flagowania</string>
+    <string name="minesweeper_hint_dig">Dotknij, aby odkryć pole</string>
+    <string name="minesweeper_hint_flag">Dotknij, aby oznaczyć flagą</string>
+    <string name="minesweeper_time">Czas</string>
+    <string name="minesweeper_mines_left">Pozostałe miny</string>
+    <string name="minesweeper_won">Wygrana</string>
+    <string name="minesweeper_lost">Trafiłeś na minę</string>
+    <string name="minesweeper_play_again">Zagraj ponownie</string>
+    <string name="minesweeper_result_detail">Czas: %1$d s</string>
+    <string name="minesweeper_fullscreen">Pełny ekran</string>
+    <string name="minesweeper_exit_fullscreen">Wyjdź z pełnego ekranu</string>
+    <string name="minesweeper_share">Udostępnij</string>
+</resources>

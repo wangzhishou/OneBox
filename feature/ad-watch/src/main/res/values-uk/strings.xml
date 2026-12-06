@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_watch_title">Реклама: дивись і дивись</string>
+    <string name="ad_watch_headline_1">На що витрачають гроші великі бренди в рекламі?</string>
+    <string name="ad_watch_headline_2">Як виглядає реклама, у яку вкладаються великі компанії?</string>
+    <string name="ad_watch_headline_3">15 секунд, щоб побачити фішки брендів</string>
+    <string name="ad_watch_headline_4">Інші платять за увагу, а ти отримуєш бали</string>
+    <string name="ad_watch_headline_5">Рекламодавці змагаються — дивись безкоштовно</string>
+    <string name="ad_watch_subtitle">Дивись 15-секундну рекламу та отримай %1$d балів</string>
+    <string name="ad_watch_cta">Дивись рекламу · +%1$d балів</string>
+    <string name="ad_watch_remaining">Сьогодні залишилось %1$d/%2$d спроб</string>
+    <string name="ad_watch_daily_limit_reached">Спроби на сьогодні вичерпано, повертайся завтра</string>
+    <string name="ad_watch_loading">Реклама завантажується…</string>
+    <string name="ad_watch_load_failed">Не вдалося завантажити рекламу</string>
+    <string name="ad_watch_retry">Повторити</string>
+    <string name="ad_watch_ad_not_ready">Реклама ще не готова, спробуйте пізніше</string>
+    <string name="ad_watch_login_to_claim">Увійдіть або зареєструйтеся, щоб отримати бали</string>
+</resources>

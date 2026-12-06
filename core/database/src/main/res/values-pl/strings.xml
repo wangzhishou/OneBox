@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_prompt_default_title">Domyślny prompt systemowy czatu</string>
+    <string name="sys_prompt_default_desc">Domyślne reguły systemowe czatu</string>
+    <string name="sys_prompt_agent_create_title">Prompt systemowy tworzenia Agenta</string>
+    <string name="sys_prompt_agent_create_desc">Wbudowany prompt systemowy do tworzenia Agenta</string>
+    <string name="sys_prompt_prompt_create_title">Prompt systemowy tworzenia Promptu</string>
+    <string name="sys_prompt_prompt_create_desc">Wbudowany prompt systemowy do tworzenia Promptu</string>
+    <string name="sys_prompt_bazi_title">Prompt systemowy analizy wykresu Bazi</string>
+    <string name="sys_prompt_bazi_desc">Wbudowany prompt systemowy do analizy wykresu Bazi</string>
+    <string name="sys_prompt_xiangqi_title">Prompt systemowy ruchów w chińskich szachach</string>
+    <string name="sys_prompt_xiangqi_desc">Wbudowany prompt systemowy do gry człowieka z LLM w chińskie szachy</string>
+    <string name="sys_prompt_iching_title">Prompt systemowy interpretacji sześciu linii I Ching</string>
+    <string name="sys_prompt_iching_desc">Służy do generowania ukierunkowanej interpretacji na podstawie pytania, heksagramu i zmiennych linii</string>
+    <string name="sys_prompt_mode_agent_title">Protokół wykonania</string>
+    <string name="sys_prompt_mode_agent_desc">Prompt systemowy napędzający asystenta do wywoływania narzędzi i realizacji zadań</string>
+    <string name="sys_prompt_duel_title">Szablon promptu rozmowy/interakcji AI</string>
+    <string name="sys_prompt_duel_desc">Instrukcje systemowe, zasady wypowiedzi ról i szablony zwrotów tur używane w rozmowie/interakcji AI</string>
+    <string name="sys_prompt_memory_global_title">Wprowadzenie do profilu pamięci</string>
+    <string name="sys_prompt_memory_global_desc">Wprowadzenie sekcji profilu użytkownika przy wstrzykiwaniu pamięci AI</string>
+    <string name="sys_prompt_memory_recent_title">Wprowadzenie do ostatnich dzienników pamięci</string>
+    <string name="sys_prompt_memory_recent_desc">Wprowadzenie sekcji ostatnich dzienników przy wstrzykiwaniu pamięci AI (z podpowiedzią wyszukiwania memory_get)</string>
+    <string name="sys_prompt_memory_recent_no_tool_title">Wprowadzenie do ostatnich dzienników pamięci (bez narzędzi)</string>
+    <string name="sys_prompt_memory_recent_no_tool_desc">Wersja awaryjna używana, gdy model nie obsługuje wywoływania narzędzi</string>
+    <string name="sys_prompt_skills_guidance_title">Wprowadzenie do listy umiejętności</string>
+    <string name="sys_prompt_skills_guidance_desc">Wprowadzenie do listy dostępnych umiejętności</string>
+    <string name="activity_log_habit_app_title">Nawykowe zameldowania</string>
+    <string name="activity_log_habit_created">Nowy nawyk:%1$s</string>
+    <string name="activity_log_habit_check_in">Zameldowanie:%1$s</string>
+    <string name="marktodo_preset_category_title">Moje zadania</string>
+    <string name="marktodo_preset_task_title">Witaj w liście zadań</string>
+    <string name="marktodo_preset_task_note">Kliknij pole po lewej, aby mnie ukończyć; kliknij mnie, aby edytować; przytrzymaj kartę tematu, aby edytować lub usunąć</string>
+    <string name="marktodo_preset_tag_work">Praca</string>
+    <string name="marktodo_preset_tag_study">Nauka</string>
+    <string name="marktodo_preset_tag_life">Życie</string>
+    <string name="marktodo_preset_tag_health">Zdrowie</string>
+    <string name="marktodo_preset_tag_travel">Podróże</string>
+    <string name="activity_log_teleprompter_app_title">Teleprompter</string>
+    <string name="activity_log_bookkeeping_app_title">Księga wydatków</string>
+    <string name="activity_log_poem_app_title">Chińska poezja klasyczna</string>
+    <string name="activity_log_todo_app_title">Lista zadań</string>
+    <string name="activity_log_xiangqi_app_title">Chińskie szachy</string>
+    <string name="activity_log_archive_app_title">Kompresja plików</string>
+    <string name="activity_log_archive_created_title">Utwórz archiwum</string>
+    <string name="activity_log_archive_extracted_title">Rozpakuj archiwum</string>
+    <string name="activity_log_archive_entry_extracted_title">Rozpakuj pliki</string>
+    <string name="activity_log_archive_entry_extracted_description">Rozpakowano „%1$s” do „%2$s”</string>
+    <string name="activity_log_archive_unnamed">Archiwum</string>
+    <string name="activity_log_archive_unknown_folder">Wybrane foldery</string>
+    <plurals name="activity_log_archive_created_description">
+        <item quantity="other">Zapisano „%1$s”, łącznie %2$d plików</item>
+    </plurals>
+    <plurals name="activity_log_archive_extracted_description">
+        <item quantity="other">Rozpakowano %1$d plików do „%2$s”</item>
+    </plurals>
+</resources>

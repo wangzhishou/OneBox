@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_calc_title">Kalkulator kredytu</string>
+    <string name="loan_calc_amount_label">Kwota kredytu</string>
+    <string name="loan_calc_amount_hint">Wprowadź kwotę</string>
+    <string name="loan_calc_term_label">Liczba rat</string>
+    <string name="loan_calc_term_hint">Wybierz</string>
+    <string name="loan_calc_rate_label">Roczna stopa procentowa (%)</string>
+    <string name="loan_calc_rate_hint">Wprowadź roczną stopę procentową</string>
+    <string name="loan_calc_monthly_rate_label">Miesięczna stopa procentowa (%)</string>
+    <string name="loan_calc_monthly_rate_hint">Wprowadź miesięczną stopę procentową</string>
+    <string name="loan_calc_method_label">Sposób spłaty</string>
+    <string name="loan_calc_method_hint">Wybierz</string>
+    <string name="loan_calc_start">Rozpocznij obliczenia</string>
+    <string name="loan_calc_cancel">Anuluj</string>
+    <string name="loan_method_equal_installment">Równe raty kapitałowo-odsetkowe</string>
+    <string name="loan_method_equal_installment_desc">Rata, kapitał i odsetki są takie same co miesiąc</string>
+    <string name="loan_method_equal_payment">Równe raty annuitetowe</string>
+    <string name="loan_method_equal_payment_desc">Rata jest stała, kapitał rośnie z miesiąca na miesiąc, odsetki maleją</string>
+    <string name="loan_method_equal_principal">Równe raty kapitałowe</string>
+    <string name="loan_method_equal_principal_desc">Rata maleje z miesiąca na miesiąc, kapitał jest stały, odsetki maleją</string>
+    <string name="loan_method_interest_first">Odsetki najpierw, kapitał na końcu</string>
+    <string name="loan_method_interest_first_desc">Stałe odsetki co miesiąc, cały kapitał na koniec</string>
+    <string name="loan_result_monthly_payment">Średnia miesięczna rata</string>
+    <string name="loan_result_total_interest">Łączne odsetki</string>
+    <string name="loan_result_total_repayment">Łączna kwota spłaty</string>
+    <string name="loan_result_schedule_title">Harmonogram spłat</string>
+    <string name="loan_result_month">Rata</string>
+    <string name="loan_result_monthly_col">Miesięczna spłata</string>
+    <string name="loan_result_principal_col">Kapitał</string>
+    <string name="loan_result_interest_col">Odsetki</string>
+    <string name="loan_result_remaining_col">Pozostały kapitał</string>
+    <string name="loan_input_error_amount">Wprowadź prawidłową kwotę kredytu</string>
+    <string name="loan_input_error_term">Wybierz liczbę okresów kredytu</string>
+    <string name="loan_input_error_rate">Wprowadź prawidłowe roczne oprocentowanie</string>
+    <string name="loan_input_error_method">Wybierz sposób spłaty</string>
+    <plurals name="loan_term_months">
+        <item quantity="other">%1$d mies.</item>
+    </plurals>
+    <plurals name="loan_term_years_count">
+        <item quantity="other">%1$d lat</item>
+    </plurals>
+    <string name="loan_term_years">%1$s (%2$s)</string>
+    <string name="loan_term_years_months">%1$s%2$s</string>
+    <string name="loan_term_picker_title">Wybierz liczbę okresów kredytu</string>
+</resources>

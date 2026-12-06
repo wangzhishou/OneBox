@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gm_tab_style">Стиль</string>
+    <string name="gm_tab_colors">Колір</string>
+    <string name="gm_tab_canvas">Полотно</string>
+    <string name="gm_export_action">Експорт</string>
+    <string name="gm_more_options">Більше опцій</string>
+    <string name="gm_expand_toolbar">Розгорнути панель інструментів</string>
+    <string name="gm_collapse_toolbar">Згорнути панель інструментів</string>
+    <string name="gm_switch_to_mesh">Перемкнути на сітковий градієнт</string>
+    <string name="gm_switch_to_standard">Перемкнути на стандартний градієнт</string>
+    <string name="gm_subtab_direction">Напрямок</string>
+    <string name="gm_subtab_tile">Мозаїка</string>
+    <string name="gm_subtab_grid">Сітка</string>
+    <string name="gm_subtab_nodes">Вузол</string>
+    <string name="gm_subtab_color_stops">Колірна мітка</string>
+    <string name="gm_subtab_node_color">Колір вузла</string>
+    <string name="gm_subtab_presets">Пресет</string>
+    <string name="gm_subtab_size">Розмір</string>
+    <string name="gm_subtab_overlay">Накладання</string>
+    <string name="gm_reset_grid">Скинути сітку</string>
+    <string name="gm_randomize_nodes">Випадкові вузли</string>
+    <string name="gm_hide_handles">Приховати маркери</string>
+    <string name="gm_show_handles">Показати маркери</string>
+    <string name="gm_stop_position">Позиція</string>
+    <string name="gm_selected_node">Вузол (%1$d, %2$d)</string>
+    <string name="gm_randomize">Випадково</string>
+    <string name="gm_online_collection">Онлайн-колекція</string>
+    <string name="gm_pick_overlay_image">Вибрати фонове зображення</string>
+    <string name="gm_replace_image">Змінити фонове зображення</string>
+    <string name="gm_remove_overlay">Видалити фонове зображення</string>
+    <string name="gm_quick_actions">Швидкі дії</string>
+    <string name="gm_send_to_other_tool">Надіслати до інших інструментів</string>
+</resources>

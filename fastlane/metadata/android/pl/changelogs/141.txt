@@ -1,0 +1,7 @@
+• Nowość: Gomoku i szachy z przeciwnikami AI
+• Przebudowane ekrany gry i powtórek w chińskich szachach
+• Nowość: wyszukiwanie po słowach kluczowych we wszystkich narzędziach
+• Księgowość obsługuje teraz Twoją lokalną walutę
+• Przeprojektowane Centrum powiadomień z powiadomieniami push
+• Nowość: obsługa języka arabskiego i więcej silników generowania obrazów
+• Poprawki błędów i ulepszenia wydajności

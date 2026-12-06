@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swap_images">Zamień obrazy</string>
+    <string name="rotate_images">Obróć obraz</string>
+    <string name="toggle_image_labels">Przełącz kartę obrazu</string>
+    <string name="compare_start_title">Porównaj dwa obrazy</string>
+    <string name="compare_start_subtitle">Wybierz osobno obraz A i B lub zaznacz dwa naraz, aby przejść do porównania</string>
+    <string name="compare_slot_a">Obraz A (bazowy)</string>
+    <string name="compare_slot_b">Obraz B (porównanie)</string>
+    <string name="compare_slot_hint">Dotknij, aby wybrać</string>
+    <string name="compare_pick_pair">Wybierz dwa naraz</string>
+    <string name="compare_replace_a">Zmień obraz A</string>
+    <string name="compare_replace_b">Zmień obraz B</string>
+    <string name="compare_auto_align">Automatyczne wyrównanie</string>
+    <string name="compare_aligning">Wyrównywanie…</string>
+    <string name="compare_aligned">Wyrównano automatycznie</string>
+    <string name="compare_align_failed">Za mało punktów charakterystycznych, nie można wyrównać</string>
+    <string name="compare_param_position">Pozycja podziału %1$d%%</string>
+    <string name="compare_param_opacity">Przezroczystość %1$d%%</string>
+    <string name="compare_param_sensitivity">Czułość różnic %1$d</string>
+    <string name="compare_tap_hint">Dotknij ekranu, aby przełączyć obraz A / B</string>
+    <string name="compare_mode_slide">Kurtyna</string>
+    <string name="compare_mode_side_by_side">Obok siebie</string>
+    <string name="compare_mode_tap">Migotanie</string>
+    <string name="compare_mode_transparency">Przenikanie</string>
+    <string name="compare_mode_diff">Znajdź różnice</string>
+    <string name="compare_immersive">Pełny ekran</string>
+</resources>

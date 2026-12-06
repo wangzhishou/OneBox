@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="date_picker_title">Виберіть дату</string>
+    <string name="date_picker_confirm">Підтвердити</string>
+    <string name="date_picker_cancel">Скасувати</string>
+    <string name="date_picker_apply">Застосувати</string>
+    <string name="date_picker_input_title">Введіть дату</string>
+    <string name="date_picker_input_hint">Підказка: після введення натисніть кнопку «Застосувати»</string>
+    <string name="date_picker_edit">Редагувати</string>
+    <string name="date_picker_select_year_month">Виберіть рік і місяць</string>
+    <string name="date_picker_year_input">Рік</string>
+    <string name="date_picker_year_label">р.</string>
+    <string name="date_picker_month_label">Місяць</string>
+    <string name="date_picker_day_label">День</string>
+    <string name="date_picker_current_year">Цього року</string>
+    <string name="blessing_effect_merit_plus_one">Удачі +1</string>
+    <string name="date_picker_month_format">%d місяць</string>
+    <string name="date_picker_previous_month">Попередній місяць</string>
+    <string name="date_picker_next_month">Наступний місяць</string>
+    <string name="date_picker_year_format">%d р.</string>
+    <string name="date_picker_year_month_format">%1$d р. %2$d місяць</string>
+    <string name="date_picker_date_format">%1$d р. %2$d місяць %3$d день</string>
+    <string name="date_picker_weekday_sun">Нд</string>
+    <string name="date_picker_weekday_mon">Пн</string>
+    <string name="date_picker_weekday_tue">Вт</string>
+    <string name="date_picker_weekday_wed">Ср</string>
+    <string name="date_picker_weekday_thu">Чт</string>
+    <string name="date_picker_weekday_fri">Пт</string>
+    <string name="date_picker_weekday_sat">Сб</string>
+    <string name="time_range_picker_title">Виберіть проміжок часу</string>
+    <string name="time_picker_title">Виберіть час</string>
+    <string name="time_range_picker_start_time">Час початку</string>
+    <string name="time_range_picker_end_time">Час завершення</string>
+    <string name="time_range_picker_hour">Год</string>
+    <string name="time_range_picker_minute">Хв</string>
+    <string name="time_range_picker_hint">Підказка: введіть години від 0 до 23 та хвилини від 0 до 59</string>
+    <string name="date_range_picker_title">Виберіть діапазон дат</string>
+    <string name="date_range_start">Дата початку</string>
+    <string name="date_range_end">Дата завершення</string>
+    <string name="week_selector_week_title">%1$d рік, %2$d місяць · %3$d-й тиждень</string>
+    <string name="icon_picker_icon_count">%1$d іконок</string>
+    <string name="icon_picker_title">Виберіть іконку</string>
+    <string name="icon_picker_search_hint">Пошук назви іконки…</string>
+    <string name="icon_picker_tab_app">Застосувати</string>
+    <string name="icon_picker_tab_material">Загальні</string>
+    <string name="icon_picker_tab_all">Усі</string>
+    <string-array name="week_selector_weekdays_short">
+        <item>Пн</item>
+        <item>Вт</item>
+        <item>Ср</item>
+        <item>Чт</item>
+        <item>Пт</item>
+        <item>Сб</item>
+        <item>Нд</item>
+    </string-array>
+</resources>

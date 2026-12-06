@@ -1,14 +1,14 @@
 /**
  * i18n 文案加载与应用
  *
- * 支持 zh-CN / zh-TW / en / es / pt-BR / in / hi / ru / tr / ja / ko / fil / de / ar / vi / fr，字典由服务端按语言下发（res/raw/i18n[_lang].json）。
+ * 支持 zh-CN / zh-TW / en / es / pt-BR / in / hi / ru / tr / ja / ko / fil / de / ar / vi / fr / it / pl / uk / th，字典由服务端按语言下发（res/raw/i18n[_lang].json）。
  */
 
 const STORAGE_KEY = 'ft-lang';
 
 /**
  * 语言检测优先级：?lang= URL query > localStorage(ft-lang) > navigator.language
- * 规范化：zh-TW/zh-HK/zh-Hant → zh-TW（繁体），其余 zh* → zh-CN（简体），es* → es，pt* → pt-BR，in/id* → in（印尼语），hi* → hi（印地语），ru* → ru（俄语），tr* → tr（土耳其语），ja* → ja（日语），ko* → ko（韩语），fil* → fil（菲律宾语），de* → de（德语），ar* → ar（阿拉伯语，RTL），vi* → vi（越南语），fr* → fr（法语），其余 → en（即未支持语言默认英文）
+ * 规范化：zh-TW/zh-HK/zh-Hant → zh-TW（繁体），其余 zh* → zh-CN（简体），es* → es，pt* → pt-BR，in/id* → in（印尼语），hi* → hi（印地语），ru* → ru（俄语），tr* → tr（土耳其语），ja* → ja（日语），ko* → ko（韩语），fil* → fil（菲律宾语），de* → de（德语），ar* → ar（阿拉伯语，RTL），vi* → vi（越南语），fr* → fr（法语），it* → it（意大利语），pl* → pl（波兰语），uk* → uk（乌克兰语），th* → th（泰语），其余 → en（即未支持语言默认英文）
  */
 export function detectLang() {
   const normalize = (raw) => {
@@ -41,6 +41,14 @@ export function detectLang() {
     if (v.startsWith('vi')) return 'vi';
     // 法语
     if (v.startsWith('fr')) return 'fr';
+    // 意大利语
+    if (v.startsWith('it')) return 'it';
+    // 波兰语
+    if (v.startsWith('pl')) return 'pl';
+    // 乌克兰语
+    if (v.startsWith('uk')) return 'uk';
+    // 泰语
+    if (v.startsWith('th')) return 'th';
     return 'en';
   };
 

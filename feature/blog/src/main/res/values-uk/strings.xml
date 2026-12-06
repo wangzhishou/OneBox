@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_submit_feedback_title">Надіслати відгук</string>
+    <string name="agent_tool_submit_feedback_summary">Надіслати команді розробників пропозиції, звіти про проблеми або запити на функції</string>
+    <string name="agent_tool_submit_feedback_description">Надіслати команді розробників пропозиції, звіти про проблеми або запити на функції користувача. Вхід не потрібен. content — обов\'язковий текст відгуку; необов\'язкові контакти буде додано в кінець відгуку, щоб розробники могли зв\'язатися.</string>
+    <string name="agent_tool_submit_feedback_param_content">Текст відгуку, обов\'язковий, до 2000 символів. Детально опишіть проблему, пропозицію або бажану функцію.</string>
+    <string name="agent_tool_submit_feedback_param_contact">Необов\'язкові контакти (email, QQ, WeChat тощо), щоб розробники могли зв\'язатися щодо відгуку.</string>
+    <string name="agent_tool_submit_feedback_success">Відгук успішно надіслано, дякуємо за ваш відгук! Команда розробників розгляне його якнайшвидше; відповідь можна переглянути на сторінці відгуків.</string>
+    <string name="agent_tool_submit_feedback_failed">Не вдалося надіслати відгук: %1$s</string>
+    <string name="agent_tool_submit_feedback_error_empty_content">Текст відгуку не може бути порожнім</string>
+    <string name="agent_tool_submit_feedback_error_too_long">Текст відгуку перевищує обмеження довжини (до %1$d символів)</string>
+    <string name="agent_tool_submit_feedback_contact_label">Контакти</string>
+    <string name="agent_tool_submit_feedback_unknown_error">Невідома помилка</string>
+    <string name="agent_tool_submit_feedback_open_link">Переглянути мої відгуки</string>
+    <string-array name="agent_tool_submit_feedback_keywords">
+        <item>Відгук</item>
+        <item>Пропозиція</item>
+        <item>Зауваження</item>
+        <item>Проблема</item>
+        <item>Запит на функцію</item>
+    </string-array>
+    <string-array name="agent_tool_submit_feedback_examples">
+        <item>Допоможи мені надіслати відгук: хотілося б підтримки автоматичного перемикання нічного режиму</item>
+        <item>Хочу повідомити про проблему: функція сканування іноді аварійно завершується</item>
+        <item>Надіслати відгук: пропоную додати функцію масового перейменування, мій email — test@example.com</item>
+    </string-array>
+</resources>

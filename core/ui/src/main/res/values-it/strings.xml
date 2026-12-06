@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="date_picker_title">Seleziona data</string>
+    <string name="date_picker_confirm">Conferma</string>
+    <string name="date_picker_cancel">Annulla</string>
+    <string name="date_picker_apply">Applica</string>
+    <string name="date_picker_input_title">Inserisci una data</string>
+    <string name="date_picker_input_hint">Suggerimento: dopo aver inserito, tocca \"Applica\"</string>
+    <string name="date_picker_edit">Modifica</string>
+    <string name="date_picker_select_year_month">Seleziona anno e mese</string>
+    <string name="date_picker_year_input">Anno</string>
+    <string name="date_picker_year_label">anno</string>
+    <string name="date_picker_month_label">mese</string>
+    <string name="date_picker_day_label">giorno</string>
+    <string name="date_picker_current_year">Quest\'anno</string>
+    <string name="blessing_effect_merit_plus_one">Fortuna +1</string>
+    <string name="date_picker_month_format">%d月</string>
+    <string name="date_picker_previous_month">Mese scorso</string>
+    <string name="date_picker_next_month">Mese prossimo</string>
+    <string name="date_picker_year_format">%d年</string>
+    <string name="date_picker_year_month_format">%1$d年%2$d月</string>
+    <string name="date_picker_date_format">%1$d年%2$d月%3$d日</string>
+    <string name="date_picker_weekday_sun">Dom</string>
+    <string name="date_picker_weekday_mon">Lun</string>
+    <string name="date_picker_weekday_tue">Mar</string>
+    <string name="date_picker_weekday_wed">Mer</string>
+    <string name="date_picker_weekday_thu">Gio</string>
+    <string name="date_picker_weekday_fri">Ven</string>
+    <string name="date_picker_weekday_sat">Sab</string>
+    <string name="time_range_picker_title">Seleziona intervallo di tempo</string>
+    <string name="time_picker_title">Seleziona ora</string>
+    <string name="time_range_picker_start_time">Ora di inizio</string>
+    <string name="time_range_picker_end_time">Ora di fine</string>
+    <string name="time_range_picker_hour">Ora</string>
+    <string name="time_range_picker_minute">Minuto</string>
+    <string name="time_range_picker_hint">Suggerimento: inserisci ore da 0 a 23 e minuti da 0 a 59</string>
+    <string name="date_range_picker_title">Seleziona intervallo di date</string>
+    <string name="date_range_start">Data di inizio</string>
+    <string name="date_range_end">Data di fine</string>
+    <string name="week_selector_week_title">%1$d/%2$d · Settimana %3$d</string>
+    <string name="icon_picker_icon_count">%1$d icone</string>
+    <string name="icon_picker_title">Seleziona icona</string>
+    <string name="icon_picker_search_hint">Cerca nome icona…</string>
+    <string name="icon_picker_tab_app">Applica</string>
+    <string name="icon_picker_tab_material">Generale</string>
+    <string name="icon_picker_tab_all">Tutto</string>
+    <string-array name="week_selector_weekdays_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mer</item>
+        <item>Gio</item>
+        <item>Ven</item>
+        <item>Sab</item>
+        <item>Dom</item>
+    </string-array>
+</resources>

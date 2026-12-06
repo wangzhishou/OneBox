@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mini_program_jump_confirm">Czy chcesz opuścić aplikację i otworzyć w WeChat?</string>
+    <string name="mini_program_redirecting">Przekierowywanie…</string>
+    <string name="note_menu_copy_all">Kopiuj całą treść</string>
+    <string name="note_menu_settings">Ustawienia</string>
+    <string name="note_ai_action_format">Formatowanie AI</string>
+    <string name="note_ai_action_expand">Rozszerzenie AI</string>
+    <string name="note_ai_action_polish">Poprawa AI</string>
+    <string name="note_ai_action_condense">Skracanie AI</string>
+    <string name="note_ai_action_checklist">Wyodrębnij zadania AI</string>
+    <string name="note_ai_action_summary">Generuj podsumowanie AI</string>
+    <string name="note_ai_prompt_label">Polecenie</string>
+    <string name="note_ai_prompt_hint">Powiedz AI, jak chcesz zmienić tę notatkę</string>
+    <string name="note_ai_original_label">Oryginał</string>
+    <string name="note_ai_original_meta">Oryginał · %1$d znaków</string>
+    <string name="note_ai_result_label">Wynik AI</string>
+    <string name="note_ai_panel_generate">Generuj</string>
+    <string name="note_ai_regenerate">Generuj ponownie</string>
+    <string name="note_ai_stop">Zatrzymaj</string>
+    <string name="note_ai_copy">Kopiuj</string>
+    <string name="note_ai_copied">Skopiowano</string>
+    <string name="note_ai_apply_replace">Zastąp oryginał</string>
+    <string name="note_ai_apply_append">Dodaj na końcu</string>
+    <string name="note_ai_apply_prepend">Wstaw na początku</string>
+    <string name="note_ai_undo_apply">Cofnij</string>
+    <string name="note_ai_applied">Zastosowano do notatki. Możesz cofnąć, zanim panel zostanie zamknięty.</string>
+    <string name="note_ai_panel_generating">Generowanie…</string>
+    <string name="note_ai_empty_hint">Najpierw wybierz akcję, dostosuj polecenie, a następnie generuj.</string>
+    <string name="note_ai_empty_result">AI zwróciło pusty wynik. Spróbuj ponownie lub zmień silnik.</string>
+    <string name="note_ai_no_engine">Brak dostępnych silników AI. Dodaj je w „Ustawienia → Silniki AI”.</string>
+    <string name="note_ai_result_meta">%1$s · %2$d tokenów</string>
+    <string name="note_ai_too_short">Najpierw napisz coś w notatce.</string>
+    <string name="note_ai_keepalive_title">AI przetwarza notatkę</string>
+    <string name="note_ai_billing_desc">Pisanie AI w notatkach</string>
+    <string name="note_ai_system_prompt">Jesteś edytorem Markdown w aplikacji do notatek. Modyfikuj notatkę zgodnie z poleceniem użytkownika, zachowując język oryginału, fakty, liczby, linki, polecenia obrazów, audio i wideo, tabele oraz kod. Wypisz tylko zmodyfikowany pełny tekst Markdown, bez wyjaśnień, bez przedrostków i przyrostków, bez otaczania blokami kodu.</string>
+    <string name="note_ai_input_template">Polecenie:\n%1$s\n\nOryginalny Markdown:\n%2$s</string>
+    <string name="note_ai_prompt_format">Uporządkuj formatowanie tej notatki: popraw poziomy nagłówków, ujednolić listy, wcięcia i puste wiersze, podziel zbyt długie akapity, zamień kolejne punkty w listę lub tabelę; nie zmieniaj sensu ani faktów.</string>
+    <string name="note_ai_prompt_expand">Rozwiń tę notatkę: dodaj wyjaśnienia, przykłady i szczegóły, aby treść była pełniejsza; zachowaj dotychczasowe poglądy i fakty, nie wymyślaj danych ani osobistych doświadczeń.</string>
+    <string name="note_ai_prompt_polish">Wypoleruj tę notatkę: popraw literówki i gramatykę, aby wyrażanie było płynniejsze i naturalniejsze, ujednolić terminologię i ton; nie zmieniaj sensu ani ilości informacji.</string>
+    <string name="note_ai_prompt_condense">Skróć tę notatkę: zachowaj kluczowe informacje i strukturę, usuń powtórzenia i zbędne sformułowania; nie trać kluczowych faktów.</string>
+    <string name="note_ai_prompt_checklist">Wyodrębnij z tej notatki wykonalne zadania do zrobienia i wypisz listę pól wyboru Markdown (- [ ]), każde zadanie jako jedna czynność; jeśli w oryginale jest czas lub osoba odpowiedzialna, dołącz je. Zacznij od „## Do zrobienia” i wypisz tylko listę zadań.</string>
+    <string name="note_ai_prompt_summary">Napisz streszczenie tej notatki w 2–4 zdaniach, zaczynając od „## Streszczenie”, i wypisz tylko część ze streszczeniem.</string>
+    <string name="prompt_save_confirm_title">Zapisz prompt</string>
+</resources>

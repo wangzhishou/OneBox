@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_title">Check-in</string>
+    <string name="habit_tab_checkin">Check-in</string>
+    <string name="habit_tab_stats">Dati</string>
+    <string name="habit_add">Nuova abitudine</string>
+    <string name="habit_summary_rate">Tasso di check-in</string>
+    <string name="habit_summary_done">Fatto</string>
+    <string name="habit_summary_missed">Non fatto</string>
+    <string name="habit_today_section">Check-in di oggi</string>
+    <string name="habit_edit_mode">Modifica</string>
+    <string name="habit_edit_done">Fatto</string>
+    <string name="habit_empty_list">Nessuna abitudine, tocca + in alto a destra per crearne una</string>
+    <string name="habit_delete_habit">Elimina abitudine</string>
+    <string-array name="habit_weekdays_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mer</item>
+        <item>Gio</item>
+        <item>Ven</item>
+        <item>Sab</item>
+        <item>Dom</item>
+    </string-array>
+    <string name="habit_stats_week_trend">Tendenza settimanale</string>
+    <string name="habit_stats_distribution">Distribuzione check-in</string>
+    <string name="habit_stats_rate_trend">Tendenza tasso di check-in</string>
+    <string name="habit_stats_not_started">Non iniziato</string>
+    <string name="habit_stats_total_habits">Abitudini totali</string>
+    <string name="habit_stats_empty">Nessun dato</string>
+    <string name="habit_last_7_days">Ultimi 7 giorni</string>
+    <string name="habit_last_30_days">Ultimi 30 giorni</string>
+    <string name="habit_add_title">Nuova abitudine</string>
+    <string name="habit_edit_title">Modifica abitudine</string>
+    <string name="habit_edit_name_label">Nome abitudine</string>
+    <string name="habit_edit_name_hint">Inserisci il nome dell\'abitudine</string>
+    <string name="habit_edit_icon_label">Seleziona icona</string>
+    <string name="habit_edit_color_label">Seleziona colore</string>
+    <string name="habit_edit_color_auto_hint">Se non selezionato, viene usato il colore del tema</string>
+    <string name="habit_edit_repeat_label">Frequenza di ripetizione</string>
+    <string name="habit_repeat_daily">Ogni giorno</string>
+    <string name="habit_repeat_weekly">Ogni settimana</string>
+    <string name="habit_repeat_monthly">Ogni mese</string>
+    <string name="habit_repeat_custom">Personalizzato</string>
+    <string name="habit_repeat_daily_desc">Ripetizione giornaliera</string>
+    <string name="habit_repeat_times_week_label">Volte a settimana</string>
+    <string name="habit_repeat_times_month_label">Volte al mese</string>
+    <string name="habit_edit_reminder_label">Orario di promemoria</string>
+    <string name="habit_edit_reminder_none">Nessun promemoria</string>
+    <string name="habit_edit_reminder_subtitle">Ricordami di registrare a quest\'ora</string>
+    <string name="habit_edit_reminder_clear">Cancella</string>
+    <string name="habit_edit_note_label">Nota (facoltativa)</string>
+    <string name="habit_edit_note_hint">Aggiungi nota...</string>
+    <string name="habit_edit_stats_label">Statistiche di registrazione</string>
+    <string name="habit_edit_stats_subtitle">Se attivato, verranno calcolati il tasso di registrazione e i giorni consecutivi</string>
+    <string name="habit_save">Salva</string>
+    <string name="habit_name_required">Inserisci il nome dell\'abitudine</string>
+    <string name="habit_saved">Salvato</string>
+    <string name="habit_freq_daily">Ogni giorno</string>
+    <string name="habit_freq_weekly_times">%1$d volte a settimana</string>
+    <string name="habit_freq_monthly_times">%1$d volte al mese</string>
+    <string name="habit_preset_drink_water">Otto bicchieri d\'acqua al giorno</string>
+    <string name="habit_preset_wake_early">Svegliarsi presto</string>
+    <string name="habit_preset_exercise">Esercizio fisico</string>
+    <string name="habit_preset_reading">Lettura</string>
+    <string name="habit_preset_meditation">Meditazione</string>
+    <string name="habit_preset_no_stay_up">Non fare tardi</string>
+    <string name="habit_notification_channel_name">Promemoria abitudini</string>
+    <string name="habit_notification_channel_desc">Promemoria giornaliero per le abitudini</string>
+    <string name="habit_notification_text">È ora di fare il check-in: %1$s</string>
+    <string name="habit_streak_days">Check-in consecutivi per %1$d giorni</string>
+    <string name="agent_tool_add_habit_title">Aggiungi abitudine</string>
+    <string name="agent_tool_add_habit_summary">Crea una nuova abitudine nel check-in delle abitudini</string>
+    <string name="agent_tool_add_habit_description">Crea una nuova abitudine nel modulo di check-in delle abitudini. Supporta nome personalizzato, icona, frequenza di ripetizione (ogni giorno / N volte a settimana / N volte al mese / giorni della settimana personalizzati), orario di promemoria giornaliero opzionale e note.</string>
+    <string name="agent_tool_add_habit_param_name">Nome dell\'abitudine, ad es. \"bere otto bicchieri d\'acqua al giorno\"</string>
+    <string name="agent_tool_add_habit_param_icon">Chiave icona, opzionale: waterdrop (bere), sunrise (alzarsi presto), running (sport), book (lettura), meditation (meditazione), moon (andare a letto presto), toothbrush (lavarsi i denti), pill (farmaci), fruit (frutta), writing (scrittura), piggybank (risparmio), dumbbell (fitness)</string>
+    <string name="agent_tool_add_habit_param_repeat_type">Tipo di ripetizione: daily (ogni giorno) / weekly_times (N volte a settimana) / monthly_times (N volte al mese) / custom_weekdays (giorni della settimana personalizzati)</string>
+    <string name="agent_tool_add_habit_param_repeat_target">Numero di volte a settimana o al mese, 1-30, valido solo per weekly_times / monthly_times</string>
+    <string name="agent_tool_add_habit_param_weekdays">Giorni della settimana personalizzati, array da 1-7 (1=lunedì, 7=domenica), valido solo per custom_weekdays</string>
+    <string name="agent_tool_add_habit_param_remind_time">Orario di promemoria giornaliero, HH:mm (formato 24 ore), opzionale</string>
+    <string name="agent_tool_add_habit_param_note">Note, opzionale</string>
+    <string name="agent_tool_add_habit_success">Abitudine creata</string>
+    <string name="agent_tool_add_habit_failed">Creazione abitudine non riuscita: %1$s</string>
+    <string-array name="agent_tool_add_habit_keywords">
+        <item>Abitudine</item>
+        <item>Check-in</item>
+        <item>Aggiungi abitudine</item>
+        <item>Crea abitudine</item>
+    </string-array>
+    <string-array name="agent_tool_add_habit_examples">
+        <item>Aggiungimi un\'abitudine di bere otto bicchieri d\'acqua al giorno</item>
+        <item>Crea un\'abitudine di correre 3 volte a settimana</item>
+    </string-array>
+    <string name="agent_tool_check_in_habit_title">Check-in abitudini</string>
+    <string name="agent_tool_check_in_habit_summary">Completa il check-in di un giorno per l\'abitudine specificata</string>
+    <string name="agent_tool_check_in_habit_description">Contrassegna un\'abitudine come check-in effettuato per una data specifica (predefinito oggi). Usa habit_id per una corrispondenza esatta, oppure habit_name per una corrispondenza approssimativa. Il check-in ripetuto nello stesso giorno non crea record duplicati.</string>
+    <string name="agent_tool_check_in_habit_param_habit_id">ID abitudine. Usalo se noto; altrimenti usa habit_name per la corrispondenza</string>
+    <string name="agent_tool_check_in_habit_param_habit_name">Nome dell\'abitudine, corrispondenza approssimativa se habit_id non è fornito</string>
+    <string name="agent_tool_check_in_habit_param_date">Data del check-in, yyyy-MM-dd, predefinito oggi, non può essere una data futura</string>
+    <string name="agent_tool_check_in_habit_success">Check-in riuscito</string>
+    <string name="agent_tool_check_in_habit_already">Questa abitudine è già stata registrata oggi</string>
+    <string name="agent_tool_check_in_habit_not_found">Abitudine non trovata: %1$s</string>
+    <string name="agent_tool_check_in_habit_failed">Check-in non riuscito: %1$s</string>
+    <string-array name="agent_tool_check_in_habit_keywords">
+        <item>Abitudine</item>
+        <item>Check-in</item>
+        <item>Completa</item>
+    </string-array>
+    <string-array name="agent_tool_check_in_habit_examples">
+        <item>Registra il check-in per la mia abitudine di corsa di oggi</item>
+        <item>Segna la lettura di ieri come completata</item>
+    </string-array>
+    <string name="agent_tool_query_habits_title">Consulta abitudini</string>
+    <string name="agent_tool_query_habits_summary">Consulta l\'elenco delle abitudini, lo stato di completamento di oggi e il tasso di check-in settimanale</string>
+    <string name="agent_tool_query_habits_description">Consulta l\'elenco delle abitudini: lo stato di check-in di ogni abitudine oggi, i giorni consecutivi di check-in per le abitudini giornaliere e il tasso di check-in complessivo della settimana.</string>
+    <string name="agent_tool_query_habits_section_today">Oggi</string>
+    <string name="agent_tool_query_habits_weekly_rate">Tasso di check-in settimanale</string>
+    <string name="agent_tool_query_habits_empty">Non hai ancora creato nessuna abitudine</string>
+    <string name="agent_tool_query_habits_failed">Consultazione abitudini non riuscita: %1$s</string>
+    <string-array name="agent_tool_query_habits_keywords">
+        <item>Abitudine</item>
+        <item>Stato check-in</item>
+        <item>Check-in consecutivi</item>
+    </string-array>
+    <string-array name="agent_tool_query_habits_examples">
+        <item>Quali abitudini non ho ancora registrato oggi?</item>
+        <item>Mostrami il mio tasso di check-in settimanale</item>
+    </string-array>
+    <string name="agent_tool_habit_label_date">Data</string>
+    <string name="agent_tool_habit_label_repeat">Frequenza</string>
+    <string name="agent_tool_habit_label_reminder">Promemoria</string>
+    <string name="agent_tool_habit_label_name">Nome</string>
+    <string name="agent_tool_habit_open_link">Apri check-in abitudini</string>
+    <string name="agent_tool_habit_edit_link">Visualizza abitudini</string>
+    <string name="agent_tool_unknown_error">Errore sconosciuto</string>
+</resources>

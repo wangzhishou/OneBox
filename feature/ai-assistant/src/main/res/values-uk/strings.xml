@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">Центр AI-асистента</string>
+    <string name="ai_assistant_tab_whisper">AI-історії</string>
+    <string name="ai_assistant_tab_settings">Налаштування</string>
+    <string name="ai_assistant_robot_section_title">Плаваючий асистент</string>
+    <string name="ai_assistant_robot_section_desc">Керуйте відображенням плаваючого AI-асистента та жестом швидкого виклику струшуванням.</string>
+    <string name="ai_assistant_show_robot_title">Показувати AI-асистента</string>
+    <string name="ai_assistant_show_robot_desc">Показувати інтерактивного плаваючого AI-асистента на головному екрані та в часто використовуваних інтерфейсах.</string>
+    <string name="ai_assistant_shake_wake_title">Показувати AI-асистента при струшуванні</string>
+    <string name="ai_assistant_shake_wake_desc">Легке струшування телефона швидко викликає діалогового AI-асистента.</string>
+    <string name="ai_assistant_toggle_section_title">Налаштування діалогу</string>
+    <string name="ai_assistant_toggle_section_desc">Керуйте автоматичною поведінкою та функціями під час діалогу з AI.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Автоматично генерувати заголовки історії</string>
+    <string name="ai_assistant_title_summary_toggle_desc">Після збереження першого раунду запитань і відповідей автоматично генерувати AI-заголовок-резюме для розмови. Якщо вимкнено, зберігатиметься заголовок за замовчуванням або заголовок за першим реченням.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Розгортати глибоке мислення за замовчуванням</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Керуйте тим, чи розгортається за замовчуванням вміст глибокого мислення у відповідях AI.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Розгортати підказки за замовчуванням</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Керуйте тим, чи розгортається за замовчуванням вміст підказок у чаті.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Розгортати картки інструментів за замовчуванням</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Керуйте тим, чи розгортаються за замовчуванням картки записів виклику інструментів у відповідях AI.</string>
+    <string name="ai_assistant_agent_section_title">Виконання Agent</string>
+    <string name="ai_assistant_agent_section_desc">Керуйте максимальною кількістю послідовних раундів Agent за одне автоматичне виконання. Після досягнення ліміту можна продовжити вручну на сторінці чату.</string>
+    <string name="ai_assistant_max_iterations_title">Максимум послідовних раундів виконання</string>
+    <string name="ai_assistant_max_iterations_desc">Обмежте максимальну кількість раундів автоматичного виконання Agent за один раз. Поточний діапазон: %1$d-%2$d раундів.</string>
+    <string name="ai_assistant_max_iterations_decrement">Зменшити максимум послідовних раундів виконання</string>
+    <string name="ai_assistant_max_iterations_increment">Збільшити максимум послідовних раундів виконання</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Розумне стиснення контексту</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Коли контекст Agent наближається до ліміту моделі, ранні розмови спочатку передаються AI для стиснення в резюме, а не відкидаються одразу. Якщо вимкнено, ранні повідомлення обрізатимуться напряму.</string>
+</resources>

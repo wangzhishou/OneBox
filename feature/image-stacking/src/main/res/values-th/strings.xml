@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">เลือกสถานการณ์การซ้อนภาพ</string>
+    <string name="stacking_start_subtitle">เลือกเอฟเฟกต์เป้าหมายก่อน แล้วเลือกชุดภาพถ่ายต่อเนื่องเพื่อรวมอัตโนมัติ</string>
+    <string name="stacking_start_pick_photos">เลือกภาพเพื่อเริ่ม</string>
+    <string name="stacking_mode_remove_passersby">ถ่าย handheld ลบคนเดินผ่าน</string>
+    <string name="stacking_mode_remove_passersby_desc">จัดแนวอัตโนมัติแล้วคำนวณค่ามัธยฐานสแต็ก ลบคนเดินและรถที่เคลื่อนที่ (แนะนำ 3 ภาพขึ้นไป)</string>
+    <string name="stacking_mode_denoise">ลดนอยซ์และชัตเตอร์ช้า</string>
+    <string name="stacking_mode_denoise_desc">รวมค่าเฉลี่ยหลายเฟรม ลดนอยซ์ภาพกลางคืนหรือจำลองน้ำไหลเนียน</string>
+    <string name="stacking_mode_light_trails">เส้นดาวและเส้นแสงรถ</string>
+    <string name="stacking_mode_light_trails_desc">เก็บพิกเซลสว่างสุดของแต่ละเฟรม รวมภาพแสงวาด เส้นแสงรถและเส้นดาวได้ง่าย</string>
+    <string name="stacking_mode_darken">เก็บรายละเอียดเงามืด</string>
+    <string name="stacking_mode_darken_desc">เก็บพิกเซลมืดสุดของแต่ละเฟรม</string>
+    <string name="stacking_mode_custom">เลเยอร์กำหนดเอง</string>
+    <string name="stacking_mode_custom_desc">ปรับความโปร่งใส โหมดผสม ตำแหน่งและการซูมทีละเฟรม</string>
+    <string name="stacking_tab_mode">โหมด</string>
+    <string name="stacking_tab_images">รูปภาพ (%1$d)</string>
+    <string name="stacking_auto_align">จัดแนวอัตโนมัติแบบ handheld</string>
+    <string name="stacking_auto_align_sub">ใช้การจัดตำแหน่งจุดลักษณะเด่นของ OpenCV เพื่อกำจัดการสั่นจากการถ่ายด้วยมือ</string>
+    <string name="stacking_equal_opacity">รวมน้ำหนักเท่ากันตามลำดับ</string>
+    <string name="stacking_apply_blend_all">ใช้โหมดผสมกับทั้งหมด</string>
+    <string name="stacking_hold_compare">กดค้างที่ภาพเพื่อเทียบกับต้นฉบับ</string>
+    <string name="stacking_badge_original">ต้นฉบับ</string>
+    <string name="stacking_need_more_images">กรุณาเพิ่มรูปภาพอีกอย่างน้อย 1 รูปเพื่อซ้อนภาพ</string>
+    <string name="stacking_two_frame_hint">2 รูปจะรวมแบบค่าเฉลี่ยเท่านั้น แนะนำเพิ่มภาพต่อเนื่อง 3～5 รูปขึ้นไปเพื่อลบคนเดินผ่านได้สะอาด</string>
+    <string name="stacking_canvas_size">ขนาดผืนผ้าใบ</string>
+    <string name="stacking_frame_label">เฟรมที่ %1$d</string>
+    <string name="stacking_move_left">เลื่อนขึ้น</string>
+    <string name="stacking_move_right">เลื่อนลง</string>
+    <string name="stacking_set_base">ตั้งเป็นเฟรมอ้างอิง</string>
+</resources>

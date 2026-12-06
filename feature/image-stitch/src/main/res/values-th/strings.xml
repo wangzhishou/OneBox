@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">เลือกวิธีต่อภาพ</string>
+    <string name="stitch_start_subtitle">เลือกโหมดการต่อภาพก่อน แล้วเลือกภาพเพื่อสร้างทันที</string>
+    <string name="stitch_start_pick_photos">เริ่มเลือกภาพ</string>
+    <string name="stitch_preset_dedup">ลบภาพซ้ำอัตโนมัติสำหรับภาพยาว</string>
+    <string name="stitch_preset_dedup_desc">ตรวจจับพื้นที่ทับซ้อนของภาพที่อยู่ติดกันอัตโนมัติและตัดแถบสถานะที่ซ้ำออก</string>
+    <string name="stitch_preset_vertical">ภาพยาวแนวตั้ง</string>
+    <string name="stitch_preset_vertical_desc">ต่อภาพหลายภาพจากบนลงล่างแบบไร้รอยต่อ</string>
+    <string name="stitch_preset_horizontal">ต่อภาพแนวนอน</string>
+    <string name="stitch_preset_horizontal_desc">ต่อภาพเรียงซ้ายขวา เหมาะสำหรับภาพเปรียบเทียบหรือภาพกว้าง</string>
+    <string name="stitch_preset_grid">ภาพต่อตาราง</string>
+    <string name="stitch_preset_grid_desc">จัดเรียงภาพหลายภาพเป็นแถวและคอลัมน์อย่างเป็นระเบียบ</string>
+    <string name="stitch_tab_layout">เลย์เอาต์</string>
+    <string name="stitch_tab_style">สไตล์</string>
+    <string name="stitch_tab_images">รูปภาพ (%1$d)</string>
+    <string name="stitch_auto_dedup">ลบภาพซ้ำอัตโนมัติสำหรับภาพยาว</string>
+    <string name="stitch_auto_dedup_sub">OpenCV จับคู่แถวที่ทับซ้อนอัตโนมัติและตัดแถบสถานะที่ซ้ำออก</string>
+    <string name="stitch_dedup_banner">ตรวจพบภาพต่อเนื่องที่มีความกว้างเท่ากัน</string>
+    <string name="stitch_dedup_banner_action">ลบซ้ำในคลิกเดียว</string>
+    <string name="stitch_seam_title">ปรับละเอียดรอยต่อ %1$d</string>
+    <string name="stitch_seam_reset">รีเซ็ตการปรับละเอียด</string>
+    <string name="stitch_need_more_images">โปรดเพิ่มภาพอีกอย่างน้อย 1 ภาพเพื่อต่อและส่งออกให้เสร็จ</string>
+    <string name="stitch_export_scale">ขนาดการส่งออก</string>
+</resources>

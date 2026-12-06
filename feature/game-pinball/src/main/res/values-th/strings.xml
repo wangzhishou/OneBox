@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">บอลทะลวง</string>
+    <string name="pinball_best">ดีที่สุด</string>
+    <string name="pinball_lives">ชีวิต</string>
+    <string name="pinball_bricks">บล็อก</string>
+    <string name="pinball_level">ด่าน</string>
+    <string name="pinball_level_lives">ด่าน %1$d · ชีวิต %2$d</string>
+    <string name="pinball_bricks_remaining">เหลือ %1$d บล็อก</string>
+    <string name="pinball_combo">คอมโบ ×%1$d</string>
+    <string name="pinball_split_active">แตกตัว · %1$d ลูก</string>
+    <string name="pinball_enlarge_active">ขยายใหญ่ · %1$d วินาที</string>
+    <string name="pinball_split_description">+3 บล็อกแตกตัว · เพิ่มบอล 3 ลูกทุกครั้ง</string>
+    <string name="pinball_enlarge_description">บล็อกขยายใหญ่ · บอลขยาย 12 วินาที</string>
+    <string name="pinball_armor_description">บล็อกรูกุญแจเกราะ · ต้องชนติดกัน 3 ครั้งเพื่อทำลาย</string>
+    <string name="pinball_aim_hint">ลากด้านล่างเพื่อเลื่อน · ชี้ด้านบนเพื่อเล็ง · ปล่อยเพื่อยิง</string>
+    <string name="pinball_pause">หยุดชั่วคราว</string>
+    <string name="pinball_resume">เล่นต่อ</string>
+    <string name="pinball_restart">เริ่มใหม่</string>
+    <string name="pinball_launch">ยิงบอล</string>
+    <string name="pinball_next_level">ด่านถัดไป</string>
+    <string name="pinball_ready">เริ่มทะลวง</string>
+    <string name="pinball_ready_description">ลากแท่นควบคุมเพื่อเคลียร์บล็อก ทำลายบล็อกรูกุญแจและกระตุ้น +3 แตกตัวเพื่อปลดปล่อยพายุบอลเต็มจอ</string>
+    <string name="pinball_ball_ready">บอลพร้อม</string>
+    <string name="pinball_ball_ready_description">ลากเพื่อเล็งเส้นทาง ปล่อยเพื่อยิงบอลลูกถัดไป</string>
+    <string name="pinball_paused">หยุดชั่วคราวแล้ว</string>
+    <string name="pinball_paused_description">ความคืบหน้าถูกหยุดไว้ เล่นต่อเมื่อพร้อม</string>
+    <string name="pinball_select_level">เลือกด่าน</string>
+    <string name="pinball_level_option">ด่าน %1$d</string>
+    <string name="pinball_game_over">เกมจบ</string>
+    <string name="pinball_level_complete">เคลียร์กำแพงบล็อกแล้ว</string>
+    <string name="pinball_level_complete_description">ด่านถัดไปจะเปลี่ยนรูปแบบกลไกที่ซับซ้อนขึ้นและบอลเร็วขึ้น</string>
+    <string name="pinball_score_value">คะแนน: %1$d</string>
+    <string name="pinball_best_value">ดีที่สุด: %1$d</string>
+    <string name="pinball_back">กลับ</string>
+    <string name="pinball_back_to_scene">ดูย้อนหลัง</string>
+    <string name="pinball_show_result">ดูผลลัพธ์</string>
+    <string name="pinball_bomb_description">บล็อกระเบิด · ระเบิดเมื่อโดน กระจายบล็อกโดยรอบ</string>
+    <string name="pinball_clear_progress">รอบนี้ %1$d/%2$d ด่าน · สะสมผ่าน %3$d · ผ่านครบทั้งหมด %4$d ครั้ง</string>
+    <string name="pinball_full_clear_reward_hint">ผ่านครบทั้ง %1$d ด่าน รับรางวัล %2$d คะแนน</string>
+    <string name="pinball_all_levels_complete">ผ่านครบทั้ง 8 ด่าน!</string>
+    <string name="pinball_all_levels_reward_description">ยินดีด้วยที่ผ่านครบทั้ง 8 ด่าน ได้รับรางวัล %1$d คะแนนแล้ว</string>
+    <string name="pinball_final_level_complete_description">ด่านสุดท้ายเคลียร์แล้ว! เริ่มรอบใหม่ได้จากด่าน 1</string>
+    <string name="pinball_play_again_round">เล่นอีกรอบ</string>
+</resources>

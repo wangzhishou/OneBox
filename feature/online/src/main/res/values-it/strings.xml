@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mini_program_jump_confirm">Stai per uscire e aprire WeChat?</string>
+    <string name="mini_program_redirecting">Reindirizzamento in corso…</string>
+    <string name="note_menu_copy_all">Copia tutto il contenuto</string>
+    <string name="note_menu_settings">Impostazioni</string>
+    <string name="note_ai_action_format">Formattazione AI</string>
+    <string name="note_ai_action_expand">Espansione AI</string>
+    <string name="note_ai_action_polish">Rifinitura AI</string>
+    <string name="note_ai_action_condense">Sintesi AI</string>
+    <string name="note_ai_action_checklist">Estrazione attività AI</string>
+    <string name="note_ai_action_summary">Genera riassunto AI</string>
+    <string name="note_ai_prompt_label">Prompt</string>
+    <string name="note_ai_prompt_hint">Indica all\'AI come modificare questa nota</string>
+    <string name="note_ai_original_label">Originale</string>
+    <string name="note_ai_original_meta">Originale · %1$d caratteri</string>
+    <string name="note_ai_result_label">Risultato AI</string>
+    <string name="note_ai_panel_generate">Genera</string>
+    <string name="note_ai_regenerate">Rigenera</string>
+    <string name="note_ai_stop">Interrompi</string>
+    <string name="note_ai_copy">Copia</string>
+    <string name="note_ai_copied">Copiato</string>
+    <string name="note_ai_apply_replace">Sostituisci originale</string>
+    <string name="note_ai_apply_append">Aggiungi in fondo</string>
+    <string name="note_ai_apply_prepend">Inserisci all\'inizio</string>
+    <string name="note_ai_undo_apply">Annulla</string>
+    <string name="note_ai_applied">Applicato alla nota; puoi annullare prima di chiudere il pannello.</string>
+    <string name="note_ai_panel_generating">Generazione in corso…</string>
+    <string name="note_ai_empty_hint">Scegli un\'azione, regola il prompt, poi genera.</string>
+    <string name="note_ai_empty_result">L\'AI ha restituito un risultato vuoto; riprova o cambia motore.</string>
+    <string name="note_ai_no_engine">Nessun motore AI disponibile; aggiungine uno in «Impostazioni → Motore AI».</string>
+    <string name="note_ai_result_meta">%1$s · %2$d token</string>
+    <string name="note_ai_too_short">Scrivi prima qualcosa nella nota.</string>
+    <string name="note_ai_keepalive_title">L\'AI sta elaborando la nota</string>
+    <string name="note_ai_billing_desc">Scrittura AI per note</string>
+    <string name="note_ai_system_prompt">Sei l\'editor Markdown di un\'app per note. Modifica la nota secondo le istruzioni dell\'utente, mantenendo la lingua originale, i fatti, i numeri, i link, le direttive per immagini, audio e video, le tabelle e il codice. Restituisci solo il testo Markdown completo modificato, senza spiegazioni, senza prefissi o suffissi e senza racchiuderlo in blocchi di codice.</string>
+    <string name="note_ai_input_template">Istruzioni:\n%1$s\n\nMarkdown originale:\n%2$s</string>
+    <string name="note_ai_prompt_format">Riordina l\'impaginazione di questa nota: correggi i livelli dei titoli, uniforma elenchi, rientri e righe vuote, suddividi i paragrafi troppo lunghi, trasforma i punti elenco consecutivi in elenchi o tabelle; non cambiare il significato e i fatti.</string>
+    <string name="note_ai_prompt_expand">Amplia questa nota: aggiungi spiegazioni, esempi e dettagli per rendere il contenuto più completo; mantieni le opinioni e i fatti originali, senza inventare dati o esperienze personali.</string>
+    <string name="note_ai_prompt_polish">Rifinisci questa nota: correggi errori di battitura e grammatica, rendi l\'espressione più scorrevole e naturale, uniforma terminologia e tono; non cambiare il significato e la quantità di informazioni.</string>
+    <string name="note_ai_prompt_condense">Sintetizza questa nota: mantieni le informazioni e la struttura essenziali, elimina ripetizioni e ridondanze; non perdere i fatti chiave.</string>
+    <string name="note_ai_prompt_checklist">Estrai da questa nota le attività da fare, restituendo un elenco Markdown con caselle di controllo (- [ ]), un\'azione per riga, includendo scadenze o responsabili se presenti nel testo. Inizia con «## Da fare» e restituisci solo l\'elenco delle attività.</string>
+    <string name="note_ai_prompt_summary">Scrivi un riassunto di 2–4 frasi per questa nota, iniziando con «## Riassunto» e restituendo solo la parte del riassunto.</string>
+    <string name="prompt_save_confirm_title">Salva prompt</string>
+</resources>

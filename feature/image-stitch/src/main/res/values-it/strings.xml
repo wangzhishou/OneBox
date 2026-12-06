@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">Scegli la modalità di unione</string>
+    <string name="stitch_start_subtitle">Scegli prima lo scenario di unione, poi seleziona le immagini per generare</string>
+    <string name="stitch_start_pick_photos">Inizia selezionando le immagini</string>
+    <string name="stitch_preset_dedup">Rimozione automatica duplicati per screenshot lunghi</string>
+    <string name="stitch_preset_dedup_desc">Rileva automaticamente le aree sovrapposte tra screenshot adiacenti e ritaglia la barra di stato duplicata</string>
+    <string name="stitch_preset_vertical">Immagine verticale lunga</string>
+    <string name="stitch_preset_vertical_desc">Unisci più immagini senza interruzioni dall\'alto verso il basso</string>
+    <string name="stitch_preset_horizontal">Unione orizzontale</string>
+    <string name="stitch_preset_horizontal_desc">Unisci affiancate a sinistra e destra, ideale per confronti o immagini larghe</string>
+    <string name="stitch_preset_grid">Collage a griglia</string>
+    <string name="stitch_preset_grid_desc">Disponi più foto in righe e colonne ordinate</string>
+    <string name="stitch_tab_layout">Layout</string>
+    <string name="stitch_tab_style">Stile</string>
+    <string name="stitch_tab_images">Immagini (%1$d)</string>
+    <string name="stitch_auto_dedup">Rimozione automatica duplicati per screenshot lunghi</string>
+    <string name="stitch_auto_dedup_sub">OpenCV abbina automaticamente le righe sovrapposte e ritaglia la barra di stato duplicata</string>
+    <string name="stitch_dedup_banner">Rilevati screenshot consecutivi della stessa larghezza</string>
+    <string name="stitch_dedup_banner_action">Rimozione duplicati con un tocco</string>
+    <string name="stitch_seam_title">Regolazione giunzione %1$d</string>
+    <string name="stitch_seam_reset">Reimposta regolazione</string>
+    <string name="stitch_need_more_images">Aggiungi almeno un\'altra immagine per completare l\'esportazione dell\'unione</string>
+    <string name="stitch_export_scale">Ridimensionamento output</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_prompt_default_title">Prompt di sistema predefinito per la chat</string>
+    <string name="sys_prompt_default_desc">Regole di sistema predefinite per la chat</string>
+    <string name="sys_prompt_agent_create_title">Prompt di sistema per la creazione di Agent</string>
+    <string name="sys_prompt_agent_create_desc">Prompt predefinito di sistema per la creazione di Agent</string>
+    <string name="sys_prompt_prompt_create_title">Prompt di sistema per la creazione di Prompt</string>
+    <string name="sys_prompt_prompt_create_desc">Prompt predefinito di sistema per la creazione di Prompt</string>
+    <string name="sys_prompt_bazi_title">Prompt di sistema per l\'analisi del tema astrologico BaZi</string>
+    <string name="sys_prompt_bazi_desc">Prompt predefinito di sistema per l\'analisi del tema astrologico BaZi</string>
+    <string name="sys_prompt_xiangqi_title">Prompt di sistema per le mosse degli scacchi cinesi</string>
+    <string name="sys_prompt_xiangqi_desc">Prompt predefinito di sistema per il gioco uomo-macchina a scacchi cinesi con LLM</string>
+    <string name="sys_prompt_iching_title">Prompt di sistema per l\'interpretazione dei sei tratti dell\'I Ching</string>
+    <string name="sys_prompt_iching_desc">Per generare un\'interpretazione mirata combinando la domanda, l\'esagramma e le linee mobili</string>
+    <string name="sys_prompt_mode_agent_title">Protocollo di esecuzione</string>
+    <string name="sys_prompt_mode_agent_desc">Prompt di sistema che guida l\'assistente a chiamare strumenti e completare attività</string>
+    <string name="sys_prompt_duel_title">Modello di prompt per chat/interazione AI</string>
+    <string name="sys_prompt_duel_desc">Modello per istruzioni di sistema, regole di intervento dei personaggi e frasi di guida dei turni usati nella chat/interazione AI</string>
+    <string name="sys_prompt_memory_global_title">Introduzione al profilo di memoria</string>
+    <string name="sys_prompt_memory_global_desc">Introduzione alla sezione del profilo utente durante l\'iniezione della memoria AI</string>
+    <string name="sys_prompt_memory_recent_title">Introduzione ai log recenti della memoria</string>
+    <string name="sys_prompt_memory_recent_desc">Introduzione alla sezione dei log recenti durante l\'iniezione della memoria AI (con suggerimento di ricerca memory_get)</string>
+    <string name="sys_prompt_memory_recent_no_tool_title">Introduzione ai log recenti della memoria (senza strumenti)</string>
+    <string name="sys_prompt_memory_recent_no_tool_desc">Versione di fallback usata quando il modello non supporta le chiamate agli strumenti</string>
+    <string name="sys_prompt_skills_guidance_title">Introduzione all\'elenco delle competenze</string>
+    <string name="sys_prompt_skills_guidance_desc">Introduzione all\'elenco delle competenze disponibili</string>
+    <string name="activity_log_habit_app_title">Check-in delle abitudini</string>
+    <string name="activity_log_habit_created">Nuova abitudine:%1$s</string>
+    <string name="activity_log_habit_check_in">Check-in:%1$s</string>
+    <string name="marktodo_preset_category_title">Le mie cose da fare</string>
+    <string name="marktodo_preset_task_title">Benvenuto nelle cose da fare</string>
+    <string name="marktodo_preset_task_note">Tocca la casella a sinistra per completarmi; toccami per modificare; tieni premuta la scheda dell\'argomento per modificare o eliminare</string>
+    <string name="marktodo_preset_tag_work">Lavoro</string>
+    <string name="marktodo_preset_tag_study">Studio</string>
+    <string name="marktodo_preset_tag_life">Vita</string>
+    <string name="marktodo_preset_tag_health">Salute</string>
+    <string name="marktodo_preset_tag_travel">Viaggi</string>
+    <string name="activity_log_teleprompter_app_title">Teleprompter</string>
+    <string name="activity_log_bookkeeping_app_title">Registro spese</string>
+    <string name="activity_log_poem_app_title">Poesie cinesi classiche</string>
+    <string name="activity_log_todo_app_title">Lista attività</string>
+    <string name="activity_log_xiangqi_app_title">Scacchi cinesi</string>
+    <string name="activity_log_archive_app_title">Compressione file</string>
+    <string name="activity_log_archive_created_title">Crea archivio</string>
+    <string name="activity_log_archive_extracted_title">Estrai archivio</string>
+    <string name="activity_log_archive_entry_extracted_title">Estrai file</string>
+    <string name="activity_log_archive_entry_extracted_description">Estratto «%1$s» in «%2$s»</string>
+    <string name="activity_log_archive_unnamed">Archivio</string>
+    <string name="activity_log_archive_unknown_folder">Cartella selezionata</string>
+    <plurals name="activity_log_archive_created_description">
+        <item quantity="other">Salvato «%1$s», %2$d file in totale</item>
+    </plurals>
+    <plurals name="activity_log_archive_extracted_description">
+        <item quantity="other">Estratti %1$d file in «%2$s»</item>
+    </plurals>
+</resources>

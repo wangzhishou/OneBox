@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="marquee_fullscreen_landscape_locked">Orientamento orizzontale bloccato</string>
+    <string name="marquee_fullscreen_landscape_locked_label">Blocca orizzontale</string>
+    <string name="marquee_fullscreen_follow_rotation">Segui rotazione</string>
+</resources>

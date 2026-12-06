@@ -1,0 +1,6 @@
+• Poprawki: awaria przy uruchamianiu, gdy Asystent jest ustawiony jako ekran startowy
+• Motyw: szklane obramowania teraz podążają za przełącznikiem warstwy tła
+• Nowość: kątomierz z tłem z kamery i pomiarem linijką dwupunktową
+• Silnik offline na urządzeniu dla szachów, chińskich szachów i gomoku
+• AI: poprawiono wywoływanie narzędzi Anthropic i zarządzanie niestandardowymi silnikami
+• Poprawki błędów i ulepszenia wydajności

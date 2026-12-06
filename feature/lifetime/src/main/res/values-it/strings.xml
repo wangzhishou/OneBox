@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_title">Clessidra del tempo</string>
+    <string name="lifetime_loading">Calcolo del tuo tempo…</string>
+    <string name="lifetime_unit_years">anni</string>
+    <string name="lifetime_unit_months">mesi</string>
+    <string name="lifetime_unit_days">giorni</string>
+    <string name="lifetime_unit_hours">ore</string>
+    <string name="lifetime_unit_minutes">minuti</string>
+    <string name="lifetime_unit_seconds">secondi</string>
+    <string name="lifetime_time_card_label">Vita trascorsa</string>
+    <string name="lifetime_remaining_time_label">Vita rimanente</string>
+    <string name="lifetime_life_journey">Viaggio della vita</string>
+    <string name="lifetime_progress_label">Progresso</string>
+    <string name="lifetime_remaining_estimate">Circa %1$d anni rimanenti</string>
+    <string name="lifetime_milestone_section">Anniversario</string>
+    <string name="lifetime_countdown_section">Conto alla rovescia</string>
+    <string name="lifetime_frequency_section">Frequenza del tempo</string>
+    <string name="lifetime_add">Aggiungi</string>
+    <string name="lifetime_add_event">Aggiungi frequenza del tempo</string>
+    <string name="lifetime_edit_event">Modifica frequenza del tempo</string>
+    <string name="lifetime_add_milestone">Aggiungi anniversario</string>
+    <string name="lifetime_edit_milestone">Modifica anniversario</string>
+    <string name="lifetime_event_name_label">Nome evento</string>
+    <string name="lifetime_milestone_name_hint">Nome anniversario</string>
+    <string name="lifetime_event_name_placeholder">Mangiare</string>
+    <string name="lifetime_choose_icon">Seleziona icona</string>
+    <string name="lifetime_frequency_label">Frequenza</string>
+    <string name="lifetime_unit_label">Unità</string>
+    <string name="lifetime_times_per_period">Volte per ciclo</string>
+    <string name="lifetime_add_to_timeline">Registra frequenza del tempo</string>
+    <string name="lifetime_default_times_per_period">1</string>
+    <string name="lifetime_validation_event_name_required">Inserisci il nome dell\'evento</string>
+    <string name="lifetime_validation_times_per_period_required">Inserisci un numero maggiore di 0</string>
+    <string name="lifetime_validation_milestone_name_required">Inserisci il nome dell\'anniversario</string>
+    <string name="lifetime_validation_milestone_target_date_required">Seleziona la data di destinazione</string>
+    <string name="lifetime_select_birthday">Seleziona la data di nascita</string>
+    <string name="lifetime_confirm">Conferma</string>
+    <string name="lifetime_cancel">Annulla</string>
+    <string name="lifetime_settings">Imposta punto di partenza</string>
+    <string name="lifetime_birth_date">Data di nascita</string>
+    <string name="lifetime_target_age">Durata di vita desiderata</string>
+    <string name="lifetime_target_age_description">La durata di vita desiderata definisce l\'intervallo di visualizzazione della \"Clessidra del Tempo\", che rappresenta la tua visione personale di una vita piena.</string>
+    <string name="lifetime_tap_to_change">Tocca per modificare</string>
+    <string name="lifetime_update_settings">Accedi alla Clessidra del Tempo</string>
+    <string name="lifetime_hide_progress">Nascondi avanzamento vita</string>
+    <string name="lifetime_welcome_title">Clessidra del Tempo</string>
+    <string name="lifetime_welcome_subtitle">Il tempo non aspetta mai, ma tu puoi ricordarlo.</string>
+    <string name="lifetime_welcome_start">Inizia</string>
+    <string name="lifetime_demo_hint">Dati dimostrativi — Tocca per impostare la tua vera data di nascita</string>
+    <string name="lifetime_demo_action">Vai alle impostazioni</string>
+    <string name="lifetime_empty_events_title">Nessuna frequenza temporale</string>
+    <string name="lifetime_empty_events_subtitle">Aggiungi le cose che ti stanno a cuore, come mangiare, leggere, viaggiare…</string>
+    <string name="lifetime_empty_milestones_title">Nessun anniversario</string>
+    <string name="lifetime_empty_milestones_subtitle">1000 giorni dalla laurea, 30° compleanno… Registra i tuoi momenti importanti</string>
+    <string name="lifetime_empty_countdown_title">Nessun conto alla rovescia</string>
+    <string name="lifetime_empty_countdown_subtitle">Il sistema ha già impostato automaticamente le festività dei prossimi 3 mesi, aggiungi i tuoi giorni importanti</string>
+    <string name="lifetime_recommend_events_title">Ti consigliamo le seguenti frequenze temporali</string>
+    <string name="lifetime_event_date">Data evento</string>
+    <string name="lifetime_select_date">Seleziona data</string>
+    <string name="lifetime_event_picker_title">Seleziona frequenza temporale</string>
+    <string name="lifetime_event_picker_add">Aggiungi</string>
+    <string name="lifetime_event_picker_recommended">Consigliato</string>
+    <string name="lifetime_event_picker_preset">Eventi predefiniti</string>
+    <string name="lifetime_event_picker_custom">La mia frequenza temporale</string>
+    <string name="lifetime_event_added">Aggiunto</string>
+    <string name="lifetime_event_saved">Frequenza temporale aggiunta</string>
+    <string name="lifetime_event_updated">Frequenza temporale aggiornata</string>
+    <string name="lifetime_event_deleted">Frequenza temporale eliminata</string>
+    <string name="lifetime_frequency_one_time">Una volta</string>
+    <string name="lifetime_frequency_daily">Ogni giorno</string>
+    <string name="lifetime_frequency_weekly">Ogni settimana</string>
+    <string name="lifetime_frequency_monthly">Ogni mese</string>
+    <string name="lifetime_frequency_yearly">Ogni anno</string>
+    <string name="lifetime_card_flip_hint">Tocca per capovolgere</string>
+    <string name="lifetime_completed_label">Completato</string>
+    <string name="lifetime_remaining_label">Da completare</string>
+    <string name="lifetime_milestone_target_date">Data obiettivo</string>
+    <string name="lifetime_milestone_target_days">Giorni obiettivo</string>
+    <string name="lifetime_milestone_start_date">Data di inizio</string>
+    <string name="lifetime_milestone_note">Note</string>
+    <string name="lifetime_action_frequency_events">Evento ricorrente</string>
+    <string name="lifetime_action_milestones">Anniversario</string>
+    <string name="lifetime_action_countdown">Conto alla rovescia</string>
+    <string name="lifetime_milestone_days_until">Mancano %1$d giorni</string>
+    <string name="lifetime_milestone_days_today">È oggi</string>
+    <string name="lifetime_milestone_days_past">Sono passati %1$d giorni</string>
+    <string name="lifetime_delete_confirm_title">Conferma eliminazione</string>
+    <string name="lifetime_delete_confirm_message">Dopo l\'eliminazione non sarà possibile recuperarlo. Vuoi eliminare questo anniversario?</string>
+    <string name="lifetime_delete">Elimina</string>
+    <string name="lifetime_note_placeholder">Registra il significato di questo anniversario per te…</string>
+    <string name="lifetime_milestone_name_placeholder">1000 giorni dal diploma</string>
+    <string name="lifetime_milestone_note_placeholder">Facoltativo, registra il significato di questo anniversario…</string>
+    <string name="lifetime_note_edit">Modifica nota</string>
+    <string name="lifetime_note_delete">Elimina nota</string>
+    <string name="lifetime_note_add">Aggiungi nota</string>
+    <string name="lifetime_note_dialog_title">Nota</string>
+    <string name="lifetime_note_save">Salva</string>
+    <string name="lifetime_note_empty">Nessuna nota</string>
+    <string name="lifetime_insight_current_title">Ispirazione di oggi</string>
+    <string name="lifetime_insight_refresh">Cambia</string>
+    <string name="lifetime_insight_loading">L\'AI sta pensando…</string>
+    <string name="lifetime_insight_empty">Nessuna ispirazione, tocca «Cambia» per generarne una</string>
+    <string name="lifetime_insight_history_title">Ispirazioni passate</string>
+    <string name="lifetime_insight_history_empty">Nessuna cronologia</string>
+    <string name="lifetime_add_countdown">Aggiungi conto alla rovescia</string>
+    <string name="lifetime_edit_countdown">Modifica conto alla rovescia</string>
+    <string name="lifetime_countdown_detail_title">Dettagli conto alla rovescia</string>
+    <string name="lifetime_countdown_name_label">Nome del conto alla rovescia</string>
+    <string name="lifetime_countdown_name_placeholder">Stipendio, tredicesima, anniversario…</string>
+    <string name="lifetime_countdown_target_date">Data obiettivo</string>
+    <string name="lifetime_countdown_lunar_target">Calcola secondo il calendario lunare (si ripete ogni anno)</string>
+    <string name="lifetime_countdown_lunar_target_help">Adatto a compleanni lunari, festività tradizionali e altri eventi annuali</string>
+    <string name="lifetime_countdown_note_placeholder">Facoltativo, annota il significato di questo conto alla rovescia…</string>
+    <string name="lifetime_countdown_holiday_badge">Festività</string>
+    <string name="lifetime_countdown_holiday_hint">Questo conto alla rovescia è stato aggiunto automaticamente dal sistema secondo il calendario lunare/gregoriano e si ripete ogni anno. Puoi eliminarlo e aggiungerlo manualmente.</string>
+    <string name="lifetime_event_picker_delete">Elimina</string>
+    <string name="lifetime_date_ymd">%1$d/%2$d/%3$d</string>
+    <string name="lifetime_lunar_date">Lunare %1$s %2$s%3$s</string>
+    <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
+    <string name="lifetime_status_today">Oggi</string>
+    <string name="lifetime_unit_days_until">giorni dopo</string>
+    <string name="lifetime_unit_days_past">giorni fa</string>
+    <string name="lifetime_unit_months_until"> mesi dopo</string>
+    <string name="lifetime_unit_months_past">mesi fa</string>
+    <string name="lifetime_unit_years_until">Dopo Capodanno</string>
+    <string name="lifetime_unit_years_past">anni fa</string>
+    <string name="lifetime_status_tomorrow">domani</string>
+    <string name="lifetime_status_day_after_tomorrow">dopodomani</string>
+    <string name="lifetime_status_days_until">tra %1$d giorni</string>
+    <string name="lifetime_status_days_past">%1$d giorni fa</string>
+    <string name="lifetime_status_months_until">tra %1$d mesi</string>
+    <string name="lifetime_status_months_past">%1$d mesi fa</string>
+    <string name="lifetime_status_years_until">tra %1$d anni</string>
+    <string name="lifetime_status_years_past">%1$d anni fa</string>
+    <string name="lifetime_preset_name_spring_festival">Capodanno cinese</string>
+    <string name="lifetime_preset_name_lantern_festival">Festa delle Lanterne</string>
+    <string name="lifetime_preset_name_longtaitou">Longtaitou</string>
+    <string name="lifetime_preset_name_shangsi">Festa di Shangsi</string>
+    <string name="lifetime_preset_name_dragon_boat">Festa delle Barche Drago</string>
+    <string name="lifetime_preset_name_qixi">Qixi</string>
+    <string name="lifetime_preset_name_zhongyuan">Festa dei Fantasmi</string>
+    <string name="lifetime_preset_name_mid_autumn">Festa di Metà Autunno</string>
+    <string name="lifetime_preset_name_double_ninth">Festa del Doppio Nove</string>
+    <string name="lifetime_preset_name_hanyi">Festa dei Vestiti Freddi</string>
+    <string name="lifetime_preset_name_xiayuan">Festa di Xiayuan</string>
+    <string name="lifetime_preset_name_laba">Festa Laba</string>
+    <string name="lifetime_preset_name_little_new_year">Xiaonian</string>
+    <string name="lifetime_preset_name_chinese_new_years_eve">Vigilia di Capodanno</string>
+    <string name="lifetime_preset_name_new_years_day">Capodanno</string>
+    <string name="lifetime_preset_name_valentines">San Valentino</string>
+    <string name="lifetime_preset_name_womens_day">Festa della Donna</string>
+    <string name="lifetime_preset_name_arbor_day">Festa dell\'Albero</string>
+    <string name="lifetime_preset_name_consumer_rights_day">Giornata dei diritti dei consumatori</string>
+    <string name="lifetime_preset_name_april_fools">Pesce d\'aprile</string>
+    <string name="lifetime_preset_name_earth_day">Giornata della Terra</string>
+    <string name="lifetime_preset_name_labor_day">Festa dei lavoratori</string>
+    <string name="lifetime_preset_name_youth_day">Festa della gioventù</string>
+    <string name="lifetime_preset_name_nurses_day">Giornata dell\'infermiere</string>
+    <string name="lifetime_preset_name_childrens_day">Festa dei bambini</string>
+    <string name="lifetime_preset_name_environment_day">Giornata dell\'ambiente</string>
+    <string name="lifetime_preset_name_party_founding_day">Festa del Partito</string>
+    <string name="lifetime_preset_name_army_day">Festa dell\'Esercito</string>
+    <string name="lifetime_preset_name_victory_day">Vittoria della guerra di resistenza</string>
+    <string name="lifetime_preset_name_teachers_day">Festa degli insegnanti</string>
+    <string name="lifetime_preset_name_national_day">Festa nazionale</string>
+    <string name="lifetime_preset_name_singles_day">Giorno dei single</string>
+    <string name="lifetime_preset_name_national_memorial_day">Giornata della memoria nazionale</string>
+    <string name="lifetime_preset_name_christmas_eve">Vigilia di Natale</string>
+    <string name="lifetime_preset_name_christmas">Natale</string>
+    <string name="lifetime_preset_name_halloween">Halloween</string>
+    <string name="lifetime_preset_name_thanksgiving">Ringraziamento</string>
+    <string name="lifetime_preset_name_black_friday">Venerdì nero</string>
+    <string name="lifetime_preset_name_mothers_day">Festa della mamma</string>
+    <string name="lifetime_preset_name_fathers_day">Festa del papà</string>
+    <string name="lifetime_preset_name_new_years_eve">Notte di San Silvestro</string>
+    <string name="lifetime_preset_name_eating">Mangiare</string>
+    <string name="lifetime_preset_name_sleeping">Dormire</string>
+    <string name="lifetime_preset_name_journaling">Scrivere il diario</string>
+    <string name="lifetime_preset_name_exercise">Sport</string>
+    <string name="lifetime_preset_name_reading">Leggere</string>
+    <string name="lifetime_preset_name_movies">Guardare film</string>
+    <string name="lifetime_preset_name_travel">Viaggiare</string>
+    <string name="lifetime_event_unit_times">volte</string>
+    <string name="lifetime_event_unit_meals">pasti</string>
+    <string name="lifetime_event_unit_entries">articoli</string>
+    <string name="lifetime_event_unit_books">libri</string>
+    <string name="lifetime_event_unit_movies">stagioni</string>
+    <string name="lifetime_event_unit_episodes">episodi</string>
+    <string name="lifetime_event_unit_km">km</string>
+    <string name="lifetime_event_unit_meters">m</string>
+    <string name="lifetime_event_unit_steps">passi</string>
+    <string name="lifetime_event_unit_minutes">minuti</string>
+    <string name="lifetime_event_unit_hours">ore</string>
+    <string name="lifetime_event_unit_items">pezzi</string>
+    <string name="lifetime_event_unit_cups">tazze</string>
+    <string name="lifetime_event_unit_bottles">bottiglie</string>
+    <string name="lifetime_event_unit_packs">pacchetti</string>
+    <string name="lifetime_event_unit_boxes">scatole</string>
+    <string name="agent_tool_lifetime_unknown_error">Errore sconosciuto</string>
+    <string name="agent_tool_lifetime_open_link">Apri la timeline della vita</string>
+    <string name="agent_tool_lifetime_invalid_date">Formato della data «%1$s» non valido, usa yyyy-MM-dd, ad esempio 2026-12-31.</string>
+    <string name="agent_tool_lifetime_invalid_type">Tipo «%1$s» non valido, usa countdown o milestone.</string>
+    <string name="agent_tool_lifetime_label_target_date">Data obiettivo</string>
+    <string name="agent_tool_lifetime_label_note">Note</string>
+    <string name="agent_tool_lifetime_section_countdown">Conto alla rovescia</string>
+    <string name="agent_tool_lifetime_section_milestone">Traguardo della vita</string>
+    <string name="agent_tool_lifetime_days_left">Mancano %1$d giorni</string>
+    <string name="agent_tool_lifetime_days_ago">Passati %1$d giorni</string>
+    <string name="agent_tool_lifetime_today">È oggi</string>
+    <string name="agent_tool_lifetime_reached">Raggiunto</string>
+    <string name="agent_tool_lifetime_date_unknown">Data da definire</string>
+    <string name="agent_tool_add_countdown_event_title">Nuovo conto alla rovescia</string>
+    <string name="agent_tool_add_countdown_event_summary">Crea un conto alla rovescia con nome e data obiettivo.</string>
+    <string name="agent_tool_add_countdown_event_description">Crea un conto alla rovescia nella timeline della vita. name e target_date sono obbligatori; la data obiettivo è una data gregoriana una tantum (yyyy-MM-dd), non sono supportati conti alla rovescia ricorrenti o lunari. note è opzionale.</string>
+    <string name="agent_tool_add_countdown_event_param_name">Nome del conto alla rovescia, obbligatorio, ad esempio \"Esame di maturità\".</string>
+    <string name="agent_tool_add_countdown_event_param_target_date">Data obiettivo, yyyy-MM-dd, ad esempio 2026-12-31.</string>
+    <string name="agent_tool_add_countdown_event_param_note">Nota del conto alla rovescia, opzionale.</string>
+    <string name="agent_tool_add_countdown_event_name_required">Il parametro name è obbligatorio e non può essere vuoto.</string>
+    <string name="agent_tool_add_countdown_event_failed">Creazione del conto alla rovescia non riuscita: %1$s</string>
+    <string-array name="agent_tool_add_countdown_event_keywords">
+        <item>countdown</item>
+        <item>days matter</item>
+        <item>anniversary</item>
+        <item>Conto alla rovescia</item>
+        <item>Conto alla rovescia</item>
+        <item>Anniversario</item>
+    </string-array>
+    <string-array name="agent_tool_add_countdown_event_examples">
+        <item>Add a countdown: New Year 2027-01-01</item>
+        <item>帮我建一个倒数日:高考 2027-06-07</item>
+        <item>添加倒数日 结婚纪念日 2026-10-01</item>
+    </string-array>
+    <string name="agent_tool_add_life_milestone_title">Crea una pietra miliare della vita</string>
+    <string name="agent_tool_add_life_milestone_summary">Registra una pietra miliare della vita con nome e data obiettivo.</string>
+    <string name="agent_tool_add_life_milestone_description">Crea una pietra miliare personale nella timeline della vita (come data obiettivo, anniversario). name e target_date (yyyy-MM-dd) sono obbligatori; note è opzionale.</string>
+    <string name="agent_tool_add_life_milestone_param_name">Nome della pietra miliare, obbligatorio, ad esempio \"Prima maratona\".</string>
+    <string name="agent_tool_add_life_milestone_param_target_date">Data obiettivo, yyyy-MM-dd, ad esempio 2027-05-01.</string>
+    <string name="agent_tool_add_life_milestone_param_note">Nota della pietra miliare, opzionale.</string>
+    <string name="agent_tool_add_life_milestone_name_required">Il parametro name è obbligatorio e non può essere vuoto.</string>
+    <string name="agent_tool_add_life_milestone_failed">Creazione della pietra miliare non riuscita: %1$s</string>
+    <string-array name="agent_tool_add_life_milestone_keywords">
+        <item>milestone</item>
+        <item>goal</item>
+        <item>life event</item>
+        <item>Pietra miliare</item>
+        <item>Evento della vita</item>
+        <item>Obiettivo</item>
+    </string-array>
+    <string-array name="agent_tool_add_life_milestone_examples">
+        <item>Registra un traguardo: prima maratona il 2026-11-15</item>
+        <item>Registra un traguardo: prima maratona il 2026-11-15</item>
+        <item>Aggiungi traguardo personale: acquisto casa 2027-05-01</item>
+    </string-array>
+    <string name="agent_tool_query_life_events_title">Cerca eventi della vita</string>
+    <string name="agent_tool_query_life_events_summary">Elenca i conti alla rovescia e i traguardi personali, con i giorni rimanenti.</string>
+    <string name="agent_tool_query_life_events_description">Cerca conti alla rovescia e traguardi personali nella linea temporale della vita. Il filtro type restituisce: countdown, milestone o all (predefinito). limit limita il numero di risultati per categoria (predefinito 20, massimo 50). Ogni voce include id (da passare a delete_lifetime_entry), nome, data obiettivo e giorni rimanenti.</string>
+    <string name="agent_tool_query_life_events_param_type">Filtro tipo voce: countdown, milestone o all (predefinito).</string>
+    <string name="agent_tool_query_life_events_param_limit">Numero massimo di risultati per categoria, 1-50, predefinito 20.</string>
+    <string name="agent_tool_query_life_events_empty">Nessuna voce</string>
+    <string name="agent_tool_query_life_events_failed">Ricerca eventi della vita non riuscita: %1$s</string>
+    <string-array name="agent_tool_query_life_events_keywords">
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>query</item>
+        <item>Conto alla rovescia</item>
+        <item>Traguardo</item>
+        <item>Giorni rimanenti</item>
+    </string-array>
+    <string-array name="agent_tool_query_life_events_examples">
+        <item>Quali conti alla rovescia ho?</item>
+        <item>Quali conti alla rovescia ho?</item>
+        <item>Elenca tutti i traguardi personali</item>
+        <item>Quanti giorni mancano al prossimo conto alla rovescia</item>
+    </string-array>
+    <string name="agent_tool_delete_lifetime_entry_title">Elimina evento della vita</string>
+    <string name="agent_tool_delete_lifetime_entry_summary">Elimina un conto alla rovescia o un traguardo personale tramite id.</string>
+    <string name="agent_tool_delete_lifetime_entry_description">Elimina un conto alla rovescia o un traguardo personale dalla linea temporale della vita. type (countdown o milestone) e id sono obbligatori; id proviene dai risultati di query_life_events. L\'eliminazione è irreversibile.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_type">Tipo voce: countdown o milestone.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_id">Id voce, dai risultati di query_life_events.</string>
+    <string name="agent_tool_delete_lifetime_entry_id_required">Il parametro id è obbligatorio e deve essere numerico.</string>
+    <string name="agent_tool_delete_lifetime_entry_not_found">Nessuna voce trovata con id %1$d.</string>
+    <string name="agent_tool_delete_lifetime_entry_deleted">Eliminato «%1$s».</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_title">Elimina evento della vita</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_presentation">Elimina un conto alla rovescia o un traguardo personale; l\'operazione è irreversibile.</string>
+    <string name="agent_tool_delete_lifetime_entry_failed">Eliminazione dell\'evento di vita non riuscita: %1$s</string>
+    <string-array name="agent_tool_delete_lifetime_entry_keywords">
+        <item>delete</item>
+        <item>remove</item>
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>Elimina</item>
+        <item>Conto alla rovescia</item>
+        <item>Traguardo</item>
+    </string-array>
+    <string-array name="agent_tool_delete_lifetime_entry_examples">
+        <item>Delete the countdown with id 3</item>
+        <item>Elimina il conto alla rovescia con id 3</item>
+        <item>Elimina il traguardo 5</item>
+    </string-array>
+</resources>

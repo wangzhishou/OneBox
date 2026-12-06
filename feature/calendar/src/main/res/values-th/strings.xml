@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_tab">ปฏิทิน</string>
+    <string name="calendar_screen_title">ปฏิทินหมื่นปี</string>
+    <string name="auspicious_day_tab">เลือกวัน</string>
+    <string name="bazi_tab">ปาจื้อ</string>
+    <string name="convert_tab">แปลงปฏิทิน</string>
+    <string name="share_current_tab">แชร์</string>
+    <string name="yi">ควร</string>
+    <string name="ji">ไม่ควร</string>
+    <string name="calendar_share_page_title">แชร์ปฏิทิน</string>
+    <string name="calendar_share_preview_size">%1$d × %2$d · PNG</string>
+    <string name="calendar_share_color_title">ชุดสี</string>
+    <string name="calendar_share_content_title">แสดงบนการ์ด</string>
+    <string name="calendar_share_style_theme">ตามธีม</string>
+    <string name="calendar_share_style_vermilion">ชาด</string>
+    <string name="calendar_share_style_ink_green">น้ำเงินเข้ม</string>
+    <string name="calendar_share_style_gold_ink">ทองดำ</string>
+    <string name="calendar_share_toggle_today">เทศกาลวันนี้</string>
+    <string name="calendar_share_toggle_upcoming">เทศกาลที่จะถึง</string>
+    <string name="calendar_share_toggle_weather">สภาพอากาศ</string>
+    <string name="calendar_share_toggle_note">ข้อความจากใจ</string>
+    <string name="calendar_share_weather_loading">สภาพอากาศ…</string>
+    <string name="calendar_share_weather_title">สภาพอากาศ</string>
+    <string name="calendar_share_weather_unavailable">ยังไม่ได้รับข้อมูลสภาพอากาศ</string>
+    <string name="calendar_share_weather_today_only">สภาพอากาศใช้ได้เฉพาะวันนี้</string>
+    <string name="calendar_share_note_title_section">เขียนข้อความจากใจ</string>
+    <string name="calendar_share_note_label">ข้อความจากใจ</string>
+    <string name="calendar_share_note_placeholder">เว้นว่างเพื่อไม่แสดง สูงสุด 80 ตัวอักษร</string>
+    <string name="calendar_share_note_counter">%1$d/%2$d</string>
+    <string name="calendar_share_ai_write">ให้ AI เขียนให้</string>
+    <string name="calendar_share_ai_generating">กำลังสร้าง…</string>
+    <string name="calendar_share_ai_hint">AI จะสร้างประโยคหนึ่งโดยอิงจากวันที่ ปฏิทินจันทรคติ กิจกรรมที่เหมาะ/ไม่เหมาะ และสภาพอากาศ สามารถแก้ไขต่อได้หลังสร้าง</string>
+    <string name="calendar_share_save">บันทึกรูปภาพ</string>
+    <string name="calendar_share_share">แชร์รูปภาพ</string>
+    <string name="calendar_share_saved_gallery">บันทึกไปยังอัลบั้มแล้ว (%1$s)</string>
+    <string name="calendar_share_saved_app">บันทึกไปยังไดเรกทอรีแอปแล้ว (%1$s)</string>
+    <string name="calendar_share_save_failed">บันทึกไม่สำเร็จ</string>
+    <string name="calendar_share_render_failed">แสดงผลการ์ดไม่สำเร็จ</string>
+    <string name="calendar_share_retry">ลองใหม่</string>
+    <string name="calendar_share_lunar_prefix">ปฏิทินจันทรคติ</string>
+    <string name="calendar_share_yi_seal">เหมาะ</string>
+    <string name="calendar_share_ji_seal">ไม่เหมาะ</string>
+    <string name="calendar_share_blessing">สมหวังทุกประการ ปลอดภัยราบรื่น</string>
+    <string name="calendar_share_brand">WanBaoHe · ปฏิทินหมื่นปี</string>
+    <string name="calendar_share_year_suffix">ปี</string>
+    <string-array name="calendar_zodiac_names">
+        <item>หนู</item>
+        <item>วัว</item>
+        <item>เสือ</item>
+        <item>กระต่าย</item>
+        <item>มังกร</item>
+        <item>งู</item>
+        <item>ม้า</item>
+        <item>แพะ</item>
+        <item>ลิง</item>
+        <item>ไก่</item>
+        <item>สุนัข</item>
+        <item>หมู</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>เมษ</item>
+        <item>พฤษภ</item>
+        <item>เมถุน</item>
+        <item>กรกฎ</item>
+        <item>ราศีสิงห์</item>
+        <item>ราศีกันย์</item>
+        <item>ราศีตุลย์</item>
+        <item>ราศีพิจิก</item>
+        <item>ราศีธนู</item>
+        <item>ราศีมังกร</item>
+        <item>ราศีกุมภ์</item>
+        <item>ราศีมีน</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>วันขึ้นปีใหม่</item>
+        <item>วันวาเลนไทน์</item>
+        <item>วันเมษาหน้าโง่</item>
+        <item>วันฮาโลวีน</item>
+        <item>วันขอบคุณพระเจ้า</item>
+        <item>วันคริสต์มาสอีฟ</item>
+        <item>วันคริสต์มาส</item>
+        <item>วันแม่</item>
+        <item>วันพ่อ</item>
+        <item>วันคุ้มครองโลก</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>หลี่ชุน</item>
+        <item>อวี่สุย</item>
+        <item>จิงเจ๋อ</item>
+        <item>ชุนเฟิน</item>
+        <item>ชิงหมิง</item>
+        <item>กู่อวี่</item>
+        <item>ลี่เซี่ย</item>
+        <item>เสี่ยวหม่าน</item>
+        <item>หมางจ้ง</item>
+        <item>เซี่ยจื้อ</item>
+        <item>เสี่ยวสู่</item>
+        <item>ต้าสู่</item>
+        <item>หลี่ชิว</item>
+        <item>ชูซู่</item>
+        <item>ไป๋ลู่</item>
+        <item>ชิวเฟิน</item>
+        <item>หานลู่</item>
+        <item>ซวงเจี้ยง</item>
+        <item>ลี่ตง</item>
+        <item>เสี่ยวเสวี่ย</item>
+        <item>ต้าเสวี่ย</item>
+        <item>ตงจื้อ</item>
+        <item>เสี่ยวหาน</item>
+        <item>ต้าหาน</item>
+    </string-array>
+    <string name="calendar_share_month_suffix">เดือน</string>
+    <string name="calendar_share_day_suffix">วัน</string>
+    <string name="calendar_share_auspicious_title">ฤกษ์ดี</string>
+    <string name="calendar_share_transparent_background">พื้นหลังโปร่งใส</string>
+    <string name="calendar_share_today_prefix">วันนี้</string>
+    <string name="calendar_share_selected_day_prefix">วันนั้น</string>
+    <string name="calendar_share_upcoming_prefix">อนาคต</string>
+    <string name="calendar_share_note_title">ข้อคิดประจำวัน</string>
+    <string name="calendar_share_air_prefix">อากาศ</string>
+    <string name="solar_term_label">เทศกาลตามฤดูกาล</string>
+    <string name="today">วันนี้</string>
+    <string name="natal_chart">โหงวเฮ้งวันเกิด</string>
+    <string name="natal_chart_label">NATAL CHART</string>
+    <string name="day_master">ธาตุวันเกิด</string>
+    <string name="dayun_trend">แนวโน้มดวงชะตา</string>
+    <string name="wuxing_dist">การกระจายธาตุทั้งห้า</string>
+    <string name="yearly_fortune">วิเคราะห์รายปี</string>
+    <string name="switch_year">เปลี่ยนปี</string>
+    <string name="previous_year">ปีก่อน</string>
+    <string name="next_year">ปีถัดไป</string>
+    <string name="previous_month">เดือนก่อน</string>
+    <string name="next_month">เดือนถัดไป</string>
+    <string name="select_year_title">เลือกปี</string>
+    <string name="input_year_menu">ป้อนปี...</string>
+    <string name="confirm">ตกลง</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="fortune_score">FORTUNE:%1$d%%</string>
+    <string name="career_level">CAREER:%1$s</string>
+    <string name="solar_to_lunar">สุริยคติเป็นจันทรคติ</string>
+    <string name="lunar_to_solar">จันทรคติเป็นสุริยคติ</string>
+    <string name="convert_action">แปลง</string>
+    <string name="convert_calculate_action">คำนวณผลการแปลง</string>
+    <string name="convert_result">ผลการแปลง</string>
+    <string name="convert_result_en">CONVERSION RESULT</string>
+    <string name="convert_top_caption">TIME ALIGNMENT</string>
+    <string name="convert_page_title">การแปลงปฏิทิน</string>
+    <string name="convert_page_desc">สลับระหว่างปฏิทินสุริยคติและจันทรคติได้อย่างอิสระ คำนวณกานจือ ปีนักษัตร และเทศกาลตามฤดูกาลอย่างแม่นยำ เชื่อมโยงพิกัดเวลาของอดีตและอนาคต</string>
+    <string name="input_date_en">INPUT DATE</string>
+    <string name="solar_date_input_title">วันที่สุริยคติ</string>
+    <string name="lunar_date_input_title">วันที่จันทรคติ</string>
+    <string name="switch_to_lunar">สลับเป็นจันทรคติ</string>
+    <string name="switch_to_solar">สลับเป็นสุริยคติ</string>
+    <string name="select_bazi_date">เลือกวันที่แปดอักษร</string>
+    <string name="select_convert_date">เลือกวันที่แปลง</string>
+    <string name="leap_month_label">ป้อนเดือนอธิกมาส</string>
+    <string name="leap_prefix">อธิก</string>
+    <string name="input_solar_date">ป้อนวันที่สุริยคติ</string>
+    <string name="input_lunar_date">ป้อนวันที่จันทรคติ</string>
+    <string name="solar_date">สุริยคติ</string>
+    <string name="year_label_en_zh">YEAR / ปี</string>
+    <string name="month_label_en_zh">MONTH / เดือน</string>
+    <string name="day_label_en_zh">DAY / วัน</string>
+    <string name="ganzhi_label">ก้านสาขา</string>
+    <string name="ganzhi_label_long">ปีก้านสาขา</string>
+    <string name="zodiac_label">นักษัตร</string>
+    <string name="constellation_label">ราศี</string>
+    <string name="festival_info_label">ข้อมูลเทศกาล</string>
+    <string name="current_time_slot_label">ยาม</string>
+    <string name="chong_sha_label">ทิศชง</string>
+    <string name="solar_term_today_label">เทศกาลปัจจุบัน</string>
+    <string name="none_label">ไม่มี</string>
+    <string name="no_festival_today">วันนี้ไม่มีเทศกาล</string>
+    <string name="lunar_festival_label">เทศกาลจันทรคติ</string>
+    <string name="solar_festival_label">เทศกาลสุริยคติ</string>
+    <string name="convert_failed">แปลงไม่สำเร็จ กรุณาตรวจสอบวันที่</string>
+    <string name="convert_year_range_error">ปีต้องอยู่ในช่วง 1900-2100</string>
+    <string name="convert_month_range_error">เดือนต้องอยู่ในช่วง 1-12</string>
+    <string name="convert_day_range_error">วันที่ต้องอยู่ในช่วง 1-%1$d</string>
+    <string name="year_label">ปี</string>
+    <string name="month_label">เดือน</string>
+    <string name="day_label">วัน</string>
+    <string name="year_pillar">เสาปี</string>
+    <string name="month_pillar">เสาเดือน</string>
+    <string name="day_pillar">เสาวัน</string>
+    <string name="hour_pillar">เสายาม</string>
+    <string name="strength_strong">ธาตุแข็ง</string>
+    <string name="strength_weak">ธาตุอ่อน</string>
+    <string name="wisdom_cycles">WISDOM OF CYCLES</string>
+    <string name="wisdom_desc">โชคชะตาเปรียบเสมือนหมากกระดานอันแยบยล การเข้าใจการกระจายธาตุทั้งห้าของตนเองจึงจะสามารถค้นหาสมดุลที่เป็นของตนในจักรวาลอันกว้างใหญ่นี้ได้</string>
+    <string name="week_sun">วัน</string>
+    <string name="week_mon">จ</string>
+    <string name="week_tue">อ</string>
+    <string name="week_wed">พ</string>
+    <string name="week_thu">พฤ</string>
+    <string name="week_fri">ศ</string>
+    <string name="week_sat">ส</string>
+    <string name="extremely_strong">แข็งแกร่งมาก</string>
+    <string name="very_weak">ค่อนข้างอ่อน</string>
+    <string name="balanced">สมดุล</string>
+    <string name="buddhist_calendar">ปฏิทินพุทธ</string>
+    <string name="buddhist_calendar_desc">นับปีที่พระศากยมุนีปรินิพพานเป็นปีแรก ใช้ในประเทศพุทธเถรวาท</string>
+    <string name="buddhist_year_label">ศักราชพุทธ</string>
+    <string name="buddhist_era_label">ยุคปรินิพพาน</string>
+    <string name="buddhist_date_label">วันที่ตามปฏิทินพุทธ</string>
+    <string name="buddhist_festivals_label">กรรมและข้อห้าม</string>
+    <string name="buddhist_memorial_label">วันสำคัญทางพุทธศาสนา</string>
+    <string name="buddhist_zhai_label">ข้อมูลวันถือศีล</string>
+    <string name="buddhist_xiu_label">ดาวนักษัตร</string>
+    <string name="foto_month_zhai">เดือนถือศีล</string>
+    <string name="foto_zhai_shuo_wang">ศีลวันขึ้นแรม</string>
+    <string name="foto_zhai_six">ศีลหกวัน</string>
+    <string name="foto_zhai_ten">ศีลสิบวัน</string>
+    <string name="foto_zhai_guan_yin">ศีลเจ้าแม่กวนอิม</string>
+    <string name="foto_yang_gong">ข้อห้ามหยางกง</string>
+    <string name="daoist_calendar">ปฏิทินเต๋า</string>
+    <string name="daoist_calendar_desc">นับปีที่จักรพรรดิเหลืองขึ้นครองราชย์เป็นปีแรก เป็นวิธีนับศักราชตามประเพณีเต๋า</string>
+    <string name="daoist_year_label">ศักราชเต๋า</string>
+    <string name="daoist_era_label">ยุคจักรพรรดิเหลือง</string>
+    <string name="daoist_date_label">วันที่ตามปฏิทินเต๋า</string>
+    <string name="daoist_festivals_label">เทศกาลเต๋า</string>
+    <string name="daoist_special_label">วันพิเศษ</string>
+    <string name="tao_san_hui">วันสามประชุม</string>
+    <string name="tao_san_yuan">วันซานหยวน</string>
+    <string name="tao_ba_jie">วันแปดเทศกาล</string>
+    <string name="tao_wu_la">วันอู๋ล่า</string>
+    <string name="tao_ba_hui">วันแปดประชุม</string>
+    <string name="tao_wu_day">วันอู้</string>
+    <string name="tao_tian_she">วันเทียนเช่อ</string>
+    <string name="none_data">ไม่มี</string>
+    <string name="bazi_ai_interpret_title">AI วิเคราะห์ดวง</string>
+    <string name="bazi_ai_interpret_desc">ใช้ AI วิเคราะห์ผังปาจื้อของคุณเพื่อรับคำแนะนำเฉพาะบุคคล</string>
+    <string name="bazi_ai_interpret_btn">วิเคราะห์ทันที</string>
+    <string name="agent_tool_lunar_calendar_title">ค้นหาปฏิทินจันทรคติ</string>
+    <string name="agent_tool_lunar_calendar_summary">ค้นหาข้อมูลจันทรคติ ข้อควรและไม่ควร เวลายาม อายนสมัย ก้านกิ่ง ฯลฯ ของวันที่ระบุ</string>
+    <string name="agent_tool_lunar_calendar_param_year">ปีสุริยคติ (1900–2100)</string>
+    <string name="agent_tool_lunar_calendar_param_month">เดือนสุริยคติ (1–12)</string>
+    <string name="agent_tool_lunar_calendar_param_day">วันที่สุริยคติ (1–31)</string>
+    <string name="agent_tool_lunar_calendar_error_date">รูปแบบวันที่ผิดหรือไม่รองรับ</string>
+    <string name="agent_tool_bazi_title">ผังปาจื้อ</string>
+    <string name="agent_tool_bazi_summary">คำนวณสี่เสาปาจื้อ ห้าธาตุ ดวงใหญ่และปีจรตามปีเดือนวันเวลาเกิด</string>
+    <string name="agent_tool_bazi_param_year">ปีเกิด (1900–2100)</string>
+    <string name="agent_tool_bazi_param_month">เดือนเกิด (1–12)</string>
+    <string name="agent_tool_bazi_param_day">วันที่เกิด (1–31)</string>
+    <string name="agent_tool_bazi_param_hour">เวลาเกิด (0–23 ระบบ 24 ชั่วโมง)</string>
+    <string name="agent_tool_bazi_error_date">รูปแบบวันเกิดผิดหรือไม่รองรับ</string>
+    <string name="agent_tool_auspicious_day_title">ค้นหาฤกษ์</string>
+    <string name="agent_tool_auspicious_day_summary">ค้นหาวันมงคลในอนาคตหรือวันอัปมงคลที่ต้องหลีกเลี่ยงตามกิจกรรม</string>
+    <string name="agent_tool_auspicious_day_param_items">รายการกิจกรรม เช่น แต่งงาน ย้ายบ้าน เปิดร้าน เดินทาง ฯลฯ</string>
+    <string name="agent_tool_auspicious_day_param_is_avoid">โหมดหลีกเลี่ยงสิ่งต้องห้าม true=ค้นหาวันต้องห้าม false=ค้นหาวันมงคล</string>
+    <string name="agent_tool_auspicious_day_param_range">จำนวนวันในช่วงค้นหา (ค่าเริ่มต้น 90 วัน)</string>
+    <string name="agent_tool_auspicious_day_error_param">รูปแบบพารามิเตอร์ผิดพลาด: items ต้องเป็นอาร์เรย์สตริง</string>
+    <string name="agent_tool_auspicious_day_no_result">ไม่พบวันที่ตรงตามเงื่อนไข</string>
+    <string name="agent_tool_auspicious_day_error">การค้นหาฤกษ์ไม่สำเร็จ</string>
+    <string name="agent_tool_lunar_convert_title">การแปลงปฏิทิน</string>
+    <string name="agent_tool_lunar_convert_summary">แปลงสองทิศทางระหว่างปฏิทินสุริยคติและจันทรคติ รองรับเดือนอธิกมาส</string>
+    <string name="agent_tool_lunar_convert_param_direction">ทิศทางการแปลง</string>
+    <string name="agent_tool_lunar_convert_param_year">ปี</string>
+    <string name="agent_tool_lunar_convert_param_month">เดือน (1–12)</string>
+    <string name="agent_tool_lunar_convert_param_day">วันที่ (1–31)</string>
+    <string name="agent_tool_lunar_convert_param_is_leap">เป็นเดือนอธิกมาสหรือไม่ (ใช้เฉพาะเมื่อแปลงจากจันทรคติเป็นสุริยคติ)</string>
+    <string name="agent_tool_lunar_convert_error">การแปลงล้มเหลว โปรดตรวจสอบว่าวันที่ถูกต้องหรือไม่</string>
+    <string name="time_slot_deity">เทพยดา</string>
+    <string name="chong_label">ปะทะ</string>
+    <string name="sha_label">อัปมงคล</string>
+    <string name="buddhist_year_value">พุทธศักราช %1$d</string>
+    <string name="daoist_year_value">ปีเต๋า %1$d</string>
+    <string name="gregorian_era_offset">ค.ศ. %1$d + %2$d</string>
+    <string name="and_more_items"> ฯลฯ %1$d รายการ</string>
+    <string name="jishen_direction">ทิศทางเทพมงคล</string>
+    <string name="xi_shen">เทพแห่งความยินดี</string>
+    <string name="cai_shen">เทพแห่งทรัพย์</string>
+    <string name="fu_shen">เทพแห่งพร</string>
+    <string name="calendar_elements">องค์ประกอบปฏิทิน</string>
+    <string name="chong_sha_zhishen">ปะทะอัปมงคลและเทพยดาประจำวัน</string>
+    <string name="pengzu_taboos">ข้อห้ามปังจู่</string>
+    <string name="taishen_nine_star">เทพทารกและดาวเก้า</string>
+    <string name="jishen_yiqu">เทพมงคลที่ควรเข้าใกล้</string>
+    <string name="xiongshen_yiji">เทพอัปมงคลที่ควรหลีกเลี่ยง</string>
+    <string name="year_month_format">%1$d年%2$d月</string>
+    <string name="year_value_format">%1$d年</string>
+    <string name="date_ymd_format">%1$d年%2$d月%3$d日</string>
+    <string name="month_day_format">%1$d月%2$d日</string>
+    <string name="full_solar_date_format">%1$d年%2$d月%3$d日 %4$s</string>
+    <string name="zodiac_chip">ปีนักษัตร%1$s</string>
+    <string name="constellation_chip">ราศี%1$s</string>
+    <string name="upcoming_festivals_title">เทศกาลและวันสำคัญ 30 วันข้างหน้า</string>
+    <string name="intl_festival_label">วันสำคัญสากล</string>
+    <string name="legal_holiday_label">วันหยุดราชการ</string>
+    <string name="days_until">อีก %1$d วัน</string>
+    <string name="lunar_label">ปฏิทินจันทรคติ</string>
+    <string name="current_dayun">ปัจจุบันอยู่ในช่วงดวงชะตา「%1$s」%2$s</string>
+    <string name="select_ji_items">เลือกสิ่งควรหลีกเลี่ยง</string>
+    <string name="select_yi_items">เลือกสิ่งมงคล</string>
+    <string name="searching">กำลังค้นหา…</string>
+    <string name="auspicious_days_count">วันมงคล 90 วันข้างหน้า (%1$d วัน)</string>
+    <string name="inauspicious_days_count">วันอัปมงคล 90 วันข้างหน้า (%1$d วัน)</string>
+    <string name="no_auspicious_days">ไม่พบวันมงคลที่ตรงกันใน 90 วันข้างหน้า</string>
+    <string name="no_inauspicious_days">ไม่พบวันอัปมงคลที่ตรงกันใน 90 วันข้างหน้า</string>
+    <string name="avoid_mode_title">สิ่งควรหลีกเลี่ยง</string>
+    <string name="lucky_mode_title">การเลือกวันมงคล</string>
+    <string name="avoid_mode_desc">เลือกสิ่งควรหลีกเลี่ยง เพื่อคัดกรองวันที่ควรเลี่ยงใน 90 วันข้างหน้า</string>
+    <string name="lucky_mode_desc">เลือกสิ่งมงคล เพื่อคัดกรองวันมงคลใน 90 วันข้างหน้า</string>
+    <string name="empty_guide_avoid">โปรดเลือกสิ่งควรหลีกเลี่ยง</string>
+    <string name="empty_guide_yi">โปรดเลือกสิ่งมงคลที่ต้องการค้นหา</string>
+    <string name="empty_guide_avoid_hint">แตะรายการด้านบนเพื่อดูวันอัปมงคลที่ตรงกัน</string>
+    <string name="empty_guide_yi_hint">แตะรายการด้านบนเพื่อดูวันมงคลที่ตรงกัน</string>
+    <string name="view_calendar">ดูปฏิทิน</string>
+    <string name="dayun_year_range">%1$d–%2$d</string>
+    <string name="dayun_current">ปัจจุบัน</string>
+</resources>

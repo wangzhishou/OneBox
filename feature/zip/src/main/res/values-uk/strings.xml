@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_create_title">Створити архів</string>
+    <string name="zip_add_files">Додати файли</string>
+    <string name="zip_empty_title">Файли ще не додано</string>
+    <string name="zip_empty_message">Натисніть у верхньому правому куті, щоб додати файли для архівування</string>
+    <string name="zip_added_files">Файли додано</string>
+    <string name="zip_save_archive">Зберегти як архів</string>
+    <string name="zip_saved_message">Архів збережено</string>
+    <string name="zip_remove_file">Видалити файл</string>
+    <string name="zip_browse_title">Архів</string>
+    <string name="zip_extract_all">Розпакувати всі файли</string>
+    <string name="zip_extract_file">Розпакувати цей файл</string>
+    <string name="zip_entry_details">Інформація про файл</string>
+    <string name="zip_open_failed">Не вдалося відкрити цей архів</string>
+    <string name="zip_only_zip_supported">Наразі підтримується лише перегляд ZIP-архівів</string>
+    <string name="zip_retry">Повторити</string>
+    <string name="zip_details_path">Шлях</string>
+    <string name="zip_details_size">Початковий розмір</string>
+    <string name="zip_details_compressed_size">Розмір після стиснення</string>
+    <string name="zip_details_modified">Час зміни</string>
+    <string name="zip_file_saved">Файл розпаковано</string>
+    <string name="zip_share">Поділитися</string>
+    <string name="zip_unknown_size">Невідомо</string>
+    <string name="zip_loading">Читання архіву…</string>
+    <string name="zip_empty_folder">Ця папка порожня</string>
+    <string name="zip_empty_archive">У цьому архіві немає файлів</string>
+    <string name="zip_more_actions">Більше дій</string>
+    <string name="zip_progress_percent">%1$d%%</string>
+    <string name="zip_encrypted_unsupported">Цей архів захищено паролем, розпакувати наразі неможливо</string>
+    <string name="zip_archive_closed">Архів закрито, відкрийте його знову</string>
+    <string name="zip_encrypted_open">Відкриття архівів із паролем наразі не підтримується</string>
+    <plurals name="zip_file_count">
+        <item quantity="other">%d файлів</item>
+    </plurals>
+    <plurals name="zip_added_summary">
+        <item quantity="other">Усього %1$d файлів · разом %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary">
+        <item quantity="other">%1$d файлів · %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary_compressed">
+        <item quantity="other">%1$d файлів · %2$s · стиснуто на %3$d%%</item>
+    </plurals>
+    <plurals name="zip_extract_success">
+        <item quantity="other">Розпаковано %d файлів</item>
+    </plurals>
+    <string name="zip_extract_destination_unavailable">Не розпаковано: система не дозволяє застосунку писати безпосередньо в корінь Download. Виберіть підкаталог усередині (або створіть новий).</string>
+</resources>

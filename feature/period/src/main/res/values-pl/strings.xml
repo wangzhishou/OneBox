@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_title">Zapis miesiączki</string>
+    <string name="period_stats_title">Statystyki cyklu</string>
+    <string name="period_detail_title">Szczegóły wpisu</string>
+    <string name="period_add_title">Nowy wpis</string>
+    <string name="period_edit_title">Edytuj wpis</string>
+    <string name="period_tab_records">Zapis</string>
+    <string name="period_tab_stats">Dane</string>
+    <string name="period_search">Szukaj</string>
+    <string name="period_search_hint">Szukaj notatek lub objawów</string>
+    <string name="period_add">Dodaj</string>
+    <string name="period_save">Zapisz</string>
+    <string name="period_cancel">Anuluj</string>
+    <string name="period_delete">Usuń</string>
+    <string name="period_loading">Ładowanie…</string>
+    <string name="period_saved">Zapisano</string>
+    <string name="period_record_added">Zapisano</string>
+    <string name="period_deleted">Wpis usunięty</string>
+    <string name="period_save_failed">Zapis nie powiódł się</string>
+    <string name="period_toast_recorded">Miesiączka zapisana</string>
+    <string name="period_empty_title">Brak wpisów</string>
+    <string name="period_empty_subtitle">Opisz AI swoją sytuację i wygeneruj wpis jednym kliknięciem</string>
+    <string name="period_ai_quick_record">Szybki zapis AI</string>
+    <string name="period_manual_record">Zapis ręczny</string>
+    <string name="period_empty_example">Np.: „Wczoraj dostałam miesiączkę, dość silny ból brzucha”</string>
+    <string name="period_ai_assist_title">Asystent zapisu miesiączki</string>
+    <string name="period_ai_assist_fill_in">Wczoraj dostałam miesiączkę, silny ból brzucha, zapisz to</string>
+    <string name="period_ai_assist_prompt">Jesteś asystentem zapisu miesiączki użytkownika. Gdy użytkownik opisuje stan miesiączki, intensywność krwawienia, objawy lub nastrój, zapisz to narzędziem add_period_record (data w formacie yyyy-MM-dd). Gdy pyta o długość cyklu, następną miesiączkę lub statystyki, odpowiedz narzędziem query_period_records. Do korekty wpisu użyj update_period_record, do usunięcia wpisu użyj delete_period_record. Po każdym zapisie krótko potwierdź.</string>
+    <string name="period_record_count">Wpisy: %1$d</string>
+    <string name="period_month_group_pattern">M月 yyyy</string>
+    <string name="period_short_date_pattern">d M月</string>
+    <string name="period_note_counter">%1$d/%2$d</string>
+    <string name="period_symptoms_multi_hint">（można wybrać wiele）</string>
+    <string name="period_cycle_day">Dzień %1$d cyklu</string>
+    <string name="period_cycle_day_unknown">Dzień — cyklu</string>
+    <string name="period_status_period">Podczas miesiączki</string>
+    <string name="period_status_ovulation">Owulacja</string>
+    <string name="period_status_normal">Normalny</string>
+    <string name="period_status_start">Początek</string>
+    <string name="period_status_mid">Podczas miesiączki</string>
+    <string name="period_status_end">Koniec</string>
+    <string name="period_calendar_prev">Poprzedni miesiąc</string>
+    <string name="period_calendar_next">Następny miesiąc</string>
+    <string name="period_field_date">Data</string>
+    <string name="period_field_status">Stan miesiączki</string>
+    <string name="period_field_flow">Intensywność krwawienia</string>
+    <string name="period_field_symptoms">Objawy</string>
+    <string name="period_field_mood">Nastrój</string>
+    <string name="period_field_note">Notatka</string>
+    <string name="period_note_hint">Wpisz notatkę (opcjonalnie)</string>
+    <string name="period_delete_record">Usuń wpis</string>
+    <string name="period_delete_confirm_title">Usunąć ten wpis?</string>
+    <string name="period_delete_confirm_message">Po usunięciu nie można go przywrócić.</string>
+    <string name="period_flow_none">Brak</string>
+    <string name="period_flow_light">Lekki</string>
+    <string name="period_flow_medium">Średni</string>
+    <string name="period_flow_heavy">Silny</string>
+    <string name="period_mood_very_happy">Bardzo szczęśliwy</string>
+    <string name="period_mood_happy">Szczęśliwy</string>
+    <string name="period_mood_normal">Neutralny</string>
+    <string name="period_mood_sad">Smutny</string>
+    <string name="period_mood_very_sad">Bardzo smutno</string>
+    <string name="period_symptom_abdominal_pain">Ból brzucha</string>
+    <string name="period_symptom_headache">Ból głowy</string>
+    <string name="period_symptom_back_pain">Ból pleców</string>
+    <string name="period_symptom_mood_swings">Wahania nastroju</string>
+    <string name="period_symptom_breast_tenderness">Ból piersi</string>
+    <string name="period_symptom_fatigue">Zmęczenie</string>
+    <string name="period_symptom_nausea">Nudności</string>
+    <string name="period_symptom_insomnia">Bezsenność</string>
+    <string name="period_symptom_appetite_change">Zmiany apetytu</string>
+    <string name="period_symptom_acne">Trądzik</string>
+    <string name="period_symptom_edema">Obrzęk</string>
+    <string name="period_stats_range_6m">Pół roku</string>
+    <string name="period_stats_range_day">Dzień</string>
+    <string name="period_stats_range_week">Tydzień</string>
+    <string name="period_stats_range_month">Miesiąc</string>
+    <string name="period_stats_avg_cycle">Średni cykl</string>
+    <string name="period_stats_avg_period">Średnia miesiączka</string>
+    <string name="period_stats_next">Następna prognoza</string>
+    <string name="period_stats_vs_prev">%1$+d dni od poprzedniego</string>
+    <string name="period_stats_vs_prev_na">—</string>
+    <string name="period_stats_trend_title">Trend długości cyklu</string>
+    <string name="period_stats_trend_empty">Wymagane co najmniej dwa rozpoczęte cykle</string>
+    <string name="period_stats_symptom_title">Rozkład objawów</string>
+    <string name="period_stats_symptom_empty">Brak danych o objawach</string>
+    <string name="period_stats_symptom_center">Łączna liczba objawów</string>
+    <string name="period_day_unit">dni</string>
+    <string name="period_month_unit">mies.</string>
+    <string name="period_next_label">Następna prognoza</string>
+    <string name="period_days_until">Za %1$d dni</string>
+    <string name="period_timeline_title">Oś czasu</string>
+    <string name="period_timeline_start">Początek miesiączki</string>
+    <string name="period_timeline_end">Przewidywany koniec miesiączki</string>
+    <string name="period_log_record_created">Dodaj wpis miesiączki</string>
+    <string name="period_log_record_updated">Zaktualizuj wpis miesiączki</string>
+    <string name="period_log_record_deleted">Usuń wpis miesiączki</string>
+    <string name="agent_tool_add_period_record_title">Dodaj wpis miesiączki</string>
+    <string name="agent_tool_add_period_record_summary">Zapisuj początek/koniec miesiączki, intensywność krwawienia, objawy i nastrój</string>
+    <string name="agent_tool_add_period_record_description">Zapisz wpis miesiączki: data (yyyy-MM-dd), opcjonalnie is_period_start / is_period_end, flow_intensity (NONE/LIGHT/MEDIUM/HEAVY), tablica objawów, mood (VERY_HAPPY/HAPPY/NORMAL/SAD/VERY_SAD) i notatka. Gdy użytkownik podaje fakty o miesiączce (okres, krwawienie, ból brzucha, intensywność), to jest prośba o zapis: wywołaj to narzędzie, nie zamieniaj tego na poradę medyczną. Jeśli zaczęło się wczoraj, date to wczorajsza data, a is_period_start=true; ból brzucha zapisz w symptoms.</string>
+    <string name="agent_tool_add_period_record_failed">Nie udało się dodać wpisu miesiączki: %1$s</string>
+    <string name="agent_tool_query_period_records_title">Zapytaj o wpisy miesiączki</string>
+    <string name="agent_tool_query_period_records_summary">Zapytaj o wpisy, statystyki cyklu i następną prognozę</string>
+    <string name="agent_tool_query_period_records_description">Zapytaj o ostatnie wpisy miesiączki oraz średnią długość cyklu, średnią długość miesiączki i przewidywaną datę następnej miesiączki. Opcjonalnie limit.</string>
+    <string name="agent_tool_query_period_records_empty">Brak wpisów miesiączki.</string>
+    <string name="agent_tool_query_period_records_failed">Nie udało się zapytać o wpisy miesiączki: %1$s</string>
+    <string name="agent_tool_update_period_record_title">Zaktualizuj wpis miesiączki</string>
+    <string name="agent_tool_update_period_record_summary">Zaktualizuj istniejący wpis miesiączki według record_id</string>
+    <string name="agent_tool_update_period_record_description">Zaktualizuj wpis miesiączki. Podaj record_id oraz pola do zmiany (date, is_period_start, is_period_end, flow_intensity, symptoms, mood, note).</string>
+    <string name="agent_tool_update_period_record_failed">Nie udało się zaktualizować wpisu miesiączki: %1$s</string>
+    <string name="agent_tool_delete_period_record_title">Usuń wpis miesiączki</string>
+    <string name="agent_tool_delete_period_record_summary">Usuń wpis miesiączki według record_id</string>
+    <string name="agent_tool_delete_period_record_description">Trwale usuń wpis miesiączki. Wymaga record_id i potwierdzenia użytkownika.</string>
+    <string name="agent_tool_delete_period_record_done">Usunięto wpis miesiączki %1$s</string>
+    <string name="agent_tool_delete_period_record_failed">Nie udało się usunąć wpisu miesiączki: %1$s</string>
+    <string name="agent_tool_period_param_date">Data wpisu, yyyy-MM-dd</string>
+    <string name="agent_tool_period_param_is_start">Czy ten dzień jest początkiem miesiączki</string>
+    <string name="agent_tool_period_param_is_end">Czy ten dzień jest końcem miesiączki</string>
+    <string name="agent_tool_period_param_flow">Intensywność krwawienia: NONE, LIGHT, MEDIUM lub HEAVY</string>
+    <string name="agent_tool_period_param_symptoms">Tablica objawów, np. ABDOMINAL_PAIN, HEADACHE, FATIGUE</string>
+    <string name="agent_tool_period_param_mood">Nastrój: VERY_HAPPY, HAPPY, NORMAL, SAD lub VERY_SAD</string>
+    <string name="agent_tool_period_param_note">Opcjonalna notatka</string>
+    <string name="agent_tool_period_param_record_id">Identyfikator rekordu miesiączki</string>
+    <string name="agent_tool_period_param_limit">Maksymalna liczba zwracanych rekordów (1-50)</string>
+    <string name="agent_tool_period_label_date">Data</string>
+    <string name="agent_tool_period_label_flow">Intensywność</string>
+    <string name="agent_tool_period_label_symptoms">Objawy</string>
+    <string name="agent_tool_period_open_link">Otwórz rekord miesiączki</string>
+    <string name="agent_tool_period_detail_link">Otwórz szczegóły rekordu</string>
+    <string name="agent_tool_period_no_next">Za mało danych</string>
+    <string name="agent_tool_period_unknown_error">Nieznany błąd</string>
+    <string-array name="agent_tool_add_period_record_keywords">
+        <item>period</item>
+        <item>menstruation</item>
+        <item>cycle</item>
+        <item>Miesiączka</item>
+        <item>Menstruacja</item>
+        <item>Okres</item>
+    </string-array>
+    <string-array name="agent_tool_add_period_record_examples">
+        <item>I started my period today with mild cramps</item>
+        <item>Zapisz, że dziś zaczęła mi się miesiączka, intensywność średnia</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_keywords">
+        <item>cycle</item>
+        <item>next period</item>
+        <item>Cykl</item>
+        <item>Prognoza</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_examples">
+        <item>When is my next period?</item>
+        <item>Czy mój cykl jest regularny?</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_keywords">
+        <item>update period</item>
+        <item>Edytuj rekord miesiączki</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_examples">
+        <item>Update yesterday\'s record to heavy flow</item>
+        <item>Zmień wczorajszy rekord na obfity</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_keywords">
+        <item>delete period</item>
+        <item>Usuń rekord miesiączki</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_examples">
+        <item>Delete the period record from yesterday</item>
+        <item>Usuń wczorajszy wpis o miesiączce</item>
+    </string-array>
+</resources>

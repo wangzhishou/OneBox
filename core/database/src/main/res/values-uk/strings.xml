@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_prompt_default_title">Системний запит чату за замовчуванням</string>
+    <string name="sys_prompt_default_desc">Правила системи чату за замовчуванням</string>
+    <string name="sys_prompt_agent_create_title">Системний запит створення Agent</string>
+    <string name="sys_prompt_agent_create_desc">Попередньо визначений системний запит для створення Agent</string>
+    <string name="sys_prompt_prompt_create_title">Системний запит створення Prompt</string>
+    <string name="sys_prompt_prompt_create_desc">Попередньо визначений системний запит для створення Prompt</string>
+    <string name="sys_prompt_bazi_title">Системний запит аналізу карти Бацзи</string>
+    <string name="sys_prompt_bazi_desc">Попередньо визначений системний запит для аналізу карти Бацзи</string>
+    <string name="sys_prompt_xiangqi_title">Системний запит ходів у китайських шахах</string>
+    <string name="sys_prompt_xiangqi_desc">Попередньо визначений системний запит для гри людини проти LLM у китайських шахах</string>
+    <string name="sys_prompt_iching_title">Системний запит тлумачення шести ліній Іцзін</string>
+    <string name="sys_prompt_iching_desc">Використовується для створення цільового тлумачення на основі запитуваної теми, гексаграми та рухомих ліній</string>
+    <string name="sys_prompt_mode_agent_title">Протокол виконання</string>
+    <string name="sys_prompt_mode_agent_desc">Системний запит, що спонукає помічника викликати інструменти та виконувати завдання</string>
+    <string name="sys_prompt_duel_title">Шаблон запиту AI-діалогу/взаємодії</string>
+    <string name="sys_prompt_duel_desc">Шаблони системних інструкцій, правил мовлення ролей і фраз для керування ходами, що використовуються в AI-діалозі/взаємодії</string>
+    <string name="sys_prompt_memory_global_title">Підказка профілю пам\'яті</string>
+    <string name="sys_prompt_memory_global_desc">Підказка розділу профілю користувача під час вставлення AI-пам\'яті</string>
+    <string name="sys_prompt_memory_recent_title">Підказка недавнього журналу пам\'яті</string>
+    <string name="sys_prompt_memory_recent_desc">Підказка розділу недавнього журналу під час вставлення AI-пам\'яті (включно з підказкою пошуку memory_get)</string>
+    <string name="sys_prompt_memory_recent_no_tool_title">Підказка недавнього журналу пам\'яті (без інструментів)</string>
+    <string name="sys_prompt_memory_recent_no_tool_desc">Знижена версія, що використовується, коли модель не підтримує виклик інструментів</string>
+    <string name="sys_prompt_skills_guidance_title">Підказка списку навичок</string>
+    <string name="sys_prompt_skills_guidance_desc">Підказка списку доступних навичок</string>
+    <string name="activity_log_habit_app_title">Відмітка звичок</string>
+    <string name="activity_log_habit_created">Нова звичка:%1$s</string>
+    <string name="activity_log_habit_check_in">Відмітка:%1$s</string>
+    <string name="marktodo_preset_category_title">Мої завдання</string>
+    <string name="marktodo_preset_task_title">Ласкаво просимо до списку завдань</string>
+    <string name="marktodo_preset_task_note">Натисніть на прапорець ліворуч, щоб виконати мене; натисніть на мене, щоб редагувати; довге натискання на картку теми дозволяє редагувати або видалити</string>
+    <string name="marktodo_preset_tag_work">Робота</string>
+    <string name="marktodo_preset_tag_study">Навчання</string>
+    <string name="marktodo_preset_tag_life">Життя</string>
+    <string name="marktodo_preset_tag_health">Здоров\'я</string>
+    <string name="marktodo_preset_tag_travel">Подорожі</string>
+    <string name="activity_log_teleprompter_app_title">Телесуфлер</string>
+    <string name="activity_log_bookkeeping_app_title">Облік витрат</string>
+    <string name="activity_log_poem_app_title">Китайська класична поезія</string>
+    <string name="activity_log_todo_app_title">Список справ</string>
+    <string name="activity_log_xiangqi_app_title">Китайські шахи</string>
+    <string name="activity_log_archive_app_title">Стиснення файлів</string>
+    <string name="activity_log_archive_created_title">Створити архів</string>
+    <string name="activity_log_archive_extracted_title">Розпакувати архів</string>
+    <string name="activity_log_archive_entry_extracted_title">Розпакувати файли</string>
+    <string name="activity_log_archive_entry_extracted_description">Розпаковано «%1$s» до «%2$s»</string>
+    <string name="activity_log_archive_unnamed">Архів</string>
+    <string name="activity_log_archive_unknown_folder">Вибрана папка</string>
+    <plurals name="activity_log_archive_created_description">
+        <item quantity="other">Збережено «%1$s», усього файлів: %2$d</item>
+    </plurals>
+    <plurals name="activity_log_archive_extracted_description">
+        <item quantity="other">Розпаковано файлів: %1$d до «%2$s»</item>
+    </plurals>
+</resources>

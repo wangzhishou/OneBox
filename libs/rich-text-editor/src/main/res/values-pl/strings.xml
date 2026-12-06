@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rich_text_bold">Pogrubienie</string>
+    <string name="rich_text_italic">Kursywa</string>
+    <string name="rich_text_underline">Podkreślenie</string>
+    <string name="rich_text_strikethrough">Przekreślenie</string>
+    <string name="rich_text_inline_code">Kod w linii</string>
+    <string name="rich_text_body">Tekst podstawowy</string>
+    <string name="rich_text_bullet_list">• Lista</string>
+    <string name="rich_text_clear_formatting">Wyczyść formatowanie</string>
+</resources>

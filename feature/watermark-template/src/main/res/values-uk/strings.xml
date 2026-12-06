@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watermark_template_leica_classic">Leica Classic</string>
+    <string name="watermark_template_apply">Застосунки</string>
+    <string name="watermark_kind_camera_params">Параметри камери</string>
+    <string name="watermark_kind_divider">Розділювач</string>
+</resources>

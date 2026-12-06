@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poem_page_title">บทกวีจีนโบราณ</string>
+    <string name="poem_latest">สร้างล่าสุด</string>
+    <string name="poem_generate">สร้างบทกวี</string>
+    <string name="poem_generate_random">สุ่มสร้าง</string>
+    <string name="poem_generating_pinyin">กำลังสร้างพินอิน…</string>
+    <string name="poem_ai_pinyin">พินอิน AI</string>
+    <string name="poem_pinyin_done">สร้างพินอินแล้ว</string>
+    <string name="poem_recite">อ่านบทกวี</string>
+    <string name="poem_recite_stop">หยุดอ่าน</string>
+    <string name="poem_search">ค้นหา</string>
+    <string name="poem_history">ประวัติ</string>
+    <string name="poem_ai_insight">ตีความด้วย AI</string>
+    <string name="poem_favorite">บันทึก</string>
+    <string name="poem_favorited">บันทึกแล้ว</string>
+    <string name="poem_retry">ลองใหม่</string>
+    <string name="poem_load_failed">โหลดไม่สำเร็จ โปรดลองใหม่ภายหลัง</string>
+    <string name="poem_generating_insight">กำลังสร้างคำอธิบาย…</string>
+    <string name="poem_generating_translation">กำลังสร้างคำแปล…</string>
+    <string name="poem_insight_title">ตีความบทกวี</string>
+    <string name="poem_translation_title">คำแปลสมัยใหม่</string>
+    <string name="poem_regenerate">สร้างใหม่</string>
+    <string name="poem_insight_empty_hint">แตะเพื่อสร้างคำอธิบายบทกวี ช่วยให้คุณเข้าใจความหมายเชิงลึกของบทกวี</string>
+    <string name="poem_translation_empty_hint">แตะเพื่อสร้างคำแปลสมัยใหม่ ช่วยให้คุณเข้าใจความหมายร่วมสมัยของบทกวี</string>
+    <string name="poem_generate_click">แตะเพื่อสร้าง</string>
+    <string name="poem_history_title">ประวัติการสร้าง</string>
+    <string name="poem_clear_history">ล้างประวัติ</string>
+    <string name="poem_clear_history_confirm">ยืนยันล้างประวัติหรือไม่? บทกวีที่บันทึกไว้จะยังคงอยู่</string>
+    <string name="poem_confirm">ยืนยัน</string>
+    <string name="poem_cancel">ยกเลิก</string>
+    <string name="poem_empty_title">ยังไม่เคยสร้างบทกวี</string>
+    <string name="poem_empty_subtitle">แตะปุ่มด้านล่างเพื่อเริ่ม</string>
+    <string name="poem_search_hint">ค้นหาบทกวี / กวี / คำค้น</string>
+    <string name="poem_filter_dynasty">ราชวงศ์</string>
+    <string name="poem_filter_type">รูปแบบ</string>
+    <string name="poem_filter_author">กวี</string>
+    <string name="poem_filter_all">ทั้งหมด</string>
+    <string name="poem_search_results">ผลการค้นหา</string>
+    <string name="poem_result_count">ทั้งหมด %1$d บท</string>
+    <string name="poem_search_empty">ไม่มีผลการค้นหา</string>
+    <string name="poem_history_empty">ไม่มีประวัติ</string>
+    <string name="poem_favorites_only">ดูเฉพาะที่บันทึกไว้</string>
+    <string name="poem_delete">ลบ</string>
+    <string name="agent_tool_search_poem_title">ค้นหาบทกวี</string>
+    <string name="agent_tool_search_poem_summary">ค้นหาบทกวีจีนโบราณตามคำค้น</string>
+    <string name="agent_tool_search_poem_description">ค้นหาบทกวีจีนโบราณตามคำค้น จับคู่ชื่อเรื่อง กวี และบทกวี คำค้น 3 ตัวอักษรขึ้นไปใช้การค้นหาแบบเต็มข้อความ คำค้นที่สั้นกว่า (เช่นชื่อกวีสองตัวอักษร) ใช้การกรองแบบประมาณ ส่งคืนรหัสบทกวี ชื่อเรื่อง กวี ราชวงศ์ และข้อความที่ตัดตอนมา ใช้ get_poem_detail ส่งรหัสหรือชื่อเรื่องเพื่อดูข้อความเต็ม</string>
+    <string name="agent_tool_search_poem_param_query">คำค้น: ส่วนหนึ่งของบทกวี ชื่อบทกวี หรือชื่อกวี</string>
+    <string name="agent_tool_search_poem_param_max_results">จำนวนผลลัพธ์สูงสุด 1-20 ค่าเริ่มต้น 10</string>
+    <string name="agent_tool_search_poem_query_required">query ต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_search_poem_empty">ไม่พบบทกวีที่เกี่ยวข้องกับ「%1$s」</string>
+    <string name="agent_tool_search_poem_failed">ค้นหาบทกวีล้มเหลว:%1$s</string>
+    <string-array name="agent_tool_search_poem_keywords">
+        <item>บทกวีโบราณ</item>
+        <item>บทกวี</item>
+        <item>บทกวี</item>
+        <item>กวี</item>
+        <item>poem</item>
+        <item>poetry</item>
+    </string-array>
+    <string-array name="agent_tool_search_poem_examples">
+        <item>ค้นหาบทกวีที่เขียนเกี่ยวกับพระจันทร์</item>
+        <item>หาบทกวีของหลี่ไป๋สักสองสามบท</item>
+        <item>Search poems about autumn</item>
+    </string-array>
+    <string name="agent_tool_get_poem_detail_title">รายละเอียดบทกวี</string>
+    <string name="agent_tool_get_poem_detail_summary">รับข้อความเต็มของบทกวี พร้อมคำแปลและคำอธิบายที่สร้างไว้แล้ว</string>
+    <string name="agent_tool_get_poem_detail_description">รับข้อความเต็มของบทกวีจีนโบราณหนึ่งบท หากเคยสร้างคำแปลสมัยใหม่ด้วย AI และคำอธิบายเชิงกวีไว้ก่อนแล้ว จะส่งกลับมาด้วย สามารถส่ง poem_id (id จากผลลัพธ์ search_poem) หรือชื่อบทกวี โดยชื่อบทกวีสามารถใช้ร่วมกับ author เพื่อแยกความกำกวม บทกวีที่ดึงมาจากออนไลน์จะถูกบันทึกลงฐานข้อมูลท้องถิ่น ลิงก์หน้ารายละเอียดจึงใช้งานได้</string>
+    <string name="agent_tool_get_poem_detail_param_poem_id">id บทกวี คือ id จากผลลัพธ์ search_poem</string>
+    <string name="agent_tool_get_poem_detail_param_title">ชื่อบทกวี ใช้เมื่อไม่ทราบ poem_id</string>
+    <string name="agent_tool_get_poem_detail_param_author">ชื่อกวี ไม่บังคับ ใช้ร่วมกับชื่อเพื่อแยกความกำกวม</string>
+    <string name="agent_tool_get_poem_detail_id_or_title_required">โปรดระบุ poem_id หรือ title</string>
+    <string name="agent_tool_get_poem_detail_not_found">ไม่พบบทกวี: %1$s</string>
+    <string name="agent_tool_get_poem_detail_failed">ไม่สามารถรับรายละเอียดบทกวี: %1$s</string>
+    <string-array name="agent_tool_get_poem_detail_keywords">
+        <item>รายละเอียดบทกวี</item>
+        <item>ข้อความเต็ม</item>
+        <item>คำแปล</item>
+        <item>คำอธิบาย</item>
+        <item>poem detail</item>
+    </string-array>
+    <string-array name="agent_tool_get_poem_detail_examples">
+        <item>ขอข้อความเต็มของ《静夜思》</item>
+        <item>รับบทกวีที่มี id 123</item>
+        <item>Show the full text of 静夜思</item>
+    </string-array>
+    <string name="agent_tool_query_poem_favorites_title">บทกวีที่ชื่นชอบ</string>
+    <string name="agent_tool_query_poem_favorites_summary">ดูบทกวีที่ชื่นชอบในเครื่อง</string>
+    <string name="agent_tool_query_poem_favorites_description">แสดงรายการบทกวีที่ผู้ใช้ชื่นชอบในเครื่อง รวมถึง id ชื่อกวี ราชวงศ์ และข้อความบางส่วน เป็นการค้นหาในเครื่องล้วน ไม่ต้องใช้อินเทอร์เน็ต</string>
+    <string name="agent_tool_query_poem_favorites_param_max_results">จำนวนรายการสูงสุดที่ส่งคืน 1-50 ค่าเริ่มต้น 20</string>
+    <string name="agent_tool_query_poem_favorites_empty">ยังไม่มีบทกวีที่ชื่นชอบ</string>
+    <string name="agent_tool_query_poem_favorites_failed">ไม่สามารถค้นหาบทกวีที่ชื่นชอบ: %1$s</string>
+    <string-array name="agent_tool_query_poem_favorites_keywords">
+        <item>ชื่นชอบ</item>
+        <item>บทกวีที่ชื่นชอบ</item>
+        <item>favorite poems</item>
+        <item>favorites</item>
+    </string-array>
+    <string-array name="agent_tool_query_poem_favorites_examples">
+        <item>ฉันชื่นชอบบทกวีอะไรบ้าง</item>
+        <item>List my favorite poems</item>
+    </string-array>
+    <string name="agent_tool_poem_open_detail_link">ดูบทกวี</string>
+    <string name="agent_tool_poem_open_search_link">เปิดการค้นหาบทกวี</string>
+    <string name="agent_tool_poem_open_home_link">เปิดกวีจีนโบราณ</string>
+    <string name="agent_tool_poem_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
+    <string name="poem_log_favorited">เพิ่ม《%1$s》ในรายการโปรด</string>
+    <string name="poem_log_unfavorited">ลบ《%1$s》ออกจากรายการโปรด</string>
+    <string name="poem_log_deleted">ลบ《%1$s》</string>
+    <string name="poem_make_card">สร้างการ์ดข้อความ</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_editor_placeholder">Введіть код тут…</string>
+    <string name="code_editor_toolbar_undo">Скасувати</string>
+    <string name="code_editor_toolbar_redo">Повторити</string>
+    <string name="code_editor_toolbar_find">Знайти</string>
+    <string name="code_editor_toolbar_copy">Копіювати</string>
+    <string name="code_editor_toolbar_paste">Вставити</string>
+    <string name="code_editor_toolbar_select_all">Вибрати все</string>
+    <string name="code_editor_toolbar_word_wrap">Новий рядок</string>
+    <string name="code_editor_cut">Вирізати</string>
+    <string name="code_editor_indent">Збільшити відступ</string>
+    <string name="code_editor_outdent">Зменшити відступ</string>
+    <string name="code_editor_symbols">Символи</string>
+    <string name="code_editor_comment">Коментар</string>
+    <string name="code_editor_duplicate_line">Копіювати поточний рядок</string>
+    <string name="code_editor_move_line_up">Перемістити рядок вгору</string>
+    <string name="code_editor_move_line_down">Перемістити рядок вниз</string>
+    <string name="code_editor_find_placeholder">Знайти у файлі</string>
+    <string name="code_editor_find_previous">Попередній збіг</string>
+    <string name="code_editor_find_next">Наступний збіг</string>
+    <string name="code_editor_find_close">Закрити пошук</string>
+    <string name="code_editor_find_empty">Немає збігів</string>
+    <string name="code_editor_find_position">%1$d/%2$d</string>
+    <string name="code_editor_draft_restored">Відновлено останній незбережений чернетку</string>
+    <string name="code_editor_format_json">Форматувати JSON</string>
+    <string name="code_editor_json_formatted">JSON відформатовано</string>
+    <string name="code_editor_json_invalid">Синтаксична помилка JSON у рядку %1$d, оригінал не змінено.</string>
+    <string name="code_editor_json_too_large">JSON завеликий або занадто вкладений для форматування.</string>
+    <string name="code_editor_expand_all">Розгорнути всі блоки коду</string>
+    <string name="code_editor_expand_line">Розгорнути блок коду в рядку %1$d</string>
+    <string name="code_editor_fold_line">Згорнути блок коду в рядку %1$d</string>
+</resources>

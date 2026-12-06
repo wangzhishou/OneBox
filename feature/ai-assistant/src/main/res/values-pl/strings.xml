@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">Centrum asystenta AI</string>
+    <string name="ai_assistant_tab_whisper">Opowieści AI</string>
+    <string name="ai_assistant_tab_settings">Ustawienia</string>
+    <string name="ai_assistant_robot_section_title">Asystent pływający</string>
+    <string name="ai_assistant_robot_section_desc">Kontroluj widoczność pływającego asystenta AI oraz gest potrząśnięcia do szybkiego wybudzania.</string>
+    <string name="ai_assistant_show_robot_title">Pokaż asystenta AI</string>
+    <string name="ai_assistant_show_robot_desc">Wyświetlaj interaktywną postać pływającego asystenta AI na stronie głównej i w często używanych ekranach.</string>
+    <string name="ai_assistant_shake_wake_title">Potrząśnij, aby pokazać asystenta AI</string>
+    <string name="ai_assistant_shake_wake_desc">Lekko potrząśnij telefonem, aby szybko wywołać asystenta rozmowy AI.</string>
+    <string name="ai_assistant_toggle_section_title">Preferencje rozmowy</string>
+    <string name="ai_assistant_toggle_section_desc">Kontroluj automatyczne zachowania i preferencje funkcji w doświadczeniu rozmowy AI.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Automatycznie generuj tytuły historii</string>
+    <string name="ai_assistant_title_summary_toggle_desc">Po zapisaniu pierwszej rundy pytań i odpowiedzi automatycznie generuj tytuł podsumowania AI dla sesji. Po wyłączeniu pozostanie tytuł domyślny lub tytuł z pierwszego zdania.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Domyślnie rozwijaj głębokie myślenie</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Kontroluj, czy treść głębokiego myślenia w odpowiedziach AI jest domyślnie rozwinięta.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Domyślnie rozwijaj podpowiedzi</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Kontroluj, czy treść podpowiedzi w czacie jest domyślnie rozwinięta.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Domyślnie rozwijaj karty narzędzi</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Kontroluj, czy karty zapisu wywołań narzędzi w odpowiedziach AI są domyślnie rozwinięte.</string>
+    <string name="ai_assistant_agent_section_title">Wykonywanie Agent</string>
+    <string name="ai_assistant_agent_section_desc">Kontroluj maksymalną liczbę kolejnych rund Agent w jednym automatycznym wykonaniu. Po osiągnięciu limitu nadal możesz kontynuować ręcznie na stronie czatu.</string>
+    <string name="ai_assistant_max_iterations_title">Maksymalna liczba kolejnych rund wykonania</string>
+    <string name="ai_assistant_max_iterations_desc">Ogranicz maksymalną liczbę rund automatycznego wykonania Agent; obecnie można ustawić zakres %1$d-%2$d rund.</string>
+    <string name="ai_assistant_max_iterations_decrement">Zmniejsz maksymalną liczbę kolejnych rund wykonania</string>
+    <string name="ai_assistant_max_iterations_increment">Zwiększ maksymalną liczbę kolejnych rund wykonania</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Inteligentna kompresja kontekstu</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Gdy kontekst Agent zbliża się do limitu modelu, wcześniejsze rozmowy są najpierw podsumowywane przez AI i zachowywane jako streszczenie, zamiast być bezpośrednio odrzucane. Po wyłączeniu wcześniejsze wiadomości będą bezpośrednio przycinane.</string>
+</resources>

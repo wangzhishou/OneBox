@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_2048_title">2048</string>
+    <string name="game_2048_current_score">คะแนนปัจจุบัน</string>
+    <string name="game_2048_best_score">คะแนนสูงสุด</string>
+    <string name="game_2048_new_game">เกมใหม่</string>
+    <string name="game_2048_game_over">เกมจบ</string>
+    <string name="game_2048_you_win">ยินดีด้วยที่ทำได้ 2048!</string>
+    <string name="game_2048_no_moves">ไม่มีบล็อกที่สามารถเคลื่อนย้ายได้แล้ว</string>
+    <string name="game_2048_reached_2048">คุณสามารถเล่นต่อเพื่อทำคะแนนให้สูงขึ้นได้</string>
+    <string name="game_2048_continue">เล่นต่อ</string>
+    <string name="game_2048_new_best_score">สถิติใหม่!</string>
+</resources>

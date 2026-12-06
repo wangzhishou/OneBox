@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_detect_text_tab">Wykrywanie tekstu</string>
+    <string name="ai_detect_image_tab">Wykrywanie obrazu</string>
+    <string name="ai_detect_text_hint">Wklej lub wpisz tekst do sprawdzenia…</string>
+    <string name="ai_detect_button">Rozpocznij wykrywanie</string>
+    <string name="ai_detect_detecting">Wykrywanie…</string>
+    <string name="ai_detect_upload_hint">Kliknij, aby przesłać lub wkleić obraz…</string>
+    <string name="ai_detect_upload_format">Obsługiwane JPG / PNG / WebP, wymiary większe niż 300×300, nie więcej niż 10MB</string>
+    <string name="ai_detect_change_image">Zmień obraz</string>
+    <string name="ai_detect_probability_label">Prawdopodobieństwo wygenerowania przez AI</string>
+    <string name="ai_detect_verdict_likely_ai">Prawdopodobnie wygenerowane przez AI</string>
+    <string name="ai_detect_verdict_maybe_ai">Możliwe wygenerowanie przez AI</string>
+    <string name="ai_detect_verdict_likely_human">Prawdopodobnie stworzone przez człowieka</string>
+    <string name="ai_detect_recheck">Wykryj ponownie</string>
+    <string name="ai_detect_view_detail">Zobacz szczegóły</string>
+    <string name="ai_detect_collapse_detail">Ukryj szczegóły</string>
+    <string name="ai_detect_segment_human">Człowiek</string>
+    <string name="ai_detect_segment_ai">AI</string>
+    <string name="ai_detect_segment_suspected">Podejrzenie AI</string>
+    <string name="ai_detect_labels_ratio_title">Udział etykiet</string>
+    <string name="ai_detect_image_confidence_detail">Pewność modelu, że obraz został wygenerowany przez AI, wynosi %1$d%%. Im wyższa wartość, tym większe prawdopodobieństwo wygenerowania przez AI.</string>
+    <string name="ai_detect_history">Historia wykrywania</string>
+    <string name="ai_detect_history_empty">Brak zapisów wykrywania</string>
+    <string name="ai_detect_clear_all">Wyczyść</string>
+    <string name="ai_detect_clear_confirm">Czy na pewno wyczyścić całą historię wykrywania?</string>
+    <string name="ai_detect_confirm">Potwierdź</string>
+    <string name="ai_detect_cancel">Anuluj</string>
+    <string name="ai_detect_delete">Usuń</string>
+    <string name="ai_detect_type_text">Tekst</string>
+    <string name="ai_detect_type_image">Obraz</string>
+    <string name="ai_detect_detail_title">Szczegóły wykrywania</string>
+    <string name="ai_detect_error_image_too_large">Rozmiar obrazu nie może przekraczać 10 MB</string>
+    <string name="ai_detect_error_image_too_small">Wymiary obrazu muszą być większe niż 300×300</string>
+    <string name="ai_detect_error_image_unreadable">Nie można odczytać tego obrazu</string>
+    <string name="ai_detect_error_network">Wykrywanie nie powiodło się, spróbuj ponownie później</string>
+    <string name="agent_tool_detect_ai_text_title">Wykrywanie tekstu AI</string>
+    <string name="agent_tool_detect_ai_text_summary">Sprawdza, czy tekst jest prawdopodobnie wygenerowany przez AI; zwraca udział prawdopodobnego AI, werdykt i etykiety segmentów</string>
+    <string name="agent_tool_detect_ai_text_param_text">Zwykły tekst do sprawdzenia</string>
+    <string name="agent_tool_detect_ai_text_error_args">Błąd parametru: text musi być niepustym ciągiem znaków</string>
+    <string name="agent_tool_detect_ai_image_title">Wykrywanie obrazów AI</string>
+    <string name="agent_tool_detect_ai_image_summary">Sprawdza, czy obraz jest prawdopodobnie wygenerowany przez AI; zwraca pewność generacji AI i werdykt</string>
+    <string name="agent_tool_detect_ai_image_param_image_uri">URI obrazu do sprawdzenia, obsługuje content:// i file://, dostępne z załączników rozmowy lub wyników narzędzia browse_files</string>
+    <string name="agent_tool_detect_ai_image_error_args">Błąd parametru: image_uri musi być niepustym ciągiem znaków</string>
+</resources>

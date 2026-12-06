@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teleprompter_title">Телесуфлер</string>
+    <string name="teleprompter_my_scripts">Мої тексти</string>
+    <string name="teleprompter_recent_scripts">Останні тексти</string>
+    <plurals name="teleprompter_scripts_total">
+        <item quantity="other">Усього текстів: %d</item>
+    </plurals>
+    <string name="teleprompter_empty">Текстів немає. Натисніть + у правому верхньому куті, щоб створити</string>
+    <string name="teleprompter_empty_title">Ще немає текстів</string>
+    <string name="teleprompter_empty_description">Ви можете створити текст вручну або розповісти AI про свої потреби, щоб він швидко згенерував його для вас</string>
+    <string name="teleprompter_empty_go_ai">AI допоможе написати</string>
+    <string name="teleprompter_ai_assist_title">Помічник телесуфлера</string>
+    <string name="teleprompter_ai_assist_prompt">Ви — помічник користувача з текстів для телесуфлера. Коли користувач описує сцену, тривалість або тему, використовуйте інструмент manage_teleprompter для створення або оновлення тексту. Пишіть розмовно, короткими реченнями, придатними для читання вголос, контролюйте кількість слів відповідно до зазначеної користувачем тривалості (китайською приблизно 4 символи на секунду). Після генерації коротко підтвердьте назву та кількість слів.</string>
+    <string name="teleprompter_ai_assist_fill_in">Напиши 30-секундну вступну промову та збережи її в телесуфлер</string>
+    <plurals name="teleprompter_word_count">
+        <item quantity="other">%d символів</item>
+    </plurals>
+    <string name="teleprompter_new_script">Новий текст</string>
+    <string name="teleprompter_edit_script">Редагувати текст</string>
+    <string name="teleprompter_title_hint">Назва тексту</string>
+    <string name="teleprompter_content_hint">Введіть текст для телесуфлера…</string>
+    <string name="teleprompter_reading_time_seconds">Прибл. %d с</string>
+    <string name="teleprompter_reading_time_minutes">Прибл. %1$d хв %2$d с</string>
+    <string name="teleprompter_reading_time_minutes_exact">Прибл. %d хв</string>
+    <string name="teleprompter_save">Зберегти</string>
+    <string name="teleprompter_play">Відтворити</string>
+    <string name="teleprompter_delete">Видалити</string>
+    <string name="teleprompter_delete_confirm">Видалити цей текст?</string>
+    <string name="teleprompter_confirm">Підтвердити</string>
+    <string name="teleprompter_cancel">Скасувати</string>
+    <string name="teleprompter_saved">Текст збережено</string>
+    <string name="teleprompter_deleted">Текст видалено</string>
+    <string name="teleprompter_title_required">Введіть назву тексту</string>
+    <string name="teleprompter_progress">Прогрес</string>
+    <string name="teleprompter_font_size">Розмір шрифту</string>
+    <string name="teleprompter_scroll_speed">Швидкість прокрутки</string>
+    <string name="teleprompter_mirror">Дзеркально</string>
+    <string name="teleprompter_reset">Скинути</string>
+    <string name="teleprompter_exit">Вихід</string>
+    <string name="teleprompter_pause">Пауза</string>
+    <string name="teleprompter_resume">Продовжити</string>
+    <string name="teleprompter_tap_to_control">Торкніться екрана, щоб показати панель керування</string>
+    <string name="teleprompter_more_actions">Більше дій</string>
+    <string name="agent_tool_manage_teleprompter_title">Керування текстами суфлера</string>
+    <string name="agent_tool_manage_teleprompter_summary">Пошук, створення, оновлення та видалення текстів суфлера з можливістю переходу до редагування чи відтворення</string>
+    <string name="agent_tool_manage_teleprompter_param_action">Дія: list — список усіх текстів; get — деталі тексту; create — створити текст; update — оновити текст; delete — видалити текст</string>
+    <string name="agent_tool_manage_teleprompter_param_script_id">ID тексту, обов\'язковий для get / update / delete, можна отримати з результатів list</string>
+    <string name="agent_tool_manage_teleprompter_param_title">Заголовок тексту, обов\'язковий для create, необов\'язковий для update (якщо не вказано, залишається попередній)</string>
+    <string name="agent_tool_manage_teleprompter_param_content">Основний вміст тексту, рекомендовано для create, необов\'язковий для update (якщо не вказано, залишається попередній)</string>
+    <string name="agent_tool_manage_teleprompter_created">Створено текст «%s»</string>
+    <string name="agent_tool_manage_teleprompter_updated">Оновлено текст «%s»</string>
+    <string name="agent_tool_manage_teleprompter_deleted">Текст видалено</string>
+    <string name="agent_tool_manage_teleprompter_not_found">Текст не знайдено: %s</string>
+    <string name="agent_tool_manage_teleprompter_missing_script_id">Відсутній обов\'язковий параметр script_id</string>
+    <string name="agent_tool_manage_teleprompter_missing_title">Відсутній обов\'язковий параметр title</string>
+    <string name="agent_tool_manage_teleprompter_unknown_action">Непідтримувана дія action, допустимі значення: list / get / create / update / delete</string>
+    <string name="agent_tool_manage_teleprompter_failed">Помилка операції з текстом суфлера: %s</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_list">Відкрити суфлер</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_list">Переглянути всі тексти суфлера</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_edit">Редагувати текст</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_edit">Відкрити сторінку редагування цього тексту</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_play">Відтворити текст</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_play">Негайно розпочати відтворення суфлера</string>
+    <string name="teleprompter_log_created_title">Новий текст суфлера: %1$s</string>
+    <string name="teleprompter_log_updated_title">Оновлення тексту суфлера: %1$s</string>
+    <string name="teleprompter_log_deleted_title">Видалення тексту суфлера: %1$s</string>
+    <string name="teleprompter_log_created_desc">Створено текст суфлера «%1$s» (%2$d слів)</string>
+    <string name="teleprompter_log_updated_desc">Оновлено текст суфлера «%1$s» (%2$d слів)</string>
+    <string name="teleprompter_log_deleted_desc">Видалено текст суфлера «%1$s»</string>
+    <plurals name="teleprompter_word_count_latin">
+        <item quantity="other">%d слів</item>
+    </plurals>
+</resources>

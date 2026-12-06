@@ -222,6 +222,10 @@ android {
                 "fil",       // 菲律宾语
                 "de",        // 德语
                 "ar",        // 阿拉伯语 (RTL)
+                "it",        // 意大利语
+                "pl",        // 波兰语
+                "uk",        // 乌克兰语
+                "th",        // 泰语
             )
         }
         // 海外后端域名 (Cloud Run), 从 keystore.properties 读取, 不入库
@@ -267,6 +271,10 @@ android {
                 "fil",       // 菲律宾语
                 "de",        // 德语
                 "ar",        // 阿拉伯语 (RTL)
+                "it",        // 意大利语
+                "pl",        // 波兰语
+                "uk",        // 乌克兰语
+                "th",        // 泰语
             )
         }
         // 硬编码海外生产域名(公开信息), 不依赖 keystore.properties

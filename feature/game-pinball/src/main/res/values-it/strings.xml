@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Pinball antistress</string>
+    <string name="pinball_best">Migliore</string>
+    <string name="pinball_lives">Vite</string>
+    <string name="pinball_bricks">Mattoni</string>
+    <string name="pinball_level">Livello</string>
+    <string name="pinball_level_lives">Livello %1$d · Vite %2$d</string>
+    <string name="pinball_bricks_remaining">%1$d rimasti</string>
+    <string name="pinball_combo">Combo ×%1$d</string>
+    <string name="pinball_split_active">Divisione · %1$d palle</string>
+    <string name="pinball_enlarge_active">Ingrandimento · %1$d s</string>
+    <string name="pinball_split_description">+3 blocco divisione · aggiunge 3 palle ogni volta</string>
+    <string name="pinball_enlarge_description">Blocco ingrandimento · palla più grande per 12 secondi</string>
+    <string name="pinball_armor_description">Mattone corazzato · colpisci 3 volte per romperlo</string>
+    <string name="pinball_aim_hint">Trascina in basso per muoverti · mira sopra · rilascia per lanciare</string>
+    <string name="pinball_pause">Pausa</string>
+    <string name="pinball_resume">Riprendi</string>
+    <string name="pinball_restart">Ricomincia</string>
+    <string name="pinball_launch">Lancia palla</string>
+    <string name="pinball_next_level">Livello successivo</string>
+    <string name="pinball_ready">Inizia a rilassarti</string>
+    <string name="pinball_ready_description">Trascina la racchetta per svuotare i mattoni; rompi i mattoni corazzati e attiva +3 divisione per scatenare una tempesta di palle.</string>
+    <string name="pinball_ball_ready">Palla pronta</string>
+    <string name="pinball_ball_ready_description">Trascina per mirare, rilascia per lanciare la prossima palla.</string>
+    <string name="pinball_paused">In pausa</string>
+    <string name="pinball_paused_description">Progresso congelato, continua quando sei pronto.</string>
+    <string name="pinball_select_level">Seleziona livello</string>
+    <string name="pinball_level_option">Livello %1$d</string>
+    <string name="pinball_game_over">Game over</string>
+    <string name="pinball_level_complete">Muro di mattoni svuotato</string>
+    <string name="pinball_level_complete_description">Il prossimo livello avrà meccanismi più complessi e palle più veloci.</string>
+    <string name="pinball_score_value">Punteggio: %1$d</string>
+    <string name="pinball_best_value">Migliore: %1$d</string>
+    <string name="pinball_back">Indietro</string>
+    <string name="pinball_back_to_scene">Rivedi</string>
+    <string name="pinball_show_result">Vedi risultati</string>
+    <string name="pinball_bomb_description">Blocco bomba · colpiscilo per far esplodere i mattoni circostanti</string>
+    <string name="pinball_clear_progress">Turno %1$d/%2$d · Totale completati %3$d · Tutti completati %4$d volte</string>
+    <string name="pinball_full_clear_reward_hint">Completa tutti i %1$d livelli per ottenere %2$d punti</string>
+    <string name="pinball_all_levels_complete">Tutti gli 8 livelli completati!</string>
+    <string name="pinball_all_levels_reward_description">Congratulazioni per aver completato tutti gli 8 livelli, sono stati assegnati %1$d punti come ricompensa.</string>
+    <string name="pinball_final_level_complete_description">Livello finale completato! Puoi iniziare una nuova sfida dal livello 1.</string>
+    <string name="pinball_play_again_round">Gioca un altro turno</string>
+</resources>

@@ -1,0 +1,2 @@
+• Image Studio completamente nuovo: livelli, pennelli, testo, forme, sticker, ritaglio e filtri in un unico editor
+• Correzioni di bug e miglioramenti delle prestazioni

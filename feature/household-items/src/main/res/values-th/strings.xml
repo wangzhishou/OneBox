@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="household_title">จัดการสิ่งของ</string>
+    <string name="household_tab_list">สิ่งของ</string>
+    <string name="household_tab_locations">ตำแหน่ง</string>
+    <string name="household_tab_stats">สถิติ</string>
+    <string name="household_empty_guide_title">ยังไม่มีสิ่งของ</string>
+    <string name="household_add_manually">สร้างใหม่</string>
+    <string name="household_add_with_ai">บันทึกด้วย AI</string>
+    <string name="household_ai_assist_title">ผู้ช่วยจัดการสิ่งของ</string>
+    <string name="household_ai_assist_fill_in">บันทึกยาแก้หวัดไว้ในกล่องยาห้องนอนใหญ่ หมดอายุมิถุนายน 2027</string>
+    <string name="household_ai_assist_prompt">คุณคือผู้ช่วยจัดการสิ่งของของผู้ใช้ เมื่อผู้ใช้บอกว่าสิ่งของอยู่ที่ไหน (และวันหมดอายุถ้ามี) ให้ใช้เครื่องมือ add_household_item ช่วยบันทึก เช่น \"บันทึกยาแก้หวัดไว้ในกล่องยาห้องนอนใหญ่ หมดอายุมิถุนายน 2027\" เมื่อผู้ใช้ถามว่าของอยู่ที่ไหนให้ใช้ find_household_item ค้นหา เมื่อผู้ใช้ต้องการย้ายของให้ใช้ move_household_item หลังทำทุกครั้งให้ยืนยันผลสั้นๆ</string>
+    <string name="household_search_hint">ค้นหาชื่อ หมวดหมู่ หรือหมายเหตุ</string>
+    <string name="household_expired_days">หมดอายุแล้ว %1$d วัน</string>
+    <string name="household_days_left">เหลืออีก %1$d วัน</string>
+    <string name="household_expires_today">หมดอายุวันนี้</string>
+    <string name="household_add_item">เพิ่มสิ่งของ</string>
+    <string name="household_manage_locations">จัดการตำแหน่ง</string>
+    <string name="household_empty_items">ยังไม่มีสิ่งของ แตะ + ที่มุมขวาล่างเพื่อเพิ่ม</string>
+    <string name="household_empty_search">ไม่พบสิ่งของที่ตรงกัน</string>
+    <string name="household_breadcrumb_home">ทั้งหมด</string>
+    <string name="household_view_list">มุมมองรายการ</string>
+    <string name="household_view_grid">มุมมองตาราง</string>
+    <string name="household_uncategorized">ไม่มีหมวดหมู่</string>
+    <string name="household_no_location">ยังไม่ได้ตั้งตำแหน่ง</string>
+    <string name="household_delete_item">ลบ</string>
+    <string name="household_edit_item">แก้ไข</string>
+    <string name="household_editor_add_title">เพิ่มสิ่งของ</string>
+    <string name="household_editor_edit_title">แก้ไขสิ่งของ</string>
+    <string name="household_editor_name_label">ชื่อ</string>
+    <string name="household_editor_name_hint">เช่น ยาแก้หวัด</string>
+    <string name="household_editor_category_label">หมวดหมู่</string>
+    <string name="household_category_medicine">ยา</string>
+    <string name="household_category_beauty">สกินแคร์และเครื่องสำอาง</string>
+    <string name="household_category_daily">ของใช้ประจำวัน</string>
+    <string name="household_category_food">อาหารและเครื่องดื่ม</string>
+    <string name="household_category_clothing">เสื้อผ้า</string>
+    <string name="household_category_digital">ดิจิทัล</string>
+    <string name="household_category_books">หนังสือ</string>
+    <string name="household_category_stationery">เครื่องเขียน</string>
+    <string name="household_category_home_goods">ของใช้ในบ้าน</string>
+    <string name="household_category_cleaning">ผลิตภัณฑ์ทำความสะอาด</string>
+    <string name="household_category_baby">ของใช้แม่และเด็ก</string>
+    <string name="household_category_sports">กีฬาและฟิตเนส</string>
+    <string name="household_category_pet">ของใช้สัตว์เลี้ยง</string>
+    <string name="household_category_tools">เครื่องมือ</string>
+    <string name="household_category_accessories">เครื่องประดับและอุปกรณ์เสริม</string>
+    <string name="household_category_other">อื่นๆ</string>
+    <string name="household_category_small_legacy">ของชิ้นเล็ก</string>
+    <string name="household_category_big_legacy">ของชิ้นใหญ่</string>
+    <string name="household_category_custom_hint">หมวดหมู่กำหนดเอง</string>
+    <string name="household_editor_location_label">ตำแหน่ง</string>
+    <string name="household_editor_location_none">ยังไม่ได้ตั้งตำแหน่ง</string>
+    <string name="household_editor_location_pick">เลือกตำแหน่ง</string>
+    <string name="household_editor_expire_label">วันหมดอายุ</string>
+    <string name="household_editor_expire_pick">เลือกวันที่</string>
+    <string name="household_editor_expire_clear">ล้าง</string>
+    <string name="household_editor_photo_label">รูปภาพ</string>
+    <string name="household_editor_photo_add">เพิ่มรูปภาพ</string>
+    <string name="household_editor_photo_remove">ลบรูปภาพ</string>
+    <string name="household_editor_note_label">หมายเหตุ (ไม่บังคับ)</string>
+    <string name="household_editor_note_hint">การใช้งาน ข้อมูลจำเพาะ ฯลฯ</string>
+    <string name="household_save">บันทึก</string>
+    <string name="household_cancel">ยกเลิก</string>
+    <string name="household_confirm">ตกลง</string>
+    <string name="household_item_added">เพิ่มรายการแล้ว</string>
+    <string name="household_location_added">เพิ่มตำแหน่งแล้ว</string>
+    <string name="household_saved">บันทึกแล้ว</string>
+    <string name="household_stats_total_items">จำนวนรายการทั้งหมด</string>
+    <string name="household_stats_location_count">จำนวนตำแหน่ง</string>
+    <string name="household_stats_expiring_soon">รายการใกล้หมดอายุ</string>
+    <string name="household_stats_unit_item">ชิ้น</string>
+    <string name="household_stats_unit_location">รายการ</string>
+    <string name="household_stats_added_this_month">เพิ่มเดือนนี้ +%1$d</string>
+    <string name="household_stats_category_share">สัดส่วนตามหมวดหมู่รายการ</string>
+    <string name="household_stats_location_distribution">การกระจายตามตำแหน่ง (ชิ้น)</string>
+    <string name="household_stats_activity">สรุปกิจกรรม</string>
+    <string name="household_stats_recent_added">เพิ่มล่าสุด</string>
+    <string name="household_stats_upcoming_expiry">ใกล้หมดอายุ</string>
+    <string name="household_stats_total_count">%1$d\nรวม</string>
+    <string name="household_stats_items_count">%1$d ชิ้น</string>
+    <string name="household_stats_other">อื่นๆ</string>
+    <string name="household_stats_empty">ยังไม่มีข้อมูล</string>
+    <string name="household_stats_expire_prefix">%1$s หมดอายุ(</string>
+    <string name="household_stats_expire_suffix">)</string>
+    <string name="household_locations_title">จัดการตำแหน่ง</string>
+    <string name="household_location_add_root">สร้างตำแหน่งใหม่</string>
+    <string name="household_location_add_child">เพิ่มตำแหน่งย่อย</string>
+    <string name="household_location_rename">เปลี่ยนชื่อ</string>
+    <string name="household_location_delete">ลบ</string>
+    <string name="household_location_name_hint">ชื่อตำแหน่ง</string>
+    <string name="household_location_pick_icon">เลือกไอคอน</string>
+    <string name="household_location_delete_blocked">ตำแหน่งนี้มีตำแหน่งย่อยหรือรายการอยู่ กรุณาลบออกก่อน</string>
+    <string name="household_locations_empty">ไม่มีตำแหน่ง</string>
+    <string name="household_location_expand">ขยาย</string>
+    <string name="household_location_collapse">ย่อ</string>
+    <string name="household_loc_home">บ้าน</string>
+    <string name="household_loc_living_room">ห้องนั่งเล่น</string>
+    <string name="household_loc_master_bedroom">ห้องนอนหลัก</string>
+    <string name="household_loc_second_bedroom">ห้องนอนรอง</string>
+    <string name="household_loc_kitchen">ห้องครัว</string>
+    <string name="household_loc_bathroom">ห้องน้ำ</string>
+    <string name="household_loc_study">ห้องทำงาน</string>
+    <string name="household_loc_balcony">ระเบียง</string>
+    <string name="household_loc_storage_room">ห้องเก็บของ</string>
+    <string name="household_loc_company">บริษัท</string>
+    <string name="household_loc_desk">โต๊ะทำงาน</string>
+    <string name="household_loc_meeting_room">ห้องประชุม</string>
+    <string name="household_loc_pantry">ห้องพักน้ำชา</string>
+    <string name="household_loc_locker">ตู้เก็บของ</string>
+    <string name="household_log_item_created">เพิ่มสิ่งของ: %1$s</string>
+    <string name="household_log_item_updated">อัปเดตสิ่งของ: %1$s</string>
+    <string name="household_log_item_deleted">ลบสิ่งของ: %1$s</string>
+    <string name="household_log_item_moved">ย้ายสิ่งของ: %1$s</string>
+    <string name="household_log_location_created">เพิ่มตำแหน่ง: %1$s</string>
+    <string name="household_log_location_renamed">เปลี่ยนชื่อตำแหน่ง: %1$s</string>
+    <string name="household_log_location_deleted">ลบตำแหน่ง: %1$s</string>
+    <string name="agent_tool_add_household_item_title">เพิ่มสิ่งของ</string>
+    <string name="agent_tool_add_household_item_summary">บันทึกสิ่งของและตำแหน่งที่เก็บ</string>
+    <string name="agent_tool_add_household_item_description">บันทึกสิ่งของ: ชื่อ เส้นทางตำแหน่งที่เก็บ หมวดหมู่ (ไม่บังคับ) วันหมดอายุ และหมายเหตุ ตำแหน่งที่มีชื่อเดียวกันอยู่แล้ว (รวมถึงในลำดับชั้นที่ซ้อนกัน) จะถูกนำมาใช้ซ้ำทันที จะสร้างใหม่ก็ต่อเมื่อยังไม่มี</string>
+    <string name="agent_tool_add_household_item_param_name">ชื่อสิ่งของ เช่น \"ยาแก้หวัด\"</string>
+    <string name="agent_tool_add_household_item_param_location_path">เส้นทางตำแหน่งที่เก็บ คั่นด้วย \"/\" หรือ \"&gt;\" เช่น \"บ้าน/ห้องนอนหลัก/กล่องยา\" ตำแหน่งที่มีชื่อเดียวกันจะถูกนำมาใช้ซ้ำทันที จะสร้างก็ต่อเมื่อยังไม่มี</string>
+    <string name="agent_tool_add_household_item_param_category">หมวดหมู่ ข้อความอิสระ เช่น ยา / ของชิ้นเล็ก / ของชิ้นใหญ่</string>
+    <string name="agent_tool_add_household_item_param_expire_date">วันหมดอายุ, yyyy-MM-dd, ไม่บังคับ</string>
+    <string name="agent_tool_add_household_item_param_note">หมายเหตุ, ไม่บังคับ</string>
+    <string name="agent_tool_add_household_item_failed">เพิ่มรายการไม่สำเร็จ: %1$s</string>
+    <string-array name="agent_tool_add_household_item_keywords">
+        <item>รายการ</item>
+        <item>จัดการรายการ</item>
+        <item>จัดเก็บ</item>
+        <item>บันทึกรายการ</item>
+    </string-array>
+    <string-array name="agent_tool_add_household_item_examples">
+        <item>ช่วยบันทึกยาแก้หวัดไว้ในกล่องยาห้องนอนใหญ่ ยาหมดอายุเดือนมิถุนายน 2027</item>
+        <item>บันทึกสายชาร์จสำรองไว้ในลิ้นชักห้องทำงาน</item>
+    </string-array>
+    <string name="agent_tool_find_household_item_title">ค้นหารายการ</string>
+    <string name="agent_tool_find_household_item_summary">ค้นหาว่ารายการอยู่ที่ไหนในบ้าน</string>
+    <string name="agent_tool_find_household_item_description">ค้นหารายการแบบคลุมเครือตามชื่อ หมวดหมู่ หรือหมายเหตุ คืนค่าเส้นทางตำแหน่งที่จัดเก็บแบบเต็ม สถานะวันหมดอายุ และหมายเหตุของแต่ละรายการที่ตรงกัน</string>
+    <string name="agent_tool_find_household_item_param_query">คำค้นหา ตรงกับชื่อ หมวดหมู่ และหมายเหตุ</string>
+    <string name="agent_tool_find_household_item_empty">ไม่พบรายการที่ตรงกัน</string>
+    <string name="agent_tool_find_household_item_failed">ค้นหารายการไม่สำเร็จ: %1$s</string>
+    <string-array name="agent_tool_find_household_item_keywords">
+        <item>รายการ</item>
+        <item>ค้นหา</item>
+        <item>อยู่ที่ไหน</item>
+        <item>ตำแหน่ง</item>
+    </string-array>
+    <string-array name="agent_tool_find_household_item_examples">
+        <item>ยาแก้หวัดอยู่ที่ไหน</item>
+        <item>สายชาร์จสำรองวางไว้ที่ไหน</item>
+    </string-array>
+    <string name="agent_tool_move_household_item_title">ย้ายรายการ</string>
+    <string name="agent_tool_move_household_item_summary">แก้ไขตำแหน่งที่จัดเก็บของรายการ</string>
+    <string name="agent_tool_move_household_item_description">ย้ายรายการไปยังเส้นทางตำแหน่งที่จัดเก็บใหม่ รายการจะจับคู่แบบคลุมเครือตามชื่อ หากเส้นทางตำแหน่งไม่มีอยู่จะสร้างขึ้นทีละระดับโดยอัตโนมัติ</string>
+    <string name="agent_tool_move_household_item_param_name">ชื่อรายการ จับคู่แบบคลุมเครือ</string>
+    <string name="agent_tool_move_household_item_param_location_path">เส้นทางตำแหน่งที่จัดเก็บใหม่ คั่นด้วย \"/\" หรือ \"&gt;\"</string>
+    <string name="agent_tool_move_household_item_not_found">ไม่พบรายการ: %1$s</string>
+    <string name="agent_tool_move_household_item_failed">ย้ายรายการไม่สำเร็จ: %1$s</string>
+    <string-array name="agent_tool_move_household_item_keywords">
+        <item>รายการ</item>
+        <item>ย้าย</item>
+        <item>ย้ายไปที่</item>
+    </string-array>
+    <string-array name="agent_tool_move_household_item_examples">
+        <item>ย้ายยาแก้หวัดไปที่ลิ้นชักห้องนั่งเล่น</item>
+    </string-array>
+    <string name="agent_tool_household_label_name">ชื่อ</string>
+    <string name="agent_tool_household_label_location">ตำแหน่ง</string>
+    <string name="agent_tool_household_label_category">หมวดหมู่</string>
+    <string name="agent_tool_household_label_expiry">วันหมดอายุ</string>
+    <string name="agent_tool_household_label_note">หมายเหตุ</string>
+    <string name="agent_tool_household_expiry_expired">หมดอายุแล้ว %1$d วัน</string>
+    <string name="agent_tool_household_expiry_days_left">เหลืออีก %1$d วัน</string>
+    <string name="agent_tool_household_expiry_today">หมดอายุวันนี้</string>
+    <string name="agent_tool_household_expiry_none">ไม่มีวันหมดอายุ</string>
+    <string name="agent_tool_household_open_link">เปิดการจัดการสิ่งของ</string>
+    <string name="agent_tool_household_edit_link">ดูสิ่งของ</string>
+    <string name="agent_tool_household_unknown_error">ข้อผิดพลาดที่ไม่รู้จัก</string>
+    <string name="household_item_actions">การดำเนินการกับสิ่งของ</string>
+</resources>

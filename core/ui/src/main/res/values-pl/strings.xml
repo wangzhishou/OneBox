@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="date_picker_title">Wybierz datę</string>
+    <string name="date_picker_confirm">Potwierdź</string>
+    <string name="date_picker_cancel">Anuluj</string>
+    <string name="date_picker_apply">Zastosuj</string>
+    <string name="date_picker_input_title">Wprowadź datę</string>
+    <string name="date_picker_input_hint">Wskazówka: po wprowadzeniu kliknij przycisk „Zastosuj”</string>
+    <string name="date_picker_edit">Edytuj</string>
+    <string name="date_picker_select_year_month">Wybierz rok i miesiąc</string>
+    <string name="date_picker_year_input">Rok</string>
+    <string name="date_picker_year_label">rok</string>
+    <string name="date_picker_month_label">miesiąc</string>
+    <string name="date_picker_day_label">dzień</string>
+    <string name="date_picker_current_year">W tym roku</string>
+    <string name="blessing_effect_merit_plus_one">Szczęście +1</string>
+    <string name="date_picker_month_format">%d miesiąc</string>
+    <string name="date_picker_previous_month">Poprzedni miesiąc</string>
+    <string name="date_picker_next_month">Następny miesiąc</string>
+    <string name="date_picker_year_format">%d rok</string>
+    <string name="date_picker_year_month_format">%1$d rok %2$d miesiąc</string>
+    <string name="date_picker_date_format">%1$d rok %2$d miesiąc %3$d dzień</string>
+    <string name="date_picker_weekday_sun">Nd</string>
+    <string name="date_picker_weekday_mon">Pn</string>
+    <string name="date_picker_weekday_tue">Wt</string>
+    <string name="date_picker_weekday_wed">Śr</string>
+    <string name="date_picker_weekday_thu">Cz</string>
+    <string name="date_picker_weekday_fri">Pt</string>
+    <string name="date_picker_weekday_sat">So</string>
+    <string name="time_range_picker_title">Wybierz zakres czasu</string>
+    <string name="time_picker_title">Wybierz czas</string>
+    <string name="time_range_picker_start_time">Czas rozpoczęcia</string>
+    <string name="time_range_picker_end_time">Czas zakończenia</string>
+    <string name="time_range_picker_hour">godz.</string>
+    <string name="time_range_picker_minute">min</string>
+    <string name="time_range_picker_hint">Wskazówka: wprowadź godziny 0-23 i minuty 0-59</string>
+    <string name="date_range_picker_title">Wybierz zakres dat</string>
+    <string name="date_range_start">Data rozpoczęcia</string>
+    <string name="date_range_end">Data zakończenia</string>
+    <string name="week_selector_week_title">%1$d.%2$d · tydzień %3$d</string>
+    <string name="icon_picker_icon_count">%1$d ikon</string>
+    <string name="icon_picker_title">Wybierz ikonę</string>
+    <string name="icon_picker_search_hint">Szukaj nazwy ikony…</string>
+    <string name="icon_picker_tab_app">Aplikacja</string>
+    <string name="icon_picker_tab_material">Ogólne</string>
+    <string name="icon_picker_tab_all">Wszystkie</string>
+    <string-array name="week_selector_weekdays_short">
+        <item>Pon</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Czw</item>
+        <item>Pt</item>
+        <item>Sob</item>
+        <item>Niedz</item>
+    </string-array>
+</resources>

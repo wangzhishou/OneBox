@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Scegli scenario di sovrapposizione</string>
+    <string name="stacking_start_subtitle">Scegli prima l\'effetto desiderato, poi seleziona una serie di foto in raffica per la composizione automatica</string>
+    <string name="stacking_start_pick_photos">Inizia selezionando le foto</string>
+    <string name="stacking_mode_remove_passersby">Rimozione pedoni a mano libera</string>
+    <string name="stacking_mode_remove_passersby_desc">Dopo l\'allineamento automatico calcola la mediana dello stack per eliminare pedoni e veicoli in movimento (consigliate 3+ foto)</string>
+    <string name="stacking_mode_denoise">Riduzione rumore e lunga esposizione</string>
+    <string name="stacking_mode_denoise_desc">Media multi-frame per ridurre il rumore notturno o simulare un flusso d\'acqua setoso</string>
+    <string name="stacking_mode_light_trails">Scie stellari e scie luminose</string>
+    <string name="stacking_mode_light_trails_desc">Mantieni il pixel più luminoso di ogni frame per comporre facilmente light painting, scie di veicoli e scie stellari</string>
+    <string name="stacking_mode_darken">Conserva le ombre</string>
+    <string name="stacking_mode_darken_desc">Mantieni il pixel più scuro di ogni frame</string>
+    <string name="stacking_mode_custom">Livelli personalizzati</string>
+    <string name="stacking_mode_custom_desc">Regola per frame opacità, modalità di fusione, posizione e scala</string>
+    <string name="stacking_tab_mode">Modalità</string>
+    <string name="stacking_tab_images">Immagini (%1$d)</string>
+    <string name="stacking_auto_align">Allineamento automatico a mano libera</string>
+    <string name="stacking_auto_align_sub">Usa i punti caratteristici di OpenCV per allineare e rimuovere lo spostamento da scatto a mano libera</string>
+    <string name="stacking_equal_opacity">Componi in ordine a peso uguale</string>
+    <string name="stacking_apply_blend_all">Applica la modalità di fusione a tutte</string>
+    <string name="stacking_hold_compare">Tieni premuto sullo schermo per confrontare con l\'originale</string>
+    <string name="stacking_badge_original">Originale</string>
+    <string name="stacking_need_more_images">Aggiungi almeno un\'altra foto per la composizione dello stack</string>
+    <string name="stacking_two_frame_hint">Con 2 immagini si esegue solo la media; aggiungi 3-5+ scatti in raffica per rimuovere i pedoni in modo pulito</string>
+    <string name="stacking_canvas_size">Dimensioni tela</string>
+    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_move_left">Sposta avanti</string>
+    <string name="stacking_move_right">Sposta indietro</string>
+    <string name="stacking_set_base">Imposta come frame di riferimento</string>
+</resources>

@@ -1,0 +1,3 @@
+• Traduzioni, regole plurali e formati data migliorati in tutta l'app
+• Corretto il testo troncato in Text Card, giochi da tavolo, Color Tools e nell'editor Markup
+• Localizzati il calcolatore di prestiti e le specifiche delle foto ID; migliorati il retry dei commenti e il testo di stato AI

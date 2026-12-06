@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pinball_title">Relaksująca piłka</string>
+    <string name="pinball_best">Najlepszy</string>
+    <string name="pinball_lives">Życia</string>
+    <string name="pinball_bricks">Cegły</string>
+    <string name="pinball_level">Poziom</string>
+    <string name="pinball_level_lives">Poziom %1$d · Życia %2$d</string>
+    <string name="pinball_bricks_remaining">Pozostało %1$d</string>
+    <string name="pinball_combo">Seria ×%1$d</string>
+    <string name="pinball_split_active">Podział · %1$d kul</string>
+    <string name="pinball_enlarge_active">Powiększenie · %1$d s</string>
+    <string name="pinball_split_description">+3 kolorowy blok · za każdym razem +3 kule</string>
+    <string name="pinball_enlarge_description">Blok powiększenia · kule większe przez 12 s</string>
+    <string name="pinball_armor_description">Pancerna cegła z zamkiem · potrzeba 3 trafień</string>
+    <string name="pinball_aim_hint">Przeciągnij dolną część, aby przesunąć · celuj palcem u góry · puść, aby wystrzelić</string>
+    <string name="pinball_pause">Pauza</string>
+    <string name="pinball_resume">Wznów</string>
+    <string name="pinball_restart">Od nowa</string>
+    <string name="pinball_launch">Wystrzel kulę</string>
+    <string name="pinball_next_level">Następny poziom</string>
+    <string name="pinball_ready">Zacznij relaks</string>
+    <string name="pinball_ready_description">Przeciągaj paletkę, aby czyścić cegły; przebij cegły z zamkiem i wywołaj +3 podział, by rozpętać burzę kul.</string>
+    <string name="pinball_ball_ready">Kula gotowa</string>
+    <string name="pinball_ball_ready_description">Przeciągnij, aby wycelować, i puść, aby wystrzelić kolejną kulę.</string>
+    <string name="pinball_paused">Wstrzymano</string>
+    <string name="pinball_paused_description">Postęp gry został zatrzymany. Wznów, gdy będziesz gotowy.</string>
+    <string name="pinball_select_level">Wybierz poziom</string>
+    <string name="pinball_level_option">Poziom %1$d</string>
+    <string name="pinball_game_over">Koniec gry</string>
+    <string name="pinball_level_complete">Ściana cegieł oczyszczona</string>
+    <string name="pinball_level_complete_description">Następny poziom przyniesie bardziej wymyślne mechanizmy i szybsze kule.</string>
+    <string name="pinball_score_value">Wynik: %1$d</string>
+    <string name="pinball_best_value">Najlepszy: %1$d</string>
+    <string name="pinball_back">Wstecz</string>
+    <string name="pinball_back_to_scene">Powtórka</string>
+    <string name="pinball_show_result">Zobacz wyniki</string>
+    <string name="pinball_bomb_description">Blok bomby · trafienie wysadza pobliskie klocki</string>
+    <string name="pinball_clear_progress">Ta runda %1$d/%2$d · Łącznie ukończono %3$d · Wszystkie %4$d razy</string>
+    <string name="pinball_full_clear_reward_hint">Ukończ wszystkie %1$d poziomów, aby otrzymać %2$d punktów</string>
+    <string name="pinball_all_levels_complete">Wszystkie 8 poziomów ukończone!</string>
+    <string name="pinball_all_levels_reward_description">Gratulacje, ukończono wszystkie 8 poziomów. Przyznano nagrodę %1$d punktów.</string>
+    <string name="pinball_final_level_complete_description">Ostatni poziom ukończony! Możesz rozpocząć nową rundę od poziomu 1.</string>
+    <string name="pinball_play_again_round">Zagraj ponownie</string>
+</resources>

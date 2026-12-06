@@ -1,0 +1,7 @@
+• Risolto: crash all'avvio quando l'Assistente è impostato come schermata iniziale
+• Novità: goniometro con sfondo fotocamera e misurazione a due punti con righello
+• Scacchi, Xiangqi e Gomoku offline ora utilizzano il motore sul dispositivo
+• AI: risolte le chiamate agli strumenti di Anthropic e aggiunta/modifica/eliminazione dei motori personalizzati
+• AI: i blocchi di ragionamento lunghi possono essere compressi, la cronologia chat si salva in modo più affidabile
+• Card in vetro, campi di input e sfondi diurni più nitidi
+• Correzioni di bug e miglioramenti delle prestazioni

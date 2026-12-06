@@ -1,0 +1,7 @@
+• Novità: Gomoku e Scacchi internazionali con avversari AI
+• Ricostruite le schermate di gioco e replay degli Scacchi cinesi
+• Novità: ricerca per parole chiave in tutti gli strumenti
+• La contabilità ora supporta la tua valuta locale
+• Centro notifiche ridisegnato con notifiche push
+• Novità: supporto per l'arabo e più motori di generazione immagini
+• Correzioni di bug e miglioramenti delle prestazioni

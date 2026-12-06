@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teleprompter_title">Teleprompter</string>
+    <string name="teleprompter_my_scripts">Moje skrypty</string>
+    <string name="teleprompter_recent_scripts">Ostatnie skrypty</string>
+    <plurals name="teleprompter_scripts_total">
+        <item quantity="other">Skrypty: %d</item>
+    </plurals>
+    <string name="teleprompter_empty">Brak skryptów. Dotknij + w prawym górnym rogu, aby utworzyć</string>
+    <string name="teleprompter_empty_title">Brak skryptów</string>
+    <string name="teleprompter_empty_description">Możesz utworzyć skrypt ręcznie lub opisać AI swoje potrzeby, aby szybko go wygenerowała</string>
+    <string name="teleprompter_empty_go_ai">AI napisze skrypt</string>
+    <string name="teleprompter_ai_assist_title">Asystent skryptów</string>
+    <string name="teleprompter_ai_assist_prompt">Jesteś asystentem skryptów do telepromptera. Gdy użytkownik opisze scenę, czas trwania lub temat, użyj narzędzia manage_teleprompter, aby utworzyć lub zaktualizować skrypt. Pisz potocznym językiem, krótkimi zdaniami, odpowiednimi do czytania na głos, i kontroluj liczbę znaków według wymaganego czasu (po chińsku ok. 4 znaki na sekundę). Po wygenerowaniu krótko potwierdź tytuł i liczbę znaków.</string>
+    <string name="teleprompter_ai_assist_fill_in">Napisz 30-sekundowe wstępne przemówienie i zapisz je w teleprompterze</string>
+    <plurals name="teleprompter_word_count">
+        <item quantity="other">%d znaków</item>
+    </plurals>
+    <string name="teleprompter_new_script">Nowy skrypt</string>
+    <string name="teleprompter_edit_script">Edytuj skrypt</string>
+    <string name="teleprompter_title_hint">Tytuł skryptu</string>
+    <string name="teleprompter_content_hint">Wpisz treść do telepromptera…</string>
+    <string name="teleprompter_reading_time_seconds">ok. %d s</string>
+    <string name="teleprompter_reading_time_minutes">ok. %1$d min %2$d s</string>
+    <string name="teleprompter_reading_time_minutes_exact">ok. %d min</string>
+    <string name="teleprompter_save">Zapisz</string>
+    <string name="teleprompter_play">Odtwórz</string>
+    <string name="teleprompter_delete">Usuń</string>
+    <string name="teleprompter_delete_confirm">Usunąć ten skrypt?</string>
+    <string name="teleprompter_confirm">Potwierdź</string>
+    <string name="teleprompter_cancel">Anuluj</string>
+    <string name="teleprompter_saved">Skrypt zapisany</string>
+    <string name="teleprompter_deleted">Skrypt usunięty</string>
+    <string name="teleprompter_title_required">Wpisz tytuł skryptu</string>
+    <string name="teleprompter_progress">Postęp</string>
+    <string name="teleprompter_font_size">Rozmiar czcionki</string>
+    <string name="teleprompter_scroll_speed">Prędkość przewijania</string>
+    <string name="teleprompter_mirror">Odbicie lustrzane</string>
+    <string name="teleprompter_reset">Resetuj</string>
+    <string name="teleprompter_exit">Wyjdź</string>
+    <string name="teleprompter_pause">Wstrzymaj</string>
+    <string name="teleprompter_resume">Wznów</string>
+    <string name="teleprompter_tap_to_control">Dotknij ekranu, aby wyświetlić panel sterowania</string>
+    <string name="teleprompter_more_actions">Więcej opcji</string>
+    <string name="agent_tool_manage_teleprompter_title">Zarządzanie scenariuszami promptera</string>
+    <string name="agent_tool_manage_teleprompter_summary">Wyszukuj, twórz, aktualizuj i usuwaj scenariusze promptera oraz przechodź bezpośrednio do edycji lub odtwarzania</string>
+    <string name="agent_tool_manage_teleprompter_param_action">Operacja do wykonania: list — wyświetl wszystkie scenariusze; get — odczytaj szczegóły scenariusza; create — utwórz scenariusz; update — zaktualizuj scenariusz; delete — usuń scenariusz</string>
+    <string name="agent_tool_manage_teleprompter_param_script_id">ID scenariusza, wymagane dla get / update / delete, można uzyskać z wyniku list</string>
+    <string name="agent_tool_manage_teleprompter_param_title">Tytuł scenariusza, wymagany przy create, opcjonalny przy update (jeśli nie podano, pozostaje dotychczasowy tytuł)</string>
+    <string name="agent_tool_manage_teleprompter_param_content">Treść scenariusza, zalecana przy create, opcjonalna przy update (jeśli nie podano, pozostaje dotychczasowa treść)</string>
+    <string name="agent_tool_manage_teleprompter_created">Utworzono scenariusz „%s”</string>
+    <string name="agent_tool_manage_teleprompter_updated">Zaktualizowano scenariusz „%s”</string>
+    <string name="agent_tool_manage_teleprompter_deleted">Scenariusz został usunięty</string>
+    <string name="agent_tool_manage_teleprompter_not_found">Nie znaleziono scenariusza: %s</string>
+    <string name="agent_tool_manage_teleprompter_missing_script_id">Brak wymaganego parametru script_id</string>
+    <string name="agent_tool_manage_teleprompter_missing_title">Brak wymaganego parametru title</string>
+    <string name="agent_tool_manage_teleprompter_unknown_action">Nieobsługiwana akcja, dozwolone wartości: list / get / create / update / delete</string>
+    <string name="agent_tool_manage_teleprompter_failed">Operacja na scenariuszu promptera nie powiodła się: %s</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_list">Otwórz prompter</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_list">Wyświetl wszystkie scenariusze promptera</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_edit">Edytuj scenariusz</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_edit">Otwórz stronę edycji tego scenariusza</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_play">Odtwórz scenariusz</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_play">Rozpocznij odtwarzanie promptera</string>
+    <string name="teleprompter_log_created_title">Nowy scenariusz promptera: %1$s</string>
+    <string name="teleprompter_log_updated_title">Aktualizacja scenariusza promptera: %1$s</string>
+    <string name="teleprompter_log_deleted_title">Usuń scenariusz promptera: %1$s</string>
+    <string name="teleprompter_log_created_desc">Utworzono scenariusz promptera „%1$s” (%2$d znaków)</string>
+    <string name="teleprompter_log_updated_desc">Zaktualizowano scenariusz promptera „%1$s” (%2$d znaków)</string>
+    <string name="teleprompter_log_deleted_desc">Usunięto scenariusz promptera „%1$s”</string>
+    <plurals name="teleprompter_word_count_latin">
+        <item quantity="other">%d słów</item>
+    </plurals>
+</resources>

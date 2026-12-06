@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">Виберіть спосіб з\'єднання</string>
+    <string name="stitch_start_subtitle">Спочатку виберіть сценарій з\'єднання, потім виберіть зображення для безпосереднього створення</string>
+    <string name="stitch_start_pick_photos">Почати вибір зображень</string>
+    <string name="stitch_preset_dedup">Автоматичне видалення дублікатів у довгих знімках</string>
+    <string name="stitch_preset_dedup_desc">Автоматично розпізнає області перекриття сусідніх знімків і обрізає повторювані рядки стану</string>
+    <string name="stitch_preset_vertical">Вертикальне довге зображення</string>
+    <string name="stitch_preset_vertical_desc">Безшовне з\'єднання кількох зображень зверху вниз</string>
+    <string name="stitch_preset_horizontal">Горизонтальне з\'єднання</string>
+    <string name="stitch_preset_horizontal_desc">З\'єднання поруч зліва направо, підходить для порівняння або широких зображень</string>
+    <string name="stitch_preset_grid">Колаж-сітка</string>
+    <string name="stitch_preset_grid_desc">Акуратне розміщення кількох фото за рядками та стовпцями</string>
+    <string name="stitch_tab_layout">Макет</string>
+    <string name="stitch_tab_style">Стиль</string>
+    <string name="stitch_tab_images">Зображення (%1$d)</string>
+    <string name="stitch_auto_dedup">Автоматичне видалення дублікатів у довгих знімках</string>
+    <string name="stitch_auto_dedup_sub">OpenCV автоматично зіставляє рядки перекриття та обрізає повторювані рядки стану</string>
+    <string name="stitch_dedup_banner">Виявлено послідовні знімки однакової ширини</string>
+    <string name="stitch_dedup_banner_action">Видалити дублікати одним дотиком</string>
+    <string name="stitch_seam_title">Стик %1$d, точне налаштування</string>
+    <string name="stitch_seam_reset">Скинути налаштування</string>
+    <string name="stitch_need_more_images">Додайте ще принаймні 1 зображення для завершення експорту з\'єднання</string>
+    <string name="stitch_export_scale">Масштаб виводу</string>
+</resources>

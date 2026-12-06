@@ -1,0 +1,6 @@
+• Edytor znaczników od nowa: edytuj tekst bezpośrednio na kanwie, czystsze panele
+• Szachy, Xiangqi i Gomoku: lepsze układy, ćwiczenie ustawień, podpowiedzi ruchów i eksport GIF z powtórki
+• Zakładki ujednolicone: ulubione przeglądarki i internetowe w jednym miejscu, z kategoriami i ikonami
+• Asystent AI: prostszy tryb jednego Agenta, karty szybkiego startu, historia nie odtwarza się już automatycznie
+• Świeży domyślny wygląd: jednolity motyw Material 3 (szkło teraz opcjonalne), ujednolicone kolory akcentu
+• Szybsze uruchamianie edytora; poprawki okien linków bezpośrednich i eksportu

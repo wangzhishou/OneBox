@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_title">Пісочний годинник часу</string>
+    <string name="lifetime_loading">Обчислюємо ваш час…</string>
+    <string name="lifetime_unit_years">років</string>
+    <string name="lifetime_unit_months">місяців</string>
+    <string name="lifetime_unit_days">днів</string>
+    <string name="lifetime_unit_hours">годин</string>
+    <string name="lifetime_unit_minutes">хвилин</string>
+    <string name="lifetime_unit_seconds">секунд</string>
+    <string name="lifetime_time_card_label">Прожите життя</string>
+    <string name="lifetime_remaining_time_label">Залишок життя</string>
+    <string name="lifetime_life_journey">Життєвий шлях</string>
+    <string name="lifetime_progress_label">Прогрес</string>
+    <string name="lifetime_remaining_estimate">Очікується ще %1$d років</string>
+    <string name="lifetime_milestone_section">Річниця</string>
+    <string name="lifetime_countdown_section">Зворотний відлік</string>
+    <string name="lifetime_frequency_section">Частота часу</string>
+    <string name="lifetime_add">Додати</string>
+    <string name="lifetime_add_event">Додати частоту часу</string>
+    <string name="lifetime_edit_event">Редагувати частоту часу</string>
+    <string name="lifetime_add_milestone">Додати річницю</string>
+    <string name="lifetime_edit_milestone">Редагувати річницю</string>
+    <string name="lifetime_event_name_label">Назва події</string>
+    <string name="lifetime_milestone_name_hint">Назва річниці</string>
+    <string name="lifetime_event_name_placeholder">Їжа</string>
+    <string name="lifetime_choose_icon">Вибрати іконку</string>
+    <string name="lifetime_frequency_label">Частота</string>
+    <string name="lifetime_unit_label">Одиниця</string>
+    <string name="lifetime_times_per_period">Кількість за цикл</string>
+    <string name="lifetime_add_to_timeline">Записати частоту часу</string>
+    <string name="lifetime_default_times_per_period">1</string>
+    <string name="lifetime_validation_event_name_required">Введіть назву події</string>
+    <string name="lifetime_validation_times_per_period_required">Введіть кількість більше 0</string>
+    <string name="lifetime_validation_milestone_name_required">Введіть назву річниці</string>
+    <string name="lifetime_validation_milestone_target_date_required">Виберіть цільову дату</string>
+    <string name="lifetime_select_birthday">Виберіть дату народження</string>
+    <string name="lifetime_confirm">Підтвердити</string>
+    <string name="lifetime_cancel">Скасувати</string>
+    <string name="lifetime_settings">Встановити початок</string>
+    <string name="lifetime_birth_date">Дата народження</string>
+    <string name="lifetime_target_age">Очікувана тривалість життя</string>
+    <string name="lifetime_target_age_description">Очікувана тривалість життя визначає діапазон візуалізації \"Піскового годинника часу\" і відображає ваше особисте бачення повноцінного життя.</string>
+    <string name="lifetime_tap_to_change">Натисніть, щоб змінити</string>
+    <string name="lifetime_update_settings">Увійти в Пісковий годинник часу</string>
+    <string name="lifetime_hide_progress">Приховати прогрес життя</string>
+    <string name="lifetime_welcome_title">Пісковий годинник часу</string>
+    <string name="lifetime_welcome_subtitle">Час ніколи не чекає, але ви можете його запам\'ятати.</string>
+    <string name="lifetime_welcome_start">Почати</string>
+    <string name="lifetime_demo_hint">Демонстраційні дані — натисніть, щоб встановити справжню дату народження</string>
+    <string name="lifetime_demo_action">Налаштувати</string>
+    <string name="lifetime_empty_events_title">Ще немає частот часу</string>
+    <string name="lifetime_empty_events_subtitle">Додайте те, що вас цікавить, наприклад їжа, читання, подорожі…</string>
+    <string name="lifetime_empty_milestones_title">Ще немає річниць</string>
+    <string name="lifetime_empty_milestones_subtitle">1000 днів після випуску, 30-й день народження… Записуйте свої важливі моменти</string>
+    <string name="lifetime_empty_countdown_title">Ще немає зворотних відліків</string>
+    <string name="lifetime_empty_countdown_subtitle">Система автоматично додала свята на наступні 3 місяці — додайте свої важливі дати</string>
+    <string name="lifetime_recommend_events_title">Рекомендуємо вам такі частоти часу</string>
+    <string name="lifetime_event_date">Дата події</string>
+    <string name="lifetime_select_date">Виберіть дату</string>
+    <string name="lifetime_event_picker_title">Виберіть частоту часу</string>
+    <string name="lifetime_event_picker_add">Додати</string>
+    <string name="lifetime_event_picker_recommended">Рекомендовано</string>
+    <string name="lifetime_event_picker_preset">Попередні події</string>
+    <string name="lifetime_event_picker_custom">Моя частота часу</string>
+    <string name="lifetime_event_added">Додано</string>
+    <string name="lifetime_event_saved">Частоту часу додано</string>
+    <string name="lifetime_event_updated">Частоту часу оновлено</string>
+    <string name="lifetime_event_deleted">Частоту часу видалено</string>
+    <string name="lifetime_frequency_one_time">Один раз</string>
+    <string name="lifetime_frequency_daily">Щодня</string>
+    <string name="lifetime_frequency_weekly">Щотижня</string>
+    <string name="lifetime_frequency_monthly">Щомісяця</string>
+    <string name="lifetime_frequency_yearly">Щороку</string>
+    <string name="lifetime_card_flip_hint">Натисніть, щоб перевернути</string>
+    <string name="lifetime_completed_label">Виконано</string>
+    <string name="lifetime_remaining_label">Очікує виконання</string>
+    <string name="lifetime_milestone_target_date">Цільова дата</string>
+    <string name="lifetime_milestone_target_days">Цільова кількість днів</string>
+    <string name="lifetime_milestone_start_date">Дата початку</string>
+    <string name="lifetime_milestone_note">Нотатка</string>
+    <string name="lifetime_action_frequency_events">Подія частоти</string>
+    <string name="lifetime_action_milestones">Річниця</string>
+    <string name="lifetime_action_countdown">Зворотний відлік</string>
+    <string name="lifetime_milestone_days_until">Залишилося %1$d дн.</string>
+    <string name="lifetime_milestone_days_today">Це сьогодні</string>
+    <string name="lifetime_milestone_days_past">Минуло %1$d дн.</string>
+    <string name="lifetime_delete_confirm_title">Підтвердити видалення</string>
+    <string name="lifetime_delete_confirm_message">Після видалення відновлення неможливе. Ви впевнені, що хочете видалити цю річницю?</string>
+    <string name="lifetime_delete">Видалити</string>
+    <string name="lifetime_note_placeholder">Запишіть, що ця річниця означає для вас…</string>
+    <string name="lifetime_milestone_name_placeholder">1000 днів після випуску</string>
+    <string name="lifetime_milestone_note_placeholder">Необов\'язково, запишіть значення цієї річниці…</string>
+    <string name="lifetime_note_edit">Редагувати нотатку</string>
+    <string name="lifetime_note_delete">Видалити нотатку</string>
+    <string name="lifetime_note_add">Додати нотатку</string>
+    <string name="lifetime_note_dialog_title">Нотатка</string>
+    <string name="lifetime_note_save">Зберегти</string>
+    <string name="lifetime_note_empty">Нотаток немає</string>
+    <string name="lifetime_insight_current_title">Натхнення дня</string>
+    <string name="lifetime_insight_refresh">Ще одна</string>
+    <string name="lifetime_insight_loading">ШІ думає…</string>
+    <string name="lifetime_insight_empty">Натхнення ще немає, натисніть «Ще одна», щоб згенерувати</string>
+    <string name="lifetime_insight_history_title">Історія натхнення</string>
+    <string name="lifetime_insight_history_empty">Історія порожня</string>
+    <string name="lifetime_add_countdown">Додати зворотний відлік</string>
+    <string name="lifetime_edit_countdown">Редагувати зворотний відлік</string>
+    <string name="lifetime_countdown_detail_title">Деталі зворотного відліку</string>
+    <string name="lifetime_countdown_name_label">Назва зворотного відліку</string>
+    <string name="lifetime_countdown_name_placeholder">Зарплата, премія, річниця…</string>
+    <string name="lifetime_countdown_target_date">Цільова дата</string>
+    <string name="lifetime_countdown_lunar_target">За місячним календарем (щороку автоматично)</string>
+    <string name="lifetime_countdown_lunar_target_help">Для днів народження за місячним календарем, традиційних свят тощо</string>
+    <string name="lifetime_countdown_note_placeholder">Необов\'язково, запишіть сенс цього відліку…</string>
+    <string name="lifetime_countdown_holiday_badge">Свято</string>
+    <string name="lifetime_countdown_holiday_hint">Цей зворотний відлік додано системою автоматично за місячним/сонячним календарем, він діє щороку. Можна видалити й додати вручну.</string>
+    <string name="lifetime_event_picker_delete">Видалити</string>
+    <string name="lifetime_date_ymd">%1$d р. %2$d м. %3$d д.</string>
+    <string name="lifetime_lunar_date">Місячний %1$s р. %2$s%3$s</string>
+    <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
+    <string name="lifetime_status_today">Сьогодні</string>
+    <string name="lifetime_unit_days_until">дн. потому</string>
+    <string name="lifetime_unit_days_past">дн. тому</string>
+    <string name="lifetime_unit_months_until">через місяців</string>
+    <string name="lifetime_unit_months_past">місяців тому</string>
+    <string name="lifetime_unit_years_until">Після Нового року</string>
+    <string name="lifetime_unit_years_past">років тому</string>
+    <string name="lifetime_status_tomorrow">Завтра</string>
+    <string name="lifetime_status_day_after_tomorrow">Післязавтра</string>
+    <string name="lifetime_status_days_until">Ще %1$d дн.</string>
+    <string name="lifetime_status_days_past">Минуло %1$d дн.</string>
+    <string name="lifetime_status_months_until">Ще %1$d міс.</string>
+    <string name="lifetime_status_months_past">Минуло %1$d міс.</string>
+    <string name="lifetime_status_years_until">Ще %1$d р.</string>
+    <string name="lifetime_status_years_past">Минуло %1$d р.</string>
+    <string name="lifetime_preset_name_spring_festival">Китайський Новий рік</string>
+    <string name="lifetime_preset_name_lantern_festival">Свято ліхтарів</string>
+    <string name="lifetime_preset_name_longtaitou">Пробудження дракона</string>
+    <string name="lifetime_preset_name_shangsi">Свято Шанси</string>
+    <string name="lifetime_preset_name_dragon_boat">Свято човнів-драконів</string>
+    <string name="lifetime_preset_name_qixi">Цісі</string>
+    <string name="lifetime_preset_name_zhongyuan">Свято привидів</string>
+    <string name="lifetime_preset_name_mid_autumn">Свято середини осені</string>
+    <string name="lifetime_preset_name_double_ninth">Свято подвійної дев\'ятки</string>
+    <string name="lifetime_preset_name_hanyi">Свято зимового одягу</string>
+    <string name="lifetime_preset_name_xiayuan">Свято Сяюань</string>
+    <string name="lifetime_preset_name_laba">Свято Лаба</string>
+    <string name="lifetime_preset_name_little_new_year">Сяонянь</string>
+    <string name="lifetime_preset_name_chinese_new_years_eve">Переддень Нового року</string>
+    <string name="lifetime_preset_name_new_years_day">Новий рік</string>
+    <string name="lifetime_preset_name_valentines">День Валентина</string>
+    <string name="lifetime_preset_name_womens_day">Міжнародний жіночий день</string>
+    <string name="lifetime_preset_name_arbor_day">День посадки дерев</string>
+    <string name="lifetime_preset_name_consumer_rights_day">День захисту прав споживачів</string>
+    <string name="lifetime_preset_name_april_fools">День сміху</string>
+    <string name="lifetime_preset_name_earth_day">День Землі</string>
+    <string name="lifetime_preset_name_labor_day">День праці</string>
+    <string name="lifetime_preset_name_youth_day">День молоді</string>
+    <string name="lifetime_preset_name_nurses_day">День медсестри</string>
+    <string name="lifetime_preset_name_childrens_day">День захисту дітей</string>
+    <string name="lifetime_preset_name_environment_day">День довкілля</string>
+    <string name="lifetime_preset_name_party_founding_day">День заснування партії</string>
+    <string name="lifetime_preset_name_army_day">День армії</string>
+    <string name="lifetime_preset_name_victory_day">Перемога у війні опору</string>
+    <string name="lifetime_preset_name_teachers_day">День вчителя</string>
+    <string name="lifetime_preset_name_national_day">Національний день</string>
+    <string name="lifetime_preset_name_singles_day">День холостяка</string>
+    <string name="lifetime_preset_name_national_memorial_day">День національної жалоби</string>
+    <string name="lifetime_preset_name_christmas_eve">Святвечір</string>
+    <string name="lifetime_preset_name_christmas">Різдво</string>
+    <string name="lifetime_preset_name_halloween">Геловін</string>
+    <string name="lifetime_preset_name_thanksgiving">День подяки</string>
+    <string name="lifetime_preset_name_black_friday">Чорна п\'ятниця</string>
+    <string name="lifetime_preset_name_mothers_day">День матері</string>
+    <string name="lifetime_preset_name_fathers_day">День батька</string>
+    <string name="lifetime_preset_name_new_years_eve">Новорічна ніч</string>
+    <string name="lifetime_preset_name_eating">Поїсти</string>
+    <string name="lifetime_preset_name_sleeping">Поспати</string>
+    <string name="lifetime_preset_name_journaling">Писати щоденник</string>
+    <string name="lifetime_preset_name_exercise">Спорт</string>
+    <string name="lifetime_preset_name_reading">Читати книгу</string>
+    <string name="lifetime_preset_name_movies">Дивитися фільм</string>
+    <string name="lifetime_preset_name_travel">Подорож</string>
+    <string name="lifetime_event_unit_times">разів</string>
+    <string name="lifetime_event_unit_meals">прийомів</string>
+    <string name="lifetime_event_unit_entries">сторінок</string>
+    <string name="lifetime_event_unit_books">книг</string>
+    <string name="lifetime_event_unit_movies">серій</string>
+    <string name="lifetime_event_unit_episodes">епізодів</string>
+    <string name="lifetime_event_unit_km">км</string>
+    <string name="lifetime_event_unit_meters">м</string>
+    <string name="lifetime_event_unit_steps">кроків</string>
+    <string name="lifetime_event_unit_minutes">хв</string>
+    <string name="lifetime_event_unit_hours">год</string>
+    <string name="lifetime_event_unit_items">шт</string>
+    <string name="lifetime_event_unit_cups">склянок</string>
+    <string name="lifetime_event_unit_bottles">пляшок</string>
+    <string name="lifetime_event_unit_packs">пачок</string>
+    <string name="lifetime_event_unit_boxes">коробок</string>
+    <string name="agent_tool_lifetime_unknown_error">Невідома помилка</string>
+    <string name="agent_tool_lifetime_open_link">Відкрити хронологію життя</string>
+    <string name="agent_tool_lifetime_invalid_date">Неправильний формат дати «%1$s». Використовуйте yyyy-MM-dd, наприклад 2026-12-31.</string>
+    <string name="agent_tool_lifetime_invalid_type">Недійсний тип «%1$s». Використовуйте countdown або milestone.</string>
+    <string name="agent_tool_lifetime_label_target_date">Цільова дата</string>
+    <string name="agent_tool_lifetime_label_note">Нотатка</string>
+    <string name="agent_tool_lifetime_section_countdown">Зворотний відлік</string>
+    <string name="agent_tool_lifetime_section_milestone">Віха життя</string>
+    <string name="agent_tool_lifetime_days_left">Залишилося %1$d дн.</string>
+    <string name="agent_tool_lifetime_days_ago">Минуло %1$d дн.</string>
+    <string name="agent_tool_lifetime_today">Сьогодні</string>
+    <string name="agent_tool_lifetime_reached">Досягнуто</string>
+    <string name="agent_tool_lifetime_date_unknown">Дата не визначена</string>
+    <string name="agent_tool_add_countdown_event_title">Новий зворотний відлік</string>
+    <string name="agent_tool_add_countdown_event_summary">Створити зворотний відлік із назвою та цільовою датою.</string>
+    <string name="agent_tool_add_countdown_event_description">Створити зворотний відлік у хронології життя. name і target_date обов\'язкові; цільова дата — одноразова григоріанська дата (yyyy-MM-dd), повторювані або місячні зворотні відліки не підтримуються. note необов\'язковий.</string>
+    <string name="agent_tool_add_countdown_event_param_name">Назва зворотного відліку, обов\'язково, наприклад «Іспит».</string>
+    <string name="agent_tool_add_countdown_event_param_target_date">Цільова дата, yyyy-MM-dd, наприклад 2026-12-31.</string>
+    <string name="agent_tool_add_countdown_event_param_note">Примітка до зворотного відліку, необов\'язково.</string>
+    <string name="agent_tool_add_countdown_event_name_required">Параметр name обов\'язковий і не може бути порожнім.</string>
+    <string name="agent_tool_add_countdown_event_failed">Не вдалося створити зворотний відлік: %1$s</string>
+    <string-array name="agent_tool_add_countdown_event_keywords">
+        <item>countdown</item>
+        <item>days matter</item>
+        <item>anniversary</item>
+        <item>Зворотний відлік</item>
+        <item>Таймер</item>
+        <item>Річниця</item>
+    </string-array>
+    <string-array name="agent_tool_add_countdown_event_examples">
+        <item>Add a countdown: New Year 2027-01-01</item>
+        <item>帮我建一个倒数日:高考 2027-06-07</item>
+        <item>添加倒数日 结婚纪念日 2026-10-01</item>
+    </string-array>
+    <string name="agent_tool_add_life_milestone_title">Створити життєву віху</string>
+    <string name="agent_tool_add_life_milestone_summary">Записати життєву віху з назвою та цільовою датою.</string>
+    <string name="agent_tool_add_life_milestone_description">Створити особисту віху (наприклад, цільову дату, річницю) у хронології життя. name і target_date (yyyy-MM-dd) обов\'язкові; note необов\'язковий.</string>
+    <string name="agent_tool_add_life_milestone_param_name">Назва віхи, обов\'язково, наприклад «Перший марафон».</string>
+    <string name="agent_tool_add_life_milestone_param_target_date">Цільова дата, yyyy-MM-dd, наприклад 2027-05-01.</string>
+    <string name="agent_tool_add_life_milestone_param_note">Примітка до віхи, необов\'язково.</string>
+    <string name="agent_tool_add_life_milestone_name_required">Параметр name обов\'язковий і не може бути порожнім.</string>
+    <string name="agent_tool_add_life_milestone_failed">Не вдалося створити життєву віху: %1$s</string>
+    <string-array name="agent_tool_add_life_milestone_keywords">
+        <item>milestone</item>
+        <item>goal</item>
+        <item>life event</item>
+        <item>Віха</item>
+        <item>Життєва подія</item>
+        <item>Ціль</item>
+    </string-array>
+    <string-array name="agent_tool_add_life_milestone_examples">
+        <item>Записати віху: перший марафон 2026-11-15</item>
+        <item>Записати віху: перший марафон 2026-11-15</item>
+        <item>Додати життєву віху: купівля житла 2027-05-01</item>
+    </string-array>
+    <string name="agent_tool_query_life_events_title">Запитати життєві події</string>
+    <string name="agent_tool_query_life_events_summary">Показати зворотні відліки та життєві віхи з кількістю днів, що залишилися.</string>
+    <string name="agent_tool_query_life_events_description">Запитати зворотні відліки та особисті віхи в життєвій шкалі часу. Фільтр type: countdown, milestone або all (за замовчуванням). limit обмежує кількість записів кожного типу (за замовчуванням 20, максимум 50). Кожен запис містить id (можна передати в delete_lifetime_entry), назву, цільову дату та кількість днів, що залишилися.</string>
+    <string name="agent_tool_query_life_events_param_type">Фільтр типу запису: countdown, milestone або all (за замовчуванням).</string>
+    <string name="agent_tool_query_life_events_param_limit">Максимум записів кожного типу, 1-50, за замовчуванням 20.</string>
+    <string name="agent_tool_query_life_events_empty">Записів немає</string>
+    <string name="agent_tool_query_life_events_failed">Не вдалося запитати життєві події: %1$s</string>
+    <string-array name="agent_tool_query_life_events_keywords">
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>query</item>
+        <item>Зворотний відлік</item>
+        <item>Віха</item>
+        <item>Скільки днів залишилося</item>
+    </string-array>
+    <string-array name="agent_tool_query_life_events_examples">
+        <item>Які зворотні відліки я маю?</item>
+        <item>Які зворотні відліки я маю?</item>
+        <item>Показати всі життєві віхи</item>
+        <item>Скільки днів до наступного зворотного відліку</item>
+    </string-array>
+    <string name="agent_tool_delete_lifetime_entry_title">Видалити життєву подію</string>
+    <string name="agent_tool_delete_lifetime_entry_summary">Видалити зворотний відлік або життєву віху за id.</string>
+    <string name="agent_tool_delete_lifetime_entry_description">Видалити зворотний відлік або особисту віху з життєвої шкали часу. type (countdown або milestone) та id обов\'язкові; id береться з результатів query_life_events. Видалення незворотне.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_type">Тип запису: countdown або milestone.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_id">id запису з результатів query_life_events.</string>
+    <string name="agent_tool_delete_lifetime_entry_id_required">Параметр id обов\'язковий і має бути числом.</string>
+    <string name="agent_tool_delete_lifetime_entry_not_found">Запис із id %1$d не знайдено.</string>
+    <string name="agent_tool_delete_lifetime_entry_deleted">Видалено «%1$s».</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_title">Видалити життєву подію</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_presentation">Видалити зворотний відлік або життєву віху; після видалення відновлення неможливе.</string>
+    <string name="agent_tool_delete_lifetime_entry_failed">Не вдалося видалити подію життя: %1$s</string>
+    <string-array name="agent_tool_delete_lifetime_entry_keywords">
+        <item>delete</item>
+        <item>remove</item>
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>Видалити</item>
+        <item>Зворотний відлік</item>
+        <item>Віха</item>
+    </string-array>
+    <string-array name="agent_tool_delete_lifetime_entry_examples">
+        <item>Delete the countdown with id 3</item>
+        <item>Видалити зворотний відлік з id 3</item>
+        <item>Видалити віху 5</item>
+    </string-array>
+</resources>

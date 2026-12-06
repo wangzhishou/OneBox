@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_palette_deeplink_label">เปิดเครื่องมือสี</string>
+    <string name="agent_tool_palette_deeplink_guidance">เปิดเครื่องมือสี ดู แก้ไข และใช้จานสีที่บันทึกไว้</string>
+    <string name="agent_tool_palette_deeplink_open_group">เปิดจานสี: %1$s</string>
+    <string name="agent_tool_palette_list_title">แสดงรายการจานสี</string>
+    <string name="agent_tool_palette_list_summary">แสดงรายการจานสีที่ผู้ใช้บันทึกไว้พร้อมค่สี</string>
+    <string name="agent_tool_palette_list_param_include_colors">จะส่งคืนค่าสีของแต่ละกลุ่มหรือไม่ ค่าเริ่มต้น true</string>
+    <string name="agent_tool_palette_list_empty">ผู้ใช้ยังไม่ได้บันทึกจานสี</string>
+    <string name="agent_tool_palette_generate_title">สร้างชุดสี</string>
+    <string name="agent_tool_palette_generate_summary">สร้างชุดสีที่กลมกลืนจากสีตั้งต้น โดยไม่บันทึก</string>
+    <string name="agent_tool_palette_generate_param_seed">สีตั้งต้น รูปแบบเลขฐานสิบหก เช่น #4F5B92</string>
+    <string name="agent_tool_palette_generate_param_harmony">กฎการจับคู่สี: complementary, analogous, analogous_complementary, triadic, split_complementary, tetradic, square</string>
+    <string name="agent_tool_palette_generate_param_count">จำนวนสีที่ส่งคืน 2-16 ค่าเริ่มต้น 5</string>
+    <string name="agent_tool_palette_generate_invalid_seed">แยกวิเคราะห์สีตั้งต้นไม่สำเร็จ ต้องเป็นเลขฐานสิบหกเช่น #4F5B92</string>
+    <string name="agent_tool_palette_generate_invalid_harmony">ไม่มีกฎการจับคู่สีนี้ โปรดใช้ค่าที่ระบุไว้</string>
+    <string name="agent_tool_palette_save_title">บันทึกจานสี</string>
+    <string name="agent_tool_palette_save_summary">สร้างจานสีใหม่ หรืออัปเดตจานสีที่มีอยู่ตามชื่อ (เขียนทับหรือเพิ่มสี)</string>
+    <string name="agent_tool_palette_save_param_name">ชื่อจานสี จานสีชื่อเดียวกันจะถูกอัปเดต</string>
+    <string name="agent_tool_palette_save_param_colors">อาร์เรย์สีเลขฐานสิบหก เช่น [\"#4F5B92\", \"#E3E7F3\"]</string>
+    <string name="agent_tool_palette_save_param_mode">replace (ค่าเริ่มต้น) เขียนทับสีเดิม, append รวมเข้ากับจานสีเดิมและแสดงไว้ด้านบน</string>
+    <string name="agent_tool_palette_save_missing_name">ต้องระบุชื่อจานสี</string>
+    <string name="agent_tool_palette_save_missing_colors">ไม่มีสีเลขฐานสิบหกที่ถูกต้องในคำขอ</string>
+    <string name="agent_tool_palette_save_too_many">ถึงขีดจำกัดจำนวนจานสี หรือจำนวนสีเกินขีดจำกัด</string>
+    <string name="agent_tool_palette_delete_title">ลบจานสี</string>
+    <string name="agent_tool_palette_delete_summary">ลบจานสีที่บันทึกไว้ตามชื่อหรือ id</string>
+    <string name="agent_tool_palette_delete_param_name">ชื่อจานสี (เลือกอย่างใดอย่างหนึ่งกับ id)</string>
+    <string name="agent_tool_palette_delete_param_id">id จานสี (เลือกอย่างใดอย่างหนึ่งกับ name)</string>
+    <string name="agent_tool_palette_delete_missing_target">ต้องระบุชื่อจานสีหรือ id</string>
+    <string name="agent_tool_palette_delete_not_found">ไม่พบจานสีที่ตรงกัน</string>
+    <string name="agent_tool_palette_delete_ok">ลบจานสีแล้ว</string>
+    <string name="agent_tool_palette_unknown_action">การดำเนินการไม่รู้จัก</string>
+    <string name="agent_tool_palette_failed">การดำเนินการพาเลตต์ล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_palette_keywords">
+        <item>palette</item>
+        <item>color</item>
+        <item>colour scheme</item>
+        <item>hex</item>
+        <item>ชุดสี</item>
+        <item>พาเลตต์</item>
+        <item>การจับคู่สี</item>
+    </string-array>
+    <string-array name="agent_tool_palette_examples">
+        <item>ช่วยสร้างพาเลตต์โทนสีมอร์แรนดีและบันทึกให้หน่อย</item>
+        <item>สร้างชุดสีแบบสามเหลี่ยมจาก #4F5B92</item>
+        <item>บันทึกสีแบรนด์ที่ฉันใช้บ่อยเป็นพาเลตต์</item>
+        <item>แสดงรายการพาเลตต์ที่ฉันบันทึกไว้</item>
+        <item>ลบพาเลตต์ \"春季视觉\" นี้</item>
+    </string-array>
+    <string name="activity_log_palette_created">สร้างพาเลตต์ใหม่: %1$s</string>
+    <string name="activity_log_palette_updated">อัปเดตพาเลตต์: %1$s</string>
+    <string name="activity_log_palette_deleted">ลบพาเลตต์: %1$s</string>
+    <string name="color_tools_extract_from_image">แยกพาเลตต์จากรูปภาพ</string>
+    <string name="color_tools_wcag_contrast">ความต่างสีตาม WCAG</string>
+    <string name="color_tools_on_white">พื้นหลังสีขาว</string>
+    <string name="color_tools_on_black">พื้นหลังสีดำ</string>
+    <string name="color_tools_histogram_rgb">ฮิสโตแกรม RGB</string>
+    <string name="color_tools_histogram_brightness">ฮิสโตแกรมความสว่าง</string>
+    <string name="color_tools_histogram_camera">ฮิสโตแกรมกล้อง</string>
+    <string name="palette_name_exists">มีพาเลตต์ชื่อเดียวกันอยู่แล้ว</string>
+</resources>

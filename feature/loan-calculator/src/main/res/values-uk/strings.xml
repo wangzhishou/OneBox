@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_calc_title">Кредитний калькулятор</string>
+    <string name="loan_calc_amount_label">Сума кредиту</string>
+    <string name="loan_calc_amount_hint">Введіть суму</string>
+    <string name="loan_calc_term_label">Кількість періодів</string>
+    <string name="loan_calc_term_hint">Вибрати</string>
+    <string name="loan_calc_rate_label">Річна ставка (%)</string>
+    <string name="loan_calc_rate_hint">Введіть річну ставку</string>
+    <string name="loan_calc_monthly_rate_label">Місячна ставка (%)</string>
+    <string name="loan_calc_monthly_rate_hint">Введіть місячну ставку</string>
+    <string name="loan_calc_method_label">Спосіб погашення</string>
+    <string name="loan_calc_method_hint">Вибрати</string>
+    <string name="loan_calc_start">Почати розрахунок</string>
+    <string name="loan_calc_cancel">Скасувати</string>
+    <string name="loan_method_equal_installment">Рівні частини</string>
+    <string name="loan_method_equal_installment_desc">Щомісячний платіж, основний борг і відсотки однакові щомісяця</string>
+    <string name="loan_method_equal_payment">Ануїтет</string>
+    <string name="loan_method_equal_payment_desc">Щомісячний платіж однаковий, основний борг зростає, відсотки зменшуються щомісяця</string>
+    <string name="loan_method_equal_principal">Диференційований</string>
+    <string name="loan_method_equal_principal_desc">Щомісячний платіж зменшується, основний борг однаковий, відсотки зменшуються щомісяця</string>
+    <string name="loan_method_interest_first">Відсотки спочатку</string>
+    <string name="loan_method_interest_first_desc">Щомісяця фіксовані відсотки, основний борг — у кінці строку</string>
+    <string name="loan_result_monthly_payment">Щомісячний платіж</string>
+    <string name="loan_result_total_interest">Загальні відсотки</string>
+    <string name="loan_result_total_repayment">Загальна сума погашення</string>
+    <string name="loan_result_schedule_title">Графік погашення</string>
+    <string name="loan_result_month">Період</string>
+    <string name="loan_result_monthly_col">Платіж за місяць</string>
+    <string name="loan_result_principal_col">Основний борг</string>
+    <string name="loan_result_interest_col">Відсотки</string>
+    <string name="loan_result_remaining_col">Залишок боргу</string>
+    <string name="loan_input_error_amount">Введіть дійсну суму кредиту</string>
+    <string name="loan_input_error_term">Виберіть термін кредиту</string>
+    <string name="loan_input_error_rate">Введіть дійсну річну відсоткову ставку</string>
+    <string name="loan_input_error_method">Виберіть спосіб погашення</string>
+    <plurals name="loan_term_months">
+        <item quantity="other">%1$d міс.</item>
+    </plurals>
+    <plurals name="loan_term_years_count">
+        <item quantity="other">%1$d р.</item>
+    </plurals>
+    <string name="loan_term_years">%1$s (%2$s)</string>
+    <string name="loan_term_years_months">%1$s%2$s</string>
+    <string name="loan_term_picker_title">Виберіть термін кредиту</string>
+</resources>

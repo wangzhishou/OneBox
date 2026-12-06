@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="minesweeper_title">กู้ระเบิด</string>
+    <string name="minesweeper_restart">เริ่มใหม่</string>
+    <string name="minesweeper_sound_on">เปิดเสียงแล้ว</string>
+    <string name="minesweeper_sound_off">ปิดเสียงแล้ว</string>
+    <string name="minesweeper_mode_dig">โหมดขุดระเบิด</string>
+    <string name="minesweeper_mode_flag">โหมดปักธง</string>
+    <string name="minesweeper_hint_dig">แตะเพื่อเปิดช่อง</string>
+    <string name="minesweeper_hint_flag">แตะเพื่อปักธง</string>
+    <string name="minesweeper_time">เวลา</string>
+    <string name="minesweeper_mines_left">ระเบิดที่เหลือ</string>
+    <string name="minesweeper_won">ผ่านด่านแล้ว</string>
+    <string name="minesweeper_lost">เหยียบระเบิด</string>
+    <string name="minesweeper_play_again">เล่นอีกครั้ง</string>
+    <string name="minesweeper_result_detail">ใช้เวลา %1$d วินาที</string>
+    <string name="minesweeper_fullscreen">เต็มหน้าจอ</string>
+    <string name="minesweeper_exit_fullscreen">ออกจากเต็มหน้าจอ</string>
+    <string name="minesweeper_share">แชร์</string>
+</resources>

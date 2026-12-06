@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watermark_template_leica_classic">Klasyczny Leica</string>
+    <string name="watermark_template_apply">Aplikacje</string>
+    <string name="watermark_kind_camera_params">Parametry aparatu</string>
+    <string name="watermark_kind_divider">Linia podziału</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">Centro assistente AI</string>
+    <string name="ai_assistant_tab_whisper">Storie AI</string>
+    <string name="ai_assistant_tab_settings">Impostazioni</string>
+    <string name="ai_assistant_robot_section_title">Assistente flottante</string>
+    <string name="ai_assistant_robot_section_desc">Controlla la visualizzazione dell\'assistente AI flottante e il gesto di scuotimento per l\'attivazione rapida.</string>
+    <string name="ai_assistant_show_robot_title">Mostra assistente AI</string>
+    <string name="ai_assistant_show_robot_desc">Mostra l\'assistente AI flottante interattivo nella home page e nelle schermate principali.</string>
+    <string name="ai_assistant_shake_wake_title">Scuoti per mostrare l\'assistente AI</string>
+    <string name="ai_assistant_shake_wake_desc">Scuoti leggermente il telefono per richiamare rapidamente l\'assistente AI.</string>
+    <string name="ai_assistant_toggle_section_title">Preferenze conversazione</string>
+    <string name="ai_assistant_toggle_section_desc">Controlla i comportamenti automatici e le preferenze delle funzionalità nell\'esperienza di conversazione AI.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Genera automaticamente titoli cronologia</string>
+    <string name="ai_assistant_title_summary_toggle_desc">Dopo il salvataggio del primo scambio di domande e risposte, genera automaticamente un titolo riassuntivo AI per la conversazione. Se disattivato, verrà mantenuto il titolo predefinito o quello della prima frase.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Espandi per impostazione predefinita il ragionamento approfondito</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Controlla se il contenuto del ragionamento approfondito nelle risposte AI viene espanso per impostazione predefinita.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Espandi per impostazione predefinita i prompt</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Controlla se il contenuto dei prompt nella chat viene espanso per impostazione predefinita.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Espandi per impostazione predefinita le schede degli strumenti</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Controlla se le schede di registrazione delle chiamate agli strumenti nelle risposte AI vengono espanse per impostazione predefinita.</string>
+    <string name="ai_assistant_agent_section_title">Esecuzione Agent</string>
+    <string name="ai_assistant_agent_section_desc">Controlla il numero massimo di turni consecutivi dell\'Agent in una singola esecuzione automatica. Raggiunto il limite, è comunque possibile continuare manualmente nella pagina della chat.</string>
+    <string name="ai_assistant_max_iterations_title">Numero massimo di turni consecutivi</string>
+    <string name="ai_assistant_max_iterations_desc">Limita il numero massimo di turni di esecuzione automatica dell\'Agent; l\'intervallo impostabile è attualmente %1$d-%2$d turni.</string>
+    <string name="ai_assistant_max_iterations_decrement">Riduci il numero massimo di turni consecutivi</string>
+    <string name="ai_assistant_max_iterations_increment">Aumenta il numero massimo di turni consecutivi</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Compressione intelligente del contesto</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Quando il contesto dell\'Agent si avvicina al limite del modello, le conversazioni precedenti vengono prima riassunte dall\'AI e conservate come sintesi, invece di essere scartate direttamente. Se disattivato, i messaggi precedenti verranno tagliati direttamente.</string>
+</resources>

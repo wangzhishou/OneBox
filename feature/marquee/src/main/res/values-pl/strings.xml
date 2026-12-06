@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="marquee_fullscreen_landscape_locked">Zablokowano orientację poziomą</string>
+    <string name="marquee_fullscreen_landscape_locked_label">Zablokuj orientację poziomą</string>
+    <string name="marquee_fullscreen_follow_rotation">Zgodnie z obrotem</string>
+</resources>

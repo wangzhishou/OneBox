@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="household_title">Керування речами</string>
+    <string name="household_tab_list">Речі</string>
+    <string name="household_tab_locations">Місця</string>
+    <string name="household_tab_stats">Статистика</string>
+    <string name="household_empty_guide_title">Немає речей</string>
+    <string name="household_add_manually">Створити</string>
+    <string name="household_add_with_ai">AI-запис</string>
+    <string name="household_ai_assist_title">Помічник з речей</string>
+    <string name="household_ai_assist_fill_in">Запиши ліки від застуди в аптечку спальні, термін до червня 2027</string>
+    <string name="household_ai_assist_prompt">Ти помічник користувача з керування речами. Коли користувач каже, де лежить річ (і за потреби термін придатності), використовуй інструмент add_household_item, щоб записати це, наприклад \"поклади ліки від застуди в аптечку спальні, термін до червня 2027\"; коли користувач питає, де щось лежить, використовуй find_household_item; коли користувач хоче перемістити річ, використовуй move_household_item. Після кожної дії коротко підтверджуй результат.</string>
+    <string name="household_search_hint">Пошук за назвою, категорією чи нотаткою</string>
+    <string name="household_expired_days">Прострочено на %1$d дн.</string>
+    <string name="household_days_left">Залишилось %1$d дн.</string>
+    <string name="household_expires_today">Термін спливає сьогодні</string>
+    <string name="household_add_item">Додати річ</string>
+    <string name="household_manage_locations">Керування місцями</string>
+    <string name="household_empty_items">Немає речей, натисніть + у правому нижньому куті, щоб додати</string>
+    <string name="household_empty_search">Не знайдено відповідних речей</string>
+    <string name="household_breadcrumb_home">Усі</string>
+    <string name="household_view_list">Перегляд списком</string>
+    <string name="household_view_grid">Перегляд сіткою</string>
+    <string name="household_uncategorized">Без категорії</string>
+    <string name="household_no_location">Місце не вказано</string>
+    <string name="household_delete_item">Видалити</string>
+    <string name="household_edit_item">Редагувати</string>
+    <string name="household_editor_add_title">Додати річ</string>
+    <string name="household_editor_edit_title">Редагувати річ</string>
+    <string name="household_editor_name_label">Назва</string>
+    <string name="household_editor_name_hint">Напр.: ліки від застуди</string>
+    <string name="household_editor_category_label">Категорія</string>
+    <string name="household_category_medicine">Ліки</string>
+    <string name="household_category_beauty">Догляд за шкірою та косметика</string>
+    <string name="household_category_daily">Товари повсякденного попиту</string>
+    <string name="household_category_food">Продукти та напої</string>
+    <string name="household_category_clothing">Одяг</string>
+    <string name="household_category_digital">Цифрові пристрої</string>
+    <string name="household_category_books">Книги</string>
+    <string name="household_category_stationery">Канцелярія</string>
+    <string name="household_category_home_goods">Товари для дому</string>
+    <string name="household_category_cleaning">Засоби для чищення</string>
+    <string name="household_category_baby">Товари для матері та дитини</string>
+    <string name="household_category_sports">Спорт і фітнес</string>
+    <string name="household_category_pet">Товари для тварин</string>
+    <string name="household_category_tools">Інструменти</string>
+    <string name="household_category_accessories">Аксесуари</string>
+    <string name="household_category_other">Інше</string>
+    <string name="household_category_small_legacy">Дрібниці</string>
+    <string name="household_category_big_legacy">Великогабаритні</string>
+    <string name="household_category_custom_hint">Власна категорія</string>
+    <string name="household_editor_location_label">Місце</string>
+    <string name="household_editor_location_none">Місце не вказано</string>
+    <string name="household_editor_location_pick">Вибрати місце</string>
+    <string name="household_editor_expire_label">Термін придатності</string>
+    <string name="household_editor_expire_pick">Вибрати дату</string>
+    <string name="household_editor_expire_clear">Очистити</string>
+    <string name="household_editor_photo_label">Зображення</string>
+    <string name="household_editor_photo_add">Додати зображення</string>
+    <string name="household_editor_photo_remove">Видалити зображення</string>
+    <string name="household_editor_note_label">Примітка (необов\'язково)</string>
+    <string name="household_editor_note_hint">Призначення, характеристики тощо</string>
+    <string name="household_save">Зберегти</string>
+    <string name="household_cancel">Скасувати</string>
+    <string name="household_confirm">OK</string>
+    <string name="household_item_added">Додано предмет</string>
+    <string name="household_location_added">Додано місце</string>
+    <string name="household_saved">Збережено</string>
+    <string name="household_stats_total_items">Усього предметів</string>
+    <string name="household_stats_location_count">Кількість місць</string>
+    <string name="household_stats_expiring_soon">Предмети зі спливаючим терміном</string>
+    <string name="household_stats_unit_item">шт.</string>
+    <string name="household_stats_unit_location">шт.</string>
+    <string name="household_stats_added_this_month">Додано цього місяця +%1$d</string>
+    <string name="household_stats_category_share">Частка за категоріями предметів</string>
+    <string name="household_stats_location_distribution">Розподіл за місцями (шт.)</string>
+    <string name="household_stats_activity">Огляд активності</string>
+    <string name="household_stats_recent_added">Нещодавно додано</string>
+    <string name="household_stats_upcoming_expiry">Спливає термін</string>
+    <string name="household_stats_total_count">%1$d\nусього</string>
+    <string name="household_stats_items_count">%1$d шт.</string>
+    <string name="household_stats_other">Інше</string>
+    <string name="household_stats_empty">Немає даних</string>
+    <string name="household_stats_expire_prefix">%1$s прострочено(</string>
+    <string name="household_stats_expire_suffix">)</string>
+    <string name="household_locations_title">Керування місцями</string>
+    <string name="household_location_add_root">Нове місце</string>
+    <string name="household_location_add_child">Додати підрівень</string>
+    <string name="household_location_rename">Перейменувати</string>
+    <string name="household_location_delete">Видалити</string>
+    <string name="household_location_name_hint">Назва місця</string>
+    <string name="household_location_pick_icon">Виберіть іконку</string>
+    <string name="household_location_delete_blocked">У цьому місці є підмісця або предмети, спочатку видаліть їх</string>
+    <string name="household_locations_empty">Немає місця</string>
+    <string name="household_location_expand">Розгорнути</string>
+    <string name="household_location_collapse">Згорнути</string>
+    <string name="household_loc_home">Дім</string>
+    <string name="household_loc_living_room">Вітальня</string>
+    <string name="household_loc_master_bedroom">Головна спальня</string>
+    <string name="household_loc_second_bedroom">Друга спальня</string>
+    <string name="household_loc_kitchen">Кухня</string>
+    <string name="household_loc_bathroom">Ванна кімната</string>
+    <string name="household_loc_study">Кабінет</string>
+    <string name="household_loc_balcony">Балкон</string>
+    <string name="household_loc_storage_room">Комора</string>
+    <string name="household_loc_company">Офіс</string>
+    <string name="household_loc_desk">Робоче місце</string>
+    <string name="household_loc_meeting_room">Переговорна</string>
+    <string name="household_loc_pantry">Кухня в офісі</string>
+    <string name="household_loc_locker">Шафа</string>
+    <string name="household_log_item_created">Додано предмет: %1$s</string>
+    <string name="household_log_item_updated">Оновлено предмет: %1$s</string>
+    <string name="household_log_item_deleted">Видалено предмет: %1$s</string>
+    <string name="household_log_item_moved">Переміщено предмет: %1$s</string>
+    <string name="household_log_location_created">Додано місце: %1$s</string>
+    <string name="household_log_location_renamed">Перейменовано місце: %1$s</string>
+    <string name="household_log_location_deleted">Видалено місце: %1$s</string>
+    <string name="agent_tool_add_household_item_title">Додати предмет</string>
+    <string name="agent_tool_add_household_item_summary">Записати предмет та місце його зберігання</string>
+    <string name="agent_tool_add_household_item_description">Записати предмет: назва, шлях до місця зберігання, необов\'язкова категорія, термін придатності та нотатки. Наявні місця з такою ж назвою (включно з вкладеними рівнями) використовуються повторно, нові створюються лише за відсутності.</string>
+    <string name="agent_tool_add_household_item_param_name">Назва предмета, напр. \"ліки від застуди\"</string>
+    <string name="agent_tool_add_household_item_param_location_path">Шлях до місця зберігання, розділений \"/\" або \"&gt;\", напр. \"Дім/Головна спальня/Аптечка\". Наявні місця з такою ж назвою використовуються повторно, нові створюються лише за відсутності</string>
+    <string name="agent_tool_add_household_item_param_category">Категорія, довільний текст, напр. ліки / дрібниці / великі речі</string>
+    <string name="agent_tool_add_household_item_param_expire_date">Термін придатності, рррр-ММ-дд, необов\'язково</string>
+    <string name="agent_tool_add_household_item_param_note">Примітка, необов\'язково</string>
+    <string name="agent_tool_add_household_item_failed">Не вдалося додати річ: %1$s</string>
+    <string-array name="agent_tool_add_household_item_keywords">
+        <item>Речі</item>
+        <item>Керування речами</item>
+        <item>Зберігання</item>
+        <item>Записати річ</item>
+    </string-array>
+    <string-array name="agent_tool_add_household_item_examples">
+        <item>Запиши ліки від застуди в аптечку в спальні, термін придатності до червня 2027</item>
+        <item>Запиши запасний кабель для заряджання в шухляду кабінету</item>
+    </string-array>
+    <string name="agent_tool_find_household_item_title">Знайти річ</string>
+    <string name="agent_tool_find_household_item_summary">Знайти, де вдома лежить річ</string>
+    <string name="agent_tool_find_household_item_description">Нечіткий пошук речей за назвою, категорією або приміткою. Повертає повний шлях розташування, стан терміну придатності та примітку для кожного збігу.</string>
+    <string name="agent_tool_find_household_item_param_query">Ключове слово для пошуку, збіг за назвою, категорією та приміткою</string>
+    <string name="agent_tool_find_household_item_empty">Відповідних речей не знайдено</string>
+    <string name="agent_tool_find_household_item_failed">Не вдалося знайти річ: %1$s</string>
+    <string-array name="agent_tool_find_household_item_keywords">
+        <item>Речі</item>
+        <item>Пошук</item>
+        <item>Де</item>
+        <item>Розташування</item>
+    </string-array>
+    <string-array name="agent_tool_find_household_item_examples">
+        <item>Де ліки від застуди</item>
+        <item>Куди поклали запасний кабель для заряджання</item>
+    </string-array>
+    <string name="agent_tool_move_household_item_title">Перемістити річ</string>
+    <string name="agent_tool_move_household_item_summary">Змінити місце зберігання речі</string>
+    <string name="agent_tool_move_household_item_description">Перемістити річ на новий шлях розташування. Річ шукається нечітко за назвою; якщо шлях не існує, він створюється поступово.</string>
+    <string name="agent_tool_move_household_item_param_name">Назва речі, нечіткий збіг</string>
+    <string name="agent_tool_move_household_item_param_location_path">Новий шлях розташування, розділений \"/\" або \"&gt;\"</string>
+    <string name="agent_tool_move_household_item_not_found">Річ не знайдено: %1$s</string>
+    <string name="agent_tool_move_household_item_failed">Не вдалося перемістити річ: %1$s</string>
+    <string-array name="agent_tool_move_household_item_keywords">
+        <item>Речі</item>
+        <item>Перемістити</item>
+        <item>Перемістити до</item>
+    </string-array>
+    <string-array name="agent_tool_move_household_item_examples">
+        <item>Перемістити ліки від застуди до шухляди у вітальні</item>
+    </string-array>
+    <string name="agent_tool_household_label_name">Назва</string>
+    <string name="agent_tool_household_label_location">Місце</string>
+    <string name="agent_tool_household_label_category">Категорія</string>
+    <string name="agent_tool_household_label_expiry">Термін придатності</string>
+    <string name="agent_tool_household_label_note">Примітка</string>
+    <string name="agent_tool_household_expiry_expired">Прострочено на %1$d дн.</string>
+    <string name="agent_tool_household_expiry_days_left">Залишилося %1$d дн.</string>
+    <string name="agent_tool_household_expiry_today">Термін спливає сьогодні</string>
+    <string name="agent_tool_household_expiry_none">Без терміну придатності</string>
+    <string name="agent_tool_household_open_link">Відкрити керування речами</string>
+    <string name="agent_tool_household_edit_link">Переглянути річ</string>
+    <string name="agent_tool_household_unknown_error">Невідома помилка</string>
+    <string name="household_item_actions">Дії з річчю</string>
+</resources>

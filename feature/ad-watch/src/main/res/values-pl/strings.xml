@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ad_watch_title">Reklamy i reklamy</string>
+    <string name="ad_watch_headline_1">Na co stawiają duże marki, wydając miliony na reklamy?</string>
+    <string name="ad_watch_headline_2">Jak wyglądają reklamy, w które inwestują wielkie firmy?</string>
+    <string name="ad_watch_headline_3">15 sekund – zobacz popisowe zagrania marek</string>
+    <string name="ad_watch_headline_4">Inni płacą, by przyciągnąć wzrok – ty przy okazji zbierasz punkty</string>
+    <string name="ad_watch_headline_5">Reklamodawcy prześcigają się nawzajem – oglądaj za darmo</string>
+    <string name="ad_watch_subtitle">Obejrzyj 15-sekundową reklamę i zdobądź %1$d punktów</string>
+    <string name="ad_watch_cta">Obejrzyj reklamę · +%1$d punktów</string>
+    <string name="ad_watch_remaining">Pozostało dziś %1$d/%2$d razy</string>
+    <string name="ad_watch_daily_limit_reached">Wykorzystano dzisiejszy limit – wróć jutro</string>
+    <string name="ad_watch_loading">Ładowanie reklamy…</string>
+    <string name="ad_watch_load_failed">Nie udało się załadować reklamy</string>
+    <string name="ad_watch_retry">Spróbuj ponownie</string>
+    <string name="ad_watch_ad_not_ready">Reklama jeszcze nie jest gotowa, spróbuj później</string>
+    <string name="ad_watch_login_to_claim">Zaloguj się lub zarejestruj, aby odebrać punkty</string>
+</resources>

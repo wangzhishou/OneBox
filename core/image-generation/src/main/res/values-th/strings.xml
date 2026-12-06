@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openai_image_token_required">ยังไม่ได้กรอก OpenAI API Key โปรดกำหนดค่าในหน้าการตั้งค่าการสร้างรูปภาพก่อนแล้วจึงสร้าง</string>
+</resources>

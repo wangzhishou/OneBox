@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_2048_title">2048</string>
+    <string name="game_2048_current_score">Aktualny wynik</string>
+    <string name="game_2048_best_score">Najlepszy wynik</string>
+    <string name="game_2048_new_game">Nowa gra</string>
+    <string name="game_2048_game_over">Koniec gry</string>
+    <string name="game_2048_you_win">Gratulacje, osiągnięto 2048!</string>
+    <string name="game_2048_no_moves">Brak dostępnych ruchów</string>
+    <string name="game_2048_reached_2048">Możesz dalej walczyć o wyższy wynik</string>
+    <string name="game_2048_continue">Kontynuuj grę</string>
+    <string name="game_2048_new_best_score">Nowy rekord!</string>
+</resources>

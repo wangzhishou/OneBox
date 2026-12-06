@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">ศูนย์ผู้ช่วย AI</string>
+    <string name="ai_assistant_tab_whisper">เรื่องราว AI</string>
+    <string name="ai_assistant_tab_settings">การตั้งค่า</string>
+    <string name="ai_assistant_robot_section_title">ผู้ช่วยลอย</string>
+    <string name="ai_assistant_robot_section_desc">ควบคุมการแสดงผลของผู้ช่วย AI แบบลอยและท่าทางการเขย่าเพื่อปลุกผู้ช่วยอย่างรวดเร็ว</string>
+    <string name="ai_assistant_show_robot_title">แสดงผู้ช่วย AI</string>
+    <string name="ai_assistant_show_robot_desc">แสดงตัวละครผู้ช่วย AI แบบลอยที่โต้ตอบได้บนหน้าหลักและหน้าจอที่ใช้บ่อย</string>
+    <string name="ai_assistant_shake_wake_title">เขย่าเพื่อแสดงผู้ช่วย AI</string>
+    <string name="ai_assistant_shake_wake_desc">เขย่าโทรศัพท์เบาๆ เพื่อเรียกผู้ช่วยสนทนา AI ขึ้นมาอย่างรวดเร็ว</string>
+    <string name="ai_assistant_toggle_section_title">การตั้งค่าการสนทนา</string>
+    <string name="ai_assistant_toggle_section_desc">ควบคุมพฤติกรรมอัตโนมัติและการตั้งค่าฟีเจอร์ในการสนทนากับ AI</string>
+    <string name="ai_assistant_title_summary_toggle_title">สร้างชื่อเรื่องประวัติอัตโนมัติ</string>
+    <string name="ai_assistant_title_summary_toggle_desc">หลังจากบันทึกคำถาม-คำตอบรอบแรกแล้ว ระบบจะสร้างชื่อเรื่องสรุปด้วย AI ให้กับบทสนทนาโดยอัตโนมัติ หากปิด จะคงชื่อเรื่องเริ่มต้นหรือชื่อเรื่องจากประโยคแรกไว้</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">ขยายการคิดเชิงลึกโดยค่าเริ่มต้น</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">ควบคุมว่าจะขยายเนื้อหาการคิดเชิงลึกในการตอบกลับของ AI โดยค่าเริ่มต้นหรือไม่</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">ขยายพรอมต์โดยค่าเริ่มต้น</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">ควบคุมว่าจะขยายเนื้อหาพรอมต์ในการแชทโดยค่าเริ่มต้นหรือไม่</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">ขยายการ์ดเครื่องมือโดยค่าเริ่มต้น</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">ควบคุมว่าจะขยายการ์ดบันทึกการเรียกใช้เครื่องมือในการตอบกลับของ AI โดยค่าเริ่มต้นหรือไม่</string>
+    <string name="ai_assistant_agent_section_title">การทำงานของ Agent</string>
+    <string name="ai_assistant_agent_section_desc">ควบคุมจำนวนรอบต่อเนื่องสูงสุดของ Agent ในการทำงานอัตโนมัติแต่ละครั้ง เมื่อถึงขีดจำกัดแล้วยังสามารถดำเนินการต่อด้วยตนเองได้ในหน้าแชท</string>
+    <string name="ai_assistant_max_iterations_title">จำนวนรอบการทำงานต่อเนื่องสูงสุด</string>
+    <string name="ai_assistant_max_iterations_desc">จำกัดจำนวนรอบสูงสุดของการทำงานอัตโนมัติของ Agent แต่ละครั้ง ช่วงที่ตั้งค่าได้ในปัจจุบันคือ %1$d-%2$d รอบ</string>
+    <string name="ai_assistant_max_iterations_decrement">ลดจำนวนรอบการทำงานต่อเนื่องสูงสุด</string>
+    <string name="ai_assistant_max_iterations_increment">เพิ่มจำนวนรอบการทำงานต่อเนื่องสูงสุด</string>
+    <string name="ai_assistant_context_compaction_toggle_title">การบีบอัดบริบทอัจฉริยะ</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">เมื่อบริบทของ Agent ใกล้ถึงขีดจำกัดของโมเดล ระบบจะให้ AI สรุปบทสนทนาก่อนหน้าเป็นบทสรุปและเก็บไว้แทนการทิ้งไปเลย หากปิด ระบบจะตัดข้อความก่อนหน้าออกโดยตรง</string>
+</resources>

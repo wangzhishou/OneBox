@@ -1,0 +1,7 @@
+• Novità: memoria e competenze dell'agente — ricorda come lavori
+• Novità: input vocale AI con dettatura multi-segmento
+• Novità: centro Cartelle cliniche — parametri, inserimenti in blocco, approfondimenti AI, monitoraggio del ciclo
+• Novità: rilevamento dei contenuti AI e supporto per il cinese tradizionale
+• Novità: Ad Watch — annunci con premio opzionali che fanno guadagnare punti AI
+• Ruota delle decisioni ricostruita, tema Material 3 Expressive, Gestione elementi con statistiche
+• Correzioni di bug e miglioramenti delle prestazioni

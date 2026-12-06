@@ -1,0 +1,3 @@
+• Zoptymalizowano dla tabletów 7- i 10-calowych
+• Dodano OCR na urządzeniu, Mahjong i więcej narzędzi PDF
+• Ulepszono listy zadań, konfigurację usług AI i tłumaczenia

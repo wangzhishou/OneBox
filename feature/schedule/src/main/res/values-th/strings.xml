@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_screen_title">ตารางนัดหมาย</string>
+    <string name="schedule_sync_card_title">สถาปัตยกรรมซิงค์พร้อมแล้ว</string>
+    <string name="schedule_sync_card_description">โมดูลนี้แยกโดเมนเหตุการณ์ เคอร์เซอร์ซิงค์ และฟิลด์เชื่อมต่อรายการสิ่งที่ต้องทำออกมาเป็นอิสระแล้ว การเชื่อมต่อ Google ปฏิทินในภายหลังจึงไม่กระทบโมดูลปฏิทิน perpetual และรายการสิ่งที่ต้องทำ</string>
+    <string name="schedule_sync_ready">บันทึกเคอร์เซอร์ซิงค์แล้ว</string>
+    <string name="schedule_sync_not_connected">ยังไม่ได้เชื่อมต่อบัญชี</string>
+    <string name="schedule_event_count_label">เหตุการณ์ %1$d รายการ</string>
+    <string name="schedule_linked_task_chip">ผูกบริบทของรายการสิ่งที่ต้องทำแล้ว</string>
+    <string name="schedule_last_error_label">ข้อผิดพลาดล่าสุด: %1$s</string>
+    <string name="schedule_action_card_title">เริ่มต้นด้วยโดเมนเหตุการณ์ภายในเครื่องก่อน</string>
+    <string name="schedule_action_create_local">เพิ่มตารางนัดหมายภายในเครื่อง</string>
+    <string name="schedule_action_create_focus">สร้างเหตุการณ์ตามวันที่โฟกัส</string>
+    <string name="schedule_action_open_todo">เปิดรายการสิ่งที่ต้องทำ</string>
+    <string name="schedule_action_open_calendar">เปิดปฏิทิน perpetual</string>
+    <string name="schedule_event_section_title">รายการเหตุการณ์</string>
+    <string name="schedule_loading">กำลังโหลดตารางนัดหมาย…</string>
+    <string name="schedule_empty_title">ยังไม่มีตารางนัดหมาย</string>
+    <string name="schedule_empty_description">ตั้งวันครบกำหนดในรายการสิ่งที่ต้องทำ แล้วเพิ่มลงตารางนัดหมาย ระบบจะแจ้งเตือนเมื่อถึงเวลา</string>
+    <string name="schedule_all_day">ทั้งวัน</string>
+    <string name="schedule_day_empty">วันนี้ยังไม่มีกำหนดการ</string>
+    <string name="schedule_day_today">วันนี้ · %1$s</string>
+    <string name="schedule_day_tomorrow">พรุ่งนี้ · %1$s</string>
+    <string name="schedule_day_yesterday">เมื่อวาน · %1$s</string>
+    <string name="schedule_current_task">รายการสิ่งที่ต้องทำปัจจุบัน</string>
+    <string name="schedule_open_task">เปิดรายการสิ่งที่ต้องทำ</string>
+    <string name="schedule_notification_channel_name">ตารางนัดหมาย</string>
+    <string name="schedule_notification_channel_desc">แจ้งเตือนเมื่อถึงเวลาหลังเพิ่มรายการสิ่งที่ต้องทำลงตารางนัดหมาย</string>
+    <string name="schedule_notification_timed">ถึงเวลาแล้ว</string>
+    <string name="schedule_notification_all_day">ครบกำหนดวันนี้</string>
+    <string name="schedule_provider_local">ภายในเครื่อง</string>
+    <string name="schedule_provider_system">ปฏิทินระบบ</string>
+    <string name="schedule_provider_google">Google ปฏิทิน</string>
+    <string name="schedule_event_time_range">%1$s - %2$s</string>
+    <string name="schedule_status_local_only">เฉพาะในเครื่อง</string>
+    <string name="schedule_status_pending_upload">รออัปโหลด</string>
+    <string name="schedule_status_synced">ซิงค์แล้ว</string>
+    <string name="schedule_status_pending_delete">รอลบ</string>
+    <string name="schedule_status_conflict">มีความขัดแย้ง</string>
+    <string name="schedule_status_failed">ซิงค์ล้มเหลว</string>
+    <string name="schedule_linked_task_badge">เชื่อมโยงงาน</string>
+    <string name="schedule_quick_event_title">กำหนดการในเครื่องใหม่</string>
+    <string name="schedule_focus_event_title">กำหนดการที่เน้น</string>
+    <string name="schedule_linked_task_description">งานที่เชื่อมโยง: %1$s</string>
+    <string name="schedule_save_to_system_calendar">เขียนลงปฏิทินระบบโดยตรง</string>
+    <string name="schedule_export_to_system_calendar">เพิ่มลงปฏิทินระบบ</string>
+    <string name="schedule_system_calendar_unavailable">อุปกรณ์ปัจจุบันไม่มีแอปปฏิทินที่ใช้งานได้</string>
+    <string name="schedule_no_writable_calendar">ไม่มีปฏิทินระบบที่สามารถเขียนได้ในขณะนี้</string>
+    <string name="schedule_saved_to_system_calendar">เขียนลงปฏิทินระบบแล้ว</string>
+    <string name="schedule_save_to_system_calendar_failed">เขียนลงปฏิทินระบบล้มเหลว โปรดลองอีกครั้งภายหลัง</string>
+    <string name="schedule_calendar_permission_denied">ต้องได้รับสิทธิ์ปฏิทินเพื่อเขียนลงปฏิทินระบบโดยตรง</string>
+    <string name="schedule_choose_calendar_title">เลือกปฏิทินเป้าหมาย</string>
+    <string name="schedule_calendar_primary_badge">ปฏิทินหลัก</string>
+    <string name="schedule_dialog_close">ปิด</string>
+    <string name="schedule_permission_dialog_title">ต้องได้รับสิทธิ์ปฏิทิน</string>
+    <string name="schedule_permission_dialog_message">โปรดเปิดสิทธิ์อ่านเขียนปฏิทินในการตั้งค่าระบบ เพื่อเขียนลงปฏิทินระบบโดยตรง</string>
+    <string name="schedule_open_settings">ไปที่การตั้งค่า</string>
+    <string name="agent_tool_schedule_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="agent_tool_schedule_open_link">เปิดกำหนดการ</string>
+    <string name="agent_tool_schedule_label_start">เริ่ม</string>
+    <string name="agent_tool_schedule_label_end">สิ้นสุด</string>
+    <string name="agent_tool_schedule_label_all_day">กิจกรรมตลอดวัน</string>
+    <string name="agent_tool_schedule_label_location">สถานที่</string>
+    <string name="agent_tool_schedule_invalid_datetime">รูปแบบเวลา \"%1$s\" ไม่ถูกต้อง โปรดใช้รูปแบบ ISO เช่น 2026-09-10T14:00 หรือ 2026-09-10</string>
+    <string name="agent_tool_schedule_invalid_date">รูปแบบวันที่ \"%1$s\" ไม่ถูกต้อง โปรดใช้ yyyy-MM-dd เช่น 2026-09-10</string>
+    <string name="agent_tool_add_schedule_event_title">สร้างกำหนดการใหม่</string>
+    <string name="agent_tool_add_schedule_event_summary">สร้างกำหนดการในเครื่อง รองรับหัวข้อ เวลา หมายเหตุ และสถานที่</string>
+    <string name="agent_tool_add_schedule_event_description">สร้างกิจกรรมกำหนดการในเครื่อง title และ start จำเป็นต้องระบุ หากไม่ระบุ end จะใช้ค่าเริ่มต้นเป็น 1 ชั่วโมงหลังเวลาเริ่ม (หรือวันถัดไปสำหรับกิจกรรมตลอดวัน) เวลาใช้รูปแบบ ISO: 2026-09-10T14:00, 2026-09-10T14:00:00+08:00 หรือวันที่ล้วน 2026-09-10</string>
+    <string name="agent_tool_add_schedule_event_param_title">หัวข้อกิจกรรม จำเป็นต้องระบุ</string>
+    <string name="agent_tool_add_schedule_event_param_start">เวลาเริ่ม รูปแบบ ISO เช่น 2026-09-10T14:00 วันที่ล้วนหมายถึง 00:00 ของวันนั้น</string>
+    <string name="agent_tool_add_schedule_event_param_end">เวลาสิ้นสุด รูปแบบ ISO ไม่บังคับ หากไม่ระบุจะใช้ค่าเริ่มต้นเป็น 1 ชั่วโมงหลังเวลาเริ่ม หรือวันถัดไปสำหรับกิจกรรมตลอดวัน</string>
+    <string name="agent_tool_add_schedule_event_param_all_day">เป็นกิจกรรมตลอดวันหรือไม่ ค่าเริ่มต้น false</string>
+    <string name="agent_tool_add_schedule_event_param_description">หมายเหตุกิจกรรม ไม่บังคับ</string>
+    <string name="agent_tool_add_schedule_event_param_location">สถานที่กิจกรรม ไม่บังคับ</string>
+    <string name="agent_tool_add_schedule_event_title_required">พารามิเตอร์ title จำเป็นต้องระบุและต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_add_schedule_event_failed">สร้างกำหนดการใหม่ล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_add_schedule_event_keywords">
+        <item>กำหนดการ</item>
+        <item>ปฏิทิน</item>
+        <item>การแจ้งเตือน</item>
+        <item>ตาราง</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>สร้างกำหนดการใหม่</item>
+    </string-array>
+    <string-array name="agent_tool_add_schedule_event_examples">
+        <item>เตือนฉันประชุมพรุ่งนี้บ่าย 3 โมง</item>
+        <item>สร้างกำหนดการตลอดวันวันที่ 20 กันยายน: งานแต่งเพื่อน</item>
+        <item>จัดตารางออกกำลังกายวันจันทร์หน้า 10:00 ถึง 11:00 สถานที่ที่ฟิตเนส</item>
+    </string-array>
+    <string name="agent_tool_query_schedule_events_title">ค้นหากำหนดการ</string>
+    <string name="agent_tool_query_schedule_events_summary">ค้นหากิจกรรมกำหนดการในเครื่องตามช่วงวันที่</string>
+    <string name="agent_tool_query_schedule_events_description">ค้นหากิจกรรมกำหนดการในเครื่องที่ทับซ้อนกับช่วงวันที่ที่ระบุ start_date ค่าเริ่มต้นคือวันนี้ end_date ค่าเริ่มต้นคือ 6 วันถัดไป (ช่วงเริ่มต้น 7 วัน) ส่งคืนสูงสุด 50 รายการ เรียงตามเวลาเริ่มจากน้อยไปมาก แต่ละรายการประกอบด้วย id หัวข้อ เวลา สถานที่ และหมายเหตุ id สามารถส่งให้ delete_schedule_event เพื่อลบได้</string>
+    <string name="agent_tool_query_schedule_events_param_start_date">วันที่เริ่มช่วง yyyy-MM-dd ค่าเริ่มต้นคือวันนี้</string>
+    <string name="agent_tool_query_schedule_events_param_end_date">วันที่สิ้นสุดช่วง (รวมวันนั้น) yyyy-MM-dd ค่าเริ่มต้นคือ 6 วันหลัง start_date</string>
+    <string name="agent_tool_query_schedule_events_end_before_start">end_date ต้องไม่เร็วกว่า start_date</string>
+    <string name="agent_tool_query_schedule_events_empty">ไม่มีกำหนดการในช่วงนี้</string>
+    <string name="agent_tool_query_schedule_events_failed">สอบถามกำหนดการล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_query_schedule_events_keywords">
+        <item>กำหนดการ</item>
+        <item>ปฏิทิน</item>
+        <item>ตาราง</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>ดูกำหนดการ</item>
+        <item>วันนี้มีนัดอะไรบ้าง</item>
+    </string-array>
+    <string-array name="agent_tool_query_schedule_events_examples">
+        <item>วันนี้ฉันมีนัดอะไรบ้าง</item>
+        <item>ดูกำหนดการสัปดาห์นี้</item>
+        <item>ดูกำหนดการวันที่ 10 ถึง 15 กันยายน</item>
+    </string-array>
+    <string name="agent_tool_delete_schedule_event_title">ลบกำหนดการ</string>
+    <string name="agent_tool_delete_schedule_event_summary">ลบกำหนดการในเครื่องหนึ่งรายการตาม event id</string>
+    <string name="agent_tool_delete_schedule_event_description">ลบกำหนดการในเครื่องหนึ่งรายการตาม event_id (โดยปกติมาจากผลลัพธ์ของ query_schedule_events) การลบจะล้างการผูกซิงค์กับปฏิทินระบบด้วยและไม่สามารถกู้คืนได้ ต้องให้ผู้ใช้ยืนยันก่อนดำเนินการ</string>
+    <string name="agent_tool_delete_schedule_event_param_event_id">event id ที่ต้องการลบ มาจากผลลัพธ์ของ query_schedule_events</string>
+    <string name="agent_tool_delete_schedule_event_id_required">ต้องระบุพารามิเตอร์ event_id</string>
+    <string name="agent_tool_delete_schedule_event_not_found">ไม่พบเหตุการณ์: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_deleted">ลบแล้ว: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_failed">ลบกำหนดการล้มเหลว: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_confirm_title">ลบกำหนดการ</string>
+    <string name="agent_tool_delete_schedule_event_confirm_presentation">ลบกำหนดการนี้อย่างถาวร</string>
+    <string-array name="agent_tool_delete_schedule_event_keywords">
+        <item>กำหนดการ</item>
+        <item>ปฏิทิน</item>
+        <item>ลบกำหนดการ</item>
+        <item>ยกเลิกกำหนดการ</item>
+        <item>schedule</item>
+        <item>delete event</item>
+    </string-array>
+    <string-array name="agent_tool_delete_schedule_event_examples">
+        <item>ลบการประชุมพรุ่งนี้บ่าย 3 โมง</item>
+        <item>ยกเลิกนัดออกกำลังกายวันศุกร์</item>
+    </string-array>
+</resources>

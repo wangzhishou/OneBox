@@ -1,0 +1,3 @@
+• Zoptymalizowano rozmiar pakietu instalacyjnego, aby zmniejszyć pobierane dane i zużycie pamięci.
+• Szybsze uruchamianie i płynniejsze przewijanie.
+• Zaktualizowane motywy i odświeżone wrażenia wizualne.

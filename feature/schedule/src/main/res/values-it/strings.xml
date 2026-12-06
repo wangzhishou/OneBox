@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_screen_title">Agenda</string>
+    <string name="schedule_sync_card_title">Architettura di sincronizzazione pronta</string>
+    <string name="schedule_sync_card_description">Questo modulo è stato separato con un dominio eventi indipendente, cursori di sincronizzazione e campi di collegamento alle attività; in futuro l\'integrazione con Google Calendar non inquinerà il calendario perpetuo e il modulo attività.</string>
+    <string name="schedule_sync_ready">Cursore di sincronizzazione registrato</string>
+    <string name="schedule_sync_not_connected">Account non connesso</string>
+    <string name="schedule_event_count_label">Eventi: %1$d</string>
+    <string name="schedule_linked_task_chip">Contesto attività collegato</string>
+    <string name="schedule_last_error_label">Ultimo errore: %1$s</string>
+    <string name="schedule_action_card_title">Avvia prima il dominio eventi locale</string>
+    <string name="schedule_action_create_local">Aggiungi evento locale</string>
+    <string name="schedule_action_create_focus">Crea evento nella data in focus</string>
+    <string name="schedule_action_open_todo">Apri attività</string>
+    <string name="schedule_action_open_calendar">Apri calendario perpetuo</string>
+    <string name="schedule_event_section_title">Elenco eventi</string>
+    <string name="schedule_loading">Caricamento agenda…</string>
+    <string name="schedule_empty_title">Nessun evento</string>
+    <string name="schedule_empty_description">Imposta una scadenza nelle attività, poi aggiungila all\'agenda. Riceverai un promemoria all\'orario stabilito.</string>
+    <string name="schedule_all_day">Tutto il giorno</string>
+    <string name="schedule_day_empty">Nessun impegno per questo giorno</string>
+    <string name="schedule_day_today">Oggi · %1$s</string>
+    <string name="schedule_day_tomorrow">Domani · %1$s</string>
+    <string name="schedule_day_yesterday">Ieri · %1$s</string>
+    <string name="schedule_current_task">Attività correnti</string>
+    <string name="schedule_open_task">Apri attività</string>
+    <string name="schedule_notification_channel_name">Agenda</string>
+    <string name="schedule_notification_channel_desc">Promemoria all\'orario per le attività aggiunte all\'agenda</string>
+    <string name="schedule_notification_timed">È ora</string>
+    <string name="schedule_notification_all_day">Scade oggi</string>
+    <string name="schedule_provider_local">Locale</string>
+    <string name="schedule_provider_system">Calendario di sistema</string>
+    <string name="schedule_provider_google">Google Calendar</string>
+    <string name="schedule_event_time_range">%1$s - %2$s</string>
+    <string name="schedule_status_local_only">Solo locale</string>
+    <string name="schedule_status_pending_upload">Da caricare</string>
+    <string name="schedule_status_synced">Sincronizzato</string>
+    <string name="schedule_status_pending_delete">Da eliminare</string>
+    <string name="schedule_status_conflict">In conflitto</string>
+    <string name="schedule_status_failed">Sincronizzazione non riuscita</string>
+    <string name="schedule_linked_task_badge">Ponte attività</string>
+    <string name="schedule_quick_event_title">Nuovo evento locale</string>
+    <string name="schedule_focus_event_title">Evento in evidenza</string>
+    <string name="schedule_linked_task_description">Attività collegata: %1$s</string>
+    <string name="schedule_save_to_system_calendar">Scrivi direttamente nel calendario di sistema</string>
+    <string name="schedule_export_to_system_calendar">Aggiungi al calendario di sistema</string>
+    <string name="schedule_system_calendar_unavailable">Nessuna app calendario disponibile su questo dispositivo</string>
+    <string name="schedule_no_writable_calendar">Nessun calendario di sistema scrivibile</string>
+    <string name="schedule_saved_to_system_calendar">Scritto nel calendario di sistema</string>
+    <string name="schedule_save_to_system_calendar_failed">Scrittura nel calendario di sistema non riuscita, riprova più tardi</string>
+    <string name="schedule_calendar_permission_denied">Per scrivere direttamente nel calendario di sistema è necessario il permesso calendario</string>
+    <string name="schedule_choose_calendar_title">Seleziona calendario di destinazione</string>
+    <string name="schedule_calendar_primary_badge">Calendario principale</string>
+    <string name="schedule_dialog_close">Chiudi</string>
+    <string name="schedule_permission_dialog_title">Permesso calendario necessario</string>
+    <string name="schedule_permission_dialog_message">Abilita i permessi di lettura e scrittura del calendario nelle impostazioni di sistema per scrivere direttamente nel calendario di sistema.</string>
+    <string name="schedule_open_settings">Vai alle impostazioni</string>
+    <string name="agent_tool_schedule_unknown_error">Errore sconosciuto</string>
+    <string name="agent_tool_schedule_open_link">Apri evento</string>
+    <string name="agent_tool_schedule_label_start">Inizio</string>
+    <string name="agent_tool_schedule_label_end">Fine</string>
+    <string name="agent_tool_schedule_label_all_day">Evento tutto il giorno</string>
+    <string name="agent_tool_schedule_label_location">Luogo</string>
+    <string name="agent_tool_schedule_invalid_datetime">Formato ora \"%1$s\" non valido, usa il formato ISO, ad esempio 2026-09-10T14:00 o 2026-09-10.</string>
+    <string name="agent_tool_schedule_invalid_date">Formato data \"%1$s\" non valido, usa yyyy-MM-dd, ad esempio 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_title">Nuovo evento</string>
+    <string name="agent_tool_add_schedule_event_summary">Crea un evento locale con titolo, orario, note e luogo.</string>
+    <string name="agent_tool_add_schedule_event_description">Crea un evento di calendario locale. title e start sono obbligatori; se end è assente, il valore predefinito è un\'ora dopo l\'inizio (o il giorno successivo per eventi tutto il giorno). Gli orari usano stringhe in formato ISO: 2026-09-10T14:00, 2026-09-10T14:00:00+08:00 o solo data 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_param_title">Titolo dell\'evento, obbligatorio.</string>
+    <string name="agent_tool_add_schedule_event_param_start">Ora di inizio, formato ISO, ad esempio 2026-09-10T14:00; una data senza ora indica le 00:00 di quel giorno.</string>
+    <string name="agent_tool_add_schedule_event_param_end">Ora di fine, formato ISO, facoltativa; se assente, un\'ora dopo l\'inizio, o il giorno successivo per eventi tutto il giorno.</string>
+    <string name="agent_tool_add_schedule_event_param_all_day">Se è un evento tutto il giorno, predefinito false.</string>
+    <string name="agent_tool_add_schedule_event_param_description">Note dell\'evento, facoltative.</string>
+    <string name="agent_tool_add_schedule_event_param_location">Luogo dell\'evento, facoltativo.</string>
+    <string name="agent_tool_add_schedule_event_title_required">Il parametro title è obbligatorio e non può essere vuoto.</string>
+    <string name="agent_tool_add_schedule_event_failed">Creazione evento non riuscita: %1$s</string>
+    <string-array name="agent_tool_add_schedule_event_keywords">
+        <item>Evento</item>
+        <item>Calendario</item>
+        <item>Promemoria</item>
+        <item>Impegno</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Nuovo evento</item>
+    </string-array>
+    <string-array name="agent_tool_add_schedule_event_examples">
+        <item>Ricordami la riunione domani alle 15</item>
+        <item>Crea un evento tutto il giorno il 20 settembre: matrimonio di un amico</item>
+        <item>Lunedì prossimo dalle 10:00 alle 11:00 palestra, luogo in palestra</item>
+    </string-array>
+    <string name="agent_tool_query_schedule_events_title">Cerca eventi</string>
+    <string name="agent_tool_query_schedule_events_summary">Cerca eventi locali per intervallo di date.</string>
+    <string name="agent_tool_query_schedule_events_description">Cerca eventi locali che si sovrappongono all\'intervallo di date specificato. start_date predefinito è oggi, end_date predefinito è 6 giorni dopo (finestra di 7 giorni). Restituisce al massimo 50 risultati in ordine crescente di inizio, ciascuno con id, titolo, orario, luogo e note; l\'id può essere passato a delete_schedule_event per l\'eliminazione.</string>
+    <string name="agent_tool_query_schedule_events_param_start_date">Data di inizio intervallo, yyyy-MM-dd; predefinito oggi.</string>
+    <string name="agent_tool_query_schedule_events_param_end_date">Data di fine intervallo (inclusa), yyyy-MM-dd; predefinito 6 giorni dopo start_date.</string>
+    <string name="agent_tool_query_schedule_events_end_before_start">end_date non può essere precedente a start_date.</string>
+    <string name="agent_tool_query_schedule_events_empty">Nessun evento in questo intervallo</string>
+    <string name="agent_tool_query_schedule_events_failed">Impossibile recuperare gli eventi: %1$s</string>
+    <string-array name="agent_tool_query_schedule_events_keywords">
+        <item>Eventi</item>
+        <item>Calendario</item>
+        <item>Impegni</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Cerca eventi</item>
+        <item>Cosa ho in programma oggi</item>
+    </string-array>
+    <string-array name="agent_tool_query_schedule_events_examples">
+        <item>Cosa ho in programma oggi</item>
+        <item>Mostrami gli eventi di questa settimana</item>
+        <item>Cerca gli eventi dal 10 al 15 settembre</item>
+    </string-array>
+    <string name="agent_tool_delete_schedule_event_title">Elimina evento</string>
+    <string name="agent_tool_delete_schedule_event_summary">Elimina un evento locale tramite l\'id dell\'evento.</string>
+    <string name="agent_tool_delete_schedule_event_description">Elimina un evento locale tramite event_id (di solito ottenuto dai risultati di query_schedule_events). L\'eliminazione rimuove anche i collegamenti di sincronizzazione come il calendario di sistema ed è irreversibile; richiede la conferma dell\'utente prima dell\'esecuzione.</string>
+    <string name="agent_tool_delete_schedule_event_param_event_id">Id dell\'evento da eliminare, ottenuto dai risultati di query_schedule_events.</string>
+    <string name="agent_tool_delete_schedule_event_id_required">Il parametro event_id è obbligatorio.</string>
+    <string name="agent_tool_delete_schedule_event_not_found">Evento non trovato: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_deleted">Eliminato: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_failed">Impossibile eliminare l\'evento: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_confirm_title">Elimina evento</string>
+    <string name="agent_tool_delete_schedule_event_confirm_presentation">Elimina definitivamente questo evento</string>
+    <string-array name="agent_tool_delete_schedule_event_keywords">
+        <item>Eventi</item>
+        <item>Calendario</item>
+        <item>Elimina evento</item>
+        <item>Annulla evento</item>
+        <item>schedule</item>
+        <item>delete event</item>
+    </string-array>
+    <string-array name="agent_tool_delete_schedule_event_examples">
+        <item>Elimina la riunione di domani alle 15:00</item>
+        <item>Annulla l\'allenamento di venerdì</item>
+    </string-array>
+</resources>

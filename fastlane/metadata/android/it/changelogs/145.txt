@@ -1,0 +1,6 @@
+• Novità: gioco Sudoku — tre livelli di difficoltà, suggerimenti, annulla, timer e statistiche
+• Cose da fare ridisegnate: schede a tema, tag e sincronizzazione con il calendario; l'AI crea le liste in un colpo solo
+• Hub Record ricostruito: schede Record / Tendenze / Miei, scorrimento più fluido
+• L'AI ora può creare ruote decisionali, importare font e decomprimere file
+• 11 nuovi font scaricabili; dimensioni foto documento preimpostate per la tua regione
+• Preimpostazioni completamente localizzate, correzioni ai badge; correzioni di bug e miglioramenti

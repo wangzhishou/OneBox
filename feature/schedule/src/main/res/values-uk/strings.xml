@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_screen_title">Розклад</string>
+    <string name="schedule_sync_card_title">Архітектуру синхронізації готово</string>
+    <string name="schedule_sync_card_description">Цей модуль уже виокремлено в самостійний домен подій, курсор синхронізації та поля зв\'язку зі справами, тож подальше підключення Google Календаря не забруднить модулі вічного календаря й справ.</string>
+    <string name="schedule_sync_ready">Курсор синхронізації збережено</string>
+    <string name="schedule_sync_not_connected">Акаунт не підключено</string>
+    <string name="schedule_event_count_label">Подій: %1$d</string>
+    <string name="schedule_linked_task_chip">Контекст справ прив\'язано</string>
+    <string name="schedule_last_error_label">Остання помилка: %1$s</string>
+    <string name="schedule_action_card_title">Спершу запустіть локальний домен подій</string>
+    <string name="schedule_action_create_local">Додати локальну подію</string>
+    <string name="schedule_action_create_focus">Створити подію на вибрану дату</string>
+    <string name="schedule_action_open_todo">Відкрити справи</string>
+    <string name="schedule_action_open_calendar">Відкрити вічний календар</string>
+    <string name="schedule_event_section_title">Список подій</string>
+    <string name="schedule_loading">Завантаження розкладу…</string>
+    <string name="schedule_empty_title">Подій ще немає</string>
+    <string name="schedule_empty_description">Установіть термін у справах і додайте до розкладу. Нагадаємо вчасно.</string>
+    <string name="schedule_all_day">Увесь день</string>
+    <string name="schedule_day_empty">На цей день нічого не заплановано</string>
+    <string name="schedule_day_today">Сьогодні · %1$s</string>
+    <string name="schedule_day_tomorrow">Завтра · %1$s</string>
+    <string name="schedule_day_yesterday">Учора · %1$s</string>
+    <string name="schedule_current_task">Поточні справи</string>
+    <string name="schedule_open_task">Відкрити справи</string>
+    <string name="schedule_notification_channel_name">Розклад</string>
+    <string name="schedule_notification_channel_desc">Нагадування про справу, додану до розкладу</string>
+    <string name="schedule_notification_timed">Час настав</string>
+    <string name="schedule_notification_all_day">Термін сьогодні</string>
+    <string name="schedule_provider_local">Локально</string>
+    <string name="schedule_provider_system">Системний календар</string>
+    <string name="schedule_provider_google">Google Календар</string>
+    <string name="schedule_event_time_range">%1$s - %2$s</string>
+    <string name="schedule_status_local_only">Лише локально</string>
+    <string name="schedule_status_pending_upload">Очікує завантаження</string>
+    <string name="schedule_status_synced">Синхронізовано</string>
+    <string name="schedule_status_pending_delete">Очікує видалення</string>
+    <string name="schedule_status_conflict">Є конфлікт</string>
+    <string name="schedule_status_failed">Помилка синхронізації</string>
+    <string name="schedule_linked_task_badge">Місток завдань</string>
+    <string name="schedule_quick_event_title">Нова локальна подія</string>
+    <string name="schedule_focus_event_title">Подія у фокусі</string>
+    <string name="schedule_linked_task_description">Пов\'язане завдання: %1$s</string>
+    <string name="schedule_save_to_system_calendar">Прямий запис у системний календар</string>
+    <string name="schedule_export_to_system_calendar">Додати до системного календаря</string>
+    <string name="schedule_system_calendar_unavailable">На цьому пристрої немає доступного застосунку календаря</string>
+    <string name="schedule_no_writable_calendar">Немає системного календаря для запису</string>
+    <string name="schedule_saved_to_system_calendar">Записано в системний календар</string>
+    <string name="schedule_save_to_system_calendar_failed">Не вдалося записати в системний календар, спробуйте пізніше</string>
+    <string name="schedule_calendar_permission_denied">Для прямого запису в системний календар потрібен дозвіл на календар</string>
+    <string name="schedule_choose_calendar_title">Виберіть цільовий календар</string>
+    <string name="schedule_calendar_primary_badge">Основний календар</string>
+    <string name="schedule_dialog_close">Закрити</string>
+    <string name="schedule_permission_dialog_title">Потрібен дозвіл на календар</string>
+    <string name="schedule_permission_dialog_message">Увімкніть дозвіл на читання й запис календаря в налаштуваннях системи, щоб мати змогу писати напряму в системний календар.</string>
+    <string name="schedule_open_settings">До налаштувань</string>
+    <string name="agent_tool_schedule_unknown_error">Невідома помилка</string>
+    <string name="agent_tool_schedule_open_link">Відкрити подію</string>
+    <string name="agent_tool_schedule_label_start">Початок</string>
+    <string name="agent_tool_schedule_label_end">Кінець</string>
+    <string name="agent_tool_schedule_label_all_day">Подія на весь день</string>
+    <string name="agent_tool_schedule_label_location">Місце</string>
+    <string name="agent_tool_schedule_invalid_datetime">Неправильний формат часу «%1$s». Використовуйте формат ISO, наприклад 2026-09-10T14:00 або 2026-09-10.</string>
+    <string name="agent_tool_schedule_invalid_date">Неправильний формат дати «%1$s». Використовуйте yyyy-MM-dd, наприклад 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_title">Нова подія</string>
+    <string name="agent_tool_add_schedule_event_summary">Створити локальну подію з назвою, часом, нотаткою та місцем.</string>
+    <string name="agent_tool_add_schedule_event_description">Створити локальну подію календаря. Поля title і start обов\'язкові; якщо end не вказано, за замовчуванням це час початку + 1 година (для подій на весь день — наступний день). Час у форматі ISO: 2026-09-10T14:00, 2026-09-10T14:00:00+08:00 або лише дата 2026-09-10.</string>
+    <string name="agent_tool_add_schedule_event_param_title">Назва події, обов\'язково.</string>
+    <string name="agent_tool_add_schedule_event_param_start">Час початку у форматі ISO, наприклад 2026-09-10T14:00; лише дата означає 00:00 того дня.</string>
+    <string name="agent_tool_add_schedule_event_param_end">Час завершення у форматі ISO, необов\'язково; за замовчуванням — час початку + 1 година, для подій на весь день — наступний день.</string>
+    <string name="agent_tool_add_schedule_event_param_all_day">Чи подія на весь день, за замовчуванням false.</string>
+    <string name="agent_tool_add_schedule_event_param_description">Нотатка до події, необов\'язково.</string>
+    <string name="agent_tool_add_schedule_event_param_location">Місце події, необов\'язково.</string>
+    <string name="agent_tool_add_schedule_event_title_required">Параметр title обов\'язковий і не може бути порожнім.</string>
+    <string name="agent_tool_add_schedule_event_failed">Не вдалося створити подію: %1$s</string>
+    <string-array name="agent_tool_add_schedule_event_keywords">
+        <item>Подія</item>
+        <item>Календар</item>
+        <item>Нагадування</item>
+        <item>Розклад</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Нова подія</item>
+    </string-array>
+    <string-array name="agent_tool_add_schedule_event_examples">
+        <item>Нагадай мені про зустріч завтра о 15:00</item>
+        <item>Створи подію на весь день 20 вересня: весілля друга</item>
+        <item>Наступного понеділка з 10:00 до 11:00 тренування, місце — спортзал</item>
+    </string-array>
+    <string name="agent_tool_query_schedule_events_title">Запит подій</string>
+    <string name="agent_tool_query_schedule_events_summary">Запит локальних подій за діапазоном дат.</string>
+    <string name="agent_tool_query_schedule_events_description">Запит локальних подій, що перетинаються із заданим діапазоном дат. start_date за замовчуванням — сьогодні, end_date — через 6 днів (тобто типове вікно 7 днів). Повертається щонайбільше 50 записів за зростанням часу початку; кожен містить id, назву, час, місце та нотатку; id можна передати в delete_schedule_event для видалення.</string>
+    <string name="agent_tool_query_schedule_events_param_start_date">Дата початку діапазону, yyyy-MM-dd; за замовчуванням — сьогодні.</string>
+    <string name="agent_tool_query_schedule_events_param_end_date">Дата завершення діапазону (включно), yyyy-MM-dd; за замовчуванням — start_date + 6 днів.</string>
+    <string name="agent_tool_query_schedule_events_end_before_start">end_date не може бути раніше за start_date.</string>
+    <string name="agent_tool_query_schedule_events_empty">У цьому діапазоні немає подій</string>
+    <string name="agent_tool_query_schedule_events_failed">Не вдалося отримати події: %1$s</string>
+    <string-array name="agent_tool_query_schedule_events_keywords">
+        <item>Розклад</item>
+        <item>Календар</item>
+        <item>Плани</item>
+        <item>schedule</item>
+        <item>calendar</item>
+        <item>Переглянути розклад</item>
+        <item>Які плани на сьогодні</item>
+    </string-array>
+    <string-array name="agent_tool_query_schedule_events_examples">
+        <item>Які в мене плани на сьогодні</item>
+        <item>Подивитися розклад на цей тиждень</item>
+        <item>Переглянути розклад з 10 по 15 вересня</item>
+    </string-array>
+    <string name="agent_tool_delete_schedule_event_title">Видалити подію</string>
+    <string name="agent_tool_delete_schedule_event_summary">Видалити локальну подію за ідентифікатором.</string>
+    <string name="agent_tool_delete_schedule_event_description">Видалити локальну подію за event_id (зазвичай отриманим із результатів query_schedule_events). Видалення також очистить прив’язки синхронізації, як-от системний календар, і його неможливо скасувати, тому перед виконанням потрібне підтвердження користувача.</string>
+    <string name="agent_tool_delete_schedule_event_param_event_id">Ідентифікатор події для видалення з результатів query_schedule_events.</string>
+    <string name="agent_tool_delete_schedule_event_id_required">Параметр event_id обов’язковий.</string>
+    <string name="agent_tool_delete_schedule_event_not_found">Подію не знайдено: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_deleted">Видалено: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_failed">Не вдалося видалити подію: %1$s</string>
+    <string name="agent_tool_delete_schedule_event_confirm_title">Видалити подію</string>
+    <string name="agent_tool_delete_schedule_event_confirm_presentation">Остаточно видалити цю подію</string>
+    <string-array name="agent_tool_delete_schedule_event_keywords">
+        <item>Розклад</item>
+        <item>Календар</item>
+        <item>Видалити подію</item>
+        <item>Скасувати подію</item>
+        <item>schedule</item>
+        <item>delete event</item>
+    </string-array>
+    <string-array name="agent_tool_delete_schedule_event_examples">
+        <item>Видалити зустріч завтра о 15:00</item>
+        <item>Скасувати тренування в п’ятницю</item>
+    </string-array>
+</resources>

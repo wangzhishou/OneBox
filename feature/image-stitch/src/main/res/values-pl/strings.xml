@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">Wybierz sposób łączenia</string>
+    <string name="stitch_start_subtitle">Najpierw wybierz scenariusz łączenia, a następnie wybierz zdjęcia, aby wygenerować</string>
+    <string name="stitch_start_pick_photos">Rozpocznij wybór zdjęć</string>
+    <string name="stitch_preset_dedup">Automatyczne usuwanie duplikatów w długich zrzutach ekranu</string>
+    <string name="stitch_preset_dedup_desc">Automatycznie wykrywaj nakładające się obszary sąsiednich zrzutów ekranu i usuwaj powtarzający się pasek stanu</string>
+    <string name="stitch_preset_vertical">Pionowy długi obraz</string>
+    <string name="stitch_preset_vertical_desc">Bezszwne łączenie wielu obrazów od góry do dołu</string>
+    <string name="stitch_preset_horizontal">Łączenie poziome</string>
+    <string name="stitch_preset_horizontal_desc">Łączenie obok siebie w poziomie, odpowiednie do porównań lub szerokich obrazów</string>
+    <string name="stitch_preset_grid">Kolaż siatki</string>
+    <string name="stitch_preset_grid_desc">Ułóż wiele zdjęć równo w wierszach i kolumnach</string>
+    <string name="stitch_tab_layout">Układ</string>
+    <string name="stitch_tab_style">Styl</string>
+    <string name="stitch_tab_images">Obrazy (%1$d)</string>
+    <string name="stitch_auto_dedup">Automatyczne usuwanie duplikatów w długich zrzutach ekranu</string>
+    <string name="stitch_auto_dedup_sub">OpenCV automatycznie dopasowuje nakładające się wiersze i przycina powtarzający się pasek stanu</string>
+    <string name="stitch_dedup_banner">Wykryto kolejne zrzuty ekranu o tej samej szerokości</string>
+    <string name="stitch_dedup_banner_action">Usuń duplikaty jednym kliknięciem</string>
+    <string name="stitch_seam_title">Dostrajanie szwu %1$d</string>
+    <string name="stitch_seam_reset">Resetuj dostrajanie</string>
+    <string name="stitch_need_more_images">Dodaj co najmniej 1 więcej obraz, aby ukończyć eksport łączenia</string>
+    <string name="stitch_export_scale">Skalowanie wyjściowe</string>
+</resources>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_center_title">บันทึกสุขภาพ</string>
+    <string name="record_center_type_heart_rate_title">บันทึกอัตราการเต้นหัวใจ</string>
+    <string name="record_center_type_heart_rate_desc">บันทึกและจัดการข้อมูลอัตราการเต้นหัวใจ ติดตามสุขภาพหัวใจ</string>
+    <string name="record_center_type_blood_pressure_title">บันทึกความดันโลหิต</string>
+    <string name="record_center_type_blood_pressure_desc">บันทึกและจัดการข้อมูลความดันโลหิต ติดตามแนวโน้มการเปลี่ยนแปลง</string>
+    <string name="record_center_type_blood_glucose_title">บันทึกน้ำตาลในเลือด</string>
+    <string name="record_center_type_blood_glucose_desc">บันทึกและจัดการข้อมูลน้ำตาลในเลือด ช่วยควบคุมระดับน้ำตาล</string>
+    <string name="record_center_type_weight_title">บันทึกน้ำหนัก</string>
+    <string name="record_center_type_weight_desc">บันทึกและจัดการข้อมูลน้ำหนัก ติดตามการเปลี่ยนแปลงน้ำหนัก</string>
+    <string name="record_center_type_bmi_title">บันทึก BMI</string>
+    <string name="record_center_type_bmi_desc">บันทึกและจัดการข้อมูล BMI ประเมินสุขภาพน้ำหนัก</string>
+    <string name="record_center_type_body_fat_title">บันทึกไขมันในร่างกาย</string>
+    <string name="record_center_type_body_fat_desc">บันทึกและจัดการข้อมูลไขมันในร่างกาย เข้าใจการเปลี่ยนแปลงองค์ประกอบร่างกาย</string>
+    <string name="record_center_type_uric_acid_title">บันทึกกรดยูริก</string>
+    <string name="record_center_type_uric_acid_desc">บันทึกและจัดการข้อมูลกรดยูริก ป้องกันและควบคุมโรคเกาต์</string>
+    <string name="record_center_type_blood_lipid_title">บันทึกไขมันในเลือด</string>
+    <string name="record_center_type_blood_lipid_desc">บันทึกและจัดการข้อมูลไขมันในเลือด ติดตามระดับไขมัน</string>
+    <string name="record_center_type_blood_oxygen_title">บันทึกออกซิเจนในเลือด</string>
+    <string name="record_center_type_blood_oxygen_desc">บันทึกและจัดการข้อมูลออกซิเจนในเลือด ติดตามสุขภาพระบบหายใจและหมุนเวียน</string>
+    <string name="record_center_type_body_temperature_title">บันทึกอุณหภูมิร่างกาย</string>
+    <string name="record_center_type_body_temperature_desc">บันทึกและจัดการข้อมูลอุณหภูมิร่างกาย ติดตามการเปลี่ยนแปลงอุณหภูมิ</string>
+    <string name="record_center_type_sleep_duration_title">บันทึกการนอนหลับ</string>
+    <string name="record_center_type_sleep_duration_desc">บันทึกและจัดการระยะเวลาการนอนหลับ ปรับปรุงคุณภาพการนอน</string>
+    <string name="record_center_type_waist_circumference_title">บันทึกรอบเอว</string>
+    <string name="record_center_type_waist_circumference_desc">บันทึกและจัดการข้อมูลรอบเอว ใส่ใจสุขภาพช่องท้อง</string>
+    <string name="record_center_field_heart_rate_value">อัตราการเต้นหัวใจ</string>
+    <string name="record_center_field_bp_systolic">ความดันตัวบน</string>
+    <string name="record_center_field_bp_diastolic">ความดันตัวล่าง</string>
+    <string name="record_center_field_glucose_value">น้ำตาลในเลือด</string>
+    <string name="record_center_field_weight_value">น้ำหนัก</string>
+    <string name="record_center_field_bmi_value">BMI</string>
+    <string name="record_center_field_body_fat_value">เปอร์เซ็นต์ไขมันในร่างกาย</string>
+    <string name="record_center_field_uric_acid_value">กรดยูริก</string>
+    <string name="record_center_field_lipid_total_cholesterol">คอเลสเตอรอลรวม</string>
+    <string name="record_center_field_lipid_triglyceride">ไตรกลีเซอไรด์</string>
+    <string name="record_center_field_lipid_ldl">ไลโปโปรตีนความหนาแน่นต่ำ</string>
+    <string name="record_center_field_lipid_hdl">ไลโปโปรตีนความหนาแน่นสูง</string>
+    <string name="record_center_field_blood_oxygen_value">ความอิ่มตัวของออกซิเจนในเลือด</string>
+    <string name="record_center_field_body_temperature_value">อุณหภูมิร่างกาย</string>
+    <string name="record_center_field_sleep_duration_value">ระยะเวลาการนอนหลับ</string>
+    <string name="record_center_field_waist_circumference_value">รอบเอว</string>
+    <string name="record_center_ref_heart_rate">ปกติ 60-100 bpm</string>
+    <string name="record_center_ref_blood_pressure">ปกติ 90-140/60-90 mmHg</string>
+    <string name="record_center_ref_blood_glucose">ขณะท้องว่างปกติ 3.9-6.1 mmol/L</string>
+    <string name="record_center_ref_bmi">ปกติ 18.5-24</string>
+    <string name="record_center_ref_uric_acid">ชาย 208-428 / หญิง 155-357 μmol/L</string>
+    <string name="record_center_ref_blood_lipid">คอเลสเตอรอลรวม &lt;5.2 mmol/L</string>
+    <string name="record_center_ref_blood_oxygen">ปกติ 95-100%</string>
+    <string name="record_center_ref_body_temperature">ปกติ 36.0-37.3 °C</string>
+    <string name="record_center_ref_sleep_duration">แนะนำ 7-9 ชั่วโมง</string>
+    <string name="record_center_ref_waist_circumference">ชาย &lt;90 / หญิง &lt;85 cm</string>
+    <string name="record_center_label_time">เวลาที่บันทึก</string>
+    <string name="record_center_label_note">หมายเหตุ</string>
+    <string name="record_center_action_save">บันทึก</string>
+    <string name="record_center_action_delete">ลบ</string>
+    <string name="record_center_add_record">เพิ่มบันทึก</string>
+    <string name="record_center_edit_record">แก้ไขบันทึก</string>
+    <string name="record_center_empty">ยังไม่มีบันทึก</string>
+    <string name="record_center_stats_latest">ล่าสุด</string>
+    <string name="record_center_stats_average">เฉลี่ย</string>
+    <string name="record_center_stats_max">สูงสุด</string>
+    <string name="record_center_stats_min">ต่ำสุด</string>
+    <string name="record_center_range_7d">7 วันที่ผ่านมา</string>
+    <string name="record_center_range_30d">30 วันที่ผ่านมา</string>
+    <string name="record_center_range_all">ทั้งหมด</string>
+    <string name="record_center_range_days">%1$d วันที่ผ่านมา</string>
+    <string name="record_center_today">วันนี้</string>
+    <string name="record_center_yesterday">เมื่อวาน</string>
+    <string name="record_center_days_ago">%1$d วันที่แล้ว</string>
+    <string name="record_center_delete_confirm_title">ลบบันทึก</string>
+    <string name="record_center_delete_confirm_message">ยืนยันการลบบันทึกนี้หรือไม่? เมื่อลบแล้วจะไม่สามารถกู้คืนได้</string>
+    <string name="record_center_confirm">ยืนยัน</string>
+    <string name="record_center_cancel">ยกเลิก</string>
+    <string name="record_center_save_success">บันทึกแล้ว</string>
+    <string name="record_center_range_all_label">บันทึกทั้งหมด</string>
+    <string name="record_center_tab_records">บันทึก</string>
+    <string name="record_center_tab_trends">แนวโน้ม</string>
+    <string name="record_center_tab_mine">ของฉัน</string>
+    <string name="record_center_no_record">ยังไม่มีบันทึก</string>
+    <string name="record_center_trend_empty">ยังไม่มีแนวโน้ม</string>
+    <string name="record_center_vs_last_week">เทียบกับสัปดาห์ที่แล้ว</string>
+    <string name="record_center_ai_insight">การวิเคราะห์โดย AI</string>
+    <string name="record_center_ai_insight_hint">ให้ AI ช่วยวิเคราะห์แนวโน้มข้อมูลในช่วงนี้</string>
+    <string name="record_center_ai_insight_generate">สร้างการวิเคราะห์</string>
+    <string name="record_center_ai_insight_regenerate">วิเคราะห์ใหม่</string>
+    <string name="record_center_ai_insight_retry">ลองอีกครั้ง</string>
+    <string name="record_center_ai_insight_loading">กำลังสร้างการวิเคราะห์…</string>
+    <string name="record_center_ai_insight_error">สร้างการวิเคราะห์ไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
+    <string name="record_center_ai_insight_points_hint">แต่ละครั้งใช้ %1$d คะแนน</string>
+    <string name="record_center_profile_title">ข้อมูลพื้นฐาน</string>
+    <string name="record_center_profile_hint">ใช้สำหรับให้ AI ตีความให้เหมาะกับคุณมากขึ้น</string>
+    <string name="record_center_profile_unset">ยังไม่ได้ตั้งค่า แตะเพื่อกรอก</string>
+    <string name="record_center_profile_gender_male">ชาย</string>
+    <string name="record_center_profile_gender_female">หญิง</string>
+    <string name="record_center_profile_field_gender">เพศ</string>
+    <string name="record_center_profile_field_age">อายุ</string>
+    <string name="record_center_profile_field_height">ส่วนสูง (ซม.)</string>
+    <string name="record_center_profile_field_weight">น้ำหนัก (กก.)</string>
+    <string name="record_center_profile_age_placeholder">กรุณากรอกอายุ</string>
+    <string name="record_center_profile_height_placeholder">กรุณากรอกส่วนสูง</string>
+    <string name="record_center_profile_weight_placeholder">กรุณากรอกน้ำหนัก</string>
+    <string name="record_center_profile_age_years">%1$d ปี</string>
+    <string name="record_center_profile_invalid">กรุณากรอกค่าที่ถูกต้อง</string>
+    <string name="record_center_empty_go_ai">ไปบันทึกที่ผู้ช่วย AI</string>
+    <string name="record_center_empty_title">ยังไม่มีบันทึกสุขภาพ</string>
+    <string name="record_center_empty_description">คุณสามารถเพิ่มรายการด้วยตัวเอง หรือบอก AI เกี่ยวกับอาการของคุณเพื่อให้ช่วยบันทึกอย่างรวดเร็ว</string>
+    <string name="record_center_empty_range_title">ไม่มีบันทึกในช่วงเวลานี้</string>
+    <string name="record_center_empty_range_description">คุณสามารถสลับช่วงเวลาด้านบน หรือเพิ่มรายการด้วยตัวเอง</string>
+    <string name="record_center_add_manually">เพิ่มด้วยตัวเอง</string>
+    <string name="record_center_ai_assist_title">ผู้ช่วยบันทึกสุขภาพ</string>
+    <string name="record_center_ai_assist_prompt">คุณคือผู้ช่วยบันทึกสุขภาพของผู้ใช้ เมื่อผู้ใช้อธิบายข้อมูลสุขภาพด้วยภาษาธรรมชาติ (เช่น \"วันนี้ความดัน 120/80\" \"น้ำตาลในเลือดหลังอดอาหาร 5.2\") ให้ใช้เครื่องมือ add_health_record ช่วยบันทึก หลังบันทึกเสร็จให้ยืนยันประเภท ค่า และเวลาสั้นๆ หากผู้ใช้ไม่ได้ระบุเวลา ให้บันทึกตามเวลาปัจจุบัน</string>
+    <string name="record_center_ai_assist_fill_in">วันนี้ความดัน 120/80 ช่วยบันทึกลงบันทึกสุขภาพให้หน่อย</string>
+    <string name="record_center_cd_switch_to_grid">สลับเป็นมุมมองตาราง</string>
+    <string name="record_center_cd_switch_to_list">สลับเป็นมุมมองรายการ</string>
+    <string name="record_center_error_unknown_type">ประเภทบันทึกที่ไม่รู้จัก: %1$s</string>
+    <string name="record_center_error_missing_field">ขาดฟิลด์ที่จำเป็น: %1$s</string>
+    <string name="record_center_error_unknown_field">ฟิลด์ที่ไม่รองรับ: %1$s</string>
+    <string name="record_center_error_out_of_range">%1$s อยู่นอกช่วงที่สมเหตุสมผล (%2$s ~ %3$s)</string>
+    <string name="record_center_error_not_found">ไม่มีบันทึกนี้</string>
+    <string name="record_center_error_invalid_number">กรุณากรอกตัวเลขที่ถูกต้อง</string>
+    <string name="record_center_error_required">ฟิลด์ที่จำเป็น</string>
+    <string name="record_center_error_out_of_range_short">เกินช่วง (%1$s ~ %2$s)</string>
+    <string name="record_center_log_created">เพิ่มบันทึกสุขภาพ</string>
+    <string name="record_center_log_updated">อัปเดตบันทึกสุขภาพ</string>
+    <string name="record_center_log_deleted">ลบบันทึกสุขภาพ</string>
+    <string name="agent_tool_add_health_record_title">เพิ่มบันทึกสุขภาพ</string>
+    <string name="agent_tool_add_health_record_summary">บันทึกข้อมูลสุขภาพ เช่น ความดันโลหิต อัตราการเต้นของหัวใจ น้ำหนัก</string>
+    <string name="agent_tool_add_health_record_description">เพิ่มบันทึกสุขภาพ โหมดเดี่ยว: ส่ง record_type และ values ที่ระดับบนสุด (ไม่บังคับ happened_at/note) โหมดกลุ่ม: ส่งอาร์เรย์ records เพื่อเพิ่มหลายรายการพร้อมกัน แต่ละรายการมีฟิลด์เหมือนโหมดเดี่ยว ประมวลผลแยกกัน ความล้มเหลวบางรายการไม่กระทบรายการอื่น values เป็นออบเจ็กต์ JSON ของ ชื่อฟิลด์→ค่าตัวเลข ชื่อฟิลด์และหน่วยขึ้นอยู่กับ record_type ประเภทบันทึกที่รองรับและฟิลด์:</string>
+    <string name="agent_tool_add_health_record_param_records">โหมดกลุ่ม: อาร์เรย์บันทึก แต่ละรายการมี record_type และ values (ไม่บังคับ happened_at/note) เมื่อส่งแล้วจะไม่สนใจ record_type/values ที่ระดับบนสุด</string>
+    <string name="agent_tool_add_health_record_param_record_type">ประเภทบันทึก ใช้ค่าหนึ่งจาก enum</string>
+    <string name="agent_tool_add_health_record_param_values">ค่าฟิลด์ ออบเจ็กต์ JSON ของ ชื่อฟิลด์→ค่าตัวเลข เช่น {\"systolic\": 120, \"diastolic\": 80}</string>
+    <string name="agent_tool_add_health_record_param_happened_at">เวลาที่วัดเป็นมิลลิวินาที ค่าเริ่มต้นคือเวลาปัจจุบัน</string>
+    <string name="agent_tool_add_health_record_param_note">หมายเหตุ ไม่บังคับ</string>
+    <string name="agent_tool_add_health_record_success">บันทึกแล้ว</string>
+    <string name="agent_tool_add_health_record_failed">เพิ่มบันทึกสุขภาพล้มเหลว: %1$s</string>
+    <string name="agent_tool_add_health_record_batch_empty">records ต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_add_health_record_batch_success_count">สำเร็จ %1$d รายการ</string>
+    <string name="agent_tool_add_health_record_batch_failure_count">ล้มเหลว %1$d รายการ</string>
+    <string name="agent_tool_add_health_record_batch_section_success">บันทึกที่สำเร็จ</string>
+    <string name="agent_tool_add_health_record_batch_section_failure">บันทึกที่ล้มเหลว</string>
+    <string-array name="agent_tool_add_health_record_keywords">
+        <item>บันทึกสุขภาพ</item>
+        <item>ความดันโลหิต</item>
+        <item>อัตราการเต้นของหัวใจ</item>
+        <item>น้ำหนัก</item>
+        <item>น้ำตาลในเลือด</item>
+        <item>BMI</item>
+    </string-array>
+    <string-array name="agent_tool_add_health_record_examples">
+        <item>บันทึกความดันโลหิต 120/80</item>
+        <item>บันทึกน้ำหนัก 65.5 กิโลกรัม</item>
+        <item>เพิ่มน้ำตาลในเลือดขณะอดอาหาร 5.6</item>
+    </string-array>
+    <string name="agent_tool_query_health_records_title">ค้นหาบันทึกสุขภาพ</string>
+    <string name="agent_tool_query_health_records_summary">สอบถามบันทึกและสถิติล่าสุดของตัวชี้วัดสุขภาพบางประเภท</string>
+    <string name="agent_tool_query_health_records_description">สอบถามบันทึกสุขภาพประเภทที่ระบุในช่วง N วันล่าสุด (ค่าเริ่มต้น 30 วัน) และแสดงสถิติค่าเฉลี่ย/สูงสุด/ต่ำสุดตามฟิลด์ของแผนภูมิ ประเภทบันทึกและฟิลด์ที่รองรับ:</string>
+    <string name="agent_tool_query_health_records_param_record_type">ประเภทบันทึก ใช้ค่าหนึ่งจากค่าที่กำหนด</string>
+    <string name="agent_tool_query_health_records_param_days">จำนวนวันย้อนหลัง ค่าเริ่มต้น 30</string>
+    <string name="agent_tool_query_health_records_empty">ไม่มีบันทึกในช่วงเวลานี้</string>
+    <string name="agent_tool_query_health_records_failed">สอบถามบันทึกสุขภาพล้มเหลว: %1$s</string>
+    <string name="agent_tool_query_health_records_section_stats">สถิติ</string>
+    <string name="agent_tool_query_health_records_section_records">รายละเอียดบันทึก</string>
+    <string-array name="agent_tool_query_health_records_keywords">
+        <item>บันทึกสุขภาพ</item>
+        <item>ประวัติความดันโลหิต</item>
+        <item>แนวโน้มน้ำหนัก</item>
+        <item>สถิติน้ำตาลในเลือด</item>
+    </string-array>
+    <string-array name="agent_tool_query_health_records_examples">
+        <item>ดูความดันโลหิตของฉันเดือนนี้</item>
+        <item>น้ำหนักเปลี่ยนแปลงอย่างไรใน 30 วันล่าสุด</item>
+        <item>อัตราการเต้นของหัวใจเฉลี่ยสัปดาห์นี้เท่าไร</item>
+    </string-array>
+    <string name="agent_tool_get_health_summary_title">ภาพรวมข้อมูลสุขภาพ</string>
+    <string name="agent_tool_get_health_summary_summary">ค่าล่าสุดของตัวชี้วัดสุขภาพแต่ละประเภท</string>
+    <string name="agent_tool_get_health_summary_description">ดึงข้อมูลล่าสุดหนึ่งรายการของบันทึกสุขภาพแต่ละประเภท พร้อมหน่วยและช่วงอ้างอิง</string>
+    <string name="agent_tool_get_health_summary_empty">ยังไม่มีบันทึกสุขภาพ</string>
+    <string name="agent_tool_get_health_summary_failed">ดึงภาพรวมสุขภาพล้มเหลว: %1$s</string>
+    <string-array name="agent_tool_get_health_summary_keywords">
+        <item>ภาพรวมสุขภาพ</item>
+        <item>ข้อมูลสุขภาพล่าสุด</item>
+        <item>ภาพรวมสุขภาพ</item>
+    </string-array>
+    <string-array name="agent_tool_get_health_summary_examples">
+        <item>ขอดูภาพรวมข้อมูลสุขภาพ</item>
+        <item>ตัวชี้วัดต่างๆ ของฉันล่าสุดเป็นเท่าไร</item>
+    </string-array>
+    <string name="agent_tool_record_center_open_link">เปิดบันทึกสุขภาพ</string>
+    <string name="agent_tool_record_center_field_optional">(ไม่บังคับ)</string>
+    <string name="agent_tool_record_center_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+</resources>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_title">Zamelduj</string>
+    <string name="habit_tab_checkin">Zamelduj</string>
+    <string name="habit_tab_stats">Dane</string>
+    <string name="habit_add">Dodaj nawyk</string>
+    <string name="habit_summary_rate">Wskaźnik zameldowań</string>
+    <string name="habit_summary_done">Zameldowano</string>
+    <string name="habit_summary_missed">Niezameldowano</string>
+    <string name="habit_today_section">Dzisiejsze zameldowanie</string>
+    <string name="habit_edit_mode">Edytuj</string>
+    <string name="habit_edit_done">Gotowe</string>
+    <string name="habit_empty_list">Brak nawyków, dotknij + w prawym górnym rogu, aby utworzyć</string>
+    <string name="habit_delete_habit">Usuń nawyk</string>
+    <string-array name="habit_weekdays_short">
+        <item>Pon</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Czw</item>
+        <item>Pt</item>
+        <item>Sob</item>
+        <item>Niedz</item>
+    </string-array>
+    <string name="habit_stats_week_trend">Trend tygodnia</string>
+    <string name="habit_stats_distribution">Rozkład zameldowań</string>
+    <string name="habit_stats_rate_trend">Trend wskaźnika zameldowań</string>
+    <string name="habit_stats_not_started">Nierozpoczęte</string>
+    <string name="habit_stats_total_habits">Wszystkie nawyki</string>
+    <string name="habit_stats_empty">Brak danych</string>
+    <string name="habit_last_7_days">Ostatnie 7 dni</string>
+    <string name="habit_last_30_days">Ostatnie 30 dni</string>
+    <string name="habit_add_title">Dodaj nawyk</string>
+    <string name="habit_edit_title">Edytuj nawyk</string>
+    <string name="habit_edit_name_label">Nazwa nawyku</string>
+    <string name="habit_edit_name_hint">Wpisz nazwę nawyku</string>
+    <string name="habit_edit_icon_label">Wybierz ikonę</string>
+    <string name="habit_edit_color_label">Wybierz kolor</string>
+    <string name="habit_edit_color_auto_hint">Jeśli nie wybrano, automatycznie użyty zostanie kolor motywu</string>
+    <string name="habit_edit_repeat_label">Częstotliwość powtarzania</string>
+    <string name="habit_repeat_daily">Codziennie</string>
+    <string name="habit_repeat_weekly">Co tydzień</string>
+    <string name="habit_repeat_monthly">Co miesiąc</string>
+    <string name="habit_repeat_custom">Niestandardowo</string>
+    <string name="habit_repeat_daily_desc">Powtarzaj codziennie</string>
+    <string name="habit_repeat_times_week_label">Razy w tygodniu</string>
+    <string name="habit_repeat_times_month_label">Razy w miesiącu</string>
+    <string name="habit_edit_reminder_label">Czas przypomnienia</string>
+    <string name="habit_edit_reminder_none">Bez przypomnienia</string>
+    <string name="habit_edit_reminder_subtitle">Przypomnij mi o zameldowaniu o tej porze</string>
+    <string name="habit_edit_reminder_clear">Wyczyść</string>
+    <string name="habit_edit_note_label">Notatka (opcjonalnie)</string>
+    <string name="habit_edit_note_hint">Dodaj notatkę...</string>
+    <string name="habit_edit_stats_label">Statystyki zameldowań</string>
+    <string name="habit_edit_stats_subtitle">Po włączeniu będą zbierane statystyki wskaźnika zameldowań i liczby dni z rzędu</string>
+    <string name="habit_save">Zapisz</string>
+    <string name="habit_name_required">Wpisz nazwę nawyku</string>
+    <string name="habit_saved">Zapisano</string>
+    <string name="habit_freq_daily">Codziennie</string>
+    <string name="habit_freq_weekly_times">%1$d razy w tygodniu</string>
+    <string name="habit_freq_monthly_times">%1$d razy w miesiącu</string>
+    <string name="habit_preset_drink_water">Osiem szklanek wody dziennie</string>
+    <string name="habit_preset_wake_early">Wczesne wstawanie</string>
+    <string name="habit_preset_exercise">Ćwiczenia</string>
+    <string name="habit_preset_reading">Czytanie</string>
+    <string name="habit_preset_meditation">Medytacja</string>
+    <string name="habit_preset_no_stay_up">Nie siedź do późna</string>
+    <string name="habit_notification_channel_name">Przypomnienie o nawyku</string>
+    <string name="habit_notification_channel_desc">Codzienne przypomnienie o nawyku</string>
+    <string name="habit_notification_text">Czas na zameldowanie: %1$s</string>
+    <string name="habit_streak_days">Seria %1$d dni</string>
+    <string name="agent_tool_add_habit_title">Dodaj nawyk</string>
+    <string name="agent_tool_add_habit_summary">Utwórz nowy nawyk w module zameldowań nawyków</string>
+    <string name="agent_tool_add_habit_description">Utwórz nowy nawyk w module zameldowań nawyków. Obsługuje niestandardową nazwę, ikonę, częstotliwość powtarzania (codziennie / N razy w tygodniu / N razy w miesiącu / niestandardowe dni tygodnia), opcjonalny czas codziennego przypomnienia i notatki.</string>
+    <string name="agent_tool_add_habit_param_name">Nazwa nawyku, np. \"pić osiem szklanek wody dziennie\"</string>
+    <string name="agent_tool_add_habit_param_icon">Klucz ikony, opcjonalnie: waterdrop (picie wody), sunrise (wczesne wstawanie), running (sport), book (czytanie), meditation (medytacja), moon (wczesne spanie), toothbrush (mycie zębów), pill (leki), fruit (owoce), writing (pisanie), piggybank (oszczędzanie), dumbbell (fitness)</string>
+    <string name="agent_tool_add_habit_param_repeat_type">Typ powtarzania: daily (codziennie) / weekly_times (N razy w tygodniu) / monthly_times (N razy w miesiącu) / custom_weekdays (niestandardowe dni tygodnia)</string>
+    <string name="agent_tool_add_habit_param_repeat_target">Liczba razy w tygodniu lub miesiącu, 1-30, działa tylko dla weekly_times / monthly_times</string>
+    <string name="agent_tool_add_habit_param_weekdays">Niestandardowe dni tygodnia, tablica 1-7 (1=poniedziałek, 7=niedziela), działa tylko dla custom_weekdays</string>
+    <string name="agent_tool_add_habit_param_remind_time">Czas codziennego przypomnienia, HH:mm (format 24-godzinny), opcjonalnie</string>
+    <string name="agent_tool_add_habit_param_note">Notatka, opcjonalnie</string>
+    <string name="agent_tool_add_habit_success">Nawyk utworzony</string>
+    <string name="agent_tool_add_habit_failed">Nie udało się utworzyć nawyku: %1$s</string>
+    <string-array name="agent_tool_add_habit_keywords">
+        <item>Nawyk</item>
+        <item>Zameldowanie</item>
+        <item>Dodaj nawyk</item>
+        <item>Utwórz nawyk</item>
+    </string-array>
+    <string-array name="agent_tool_add_habit_examples">
+        <item>Dodaj mi nawyk picia ośmiu szklanek wody dziennie</item>
+        <item>Utwórz nawyk biegania 3 razy w tygodniu</item>
+    </string-array>
+    <string name="agent_tool_check_in_habit_title">Zameldowanie nawyku</string>
+    <string name="agent_tool_check_in_habit_summary">Zamelduj jeden dzień dla określonego nawyku</string>
+    <string name="agent_tool_check_in_habit_description">Oznacz nawyk jako zameldowany w określonym dniu (domyślnie dziś). Użyj habit_id do dokładnego wskazania lub habit_name do dopasowania przybliżonego. Wielokrotne zameldowanie tego samego dnia nie tworzy duplikatów.</string>
+    <string name="agent_tool_check_in_habit_param_habit_id">ID nawyku. Użyj, jeśli znane; w przeciwnym razie dopasuj przez habit_name</string>
+    <string name="agent_tool_check_in_habit_param_habit_name">Nazwa nawyku, dopasowanie przybliżone, gdy nie podano habit_id</string>
+    <string name="agent_tool_check_in_habit_param_date">Data zameldowania, yyyy-MM-dd, domyślnie dziś, nie może być datą przyszłą</string>
+    <string name="agent_tool_check_in_habit_success">Zameldowano pomyślnie</string>
+    <string name="agent_tool_check_in_habit_already">Ten nawyk został już dzisiaj zameldowany</string>
+    <string name="agent_tool_check_in_habit_not_found">Nie znaleziono nawyku: %1$s</string>
+    <string name="agent_tool_check_in_habit_failed">Zameldowanie nie powiodło się: %1$s</string>
+    <string-array name="agent_tool_check_in_habit_keywords">
+        <item>Nawyk</item>
+        <item>Zameldowanie</item>
+        <item>Ukończ</item>
+    </string-array>
+    <string-array name="agent_tool_check_in_habit_examples">
+        <item>Zamelduj dzisiejszy nawyk biegania</item>
+        <item>Oznacz wczorajsze czytanie jako ukończone</item>
+    </string-array>
+    <string name="agent_tool_query_habits_title">Sprawdź nawyki</string>
+    <string name="agent_tool_query_habits_summary">Sprawdź listę nawyków, dzisiejszy status ukończenia i wskaźnik zameldowań w tym tygodniu</string>
+    <string name="agent_tool_query_habits_description">Sprawdź listę nawyków: dzisiejszy status zameldowania każdego nawyku, liczbę kolejnych dni zameldowania nawyków dziennych oraz ogólny wskaźnik zameldowań w tym tygodniu.</string>
+    <string name="agent_tool_query_habits_section_today">Dzisiaj</string>
+    <string name="agent_tool_query_habits_weekly_rate">Wskaźnik zameldowań w tym tygodniu</string>
+    <string name="agent_tool_query_habits_empty">Nie utworzono jeszcze żadnego nawyku</string>
+    <string name="agent_tool_query_habits_failed">Sprawdzanie nawyków nie powiodło się: %1$s</string>
+    <string-array name="agent_tool_query_habits_keywords">
+        <item>Nawyk</item>
+        <item>Status zameldowania</item>
+        <item>Kolejne zameldowania</item>
+    </string-array>
+    <string-array name="agent_tool_query_habits_examples">
+        <item>Które nawyki nie zostały jeszcze dzisiaj zameldowane?</item>
+        <item>Sprawdź mój wskaźnik zameldowań nawyków w tym tygodniu</item>
+    </string-array>
+    <string name="agent_tool_habit_label_date">Data</string>
+    <string name="agent_tool_habit_label_repeat">Częstotliwość</string>
+    <string name="agent_tool_habit_label_reminder">Przypomnienie</string>
+    <string name="agent_tool_habit_label_name">Nazwa</string>
+    <string name="agent_tool_habit_open_link">Otwórz zameldowania nawyków</string>
+    <string name="agent_tool_habit_edit_link">Zobacz nawyki</string>
+    <string name="agent_tool_unknown_error">Nieznany błąd</string>
+</resources>

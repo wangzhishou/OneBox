@@ -1,0 +1,3 @@
+• Ottimizzato per tablet da 7 e 10 pollici
+• Aggiunti OCR on-device, Mahjong e altri strumenti PDF
+• Migliorati le attività, la configurazione dei servizi AI e le traduzioni

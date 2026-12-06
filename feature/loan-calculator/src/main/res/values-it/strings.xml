@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loan_calc_title">Calcolatore prestiti</string>
+    <string name="loan_calc_amount_label">Importo del prestito</string>
+    <string name="loan_calc_amount_hint">Inserisci l\'importo</string>
+    <string name="loan_calc_term_label">Numero di rate</string>
+    <string name="loan_calc_term_hint">Seleziona</string>
+    <string name="loan_calc_rate_label">Tasso annuo (%)</string>
+    <string name="loan_calc_rate_hint">Inserisci il tasso annuo</string>
+    <string name="loan_calc_monthly_rate_label">Tasso mensile (%)</string>
+    <string name="loan_calc_monthly_rate_hint">Inserisci il tasso mensile</string>
+    <string name="loan_calc_method_label">Modalità di rimborso</string>
+    <string name="loan_calc_method_hint">Seleziona</string>
+    <string name="loan_calc_start">Calcola</string>
+    <string name="loan_calc_cancel">Annulla</string>
+    <string name="loan_method_equal_installment">Capitale e interessi costanti</string>
+    <string name="loan_method_equal_installment_desc">Rata, capitale e interessi uguali ogni mese</string>
+    <string name="loan_method_equal_payment">Rata costante</string>
+    <string name="loan_method_equal_payment_desc">Rata uguale ogni mese, capitale crescente, interessi decrescenti</string>
+    <string name="loan_method_equal_principal">Capitale costante</string>
+    <string name="loan_method_equal_principal_desc">Rata decrescente ogni mese, capitale uguale, interessi decrescenti</string>
+    <string name="loan_method_interest_first">Interessi anticipati</string>
+    <string name="loan_method_interest_first_desc">Interessi fissi mensili, capitale intero alla scadenza</string>
+    <string name="loan_result_monthly_payment">Rata mensile media</string>
+    <string name="loan_result_total_interest">Interessi totali</string>
+    <string name="loan_result_total_repayment">Totale da rimborsare</string>
+    <string name="loan_result_schedule_title">Piano di rimborso</string>
+    <string name="loan_result_month">Rata</string>
+    <string name="loan_result_monthly_col">Rata mensile</string>
+    <string name="loan_result_principal_col">Capitale</string>
+    <string name="loan_result_interest_col">Interessi</string>
+    <string name="loan_result_remaining_col">Capitale residuo</string>
+    <string name="loan_input_error_amount">Inserisci un importo del prestito valido</string>
+    <string name="loan_input_error_term">Seleziona il numero di rate</string>
+    <string name="loan_input_error_rate">Inserisci un tasso annuo valido</string>
+    <string name="loan_input_error_method">Seleziona il metodo di rimborso</string>
+    <plurals name="loan_term_months">
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <plurals name="loan_term_years_count">
+        <item quantity="other">%1$d anni</item>
+    </plurals>
+    <string name="loan_term_years">%1$s (%2$s)</string>
+    <string name="loan_term_years_months">%1$s%2$s</string>
+    <string name="loan_term_picker_title">Seleziona il numero di rate</string>
+</resources>

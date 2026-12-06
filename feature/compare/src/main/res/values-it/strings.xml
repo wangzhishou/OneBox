@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swap_images">Scambia immagini</string>
+    <string name="rotate_images">Ruota immagine</string>
+    <string name="toggle_image_labels">Cambia etichetta immagine</string>
+    <string name="compare_start_title">Confronta due immagini</string>
+    <string name="compare_start_subtitle">Seleziona separatamente l\'immagine A e B, oppure seleziona entrambe per avviare il confronto</string>
+    <string name="compare_slot_a">Immagine A (riferimento)</string>
+    <string name="compare_slot_b">Immagine B (confronto)</string>
+    <string name="compare_slot_hint">Tocca per selezionare</string>
+    <string name="compare_pick_pair">Seleziona due</string>
+    <string name="compare_replace_a">Cambia immagine A</string>
+    <string name="compare_replace_b">Cambia immagine B</string>
+    <string name="compare_auto_align">Allineamento automatico</string>
+    <string name="compare_aligning">Allineamento…</string>
+    <string name="compare_aligned">Allineato automaticamente</string>
+    <string name="compare_align_failed">Punti caratteristici insufficienti, impossibile allineare</string>
+    <string name="compare_param_position">Posizione divisione %1$d%%</string>
+    <string name="compare_param_opacity">Trasparenza sovrapposizione %1$d%%</string>
+    <string name="compare_param_sensitivity">Sensibilità differenze %1$d</string>
+    <string name="compare_tap_hint">Tocca lo schermo per passare da immagine A a B</string>
+    <string name="compare_mode_slide">Tendina</string>
+    <string name="compare_mode_side_by_side">Affiancate</string>
+    <string name="compare_mode_tap">Lampeggio</string>
+    <string name="compare_mode_transparency">Sovrapposizione</string>
+    <string name="compare_mode_diff">Trova differenze</string>
+    <string name="compare_immersive">Schermo intero</string>
+</resources>

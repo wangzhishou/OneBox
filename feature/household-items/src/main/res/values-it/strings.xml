@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="household_title">Gestione oggetti</string>
+    <string name="household_tab_list">Oggetti</string>
+    <string name="household_tab_locations">Posizioni</string>
+    <string name="household_tab_stats">Statistiche</string>
+    <string name="household_empty_guide_title">Nessun oggetto</string>
+    <string name="household_add_manually">Nuovo</string>
+    <string name="household_add_with_ai">Registrazione AI</string>
+    <string name="household_ai_assist_title">Assistente gestione oggetti</string>
+    <string name="household_ai_assist_fill_in">Registra le medicine per il raffreddore nella cassetta della camera da letto, scadenza giugno 2027</string>
+    <string name="household_ai_assist_prompt">Sei l\'assistente per la gestione degli oggetti dell\'utente. Quando l\'utente ti dice dove si trova un oggetto (e facoltativamente la data di scadenza), usa lo strumento add_household_item per registrarlo, ad esempio \"metti le medicine per il raffreddore nella cassetta della camera da letto, scadenza giugno 2027\"; quando l\'utente chiede dove si trova qualcosa usa find_household_item per cercare; quando l\'utente vuole spostare un oggetto usa move_household_item. Dopo ogni operazione conferma brevemente il risultato.</string>
+    <string name="household_search_hint">Cerca nome, categoria o note</string>
+    <string name="household_expired_days">Scaduto da %1$d giorni</string>
+    <string name="household_days_left">Mancano %1$d giorni</string>
+    <string name="household_expires_today">Scade oggi</string>
+    <string name="household_add_item">Aggiungi oggetto</string>
+    <string name="household_manage_locations">Gestione posizioni</string>
+    <string name="household_empty_items">Nessun oggetto, tocca + in basso a destra per aggiungerne uno</string>
+    <string name="household_empty_search">Nessun oggetto corrispondente trovato</string>
+    <string name="household_breadcrumb_home">Tutti</string>
+    <string name="household_view_list">Vista elenco</string>
+    <string name="household_view_grid">Vista griglia</string>
+    <string name="household_uncategorized">Senza categoria</string>
+    <string name="household_no_location">Posizione non impostata</string>
+    <string name="household_delete_item">Elimina</string>
+    <string name="household_edit_item">Modifica</string>
+    <string name="household_editor_add_title">Aggiungi oggetto</string>
+    <string name="household_editor_edit_title">Modifica oggetto</string>
+    <string name="household_editor_name_label">Nome</string>
+    <string name="household_editor_name_hint">Es.: medicine per il raffreddore</string>
+    <string name="household_editor_category_label">Categoria</string>
+    <string name="household_category_medicine">Farmaci</string>
+    <string name="household_category_beauty">Cura della persona e cosmetici</string>
+    <string name="household_category_daily">Prodotti per la casa</string>
+    <string name="household_category_food">Alimentari e bevande</string>
+    <string name="household_category_clothing">Abbigliamento</string>
+    <string name="household_category_digital">Elettronica</string>
+    <string name="household_category_books">Libri</string>
+    <string name="household_category_stationery">Cancelleria</string>
+    <string name="household_category_home_goods">Articoli per la casa</string>
+    <string name="household_category_cleaning">Prodotti per la pulizia</string>
+    <string name="household_category_baby">Prodotti per l\'infanzia</string>
+    <string name="household_category_sports">Sport e fitness</string>
+    <string name="household_category_pet">Prodotti per animali</string>
+    <string name="household_category_tools">Attrezzi</string>
+    <string name="household_category_accessories">Accessori</string>
+    <string name="household_category_other">Altro</string>
+    <string name="household_category_small_legacy">Piccoli oggetti</string>
+    <string name="household_category_big_legacy">Oggetti ingombranti</string>
+    <string name="household_category_custom_hint">Categoria personalizzata</string>
+    <string name="household_editor_location_label">Posizione</string>
+    <string name="household_editor_location_none">Posizione non impostata</string>
+    <string name="household_editor_location_pick">Seleziona posizione</string>
+    <string name="household_editor_expire_label">Data di scadenza</string>
+    <string name="household_editor_expire_pick">Seleziona data</string>
+    <string name="household_editor_expire_clear">Cancella</string>
+    <string name="household_editor_photo_label">Immagine</string>
+    <string name="household_editor_photo_add">Aggiungi immagine</string>
+    <string name="household_editor_photo_remove">Rimuovi immagine</string>
+    <string name="household_editor_note_label">Note (facoltativo)</string>
+    <string name="household_editor_note_hint">Uso, specifiche, ecc.</string>
+    <string name="household_save">Salva</string>
+    <string name="household_cancel">Annulla</string>
+    <string name="household_confirm">OK</string>
+    <string name="household_item_added">Oggetto aggiunto</string>
+    <string name="household_location_added">Posizione aggiunta</string>
+    <string name="household_saved">Salvato</string>
+    <string name="household_stats_total_items">Totale oggetti</string>
+    <string name="household_stats_location_count">Numero di posizioni</string>
+    <string name="household_stats_expiring_soon">Oggetti in scadenza</string>
+    <string name="household_stats_unit_item">pz</string>
+    <string name="household_stats_unit_location">pz</string>
+    <string name="household_stats_added_this_month">Aggiunti questo mese +%1$d</string>
+    <string name="household_stats_category_share">Percentuale per categoria</string>
+    <string name="household_stats_location_distribution">Distribuzione per posizione (pz)</string>
+    <string name="household_stats_activity">Riepilogo attività</string>
+    <string name="household_stats_recent_added">Aggiunti di recente</string>
+    <string name="household_stats_upcoming_expiry">In scadenza</string>
+    <string name="household_stats_total_count">%1$d\nTotale</string>
+    <string name="household_stats_items_count">%1$d pz</string>
+    <string name="household_stats_other">Altro</string>
+    <string name="household_stats_empty">Nessun dato</string>
+    <string name="household_stats_expire_prefix">%1$s scaduto(</string>
+    <string name="household_stats_expire_suffix">)</string>
+    <string name="household_locations_title">Gestione posizioni</string>
+    <string name="household_location_add_root">Nuova posizione</string>
+    <string name="household_location_add_child">Aggiungi sottolivello</string>
+    <string name="household_location_rename">Rinomina</string>
+    <string name="household_location_delete">Elimina</string>
+    <string name="household_location_name_hint">Nome posizione</string>
+    <string name="household_location_pick_icon">Seleziona icona</string>
+    <string name="household_location_delete_blocked">Questa posizione contiene sottoposizioni o oggetti, rimuovili prima</string>
+    <string name="household_locations_empty">Nessuna posizione</string>
+    <string name="household_location_expand">Espandi</string>
+    <string name="household_location_collapse">Comprimi</string>
+    <string name="household_loc_home">Casa</string>
+    <string name="household_loc_living_room">Soggiorno</string>
+    <string name="household_loc_master_bedroom">Camera matrimoniale</string>
+    <string name="household_loc_second_bedroom">Seconda camera</string>
+    <string name="household_loc_kitchen">Cucina</string>
+    <string name="household_loc_bathroom">Bagno</string>
+    <string name="household_loc_study">Studio</string>
+    <string name="household_loc_balcony">Balcone</string>
+    <string name="household_loc_storage_room">Ripostiglio</string>
+    <string name="household_loc_company">Ufficio</string>
+    <string name="household_loc_desk">Postazione</string>
+    <string name="household_loc_meeting_room">Sala riunioni</string>
+    <string name="household_loc_pantry">Sala break</string>
+    <string name="household_loc_locker">Armadietto</string>
+    <string name="household_log_item_created">Oggetto aggiunto: %1$s</string>
+    <string name="household_log_item_updated">Oggetto aggiornato: %1$s</string>
+    <string name="household_log_item_deleted">Oggetto eliminato: %1$s</string>
+    <string name="household_log_item_moved">Oggetto spostato: %1$s</string>
+    <string name="household_log_location_created">Posizione aggiunta: %1$s</string>
+    <string name="household_log_location_renamed">Posizione rinominata: %1$s</string>
+    <string name="household_log_location_deleted">Posizione eliminata: %1$s</string>
+    <string name="agent_tool_add_household_item_title">Aggiungi oggetto</string>
+    <string name="agent_tool_add_household_item_summary">Registra un oggetto e la sua posizione</string>
+    <string name="agent_tool_add_household_item_description">Registra un oggetto: nome, percorso della posizione, categoria facoltativa, scadenza e note. Le posizioni con lo stesso nome (anche nei livelli annidati) vengono riutilizzate; se non esistono, vengono create livello per livello.</string>
+    <string name="agent_tool_add_household_item_param_name">Nome dell\'oggetto, es. \"medicinali\"</string>
+    <string name="agent_tool_add_household_item_param_location_path">Percorso della posizione, separato da \"/\" o \"&gt;\", es. \"Casa/Camera matrimoniale/Cassetta medicinali\". Le posizioni con lo stesso nome vengono riutilizzate; se non esistono, vengono create</string>
+    <string name="agent_tool_add_household_item_param_category">Categoria, testo libero, es. Farmaci / Piccoli oggetti / Oggetti ingombranti</string>
+    <string name="agent_tool_add_household_item_param_expire_date">Data di scadenza, aaaa-MM-gg, facoltativa</string>
+    <string name="agent_tool_add_household_item_param_note">Note, facoltative</string>
+    <string name="agent_tool_add_household_item_failed">Aggiunta oggetto non riuscita: %1$s</string>
+    <string-array name="agent_tool_add_household_item_keywords">
+        <item>Oggetto</item>
+        <item>Gestione oggetti</item>
+        <item>Riponi</item>
+        <item>Registra oggetto</item>
+    </string-array>
+    <string-array name="agent_tool_add_household_item_examples">
+        <item>Registra le medicine per il raffreddore nella cassetta del bagno della camera da letto, scadenza giugno 2027</item>
+        <item>Registra il cavo di ricarica di riserva nel cassetto dello studio</item>
+    </string-array>
+    <string name="agent_tool_find_household_item_title">Trova oggetto</string>
+    <string name="agent_tool_find_household_item_summary">Trova dove si trova un oggetto in casa</string>
+    <string name="agent_tool_find_household_item_description">Cerca oggetti per nome, categoria o note. Restituisce per ogni corrispondenza il percorso completo della posizione, lo stato di scadenza e le note.</string>
+    <string name="agent_tool_find_household_item_param_query">Parola chiave di ricerca, corrisponde a nome, categoria e note</string>
+    <string name="agent_tool_find_household_item_empty">Nessun oggetto corrispondente trovato</string>
+    <string name="agent_tool_find_household_item_failed">Ricerca oggetto non riuscita: %1$s</string>
+    <string-array name="agent_tool_find_household_item_keywords">
+        <item>Oggetto</item>
+        <item>Cerca</item>
+        <item>Dov\'è</item>
+        <item>Posizione</item>
+    </string-array>
+    <string-array name="agent_tool_find_household_item_examples">
+        <item>Dove sono le medicine per il raffreddore</item>
+        <item>Dove ho messo il cavo di ricarica di riserva</item>
+    </string-array>
+    <string name="agent_tool_move_household_item_title">Sposta oggetto</string>
+    <string name="agent_tool_move_household_item_summary">Modifica la posizione di un oggetto</string>
+    <string name="agent_tool_move_household_item_description">Sposta un oggetto in un nuovo percorso di posizione. L\'oggetto viene abbinato per nome in modo approssimativo; se il percorso non esiste viene creato automaticamente livello per livello.</string>
+    <string name="agent_tool_move_household_item_param_name">Nome oggetto, corrispondenza approssimativa</string>
+    <string name="agent_tool_move_household_item_param_location_path">Nuovo percorso di posizione, separato da \"/\" o \"&gt;\"</string>
+    <string name="agent_tool_move_household_item_not_found">Nessun oggetto trovato: %1$s</string>
+    <string name="agent_tool_move_household_item_failed">Spostamento oggetto non riuscito: %1$s</string>
+    <string-array name="agent_tool_move_household_item_keywords">
+        <item>Oggetto</item>
+        <item>Sposta</item>
+        <item>Sposta in</item>
+    </string-array>
+    <string-array name="agent_tool_move_household_item_examples">
+        <item>Sposta le medicine per il raffreddore nel cassetto del soggiorno</item>
+    </string-array>
+    <string name="agent_tool_household_label_name">Nome</string>
+    <string name="agent_tool_household_label_location">Posizione</string>
+    <string name="agent_tool_household_label_category">Categoria</string>
+    <string name="agent_tool_household_label_expiry">Data di scadenza</string>
+    <string name="agent_tool_household_label_note">Note</string>
+    <string name="agent_tool_household_expiry_expired">Scaduto da %1$d giorni</string>
+    <string name="agent_tool_household_expiry_days_left">%1$d giorni rimanenti</string>
+    <string name="agent_tool_household_expiry_today">Scade oggi</string>
+    <string name="agent_tool_household_expiry_none">Nessuna scadenza</string>
+    <string name="agent_tool_household_open_link">Apri gestione oggetti</string>
+    <string name="agent_tool_household_edit_link">Visualizza oggetti</string>
+    <string name="agent_tool_household_unknown_error">Errore sconosciuto</string>
+    <string name="household_item_actions">Operazioni sugli oggetti</string>
+</resources>

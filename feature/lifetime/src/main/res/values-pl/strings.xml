@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_title">Klepsydra czasu</string>
+    <string name="lifetime_loading">Obliczanie Twojego czasu…</string>
+    <string name="lifetime_unit_years">lat</string>
+    <string name="lifetime_unit_months">mies.</string>
+    <string name="lifetime_unit_days">dni</string>
+    <string name="lifetime_unit_hours">godz.</string>
+    <string name="lifetime_unit_minutes">min</string>
+    <string name="lifetime_unit_seconds">sek.</string>
+    <string name="lifetime_time_card_label">Przeżyte życie</string>
+    <string name="lifetime_remaining_time_label">Pozostałe życie</string>
+    <string name="lifetime_life_journey">Podróż życia</string>
+    <string name="lifetime_progress_label">Postęp</string>
+    <string name="lifetime_remaining_estimate">Szacunkowo pozostało %1$d lat</string>
+    <string name="lifetime_milestone_section">Rocznica</string>
+    <string name="lifetime_countdown_section">Odliczanie</string>
+    <string name="lifetime_frequency_section">Częstotliwość czasu</string>
+    <string name="lifetime_add">Dodaj</string>
+    <string name="lifetime_add_event">Dodaj częstotliwość czasu</string>
+    <string name="lifetime_edit_event">Edytuj częstotliwość czasu</string>
+    <string name="lifetime_add_milestone">Dodaj rocznicę</string>
+    <string name="lifetime_edit_milestone">Edytuj rocznicę</string>
+    <string name="lifetime_event_name_label">Nazwa wydarzenia</string>
+    <string name="lifetime_milestone_name_hint">Nazwa rocznicy</string>
+    <string name="lifetime_event_name_placeholder">Jedzenie</string>
+    <string name="lifetime_choose_icon">Wybierz ikonę</string>
+    <string name="lifetime_frequency_label">Częstotliwość</string>
+    <string name="lifetime_unit_label">Jednostka</string>
+    <string name="lifetime_times_per_period">Liczba razy na cykl</string>
+    <string name="lifetime_add_to_timeline">Zapisz częstotliwość czasu</string>
+    <string name="lifetime_default_times_per_period">1</string>
+    <string name="lifetime_validation_event_name_required">Wpisz nazwę wydarzenia</string>
+    <string name="lifetime_validation_times_per_period_required">Wprowadź liczbę większą niż 0</string>
+    <string name="lifetime_validation_milestone_name_required">Wprowadź nazwę rocznicy</string>
+    <string name="lifetime_validation_milestone_target_date_required">Wybierz datę docelową</string>
+    <string name="lifetime_select_birthday">Wybierz datę urodzenia</string>
+    <string name="lifetime_confirm">Potwierdź</string>
+    <string name="lifetime_cancel">Anuluj</string>
+    <string name="lifetime_settings">Ustaw punkt początkowy</string>
+    <string name="lifetime_birth_date">Data urodzenia</string>
+    <string name="lifetime_target_age">Oczekiwana długość życia</string>
+    <string name="lifetime_target_age_description">Oczekiwana długość życia określa zakres wizualizacji \"Klepsydry czasu\" i odzwierciedla Twoją osobistą wizję pełnego życia.</string>
+    <string name="lifetime_tap_to_change">Dotknij, aby zmienić</string>
+    <string name="lifetime_update_settings">Przejdź do Klepsydry czasu</string>
+    <string name="lifetime_hide_progress">Ukryj postęp życia</string>
+    <string name="lifetime_welcome_title">Klepsydra czasu</string>
+    <string name="lifetime_welcome_subtitle">Czas nigdy nie czeka, ale możesz go zapamiętać.</string>
+    <string name="lifetime_welcome_start">Start</string>
+    <string name="lifetime_demo_hint">Dane demonstracyjne — dotknij, aby ustawić prawdziwą datę urodzenia</string>
+    <string name="lifetime_demo_action">Przejdź do ustawień</string>
+    <string name="lifetime_empty_events_title">Brak częstotliwości czasu</string>
+    <string name="lifetime_empty_events_subtitle">Dodaj rzeczy, na których Ci zależy, np. jedzenie, czytanie, podróże…</string>
+    <string name="lifetime_empty_milestones_title">Brak rocznic</string>
+    <string name="lifetime_empty_milestones_subtitle">1000 dni po ukończeniu szkoły, 30. urodziny… zapisuj swoje ważne chwile</string>
+    <string name="lifetime_empty_countdown_title">Brak odliczań</string>
+    <string name="lifetime_empty_countdown_subtitle">System automatycznie dodał święta na najbliższe 3 miesiące, dodaj własne ważne dni</string>
+    <string name="lifetime_recommend_events_title">Polecane częstotliwości czasu</string>
+    <string name="lifetime_event_date">Data wydarzenia</string>
+    <string name="lifetime_select_date">Wybierz datę</string>
+    <string name="lifetime_event_picker_title">Wybierz częstotliwość czasu</string>
+    <string name="lifetime_event_picker_add">Dodaj</string>
+    <string name="lifetime_event_picker_recommended">Polecane</string>
+    <string name="lifetime_event_picker_preset">Zdarzenia wstępne</string>
+    <string name="lifetime_event_picker_custom">Moja częstotliwość czasu</string>
+    <string name="lifetime_event_added">Dodano</string>
+    <string name="lifetime_event_saved">Częstotliwość czasu została dodana</string>
+    <string name="lifetime_event_updated">Częstotliwość czasu została zaktualizowana</string>
+    <string name="lifetime_event_deleted">Częstotliwość czasu została usunięta</string>
+    <string name="lifetime_frequency_one_time">Raz</string>
+    <string name="lifetime_frequency_daily">Codziennie</string>
+    <string name="lifetime_frequency_weekly">Co tydzień</string>
+    <string name="lifetime_frequency_monthly">Co miesiąc</string>
+    <string name="lifetime_frequency_yearly">Co rok</string>
+    <string name="lifetime_card_flip_hint">Dotknij, aby odwrócić</string>
+    <string name="lifetime_completed_label">Ukończono</string>
+    <string name="lifetime_remaining_label">Do ukończenia</string>
+    <string name="lifetime_milestone_target_date">Data docelowa</string>
+    <string name="lifetime_milestone_target_days">Liczba dni docelowych</string>
+    <string name="lifetime_milestone_start_date">Data początkowa</string>
+    <string name="lifetime_milestone_note">Notatka</string>
+    <string name="lifetime_action_frequency_events">Zdarzenie cykliczne</string>
+    <string name="lifetime_action_milestones">Rocznica</string>
+    <string name="lifetime_action_countdown">Odliczanie</string>
+    <string name="lifetime_milestone_days_until">Pozostało %1$d dni</string>
+    <string name="lifetime_milestone_days_today">To dzisiaj</string>
+    <string name="lifetime_milestone_days_past">Minęło %1$d dni</string>
+    <string name="lifetime_delete_confirm_title">Potwierdź usunięcie</string>
+    <string name="lifetime_delete_confirm_message">Po usunięciu nie można przywrócić. Czy na pewno chcesz usunąć tę rocznicę?</string>
+    <string name="lifetime_delete">Usuń</string>
+    <string name="lifetime_note_placeholder">Zapisz, co ta rocznica dla Ciebie znaczy…</string>
+    <string name="lifetime_milestone_name_placeholder">1000 dni po ukończeniu</string>
+    <string name="lifetime_milestone_note_placeholder">Opcjonalnie, zapisz znaczenie tej rocznicy…</string>
+    <string name="lifetime_note_edit">Edytuj notatkę</string>
+    <string name="lifetime_note_delete">Usuń notatkę</string>
+    <string name="lifetime_note_add">Dodaj notatkę</string>
+    <string name="lifetime_note_dialog_title">Notatka</string>
+    <string name="lifetime_note_save">Zapisz</string>
+    <string name="lifetime_note_empty">Brak notatek</string>
+    <string name="lifetime_insight_current_title">Dzisiejsza inspiracja</string>
+    <string name="lifetime_insight_refresh">Zmień</string>
+    <string name="lifetime_insight_loading">AI myśli…</string>
+    <string name="lifetime_insight_empty">Brak inspiracji, dotknij „Zmień”, aby wygenerować</string>
+    <string name="lifetime_insight_history_title">Historia inspiracji</string>
+    <string name="lifetime_insight_history_empty">Brak historii</string>
+    <string name="lifetime_add_countdown">Dodaj odliczanie</string>
+    <string name="lifetime_edit_countdown">Edytuj odliczanie</string>
+    <string name="lifetime_countdown_detail_title">Szczegóły odliczania</string>
+    <string name="lifetime_countdown_name_label">Nazwa odliczania</string>
+    <string name="lifetime_countdown_name_placeholder">Wypłata, premia, rocznica…</string>
+    <string name="lifetime_countdown_target_date">Data docelowa</string>
+    <string name="lifetime_countdown_lunar_target">Licz według kalendarza księżycowego (automatycznie co roku)</string>
+    <string name="lifetime_countdown_lunar_target_help">Dla urodzin księżycowych, świąt tradycyjnych i innych corocznych wydarzeń</string>
+    <string name="lifetime_countdown_note_placeholder">Opcjonalnie, zapisz znaczenie tego odliczania…</string>
+    <string name="lifetime_countdown_holiday_badge">Święto</string>
+    <string name="lifetime_countdown_holiday_hint">To odliczanie jest automatycznie dodawane przez system według kalendarza księżycowego/słonecznego i obowiązuje co roku. Możesz je usunąć i dodać ręcznie.</string>
+    <string name="lifetime_event_picker_delete">Usuń</string>
+    <string name="lifetime_date_ymd">%1$d年%2$d月%3$d日</string>
+    <string name="lifetime_lunar_date">Księżycowy %1$s年 %2$s%3$s</string>
+    <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
+    <string name="lifetime_status_today">Dzisiaj</string>
+    <string name="lifetime_unit_days_until">dni później</string>
+    <string name="lifetime_unit_days_past">dni temu</string>
+    <string name="lifetime_unit_months_until">miesięcy później</string>
+    <string name="lifetime_unit_months_past">miesięcy temu</string>
+    <string name="lifetime_unit_years_until">Po roku</string>
+    <string name="lifetime_unit_years_past">lat temu</string>
+    <string name="lifetime_status_tomorrow">jutro</string>
+    <string name="lifetime_status_day_after_tomorrow">pojutrze</string>
+    <string name="lifetime_status_days_until">za %1$d dni</string>
+    <string name="lifetime_status_days_past">%1$d dni temu</string>
+    <string name="lifetime_status_months_until">za %1$d mies.</string>
+    <string name="lifetime_status_months_past">%1$d mies. temu</string>
+    <string name="lifetime_status_years_until">za %1$d lat</string>
+    <string name="lifetime_status_years_past">%1$d lat temu</string>
+    <string name="lifetime_preset_name_spring_festival">Święto Wiosny</string>
+    <string name="lifetime_preset_name_lantern_festival">Święto Latarni</string>
+    <string name="lifetime_preset_name_longtaitou">Przebudzenie Smoka</string>
+    <string name="lifetime_preset_name_shangsi">Święto Shangsi</string>
+    <string name="lifetime_preset_name_dragon_boat">Święto Smoczych Łodzi</string>
+    <string name="lifetime_preset_name_qixi">Qixi</string>
+    <string name="lifetime_preset_name_zhongyuan">Święto Duchów</string>
+    <string name="lifetime_preset_name_mid_autumn">Święto Środka Jesieni</string>
+    <string name="lifetime_preset_name_double_ninth">Święto Chongyang</string>
+    <string name="lifetime_preset_name_hanyi">Święto Han Yi</string>
+    <string name="lifetime_preset_name_xiayuan">Święto Xia Yuan</string>
+    <string name="lifetime_preset_name_laba">Święto Laba</string>
+    <string name="lifetime_preset_name_little_new_year">Mały Nowy Rok</string>
+    <string name="lifetime_preset_name_chinese_new_years_eve">Wigilia Nowego Roku</string>
+    <string name="lifetime_preset_name_new_years_day">Nowy Rok</string>
+    <string name="lifetime_preset_name_valentines">Walentynki</string>
+    <string name="lifetime_preset_name_womens_day">Dzień Kobiet</string>
+    <string name="lifetime_preset_name_arbor_day">Dzień Drzewa</string>
+    <string name="lifetime_preset_name_consumer_rights_day">Dzień Konsumenta</string>
+    <string name="lifetime_preset_name_april_fools">Prima Aprilis</string>
+    <string name="lifetime_preset_name_earth_day">Dzień Ziemi</string>
+    <string name="lifetime_preset_name_labor_day">Święto Pracy</string>
+    <string name="lifetime_preset_name_youth_day">Dzień Młodzieży</string>
+    <string name="lifetime_preset_name_nurses_day">Dzień Pielęgniarek</string>
+    <string name="lifetime_preset_name_childrens_day">Dzień Dziecka</string>
+    <string name="lifetime_preset_name_environment_day">Dzień Środowiska</string>
+    <string name="lifetime_preset_name_party_founding_day">Dzień Partii</string>
+    <string name="lifetime_preset_name_army_day">Dzień Armii</string>
+    <string name="lifetime_preset_name_victory_day">Zwycięstwo nad Japonią</string>
+    <string name="lifetime_preset_name_teachers_day">Dzień Nauczyciela</string>
+    <string name="lifetime_preset_name_national_day">Święto Narodowe</string>
+    <string name="lifetime_preset_name_singles_day">Dzień Singla</string>
+    <string name="lifetime_preset_name_national_memorial_day">Narodowy Dzień Pamięci</string>
+    <string name="lifetime_preset_name_christmas_eve">Wigilia</string>
+    <string name="lifetime_preset_name_christmas">Boże Narodzenie</string>
+    <string name="lifetime_preset_name_halloween">Halloween</string>
+    <string name="lifetime_preset_name_thanksgiving">Święto Dziękczynienia</string>
+    <string name="lifetime_preset_name_black_friday">Czarny Piątek</string>
+    <string name="lifetime_preset_name_mothers_day">Dzień Matki</string>
+    <string name="lifetime_preset_name_fathers_day">Dzień Ojca</string>
+    <string name="lifetime_preset_name_new_years_eve">Sylwester</string>
+    <string name="lifetime_preset_name_eating">Jedzenie</string>
+    <string name="lifetime_preset_name_sleeping">Spanie</string>
+    <string name="lifetime_preset_name_journaling">Pisanie dziennika</string>
+    <string name="lifetime_preset_name_exercise">Sport</string>
+    <string name="lifetime_preset_name_reading">Czytanie</string>
+    <string name="lifetime_preset_name_movies">Oglądanie filmów</string>
+    <string name="lifetime_preset_name_travel">Podróże</string>
+    <string name="lifetime_event_unit_times">raz</string>
+    <string name="lifetime_event_unit_meals">posiłek</string>
+    <string name="lifetime_event_unit_entries">artykuł</string>
+    <string name="lifetime_event_unit_books">szt.</string>
+    <string name="lifetime_event_unit_movies">tom</string>
+    <string name="lifetime_event_unit_episodes">odcinek</string>
+    <string name="lifetime_event_unit_km">km</string>
+    <string name="lifetime_event_unit_meters">m</string>
+    <string name="lifetime_event_unit_steps">krok</string>
+    <string name="lifetime_event_unit_minutes">min</string>
+    <string name="lifetime_event_unit_hours">godz.</string>
+    <string name="lifetime_event_unit_items">szt.</string>
+    <string name="lifetime_event_unit_cups">filiżanka</string>
+    <string name="lifetime_event_unit_bottles">butelka</string>
+    <string name="lifetime_event_unit_packs">paczka</string>
+    <string name="lifetime_event_unit_boxes">pudełko</string>
+    <string name="agent_tool_lifetime_unknown_error">Nieznany błąd</string>
+    <string name="agent_tool_lifetime_open_link">Otwórz oś czasu życia</string>
+    <string name="agent_tool_lifetime_invalid_date">Nieprawidłowy format daty „%1$s”. Użyj yyyy-MM-dd, np. 2026-12-31.</string>
+    <string name="agent_tool_lifetime_invalid_type">Nieprawidłowy typ „%1$s”. Użyj countdown lub milestone.</string>
+    <string name="agent_tool_lifetime_label_target_date">Data docelowa</string>
+    <string name="agent_tool_lifetime_label_note">Notatka</string>
+    <string name="agent_tool_lifetime_section_countdown">Odliczanie</string>
+    <string name="agent_tool_lifetime_section_milestone">Kamień milowy życia</string>
+    <string name="agent_tool_lifetime_days_left">Pozostało %1$d dni</string>
+    <string name="agent_tool_lifetime_days_ago">Minęło %1$d dni</string>
+    <string name="agent_tool_lifetime_today">To dziś</string>
+    <string name="agent_tool_lifetime_reached">Osiągnięto</string>
+    <string name="agent_tool_lifetime_date_unknown">Data do ustalenia</string>
+    <string name="agent_tool_add_countdown_event_title">Nowe odliczanie</string>
+    <string name="agent_tool_add_countdown_event_summary">Utwórz odliczanie z nazwą i datą docelową.</string>
+    <string name="agent_tool_add_countdown_event_description">Utwórz odliczanie na osi czasu życia. Parametry name i target_date są wymagane; data docelowa to jednorazowa data gregoriańska (yyyy-MM-dd), powtarzające się odliczania ani kalendarz księżycowy nie są obsługiwane. Parametr note jest opcjonalny.</string>
+    <string name="agent_tool_add_countdown_event_param_name">Nazwa odliczania, wymagana, np. „Matura”.</string>
+    <string name="agent_tool_add_countdown_event_param_target_date">Data docelowa, yyyy-MM-dd, np. 2026-12-31.</string>
+    <string name="agent_tool_add_countdown_event_param_note">Notatka odliczania, opcjonalna.</string>
+    <string name="agent_tool_add_countdown_event_name_required">Parametr name jest wymagany i nie może być pusty.</string>
+    <string name="agent_tool_add_countdown_event_failed">Nie udało się utworzyć odliczania: %1$s</string>
+    <string-array name="agent_tool_add_countdown_event_keywords">
+        <item>countdown</item>
+        <item>days matter</item>
+        <item>anniversary</item>
+        <item>Odliczanie</item>
+        <item>Odliczanie</item>
+        <item>Rocznica</item>
+    </string-array>
+    <string-array name="agent_tool_add_countdown_event_examples">
+        <item>Add a countdown: New Year 2027-01-01</item>
+        <item>Pomóż mi utworzyć odliczanie: Matura 2027-06-07</item>
+        <item>Dodaj odliczanie Rocznica ślubu 2026-10-01</item>
+    </string-array>
+    <string name="agent_tool_add_life_milestone_title">Utwórz kamień milowy życia</string>
+    <string name="agent_tool_add_life_milestone_summary">Zapisz kamień milowy życia z nazwą i datą docelową.</string>
+    <string name="agent_tool_add_life_milestone_description">Utwórz osobisty kamień milowy (np. data celu, rocznica) na osi czasu życia. Parametry name i target_date (yyyy-MM-dd) są wymagane; note jest opcjonalny.</string>
+    <string name="agent_tool_add_life_milestone_param_name">Nazwa kamienia milowego, wymagana, np. „Pierwszy maraton”.</string>
+    <string name="agent_tool_add_life_milestone_param_target_date">Data docelowa, yyyy-MM-dd, np. 2027-05-01.</string>
+    <string name="agent_tool_add_life_milestone_param_note">Notatka kamienia milowego, opcjonalna.</string>
+    <string name="agent_tool_add_life_milestone_name_required">Parametr name jest wymagany i nie może być pusty.</string>
+    <string name="agent_tool_add_life_milestone_failed">Nie udało się utworzyć kamienia milowego życia: %1$s</string>
+    <string-array name="agent_tool_add_life_milestone_keywords">
+        <item>milestone</item>
+        <item>goal</item>
+        <item>life event</item>
+        <item>Kamień milowy</item>
+        <item>Wydarzenie życiowe</item>
+        <item>Cel</item>
+    </string-array>
+    <string-array name="agent_tool_add_life_milestone_examples">
+        <item>Zapisz kamień milowy: pierwszy maraton 2026-11-15</item>
+        <item>Zapisz kamień milowy: pierwszy maraton 2026-11-15</item>
+        <item>Dodaj kamień milowy życia: kupno mieszkania 2027-05-01</item>
+    </string-array>
+    <string name="agent_tool_query_life_events_title">Zapytaj o wydarzenia życiowe</string>
+    <string name="agent_tool_query_life_events_summary">Wyświetl odliczania i kamienie milowe życia wraz z liczbą pozostałych dni.</string>
+    <string name="agent_tool_query_life_events_description">Zapytaj o odliczania i osobiste kamienie milowe na osi czasu życia. Filtr type: countdown, milestone lub all (domyślnie). limit ogranicza liczbę zwracanych pozycji każdego typu (domyślnie 20, maksymalnie 50). Każda pozycja zawiera id (można przekazać do delete_lifetime_entry), nazwę, datę docelową i liczbę pozostałych dni.</string>
+    <string name="agent_tool_query_life_events_param_type">Filtr typu pozycji: countdown, milestone lub all (domyślnie).</string>
+    <string name="agent_tool_query_life_events_param_limit">Maksymalna liczba zwracanych pozycji każdego typu, 1-50, domyślnie 20.</string>
+    <string name="agent_tool_query_life_events_empty">Brak pozycji</string>
+    <string name="agent_tool_query_life_events_failed">Nie udało się zapytać o wydarzenia życiowe: %1$s</string>
+    <string-array name="agent_tool_query_life_events_keywords">
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>query</item>
+        <item>Odliczanie</item>
+        <item>Kamień milowy</item>
+        <item>Pozostało dni</item>
+    </string-array>
+    <string-array name="agent_tool_query_life_events_examples">
+        <item>What countdowns do I have?</item>
+        <item>Jakie mam odliczania?</item>
+        <item>Wyświetl wszystkie kamienie milowe życia</item>
+        <item>Ile dni pozostało do następnego odliczania</item>
+    </string-array>
+    <string name="agent_tool_delete_lifetime_entry_title">Usuń wydarzenie życiowe</string>
+    <string name="agent_tool_delete_lifetime_entry_summary">Usuń odliczanie lub kamień milowy życia według id.</string>
+    <string name="agent_tool_delete_lifetime_entry_description">Usuń odliczanie lub osobisty kamień milowy z osi czasu życia. type (countdown lub milestone) oraz id są wymagane; id pochodzi z wyników query_life_events. Usunięcie jest nieodwracalne.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_type">Typ pozycji: countdown lub milestone.</string>
+    <string name="agent_tool_delete_lifetime_entry_param_id">Identyfikator pozycji z wyników query_life_events.</string>
+    <string name="agent_tool_delete_lifetime_entry_id_required">Parametr id jest wymagany i musi być liczbą.</string>
+    <string name="agent_tool_delete_lifetime_entry_not_found">Nie znaleziono pozycji o id %1$d.</string>
+    <string name="agent_tool_delete_lifetime_entry_deleted">Usunięto „%1$s”.</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_title">Usuń wydarzenie życiowe</string>
+    <string name="agent_tool_delete_lifetime_entry_confirm_presentation">Usuń odliczanie lub kamień milowy życia; po usunięciu nie można go przywrócić.</string>
+    <string name="agent_tool_delete_lifetime_entry_failed">Nie udało się usunąć wydarzenia życiowego: %1$s</string>
+    <string-array name="agent_tool_delete_lifetime_entry_keywords">
+        <item>delete</item>
+        <item>remove</item>
+        <item>countdown</item>
+        <item>milestone</item>
+        <item>Usuń</item>
+        <item>Odliczanie</item>
+        <item>Kamień milowy</item>
+    </string-array>
+    <string-array name="agent_tool_delete_lifetime_entry_examples">
+        <item>Delete the countdown with id 3</item>
+        <item>Usuń odliczanie o id 3</item>
+        <item>Usuń kamień milowy 5</item>
+    </string-array>
+</resources>

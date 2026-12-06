@@ -1,0 +1,3 @@
+• Correzioni a vetro e colore del tema: il riempimento piatto mantiene la semantica della trasparenza, le card colorate non sovrascrivono più il tema
+• La tinta della navigazione in basso ora segue il livello di sfondo, più coerente quando si attiva/disattiva il vetro
+• Il link di download nella descrizione dello store ora punta alla pagina di rilascio nazionale (link non più morto)

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_title">Відмітка</string>
+    <string name="habit_tab_checkin">Відмітка</string>
+    <string name="habit_tab_stats">Дані</string>
+    <string name="habit_add">Нова звичка</string>
+    <string name="habit_summary_rate">Відсоток відміток</string>
+    <string name="habit_summary_done">Відмічено</string>
+    <string name="habit_summary_missed">Не відмічено</string>
+    <string name="habit_today_section">Сьогоднішня відмітка</string>
+    <string name="habit_edit_mode">Редагувати</string>
+    <string name="habit_edit_done">Готово</string>
+    <string name="habit_empty_list">Немає звичок. Натисніть + у правому верхньому куті, щоб створити</string>
+    <string name="habit_delete_habit">Видалити звичку</string>
+    <string-array name="habit_weekdays_short">
+        <item>Пн</item>
+        <item>Вт</item>
+        <item>Ср</item>
+        <item>Чт</item>
+        <item>Пт</item>
+        <item>Сб</item>
+        <item>Нд</item>
+    </string-array>
+    <string name="habit_stats_week_trend">Тренд цього тижня</string>
+    <string name="habit_stats_distribution">Розподіл відміток</string>
+    <string name="habit_stats_rate_trend">Тренд відсотка відміток</string>
+    <string name="habit_stats_not_started">Не розпочато</string>
+    <string name="habit_stats_total_habits">Усього звичок</string>
+    <string name="habit_stats_empty">Немає даних</string>
+    <string name="habit_last_7_days">Останні 7 днів</string>
+    <string name="habit_last_30_days">Останні 30 днів</string>
+    <string name="habit_add_title">Нова звичка</string>
+    <string name="habit_edit_title">Редагувати звичку</string>
+    <string name="habit_edit_name_label">Назва звички</string>
+    <string name="habit_edit_name_hint">Введіть назву звички</string>
+    <string name="habit_edit_icon_label">Виберіть іконку</string>
+    <string name="habit_edit_color_label">Виберіть колір</string>
+    <string name="habit_edit_color_auto_hint">Якщо не вибрано, автоматично використовується колір теми</string>
+    <string name="habit_edit_repeat_label">Частота повторення</string>
+    <string name="habit_repeat_daily">Щодня</string>
+    <string name="habit_repeat_weekly">Щотижня</string>
+    <string name="habit_repeat_monthly">Щомісяця</string>
+    <string name="habit_repeat_custom">Власна</string>
+    <string name="habit_repeat_daily_desc">Повторювати щодня</string>
+    <string name="habit_repeat_times_week_label">Разів на тиждень</string>
+    <string name="habit_repeat_times_month_label">Разів на місяць</string>
+    <string name="habit_edit_reminder_label">Час нагадування</string>
+    <string name="habit_edit_reminder_none">Без нагадування</string>
+    <string name="habit_edit_reminder_subtitle">Нагадати мені відмітитися в цей час</string>
+    <string name="habit_edit_reminder_clear">Очистити</string>
+    <string name="habit_edit_note_label">Примітка (необов\'язково)</string>
+    <string name="habit_edit_note_hint">Додати примітку...</string>
+    <string name="habit_edit_stats_label">Статистика відміток</string>
+    <string name="habit_edit_stats_subtitle">Після ввімкнення відстежуватиметься відсоток відміток і кількість днів поспіль</string>
+    <string name="habit_save">Зберегти</string>
+    <string name="habit_name_required">Введіть назву звички</string>
+    <string name="habit_saved">Збережено</string>
+    <string name="habit_freq_daily">Щодня</string>
+    <string name="habit_freq_weekly_times">%1$d разів на тиждень</string>
+    <string name="habit_freq_monthly_times">%1$d разів на місяць</string>
+    <string name="habit_preset_drink_water">Вісім склянок води щодня</string>
+    <string name="habit_preset_wake_early">Ранній підйом</string>
+    <string name="habit_preset_exercise">Спорт</string>
+    <string name="habit_preset_reading">Читання</string>
+    <string name="habit_preset_meditation">Медитація</string>
+    <string name="habit_preset_no_stay_up">Не засиджуватися допізна</string>
+    <string name="habit_notification_channel_name">Нагадування про звички</string>
+    <string name="habit_notification_channel_desc">Щоденне нагадування про відмітку звичок</string>
+    <string name="habit_notification_text">Час відмітитися: %1$s</string>
+    <string name="habit_streak_days">Безперервна серія: %1$d дн.</string>
+    <string name="agent_tool_add_habit_title">Додати звичку</string>
+    <string name="agent_tool_add_habit_summary">Створити нову звичку в розділі відміток звичок</string>
+    <string name="agent_tool_add_habit_description">Створити нову звичку в модулі відміток звичок. Підтримується власна назва, іконка, частота повторення (щодня / N разів на тиждень / N разів на місяць / власні дні тижня), необов\'язковий час щоденного нагадування та примітки.</string>
+    <string name="agent_tool_add_habit_param_name">Назва звички, напр. \"пити вісім склянок води щодня\"</string>
+    <string name="agent_tool_add_habit_param_icon">Ключ іконки, необов\'язково: waterdrop (вода), sunrise (ранній підйом), running (спорт), book (читання), meditation (медитація), moon (ранній сон), toothbrush (чищення зубів), pill (ліки), fruit (фрукти), writing (письмо), piggybank (заощадження), dumbbell (фітнес)</string>
+    <string name="agent_tool_add_habit_param_repeat_type">Тип повторення: daily (щодня) / weekly_times (N разів на тиждень) / monthly_times (N разів на місяць) / custom_weekdays (власні дні тижня)</string>
+    <string name="agent_tool_add_habit_param_repeat_target">Кількість разів на тиждень або місяць, 1-30, діє лише для weekly_times / monthly_times</string>
+    <string name="agent_tool_add_habit_param_weekdays">Власні дні тижня, масив 1-7 (1=понеділок, 7=неділя), діє лише для custom_weekdays</string>
+    <string name="agent_tool_add_habit_param_remind_time">Час щоденного нагадування, HH:mm (24-годинний формат), необов\'язково</string>
+    <string name="agent_tool_add_habit_param_note">Примітка, необов\'язково</string>
+    <string name="agent_tool_add_habit_success">Звичку створено</string>
+    <string name="agent_tool_add_habit_failed">Не вдалося створити звичку: %1$s</string>
+    <string-array name="agent_tool_add_habit_keywords">
+        <item>Звичка</item>
+        <item>Відмітка</item>
+        <item>Додати звичку</item>
+        <item>Створити звичку</item>
+    </string-array>
+    <string-array name="agent_tool_add_habit_examples">
+        <item>Допоможи мені додати звичку пити вісім склянок води щодня</item>
+        <item>Створити звичку бігати 3 рази на тиждень</item>
+    </string-array>
+    <string name="agent_tool_check_in_habit_title">Відмітки звичок</string>
+    <string name="agent_tool_check_in_habit_summary">Відмітити один день для вказаної звички</string>
+    <string name="agent_tool_check_in_habit_description">Позначити звичку як відмічену на вказану дату (за замовчуванням сьогодні). Можна точно вказати habit_id або скористатися нечітким збігом habit_name. Повторна відмітка того самого дня не створює дублікатів.</string>
+    <string name="agent_tool_check_in_habit_param_habit_id">ID звички. Використовуйте, якщо відомий; інакше зіставлення за habit_name</string>
+    <string name="agent_tool_check_in_habit_param_habit_name">Назва звички, нечіткий збіг, якщо habit_id не вказано</string>
+    <string name="agent_tool_check_in_habit_param_date">Дата відмітки, yyyy-MM-dd, за замовчуванням сьогодні, не може бути майбутньою датою</string>
+    <string name="agent_tool_check_in_habit_success">Відмітку успішно додано</string>
+    <string name="agent_tool_check_in_habit_already">Цю звичку вже відмічено сьогодні</string>
+    <string name="agent_tool_check_in_habit_not_found">Звичку не знайдено: %1$s</string>
+    <string name="agent_tool_check_in_habit_failed">Не вдалося відмітити: %1$s</string>
+    <string-array name="agent_tool_check_in_habit_keywords">
+        <item>Звичка</item>
+        <item>Відмітити</item>
+        <item>Виконано</item>
+    </string-array>
+    <string-array name="agent_tool_check_in_habit_examples">
+        <item>Відміть мою сьогоднішню звичку бігу</item>
+        <item>Познач вчорашнє читання як виконане</item>
+    </string-array>
+    <string name="agent_tool_query_habits_title">Запит звичок</string>
+    <string name="agent_tool_query_habits_summary">Переглянути список звичок, статус виконання за сьогодні та відсоток відміток за цей тиждень</string>
+    <string name="agent_tool_query_habits_description">Переглянути список звичок: статус відмітки кожної звички за сьогодні, кількість послідовних днів для щоденних звичок і загальний відсоток відміток за цей тиждень.</string>
+    <string name="agent_tool_query_habits_section_today">Сьогодні</string>
+    <string name="agent_tool_query_habits_weekly_rate">Відсоток за тиждень</string>
+    <string name="agent_tool_query_habits_empty">Ще не створено жодної звички</string>
+    <string name="agent_tool_query_habits_failed">Не вдалося отримати звички: %1$s</string>
+    <string-array name="agent_tool_query_habits_keywords">
+        <item>Звичка</item>
+        <item>Статус відмітки</item>
+        <item>Послідовні дні</item>
+    </string-array>
+    <string-array name="agent_tool_query_habits_examples">
+        <item>Які звички ще не відмічено сьогодні?</item>
+        <item>Покажи мій відсоток відміток звичок за цей тиждень</item>
+    </string-array>
+    <string name="agent_tool_habit_label_date">Дата</string>
+    <string name="agent_tool_habit_label_repeat">Частота</string>
+    <string name="agent_tool_habit_label_reminder">Нагадування</string>
+    <string name="agent_tool_habit_label_name">Назва</string>
+    <string name="agent_tool_habit_open_link">Відкрити відмітки звичок</string>
+    <string name="agent_tool_habit_edit_link">Переглянути звички</string>
+    <string name="agent_tool_unknown_error">Невідома помилка</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_2048_title">2048</string>
+    <string name="game_2048_current_score">Поточний рахунок</string>
+    <string name="game_2048_best_score">Найкращий рахунок</string>
+    <string name="game_2048_new_game">Нова гра</string>
+    <string name="game_2048_game_over">Гра закінчена</string>
+    <string name="game_2048_you_win">Вітаємо, ви досягли 2048!</string>
+    <string name="game_2048_no_moves">Більше немає ходів</string>
+    <string name="game_2048_reached_2048">Ви можете продовжити та побити рекорд</string>
+    <string name="game_2048_continue">Продовжити гру</string>
+    <string name="game_2048_new_best_score">Новий рекорд!</string>
+</resources>

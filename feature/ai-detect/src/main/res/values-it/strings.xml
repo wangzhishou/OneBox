@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_detect_text_tab">Rilevamento testo</string>
+    <string name="ai_detect_image_tab">Rilevamento immagine</string>
+    <string name="ai_detect_text_hint">Incolla o inserisci il testo da rilevare…</string>
+    <string name="ai_detect_button">Avvia rilevamento</string>
+    <string name="ai_detect_detecting">Rilevamento in corso…</string>
+    <string name="ai_detect_upload_hint">Tocca per caricare o incollare un\'immagine…</string>
+    <string name="ai_detect_upload_format">Supporta JPG / PNG / WebP, dimensioni superiori a 300×300, non oltre 10MB</string>
+    <string name="ai_detect_change_image">Cambia immagine</string>
+    <string name="ai_detect_probability_label">Probabilità generazione AI</string>
+    <string name="ai_detect_verdict_likely_ai">Probabile generazione AI</string>
+    <string name="ai_detect_verdict_maybe_ai">Possibile generazione AI</string>
+    <string name="ai_detect_verdict_likely_human">Probabile creazione umana</string>
+    <string name="ai_detect_recheck">Rileva di nuovo</string>
+    <string name="ai_detect_view_detail">Vedi dettagli</string>
+    <string name="ai_detect_collapse_detail">Nascondi dettagli</string>
+    <string name="ai_detect_segment_human">Umano</string>
+    <string name="ai_detect_segment_ai">AI</string>
+    <string name="ai_detect_segment_suspected">Probabile AI</string>
+    <string name="ai_detect_labels_ratio_title">Percentuale etichette</string>
+    <string name="ai_detect_image_confidence_detail">La confidenza del modello sulla generazione AI di questa immagine è del %1$d%%; più alto è il valore, più è probabile che sia generata da AI.</string>
+    <string name="ai_detect_history">Cronologia rilevamenti</string>
+    <string name="ai_detect_history_empty">Nessun rilevamento registrato</string>
+    <string name="ai_detect_clear_all">Svuota</string>
+    <string name="ai_detect_clear_confirm">Svuotare tutti i rilevamenti registrati?</string>
+    <string name="ai_detect_confirm">Conferma</string>
+    <string name="ai_detect_cancel">Annulla</string>
+    <string name="ai_detect_delete">Elimina</string>
+    <string name="ai_detect_type_text">Testo</string>
+    <string name="ai_detect_type_image">Immagine</string>
+    <string name="ai_detect_detail_title">Dettagli rilevamento</string>
+    <string name="ai_detect_error_image_too_large">La dimensione dell\'immagine non può superare 10MB</string>
+    <string name="ai_detect_error_image_too_small">Le dimensioni dell\'immagine devono essere maggiori di 300×300</string>
+    <string name="ai_detect_error_image_unreadable">Impossibile leggere l\'immagine</string>
+    <string name="ai_detect_error_network">Rilevamento non riuscito, riprova più tardi</string>
+    <string name="agent_tool_detect_ai_text_title">Rilevamento testo AI</string>
+    <string name="agent_tool_detect_ai_text_summary">Rileva se un testo è sospettato di essere generato dall\'AI, restituisce la percentuale sospetta di AI, la conclusione e le etichette per segmento</string>
+    <string name="agent_tool_detect_ai_text_param_text">Contenuto di testo semplice da rilevare</string>
+    <string name="agent_tool_detect_ai_text_error_args">Errore parametro: text deve essere una stringa non vuota</string>
+    <string name="agent_tool_detect_ai_image_title">Rilevamento immagine AI</string>
+    <string name="agent_tool_detect_ai_image_summary">Rileva se un\'immagine è sospettata di essere generata dall\'AI, restituisce la confidenza di generazione AI e la conclusione</string>
+    <string name="agent_tool_detect_ai_image_param_image_uri">URI dell\'immagine da rilevare, supporta content:// e file://, ottenibile dagli allegati della conversazione o dai risultati dello strumento browse_files</string>
+    <string name="agent_tool_detect_ai_image_error_args">Errore parametro: image_uri deve essere una stringa non vuota</string>
+</resources>

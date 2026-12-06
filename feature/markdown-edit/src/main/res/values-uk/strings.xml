@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insert_code_block">Вставити блок коду</string>
+    <string name="code_label">Код</string>
+    <string name="enter_code_hint">Введіть код...</string>
+    <string name="select_language">Виберіть мову:</string>
+    <string name="search_language">Пошук мови</string>
+    <string name="search_language_hint">Введіть назву мови...</string>
+    <string name="or_enter_image_url">Або введіть URL зображення:</string>
+    <string name="image_description_label">Опис зображення</string>
+    <string name="image_description_hint">Підпис до зображення</string>
+    <string name="image_url_label">URL зображення</string>
+    <string name="link_text_placeholder">Текст, що відображається</string>
+    <string name="resize_image">Змінити розмір зображення</string>
+    <string name="markdown_image_resize_width">Ширина</string>
+    <string name="original_width">Оригінальна ширина: %1$dpx</string>
+    <string name="markdown_placeholder">Введіть вміст...</string>
+    <string name="markdown_editor_source_placeholder">Вихідний код Markdown...</string>
+    <string name="markdown_editor_toolbar_undo">Скасувати</string>
+    <string name="markdown_editor_toolbar_redo">Повторити</string>
+    <string name="markdown_editor_toolbar_heading_1">Заголовок 1</string>
+    <string name="markdown_editor_toolbar_heading_2">Заголовок 2</string>
+    <string name="markdown_editor_toolbar_heading_3">Заголовок 3</string>
+    <string name="markdown_editor_toolbar_bold">Жирний</string>
+    <string name="markdown_editor_toolbar_italic">Курсив</string>
+    <string name="markdown_editor_toolbar_strikethrough">Закреслений</string>
+    <string name="markdown_editor_toolbar_inline_code">Вбудований код</string>
+    <string name="markdown_editor_toolbar_bullet_list">Маркований список</string>
+    <string name="markdown_editor_toolbar_ordered_list">Нумерований список</string>
+    <string name="markdown_editor_toolbar_task_list">Список завдань</string>
+    <string name="markdown_editor_toolbar_blockquote">Цитата</string>
+    <string name="markdown_editor_toolbar_code_block">Блок коду</string>
+    <string name="markdown_editor_toolbar_link">Посилання</string>
+    <string name="markdown_editor_toolbar_image">Зображення</string>
+    <string name="markdown_editor_toolbar_divider">Роздільник</string>
+    <string name="markdown_editor_toolbar_copy">Копіювати</string>
+    <string name="markdown_editor_toolbar_paste">Вставити</string>
+    <string name="markdown_editor_toolbar_select_all">Вибрати все</string>
+    <string name="markdown_editor_toolbar_view_source">Переглянути вихідний код Markdown</string>
+</resources>

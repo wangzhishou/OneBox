@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mini_program_jump_confirm">Збираєтеся вийти та перейти до WeChat?</string>
+    <string name="mini_program_redirecting">Перехід…</string>
+    <string name="note_menu_copy_all">Копіювати весь вміст</string>
+    <string name="note_menu_settings">Налаштування</string>
+    <string name="note_ai_action_format">AI форматування</string>
+    <string name="note_ai_action_expand">AI розширення</string>
+    <string name="note_ai_action_polish">AI редагування</string>
+    <string name="note_ai_action_condense">AI скорочення</string>
+    <string name="note_ai_action_checklist">AI виділення завдань</string>
+    <string name="note_ai_action_summary">AI створення резюме</string>
+    <string name="note_ai_prompt_label">Підказка</string>
+    <string name="note_ai_prompt_hint">Скажіть AI, як змінити цю нотатку</string>
+    <string name="note_ai_original_label">Оригінал</string>
+    <string name="note_ai_original_meta">Оригінал · %1$d символів</string>
+    <string name="note_ai_result_label">Результат AI</string>
+    <string name="note_ai_panel_generate">Згенерувати</string>
+    <string name="note_ai_regenerate">Згенерувати знову</string>
+    <string name="note_ai_stop">Зупинити</string>
+    <string name="note_ai_copy">Копіювати</string>
+    <string name="note_ai_copied">Скопійовано</string>
+    <string name="note_ai_apply_replace">Замінити оригінал</string>
+    <string name="note_ai_apply_append">Додати в кінець</string>
+    <string name="note_ai_apply_prepend">Вставити на початок</string>
+    <string name="note_ai_undo_apply">Скасувати</string>
+    <string name="note_ai_applied">Застосовано до нотатки. Можна скасувати, доки панель не закрито.</string>
+    <string name="note_ai_panel_generating">Генерація…</string>
+    <string name="note_ai_empty_hint">Спочатку виберіть дію, налаштуйте підказку, потім згенеруйте.</string>
+    <string name="note_ai_empty_result">AI повернув порожній результат. Спробуйте ще раз або змініть рушій.</string>
+    <string name="note_ai_no_engine">Немає доступних AI-рушіїв. Додайте їх у «Налаштування → AI-рушії».</string>
+    <string name="note_ai_result_meta">%1$s · %2$d токенів</string>
+    <string name="note_ai_too_short">Спочатку напишіть щось у нотатці.</string>
+    <string name="note_ai_keepalive_title">AI обробляє нотатку</string>
+    <string name="note_ai_billing_desc">AI-письмо в нотатках</string>
+    <string name="note_ai_system_prompt">Ви — Markdown-редактор застосунку для нотаток. Змінюйте нотатку за інструкцією користувача, зберігаючи мову оригіналу, факти, числа, посилання, інструкції зображень, аудіо та відео, таблиці й код. Виводьте лише повний змінений текст Markdown без пояснень, без префіксів і суфіксів, без обгортання в блоки коду.</string>
+    <string name="note_ai_input_template">Інструкція:\n%1$s\n\nОригінальний Markdown:\n%2$s</string>
+    <string name="note_ai_prompt_format">Упорядкуйте оформлення цієї нотатки: виправте рівні заголовків, уніфікуйте списки, відступи та порожні рядки, розділіть задовгі абзаци, перетворіть послідовні пункти на списки або таблиці; не змінюйте зміст і факти.</string>
+    <string name="note_ai_prompt_expand">Розширте цю нотатку: додайте пояснення, приклади й деталі, щоб зробити зміст повнішим; збережіть наявні думки й факти, не вигадуйте даних чи особистого досвіду.</string>
+    <string name="note_ai_prompt_polish">Відредагуйте цю нотатку: виправте орфографічні та граматичні помилки, зробіть виклад плавнішим і природнішим, уніфікуйте терміни й тон; не змінюйте зміст і обсяг інформації.</string>
+    <string name="note_ai_prompt_condense">Скоротіть цю нотатку: збережіть основну інформацію та структуру, видаліть повтори й надлишкові вирази; не втрачайте ключових фактів.</string>
+    <string name="note_ai_prompt_checklist">Виділіть із цієї нотатки виконувані завдання та виведіть список прапорців Markdown (- [ ]), по одній дії на рядок; якщо в оригіналі є час або відповідальна особа, додайте їх. Почніть із «## Завдання» і виводьте лише список завдань.</string>
+    <string name="note_ai_prompt_summary">Напишіть для цієї нотатки резюме з 2–4 речень, почніть із «## Резюме» і виводьте лише резюме.</string>
+    <string name="prompt_save_confirm_title">Зберегти підказку</string>
+</resources>

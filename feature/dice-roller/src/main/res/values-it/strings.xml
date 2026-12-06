@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dice_roller_title">Tira i dadi</string>
+    <string name="dice_roller_roll">Scuoti</string>
+    <string name="dice_roller_history">Cronologia</string>
+    <string name="dice_roller_history_empty">Nessuna cronologia</string>
+    <string name="dice_roller_clear_history">Cancella cronologia</string>
+    <string name="dice_roller_clear_confirm">Cancellare tutta la cronologia?</string>
+    <string name="dice_roller_confirm">Conferma</string>
+    <string name="dice_roller_cancel">Annulla</string>
+    <string name="dice_roller_count">Numero di dadi</string>
+    <string name="dice_roller_type">Tipo di dado</string>
+    <string name="dice_roller_total">Totale</string>
+    <string name="dice_roller_shake_hint">Scuoti il telefono o tocca \"Scuoti\"</string>
+    <string name="dice_roller_result_prefix">Risultato:</string>
+    <string name="dice_roller_description">Dadi da tavolo D4/D6/D8/D10/D12/D20</string>
+</resources>

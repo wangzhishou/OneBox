@@ -1,0 +1,4 @@
+• Migliorate le schede e le interazioni della lista di cose da fare
+• Risolti problemi di anteprima PDF e di localizzazione
+• Risolto un crash durante l'incolla dei token dei servizi AI
+• Migliorati la traduzione e il ripristino della cronologia

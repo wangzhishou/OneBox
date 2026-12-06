@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_detect_text_tab">ตรวจจับข้อความ</string>
+    <string name="ai_detect_image_tab">ตรวจจับรูปภาพ</string>
+    <string name="ai_detect_text_hint">วางหรือป้อนข้อความที่ต้องการตรวจสอบ…</string>
+    <string name="ai_detect_button">เริ่มตรวจสอบ</string>
+    <string name="ai_detect_detecting">กำลังตรวจสอบ…</string>
+    <string name="ai_detect_upload_hint">แตะเพื่ออัปโหลดหรือวางรูปภาพ…</string>
+    <string name="ai_detect_upload_format">รองรับ JPG / PNG / WebP ขนาดมากกว่า 300×300 และไม่เกิน 10MB</string>
+    <string name="ai_detect_change_image">เปลี่ยนรูปภาพ</string>
+    <string name="ai_detect_probability_label">ความน่าจะเป็นที่ AI สร้าง</string>
+    <string name="ai_detect_verdict_likely_ai">สงสัยว่าสร้างโดย AI</string>
+    <string name="ai_detect_verdict_maybe_ai">อาจสร้างโดย AI</string>
+    <string name="ai_detect_verdict_likely_human">สงสัยว่าสร้างโดยมนุษย์</string>
+    <string name="ai_detect_recheck">ตรวจสอบใหม่</string>
+    <string name="ai_detect_view_detail">ดูรายละเอียด</string>
+    <string name="ai_detect_collapse_detail">ย่อรายละเอียด</string>
+    <string name="ai_detect_segment_human">มนุษย์</string>
+    <string name="ai_detect_segment_ai">AI</string>
+    <string name="ai_detect_segment_suspected">สงสัยว่าเป็น AI</string>
+    <string name="ai_detect_labels_ratio_title">สัดส่วนแท็ก</string>
+    <string name="ai_detect_image_confidence_detail">โมเดลให้ความเชื่อมั่นว่ารูปภาพนี้สร้างโดย AI ที่ %1$d%% ยิ่งค่าสูงยิ่งมีโอกาสเป็น AI มากขึ้น</string>
+    <string name="ai_detect_history">ประวัติการตรวจสอบ</string>
+    <string name="ai_detect_history_empty">ยังไม่มีประวัติการตรวจสอบ</string>
+    <string name="ai_detect_clear_all">ล้าง</string>
+    <string name="ai_detect_clear_confirm">ยืนยันล้างประวัติการตรวจสอบทั้งหมด?</string>
+    <string name="ai_detect_confirm">ยืนยัน</string>
+    <string name="ai_detect_cancel">ยกเลิก</string>
+    <string name="ai_detect_delete">ลบ</string>
+    <string name="ai_detect_type_text">ข้อความ</string>
+    <string name="ai_detect_type_image">รูปภาพ</string>
+    <string name="ai_detect_detail_title">รายละเอียดการตรวจสอบ</string>
+    <string name="ai_detect_error_image_too_large">ขนาดรูปภาพต้องไม่เกิน 10MB</string>
+    <string name="ai_detect_error_image_too_small">ขนาดรูปภาพต้องมากกว่า 300×300</string>
+    <string name="ai_detect_error_image_unreadable">ไม่สามารถอ่านรูปภาพนี้ได้</string>
+    <string name="ai_detect_error_network">การตรวจสอบล้มเหลว โปรดลองอีกครั้งภายหลัง</string>
+    <string name="agent_tool_detect_ai_text_title">การตรวจจับข้อความด้วย AI</string>
+    <string name="agent_tool_detect_ai_text_summary">ตรวจสอบว่าข้อความหนึ่งมีแนวโน้มสร้างโดย AI หรือไม่ คืนค่าสัดส่วนที่น่าสงสัยว่าเป็น AI ผลการตัดสิน และป้ายกำกับแต่ละส่วน</string>
+    <string name="agent_tool_detect_ai_text_param_text">เนื้อหาข้อความล้วนที่ต้องการตรวจสอบ</string>
+    <string name="agent_tool_detect_ai_text_error_args">พารามิเตอร์ผิดพลาด: text ต้องเป็นสตริงที่ไม่ว่างเปล่า</string>
+    <string name="agent_tool_detect_ai_image_title">การตรวจจับรูปภาพด้วย AI</string>
+    <string name="agent_tool_detect_ai_image_summary">ตรวจสอบว่ารูปภาพหนึ่งมีแนวโน้มสร้างโดย AI หรือไม่ คืนค่าความเชื่อมั่นในการสร้างโดย AI และผลการตัดสิน</string>
+    <string name="agent_tool_detect_ai_image_param_image_uri">URI ของรูปภาพที่ต้องการตรวจสอบ รองรับ content:// และ file:// สามารถรับได้จากไฟล์แนบในบทสนทนาหรือผลลัพธ์ของเครื่องมือ browse_files</string>
+    <string name="agent_tool_detect_ai_image_error_args">พารามิเตอร์ผิดพลาด: image_uri ต้องเป็นสตริงที่ไม่ว่างเปล่า</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_submit_feedback_title">Invia feedback</string>
+    <string name="agent_tool_submit_feedback_summary">Invia suggerimenti, segnalazioni di problemi o richieste di funzionalità al team di sviluppo</string>
+    <string name="agent_tool_submit_feedback_description">Invia suggerimenti, segnalazioni di problemi o richieste di funzionalità dell\'utente al team di sviluppo. Nessun accesso richiesto. content è il contenuto obbligatorio del feedback; i contatti opzionali verranno aggiunti alla fine del contenuto per consentire agli sviluppatori di ricontattarti.</string>
+    <string name="agent_tool_submit_feedback_param_content">Contenuto del feedback, obbligatorio, massimo 2000 caratteri. Descrivi in dettaglio il problema riscontrato, il suggerimento o la funzionalità desiderata.</string>
+    <string name="agent_tool_submit_feedback_param_contact">Contatto opzionale (email, QQ, WeChat, ecc.) per consentire agli sviluppatori di ricontattarti in merito al feedback.</string>
+    <string name="agent_tool_submit_feedback_success">Feedback inviato con successo, grazie per il tuo contributo! Il team di sviluppo lo esaminerà al più presto; puoi visualizzare le risposte nella pagina dei feedback.</string>
+    <string name="agent_tool_submit_feedback_failed">Invio del feedback non riuscito: %1$s</string>
+    <string name="agent_tool_submit_feedback_error_empty_content">Il contenuto del feedback non può essere vuoto</string>
+    <string name="agent_tool_submit_feedback_error_too_long">Il contenuto del feedback supera il limite di lunghezza (massimo %1$d caratteri)</string>
+    <string name="agent_tool_submit_feedback_contact_label">Contatto</string>
+    <string name="agent_tool_submit_feedback_unknown_error">Errore sconosciuto</string>
+    <string name="agent_tool_submit_feedback_open_link">Visualizza i miei feedback</string>
+    <string-array name="agent_tool_submit_feedback_keywords">
+        <item>Feedback</item>
+        <item>Suggerimento</item>
+        <item>Opinione</item>
+        <item>Problema</item>
+        <item>Richiesta di funzionalità</item>
+    </string-array>
+    <string-array name="agent_tool_submit_feedback_examples">
+        <item>Invia un feedback per me: spero che venga supportato il passaggio automatico alla modalità notturna</item>
+        <item>Voglio segnalare un problema: la funzione di scansione a volte si blocca</item>
+        <item>Invia feedback: suggerisco di aggiungere la funzione di rinomina in blocco, la mia email è test@example.com</item>
+    </string-array>
+</resources>

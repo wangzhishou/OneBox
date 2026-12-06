@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="survive_30s_title">รอด 30 วินาทีรับคะแนน</string>
+    <string name="survive_30s_ready">พร้อมหรือยัง?</string>
+    <string name="survive_30s_instruction">ลากลูกบอลหลบสิ่งกีดขวาง\nเคลื่อนที่ได้อิสระขึ้นลงซ้ายขวา รอด 30 วินาทีถือว่าชนะ!</string>
+    <string name="survive_30s_instruction_bonus">การหลบระยะประชิดสะสมพลังงานได้ ครบ 3 ครั้งได้โล่ 1 ชั้น โล่จะช่วยกันการชนได้หนึ่งครั้ง</string>
+    <string name="survive_30s_start">เริ่มท้าทาย</string>
+    <string name="survive_30s_game_over">ท้าทายล้มเหลว!</string>
+    <string name="survive_30s_survived_time">รอดชีวิต: %.1f วินาที</string>
+    <string name="survive_30s_new_record">สถิติใหม่!</string>
+    <string name="survive_30s_win">ยินดีด้วย ผ่านด่าน!</string>
+    <string name="survive_30s_win_desc">คุณรอดชีวิตครบ 30 วินาทีสำเร็จ!</string>
+    <string name="survive_30s_retry">เล่นอีกครั้ง</string>
+    <string name="survive_30s_watch_ads_for_points">ดูโฆษณารับคะแนน</string>
+    <string name="survive_30s_best_time">ดีที่สุด: %.1fs</string>
+    <string name="survive_30s_phase">ระยะ</string>
+    <string name="survive_30s_phase_warmup">วอร์มอัพ</string>
+    <string name="survive_30s_phase_rush">เพิ่มแรงกดดัน</string>
+    <string name="survive_30s_phase_storm">พายุ</string>
+    <string name="survive_30s_shield">โล่</string>
+    <string name="survive_30s_charge">พลังงาน</string>
+    <string name="survive_30s_charge_value">%1$d/%2$d</string>
+    <string name="survive_30s_near_miss">เฉียด</string>
+    <string name="survive_30s_near_miss_count">หลบระยะประชิด: %1$d ครั้ง</string>
+    <string name="survive_30s_danger_low">จังหวะมั่นคง รักษาระยะปลอดภัยต่อไป</string>
+    <string name="survive_30s_danger_medium">อันตรายกำลังใกล้เข้ามา เตรียมเปลี่ยนทิศ</string>
+    <string name="survive_30s_danger_high">อันตรายสูง! ใช้การหลบระยะประชิดเก็บพลังงาน หรือออกจากการล้อมทันที</string>
+    <string name="survive_30s_back">กลับ</string>
+    <string name="survive_30s_back_to_scene">กลับหน้าจอ</string>
+    <string name="survive_30s_show_result">ดูสรุปผล</string>
+    <string name="survive_30s_remaining">เวลาที่เหลือ</string>
+    <string name="survive_30s_shield_count">โล่ ×%1$d</string>
+    <string name="survive_30s_invincible">โล่ทำงาน · %.1fs</string>
+    <string name="survive_30s_pause">หยุดชั่วคราว</string>
+    <string name="survive_30s_paused">หยุดชั่วคราวแล้ว</string>
+    <string name="survive_30s_pause_desc">รอบนี้ถูกหยุดไว้ ความคืบหน้าถูกบันทึก กลับมาเล่นต่อได้ทุกเมื่อ</string>
+    <string name="survive_30s_resume">เล่นต่อ</string>
+</resources>

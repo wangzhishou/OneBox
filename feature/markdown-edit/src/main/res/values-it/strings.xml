@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insert_code_block">Inserisci blocco di codice</string>
+    <string name="code_label">Codice</string>
+    <string name="enter_code_hint">Inserisci codice...</string>
+    <string name="select_language">Seleziona lingua:</string>
+    <string name="search_language">Cerca lingua</string>
+    <string name="search_language_hint">Inserisci nome lingua...</string>
+    <string name="or_enter_image_url">Oppure inserisci l\'URL dell\'immagine:</string>
+    <string name="image_description_label">Descrizione immagine</string>
+    <string name="image_description_hint">Didascalia dell\'immagine</string>
+    <string name="image_url_label">URL immagine</string>
+    <string name="link_text_placeholder">Testo visualizzato</string>
+    <string name="resize_image">Ridimensiona immagine</string>
+    <string name="markdown_image_resize_width">Larghezza</string>
+    <string name="original_width">Larghezza originale: %1$dpx</string>
+    <string name="markdown_placeholder">Inserisci contenuto...</string>
+    <string name="markdown_editor_source_placeholder">Sorgente Markdown...</string>
+    <string name="markdown_editor_toolbar_undo">Annulla</string>
+    <string name="markdown_editor_toolbar_redo">Ripeti</string>
+    <string name="markdown_editor_toolbar_heading_1">Titolo livello 1</string>
+    <string name="markdown_editor_toolbar_heading_2">Titolo livello 2</string>
+    <string name="markdown_editor_toolbar_heading_3">Titolo livello 3</string>
+    <string name="markdown_editor_toolbar_bold">Grassetto</string>
+    <string name="markdown_editor_toolbar_italic">Corsivo</string>
+    <string name="markdown_editor_toolbar_strikethrough">Barrato</string>
+    <string name="markdown_editor_toolbar_inline_code">Codice in linea</string>
+    <string name="markdown_editor_toolbar_bullet_list">Elenco puntato</string>
+    <string name="markdown_editor_toolbar_ordered_list">Elenco numerato</string>
+    <string name="markdown_editor_toolbar_task_list">Elenco attività</string>
+    <string name="markdown_editor_toolbar_blockquote">Citazione</string>
+    <string name="markdown_editor_toolbar_code_block">Blocco di codice</string>
+    <string name="markdown_editor_toolbar_link">Link</string>
+    <string name="markdown_editor_toolbar_image">Immagine</string>
+    <string name="markdown_editor_toolbar_divider">Linea divisoria</string>
+    <string name="markdown_editor_toolbar_copy">Copia</string>
+    <string name="markdown_editor_toolbar_paste">Incolla</string>
+    <string name="markdown_editor_toolbar_select_all">Seleziona tutto</string>
+    <string name="markdown_editor_toolbar_view_source">Visualizza sorgente Markdown</string>
+</resources>

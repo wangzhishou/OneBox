@@ -1,0 +1,5 @@
+• Konfigurowalne karty udostępniania chińskiego kalendarza z wyraźniejszym wyświetlaniem świąt
+• Generowanie AI działa aktywnie w tle; przesyłana treść jest zapisywana na bieżąco
+• Przeprojektowany selektor kolorów z lokalną historią kolorów
+• Kopiowanie jednym dotknięciem na stronie stanu urządzenia
+• Różne udoskonalenia interfejsu i interakcji

@@ -1,0 +1,4 @@
+• Novità: palette colori e strumenti colore AI
+• La chat AI ora visualizza diagrammi Mermaid/PlantUML/DOT e formule matematiche
+• Filtri nella schermata Home e schede di testo con paginazione
+• Se l'invio del feedback non riesce, ora ti spieghiamo il motivo e conserviamo il tuo testo

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openai_image_token_required">OpenAI API Key не заповнено. Спершу налаштуйте його на сторінці налаштувань генерації зображень, а потім генеруйте</string>
+</resources>

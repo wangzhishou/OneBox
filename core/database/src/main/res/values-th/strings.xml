@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sys_prompt_default_title">พรอมต์ระบบแชทเริ่มต้น</string>
+    <string name="sys_prompt_default_desc">กฎระบบแชทเริ่มต้น</string>
+    <string name="sys_prompt_agent_create_title">พรอมต์ระบบสร้าง Agent</string>
+    <string name="sys_prompt_agent_create_desc">พรอมต์ระบบที่ตั้งไว้ล่วงหน้าสำหรับสร้าง Agent</string>
+    <string name="sys_prompt_prompt_create_title">พรอมต์ระบบสร้าง Prompt</string>
+    <string name="sys_prompt_prompt_create_desc">พรอมต์ระบบที่ตั้งไว้ล่วงหน้าสำหรับสร้าง Prompt</string>
+    <string name="sys_prompt_bazi_title">พรอมต์ระบบวิเคราะห์ดวงจีน (ปาจื้อ)</string>
+    <string name="sys_prompt_bazi_desc">พรอมต์ระบบที่ตั้งไว้ล่วงหน้าสำหรับวิเคราะห์ดวงจีน (ปาจื้อ)</string>
+    <string name="sys_prompt_xiangqi_title">พรอมต์ระบบการเดินหมากหมากรุกจีน</string>
+    <string name="sys_prompt_xiangqi_desc">พรอมต์ระบบที่ตั้งไว้ล่วงหน้าสำหรับการเล่นหมากรุกจีนระหว่าง LLM กับมนุษย์</string>
+    <string name="sys_prompt_iching_title">พรอมต์ระบบตีความหกเส้น (ลิ่วเหยา) อี้จิง</string>
+    <string name="sys_prompt_iching_desc">ใช้สำหรับสร้างการตีความเฉพาะเจาะจงโดยผสานเรื่องที่ถาม รูปแบบhexagram และเส้นที่เคลื่อนไหว</string>
+    <string name="sys_prompt_mode_agent_title">โปรโตคอลการดำเนินการ</string>
+    <string name="sys_prompt_mode_agent_desc">พรอมต์ระบบที่ขับเคลื่อนผู้ช่วยให้เรียกใช้เครื่องมือและทำงานให้สำเร็จ</string>
+    <string name="sys_prompt_duel_title">เทมเพลตพรอมต์การสนทนา/โต้ตอบ AI</string>
+    <string name="sys_prompt_duel_desc">คำสั่งระบบ กฎการพูดของตัวละคร และเทมเพลตคำแนะนำรอบที่ใช้ในการสนทนา/โต้ตอบกับ AI</string>
+    <string name="sys_prompt_memory_global_title">คำนำส่วนโปรไฟล์ความจำ</string>
+    <string name="sys_prompt_memory_global_desc">คำนำส่วนโปรไฟล์ผู้ใช้เมื่อฉีดความจำ AI</string>
+    <string name="sys_prompt_memory_recent_title">คำนำบันทึกล่าสุดของความจำ</string>
+    <string name="sys_prompt_memory_recent_desc">คำนำส่วนบันทึกล่าสุดเมื่อฉีดความจำ AI (พร้อมคำแนะนำการค้นหา memory_get)</string>
+    <string name="sys_prompt_memory_recent_no_tool_title">คำนำบันทึกล่าสุดของความจำ (ไม่มีเครื่องมือ)</string>
+    <string name="sys_prompt_memory_recent_no_tool_desc">เวอร์ชันลดระดับที่ใช้เมื่อโมเดลไม่รองรับการเรียกใช้เครื่องมือ</string>
+    <string name="sys_prompt_skills_guidance_title">คำนำรายการทักษะ</string>
+    <string name="sys_prompt_skills_guidance_desc">คำนำรายการทักษะที่ใช้ได้</string>
+    <string name="activity_log_habit_app_title">เช็คอินนิสัย</string>
+    <string name="activity_log_habit_created">สร้างนิสัยใหม่:%1$s</string>
+    <string name="activity_log_habit_check_in">เช็คอิน:%1$s</string>
+    <string name="marktodo_preset_category_title">รายการสิ่งที่ต้องทำของฉัน</string>
+    <string name="marktodo_preset_task_title">ยินดีต้อนรับสู่รายการสิ่งที่ต้องทำ</string>
+    <string name="marktodo_preset_task_note">แตะช่องทำเครื่องหมายด้านซ้ายเพื่อทำฉันให้เสร็จ; แตะฉันเพื่อแก้ไข; กดค้างที่การ์ดหัวข้อเพื่อแก้ไขหรือลบ</string>
+    <string name="marktodo_preset_tag_work">งาน</string>
+    <string name="marktodo_preset_tag_study">เรียน</string>
+    <string name="marktodo_preset_tag_life">ชีวิต</string>
+    <string name="marktodo_preset_tag_health">สุขภาพ</string>
+    <string name="marktodo_preset_tag_travel">ท่องเที่ยว</string>
+    <string name="activity_log_teleprompter_app_title">ทีเลอร์โปรเตอร์</string>
+    <string name="activity_log_bookkeeping_app_title">สมุดบัญชี</string>
+    <string name="activity_log_poem_app_title">กวีจีนโบราณ</string>
+    <string name="activity_log_todo_app_title">รายการสิ่งที่ต้องทำ</string>
+    <string name="activity_log_xiangqi_app_title">หมากรุกจีน</string>
+    <string name="activity_log_archive_app_title">บีบอัดไฟล์</string>
+    <string name="activity_log_archive_created_title">สร้างไฟล์บีบอัด</string>
+    <string name="activity_log_archive_extracted_title">แตกไฟล์บีบอัด</string>
+    <string name="activity_log_archive_entry_extracted_title">แตกไฟล์</string>
+    <string name="activity_log_archive_entry_extracted_description">แตกไฟล์ \"%1$s\" ไปยัง \"%2$s\" แล้ว</string>
+    <string name="activity_log_archive_unnamed">ไฟล์บีบอัด</string>
+    <string name="activity_log_archive_unknown_folder">โฟลเดอร์ที่เลือก</string>
+    <plurals name="activity_log_archive_created_description">
+        <item quantity="other">บันทึก \"%1$s\" แล้ว รวม %2$d ไฟล์</item>
+    </plurals>
+    <plurals name="activity_log_archive_extracted_description">
+        <item quantity="other">แตกไฟล์ %1$d ไฟล์ไปยัง \"%2$s\" แล้ว</item>
+    </plurals>
+</resources>

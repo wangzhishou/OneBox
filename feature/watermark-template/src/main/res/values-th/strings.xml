@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watermark_template_leica_classic">ไลก้า คลาสสิก</string>
+    <string name="watermark_template_apply">แอป</string>
+    <string name="watermark_kind_camera_params">พารามิเตอร์กล้อง</string>
+    <string name="watermark_kind_divider">เส้นแบ่ง</string>
+</resources>

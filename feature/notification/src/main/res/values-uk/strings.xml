@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_empty">Немає повідомлень</string>
+    <string name="notification_mark_all_read">Усе прочитано</string>
+    <string name="notification_login_hint">Увійдіть, щоб переглядати відповіді на коментарі, відповіді на відгуки та системні сповіщення</string>
+    <string name="notification_load_failed">Не вдалося завантажити повідомлення</string>
+    <string name="notification_retry">Повторити</string>
+    <string name="notification_type_comment_reply">Відповідь на коментар</string>
+    <string name="notification_type_system">Системне сповіщення</string>
+    <string name="notification_type_feedback_reply">Відповідь на відгук</string>
+    <string name="notification_section_my_comments">Мій коментар</string>
+    <string name="notification_section_replies">Відповідь користувача</string>
+    <string name="notification_you_commented">Ви залишили коментар у «%1$s»:</string>
+    <string name="notification_you_commented_fallback">У коментарі ви написали:</string>
+    <string name="notification_replied_to_you">%1$s відповів(ла) на ваш коментар:</string>
+    <string name="notification_from_source">Від: %1$s</string>
+    <string name="notification_replier_anonymous">Користувач</string>
+    <string name="notification_section_messages">Сповіщення</string>
+</resources>

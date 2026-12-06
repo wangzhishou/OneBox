@@ -1,0 +1,47 @@
+OneBox è un toolbox gratuito: apri oltre 100 formati, con 90+ strumenti per immagini, PDF, file e vita quotidiana — e un assistente AI che non solo risponde, ma usa il toolbox al posto tuo.
+
+【Chat AI, con i modelli che scegli】
+• Un unico punto d'accesso ai modelli più diffusi: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
+• API di terze parti: collega qualsiasi API compatibile con OpenAI, Anthropic o Responses con la tua chiave — anche un modello locale
+• Input vocale, allegati di immagini e file, risposte in streaming, libreria di prompt
+• Aiuto per scrivere, riscrivere, riassumere e tradurre
+• Rilevatore di contenuti AI: verifica se un testo o un'immagine sono stati generati dall'AI
+
+【Un agente che fa davvero il lavoro】
+• L'assistente richiama 70+ strumenti: compressione e conversione immagini, unione e divisione PDF, OCR e barcode, EXIF, filigrane, contabilità, note, cloud, ricerca web
+• Agisce anche sul telefono: vede lo schermo, tocca e digita per completare attività in altre app
+• Browser integrato: apre pagine, legge contenuti, esegue script
+• Memoria e competenze: ricorda il tuo profilo e le tue preferenze
+
+【Descrivilo — l'app lo crea】
+Di' cosa vuoi e OneBox lo trasforma in uno strumento o un'app:
+• "Dammi 8 candidati per cosa mangiare oggi." — La creazione AI sulla ruota delle decisioni compila le opzioni per te
+• "Pianificatore di viaggi." "Convertitore di stile per articoli." — L'AI costruisce l'intera app, schermate e strumenti inclusi; la perfezioni chattando: "cambia il pulsante in blu, aggiungi un selettore di data"
+• Risposte come veri controlli — moduli, slider, selettori di data, ora, colore e file in chat, non un muro di testo
+• Genera immagini da un prompt testuale, poi modificale, comprimile o convertile con lo stesso toolbox
+• Ogni strumento con input ha una creazione AI: descrivilo e l'AI lo scrive
+
+【Apri oltre 100 tipi di file】
+• Apri file da allegati in chat, condivisioni o file manager
+• Gestisci i formati più comuni Word, Excel, PowerPoint, PDF, EPUB, immagini, testo e codice, audio e video, e ZIP senza installare visualizzatori separati
+
+【Il toolbox, per quando preferisci toccare】
+• Immagini: un editor fotografico completo — ritaglia, filtri, collage, unione di immagini lunghe, GIF, Image Studio con livelli, pennelli e testo — più conversione di formato (HEIC / WebP / AVIF), compressore di immagini, da bitmap a SVG e creatore di sfondi sfumati, tutto in locale
+• File e PDF: scanner di documenti, unione e divisione PDF, estrazione di testo e immagini, editor Markdown con anteprima live, cifratura dei file, modifica EXIF, trasferimento da dispositivo a dispositivo
+• Produttività: gobbo elettronico, blocco note, cose da fare, contabilità, monitor delle abitudini, calendario, ruota delle decisioni, centro registrazioni con insight AI (salute, oggetti e scadenze, ciclo)
+• Quotidiano: cassaforte password, foto tessera, scanner e generatore di QR code, speed test, fotocamera con filigrana, convertitore di unità, calcolatore di prestiti, bussola e altimetro, righello e goniometro, marquee LED, selettore colori, test pixel morti, lancio di dadi, Text Card, divinazione I Ching, mini-giochi
+• Ad Watch: guarda un annuncio con premio per guadagnare punti AI — decidi tu, mai obbligatorio
+
+【C'è anche】
+• Client DSH: abbinalo a DeepSeek Harness sul tuo computer tramite un relay cifrato e guidalo dal telefono
+• OneBox si evolve da sola: i tuoi feedback vengono letti da un product manager AI, poi codificati, testati e rilasciati
+
+【Perché OneBox】
+• Gratis, senza annunci forzati — quelli con premio sono opzionali e danno punti AI
+• Privacy prima di tutto: immagini e documenti vengono elaborati in locale sul tuo dispositivo
+• Interfaccia pulita e moderna in Material Design
+• Nuovi strumenti e funzioni AI in arrivo
+
+Se sei stanco di saltare tra una dozzina di app, provala — potrebbe essere l'ultima che ti serve.
+
+Contattaci: support@oneboxable.com

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="survive_30s_title">Виживи 30 секунд і отримай бали</string>
+    <string name="survive_30s_ready">Готовий?</string>
+    <string name="survive_30s_instruction">Керуй кулькою та ухиляйся від перешкод\nМожна вільно рухатися вгору, вниз, вліво та вправо. Протримайся 30 секунд, щоб перемогти!</string>
+    <string name="survive_30s_instruction_bonus">Близьке ухилення накопичує енергію. Зроби це 3 рази, щоб отримати 1 шар щита, який захистить тебе від одного зіткнення.</string>
+    <string name="survive_30s_start">Почати виклик</string>
+    <string name="survive_30s_game_over">Виклик провалено!</string>
+    <string name="survive_30s_survived_time">Виживання: %.1f с</string>
+    <string name="survive_30s_new_record">Новий рекорд!</string>
+    <string name="survive_30s_win">Вітаємо з проходженням!</string>
+    <string name="survive_30s_win_desc">Ти успішно протримався 30 секунд!</string>
+    <string name="survive_30s_retry">Ще раз</string>
+    <string name="survive_30s_watch_ads_for_points">Дивитися рекламу за бали</string>
+    <string name="survive_30s_best_time">Найкращий: %.1fс</string>
+    <string name="survive_30s_phase">Етап</string>
+    <string name="survive_30s_phase_warmup">Розминка</string>
+    <string name="survive_30s_phase_rush">Напруга</string>
+    <string name="survive_30s_phase_storm">Шторм</string>
+    <string name="survive_30s_shield">Щит</string>
+    <string name="survive_30s_charge">Енергія</string>
+    <string name="survive_30s_charge_value">%1$d/%2$d</string>
+    <string name="survive_30s_near_miss">Ковзне</string>
+    <string name="survive_30s_near_miss_count">Близькі ухилення: %1$d</string>
+    <string name="survive_30s_danger_low">Стабільний ритм, продовжуй тримати безпечну дистанцію.</string>
+    <string name="survive_30s_danger_medium">Небезпека наближається, готуйся до зміни напрямку.</string>
+    <string name="survive_30s_danger_high">Висока небезпека! Використай близьке ухилення, щоб зібрати енергію, або негайно вирвись із оточення.</string>
+    <string name="survive_30s_back">Назад</string>
+    <string name="survive_30s_back_to_scene">Повернутися</string>
+    <string name="survive_30s_show_result">Переглянути результат</string>
+    <string name="survive_30s_remaining">Залишилось часу</string>
+    <string name="survive_30s_shield_count">Щит ×%1$d</string>
+    <string name="survive_30s_invincible">Щит активний · %.1fс</string>
+    <string name="survive_30s_pause">Пауза</string>
+    <string name="survive_30s_paused">Призупинено</string>
+    <string name="survive_30s_pause_desc">Гру заморожено, прогрес збережено, можна продовжити будь-коли.</string>
+    <string name="survive_30s_resume">Продовжити</string>
+</resources>

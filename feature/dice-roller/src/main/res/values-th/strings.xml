@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dice_roller_title">ทอยลูกเต๋า</string>
+    <string name="dice_roller_roll">เขย่า</string>
+    <string name="dice_roller_history">ประวัติ</string>
+    <string name="dice_roller_history_empty">ยังไม่มีประวัติ</string>
+    <string name="dice_roller_clear_history">ล้างประวัติ</string>
+    <string name="dice_roller_clear_confirm">ยืนยันล้างประวัติทั้งหมด?</string>
+    <string name="dice_roller_confirm">ยืนยัน</string>
+    <string name="dice_roller_cancel">ยกเลิก</string>
+    <string name="dice_roller_count">จำนวนลูกเต๋า</string>
+    <string name="dice_roller_type">ประเภทลูกเต๋า</string>
+    <string name="dice_roller_total">แต้มรวม</string>
+    <string name="dice_roller_shake_hint">เขย่าโทรศัพท์หรือแตะ \"เขย่า\"</string>
+    <string name="dice_roller_result_prefix">ผลลัพธ์:</string>
+    <string name="dice_roller_description">ลูกเต๋าบอร์ดเกม D4/D6/D8/D10/D12/D20</string>
+</resources>

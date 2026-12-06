@@ -1,0 +1,5 @@
+• Icone in stile lineare completamente nuove in tutta l'app per un aspetto più pulito e coerente
+     • Migliorata la localizzazione in inglese in tutta l'app
+     • Ora puoi valutare OneBox senza uscire dall'app
+     • Il nome cinese dell'app ora viene visualizzato come 万宝盒
+     • Correzioni di bug e miglioramenti delle prestazioni

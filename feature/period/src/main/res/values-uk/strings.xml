@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="period_title">Запис менструації</string>
+    <string name="period_stats_title">Статистика циклу</string>
+    <string name="period_detail_title">Деталі запису</string>
+    <string name="period_add_title">Новий запис</string>
+    <string name="period_edit_title">Редагувати запис</string>
+    <string name="period_tab_records">Запис</string>
+    <string name="period_tab_stats">Дані</string>
+    <string name="period_search">Пошук</string>
+    <string name="period_search_hint">Пошук нотаток або симптомів</string>
+    <string name="period_add">Додати</string>
+    <string name="period_save">Зберегти</string>
+    <string name="period_cancel">Скасувати</string>
+    <string name="period_delete">Видалити</string>
+    <string name="period_loading">Завантаження…</string>
+    <string name="period_saved">Збережено</string>
+    <string name="period_record_added">Записано</string>
+    <string name="period_deleted">Запис видалено</string>
+    <string name="period_save_failed">Не вдалося зберегти</string>
+    <string name="period_toast_recorded">Менструацію записано</string>
+    <string name="period_empty_title">Ще немає записів</string>
+    <string name="period_empty_subtitle">Розкажіть AI про свій стан — і запис менструації створиться автоматично</string>
+    <string name="period_ai_quick_record">Швидкий запис AI</string>
+    <string name="period_manual_record">Ручний запис</string>
+    <string name="period_empty_example">Наприклад: «Учора почалася менструація, помітний біль у животі»</string>
+    <string name="period_ai_assist_title">Помічник запису менструації</string>
+    <string name="period_ai_assist_fill_in">Учора почалася менструація, помітний біль у животі, допоможи записати</string>
+    <string name="period_ai_assist_prompt">Ти помічник користувача для запису менструації. Коли користувач описує стан менструації, інтенсивність, симптоми чи настрій, записуй це інструментом add_period_record (дата у форматі yyyy-MM-dd). Коли користувач запитує про довжину циклу, наступну менструацію чи статистику, відповідай за допомогою query_period_records. Для виправлення запису використовуй update_period_record, для видалення — delete_period_record. Після кожного запису коротко підтверджуй.</string>
+    <string name="period_record_count">Записів: %1$d</string>
+    <string name="period_month_group_pattern">M yyyy</string>
+    <string name="period_short_date_pattern">d MMM</string>
+    <string name="period_note_counter">%1$d/%2$d</string>
+    <string name="period_symptoms_multi_hint">（можна кілька）</string>
+    <string name="period_cycle_day">День %1$d циклу</string>
+    <string name="period_cycle_day_unknown">День — циклу</string>
+    <string name="period_status_period">Менструація</string>
+    <string name="period_status_ovulation">Овуляція</string>
+    <string name="period_status_normal">Норма</string>
+    <string name="period_status_start">Початок</string>
+    <string name="period_status_mid">Менструація</string>
+    <string name="period_status_end">Кінець</string>
+    <string name="period_calendar_prev">Попередній місяць</string>
+    <string name="period_calendar_next">Наступний місяць</string>
+    <string name="period_field_date">Дата</string>
+    <string name="period_field_status">Стан менструації</string>
+    <string name="period_field_flow">Інтенсивність</string>
+    <string name="period_field_symptoms">Симптоми</string>
+    <string name="period_field_mood">Настрій</string>
+    <string name="period_field_note">Нотатки</string>
+    <string name="period_note_hint">Введіть нотатку (необов\'язково)</string>
+    <string name="period_delete_record">Видалити запис</string>
+    <string name="period_delete_confirm_title">Видалити цей запис?</string>
+    <string name="period_delete_confirm_message">Після видалення відновлення неможливе.</string>
+    <string name="period_flow_none">Немає</string>
+    <string name="period_flow_light">Легка</string>
+    <string name="period_flow_medium">Середня</string>
+    <string name="period_flow_heavy">Сильна</string>
+    <string name="period_mood_very_happy">Дуже радісно</string>
+    <string name="period_mood_happy">Радісно</string>
+    <string name="period_mood_normal">Нормально</string>
+    <string name="period_mood_sad">Сумно</string>
+    <string name="period_mood_very_sad">Дуже сумно</string>
+    <string name="period_symptom_abdominal_pain">Біль у животі</string>
+    <string name="period_symptom_headache">Головний біль</string>
+    <string name="period_symptom_back_pain">Біль у спині</string>
+    <string name="period_symptom_mood_swings">Перепади настрою</string>
+    <string name="period_symptom_breast_tenderness">Біль і набухання грудей</string>
+    <string name="period_symptom_fatigue">Втома</string>
+    <string name="period_symptom_nausea">Нудота</string>
+    <string name="period_symptom_insomnia">Безсоння</string>
+    <string name="period_symptom_appetite_change">Зміни апетиту</string>
+    <string name="period_symptom_acne">Акне</string>
+    <string name="period_symptom_edema">Набряки</string>
+    <string name="period_stats_range_6m">Пів року</string>
+    <string name="period_stats_range_day">День</string>
+    <string name="period_stats_range_week">Тиждень</string>
+    <string name="period_stats_range_month">Місяць</string>
+    <string name="period_stats_avg_cycle">Середній цикл</string>
+    <string name="period_stats_avg_period">Середня тривалість менструації</string>
+    <string name="period_stats_next">Наступний прогноз</string>
+    <string name="period_stats_vs_prev">%1$+d дн. порівняно з попереднім</string>
+    <string name="period_stats_vs_prev_na">—</string>
+    <string name="period_stats_trend_title">Тенденція тривалості циклу</string>
+    <string name="period_stats_trend_empty">Потрібно щонайменше два записи про початок менструації</string>
+    <string name="period_stats_symptom_title">Розподіл симптомів</string>
+    <string name="period_stats_symptom_empty">Даних про симптоми ще немає</string>
+    <string name="period_stats_symptom_center">Загальна кількість симптомів</string>
+    <string name="period_day_unit">дн.</string>
+    <string name="period_month_unit">міс.</string>
+    <string name="period_next_label">Наступний прогноз</string>
+    <string name="period_days_until">Через %1$d дн.</string>
+    <string name="period_timeline_title">Хронологія</string>
+    <string name="period_timeline_start">Початок менструації</string>
+    <string name="period_timeline_end">Очікуваний кінець менструації</string>
+    <string name="period_log_record_created">Додати запис менструації</string>
+    <string name="period_log_record_updated">Оновити запис менструації</string>
+    <string name="period_log_record_deleted">Видалити запис менструації</string>
+    <string name="agent_tool_add_period_record_title">Додати запис менструації</string>
+    <string name="agent_tool_add_period_record_summary">Записуйте початок/кінець менструації, інтенсивність, симптоми та настрій</string>
+    <string name="agent_tool_add_period_record_description">Записати менструацію: дата (yyyy-MM-dd), необов\'язкові is_period_start / is_period_end, flow_intensity (NONE/LIGHT/MEDIUM/HEAVY), масив симптомів, mood (VERY_HAPPY/HAPPY/NORMAL/SAD/VERY_SAD) та примітка. Коли користувач повідомляє факти про менструацію (місячні, критичні дні, біль у животі, інтенсивність), це запит на запис: викличте цей інструмент для запису, не перетворюйте на медичну пораду. Якщо почалося вчора, date — вчора та is_period_start=true, біль у животі запишіть у symptoms.</string>
+    <string name="agent_tool_add_period_record_failed">Не вдалося додати запис менструації: %1$s</string>
+    <string name="agent_tool_query_period_records_title">Запит записів менструації</string>
+    <string name="agent_tool_query_period_records_summary">Запит записів, статистики циклу та наступного прогнозу</string>
+    <string name="agent_tool_query_period_records_description">Запит останніх записів менструації, а також середньої тривалості циклу, середньої тривалості менструації та прогнозованої дати наступної. Необов\'язковий limit.</string>
+    <string name="agent_tool_query_period_records_empty">Записів менструації ще немає.</string>
+    <string name="agent_tool_query_period_records_failed">Не вдалося отримати записи менструації: %1$s</string>
+    <string name="agent_tool_update_period_record_title">Оновити запис менструації</string>
+    <string name="agent_tool_update_period_record_summary">Оновити наявний запис менструації за record_id</string>
+    <string name="agent_tool_update_period_record_description">Оновити запис менструації. Вкажіть record_id та поля для зміни (date, is_period_start, is_period_end, flow_intensity, symptoms, mood, note).</string>
+    <string name="agent_tool_update_period_record_failed">Не вдалося оновити запис менструації: %1$s</string>
+    <string name="agent_tool_delete_period_record_title">Видалити запис менструації</string>
+    <string name="agent_tool_delete_period_record_summary">Видалити запис менструації за record_id</string>
+    <string name="agent_tool_delete_period_record_description">Остаточно видалити запис менструації. Потрібен record_id та підтвердження користувача.</string>
+    <string name="agent_tool_delete_period_record_done">Запис менструації %1$s видалено</string>
+    <string name="agent_tool_delete_period_record_failed">Не вдалося видалити запис менструації: %1$s</string>
+    <string name="agent_tool_period_param_date">Дата запису, yyyy-MM-dd</string>
+    <string name="agent_tool_period_param_is_start">Чи є цей день початком менструації</string>
+    <string name="agent_tool_period_param_is_end">Чи є цей день кінцем менструації</string>
+    <string name="agent_tool_period_param_flow">Інтенсивність: NONE, LIGHT, MEDIUM або HEAVY</string>
+    <string name="agent_tool_period_param_symptoms">Масив симптомів, наприклад ABDOMINAL_PAIN, HEADACHE, FATIGUE</string>
+    <string name="agent_tool_period_param_mood">Настрій: VERY_HAPPY, HAPPY, NORMAL, SAD або VERY_SAD</string>
+    <string name="agent_tool_period_param_note">Необов\'язкова примітка</string>
+    <string name="agent_tool_period_param_record_id">ID запису менструації</string>
+    <string name="agent_tool_period_param_limit">Максимальна кількість записів (1-50)</string>
+    <string name="agent_tool_period_label_date">Дата</string>
+    <string name="agent_tool_period_label_flow">Інтенсивність</string>
+    <string name="agent_tool_period_label_symptoms">Симптоми</string>
+    <string name="agent_tool_period_open_link">Відкрити записи менструації</string>
+    <string name="agent_tool_period_detail_link">Відкрити деталі запису</string>
+    <string name="agent_tool_period_no_next">Недостатньо даних</string>
+    <string name="agent_tool_period_unknown_error">Невідома помилка</string>
+    <string-array name="agent_tool_add_period_record_keywords">
+        <item>period</item>
+        <item>menstruation</item>
+        <item>cycle</item>
+        <item>Менструація</item>
+        <item>Місячні</item>
+        <item>Критичні дні</item>
+    </string-array>
+    <string-array name="agent_tool_add_period_record_examples">
+        <item>I started my period today with mild cramps</item>
+        <item>Запиши, що сьогодні почалися місячні, середня інтенсивність</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_keywords">
+        <item>cycle</item>
+        <item>next period</item>
+        <item>Цикл</item>
+        <item>Прогноз</item>
+    </string-array>
+    <string-array name="agent_tool_query_period_records_examples">
+        <item>When is my next period?</item>
+        <item>Чи регулярний мій цикл?</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_keywords">
+        <item>update period</item>
+        <item>Змінити запис менструації</item>
+    </string-array>
+    <string-array name="agent_tool_update_period_record_examples">
+        <item>Update yesterday\'s record to heavy flow</item>
+        <item>Змінити вчорашній запис на сильну інтенсивність</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_keywords">
+        <item>delete period</item>
+        <item>Видалити запис менструації</item>
+    </string-array>
+    <string-array name="agent_tool_delete_period_record_examples">
+        <item>Видалити вчорашній запис менструації</item>
+        <item>Видалити вчорашній запис про менструацію</item>
+    </string-array>
+</resources>

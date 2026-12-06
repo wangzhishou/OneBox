@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dead_pixel_test">Перевірка битих пікселів</string>
+    <string name="dead_pixel_test_description">Плавна зміна кольорів для швидкого виявлення битих і завислих пікселів</string>
+    <string name="dead_pixel_color_white">Білий</string>
+    <string name="dead_pixel_color_black">Чорний</string>
+    <string name="dead_pixel_color_red">Червоний</string>
+    <string name="dead_pixel_color_green">Зелений</string>
+    <string name="dead_pixel_color_blue">Синій</string>
+    <string name="dead_pixel_hint">Торкніться, щоб змінити колір · Проведіть ліворуч/праворуч для переходу</string>
+    <string name="dead_pixel_progress">%1$d / %2$d</string>
+    <string name="dead_pixel_grid_on">Показати сітку</string>
+    <string name="dead_pixel_grid_off">Приховати сітку</string>
+    <string name="dead_pixel_auto_play">Автоперемикання</string>
+    <string name="dead_pixel_auto_stop">Зупинити автоперемикання</string>
+    <string name="dead_pixel_fullscreen">Повноекранна перевірка</string>
+    <string name="dead_pixel_exit_fullscreen">Вийти з повноекранного режиму</string>
+    <string name="dead_pixel_guide_title">Як перевірити биті пікселі?</string>
+    <string name="dead_pixel_guide_content">Екран по черзі показуватиме п\'ять однотонних фонів: білий, чорний, червоний, зелений і синій.\n\n• Білий фон: перевірте наявність чорних темних точок (битих пікселів)\n• Чорний фон: перевірте наявність яскравих точок (завислих пікселів)\n• Кольоровий фон: перевірте наявність аномальних пікселів іншого кольору\n\nТоркніться екрана, щоб перейти до наступного кольору, або ввімкніть автоперемикання. Для найкращого результату рекомендується проводити перевірку за слабкого освітлення.</string>
+    <string name="dead_pixel_guide_start">Почати перевірку</string>
+</resources>

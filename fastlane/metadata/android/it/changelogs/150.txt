@@ -1,0 +1,5 @@
+• Schede di condivisione del calendario cinese personalizzabili con visualizzazione più chiara delle festività
+• La generazione AI resta attiva in primo piano; i contenuti in streaming vengono salvati man mano che arrivano
+• Selettore colori ridisegnato con cronologia dei colori locali
+• Copia con un tocco nella pagina di stato del dispositivo
+• Varie rifiniture all'interfaccia e all'interazione

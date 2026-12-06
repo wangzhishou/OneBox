@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_editor_placeholder">Wpisz tutaj kod…</string>
+    <string name="code_editor_toolbar_undo">Cofnij</string>
+    <string name="code_editor_toolbar_redo">Ponów</string>
+    <string name="code_editor_toolbar_find">Znajdź</string>
+    <string name="code_editor_toolbar_copy">Kopiuj</string>
+    <string name="code_editor_toolbar_paste">Wklej</string>
+    <string name="code_editor_toolbar_select_all">Zaznacz wszystko</string>
+    <string name="code_editor_toolbar_word_wrap">Nowa linia</string>
+    <string name="code_editor_cut">Wytnij</string>
+    <string name="code_editor_indent">Wcięcie</string>
+    <string name="code_editor_outdent">Usuń wcięcie</string>
+    <string name="code_editor_symbols">Symbole</string>
+    <string name="code_editor_comment">Komentarz</string>
+    <string name="code_editor_duplicate_line">Kopiuj bieżący wiersz</string>
+    <string name="code_editor_move_line_up">Przenieś wiersz w górę</string>
+    <string name="code_editor_move_line_down">Przenieś wiersz w dół</string>
+    <string name="code_editor_find_placeholder">Znajdź w pliku</string>
+    <string name="code_editor_find_previous">Poprzednie dopasowanie</string>
+    <string name="code_editor_find_next">Następne dopasowanie</string>
+    <string name="code_editor_find_close">Zamknij wyszukiwanie</string>
+    <string name="code_editor_find_empty">Brak dopasowań</string>
+    <string name="code_editor_find_position">%1$d/%2$d</string>
+    <string name="code_editor_draft_restored">Przywrócono niezapisany szkic</string>
+    <string name="code_editor_format_json">Formatuj JSON</string>
+    <string name="code_editor_json_formatted">JSON sformatowany</string>
+    <string name="code_editor_json_invalid">Błąd składni JSON w wierszu %1$d, tekst niezmieniony.</string>
+    <string name="code_editor_json_too_large">JSON jest zbyt duży lub zbyt głęboko zagnieżdżony, nie można sformatować.</string>
+    <string name="code_editor_expand_all">Rozwiń wszystkie bloki kodu</string>
+    <string name="code_editor_expand_line">Rozwiń blok kodu w wierszu %1$d</string>
+    <string name="code_editor_fold_line">Zwiń blok kodu w wierszu %1$d</string>
+</resources>

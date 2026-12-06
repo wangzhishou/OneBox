@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_palette_deeplink_label">Apri lo strumento colori</string>
+    <string name="agent_tool_palette_deeplink_guidance">Apri lo strumento colori per visualizzare, modificare e usare le palette salvate</string>
+    <string name="agent_tool_palette_deeplink_open_group">Apri la palette: %1$s</string>
+    <string name="agent_tool_palette_list_title">Elenca le palette</string>
+    <string name="agent_tool_palette_list_summary">Elenca le palette salvate dall\'utente con i relativi valori di colore</string>
+    <string name="agent_tool_palette_list_param_include_colors">Se restituire i valori di colore per ogni gruppo, predefinito true</string>
+    <string name="agent_tool_palette_list_empty">L\'utente non ha ancora salvato palette</string>
+    <string name="agent_tool_palette_generate_title">Genera combinazione colori</string>
+    <string name="agent_tool_palette_generate_summary">Genera una combinazione armoniosa di colori da un colore seme, senza salvare</string>
+    <string name="agent_tool_palette_generate_param_seed">Colore seme, esadecimale, es. #4F5B92</string>
+    <string name="agent_tool_palette_generate_param_harmony">Regola di combinazione: complementary, analogous, analogous_complementary, triadic, split_complementary, tetradic, square</string>
+    <string name="agent_tool_palette_generate_param_count">Numero di colori da restituire, 2-16, predefinito 5</string>
+    <string name="agent_tool_palette_generate_invalid_seed">Analisi del colore seme non riuscita, serve un esadecimale come #4F5B92</string>
+    <string name="agent_tool_palette_generate_invalid_harmony">Regola di combinazione inesistente, usa i valori elencati</string>
+    <string name="agent_tool_palette_save_title">Salva palette</string>
+    <string name="agent_tool_palette_save_summary">Crea una nuova palette o aggiorna quella esistente per nome (sovrascrive o aggiunge colori)</string>
+    <string name="agent_tool_palette_save_param_name">Nome della palette; una palette con lo stesso nome verrà aggiornata</string>
+    <string name="agent_tool_palette_save_param_colors">Array di colori esadecimali, es. [\"#4F5B92\", \"#E3E7F3\"]</string>
+    <string name="agent_tool_palette_save_param_mode">replace (predefinito) sovrascrive i colori esistenti, append unisce alla palette esistente e la mostra in cima</string>
+    <string name="agent_tool_palette_save_missing_name">È necessario fornire il nome della palette</string>
+    <string name="agent_tool_palette_save_missing_colors">Nella richiesta non ci sono colori esadecimali validi</string>
+    <string name="agent_tool_palette_save_too_many">Raggiunto il limite di palette o numero di colori oltre il limite</string>
+    <string name="agent_tool_palette_delete_title">Elimina palette</string>
+    <string name="agent_tool_palette_delete_summary">Elimina una palette salvata per nome o id</string>
+    <string name="agent_tool_palette_delete_param_name">Nome della palette (alternativo a id)</string>
+    <string name="agent_tool_palette_delete_param_id">Id della palette (alternativo a name)</string>
+    <string name="agent_tool_palette_delete_missing_target">È necessario fornire il nome o l\'id della palette</string>
+    <string name="agent_tool_palette_delete_not_found">Nessuna palette corrispondente trovata</string>
+    <string name="agent_tool_palette_delete_ok">Palette eliminata</string>
+    <string name="agent_tool_palette_unknown_action">Operazione sconosciuta</string>
+    <string name="agent_tool_palette_failed">Operazione sulla palette non riuscita: %1$s</string>
+    <string-array name="agent_tool_palette_keywords">
+        <item>palette</item>
+        <item>color</item>
+        <item>colour scheme</item>
+        <item>hex</item>
+        <item>combinazione di colori</item>
+        <item>palette</item>
+        <item>abbinamento colori</item>
+    </string-array>
+    <string-array name="agent_tool_palette_examples">
+        <item>Crea una palette in stile Morandi e salvala</item>
+        <item>Genera una combinazione triadica con #4F5B92</item>
+        <item>Salva i miei colori brand preferiti come palette</item>
+        <item>Elenca le palette che ho salvato</item>
+        <item>Elimina la palette \"Primavera visiva\"</item>
+    </string-array>
+    <string name="activity_log_palette_created">Nuova palette: %1$s</string>
+    <string name="activity_log_palette_updated">Aggiorna palette: %1$s</string>
+    <string name="activity_log_palette_deleted">Elimina palette: %1$s</string>
+    <string name="color_tools_extract_from_image">Estrai palette dall\'immagine</string>
+    <string name="color_tools_wcag_contrast">Contrasto WCAG</string>
+    <string name="color_tools_on_white">Sfondo bianco</string>
+    <string name="color_tools_on_black">Sfondo nero</string>
+    <string name="color_tools_histogram_rgb">Istogramma RGB</string>
+    <string name="color_tools_histogram_brightness">Istogramma luminanza</string>
+    <string name="color_tools_histogram_camera">Istogramma fotocamera</string>
+    <string name="palette_name_exists">Esiste già una palette con lo stesso nome</string>
+</resources>

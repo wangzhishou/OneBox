@@ -1,0 +1,3 @@
+• Poprawki szkła i koloru motywu: płaskie wypełnienie zachowuje semantykę przezroczystości, kolorowe karty nie nadpisują już motywu
+• Odcień dolnej nawigacji jest teraz zgodny z warstwą tła, co daje większą spójność przy przełączaniu szkła
+• Link do pobrania w opisie w sklepie prowadzi teraz do krajowej strony wydania (naprawiono martwy link)

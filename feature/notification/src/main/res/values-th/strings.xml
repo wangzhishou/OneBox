@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_empty">ยังไม่มีข้อความ</string>
+    <string name="notification_mark_all_read">อ่านทั้งหมดแล้ว</string>
+    <string name="notification_login_hint">เข้าสู่ระบบเพื่อดูการตอบกลับความคิดเห็น การตอบกลับข้อเสนอแนะ และการแจ้งเตือนระบบ</string>
+    <string name="notification_load_failed">โหลดข้อความไม่สำเร็จ</string>
+    <string name="notification_retry">ลองใหม่</string>
+    <string name="notification_type_comment_reply">การตอบกลับความคิดเห็น</string>
+    <string name="notification_type_system">การแจ้งเตือนระบบ</string>
+    <string name="notification_type_feedback_reply">การตอบกลับข้อเสนอแนะ</string>
+    <string name="notification_section_my_comments">ความคิดเห็นที่ฉันแสดง</string>
+    <string name="notification_section_replies">ผู้ใช้ตอบกลับ</string>
+    <string name="notification_you_commented">คุณแสดงความคิดเห็นใน《%1$s》：</string>
+    <string name="notification_you_commented_fallback">คุณกล่าวในความคิดเห็นว่า：</string>
+    <string name="notification_replied_to_you">%1$s ตอบกลับความคิดเห็นของคุณ：</string>
+    <string name="notification_from_source">จาก: %1$s</string>
+    <string name="notification_replier_anonymous">ผู้ใช้</string>
+    <string name="notification_section_messages">การแจ้งเตือน</string>
+</resources>

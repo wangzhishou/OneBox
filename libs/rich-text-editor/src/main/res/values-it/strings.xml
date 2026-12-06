@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rich_text_bold">Grassetto</string>
+    <string name="rich_text_italic">Corsivo</string>
+    <string name="rich_text_underline">Sottolineato</string>
+    <string name="rich_text_strikethrough">Barrato</string>
+    <string name="rich_text_inline_code">Codice inline</string>
+    <string name="rich_text_body">Testo normale</string>
+    <string name="rich_text_bullet_list">• Elenco</string>
+    <string name="rich_text_clear_formatting">Cancella formattazione</string>
+</resources>

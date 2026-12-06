@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_create_title">สร้างไฟล์บีบอัด</string>
+    <string name="zip_add_files">เพิ่มไฟล์</string>
+    <string name="zip_empty_title">ยังไม่มีไฟล์ที่เพิ่ม</string>
+    <string name="zip_empty_message">แตะมุมขวาบนเพื่อเพิ่ม เลือกไฟล์ที่ต้องการบีบอัด</string>
+    <string name="zip_added_files">เพิ่มไฟล์แล้ว</string>
+    <string name="zip_save_archive">บันทึกเป็นไฟล์บีบอัด</string>
+    <string name="zip_saved_message">บันทึกไฟล์บีบอัดแล้ว</string>
+    <string name="zip_remove_file">ลบไฟล์</string>
+    <string name="zip_browse_title">ไฟล์บีบอัด</string>
+    <string name="zip_extract_all">แตกไฟล์ทั้งหมด</string>
+    <string name="zip_extract_file">แตกไฟล์นี้</string>
+    <string name="zip_entry_details">ข้อมูลไฟล์</string>
+    <string name="zip_open_failed">ไม่สามารถเปิดไฟล์บีบอัดนี้ได้</string>
+    <string name="zip_only_zip_supported">ปัจจุบันรองรับเฉพาะการเรียกดูไฟล์ ZIP</string>
+    <string name="zip_retry">ลองใหม่</string>
+    <string name="zip_details_path">เส้นทาง</string>
+    <string name="zip_details_size">ขนาดต้นฉบับ</string>
+    <string name="zip_details_compressed_size">ขนาดหลังบีบอัด</string>
+    <string name="zip_details_modified">เวลาแก้ไข</string>
+    <string name="zip_file_saved">แตกไฟล์แล้ว</string>
+    <string name="zip_share">แชร์</string>
+    <string name="zip_unknown_size">ไม่ทราบ</string>
+    <string name="zip_loading">กำลังอ่านไฟล์บีบอัด…</string>
+    <string name="zip_empty_folder">โฟลเดอร์นี้ว่างเปล่า</string>
+    <string name="zip_empty_archive">ไม่มีไฟล์ในไฟล์บีบอัดนี้</string>
+    <string name="zip_more_actions">การดำเนินการเพิ่มเติม</string>
+    <string name="zip_progress_percent">%1$d%%</string>
+    <string name="zip_encrypted_unsupported">ไฟล์บีบอัดนี้มีรหัสผ่าน จึงยังแตกไฟล์ไม่ได้</string>
+    <string name="zip_archive_closed">ไฟล์บีบอัดถูกปิดแล้ว กรุณาเปิดใหม่</string>
+    <string name="zip_encrypted_open">ยังไม่รองรับการเปิดไฟล์บีบอัดที่มีรหัสผ่าน</string>
+    <plurals name="zip_file_count">
+        <item quantity="other">%d ไฟล์</item>
+    </plurals>
+    <plurals name="zip_added_summary">
+        <item quantity="other">รวม %1$d ไฟล์ · ทั้งหมด %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary">
+        <item quantity="other">%1$d ไฟล์ · %2$s</item>
+    </plurals>
+    <plurals name="zip_archive_summary_compressed">
+        <item quantity="other">%1$d ไฟล์ · %2$s · บีบอัดแล้ว %3$d%%</item>
+    </plurals>
+    <plurals name="zip_extract_success">
+        <item quantity="other">แตกไฟล์แล้ว %d ไฟล์</item>
+    </plurals>
+    <string name="zip_extract_destination_unavailable">ไม่ได้แตกไฟล์: ระบบไม่อนุญาตให้แอปเขียนลงในโฟลเดอร์หลักของ Download โดยตรง กรุณาเลือกโฟลเดอร์ย่อยภายใน (หรือสร้างใหม่)</string>
+</resources>

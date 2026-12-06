@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_palette_deeplink_label">Otwórz narzędzie kolorów</string>
+    <string name="agent_tool_palette_deeplink_guidance">Otwórz narzędzie kolorów, aby przeglądać, edytować i używać zapisanych palet</string>
+    <string name="agent_tool_palette_deeplink_open_group">Otwórz paletę: %1$s</string>
+    <string name="agent_tool_palette_list_title">Wyświetl palety</string>
+    <string name="agent_tool_palette_list_summary">Wyświetl palety zapisane przez użytkownika wraz z ich wartościami kolorów</string>
+    <string name="agent_tool_palette_list_param_include_colors">Czy zwracać wartości kolorów dla każdej grupy, domyślnie true</string>
+    <string name="agent_tool_palette_list_empty">Użytkownik nie zapisał jeszcze żadnej palety</string>
+    <string name="agent_tool_palette_generate_title">Generuj schemat kolorów</string>
+    <string name="agent_tool_palette_generate_summary">Wygeneruj zestaw harmonijnych kolorów z koloru bazowego, bez zapisywania</string>
+    <string name="agent_tool_palette_generate_param_seed">Kolor bazowy w formacie szesnastkowym, np. #4F5B92</string>
+    <string name="agent_tool_palette_generate_param_harmony">Reguła schematu: complementary, analogous, analogous_complementary, triadic, split_complementary, tetradic, square</string>
+    <string name="agent_tool_palette_generate_param_count">Liczba zwracanych kolorów, 2-16, domyślnie 5</string>
+    <string name="agent_tool_palette_generate_invalid_seed">Nie udało się przetworzyć koloru bazowego, wymagany format szesnastkowy jak #4F5B92</string>
+    <string name="agent_tool_palette_generate_invalid_harmony">Nie ma takiej reguły schematu, użyj jednej z wymienionych wartości</string>
+    <string name="agent_tool_palette_save_title">Zapisz paletę</string>
+    <string name="agent_tool_palette_save_summary">Utwórz nową paletę lub zaktualizuj istniejącą według nazwy (nadpisz lub dopisz kolory)</string>
+    <string name="agent_tool_palette_save_param_name">Nazwa palety; paleta o tej samej nazwie zostanie zaktualizowana</string>
+    <string name="agent_tool_palette_save_param_colors">Tablica kolorów szesnastkowych, np. [\"#4F5B92\", \"#E3E7F3\"]</string>
+    <string name="agent_tool_palette_save_param_mode">replace (domyślnie) nadpisuje istniejące kolory, append scala z istniejącą paletą i wyświetla na górze</string>
+    <string name="agent_tool_palette_save_missing_name">Wymagane podanie nazwy palety</string>
+    <string name="agent_tool_palette_save_missing_colors">W żądaniu brak prawidłowych kolorów szesnastkowych</string>
+    <string name="agent_tool_palette_save_too_many">Osiągnięto limit liczby palet lub przekroczono limit liczby kolorów</string>
+    <string name="agent_tool_palette_delete_title">Usuń paletę</string>
+    <string name="agent_tool_palette_delete_summary">Usuń zapisaną paletę według nazwy lub id</string>
+    <string name="agent_tool_palette_delete_param_name">Nazwa palety (alternatywnie z id)</string>
+    <string name="agent_tool_palette_delete_param_id">Id palety (alternatywnie z name)</string>
+    <string name="agent_tool_palette_delete_missing_target">Wymagane podanie nazwy lub id palety</string>
+    <string name="agent_tool_palette_delete_not_found">Nie znaleziono odpowiedniej palety</string>
+    <string name="agent_tool_palette_delete_ok">Paleta została usunięta</string>
+    <string name="agent_tool_palette_unknown_action">Nieznana operacja</string>
+    <string name="agent_tool_palette_failed">Operacja palety nie powiodła się: %1$s</string>
+    <string-array name="agent_tool_palette_keywords">
+        <item>palette</item>
+        <item>color</item>
+        <item>colour scheme</item>
+        <item>hex</item>
+        <item>Schemat kolorów</item>
+        <item>Paleta</item>
+        <item>Dobór kolorów</item>
+    </string-array>
+    <string-array name="agent_tool_palette_examples">
+        <item>Pomóż mi ułożyć paletę w stylu Morandi i zapisz ją</item>
+        <item>Wygeneruj triadę kolorów na podstawie #4F5B92</item>
+        <item>Zapisz moje często używane kolory marki jako paletę</item>
+        <item>Wyświetl listę moich zapisanych palet</item>
+        <item>Usuń paletę „Wiosenna wizja”</item>
+    </string-array>
+    <string name="activity_log_palette_created">Utwórz nową paletę: %1$s</string>
+    <string name="activity_log_palette_updated">Zaktualizuj paletę: %1$s</string>
+    <string name="activity_log_palette_deleted">Usuń paletę: %1$s</string>
+    <string name="color_tools_extract_from_image">Wyodrębnij paletę z obrazu</string>
+    <string name="color_tools_wcag_contrast">Kontrast WCAG</string>
+    <string name="color_tools_on_white">Białe tło</string>
+    <string name="color_tools_on_black">Czarne tło</string>
+    <string name="color_tools_histogram_rgb">Histogram RGB</string>
+    <string name="color_tools_histogram_brightness">Histogram jasności</string>
+    <string name="color_tools_histogram_camera">Histogram aparatu</string>
+    <string name="palette_name_exists">Paleta o tej nazwie już istnieje</string>
+</resources>

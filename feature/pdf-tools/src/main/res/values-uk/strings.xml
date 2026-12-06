@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_conversion_activity_app_title">PDF інструменти</string>
+    <string name="pdf_conversion_activity_images_to_pdf">Зображення → PDF</string>
+    <string name="pdf_conversion_activity_pdf_to_format">PDF → %1$s</string>
+    <string name="pdf_split_mode_manual">Вибрати сторінки вручну</string>
+    <string name="pdf_split_mode_interval">Розділити за кількістю сторінок</string>
+    <string name="pdf_split_pages_per_file">Сторінок у файлі</string>
+    <string name="pdf_split_interval_summary">Усього %1$d стор. → розділити на %2$d PDF (ZIP)</string>
+    <string name="pdf_split_single_page_hint">Лише 1 сторінка, розділення не потрібне</string>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teleprompter_title">Teleprompter</string>
+    <string name="teleprompter_my_scripts">I miei testi</string>
+    <string name="teleprompter_recent_scripts">Testi recenti</string>
+    <plurals name="teleprompter_scripts_total">
+        <item quantity="other">%d testi in totale</item>
+    </plurals>
+    <string name="teleprompter_empty">Nessun testo, tocca + in alto a destra per crearne uno</string>
+    <string name="teleprompter_empty_title">Ancora nessun testo</string>
+    <string name="teleprompter_empty_description">Puoi crearne uno manualmente oppure descrivere le tue esigenze all\'AI per generarlo rapidamente</string>
+    <string name="teleprompter_empty_go_ai">Scrivi con l\'AI</string>
+    <string name="teleprompter_ai_assist_title">Assistente testi teleprompter</string>
+    <string name="teleprompter_ai_assist_prompt">Sei l\'assistente per i testi del teleprompter dell\'utente. Quando l\'utente descrive una scena, una durata o un argomento, usa lo strumento manage_teleprompter per creare o aggiornare il testo. Scrivi in modo colloquiale, con frasi brevi, adatto alla lettura ad alta voce, e controlla la lunghezza in base alla durata richiesta (in cinese circa 4 caratteri al secondo). Dopo la generazione, conferma brevemente titolo e numero di caratteri.</string>
+    <string name="teleprompter_ai_assist_fill_in">Scrivi un\'introduzione di 30 secondi e salvala nel teleprompter</string>
+    <plurals name="teleprompter_word_count">
+        <item quantity="other">%d caratteri</item>
+    </plurals>
+    <string name="teleprompter_new_script">Nuovo testo</string>
+    <string name="teleprompter_edit_script">Modifica testo</string>
+    <string name="teleprompter_title_hint">Titolo del testo</string>
+    <string name="teleprompter_content_hint">Inserisci qui il contenuto del teleprompter…</string>
+    <string name="teleprompter_reading_time_seconds">Circa %d secondi</string>
+    <string name="teleprompter_reading_time_minutes">Circa %1$d min %2$d s</string>
+    <string name="teleprompter_reading_time_minutes_exact">Circa %d minuti</string>
+    <string name="teleprompter_save">Salva</string>
+    <string name="teleprompter_play">Riproduci</string>
+    <string name="teleprompter_delete">Elimina</string>
+    <string name="teleprompter_delete_confirm">Eliminare questo testo?</string>
+    <string name="teleprompter_confirm">Conferma</string>
+    <string name="teleprompter_cancel">Annulla</string>
+    <string name="teleprompter_saved">Testo salvato</string>
+    <string name="teleprompter_deleted">Testo eliminato</string>
+    <string name="teleprompter_title_required">Inserisci il titolo del testo</string>
+    <string name="teleprompter_progress">Avanzamento</string>
+    <string name="teleprompter_font_size">Dimensione carattere</string>
+    <string name="teleprompter_scroll_speed">Velocità di scorrimento</string>
+    <string name="teleprompter_mirror">Specchia</string>
+    <string name="teleprompter_reset">Reimposta</string>
+    <string name="teleprompter_exit">Esci</string>
+    <string name="teleprompter_pause">Pausa</string>
+    <string name="teleprompter_resume">Riprendi</string>
+    <string name="teleprompter_tap_to_control">Tocca lo schermo per mostrare il pannello di controllo</string>
+    <string name="teleprompter_more_actions">Altre azioni</string>
+    <string name="agent_tool_manage_teleprompter_title">Gestione copioni del gobbo</string>
+    <string name="agent_tool_manage_teleprompter_summary">Cerca, crea, aggiorna ed elimina i copioni del gobbo e accedi direttamente alla modifica o alla riproduzione</string>
+    <string name="agent_tool_manage_teleprompter_param_action">Azione da eseguire: list elenca tutti i copioni; get legge i dettagli; create crea un copione; update aggiorna un copione; delete elimina un copione</string>
+    <string name="agent_tool_manage_teleprompter_param_script_id">ID del copione, obbligatorio per get / update / delete, ottenibile dai risultati di list</string>
+    <string name="agent_tool_manage_teleprompter_param_title">Titolo del copione, obbligatorio per create, opzionale per update (se omesso mantiene il titolo originale)</string>
+    <string name="agent_tool_manage_teleprompter_param_content">Contenuto del copione, consigliato per create, opzionale per update (se omesso mantiene il contenuto originale)</string>
+    <string name="agent_tool_manage_teleprompter_created">Copione «%s» creato</string>
+    <string name="agent_tool_manage_teleprompter_updated">Copione «%s» aggiornato</string>
+    <string name="agent_tool_manage_teleprompter_deleted">Copione eliminato</string>
+    <string name="agent_tool_manage_teleprompter_not_found">Copione non trovato: %s</string>
+    <string name="agent_tool_manage_teleprompter_missing_script_id">Parametro obbligatorio mancante: script_id</string>
+    <string name="agent_tool_manage_teleprompter_missing_title">Parametro obbligatorio mancante: title</string>
+    <string name="agent_tool_manage_teleprompter_unknown_action">action non supportata, valori possibili: list / get / create / update / delete</string>
+    <string name="agent_tool_manage_teleprompter_failed">Operazione sul copione del gobbo non riuscita: %s</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_list">Apri gobbo</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_list">Visualizza tutti i copioni del gobbo</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_edit">Modifica copione</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_edit">Apri la pagina di modifica di questo copione</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_label_play">Riproduci copione</string>
+    <string name="agent_tool_manage_teleprompter_deeplink_guidance_play">Avvia subito la riproduzione del gobbo</string>
+    <string name="teleprompter_log_created_title">Nuovo copione del gobbo: %1$s</string>
+    <string name="teleprompter_log_updated_title">Aggiorna copione del gobbo: %1$s</string>
+    <string name="teleprompter_log_deleted_title">Elimina copione del suggeritore: %1$s</string>
+    <string name="teleprompter_log_created_desc">Creato copione del suggeritore «%1$s» (%2$d caratteri)</string>
+    <string name="teleprompter_log_updated_desc">Aggiornato copione del suggeritore «%1$s» (%2$d caratteri)</string>
+    <string name="teleprompter_log_deleted_desc">Eliminato copione del suggeritore «%1$s»</string>
+    <plurals name="teleprompter_word_count_latin">
+        <item quantity="other">%d parole</item>
+    </plurals>
+</resources>

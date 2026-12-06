@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openai_image_token_required">Nie podano klucza API OpenAI. Skonfiguruj go najpierw na stronie ustawień generowania obrazów, a następnie wygeneruj.</string>
+</resources>

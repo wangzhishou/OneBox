@@ -44,4 +44,8 @@
     <locale android:name="ar" />
     <locale android:name="vi" />
     <locale android:name="fr" />
+    <locale android:name="it" />
+    <locale android:name="pl" />
+    <locale android:name="uk" />
+    <locale android:name="th" />
 </locale-config>

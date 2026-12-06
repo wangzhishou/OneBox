@@ -1,0 +1,6 @@
+• Nowość: gra Sudoku — trzy poziomy trudności, podpowiedzi, cofanie, timer i statystyki
+• Lista zadań po redesignie: karty motywów, tagi i synchronizacja z kalendarzem; AI tworzy listy za jednym razem
+• Centrum rekordów przebudowane: zakładki Rekordy / Trendy / Moje, płynniejsze przewijanie
+• AI potrafi teraz tworzyć koła decyzyjne, importować czcionki i rozpakowywać pliki
+• 11 nowych czcionek do pobrania; presety rozmiarów zdjęć do dokumentów dopasowane do Twojego regionu
+• W pełni zlokalizowane presety, poprawki odznak; poprawki błędów i ulepszenia

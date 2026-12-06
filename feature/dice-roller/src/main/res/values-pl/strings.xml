@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dice_roller_title">Rzuć kostką</string>
+    <string name="dice_roller_roll">Potrząśnij</string>
+    <string name="dice_roller_history">Historia</string>
+    <string name="dice_roller_history_empty">Brak historii</string>
+    <string name="dice_roller_clear_history">Wyczyść historię</string>
+    <string name="dice_roller_clear_confirm">Czy na pewno wyczyścić całą historię?</string>
+    <string name="dice_roller_confirm">Potwierdź</string>
+    <string name="dice_roller_cancel">Anuluj</string>
+    <string name="dice_roller_count">Liczba kości</string>
+    <string name="dice_roller_type">Typ kości</string>
+    <string name="dice_roller_total">Suma oczek</string>
+    <string name="dice_roller_shake_hint">Potrząśnij telefonem lub dotknij \"Potrząśnij\"</string>
+    <string name="dice_roller_result_prefix">Wynik:</string>
+    <string name="dice_roller_description">Kości do gier planszowych D4/D6/D8/D10/D12/D20</string>
+</resources>

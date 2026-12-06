@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="poem_page_title">Poesia classica cinese</string>
+    <string name="poem_latest">Ultima generazione</string>
+    <string name="poem_generate">Genera una poesia</string>
+    <string name="poem_generate_random">Generazione casuale</string>
+    <string name="poem_generating_pinyin">Generazione pinyin…</string>
+    <string name="poem_ai_pinyin">Pinyin AI</string>
+    <string name="poem_pinyin_done">Pinyin generato</string>
+    <string name="poem_recite">Recita poesia</string>
+    <string name="poem_recite_stop">Interrompi recita</string>
+    <string name="poem_search">Cerca</string>
+    <string name="poem_history">Cronologia</string>
+    <string name="poem_ai_insight">Interpretazione AI</string>
+    <string name="poem_favorite">Preferiti</string>
+    <string name="poem_favorited">Nei preferiti</string>
+    <string name="poem_retry">Riprova</string>
+    <string name="poem_load_failed">Caricamento non riuscito, riprova più tardi</string>
+    <string name="poem_generating_insight">Generazione interpretazione…</string>
+    <string name="poem_generating_translation">Generazione traduzione…</string>
+    <string name="poem_insight_title">Interpretazione poetica</string>
+    <string name="poem_translation_title">Traduzione moderna</string>
+    <string name="poem_regenerate">Rigenera</string>
+    <string name="poem_insight_empty_hint">Tocca per generare l\'interpretazione poetica e comprendere il significato profondo dei versi</string>
+    <string name="poem_translation_empty_hint">Tocca per generare la traduzione moderna e comprendere il significato attuale dei versi</string>
+    <string name="poem_generate_click">Tocca per generare</string>
+    <string name="poem_history_title">Cronologia</string>
+    <string name="poem_clear_history">Cancella cronologia</string>
+    <string name="poem_clear_history_confirm">Vuoi cancellare la cronologia? Le poesie nei preferiti verranno conservate.</string>
+    <string name="poem_confirm">Conferma</string>
+    <string name="poem_cancel">Annulla</string>
+    <string name="poem_empty_title">Nessuna poesia ancora generata</string>
+    <string name="poem_empty_subtitle">Tocca il pulsante qui sotto per iniziare</string>
+    <string name="poem_search_hint">Cerca versi / poeti / parole chiave</string>
+    <string name="poem_filter_dynasty">Dinastia</string>
+    <string name="poem_filter_type">Genere</string>
+    <string name="poem_filter_author">Poeta</string>
+    <string name="poem_filter_all">Tutti</string>
+    <string name="poem_search_results">Risultati della ricerca</string>
+    <string name="poem_result_count">Totale %1$d poesie</string>
+    <string name="poem_search_empty">Nessun risultato</string>
+    <string name="poem_history_empty">Nessuna cronologia</string>
+    <string name="poem_favorites_only">Solo preferiti</string>
+    <string name="poem_delete">Elimina</string>
+    <string name="agent_tool_search_poem_title">Cerca poesie</string>
+    <string name="agent_tool_search_poem_summary">Cerca poesie cinesi classiche per parola chiave</string>
+    <string name="agent_tool_search_poem_description">Cerca poesie cinesi classiche per parola chiave, abbinando titolo, poeta e versi. Le parole chiave di 3 o più caratteri usano la ricerca full-text; quelle più corte (come nomi di poeti di due caratteri) usano un filtro approssimativo. Restituisce id, titolo, poeta, dinastia ed estratto della poesia; usa get_poem_detail con id o titolo per ottenere il testo completo.</string>
+    <string name="agent_tool_search_poem_param_query">Parola chiave: frammento di verso, titolo o nome del poeta</string>
+    <string name="agent_tool_search_poem_param_max_results">Numero massimo di risultati, 1-20, predefinito 10</string>
+    <string name="agent_tool_search_poem_query_required">query non può essere vuoto</string>
+    <string name="agent_tool_search_poem_empty">Nessuna poesia trovata per «%1$s»</string>
+    <string name="agent_tool_search_poem_failed">Ricerca poesie non riuscita: %1$s</string>
+    <string-array name="agent_tool_search_poem_keywords">
+        <item>Poesia classica</item>
+        <item>Poesie</item>
+        <item>Versi</item>
+        <item>Poeta</item>
+        <item>poem</item>
+        <item>poetry</item>
+    </string-array>
+    <string-array name="agent_tool_search_poem_examples">
+        <item>Cerca poesie sulla luna</item>
+        <item>Trova alcune poesie di Li Bai</item>
+        <item>Search poems about autumn</item>
+    </string-array>
+    <string name="agent_tool_get_poem_detail_title">Dettagli della poesia</string>
+    <string name="agent_tool_get_poem_detail_summary">Ottieni il testo completo della poesia, incluse le traduzioni e le interpretazioni già generate</string>
+    <string name="agent_tool_get_poem_detail_description">Ottieni il testo completo di un\'antica poesia cinese; se sono già state generate una traduzione moderna AI e un\'interpretazione poetica, restituiscile insieme. Puoi passare poem_id (l\'id nei risultati di search_poem) o il titolo della poesia, che può essere abbinato ad author per la disambiguazione. Le poesie recuperate online vengono salvate nella libreria locale, rendendo così disponibile il link alla pagina di dettaglio.</string>
+    <string name="agent_tool_get_poem_detail_param_poem_id">id della poesia, ovvero l\'id nei risultati di search_poem</string>
+    <string name="agent_tool_get_poem_detail_param_title">Titolo della poesia, da usare se non conosci poem_id</string>
+    <string name="agent_tool_get_poem_detail_param_author">Nome del poeta, opzionale, da abbinare al titolo per la disambiguazione</string>
+    <string name="agent_tool_get_poem_detail_id_or_title_required">Fornisci poem_id o title</string>
+    <string name="agent_tool_get_poem_detail_not_found">Poesia non trovata: %1$s</string>
+    <string name="agent_tool_get_poem_detail_failed">Impossibile ottenere i dettagli della poesia: %1$s</string>
+    <string-array name="agent_tool_get_poem_detail_keywords">
+        <item>Dettagli della poesia</item>
+        <item>Testo completo</item>
+        <item>Traduzione</item>
+        <item>Interpretazione</item>
+        <item>poem detail</item>
+    </string-array>
+    <string-array name="agent_tool_get_poem_detail_examples">
+        <item>Dammi il testo completo di《静夜思》</item>
+        <item>Ottieni la poesia con id 123</item>
+        <item>Show the full text of 静夜思</item>
+    </string-array>
+    <string name="agent_tool_query_poem_favorites_title">Poesie preferite</string>
+    <string name="agent_tool_query_poem_favorites_summary">Visualizza le poesie preferite locali</string>
+    <string name="agent_tool_query_poem_favorites_description">Elenca le poesie preferite locali dell\'utente, con id, titolo, poeta, dinastia ed estratto. Ricerca puramente locale, non richiede rete.</string>
+    <string name="agent_tool_query_poem_favorites_param_max_results">Numero massimo di risultati, 1-50, predefinito 20</string>
+    <string name="agent_tool_query_poem_favorites_empty">Nessuna poesia preferita ancora</string>
+    <string name="agent_tool_query_poem_favorites_failed">Impossibile interrogare le poesie preferite: %1$s</string>
+    <string-array name="agent_tool_query_poem_favorites_keywords">
+        <item>Preferiti</item>
+        <item>Poesie preferite</item>
+        <item>favorite poems</item>
+        <item>favorites</item>
+    </string-array>
+    <string-array name="agent_tool_query_poem_favorites_examples">
+        <item>Quali poesie ho tra i preferiti</item>
+        <item>List my favorite poems</item>
+    </string-array>
+    <string name="agent_tool_poem_open_detail_link">Visualizza poesia</string>
+    <string name="agent_tool_poem_open_search_link">Apri la ricerca poesie</string>
+    <string name="agent_tool_poem_open_home_link">Apri la poesia classica cinese</string>
+    <string name="agent_tool_poem_unknown_error">Errore sconosciuto</string>
+    <string name="poem_log_favorited">Aggiungi «%1$s» ai preferiti</string>
+    <string name="poem_log_unfavorited">Rimuovi «%1$s» dai preferiti</string>
+    <string name="poem_log_deleted">Elimina «%1$s»</string>
+    <string name="poem_make_card">Genera scheda di testo</string>
+</resources>

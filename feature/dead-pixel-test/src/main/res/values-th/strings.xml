@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dead_pixel_test">ตรวจสอบจุดเสียบนหน้าจอ</string>
+    <string name="dead_pixel_test_description">สลับสีพื้นหลังล้วนเพื่อตรวจหาจุดเสียและจุดค้างบนหน้าจออย่างรวดเร็ว</string>
+    <string name="dead_pixel_color_white">สีขาว</string>
+    <string name="dead_pixel_color_black">สีดำ</string>
+    <string name="dead_pixel_color_red">สีแดง</string>
+    <string name="dead_pixel_color_green">สีเขียว</string>
+    <string name="dead_pixel_color_blue">สีน้ำเงิน</string>
+    <string name="dead_pixel_hint">แตะเพื่อเปลี่ยนสี · ปัดซ้ายขวาเพื่อสลับไปมา</string>
+    <string name="dead_pixel_progress">%1$d / %2$d</string>
+    <string name="dead_pixel_grid_on">แสดงตาราง</string>
+    <string name="dead_pixel_grid_off">ซ่อนตาราง</string>
+    <string name="dead_pixel_auto_play">สลับอัตโนมัติ</string>
+    <string name="dead_pixel_auto_stop">หยุดสลับอัตโนมัติ</string>
+    <string name="dead_pixel_fullscreen">ตรวจสอบแบบเต็มหน้าจอ</string>
+    <string name="dead_pixel_exit_fullscreen">ออกจากโหมดเต็มหน้าจอ</string>
+    <string name="dead_pixel_guide_title">วิธีตรวจสอบจุดเสีย?</string>
+    <string name="dead_pixel_guide_content">หน้าจอจะแสดงพื้นหลังสีล้วน 5 สีตามลำดับ ได้แก่ ขาว ดำ แดง เขียว น้ำเงิน\n\n• พื้นหลังสีขาว: สังเกตว่ามีจุดดำ (จุดเสีย) หรือไม่\n• พื้นหลังสีดำ: สังเกตว่ามีจุดสว่าง (จุดค้าง) หรือไม่\n• พื้นหลังสี: สังเกตว่ามีพิกเซลผิดปกติเป็นสีอื่นหรือไม่\n\nแตะหน้าจอเพื่อเปลี่ยนไปยังสีถัดไป หรือเปิดโหมดสลับอัตโนมัติ แนะนำให้ตรวจสอบในที่แสงน้อยเพื่อผลลัพธ์ที่ดีที่สุด</string>
+    <string name="dead_pixel_guide_start">เริ่มตรวจสอบ</string>
+</resources>

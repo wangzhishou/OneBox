@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_tool_submit_feedback_title">ส่งข้อเสนอแนะ</string>
+    <string name="agent_tool_submit_feedback_summary">ส่งข้อเสนอแนะ ปัญหาที่พบ หรือคำขอฟีเจอร์ไปยังทีมพัฒนา</string>
+    <string name="agent_tool_submit_feedback_description">ส่งข้อเสนอแนะ ปัญหาที่พบ หรือคำขอฟีเจอร์ของผู้ใช้ไปยังทีมพัฒนา ไม่ต้องเข้าสู่ระบบ content คือเนื้อหาข้อเสนอแนะที่จำเป็น ข้อมูลติดต่อที่ไม่บังคับจะถูกแนบท้ายเนื้อหาเพื่อให้ผู้พัฒนาติดต่อกลับ</string>
+    <string name="agent_tool_submit_feedback_param_content">เนื้อหาข้อเสนอแนะ จำเป็น ความยาวสูงสุด 2000 ตัวอักษร โปรดอธิบายปัญหาที่พบ ข้อเสนอแนะ หรือฟีเจอร์ที่ต้องการอย่างละเอียด</string>
+    <string name="agent_tool_submit_feedback_param_contact">ข้อมูลติดต่อที่ไม่บังคับ (อีเมล QQ WeChat ฯลฯ) เพื่อให้ผู้พัฒนาติดต่อกลับเกี่ยวกับข้อเสนอแนะ</string>
+    <string name="agent_tool_submit_feedback_success">ส่งข้อเสนอแนะสำเร็จแล้ว ขอบคุณสำหรับข้อเสนอแนะ! ทีมพัฒนาจะตรวจสอบโดยเร็วที่สุด คุณสามารถดูการตอบกลับได้ที่หน้าข้อเสนอแนะ</string>
+    <string name="agent_tool_submit_feedback_failed">ส่งข้อเสนอแนะไม่สำเร็จ: %1$s</string>
+    <string name="agent_tool_submit_feedback_error_empty_content">เนื้อหาข้อเสนอแนะต้องไม่ว่างเปล่า</string>
+    <string name="agent_tool_submit_feedback_error_too_long">เนื้อหาข้อเสนอแนะเกินขีดจำกัดความยาว (สูงสุด %1$d ตัวอักษร)</string>
+    <string name="agent_tool_submit_feedback_contact_label">ข้อมูลติดต่อ</string>
+    <string name="agent_tool_submit_feedback_unknown_error">ข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="agent_tool_submit_feedback_open_link">ดูข้อเสนอแนะของฉัน</string>
+    <string-array name="agent_tool_submit_feedback_keywords">
+        <item>ข้อเสนอแนะ</item>
+        <item>ข้อเสนอ</item>
+        <item>ความคิดเห็น</item>
+        <item>ปัญหา</item>
+        <item>คำขอฟีเจอร์</item>
+    </string-array>
+    <string-array name="agent_tool_submit_feedback_examples">
+        <item>ช่วยส่งข้อเสนอแนะให้ฉัน: หวังว่าจะรองรับการสลับโหมดกลางคืนอัตโนมัติ</item>
+        <item>ฉันต้องการแจ้งปัญหาหนึ่ง: ฟังก์ชันสแกนโค้ดบางครั้งเกิดข้อขัดข้อง</item>
+        <item>ส่งข้อเสนอแนะ: แนะนำให้เพิ่มฟังก์ชันเปลี่ยนชื่อหลายรายการพร้อมกัน อีเมลของฉันคือ test@example.com</item>
+    </string-array>
+</resources>

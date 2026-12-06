@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_tab">Kalendarz</string>
+    <string name="calendar_screen_title">Kalendarz wieczny</string>
+    <string name="auspicious_day_tab">Wybór daty</string>
+    <string name="bazi_tab">BaZi</string>
+    <string name="convert_tab">Konwersja kalendarza</string>
+    <string name="share_current_tab">Udostępnij</string>
+    <string name="yi">Sprzyja</string>
+    <string name="ji">Unikać</string>
+    <string name="calendar_share_page_title">Udostępnij kalendarz</string>
+    <string name="calendar_share_preview_size">%1$d × %2$d · PNG</string>
+    <string name="calendar_share_color_title">Kolorystyka</string>
+    <string name="calendar_share_content_title">Wyświetlanie karty</string>
+    <string name="calendar_share_style_theme">Zgodnie z motywem</string>
+    <string name="calendar_share_style_vermilion">Cynober</string>
+    <string name="calendar_share_style_ink_green">Grafit</string>
+    <string name="calendar_share_style_gold_ink">Czerń ze złotem</string>
+    <string name="calendar_share_toggle_today">Dzisiejsze święta</string>
+    <string name="calendar_share_toggle_upcoming">Nadchodzące święta</string>
+    <string name="calendar_share_toggle_weather">Pogoda</string>
+    <string name="calendar_share_toggle_note">Myśl</string>
+    <string name="calendar_share_weather_loading">Pogoda…</string>
+    <string name="calendar_share_weather_title">Pogoda</string>
+    <string name="calendar_share_weather_unavailable">Nie udało się pobrać pogody</string>
+    <string name="calendar_share_weather_today_only">Pogoda dostępna tylko na dziś</string>
+    <string name="calendar_share_note_title_section">Napisz myśl</string>
+    <string name="calendar_share_note_label">Myśl</string>
+    <string name="calendar_share_note_placeholder">Pozostaw puste, aby ukryć, maks. 80 znaków</string>
+    <string name="calendar_share_note_counter">%1$d/%2$d</string>
+    <string name="calendar_share_ai_write">Napisz z AI</string>
+    <string name="calendar_share_ai_generating">Generowanie…</string>
+    <string name="calendar_share_ai_hint">AI wygeneruje zdanie na podstawie daty, kalendarza księżycowego, pomyślnych i niepomyślnych dni oraz pogody. Po wygenerowaniu możesz je dalej edytować.</string>
+    <string name="calendar_share_save">Zapisz obraz</string>
+    <string name="calendar_share_share">Udostępnij obraz</string>
+    <string name="calendar_share_saved_gallery">Zapisano w galerii (%1$s)</string>
+    <string name="calendar_share_saved_app">Zapisano w katalogu aplikacji (%1$s)</string>
+    <string name="calendar_share_save_failed">Zapis nie powiódł się</string>
+    <string name="calendar_share_render_failed">Renderowanie karty nie powiodło się</string>
+    <string name="calendar_share_retry">Ponów</string>
+    <string name="calendar_share_lunar_prefix">Kalendarz księżycowy</string>
+    <string name="calendar_share_yi_seal">Pomyślne</string>
+    <string name="calendar_share_ji_seal">Niepomyślne</string>
+    <string name="calendar_share_blessing">Wszystkiego najlepszego, spokoju i pomyślności</string>
+    <string name="calendar_share_brand">WanBaoHe · Kalendarz wieczny</string>
+    <string name="calendar_share_year_suffix">rok</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Szczur</item>
+        <item>Wół</item>
+        <item>Tygrys</item>
+        <item>Królik</item>
+        <item>Smok</item>
+        <item>Wąż</item>
+        <item>Koń</item>
+        <item>Owca</item>
+        <item>Małpa</item>
+        <item>Kogut</item>
+        <item>Pies</item>
+        <item>Świnia</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Baran</item>
+        <item>Byk</item>
+        <item>Bliźnięta</item>
+        <item>Rak</item>
+        <item>Lew</item>
+        <item>Panna</item>
+        <item>Waga</item>
+        <item>Skorpion</item>
+        <item>Strzelec</item>
+        <item>Koziorożec</item>
+        <item>Wodnik</item>
+        <item>Ryby</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Nowy Rok</item>
+        <item>Walentynki</item>
+        <item>Prima Aprilis</item>
+        <item>Halloween</item>
+        <item>Święto Dziękczynienia</item>
+        <item>Wigilia</item>
+        <item>Boże Narodzenie</item>
+        <item>Dzień Matki</item>
+        <item>Dzień Ojca</item>
+        <item>Dzień Ziemi</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Początek wiosny</item>
+        <item>Deszczowa woda</item>
+        <item>Przebudzenie owadów</item>
+        <item>Równonoc wiosenna</item>
+        <item>Czyste światło</item>
+        <item>Deszcz zbóż</item>
+        <item>Początek lata</item>
+        <item>Mała pełnia</item>
+        <item>Kłosy zbóż</item>
+        <item>Przesilenie letnie</item>
+        <item>Małe upały</item>
+        <item>Wielkie upały</item>
+        <item>Początek jesieni</item>
+        <item>Koniec upałów</item>
+        <item>Biała rosa</item>
+        <item>Równonoc jesienna</item>
+        <item>Zimna rosa</item>
+        <item>Spadek szronu</item>
+        <item>Początek zimy</item>
+        <item>Mały śnieg</item>
+        <item>Duży śnieg</item>
+        <item>Przesilenie zimowe</item>
+        <item>Małe zimno</item>
+        <item>Wielkie zimno</item>
+    </string-array>
+    <string name="calendar_share_month_suffix">miesiąc</string>
+    <string name="calendar_share_day_suffix">dzień</string>
+    <string name="calendar_share_auspicious_title">Pomyślna godzina</string>
+    <string name="calendar_share_transparent_background">Przezroczyste tło</string>
+    <string name="calendar_share_today_prefix">Dzisiaj</string>
+    <string name="calendar_share_selected_day_prefix">Bieżący dzień</string>
+    <string name="calendar_share_upcoming_prefix">Przyszłość</string>
+    <string name="calendar_share_note_title">Dzisiejsze przesłanie</string>
+    <string name="calendar_share_air_prefix">Powietrze</string>
+    <string name="solar_term_label">Termin słoneczny</string>
+    <string name="today">Dzisiaj</string>
+    <string name="natal_chart">BaZi (Osiem Znaków)</string>
+    <string name="natal_chart_label">NATAL CHART</string>
+    <string name="day_master">Dzień Mistrza</string>
+    <string name="dayun_trend">Przebieg Wielkiego Cyklu</string>
+    <string name="wuxing_dist">Rozkład Pięciu Żywiołów</string>
+    <string name="yearly_fortune">Szczegółowa analiza roku</string>
+    <string name="switch_year">Zmień rok</string>
+    <string name="previous_year">Poprzedni rok</string>
+    <string name="next_year">Następny rok</string>
+    <string name="previous_month">Poprzedni miesiąc</string>
+    <string name="next_month">Następny miesiąc</string>
+    <string name="select_year_title">Wybierz rok</string>
+    <string name="input_year_menu">Wpisz rok...</string>
+    <string name="confirm">OK</string>
+    <string name="cancel">Anuluj</string>
+    <string name="fortune_score">FORTUNE:%1$d%%</string>
+    <string name="career_level">CAREER:%1$s</string>
+    <string name="solar_to_lunar">Kalendarz gregoriański na księżycowy</string>
+    <string name="lunar_to_solar">Kalendarz księżycowy na gregoriański</string>
+    <string name="convert_action">Konwertuj</string>
+    <string name="convert_calculate_action">Oblicz wynik konwersji</string>
+    <string name="convert_result">Wynik konwersji</string>
+    <string name="convert_result_en">CONVERSION RESULT</string>
+    <string name="convert_top_caption">TIME ALIGNMENT</string>
+    <string name="convert_page_title">Konwersja kalendarza</string>
+    <string name="convert_page_desc">Swobodnie poruszaj się między kalendarzem gregoriańskim a księżycowym, precyzyjnie obliczaj cykle niebiańskie, znaki zodiaku i terminy słoneczne, łącząc przeszłość z przyszłością.</string>
+    <string name="input_date_en">INPUT DATE</string>
+    <string name="solar_date_input_title">Data gregoriańska</string>
+    <string name="lunar_date_input_title">Data księżycowa</string>
+    <string name="switch_to_lunar">Przełącz na kalendarz księżycowy</string>
+    <string name="switch_to_solar">Przełącz na kalendarz gregoriański</string>
+    <string name="select_bazi_date">Wybierz datę BaZi</string>
+    <string name="select_convert_date">Wybierz datę konwersji</string>
+    <string name="leap_month_label">Wprowadź miesiąc przestępny</string>
+    <string name="leap_prefix">Przestępny</string>
+    <string name="input_solar_date">Wpisz datę gregoriańską</string>
+    <string name="input_lunar_date">Wpisz datę księżycową</string>
+    <string name="solar_date">Kalendarz gregoriański</string>
+    <string name="year_label_en_zh">YEAR / Rok</string>
+    <string name="month_label_en_zh">MONTH / Miesiąc</string>
+    <string name="day_label_en_zh">DAY / Dzień</string>
+    <string name="ganzhi_label">Gan-Zhi</string>
+    <string name="ganzhi_label_long">Rok Gan-Zhi</string>
+    <string name="zodiac_label">Znak zodiaku</string>
+    <string name="constellation_label">Znak zodiaku</string>
+    <string name="festival_info_label">Informacje o świętach</string>
+    <string name="current_time_slot_label">Godzina</string>
+    <string name="chong_sha_label">Kierunek konfliktu</string>
+    <string name="solar_term_today_label">Dzisiejszy termin solarny</string>
+    <string name="none_label">Brak</string>
+    <string name="no_festival_today">Brak świąt dzisiaj</string>
+    <string name="lunar_festival_label">Święta księżycowe</string>
+    <string name="solar_festival_label">Święta gregoriańskie</string>
+    <string name="convert_failed">Konwersja nie powiodła się, sprawdź datę</string>
+    <string name="convert_year_range_error">Zakres roku powinien wynosić 1900-2100</string>
+    <string name="convert_month_range_error">Zakres miesiąca powinien wynosić 1-12</string>
+    <string name="convert_day_range_error">Zakres dnia powinien wynosić 1-%1$d</string>
+    <string name="year_label">Rok</string>
+    <string name="month_label">Miesiąc</string>
+    <string name="day_label">Dzień</string>
+    <string name="year_pillar">Filar roku</string>
+    <string name="month_pillar">Filar miesiąca</string>
+    <string name="day_pillar">Filar dnia</string>
+    <string name="hour_pillar">Filar godziny</string>
+    <string name="strength_strong">Silne ciało</string>
+    <string name="strength_weak">Słabe ciało</string>
+    <string name="wisdom_cycles">WISDOM OF CYCLES</string>
+    <string name="wisdom_desc">Los jest jak misternie zaplanowana partia szachów — poznanie rozkładu własnych pięciu żywiołów pozwala odnaleźć równowagę w tym rozległym wszechświecie.</string>
+    <string name="week_sun">Niedz.</string>
+    <string name="week_mon">Pon.</string>
+    <string name="week_tue">Wt.</string>
+    <string name="week_wed">Śr.</string>
+    <string name="week_thu">Czw.</string>
+    <string name="week_fri">Pt.</string>
+    <string name="week_sat">Sob.</string>
+    <string name="extremely_strong">Bardzo silny</string>
+    <string name="very_weak">Nieco słaby</string>
+    <string name="balanced">Zrównoważony</string>
+    <string name="buddhist_calendar">Kalendarz buddyjski</string>
+    <string name="buddhist_calendar_desc">Za rok pierwszy przyjmuje się rok parinirwany Siakjamuniego; używany w krajach buddyzmu therawady</string>
+    <string name="buddhist_year_label">Rachuba lat buddyjskich</string>
+    <string name="buddhist_era_label">Era parinirwany</string>
+    <string name="buddhist_date_label">Data kalendarza buddyjskiego</string>
+    <string name="buddhist_festivals_label">Zakazane dni karmiczne</string>
+    <string name="buddhist_memorial_label">Dni pamięci buddyjskiej</string>
+    <string name="buddhist_zhai_label">Informacje o dniach postnych</string>
+    <string name="buddhist_xiu_label">Konstelacje</string>
+    <string name="foto_month_zhai">Miesiąc postny</string>
+    <string name="foto_zhai_shuo_wang">Post nowiu i pełni</string>
+    <string name="foto_zhai_six">Sześć dni postnych</string>
+    <string name="foto_zhai_ten">Dziesięć dni postnych</string>
+    <string name="foto_zhai_guan_yin">Post Guanyin</string>
+    <string name="foto_yang_gong">Zakaz Yanggonga</string>
+    <string name="daoist_calendar">Kalendarz taoistyczny</string>
+    <string name="daoist_calendar_desc">Za rok pierwszy przyjmuje się rok wstąpienia Żółtego Cesarza; tradycyjna rachuba lat taoizmu</string>
+    <string name="daoist_year_label">Rachuba lat taoistycznych</string>
+    <string name="daoist_era_label">Era Żółtego Cesarza</string>
+    <string name="daoist_date_label">Data kalendarza taoistycznego</string>
+    <string name="daoist_festivals_label">Święta taoistyczne</string>
+    <string name="daoist_special_label">Dni specjalne</string>
+    <string name="tao_san_hui">Trzy dni spotkań</string>
+    <string name="tao_san_yuan">Trzy dni yuan</string>
+    <string name="tao_ba_jie">Osiem świąt</string>
+    <string name="tao_wu_la">Pięć dni la</string>
+    <string name="tao_ba_hui">Osiem dni hui</string>
+    <string name="tao_wu_day">Dni wu</string>
+    <string name="tao_tian_she">Dni przebaczenia niebios</string>
+    <string name="none_data">Brak</string>
+    <string name="bazi_ai_interpret_title">Analiza AI</string>
+    <string name="bazi_ai_interpret_desc">Użyj AI, aby zinterpretować swój wykres BaZi i uzyskać spersonalizowane wskazówki</string>
+    <string name="bazi_ai_interpret_btn">Analizuj teraz</string>
+    <string name="agent_tool_lunar_calendar_title">Sprawdź kalendarz księżycowy</string>
+    <string name="agent_tool_lunar_calendar_summary">Sprawdź informacje o kalendarzu księżycowym dla wybranej daty: sprzyjające i niesprzyjające czynności, godziny, terminy słoneczne, cykle niebiańskie i ziemskie itp.</string>
+    <string name="agent_tool_lunar_calendar_param_year">Rok kalendarza gregoriańskiego (1900–2100)</string>
+    <string name="agent_tool_lunar_calendar_param_month">Miesiąc kalendarza gregoriańskiego (1–12)</string>
+    <string name="agent_tool_lunar_calendar_param_day">Dzień kalendarza gregoriańskiego (1–31)</string>
+    <string name="agent_tool_lunar_calendar_error_date">Nieprawidłowy lub nieobsługiwany format daty</string>
+    <string name="agent_tool_bazi_title">Wykres BaZi</string>
+    <string name="agent_tool_bazi_summary">Oblicz cztery filary BaZi, pięć żywiołów, wielkie cykle i roczne cykle na podstawie daty i godziny urodzenia</string>
+    <string name="agent_tool_bazi_param_year">Rok urodzenia (1900–2100)</string>
+    <string name="agent_tool_bazi_param_month">Miesiąc urodzenia (1–12)</string>
+    <string name="agent_tool_bazi_param_day">Dzień urodzenia (1–31)</string>
+    <string name="agent_tool_bazi_param_hour">Godzina urodzenia (0–23, format 24-godzinny)</string>
+    <string name="agent_tool_bazi_error_date">Nieprawidłowy lub nieobsługiwany format daty urodzenia</string>
+    <string name="agent_tool_auspicious_day_title">Wyszukiwanie dat</string>
+    <string name="agent_tool_auspicious_day_summary">Wyszukaj przyszłe pomyślne dni lub dni, których należy unikać, według wydarzenia</string>
+    <string name="agent_tool_auspicious_day_param_items">Lista wydarzeń, np. ślub, przeprowadzka, otwarcie firmy, podróż itp.</string>
+    <string name="agent_tool_auspicious_day_param_is_avoid">Czy tryb unikania niepomyślnych dni: true=szukaj dni niepomyślnych, false=szukaj dni pomyślnych</string>
+    <string name="agent_tool_auspicious_day_param_range">Zakres wyszukiwania w dniach (domyślnie 90 dni)</string>
+    <string name="agent_tool_auspicious_day_error_param">Błąd formatu parametrów: items musi być tablicą ciągów znaków</string>
+    <string name="agent_tool_auspicious_day_no_result">Nie znaleziono pasujących dat</string>
+    <string name="agent_tool_auspicious_day_error">Wykonywanie zapytania o wybór daty nie powiodło się</string>
+    <string name="agent_tool_lunar_convert_title">Konwersja kalendarza</string>
+    <string name="agent_tool_lunar_convert_summary">Dwukierunkowa konwersja kalendarza gregoriańskiego i księżycowego, obsługa miesiąca przestępnego</string>
+    <string name="agent_tool_lunar_convert_param_direction">Kierunek konwersji</string>
+    <string name="agent_tool_lunar_convert_param_year">Rok</string>
+    <string name="agent_tool_lunar_convert_param_month">Miesiąc (1–12)</string>
+    <string name="agent_tool_lunar_convert_param_day">Dzień (1–31)</string>
+    <string name="agent_tool_lunar_convert_param_is_leap">Czy miesiąc przestępny (dotyczy tylko konwersji z kalendarza księżycowego na gregoriański)</string>
+    <string name="agent_tool_lunar_convert_error">Konwersja nie powiodła się, sprawdź poprawność daty</string>
+    <string name="time_slot_deity">Bóstwo niebiańskie</string>
+    <string name="chong_label">Sprzeczność</string>
+    <string name="sha_label">Niepomyślność</string>
+    <string name="buddhist_year_value">Rok buddyjski %1$d</string>
+    <string name="daoist_year_value">Rok taoistyczny %1$d</string>
+    <string name="gregorian_era_offset">Rok n.e. %1$d + %2$d</string>
+    <string name="and_more_items"> i %1$d innych</string>
+    <string name="jishen_direction">Kierunki bogów pomyślności</string>
+    <string name="xi_shen">Bóg radości</string>
+    <string name="cai_shen">Bóg bogactwa</string>
+    <string name="fu_shen">Bóg szczęścia</string>
+    <string name="calendar_elements">Elementy kalendarza</string>
+    <string name="chong_sha_zhishen">Sprzeczność, niepomyślność i bóstwo wartości</string>
+    <string name="pengzu_taboos">Sto zakazów Pengzu</string>
+    <string name="taishen_nine_star">Bóstwo płodu i dziewięć gwiazd</string>
+    <string name="jishen_yiqu">Pomyślne bóstwa sprzyjające</string>
+    <string name="xiongshen_yiji">Niepomyślne bóstwa i zakazy</string>
+    <string name="year_month_format">%1$d.%2$d</string>
+    <string name="year_value_format">%1$d</string>
+    <string name="date_ymd_format">%1$d.%2$d.%3$d</string>
+    <string name="month_day_format">%2$d.%1$d</string>
+    <string name="full_solar_date_format">%1$d.%2$d.%3$d %4$s</string>
+    <string name="zodiac_chip">Znak zodiaku: %1$s</string>
+    <string name="constellation_chip">Znak: %1$s</string>
+    <string name="upcoming_festivals_title">Terminy słoneczne i święta w najbliższych 30 dniach</string>
+    <string name="intl_festival_label">Święta międzynarodowe</string>
+    <string name="legal_holiday_label">Święta państwowe</string>
+    <string name="days_until">Pozostało %1$d dni</string>
+    <string name="lunar_label">Kalendarz księżycowy</string>
+    <string name="current_dayun">Obecnie trwa okres „%1$s”, %2$s.</string>
+    <string name="select_ji_items">Wybierz czynności do unikania</string>
+    <string name="select_yi_items">Wybierz czynności sprzyjające</string>
+    <string name="searching">Wyszukiwanie…</string>
+    <string name="auspicious_days_count">Pomyślne dni w najbliższych 90 dniach (%1$d)</string>
+    <string name="inauspicious_days_count">Niekorzystne dni w najbliższych 90 dniach (%1$d)</string>
+    <string name="no_auspicious_days">Brak pasujących pomyślnych dni w najbliższych 90 dniach</string>
+    <string name="no_inauspicious_days">Brak pasujących niekorzystnych dni w najbliższych 90 dniach</string>
+    <string name="avoid_mode_title">Czynności do unikania</string>
+    <string name="lucky_mode_title">Wybór pomyślnych dni</string>
+    <string name="avoid_mode_desc">Wybierz czynności do unikania, a znajdziemy dni, których należy unikać w najbliższych 90 dniach</string>
+    <string name="lucky_mode_desc">Wybierz czynności sprzyjające, a znajdziemy pomyślne dni w najbliższych 90 dniach</string>
+    <string name="empty_guide_avoid">Wybierz czynności, których chcesz unikać</string>
+    <string name="empty_guide_yi">Wybierz czynności do sprawdzenia</string>
+    <string name="empty_guide_avoid_hint">Dotknij czynności powyżej, aby zobaczyć odpowiadające jej dni do unikania</string>
+    <string name="empty_guide_yi_hint">Dotknij czynności powyżej, aby zobaczyć odpowiadające jej pomyślne dni</string>
+    <string name="view_calendar">Zobacz kalendarz</string>
+    <string name="dayun_year_range">%1$d–%2$d</string>
+    <string name="dayun_current">Bieżący</string>
+</resources>
