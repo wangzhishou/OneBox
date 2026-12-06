@@ -107,15 +107,14 @@ fun ChangeLanguageSheet(
             // 每行标题已经是该语言的自称（不随应用语言翻译）；
             // 只有「跟随系统」行需要副标题，显示系统当前语言自己的写法
             val systemLanguageName = remember { context.getSystemLocaleNativeName() }
-            // 列表直接铺到操作栏上沿：操作栏自带 16dp 内边距，滚动内容自带 12dp 内边距，
-            // 滚动区不再预留额外空白（此前 64dp 会在列表与 Close 按钮之间留出一大条空档）。
+            // 底栏按钮叠在滚动区下沿。底部留出按钮高度，滚到底时最后一项不会被挡住。
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .enhancedVerticalScroll(rememberScrollState())
-                    .padding(12.dp)
+                    .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 72.dp)
             ) {
                 // 重启提醒横幅：切换语言会冷重启进程（数据源按语言隔离），
                 // 进 sheet 即提醒；点关闭按钮后永久不再提示

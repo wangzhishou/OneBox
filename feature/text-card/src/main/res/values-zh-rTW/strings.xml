@@ -246,6 +246,7 @@
     <string name="textcard_canvas_follow_stationery">跟隨信紙</string>
     <string name="textcard_canvas_follow_stationery_desc">使用目前信紙的原始尺寸</string>
     <string name="textcard_category_all">全部</string>
+    <string name="textcard_category_papers">紙張</string>
     <string name="textcard_basic_papers">基礎紙張</string>
     <string name="textcard_gallery_image">相簿圖片</string>
     <string name="textcard_stationery_download_failed">信紙下載失敗，請檢查網路後重試</string>

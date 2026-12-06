@@ -262,4 +262,12 @@
     <string name="studio_effect_mask_add">Máscara local</string>
     <string name="studio_effect_mask_active">Com máscara</string>
     <string name="markup_filter_stack_mode">Empilhar filtros</string>
+    <string name="markup_templates_title">Modelos</string>
+    <string name="markup_templates_subtitle">Layouts prontos, cada camada continua editável</string>
+    <string name="markup_template_xhs_cover">Capa Xiaohongshu</string>
+    <string name="markup_template_wechat_header">Cabeçalho de artigo</string>
+    <string name="markup_template_daily_quote">Citação do dia</string>
+    <string name="markup_template_tech_banner">Banner escuro</string>
+    <string name="markup_template_story_poster">Story vertical</string>
+    <string name="markup_template_promo_card">Cartão de produto</string>
 </resources>

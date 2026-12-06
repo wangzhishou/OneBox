@@ -70,6 +70,8 @@ class GmRewardedAdController @Inject constructor(
     override val isSupported: Boolean = true
 
     private var rewardedAd: TTRewardVideoAd? = null
+    private var loadedForUserId: String? = null
+    private var activeUserId: String? = null
     private val sdkStarted = AtomicBoolean(false)
     private var sdkStarting = false
     private var loading = false
@@ -85,15 +87,25 @@ class GmRewardedAdController @Inject constructor(
         const val CONFIG_RETRY_DELAY_MS = 3000L
     }
 
-    override fun preload() {
-        if (rewardedAd != null || loading) return
+    override fun preload(userId: String?) {
+        val normalizedUid = userId?.trim()?.takeIf { it.isNotEmpty() }
         // 隐私协议未同意: 不触碰广告 SDK, 状态置 FAILED 供页面展示重试
         if (CoreUtils.isShowPrivacyPolicyDialog()) {
             _status.value = RewardedAdStatus.FAILED
             return
         }
         // 穿山甲系 SDK 要求 init/start 在主线程调用
-        mainHandler.post { ensureSdkStarted { loadAd() } }
+        mainHandler.post {
+            activeUserId = normalizedUid
+            if (rewardedAd != null && loadedForUserId == normalizedUid) return@post
+            if (rewardedAd != null && loadedForUserId != normalizedUid) {
+                // 登录态或用户切换后作废旧广告, 重新按新 userId 预加载以保证 SSV 归属准确
+                rewardedAd = null
+                loadedForUserId = null
+            }
+            if (loading) return@post
+            ensureSdkStarted { loadAd(normalizedUid) }
+        }
     }
 
     /** init 一次 + start 回调成功后执行 onReady */
@@ -141,12 +153,12 @@ class GmRewardedAdController @Inject constructor(
             })
             .build()
 
-    private fun loadAd() {
+    private fun loadAd(userId: String?) {
         if (rewardedAd != null || loading) return
         loading = true
         _status.value = RewardedAdStatus.LOADING
         val adNative: TTAdNative = TTAdSdk.getAdManager().createAdNative(context)
-        val adSlot = AdSlot.Builder()
+        val slotBuilder = AdSlot.Builder()
             .setCodeId(GROMORE_REWARD_SLOT_ID)
             .setOrientation(TTAdConstant.ORIENTATION_VERTICAL)
             .setAdLoadType(TTAdLoadType.LOAD)
@@ -156,16 +168,20 @@ class GmRewardedAdController @Inject constructor(
                 RemoteConfigStorage.getRemoteConfig().adWatchRewardPoints
                     ?: AdWatchAds.DEFAULT_REWARD_POINTS
             )
-            .build()
+        if (!userId.isNullOrBlank()) {
+            slotBuilder.setUserID(userId)
+        }
+        val adSlot = slotBuilder.build()
         adNative.loadRewardVideoAd(adSlot, object : TTAdNative.RewardVideoAdListener {
             override fun onError(code: Int, msg: String?) {
                 Log.w(TAG, "loadRewardVideoAd onError: code=$code msg=$msg")
                 rewardedAd = null
+                loadedForUserId = null
                 loading = false
                 // 840040: 首次冷启动聚合配置未拉取到, SDK 文档建议稍后重试; 自动重试一次, 仍失败再走手动重试
                 if (code == GROMORE_CONFIG_NOT_READY && !configRetried) {
                     configRetried = true
-                    mainHandler.postDelayed({ loadAd() }, CONFIG_RETRY_DELAY_MS)
+                    mainHandler.postDelayed({ loadAd(activeUserId) }, CONFIG_RETRY_DELAY_MS)
                     return
                 }
                 _status.value = RewardedAdStatus.FAILED
@@ -174,6 +190,7 @@ class GmRewardedAdController @Inject constructor(
             override fun onRewardVideoAdLoad(ad: TTRewardVideoAd) {
                 // 物料已下发, 视频缓存完成 (onRewardVideoCached) 后才置 READY
                 rewardedAd = ad
+                loadedForUserId = userId
             }
 
             @Deprecated("SDK 兼容回调, 以带参版本为准")
@@ -181,6 +198,7 @@ class GmRewardedAdController @Inject constructor(
 
             override fun onRewardVideoCached(ad: TTRewardVideoAd) {
                 rewardedAd = ad
+                loadedForUserId = userId
                 loading = false
                 _status.value = RewardedAdStatus.READY
             }
@@ -189,26 +207,31 @@ class GmRewardedAdController @Inject constructor(
 
     override fun show(
         activity: Activity,
+        userId: String?,
         onEarned: () -> Unit,
         onClosed: () -> Unit,
         onError: () -> Unit,
     ) {
         // 穿山甲系展示接口同样要求主线程(登录成功回调等可能从子线程重试进来)
         mainHandler.post {
-            showInternal(activity, onEarned, onClosed, onError)
+            showInternal(activity, userId?.trim()?.takeIf { it.isNotEmpty() }, onEarned, onClosed, onError)
         }
     }
 
     private fun showInternal(
         activity: Activity,
+        userId: String?,
         onEarned: () -> Unit,
         onClosed: () -> Unit,
         onError: () -> Unit,
     ) {
+        activeUserId = userId
         val ad = rewardedAd
-        if (ad == null) {
+        if (ad == null || (userId != null && loadedForUserId != userId)) {
+            rewardedAd = null
+            loadedForUserId = null
             onError()
-            preload()
+            preload(userId)
             return
         }
         ad.setRewardAdInteractionListener(object : TTRewardVideoAd.RewardAdInteractionListener {
@@ -218,9 +241,10 @@ class GmRewardedAdController @Inject constructor(
 
             override fun onAdClose() {
                 rewardedAd = null
+                loadedForUserId = null
                 _status.value = RewardedAdStatus.IDLE
                 onClosed()
-                preload()
+                preload(activeUserId)
             }
 
             override fun onVideoComplete() = Unit
@@ -228,6 +252,7 @@ class GmRewardedAdController @Inject constructor(
             override fun onVideoError() {
                 Log.w(TAG, "showRewardVideoAd onVideoError")
                 rewardedAd = null
+                loadedForUserId = null
                 _status.value = RewardedAdStatus.FAILED
                 onError()
             }

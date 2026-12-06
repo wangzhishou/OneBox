@@ -742,7 +742,7 @@
     <string name="ai_history_rename_hint">输入新的会话标题</string>
     <string name="ai_history_rename_empty">请输入会话标题</string>
     <string name="confirm">确定</string>
-    <string name="free">免费</string>
+    <string name="free">自由</string>
     <string name="price_free">免费</string>
     <string name="token_price">每1000个字大约消耗 %s 积分</string>
     <string name="max_length_error">字数超出了限制</string>
@@ -804,7 +804,7 @@
     <string name="ai_bottom_sheet_title">模型选择</string>
     <string name="ai_tencent">腾讯混元</string>
     <string name="ai_tencent_description">腾讯混元大模型是由腾讯研发的大语言模型，具备强大的中文创作能力，复杂语境下的逻辑推理能力，以及可靠的任务执行能力。</string>
-    <string name="need_coffee">预估积分不足，需要获取积分</string>
+    <string name="need_coffee">积分不足</string>
     <string name="need_coffee_description">本APP提供的功能服务尽可能免费，积分主要用于抵扣高阶AI模型算力和服务器消耗。邀请好友可以免费获得积分，也可以切换到免费大模型继续使用。</string>
     <string name="free_coffee">免费获取</string>
     <string name="current_points">当前积分：%s</string>
@@ -1511,7 +1511,7 @@
 
     <!-- Theme Presets -->
     <string name="theme_preset_section">选择主题</string>
-    <string name="theme_preset_create">新建主题</string>
+    <string name="theme_preset_create">新建</string>
     <string name="theme_preset_create_title">新建主题</string>
     <string name="theme_preset_name_hint">主题名称</string>
     <string name="theme_preset_save">保存</string>
@@ -1527,18 +1527,11 @@
     <!-- 内置主题预设显示名(与 AppThemePreset 内置 id 一一对应) -->
     <string name="theme_preset_name_dynamic">千色千面</string>
     <string name="theme_preset_name_logo">品牌色</string>
+    <string name="theme_preset_name_sharp_violet">锐紫</string>
     <string name="theme_preset_name_sakura_pink">樱花粉</string>
-    <string name="theme_preset_name_mint_fresh">薄荷苏打</string>
-    <string name="theme_preset_name_starry_blue">晨雾蓝</string>
+    <string name="theme_preset_name_cloud_line">云线</string>
     <string name="theme_preset_name_pure_gray">简约灰</string>
-    <string name="theme_preset_name_pure_glass_gray">烟雾灰</string>
-    <string name="theme_preset_name_lavender_dream">薰衣草田</string>
-    <string name="theme_preset_name_sunset_warm">焦糖拿铁</string>
-    <string name="theme_preset_name_ocean_deep">深海秘境</string>
-    <string name="theme_preset_name_starfield">星野</string>
-    <string name="theme_preset_name_daybreak">朝晖</string>
-    <string name="theme_preset_name_mono_aurora">单色流光</string>
-    <string name="theme_preset_name_mono_plain">单色素底</string>
+    <string name="theme_preset_name_pleiades">昴星团</string>
     <string name="theme_preset_copy_suffix">的副本</string>
     <string name="theme_settings_title">主题设置</string>
     <string name="theme_settings_description">自定义颜色、玻璃效果和背景风格</string>
@@ -1784,10 +1777,10 @@
     <string name="ad_watch_description">看激励广告赚积分。</string>
     <string name="ad_watch_earn_entry">看广告赚积分</string>
     <string name="ad_watch_earn_subtitle">每天看广告，免费领积分</string>
-    <string name="byok_entry_title">使用自己的 API Key</string>
-    <string name="byok_entry_subtitle">直连你的账号，不扣积分，无需登录也能用</string>
+    <string name="byok_entry_title">自带 API / 本地模型</string>
+    <string name="byok_entry_subtitle">免登录不扣积分，免费使用</string>
     <string name="byok_login_hint_title">不想注册？</string>
-    <string name="byok_login_hint_subtitle">用自己的 API Key 免费使用 AI 聊天</string>
+    <string name="byok_login_hint_subtitle">自带 API Key 或本地模型，免费聊 AI</string>
     <string name="donate_earn_points">打赏获取积分</string>
 
     <string name="survive_30s_screen_title">撑30秒赚积分</string>
@@ -2452,4 +2445,33 @@
     <string name="draw_import_keep_strokes">保留笔迹</string>
     <string name="draw_import_clear_strokes">清空笔迹</string>
     <string name="draw_clear_confirm_message">确定清空当前画布上的全部笔迹吗？（清空后仍可撤销）</string>
+    <string name="points_free_section_title">免费获取</string>
+    <string name="points_free_badge">免费</string>
+    <string name="points_paid_badge">即时到账 · VIP</string>
+    <string name="play_game_earn_subtitle">撑过 30 秒挑战，通关即领积分</string>
+    <string name="profile_stats_points_earn_hint">获取积分</string>
+    <string name="points_reward_game_tag">通关 +%d</string>
+    <string name="points_reward_ad_tag">每次 +%d</string>
+    <string name="points_reward_byok_tag">0 积分消耗</string>
+    <string name="points_tier_recommended">推荐</string>
+    <string name="foss_donate_external_badge">外部浏览器</string>
+    <string name="foss_donate_member_id_hint">打赏时请在留言中填上您的会员号，以便为您发放积分。</string>
+    <string name="foss_donate_member_id_label">会员号：%s</string>
+    <string name="foss_donate_login_to_view_id">登录查看会员号</string>
+    <string name="foss_donate_open_browser">前往浏览器打赏</string>
+    <string name="foss_donate_id_copied_toast">已复制会员号，打赏时请粘贴到留言中</string>
+    <string name="invite_earn_entry">邀请好友赚积分</string>
+    <string name="invite_earn_subtitle">分享或填写邀请码，双方免费领积分</string>
+    <string name="points_reward_invite_tag">送积分</string>
+    <string name="media_picker_partial_access_hint">仅可访问已选照片</string>
+    <string name="media_picker_manage_access">选择更多</string>
+    <string name="pinball_earn_subtitle">通关全部 8 关，即可领取积分奖励</string>
+    <string name="boardgame_earn_subtitle">人机标准开局战胜专业引擎领积分</string>
+    <string name="points_reward_boardgame_tag">赢局 +%d</string>
+    <string name="captcha_code_label">图形验证码</string>
+    <string name="captcha_code_required">请输入图片中的 6 位数字</string>
+    <string name="captcha_code_invalid">验证码错误、已过期或已使用，请使用新图重试</string>
+    <string name="captcha_refresh">刷新图形验证码</string>
+    <string name="captcha_image">图形验证码图片</string>
+    <string name="captcha_load_failed">图形验证码加载失败，请稍后重试</string>
 </resources>

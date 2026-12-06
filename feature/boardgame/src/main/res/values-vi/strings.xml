@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Lưu thất bại, vui lòng kiểm tra vị trí lưu rồi thử lại.</string>
     <string name="boardgame_export_share_failed">Không thể mở ứng dụng chia sẻ, bạn có thể lưu tệp trước.</string>
     <string name="boardgame_export_preview_failed">Không thể tải bản xem trước đã tạo, vui lòng tạo lại.</string>
+    <string name="boardgame_win_reward_login_to_claim">Đăng nhập hoặc đăng ký để nhận điểm thưởng chiến thắng</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Thưởng thắng AI Cờ tướng</string>
+    <string name="boardgame_win_reward_desc_chess">Thưởng thắng AI Cờ vua</string>
+    <string name="boardgame_win_reward_desc_gomoku">Thưởng thắng AI Cờ caro</string>
 </resources>

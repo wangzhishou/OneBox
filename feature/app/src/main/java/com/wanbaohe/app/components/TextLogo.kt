@@ -19,7 +19,9 @@
 
 package com.wanbaohe.app.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +31,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +53,8 @@ import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
 
 @Composable
@@ -82,27 +89,42 @@ fun TextLogo(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Badge(
-                    content = {
-                        Text(
-                            text = if (BuildConfig.DEBUG) "$titleText-" + BuildConfig.FLAVOR.uppercase(
-                                LocalLocale.current.platformLocale
-                            ) else titleText,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
-                            fontSize = 9.sp
-                        )
-                    },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(0.5f),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
+                Box(
                     modifier = Modifier
-                        .padding(horizontal = 2.dp)
-                        .padding(bottom = 12.dp)
+                        .padding(start = 4.dp)
+                        .wrapContentWidth()
                         .scaleOnTap(
                             onRelease = {
                                 if (BuildConfig.DEBUG) AppToastHost.showConfetti()
                             }
                         )
-                )
+                        // 100% 仍是胶囊，0% 变成矩形，跟组件圆角同一套缩放。
+                        .glassBackground(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = ThemeCorners(50),
+                        )
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (BuildConfig.DEBUG) {
+                            "$titleText-" + BuildConfig.FLAVOR.uppercase(
+                                LocalLocale.current.platformLocale
+                            )
+                        } else {
+                            titleText
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
+                        style = TextStyle(
+                            fontSize = 9.sp,
+                            lineHeight = 11.sp,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.app_slogan),

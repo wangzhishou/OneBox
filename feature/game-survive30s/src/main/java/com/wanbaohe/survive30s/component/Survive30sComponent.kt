@@ -9,10 +9,10 @@ package com.wanbaohe.survive30s.component
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.base.audio.NetworkAudioPlayer
-import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.tencent.mmkv.MMKV
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
@@ -37,6 +37,7 @@ class Survive30sComponent @AssistedInject internal constructor(
     @Assisted("onNavigateToAdWatch") val onNavigateToAdWatch: (() -> Unit)?,
     dispatchersHolder: DispatchersHolder,
     private val audioPlayer: NetworkAudioPlayer,
+    private val gameRewardSession: GameRewardSessionManager,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     val engineController = EngineController(GAME_ID)
@@ -68,6 +69,9 @@ class Survive30sComponent @AssistedInject internal constructor(
         lastSoundSequence = 0
         engineController.dispatch(EngineCommands.RESET)
         playSound(SOUND_BGM, isBackground = true)
+        componentScope.launch {
+            gameRewardSession.start(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
+        }
     }
 
     fun pauseGame() {
@@ -95,12 +99,18 @@ class Survive30sComponent @AssistedInject internal constructor(
 
     fun updateTheme(colors: SurviveThemeColors) {
         val payload = ByteBuffer.allocate(THEME_PAYLOAD_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
-            putInt(colors.surface)
-            putInt(colors.primary)
-            putInt(colors.secondary)
-            putInt(colors.tertiary)
-            putInt(colors.outline)
+            putInt(colors.primaryContainer)
+            putInt(colors.onPrimaryContainer)
+            putInt(colors.secondaryContainer)
+            putInt(colors.onSecondaryContainer)
+            putInt(colors.tertiaryContainer)
+            putInt(colors.onTertiaryContainer)
+            putInt(colors.neutralContainer)
+            putInt(colors.onNeutralContainer)
+            putInt(colors.errorContainer)
+            putInt(colors.onErrorContainer)
             putInt(colors.player)
+            putInt(colors.shield)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
     }
@@ -156,12 +166,22 @@ class Survive30sComponent @AssistedInject internal constructor(
 
     private fun onWin() {
         audioPlayer.stopBackground()
-        val winPoints = RemoteConfigStorage.getRemoteConfig().survive30sWinPoints ?: 300
-        BaseUtils.rewardPoints(
+        val state = _uiState.value
+        val winPoints = RemoteConfigStorage.getRemoteConfig().survive30sWinPoints ?: DEFAULT_WIN_POINTS
+        val proofPayload = buildString {
+            append("survive30s|")
+            append("elapsed=").append((state.elapsedSec * 100f).toInt()).append('|')
+            append("nearMiss=").append(state.nearMissCount).append('|')
+            append("shield=").append(state.shieldCount).append('|')
+            append("danger=").append((state.dangerLevel * 100f).toInt()).append('|')
+            append("invincible=").append((state.invincibleSec * 100f).toInt())
+        }
+        gameRewardSession.claim(
+            source = REWARD_SOURCE,
+            bindingKey = REWARD_SOURCE,
             points = winPoints,
             desc = "通关躲避30秒游戏奖励",
-            source = "survive_30s_game",
-            bizId = "",
+            proofPayload = proofPayload,
             showToast = true,
         )
         ReviewPromptHost.notifySuccess(ReviewPromptTrigger.GAME_WIN)
@@ -190,8 +210,10 @@ class Survive30sComponent @AssistedInject internal constructor(
 
     companion object {
         private const val GAME_ID = "survive30s"
+        private const val REWARD_SOURCE = "survive_30s_game"
+        private const val DEFAULT_WIN_POINTS = 100
         private const val GAME_COMMAND_THEME = 257
-        private const val THEME_PAYLOAD_BYTES = 24
+        private const val THEME_PAYLOAD_BYTES = 48
         private const val SOUND_BASE = "https://images.oneboxable.com/audio/survive30s"
         private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"
         private const val SOUND_GAME_OVER = "$SOUND_BASE/game_over.ogg"

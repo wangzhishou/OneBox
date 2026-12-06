@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Reconocer del título</string>
     <string name="quick_add_remove_token">Quitar resultado reconocido</string>
     <string name="quick_add_inbox">Bandeja de entrada</string>
-    <string name="quick_add_save_continue">Guardar y continuar</string>
+    <string name="quick_add_draft_cleared">Borrador borrado</string>
     <string name="quick_add_saving">Guardando…</string>
     <string name="quick_add_submit">Añadir</string>
     <string name="select_exact_time_hint">Añadir hora concreta (opcional)</string>

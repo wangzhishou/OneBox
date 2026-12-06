@@ -247,6 +247,7 @@
     <string name="textcard_canvas_follow_stationery">По размеру бумаги</string>
     <string name="textcard_canvas_follow_stationery_desc">Использовать исходный размер выбранной бумаги</string>
     <string name="textcard_category_all">Все</string>
+    <string name="textcard_category_papers">Бумага</string>
     <string name="textcard_basic_papers">Базовая бумага</string>
     <string name="textcard_gallery_image">Изображение из галереи</string>
     <string name="textcard_stationery_download_failed">Не удалось загрузить бумагу. Проверьте соединение и повторите попытку.</string>

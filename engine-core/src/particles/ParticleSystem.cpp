@@ -28,10 +28,18 @@ void spawnSparks(EngineContext& context, const CollisionEvent& event, std::uint3
     auto& particles = registry.pool<Particle>();
     if (particles.entities().size() >= kMaxParticles) return;
 
-    const auto* render = registry.get<GlowRender>(event.entityB);
-    const std::array<float, 4> color = render
-        ? render->color
-        : std::array<float, 4>{0.3F, 0.85F, 1.0F, 1.0F};
+    const auto* renderB = registry.get<GlowRender>(event.entityB);
+    const GlowRender* sourceRender = renderB;
+    if (!sourceRender) {
+        // 仅当被撞击对象仍是存活的隐形墙体碰撞体时，借用撞击体颜色补火花；
+        // 已被游戏系统销毁的砖块（已自行发射碎裂粒子）直接跳过。
+        if (!registry.has<BoxCollider>(event.entityB)) return;
+        sourceRender = registry.get<GlowRender>(event.entityA);
+        if (!sourceRender) return;
+    }
+    const std::array<float, 4> color = sourceRender->accentColor[3] > 0.01F
+        ? sourceRender->accentColor
+        : sourceRender->color;
     const int budget = static_cast<int>(std::min<std::size_t>(
         kSparksPerHit,
         kMaxParticles - particles.entities().size()
@@ -48,7 +56,7 @@ void spawnSparks(EngineContext& context, const CollisionEvent& event, std::uint3
         glow.shape = SdfShape::Circle;
         glow.size = {size, size};
         glow.color = color;
-        glow.emissive = 0.65F;
+        glow.emissive = 0.22F;
         particles.add(particle, lifetime, lifetime);
     }
 }

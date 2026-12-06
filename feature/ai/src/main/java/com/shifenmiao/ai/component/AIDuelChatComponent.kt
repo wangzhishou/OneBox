@@ -1096,6 +1096,9 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                         onPointsFailure = {
                             if (cont.isActive) cont.resume(false)
                         },
+                        onVerifyDismiss = {
+                            if (cont.isActive) cont.resume(false)
+                        },
                         onSuccess = {
                             if (cont.isActive) cont.resume(true)
                         }

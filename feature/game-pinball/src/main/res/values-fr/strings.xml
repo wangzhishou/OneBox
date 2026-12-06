@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Casse-Briques Zen</string>
-    <string name="pinball_score">Score actuel</string>
     <string name="pinball_best">Record</string>
     <string name="pinball_lives">Vies</string>
     <string name="pinball_bricks">Briques</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">En pause</string>
     <string name="pinball_paused_description">La partie est figée. Reprenez quand vous voulez.</string>
     <string name="pinball_select_level">Choisir un niveau</string>
-    <string name="pinball_select_level_description">Choisir un niveau lance une nouvelle partie à ce niveau.</string>
     <string name="pinball_level_option">Niveau %1$d</string>
     <string name="pinball_game_over">Partie terminée</string>
     <string name="pinball_level_complete">Mur nettoyé</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Retour</string>
     <string name="pinball_back_to_scene">Revoir</string>
     <string name="pinball_show_result">Voir le résultat</string>
+    <string name="pinball_bomb_description">Briques bombe · détruisent les briques voisines à l\'impact</string>
+    <string name="pinball_clear_progress">Série %1$d/%2$d · Validés %3$d · Complets %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Terminez les %1$d niveaux pour gagner %2$d points</string>
+    <string name="pinball_all_levels_complete">Tous les niveaux terminés !</string>
+    <string name="pinball_all_levels_reward_description">Vous avez terminé les 8 niveaux et gagné %1$d points bonus.</string>
+    <string name="pinball_final_level_complete_description">Forteresse finale nettoyée ! Relancez une série depuis le niveau 1.</string>
+    <string name="pinball_play_again_round">Nouvelle série</string>
 </resources>

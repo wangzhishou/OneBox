@@ -52,6 +52,7 @@ import com.t8rin.imagetoolbox.core.crash.presentation.components.applyGlobalExce
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.domain.saving.KeepAliveService
 import com.t8rin.imagetoolbox.core.utils.LocaleSwitchWatcher
+import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.t8rin.imagetoolbox.core.utils.initAppContext
 import com.tencent.mmkv.MMKV
 import dagger.hilt.android.EntryPointAccessors
@@ -144,6 +145,10 @@ class AppApplication : BaseApplication() {
     private fun initializeMainProcess(needShowPrivacyPolicyDialog: Boolean) {
         // 最先初始化 AppContext: LocaleUtils 在 API 33+ 需经它直查系统 LocaleManager
         initAppContext()
+        // 国内渠道仅支持简体中文(国内后端无英文等其他语种数据), 启动即锁死数据源与请求 locale
+        if (!FlavorType.fromName().isOverseas) {
+            LocaleUtils.lockLocaleTag("zh-CN")
+        }
         // 记录进程启动时的语言, 之后运行中语言变化会触发冷重启(见 onConfigurationChanged)
         LocaleSwitchWatcher.onProcessStart()
         applyLocaleFallbackIfNeeded()
@@ -197,14 +202,12 @@ class AppApplication : BaseApplication() {
     }
 
     /**
-     * 语言兜底: 用户从未手动选择过应用语言时, 按渠道锁定兜底语言。
-     * 默认资源 values/ 是英文, 中文在 values-zh-rCN:
-     * - 海外(google/foss): 系统语言非中文时把应用语言切到英文, 避免日/韩/法等
-     *   地区用户看到中文界面。
-     * - 国内: 包内只有中文(values-zh-rCN) + 默认英文两份资源, 系统语言非中文时
-     *   锁 zh-CN, 否则英文系统会解析到默认英文资源, 整个界面变英文。
-     * 用户一旦选过语言(应用内选择页落 LANGUAGE_USER_CHOSEN 标记——含"跟随系统";
-     * 或系统侧 per-app locales 非空), 本逻辑不再干预。
+     * 语言兜底:
+     * - 国内渠道: 国内后端无英文等其他语种数据, 无论系统语言或历史 per-app 语言为何,
+     *   无条件锁定 zh-CN, 自愈老版本/系统设置误切英文导致界面变英文且拉不到数据的问题。
+     * - 海外渠道(google/foss): 用户从未手动选择过应用语言时, 系统语言非中文则兜底到
+     *   en-US; 用户一旦选过语言(应用内选择页落 LANGUAGE_USER_CHOSEN 标记——含"跟随系统";
+     *   或系统侧 per-app locales 非空), 本逻辑不再干预。
      *
      * API 33+ 必须直查/直写系统 LocaleManager: AppCompatDelegate 静态方法在
      * Application.onCreate 期间(尚无 Activity delegate)读恒为空、写为 no-op——
@@ -221,6 +224,23 @@ class AppApplication : BaseApplication() {
             AppCompatDelegate.getApplicationLocales()
                 .takeIf { !it.isEmpty }
                 ?.toLanguageTags()
+        }
+        if (!FlavorType.fromName().isOverseas) {
+            val isPerAppZhCn = perAppTag.equals("zh-CN", ignoreCase = true)
+            val systemLocale = Resources.getSystem().configuration.locales[0]
+            val isSystemZhCn = systemLocale?.language == Locale.CHINESE.language &&
+                (systemLocale.country.isEmpty() || systemLocale.country.equals("CN", ignoreCase = true))
+            val needsOverride = if (!perAppTag.isNullOrBlank()) !isPerAppZhCn else !isSystemZhCn
+            if (needsOverride) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    getSystemService(LocaleManager::class.java).applicationLocales =
+                        android.os.LocaleList.forLanguageTags("zh-CN")
+                } else {
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("zh-CN"))
+                }
+                LocaleSwitchWatcher.onLocaleOverriddenAtStartup("zh-CN")
+            }
+            return
         }
         // 旧版语言列表同时有 en 和 en-US。locale config 现在只留 en-US，
         // 已保存的裸 en 要先改写，否则 Android 15 会因 locale 不在包内而 NPE。
@@ -243,7 +263,7 @@ class AppApplication : BaseApplication() {
         if (!perAppTag.isNullOrBlank()) return
         val systemLanguage = Resources.getSystem().configuration.locales[0]?.language
         if (systemLanguage == Locale.CHINESE.language) return
-        val fallbackTag = if (FlavorType.fromName().isOverseas) "en-US" else "zh-CN"
+        val fallbackTag = "en-US"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getSystemService(LocaleManager::class.java).applicationLocales =
                 android.os.LocaleList.forLanguageTags(fallbackTag)

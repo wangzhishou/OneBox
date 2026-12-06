@@ -1,0 +1,3 @@
+• Optimized the installation package size to reduce downloads and storage use.
+• Faster startup and smoother scrolling.
+• Updated themes and a refreshed visual experience.

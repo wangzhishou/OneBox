@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -169,12 +170,18 @@ internal fun DrawWorkbenchCanvas(
             fittedSize.height / sourceHeight.toFloat(),
         ).takeIf { it > 0f } ?: 1f
 
+        val fittedIntegerSize = remember(fittedSize) {
+            IntegerSize(width = fittedSize.width, height = fittedSize.height)
+        }
         val bufferSize = remember(fittedSize) {
             IntegerSize(
                 width = fittedSize.width.coerceIn(1, MAX_BUFFER_SIDE),
                 height = fittedSize.height.coerceIn(1, MAX_BUFFER_SIDE),
             )
         }
+        val latestIsPanMode by rememberUpdatedState(isPanMode)
+        val latestContainerWidthPx by rememberUpdatedState(containerWidthPx)
+        val latestContainerHeightPx by rememberUpdatedState(containerHeightPx)
 
         SideEffect {
             viewport.configure(
@@ -252,7 +259,7 @@ internal fun DrawWorkbenchCanvas(
                         Modifier
                     }
                 )
-                .pointerInput(isPanMode, containerWidthPx, containerHeightPx) {
+                .pointerInput(Unit) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         var multiTouch = false
@@ -273,7 +280,7 @@ internal fun DrawWorkbenchCanvas(
                             }
                             val event = awaitPointerEvent(PointerEventPass.Main)
                             val consumed = event.changes.any { it.isConsumed }
-                            if (!multiTouch && !consumed && isPanMode) {
+                            if (!multiTouch && !consumed && latestIsPanMode) {
                                 accumulatedPan += event.calculatePan()
                                 if (accumulatedPan.getDistance() > viewConfiguration.touchSlop) {
                                     moved = true
@@ -282,7 +289,10 @@ internal fun DrawWorkbenchCanvas(
                                     viewport.applyGesture(
                                         pan = event.calculatePan(),
                                         zoom = 1f,
-                                        focalPoint = Offset(containerWidthPx / 2f, containerHeightPx / 2f),
+                                        focalPoint = Offset(
+                                            latestContainerWidthPx / 2f,
+                                            latestContainerHeightPx / 2f,
+                                        ),
                                     )
                                     event.changes.forEach {
                                         if (it.positionChange() != Offset.Zero) it.consume()
@@ -290,7 +300,7 @@ internal fun DrawWorkbenchCanvas(
                                 }
                             }
                             if (event.changes.none { it.pressed }) {
-                                if (!multiTouch && !moved && !consumed && isPanMode && immersiveModeState.isImmersive) {
+                                if (!multiTouch && !moved && !consumed && latestIsPanMode && immersiveModeState.isImmersive) {
                                     immersiveModeState.exitImmersive()
                                 }
                                 break
@@ -390,7 +400,7 @@ internal fun DrawWorkbenchCanvas(
                 if (!isPanMode) {
                     val inkBrush = component.selectedBrush as? DrawBrush.Ink
                     if (component.useNativeInk && inkBrush != null) {
-                        val inkWidthPx = component.strokeWidth.toPx(bufferSize).coerceAtLeast(2f)
+                        val inkWidthPx = component.strokeWidth.toPx(fittedIntegerSize).coerceAtLeast(2f)
                         EditorInkInputLayer(
                             brushType = inkBrush.brushType,
                             colorInt = component.drawColor.toArgb(),
@@ -408,7 +418,7 @@ internal fun DrawWorkbenchCanvas(
                     } else {
                         PluginStrokeInputLayer(
                             component = component,
-                            canvasSize = bufferSize,
+                            canvasSize = fittedIntegerSize,
                             enabled = true,
                             captureSnapshot = {
                                 layerBuffer.captureCompositeSnapshot(source, baseImage)

@@ -114,6 +114,8 @@ internal class DrawLayerBuffer {
             workingCanvas = committedCanvas ?: return@withLock
         }
 
+        val batchTargetAtStart = pendingInkBatchTarget
+
         val canIncrementalAppend = !sizeChanged &&
             !baseChanged &&
             elements.size >= renderedIds.size &&
@@ -124,6 +126,7 @@ internal class DrawLayerBuffer {
         } else {
             if (!sizeChanged) {
                 workingBitmap.eraseColor(Color.TRANSPARENT)
+                renderedIds = emptyList()
             }
             elements
         }
@@ -131,6 +134,12 @@ internal class DrawLayerBuffer {
         val hasAsyncEffect = elementsToRender.any { it.isHeavyEffectElement() }
         if (hasAsyncEffect) {
             component.setProcessingEffect(true)
+        }
+
+        val updatedRenderedIds = if (canIncrementalAppend) {
+            renderedIds.toMutableList()
+        } else {
+            ArrayList(elements.size)
         }
 
         var completed = false
@@ -146,6 +155,10 @@ internal class DrawLayerBuffer {
                     source = source,
                     baseImage = baseImage,
                 )
+                updatedRenderedIds.add(element.elementId)
+                if (!sizeChanged) {
+                    renderedIds = updatedRenderedIds.toList()
+                }
             }
             // 全部绘制完成后再原子切换并释放旧位图，避免面板展开/收起动画中途闪烁或空白
             if (sizeChanged) {
@@ -155,12 +168,12 @@ internal class DrawLayerBuffer {
                 currentSize = targetSize
                 previousBitmap?.let { if (!it.isRecycled) it.recycle() }
             }
-            renderedIds = elements.map { it.elementId }
+            renderedIds = updatedRenderedIds
             lastBaseSignature = sourceVersion
             displayImageBitmap?.prepareToDraw()
             revision++
-            if (pendingInkBatchTarget > committedInkBatchId) {
-                committedInkBatchId = pendingInkBatchTarget
+            if (batchTargetAtStart > committedInkBatchId) {
+                committedInkBatchId = batchTargetAtStart
             }
             completed = true
         } finally {

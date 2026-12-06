@@ -48,7 +48,7 @@ import com.shifenmiao.model.aidetect.AiDetectTextRequest
 import com.shifenmiao.model.aidetect.AiDetectTextResponse
 import com.shifenmiao.model.common.AnnouncementItem
 import com.shifenmiao.model.common.DataList
-import com.shifenmiao.network.model.textcard.TextCardStationeryListResponse
+import com.shifenmiao.network.model.textcard.TextCardPaperListResponse
 import com.shifenmiao.model.common.DataObject
 import com.shifenmiao.model.common.Status
 import com.shifenmiao.model.moderation.SensitiveWordCheckRequest
@@ -63,8 +63,11 @@ import com.shifenmiao.model.pay.wechat.WechatPrepayRequest
 import com.shifenmiao.model.pay.wechat.WechatPrepayResponse
 import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.RewardPoints
+import com.wanbaohe.core.model.points.StartGameSessionRequest
+import com.wanbaohe.core.model.points.StartGameSessionResponse
 import com.shifenmiao.model.remote.FontCatalogEnvelope
 import com.shifenmiao.model.remote.RemoteConfigListResponse
+import com.shifenmiao.model.user.CaptchaResponse
 import com.shifenmiao.model.user.Login
 import com.shifenmiao.model.user.LoginRequest
 import com.shifenmiao.model.user.RegisterRequest
@@ -223,15 +226,9 @@ interface ApiService {
         @Query("filters[versionCode][\$gt]") versionCode: Int = 100
     ): Response<UpdateLogs>
 
-    @GET("api/text-card-stationery")
-    suspend fun fetchTextCardStationery(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 50,
-        @Query("category") category: String? = null,
-        @Query("updatedAfter") updatedAfter: String? = null,
-        @Query("sort") sort: String = "sort:asc",
-        @Query("populate") populate: String = "image",
-    ): Response<TextCardStationeryListResponse>
+    /** 图文卡片远程纸张背景(Strapi text-card-paper,按 sort 升序;sort<100 为旧版举牌背景) */
+    @GET("api/text-card-papers?populate=image&sort=sort:asc")
+    suspend fun fetchTextCardPapers(): Response<TextCardPaperListResponse>
 
     @GET("api/fonts/catalog")
     suspend fun fetchFontCatalog(
@@ -259,12 +256,12 @@ interface ApiService {
         @Query("userId") userId: Int = 0
     ): Response<Status>
 
-    @POST("user/send-code")
+    @POST("user/send-code-v2")
     suspend fun sendCode(
         @Body smsRequest: SMSRequest
     ): Response<Status>
 
-    @POST("api/auth/send-code")
+    @POST("api/auth/send-code-v2")
     suspend fun sendCodeNoCheck(
         @Body smsRequest: SMSRequest
     ): Response<Status>
@@ -329,6 +326,9 @@ interface ApiService {
     @POST("api/auth/local")
     suspend fun login(@Body loginRequest: LoginRequest): Response<Login>
 
+    @GET("api/captcha")
+    suspend fun getCaptcha(): Response<CaptchaResponse>
+
     @POST("api/register")
     suspend fun register(@Body loginRequest: RegisterRequest): Response<Login>
 
@@ -371,6 +371,12 @@ interface ApiService {
     /** 验证码确认邮箱,成功返回完整登录响应(confirmed=true) */
     @POST("user/confirm-email")
     suspend fun confirmEmail(@Body request: ConfirmEmailRequest): Response<Login>
+
+    @GET("user/me")
+    suspend fun getCurrentUser(): Response<Login>
+
+    @POST("game/session/start")
+    suspend fun startGameSession(@Body request: StartGameSessionRequest): Response<StartGameSessionResponse>
 
     @POST("user/consume-points")
     suspend fun consumePoints(@Body consumePoints: ConsumePoints): Response<Login>

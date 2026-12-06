@@ -262,4 +262,12 @@
     <string name="studio_effect_mask_add">लोकल मास्क</string>
     <string name="studio_effect_mask_active">मास्क लगा है</string>
     <string name="markup_filter_stack_mode">फ़िल्टर स्टैक करें</string>
+    <string name="markup_templates_title">टेम्पलेट</string>
+    <string name="markup_templates_subtitle">तैयार लेआउट, हर परत संपादित की जा सकती है</string>
+    <string name="markup_template_xhs_cover">Xiaohongshu कवर</string>
+    <string name="markup_template_wechat_header">लेख शीर्षक</string>
+    <string name="markup_template_daily_quote">आज का उद्धरण</string>
+    <string name="markup_template_tech_banner">गहरा बैनर</string>
+    <string name="markup_template_story_poster">खड़ी स्टोरी</string>
+    <string name="markup_template_promo_card">उत्पाद कार्ड</string>
 </resources>

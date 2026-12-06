@@ -617,7 +617,7 @@
     <string name="rect_sub">Egyenesen rajzol a kezdőponttól a végpontig</string>
     <string name="oval_sub">Oválisan rajzol a kezdőponttól a végpontig</string>
     <string name="lasso">Lasszó</string>
-    <string name="free">Ingyenes</string>
+    <string name="free">Szabad</string>
     <string name="horizontal_grid">Vízszintes rács</string>
     <string name="vertical_grid">Függőleges rács</string>
     <string name="stitch_mode">Stitch mód</string>
@@ -1048,8 +1048,22 @@
     <string name="watermark_reset_title">Vízjel visszaállítása</string>
     <string name="watermark_preset_privacy">Személyes adatok elfedése</string>
     <string name="font_filter_all">Minden</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Kézírásos</string>
-    <string name="font_category_multilingual">Többnyelvű</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Kezdj egy sablonnal</string>
+    <string name="watermark_start_subtitle">Válassz kiindulópontot, majd a fotóidat. A rétegeket később is hozzáadhatod, eltávolíthatod vagy szerkesztheted.</string>
+    <string name="watermark_template_blank">Üres</string>
+    <string name="watermark_template_blank_desc">Egy üres vászon. Add hozzá saját szövegedet, logódat vagy időbélyeget.</string>
+    <string name="watermark_template_repeat">Mozaik</string>
+    <string name="watermark_template_repeat_desc">A szerzői jogi szöveg az egész fotón ismétlődik.</string>
+    <string name="watermark_template_leica">Klasszikus Leica</string>
+    <string name="watermark_template_leica_desc">Egy fehér információs sáv a fényképezőgép adataival, idővel és hellyel.</string>
+    <string name="watermark_photo_mount">Fotókeretek</string>
+    <string name="watermark_photo_mount_desc">Keretezd be a teljes fotót vágás nélkül</string>
+    <string name="watermark_use_document">Csak személyazonosító okmányokhoz</string>
+    <string name="watermark_use_example">Csak bérleti szerződés regisztrációjához</string>
+    <string name="watermark_use_signature">Aláírás</string>
+    <string name="watermark_signature_example">© Alex Kovács</string>
+    <string name="watermark_my_templates">Sablonjaim</string>
+    <string name="watermark_start_pick_photo">Fotók kiválasztása</string>
+    <string name="watermark_start_selected">Kijelölve</string>
 </resources>

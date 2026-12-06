@@ -304,9 +304,9 @@ data class RemoteConfig(
     /**
      * 躲避 30 秒小游戏通关奖励积分。
      *
-     * 远端可动态调整，用于运营活动或 AB 实验；未下发时默认 300 分。
+     * 远端可动态调整，用于运营活动或 AB 实验；未下发时默认 100 分（与服务端策略一致）。
      */
-    val survive30sWinPoints: Int? = 300,
+    val survive30sWinPoints: Int? = 100,
 
     /**
      * 「广告看看看」单次激励广告观看奖励积分。
@@ -315,6 +315,14 @@ data class RemoteConfig(
      * 消费端(feature/ad-watch)回退到本地默认 15 分。
      */
     val adWatchRewardPoints: Int? = null,
+
+    /**
+     * 「广告看看看」是否启用第三方广告平台服务端回调 (SSV) 入账。
+     *
+     * `true` 时客户端看完激励广告不再直报 `/user/reward-points`，改为刷新 `/user/me` 同步服务端已入账余额；
+     * 在 AdMob / GroMore 后台配置完成并校验回调后由远程配置统一切换。
+     */
+    val adWatchSsvEnabled: Boolean? = null,
 
     /**
      * 祈福墙各 tab 文案，远程下发。
@@ -400,7 +408,31 @@ data class RemoteConfig(
      * 把新模型下载成 Hy-MT2 文件名；未下发或为空时回退 [LocalTranslationModel.DEFAULT_DOWNLOAD_URL]。
      * 必须追加在 Parcelable 末尾。
      */
-    val localTranslationModelV3Url: String? = null
+    val localTranslationModelV3Url: String? = null,
+
+    /**
+     * FOSS 渠道外部浏览器打赏渠道列表（如 Ko-fi、GitHub Sponsors、爱发电等），动态下发；
+     * 每项包含标题与网址，未下发或为空时回退默认 Ko-fi（`https://ko-fi.com/wangzhishou`）。
+     * 必须追加在 Parcelable 末尾。
+     *
+     * 服务端下发示例：
+     * ```json
+     * {
+     *   "fossDonateChannels": [
+     *     { "title": "Ko-fi", "url": "https://ko-fi.com/wangzhishou" }
+     *   ]
+     * }
+     * ```
+     */
+    val fossDonateChannels: List<ExternalDonateChannel>? = defaultFossDonateChannels(),
+
+    /**
+     * 棋类（中国象棋、国际象棋、五子棋）人机标准开局战胜专业引擎单次奖励积分。
+     *
+     * 远端可动态调整；未下发时默认 100 分，下发 <= 0 可关闭奖励。
+     * 必须追加在 Parcelable 末尾。
+     */
+    val boardGameWinRewardPoints: Int? = 100
 ) : Parcelable {
 
     /**
@@ -477,12 +509,15 @@ data class RemoteConfig(
         aigcSubjectUscc = mergeField(net.aigcSubjectUscc, aigcSubjectUscc) { !it.isNullOrBlank() },
         survive30sWinPoints = mergeField(net.survive30sWinPoints, survive30sWinPoints),
         adWatchRewardPoints = mergeField(net.adWatchRewardPoints, adWatchRewardPoints),
+        adWatchSsvEnabled = mergeField(net.adWatchSsvEnabled, adWatchSsvEnabled),
         blessingWallTabTexts = mergeField(net.blessingWallTabTexts, blessingWallTabTexts),
         voiceInput = mergeField(net.voiceInput, voiceInput),
         appUpdate = mergeField(net.appUpdate, appUpdate),
         litertOcrModel = mergeField(net.litertOcrModel, litertOcrModel),
         litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel),
-        localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() }
+        localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() },
+        fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() },
+        boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints)
     )
 
     /**
@@ -549,12 +584,15 @@ data class RemoteConfig(
                 aigcSubjectUscc == other.aigcSubjectUscc &&
                 survive30sWinPoints == other.survive30sWinPoints &&
                 adWatchRewardPoints == other.adWatchRewardPoints &&
+                adWatchSsvEnabled == other.adWatchSsvEnabled &&
                 blessingWallTabTexts == other.blessingWallTabTexts &&
                 voiceInput == other.voiceInput &&
                 appUpdate == other.appUpdate &&
                 litertOcrModel == other.litertOcrModel &&
                 litertCutoutModel == other.litertCutoutModel &&
-                localTranslationModelV3Url == other.localTranslationModelV3Url
+                localTranslationModelV3Url == other.localTranslationModelV3Url &&
+                fossDonateChannels == other.fossDonateChannels &&
+                boardGameWinRewardPoints == other.boardGameWinRewardPoints
     }
 
     override fun hashCode(): Int {
@@ -607,12 +645,15 @@ data class RemoteConfig(
             aigcSubjectUscc,
             survive30sWinPoints,
             adWatchRewardPoints,
+            adWatchSsvEnabled,
             blessingWallTabTexts,
             voiceInput,
             appUpdate,
             litertOcrModel,
             litertCutoutModel,
-            localTranslationModelV3Url
+            localTranslationModelV3Url,
+            fossDonateChannels,
+            boardGameWinRewardPoints
         )
     }
 }
@@ -717,6 +758,27 @@ data class LiteRtCutoutModelConfig(
     /** 最小有效文件字节数，防止下载到损坏文件或错误页 */
     val minBytes: Long? = null,
 ) : Parcelable
+
+/**
+ * 外部浏览器打赏渠道配置（用于 FOSS 等无内置支付渠道的远程下发列表）。
+ */
+@Parcelize
+@Serializable
+data class ExternalDonateChannel(
+    /** 渠道名称，如 "Ko-fi"、"GitHub Sponsors"、"爱发电" */
+    val title: String,
+    /** 外部浏览器打开的打赏链接 */
+    val url: String,
+    /** 可选副标题/说明，留空不展示 */
+    val subtitle: String? = null,
+) : Parcelable
+
+fun defaultFossDonateChannels(): List<ExternalDonateChannel> = listOf(
+    ExternalDonateChannel(
+        title = "Ko-fi",
+        url = "https://ko-fi.com/wangzhishou",
+    ),
+)
 
 @Parcelize
 @Serializable

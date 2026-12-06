@@ -565,7 +565,7 @@
     <string name="app_bars_shadow">Barre d\'application</string>
     <string name="highlighter_sub">Dessiner un tracé de surligneur semi-transparent et net</string>
     <string name="lasso_sub">Dessiner un tracé fermé et rempli selon le chemin donné</string>
-    <string name="free">Gratuit</string>
+    <string name="free">Libre</string>
     <string name="double_arrow">Double flèche</string>
     <string name="arrow">Flèche</string>
     <string name="full_filter_sub">Appliquer n\'importe quelle chaîne de filtres à une ou plusieurs images données</string>
@@ -1639,24 +1639,6 @@
     <string name="font_downloaded">Téléchargé</string>
     <string name="font_download_failed">Échec du téléchargement de la police, appuyez pour réessayer</string>
     <string name="font_filter_all">Tous</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Manuscrites</string>
-    <string name="font_category_multilingual">Multilingue</string>
-    <string name="font_noto_sans">Source Han Sans</string>
-    <string name="font_noto_serif">Source Han Serif</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu JianTi</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYu LuoYan</string>
-    <string name="font_yozai">YouZai Font</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="wrong_font">Seules les polices TTF peuvent être importées</string>
     <string name="export_fonts">Exporter la police</string>
     <string name="filename_is_not_set">Nom de fichier non défini</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Obtenir la météo locale</string>
     <string name="watermark_fetching_action">Récupération en cours</string>
     <string name="watermark_location_fetching">Récupération des informations de localisation…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Commencer avec un modèle</string>
+    <string name="watermark_start_subtitle">Choisissez un point de départ, puis vos photos. Vous pourrez toujours ajouter, supprimer ou modifier des calques ensuite.</string>
+    <string name="watermark_template_blank">Vide</string>
+    <string name="watermark_template_blank_desc">Un canevas vide. Ajoutez votre propre texte, logo ou horodatage.</string>
+    <string name="watermark_template_repeat">En tuiles</string>
+    <string name="watermark_template_repeat_desc">Texte de copyright répété sur toute la photo.</string>
+    <string name="watermark_template_leica">Leica classique</string>
+    <string name="watermark_template_leica_desc">Une bande blanche avec les données de l\'appareil, l\'heure et le lieu.</string>
+    <string name="watermark_photo_mount">Cadres photo</string>
+    <string name="watermark_photo_mount_desc">Cadrez la photo entière sans la rogner</string>
+    <string name="watermark_use_document">Uniquement pour les pièces d\'identité</string>
+    <string name="watermark_use_example">Uniquement pour l\'enregistrement d\'un contrat de location</string>
+    <string name="watermark_use_signature">Signature</string>
+    <string name="watermark_signature_example">© Camille Martin</string>
+    <string name="watermark_my_templates">Mes modèles</string>
+    <string name="watermark_start_pick_photo">Choisir des photos</string>
+    <string name="watermark_start_selected">Sélectionné</string>
 </resources>

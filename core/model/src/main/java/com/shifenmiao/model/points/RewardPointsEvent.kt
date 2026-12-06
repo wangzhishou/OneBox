@@ -25,7 +25,15 @@ import retrofit2.Response
 class RewardPointsEvent(
     var onSuccess: (str: Response<Login>) -> Unit = { _ -> },
     var onFailure: (str: String) -> Unit = { _ -> },
+    /**
+     * 带 HTTP 状态码与服务端稳定业务错误码 (`error.code`, 如 `INVALID_GAME_SESSION`) 的失败回调。
+     * 网络异常/超时时 `httpCode` 为 null、`errorCode` 为空串。
+     */
+    var onFailureWithCode: ((httpCode: Int?, errorCode: String, message: String) -> Unit)? = null,
     var rewardPoints: RewardPoints = RewardPoints()
 ) {
+    fun notifyFailure(httpCode: Int?, errorCode: String, message: String) {
+        onFailureWithCode?.invoke(httpCode, errorCode, message) ?: onFailure(message)
+    }
 }
 

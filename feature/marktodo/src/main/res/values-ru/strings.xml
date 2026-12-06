@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">Распознано из названия</string>
     <string name="quick_add_remove_token">Убрать распознанное значение</string>
     <string name="quick_add_inbox">Входящие</string>
-    <string name="quick_add_save_continue">Сохранить и добавить ещё</string>
+    <string name="quick_add_draft_cleared">Черновик очищен</string>
     <string name="quick_add_saving">Сохранение…</string>
     <string name="quick_add_submit">Добавить</string>
     <string name="select_exact_time_hint">Добавить точное время (необязательно)</string>

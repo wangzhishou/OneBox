@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
 /**
  * 顶栏选中标签、底栏选中胶囊、中间主按钮共用这一档。
@@ -50,7 +51,8 @@ fun Modifier.glassSelectedChrome(
     .glassMaterial(
         style = style,
         shape = shape,
-        color = color,
+        // 统一过 HCT 色阶：避免 Spec2025 / Fidelity 等高彩中明度 primaryContainer 压过内容卡
+        color = TonalCardPaletteDefaults.tonedContainer(color),
         backgroundAlpha = glassSelectionBackgroundAlpha(style, selected = true),
         borderWidth = borderWidth,
         isLiquid = false,

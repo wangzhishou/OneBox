@@ -227,4 +227,12 @@
     <string name="studio_effect_mask_add">Mặt nạ cục bộ</string>
     <string name="studio_effect_mask_active">Đã có mặt nạ</string>
     <string name="markup_filter_stack_mode">Xếp chồng bộ lọc</string>
+    <string name="markup_templates_title">Mẫu</string>
+    <string name="markup_templates_subtitle">Bố cục có sẵn, mọi lớp đều sửa được</string>
+    <string name="markup_template_xhs_cover">Bìa Xiaohongshu</string>
+    <string name="markup_template_wechat_header">Đầu bài viết</string>
+    <string name="markup_template_daily_quote">Câu nói trong ngày</string>
+    <string name="markup_template_tech_banner">Biểu ngữ tối</string>
+    <string name="markup_template_story_poster">Story dọc</string>
+    <string name="markup_template_promo_card">Thẻ sản phẩm</string>
 </resources>

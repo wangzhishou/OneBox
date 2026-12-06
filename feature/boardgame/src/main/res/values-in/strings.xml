@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">File gagal disimpan. Periksa lokasi penyimpanan lalu coba lagi.</string>
     <string name="boardgame_export_share_failed">Tidak ada aplikasi berbagi yang bisa dibuka. Anda bisa menyimpan file saja.</string>
     <string name="boardgame_export_preview_failed">Pratinjau yang dibuat gagal dimuat. Silakan buat ulang.</string>
+    <string name="boardgame_win_reward_login_to_claim">Masuk atau daftar untuk mengklaim poin bonus kemenangan</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Bonus menang melawan AI Catur Tiongkok</string>
+    <string name="boardgame_win_reward_desc_chess">Bonus menang melawan AI Catur</string>
+    <string name="boardgame_win_reward_desc_gomoku">Bonus menang melawan AI Gomoku</string>
 </resources>

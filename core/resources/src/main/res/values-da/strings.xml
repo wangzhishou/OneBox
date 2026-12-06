@@ -346,7 +346,7 @@
     <string name="overwrite_files">Overskriv filer</string>
     <string name="empty">Tom</string>
     <string name="suffix">Suffiks</string>
-    <string name="free">Gratis</string>
+    <string name="free">Fri</string>
     <string name="presets_sub" formatted="false">Hvis du har valgt forudindstilling 125, vil billedet blive gemt som 125 % størrelse af det originale billede. Hvis du vælger forudindstilling 50, vil billedet blive gemt med 50 % størrelse</string>
     <string name="presets_sub_bytes">Forudindstilling her bestemmer %% af filstørrelsen. Hvis du vælger 50%% på 5mb billede, vil du få 2,5mb billede efter lagring</string>
     <string name="randomize_filename_sub">Hvis det er aktiveret, vil outputfilnavnet være helt tilfældigt</string>
@@ -951,8 +951,22 @@
     <string name="watermark_reset_title">Nulstil vandmærke</string>
     <string name="watermark_preset_privacy">Skjul private data</string>
     <string name="font_filter_all">Alle</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Håndskrevne</string>
-    <string name="font_category_multilingual">Flersproget</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Start med en skabelon</string>
+    <string name="watermark_start_subtitle">Vælg et udgangspunkt og derefter dine billeder. Du kan stadig tilføje, fjerne og redigere lag bagefter.</string>
+    <string name="watermark_template_blank">Tom</string>
+    <string name="watermark_template_blank_desc">Et tomt lærred. Tilføj selv tekst, logo eller tidsstempel.</string>
+    <string name="watermark_template_repeat">Fliser</string>
+    <string name="watermark_template_repeat_desc">Copyrighttekst gentaget over hele billedet.</string>
+    <string name="watermark_template_leica">Leica klassisk</string>
+    <string name="watermark_template_leica_desc">En hvid informationsstribe med kameradata, tid og sted.</string>
+    <string name="watermark_photo_mount">Fotorammer</string>
+    <string name="watermark_photo_mount_desc">Indram hele billedet uden at beskære det</string>
+    <string name="watermark_use_document">Kun til identitetsdokumenter</string>
+    <string name="watermark_use_example">Kun til lejeregistrering</string>
+    <string name="watermark_use_signature">Signatur</string>
+    <string name="watermark_signature_example">© Alex Jensen</string>
+    <string name="watermark_my_templates">Mine skabeloner</string>
+    <string name="watermark_start_pick_photo">Vælg billeder</string>
+    <string name="watermark_start_selected">Valgt</string>
 </resources>

@@ -27,5 +27,9 @@ plugins {
 android.namespace = "com.wanbaohe.boardgame"
 
 dependencies {
+    implementation(projects.core.base)
+    implementation(projects.core.interfaces)
+    implementation(projects.core.model)
+    implementation(projects.core.storage)
     implementation(projects.feature.common)
 }

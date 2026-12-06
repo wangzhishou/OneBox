@@ -23,8 +23,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import android.net.Uri
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -172,7 +173,8 @@ fun MarkupHomeContent(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = viewportHeight)
                             .padding(
-                                horizontal = OneBoxDesignSystem.screenPadding,
+                                start = OneBoxDesignSystem.screenPadding,
+                                end = OneBoxDesignSystem.screenPadding,
                                 bottom = 24.dp
                             )
                     ) {
@@ -316,11 +318,13 @@ private fun ImportCard(
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(24.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(12.dp)
+                    rowGap(12.dp)
+                },
             ) {
                 entries()
             }
@@ -449,7 +453,7 @@ private fun QuickTaskEntry(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             autoSize = TextAutoSize.StepBased(

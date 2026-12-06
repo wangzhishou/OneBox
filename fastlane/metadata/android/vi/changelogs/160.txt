@@ -1,0 +1,3 @@
+• Tối ưu dung lượng gói cài đặt, giảm dữ liệu tải xuống và không gian lưu trữ.
+• Khởi động nhanh hơn và cuộn mượt hơn.
+• Cập nhật giao diện chủ đề, làm mới trải nghiệm hình ảnh tổng thể.

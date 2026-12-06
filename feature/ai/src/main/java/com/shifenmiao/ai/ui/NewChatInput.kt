@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowUpward
@@ -51,6 +50,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,6 +101,7 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -368,43 +369,32 @@ private fun StandardInputSection(
             chatInputComponent.onInputValueChange(text, start, end)
         },
         leadingIcon = {
-            // 左侧 + / X 按钮：切换底部更多面板
-            Box(
-                modifier = Modifier
-                    .padding(end = 4.dp)
-                    .size(40.dp)
-                    .glassBackground(
-                        style = if (inputState.value.inputMore) {
-                            GlassStyle.Medium
-                        } else {
-                            GlassStyle.None
-                        },
-                        color = if (inputState.value.inputMore) {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        } else {
-                            Color.Transparent
-                        },
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            // 左侧 + / X：展开更多面板时才带底，形状跟着组件圆角。
+            val inputMore = inputState.value.inputMore
+            GlassIconButton(
+                onClick = { chatInputComponent.toggleInputMore() },
+                modifier = Modifier.size(InputActionSize),
+                showBackground = inputMore,
+                style = GlassStyle.Medium,
+                glassBorderWidth = 0.dp,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             ) {
-                IconButton(
-                    modifier = Modifier.size(40.dp),
-                    onClick = { chatInputComponent.toggleInputMore() }
-                ) {
-                    Icon(
-                        imageVector = if (inputState.value.inputMore)
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
-                        else
-                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                        contentDescription = if (inputState.value.inputMore)
-                            stringResource(R.string.close)
-                        else
-                            stringResource(R.string.nav_add),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(if (inputState.value.inputMore) 26.dp else 24.dp)
-                    )
-                }
+                Icon(
+                    imageVector = if (inputMore) {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose
+                    } else {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add
+                    },
+                    contentDescription = if (inputMore) {
+                        stringResource(R.string.close)
+                    } else {
+                        stringResource(R.string.nav_add)
+                    },
+                    modifier = Modifier.size(if (inputMore) 26.dp else 24.dp),
+                )
             }
         },
         // 单行：仅显示发送/语音按钮
@@ -777,72 +767,73 @@ private fun ActionButton(
     onCancel: () -> Unit,
     onVoiceInput: () -> Unit,
 ) {
-    val size = 40.dp
     val iconSize = 24.dp
-    val activeContainerColor = MaterialTheme.colorScheme.primaryContainer
-    if (isLoading) {
-        Box(
-            modifier = modifier
-                .padding(start = 4.dp)
-                .size(size)
-                .glassBackground(
-                    style = GlassStyle.Dense,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = CircleShape,
-                    borderWidth = 0.dp
-                )
-                .clickable(onClick = onCancel),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
-                contentDescription = stringResource(R.string.ai_duel_stop),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(iconSize)
-            )
-        }
-    } else if (showVoice) {
-        // 无输入内容:按钮切换为语音输入,点击唤起系统语音识别
-        Box(
-            modifier = modifier
-                .size(size)
-                .glassBackground(
-                    style = GlassStyle.Dense,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = CircleShape,
-                    borderWidth = 0.dp
-                )
-                .clickable(onClick = onVoiceInput),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = LineEditorIcons.Voice,
-                contentDescription = stringResource(R.string.ai_input_voice),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(iconSize)
-            )
-        }
-    } else {
-        Box(
-            modifier = modifier
-                .size(size)
-                .glassBackground(
-                    style = GlassStyle.Dense,
-                    color = if (sendDisabled) MaterialTheme.colorScheme.surfaceContainer
-                    else activeContainerColor,
-                    shape = CircleShape,
-                    borderWidth = 0.dp
-                )
-                .clickable(enabled = !sendDisabled, onClick = onSend),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward,
-                contentDescription = stringResource(R.string.ai_chat_send),
-                tint = if (sendDisabled) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                else MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(iconSize)
-            )
-        }
+    val buttonModifier = modifier.size(InputActionSize)
+    val neutralContainer = MaterialTheme.colorScheme.surfaceContainer
+    val neutralContent = MaterialTheme.colorScheme.onSurfaceVariant
+    val (icon, description, onClick, enabled, containerColor, contentColor) = when {
+        isLoading -> ActionButtonSpec(
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
+            description = stringResource(R.string.ai_duel_stop),
+            onClick = onCancel,
+            enabled = true,
+            containerColor = neutralContainer,
+            contentColor = neutralContent,
+        )
+        // 没有文字时改成语音，点一下唤起识别。
+        showVoice -> ActionButtonSpec(
+            icon = LineEditorIcons.Voice,
+            description = stringResource(R.string.ai_input_voice),
+            onClick = onVoiceInput,
+            enabled = true,
+            containerColor = neutralContainer,
+            contentColor = neutralContent,
+        )
+        else -> ActionButtonSpec(
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward,
+            description = stringResource(R.string.ai_chat_send),
+            onClick = onSend,
+            enabled = !sendDisabled,
+            containerColor = if (sendDisabled) {
+                neutralContainer
+            } else {
+                MaterialTheme.colorScheme.primaryContainer
+            },
+            contentColor = if (sendDisabled) {
+                neutralContent.copy(alpha = 0.38f)
+            } else {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            },
+        )
+    }
+    GlassIconButton(
+        onClick = onClick,
+        modifier = buttonModifier,
+        enabled = enabled,
+        style = GlassStyle.Dense,
+        glassBorderWidth = 0.dp,
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = neutralContainer,
+            disabledContentColor = neutralContent.copy(alpha = 0.38f),
+        ),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            modifier = Modifier.size(iconSize),
+        )
     }
 }
+
+private val InputActionSize = 40.dp
+
+private data class ActionButtonSpec(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val description: String,
+    val onClick: () -> Unit,
+    val enabled: Boolean,
+    val containerColor: Color,
+    val contentColor: Color,
+)

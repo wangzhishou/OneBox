@@ -360,7 +360,7 @@
     <string name="suffix">คำต่อท้าย</string>
     <string name="search_option">ค้นหา</string>
     <string name="search_option_sub">ช่วยให้สามารถค้นหาตัวเลือกที่มีอยู่ทั้งหมดบนหน้าจอหลักได้</string>
-    <string name="free">ฟรี</string>
+    <string name="free">อิสระ</string>
     <string name="images_overwritten">รูปภาพถูกเขียนทับที่ปลายทางเดิม</string>
     <string name="emoji_as_color_scheme">อิโมจิเป็นโครงร่างสี</string>
     <string name="backup_sub">สำรองการตั้งค่าแอปของคุณเป็นไฟล์</string>
@@ -949,8 +949,22 @@
     <string name="watermark_reset_title">รีเซ็ตลายน้ำ</string>
     <string name="watermark_preset_privacy">ปกปิดข้อมูลส่วนตัว</string>
     <string name="font_filter_all">ทั้งหมด</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">ลายมือ</string>
-    <string name="font_category_multilingual">หลายภาษา</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">เริ่มจากเทมเพลต</string>
+    <string name="watermark_start_subtitle">เลือกจุดเริ่มต้น จากนั้นเลือกภาพของคุณ ภายหลังคุณยังเพิ่ม ลบ หรือแก้ไขเลเยอร์ได้อยู่</string>
+    <string name="watermark_template_blank">ว่างเปล่า</string>
+    <string name="watermark_template_blank_desc">ผืนผ้าใบเปล่า เพิ่มข้อความ โลโก้ หรือเวลากำกับเองได้</string>
+    <string name="watermark_template_repeat">แบบซ้ำ</string>
+    <string name="watermark_template_repeat_desc">ข้อความลิขสิทธิ์ทำซ้ำทั่วทั้งภาพ</string>
+    <string name="watermark_template_leica">Leica คลาสสิก</string>
+    <string name="watermark_template_leica_desc">แถบข้อมูลสีขาวที่มีข้อมูลกล้อง เวลา และตำแหน่ง</string>
+    <string name="watermark_photo_mount">กรอบภาพ</string>
+    <string name="watermark_photo_mount_desc">ใส่กรอบภาพทั้งภาพโดยไม่ต้องตัด</string>
+    <string name="watermark_use_document">สำหรับเอกสารแสดงตัวตนเท่านั้น</string>
+    <string name="watermark_use_example">สำหรับการจดทะเบียนเช่าอย่างเดียว</string>
+    <string name="watermark_use_signature">ชื่อผู้แต่ง</string>
+    <string name="watermark_signature_example">© Alex Smith</string>
+    <string name="watermark_my_templates">เทมเพลตของฉัน</string>
+    <string name="watermark_start_pick_photo">เลือกภาพ</string>
+    <string name="watermark_start_selected">เลือกแล้ว</string>
 </resources>

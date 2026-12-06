@@ -549,7 +549,7 @@
     <string name="app_bars_shadow">Bilah aplikasi</string>
     <string name="highlighter_sub">Gambar jalur stabilo tajam semi-transparan</string>
     <string name="lasso_sub">Gambar jalur tertutup terisi di sepanjang jalur yang diberikan</string>
-    <string name="free">Gratis</string>
+    <string name="free">Bebas</string>
     <string name="double_arrow">Panah ganda</string>
     <string name="arrow">Panah</string>
     <string name="full_filter_sub">Terapkan rantai filter apa pun ke satu gambar atau kumpulan gambar yang diberikan</string>
@@ -2024,24 +2024,6 @@
     <string name="font_downloaded">Terunduh</string>
     <string name="font_download_failed">Gagal mengunduh font, ketuk untuk mencoba lagi</string>
     <string name="font_filter_all">Semua</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Tulisan tangan</string>
-    <string name="font_category_multilingual">Multibahasa</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Unduhan dimulai</string>
     <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Bayangan</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Dapatkan cuaca lokal</string>
     <string name="watermark_fetching_action">Mengambil</string>
     <string name="watermark_location_fetching">Mengambil info lokasi…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Mulai dengan template</string>
+    <string name="watermark_start_subtitle">Pilih titik awal, lalu pilih foto Anda. Anda tetap bisa menambah, menghapus, atau mengedit layer kemudian.</string>
+    <string name="watermark_template_blank">Kosong</string>
+    <string name="watermark_template_blank_desc">Kanvas kosong. Tambahkan teks, logo, atau stempel waktu sendiri.</string>
+    <string name="watermark_template_repeat">Berulang</string>
+    <string name="watermark_template_repeat_desc">Teks hak cipta diulang di seluruh foto.</string>
+    <string name="watermark_template_leica">Leica klasik</string>
+    <string name="watermark_template_leica_desc">Pita putih berisi data kamera, waktu, dan lokasi.</string>
+    <string name="watermark_photo_mount">Bingkai foto</string>
+    <string name="watermark_photo_mount_desc">Bingkai seluruh foto tanpa memotongnya</string>
+    <string name="watermark_use_document">Hanya untuk dokumen identitas</string>
+    <string name="watermark_use_example">Hanya untuk pendaftaran sewa</string>
+    <string name="watermark_use_signature">Nama kreator</string>
+    <string name="watermark_signature_example">© Alex Pratama</string>
+    <string name="watermark_my_templates">Template saya</string>
+    <string name="watermark_start_pick_photo">Pilih foto</string>
+    <string name="watermark_start_selected">Dipilih</string>
 </resources>

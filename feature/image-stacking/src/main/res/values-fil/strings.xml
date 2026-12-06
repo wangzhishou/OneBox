@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Pumili ng eksena ng pag-stack</string>
+    <string name="stacking_start_subtitle">Piliin muna ang gustong epekto, pagkatapos ay pumili ng serye ng mga larawan</string>
+    <string name="stacking_start_pick_photos">Pumili ng larawan</string>
+    <string name="stacking_mode_remove_passersby">Tanggalin ang mga dumadaan</string>
+    <string name="stacking_mode_remove_passersby_desc">Median stack na may handheld alignment para burahin ang gumagalaw na mga tao (3+ larawan ang inirerekomenda)</string>
+    <string name="stacking_mode_denoise">Pagbabawas ng ingay / Mabagal na shutter</string>
+    <string name="stacking_mode_denoise_desc">I-average ang mga frame para bawasan ang ingay sa gabi at palambutin ang tubig</string>
+    <string name="stacking_mode_light_trails">Mga guhit ng liwanag</string>
+    <string name="stacking_mode_light_trails_desc">Panatilihin ang pinakamaliwanag na pixel para sa mga guhit ng bituin at trapiko</string>
+    <string name="stacking_mode_darken">Padilim</string>
+    <string name="stacking_mode_darken_desc">Panatilihin ang pinakamadilim na pixel sa lahat ng frame</string>
+    <string name="stacking_mode_custom">Mga pasadyang layer</string>
+    <string name="stacking_mode_custom_desc">Itakda nang manu-mano ang opacity, blend mode, at posisyon ng bawat frame</string>
+    <string name="stacking_tab_mode">Mode</string>
+    <string name="stacking_tab_images">Mga larawan (%1$d)</string>
+    <string name="stacking_auto_align">Awtomatikong handheld alignment</string>
+    <string name="stacking_auto_align_sub">OpenCV feature alignment para bayaran ang pagkabayog ng kamay</string>
+    <string name="stacking_equal_opacity">Progresibong pantay na paghahalo</string>
+    <string name="stacking_apply_blend_all">Ilapat ang paghahalo sa lahat</string>
+    <string name="stacking_hold_compare">Pindutin nang matagal para ihambing sa orihinal</string>
+    <string name="stacking_badge_original">Orihinal</string>
+    <string name="stacking_need_more_images">Magdagdag ng kahit isang larawan pa para sa pag-stack</string>
+    <string name="stacking_two_frame_hint">2 frame ay average lang; magdagdag ng 3–5+ larawan para malinis na matanggal ang mga dumadaan</string>
+    <string name="stacking_canvas_size">Laki ng canvas</string>
+    <string name="stacking_frame_label">Frame %1$d</string>
+    <string name="stacking_move_left">Ilipat pakaliwa</string>
+    <string name="stacking_move_right">Ilipat pakanan</string>
+    <string name="stacking_set_base">Gawing base frame</string>
+</resources>

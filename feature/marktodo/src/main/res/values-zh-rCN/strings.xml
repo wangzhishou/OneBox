@@ -257,7 +257,7 @@
     <string name="quick_add_recognized">从标题识别</string>
     <string name="quick_add_remove_token">移除识别结果</string>
     <string name="quick_add_inbox">收集箱</string>
-    <string name="quick_add_save_continue">保存并继续</string>
+    <string name="quick_add_draft_cleared">已清空草稿</string>
     <string name="quick_add_saving">保存中…</string>
     <string name="quick_add_submit">添加</string>
     <string name="select_exact_time_hint">添加具体时间（可选）</string>

@@ -43,10 +43,11 @@ class NoopRewardedAdController @Inject constructor() : RewardedAdController {
 
     override val isSupported: Boolean = false
 
-    override fun preload() = Unit
+    override fun preload(userId: String?) = Unit
 
     override fun show(
         activity: Activity,
+        userId: String?,
         onEarned: () -> Unit,
         onClosed: () -> Unit,
         onError: () -> Unit,

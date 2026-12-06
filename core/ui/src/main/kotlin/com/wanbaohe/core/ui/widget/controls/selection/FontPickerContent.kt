@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
@@ -97,13 +96,12 @@ fun FontPickerContent(
     contentPadding: PaddingValues = PaddingValues(OneBoxDesignSystem.screenPadding),
     showManagementActions: Boolean = true,
 ) {
-    val context = LocalContext.current
     val fontCatalog = rememberFontCatalog()
     val snapshot = rememberFontCatalogSnapshot(fontCatalog)
     val downloadController = rememberFontDownloadController(fontCatalog, snapshot) { font, file ->
         onFontSelected(
             UiFontFamily.Custom(
-                name = font.displayName(context),
+                name = font.displayName(),
                 filePath = file.path,
             )
         )
@@ -129,7 +127,7 @@ fun FontPickerContent(
         }
         snapshot.categories.forEach { category ->
             val count = snapshot.fonts.count { category.id in it.categoryIds }
-            if (count > 0) add(FontFilter(category.id, category.displayName(context)))
+            if (count > 0) add(FontFilter(category.id, category.displayName()))
         }
     }
 

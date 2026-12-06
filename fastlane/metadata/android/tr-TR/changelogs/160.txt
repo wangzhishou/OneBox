@@ -1,0 +1,3 @@
+• Yükleme paketi boyutu optimize edilerek indirme ve depolama alanı azaltıldı.
+• Daha hızlı başlatma ve daha akıcı kaydırma sağlandı.
+• Temalar güncellendi ve genel görsel deneyim yenilendi.

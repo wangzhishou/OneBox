@@ -82,7 +82,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 /**
  * AI 聊天错误卡片。
  *
- * 三段式：本地化的"是什么"标题 + 后台原文 / 本地化正文 + 可折叠技术详情。
+ * 三段式：本地化的"是什么"标题 + 本地化正文 / 后台原文 + 可折叠技术详情。
  * 重试永远可用；积分不足时给"获取积分"，服务端/未知错误时给"切换模型"。
  */
 @Composable

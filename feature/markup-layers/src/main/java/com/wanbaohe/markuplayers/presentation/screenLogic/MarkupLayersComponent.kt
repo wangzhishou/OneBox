@@ -47,7 +47,14 @@ import com.shifenmiao.common.ai.report.AiContentReportRepository
 import com.shifenmiao.common.ai.report.AiContentType
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.database.recent_access.entity.RecentAccessEntity
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.network.repository.BaiduImageProcessRepository
+import com.shifenmiao.network.utils.NetworkUtils
+import com.wanbaohe.network.GatewayHttpException
 import com.shifenmiao.imagegeneration.loader.ImageGenerationLoader
 import com.shifenmiao.imagegeneration.model.ImageGenerationRequest
 import com.shifenmiao.imagegeneration.service.ImageGenerationManager
@@ -2267,10 +2274,33 @@ class MarkupLayersComponent @AssistedInject internal constructor(
 
     private fun reportProcessingFailure(failure: Throwable) {
         failure.makeLog(LOG_TAG)
-        val message = if (failure is ImageRenderLimitException) {
-            appContext.getString(R.string.studio_processing_limit, failure.width, failure.height)
-        } else {
-            appContext.getString(R.string.studio_processing_failed, failure.message.orEmpty())
+        val gatewayError = (failure as? GatewayHttpException)?.error
+        if (gatewayError != null) {
+            when {
+                gatewayError.isContactVerificationRequired -> {
+                    AppEventBus.emit(VerifyContactEvent(source = "markup_layers_ai"))
+                }
+                gatewayError.isPointsInsufficient -> {
+                    AppEventBus.emit(
+                        MainClickEvent(
+                            from = MainClickEventFrom.MARKUP_AI,
+                            type = MainShowType.BUY_COFFEE,
+                        )
+                    )
+                }
+            }
+            AppToastHost.showFailureToast(
+                appContext.getString(R.string.studio_processing_failed, gatewayError.message)
+            )
+            return
+        }
+        val message = when (failure) {
+            is ImageRenderLimitException ->
+                appContext.getString(R.string.studio_processing_limit, failure.width, failure.height)
+            is java.io.IOException ->
+                appContext.getString(R.string.studio_processing_failed, NetworkUtils.getFriendlyErrorMessage(failure))
+            else ->
+                appContext.getString(R.string.studio_processing_failed, failure.message.orEmpty())
         }
         AppToastHost.showFailureToast(message)
     }

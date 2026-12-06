@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">色と動き</string>
     <string name="theme_color_system_global_hint">すべてのテーマに適用され、テーマを切り替えてもここは変わりません。</string>
     <string name="theme_palette_style_label">カラースタイル</string>
-    <string name="theme_palette_style_hint">メインカラーから全体の配色をどう作るかを変えます。「表現力豊か」が最も元気な配色です。</string>
+    <string name="theme_palette_style_switch_default">%1$sに戻す</string>
+    <string name="theme_palette_style_primary_only_hint">全体の配色スタイルが「%1$s」のため、メインカラーのみ反映され、他の3色は自動生成されます。</string>
     <string name="theme_contrast_label">コントラスト</string>
     <string name="theme_color_spec_2025">鮮やかな配色</string>
     <string name="theme_color_spec_2025_hint">すべての色がより濃く鮮やかになります(新しい配色仕様)。</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">編集中・保存するとこのテーマが更新されます</string>
     <string name="theme_mode_creating_new">新規テーマ・保存すると新しいテーマが作成されます</string>
     <string name="theme_mode_creating_from">\"%s\" に基づく・保存すると新しいテーマが作成されます</string>
-    <string name="theme_save_as_new">新しいテーマとして保存</string>
+    <string name="theme_save_as_new">新規保存</string>
     <string name="theme_reset_to_source">リセット</string>
     <string name="theme_preset_copy">テーマを複製</string>
     <string name="theme_switch_confirm_title">テーマを切り替え</string>
@@ -499,4 +500,6 @@
     <string name="local_models_role_chat">チャット</string>
     <string name="local_models_role_translation">翻訳</string>
     <string name="local_models_role_cutout">切り抜き</string>
+    <string name="ai_service_hub_byok_free_hint">自分の API キーで無料利用</string>
+    <string name="ai_service_hub_local_free_hint">ローカルモデルはダウンロード後無料</string>
 </resources>

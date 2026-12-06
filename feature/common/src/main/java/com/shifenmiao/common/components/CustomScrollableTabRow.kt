@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.lerp
 import com.wanbaohe.base.ui.tab.TabPosition
 import com.wanbaohe.base.ui.tab.ScrollableTabRow
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.glass.glassThin
 import kotlinx.coroutines.CoroutineScope
@@ -106,7 +107,7 @@ fun <T> GenericScrollableTabRow(
 
     val unselectedBg = MaterialTheme.colorScheme.surfaceContainerLow
     val selectedBg = MaterialTheme.colorScheme.primaryContainer
-    val selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val selectedTextColor = TonalCardPaletteDefaults.tonedContent(selectedBg)
     val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     ScrollableTabRow(

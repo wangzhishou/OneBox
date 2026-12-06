@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">تعذّر حفظ الملف. تحقّق من موقع الحفظ وحاول مرة أخرى.</string>
     <string name="boardgame_export_share_failed">تعذّر فتح تطبيق للمشاركة. يمكنك حفظ الملف بدلًا من ذلك.</string>
     <string name="boardgame_export_preview_failed">تعذّر تحميل المعاينة التي تم إنشاؤها. أنشئها مرة أخرى.</string>
+    <string name="boardgame_win_reward_login_to_claim">سجّل الدخول أو أنشئ حسابًا لاستلام نقاط مكافأة الفوز</string>
+    <string name="boardgame_win_reward_desc_xiangqi">مكافأة الفوز على الذكاء الاصطناعي في الشطرنج الصيني</string>
+    <string name="boardgame_win_reward_desc_chess">مكافأة الفوز على الذكاء الاصطناعي في الشطرنج</string>
+    <string name="boardgame_win_reward_desc_gomoku">مكافأة الفوز على الذكاء الاصطناعي في غوموكو</string>
 </resources>

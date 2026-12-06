@@ -225,4 +225,12 @@
     <string name="studio_effect_mask_add">局部遮罩</string>
     <string name="studio_effect_mask_active">已加遮罩</string>
     <string name="markup_filter_stack_mode">疊加模式</string>
+    <string name="markup_templates_title">場景模板</string>
+    <string name="markup_templates_subtitle">精選版式一鍵開始，所有圖層都可以編輯</string>
+    <string name="markup_template_xhs_cover">小紅書封面</string>
+    <string name="markup_template_wechat_header">文章頭圖</string>
+    <string name="markup_template_daily_quote">每日一句</string>
+    <string name="markup_template_tech_banner">深色科技橫幅</string>
+    <string name="markup_template_story_poster">直式故事海報</string>
+    <string name="markup_template_promo_card">商品主圖卡</string>
 </resources>

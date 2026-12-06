@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">रंग और मोशन</string>
     <string name="theme_color_system_global_hint">सभी थीम पर लागू होता है। थीम बदलने से यह नहीं बदलेगा।</string>
     <string name="theme_palette_style_label">रंग शैली</string>
-    <string name="theme_palette_style_hint">यह तय करता है कि मुख्य रंग से पूरी रंग योजना कैसे बने। अभिव्यंजक सबसे जीवंत है।</string>
+    <string name="theme_palette_style_switch_default">%1$s अपनाएं</string>
+    <string name="theme_palette_style_primary_only_hint">ग्लोबल पैलेट शैली \"%1$s\" है: केवल मुख्य रंग लागू होता है, बाकी तीनों रंग अपने आप बनते हैं।</string>
     <string name="theme_contrast_label">कंट्रास्ट</string>
     <string name="theme_color_spec_2025">चमकीले रंग</string>
     <string name="theme_color_spec_2025_hint">सभी रंगों को अधिक गाढ़ा और चमकीला बनाता है (नई रंग योजना)।</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">संपादन · सहेजने पर यह थीम अपडेट होगी</string>
     <string name="theme_mode_creating_new">नई थीम · सहेजने पर नई थीम बनेगी</string>
     <string name="theme_mode_creating_from">\"%s\" पर आधारित · सहेजने पर नई थीम बनेगी</string>
-    <string name="theme_save_as_new">नई थीम के रूप में सहेजें</string>
+    <string name="theme_save_as_new">नई थीम सहेजें</string>
     <string name="theme_reset_to_source">रीसेट</string>
     <string name="theme_preset_copy">थीम डुप्लिकेट करें</string>
     <string name="theme_switch_confirm_title">थीम बदलें</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">चैट</string>
     <string name="local_models_role_translation">अनुवाद</string>
     <string name="local_models_role_cutout">कटआउट</string>
+    <string name="ai_service_hub_byok_free_hint">अपनी API कुंजी के साथ मुफ़्त</string>
+    <string name="ai_service_hub_local_free_hint">डाउनलोड किए गए लोकल मॉडल मुफ़्त हैं</string>
 </resources>

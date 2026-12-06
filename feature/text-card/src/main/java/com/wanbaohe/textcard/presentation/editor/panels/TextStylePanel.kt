@@ -714,7 +714,7 @@ internal fun FontPickerRow(
     val blockFontName = when (val font = block.font) {
         null -> stringResource(CoreR.string.system)
         is FontType.File -> fontCatalog?.fontForFile(font.path)
-            ?.displayName(context)
+            ?.displayName()
             ?: font.asUi().name
             ?: stringResource(CoreR.string.system)
         is FontType.Resource -> font.asUi().name

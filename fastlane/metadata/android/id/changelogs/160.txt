@@ -1,0 +1,3 @@
+• Ukuran paket penginstalan dioptimalkan untuk mengurangi unduhan dan ruang penyimpanan.
+• Startup lebih cepat dan pengguliran lebih lancar.
+• Tema diperbarui dengan tampilan visual yang lebih segar.

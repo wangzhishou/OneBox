@@ -97,19 +97,24 @@ fun StationeryPanel(component: TextCardComponent) {
     val basicLabel = stringResource(R.string.textcard_basic_papers)
     val gradientLabel = stringResource(R.string.textcard_gradient)
     val galleryLabel = stringResource(R.string.textcard_gallery_image)
+    val papersLabel = stringResource(R.string.textcard_category_papers)
     val categories = remember(
         component.stationeryPapers,
         allLabel,
         basicLabel,
         gradientLabel,
         galleryLabel,
+        papersLabel,
     ) {
         buildList {
             add(StationeryCategory(CategoryAll, allLabel))
             component.stationeryPapers.forEach { paper ->
                 val key = "remote:${paper.category}"
                 if (none { it.key == key }) {
-                    add(StationeryCategory(key, paper.categoryLabel))
+                    val label = paper.categoryLabel.ifBlank {
+                        if (paper.category == CategoryPapers) papersLabel else paper.category
+                    }
+                    add(StationeryCategory(key, label))
                 }
             }
             add(StationeryCategory(CategoryBasic, basicLabel))
@@ -453,3 +458,4 @@ private const val CategoryAll = "all"
 private const val CategoryBasic = "basic"
 private const val CategoryGradient = "gradient"
 private const val CategoryGallery = "gallery"
+private const val CategoryPapers = "paper"

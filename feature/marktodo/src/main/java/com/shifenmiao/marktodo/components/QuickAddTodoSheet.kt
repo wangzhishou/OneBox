@@ -63,12 +63,14 @@ import com.shifenmiao.marktodo.screenLogic.QuickAddTodoComponent
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
@@ -113,12 +115,30 @@ fun QuickAddTodoSheet(
         ).voiceRecognizer()
     }
 
+    val dismissibleByOutside = !uiState.isSaving && !uiState.hasUnsavedDraft
     EnhancedModalBottomSheet(
         visible = uiState.isVisible,
         onDismiss = { component.close() },
         title = stringResource(R.string.quick_add_title),
         closeEnabled = !uiState.isSaving,
-        cancelable = !uiState.isSaving,
+        startContent = {
+            if (uiState.hasUnsavedDraft) {
+                EnhancedIconButton(
+                    onClick = { component.handleEvent(QuickAddTodoUiEvent.ClearDraft) },
+                    enabled = !uiState.isSaving,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineDeleteOutline,
+                        contentDescription = stringResource(R.string.dialog_add_task_clear),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
+        cancelable = dismissibleByOutside,
+        dragToDismissEnabled = dismissibleByOutside,
+        dismissOnBackPress = !uiState.isSaving,
         nestedScrollEnabled = true,
         confirmBarModifier = Modifier.imePadding(),
         confirmButton = {

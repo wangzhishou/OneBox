@@ -39,15 +39,15 @@ import com.shifenmiao.model.channel.FlavorType
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 
 /**
- * Google 渠道等待回答时的 BYOK 引导。
+ * 海外渠道(google / foss)等待回答时的 BYOK 引导。
  *
  * 只在 Loading 气泡内部占一行小字，沿用同一块玻璃卡和 onSurfaceVariant 文字色；
  * 不弹窗、不遮罩、不接管等待流程，回答返回时随 Loading item 一起消失。
- * 国内渠道不走代理排队，不展示该引导。
+ * 国内渠道不展示该引导。
  */
 @Composable
-fun GoogleByokLoadingHint(onClick: () -> Unit) {
-    if (FlavorType.fromName() != FlavorType.GOOGLE) return
+fun ByokLoadingHint(onClick: () -> Unit) {
+    if (!FlavorType.fromName().isOverseas) return
 
     Row(
         modifier = Modifier

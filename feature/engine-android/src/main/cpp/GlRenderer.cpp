@@ -17,11 +17,13 @@ layout(location=1) in vec2 iPosition;
 layout(location=2) in vec2 iSize;
 layout(location=3) in vec4 iMeta;
 layout(location=4) in vec4 iColor;
+layout(location=5) in vec4 iAccentColor;
 uniform vec2 uWorldSize;
 uniform vec2 uCamera;
 uniform vec2 uShapeClipScale;
 out vec2 vLocal;
 out vec4 vColor;
+out vec4 vAccentColor;
 out float vShape;
 out float vEmissive;
 out float vSphericalShading;
@@ -37,6 +39,7 @@ void main() {
     gl_Position = vec4(clip, 0.0, 1.0);
     vLocal = aCorner;
     vColor = iColor;
+    vAccentColor = iAccentColor;
     vShape = iMeta.y;
     vEmissive = iMeta.z;
     vSphericalShading = iMeta.w;
@@ -47,6 +50,7 @@ constexpr const char* kSdfFragment = R"(#version 300 es
 precision highp float;
 in vec2 vLocal;
 in vec4 vColor;
+in vec4 vAccentColor;
 in float vShape;
 in float vEmissive;
 in float vSphericalShading;
@@ -57,33 +61,58 @@ void main() {
     if (vShape < 0.5) {
         distanceField = length(p) - 1.0;
     } else {
-        vec2 q = abs(p) - vec2(0.82);
-        distanceField = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.18;
+        vec2 q = abs(p) - vec2(0.76);
+        distanceField = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.24;
     }
     float antialias = max(fwidth(distanceField), 0.006);
     float alpha = (1.0 - smoothstep(-antialias, antialias, distanceField)) * vColor.a;
     if (alpha < 0.002) discard;
-    float emission = 0.8 + vEmissive * 1.5;
-    vec3 light = vColor.rgb * emission;
+    bool hasAccent = vAccentColor.a > 0.01;
+    float luma = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 contrastInk = hasAccent
+        ? vAccentColor.rgb
+        : (luma > 0.58 ? vec3(0.10, 0.11, 0.14) : vec3(0.98, 0.99, 1.0));
+    float emission = hasAccent ? (1.0 + vEmissive * 0.25) : (0.8 + vEmissive * 1.5);
+    vec3 light = clamp(vColor.rgb * emission, 0.0, 1.0);
+    if (hasAccent && vShape >= 0.5 && vSphericalShading <= 0.0) {
+        // 卡片式柔和纵深微光与极细内描边，兼顾浅色与深色背景的块面边界清晰度
+        float verticalGrad = mix(1.028, 0.972, clamp(vLocal.y + 0.5, 0.0, 1.0));
+        light = clamp(light * verticalGrad, 0.0, 1.0);
+        float rimBand = smoothstep(-0.18, -0.02, distanceField);
+        vec3 rimColor = luma > 0.52 ? contrastInk : vec3(1.0);
+        float rimStrength = luma > 0.52 ? 0.11 : 0.13;
+        light = mix(light, rimColor, rimBand * rimStrength);
+    }
     if (vShape > 1.5 && vShape < 2.5) {
         float crossH = max(abs(p.x) - 0.48, abs(p.y) - 0.13);
         float crossV = max(abs(p.x) - 0.13, abs(p.y) - 0.48);
         float crossSdf = min(crossH, crossV);
         float crossMask = 1.0 - smoothstep(-antialias, antialias, crossSdf);
-        light = mix(light, vec3(0.98, 0.99, 1.0), crossMask * 0.92);
-    } else if (vShape >= 2.5) {
+        light = mix(light, contrastInk, crossMask * 0.88);
+    } else if (vShape >= 2.5 && vShape < 3.5) {
         float frameSdf = abs(distanceField + 0.30) - 0.085;
         float frameMask = 1.0 - smoothstep(-antialias, antialias, frameSdf);
         float innerMask = 1.0 - smoothstep(-antialias, antialias, distanceField + 0.42);
-        light = mix(light, light * 0.72, innerMask * 0.55);
-        light = mix(light, clamp(light * 1.35 + vec3(0.22), 0.0, 1.0), frameMask * 0.85);
+        light = mix(light, mix(light, contrastInk, 0.14), innerMask * 0.65);
+        light = mix(light, contrastInk, frameMask * 0.72);
+    } else if (vShape >= 3.5 && vShape < 4.5) {
+        float diamondSdf = abs(p.x) + abs(p.y) - 0.54;
+        float diamondMask = 1.0 - smoothstep(-antialias, antialias, diamondSdf);
+        float coreSdf = length(p) - 0.17;
+        float coreMask = 1.0 - smoothstep(-antialias, antialias, coreSdf);
+        light = mix(light, contrastInk, diamondMask * 0.90);
+        light = mix(light, vColor.rgb, coreMask * 0.94);
+    } else if (vShape >= 4.5 && vShape < 5.5) {
+        float ringSdf = abs(length(p) - 0.36) - 0.095;
+        float ringMask = 1.0 - smoothstep(-antialias, antialias, ringSdf);
+        light = mix(light, contrastInk, ringMask * 0.86);
     }
     if (vSphericalShading > 0.0) {
         vec3 normal = vec3(p, sqrt(max(0.0, 1.0 - dot(p, p))));
         vec3 lightDirection = normalize(vec3(-0.45, -0.65, 0.8));
-        float diffuse = 0.62 + 0.48 * max(dot(normal, lightDirection), 0.0);
+        float diffuse = 0.68 + 0.40 * max(dot(normal, lightDirection), 0.0);
         vec3 halfDirection = normalize(lightDirection + vec3(0.0, 0.0, 1.0));
-        float highlight = pow(max(dot(normal, halfDirection), 0.0), 28.0) * 0.32;
+        float highlight = pow(max(dot(normal, halfDirection), 0.0), 28.0) * 0.30;
         vec3 spherical = clamp((vColor.rgb * diffuse + vec3(highlight)) * emission, 0.0, 1.0);
         light = mix(light, spherical, clamp(vSphericalShading, 0.0, 1.0));
     }
@@ -142,7 +171,9 @@ void main() {
     vec4 sceneSample = texture(uTexture, vUv);
     vec3 bloom = uBloomStrength > 0.001 ? texture(uBloom, vUv).rgb * uBloomStrength : vec3(0.0);
     vec2 centered = vUv * 2.0 - 1.0;
-    float vignette = 1.0 - dot(centered, centered) * 0.16;
+    float vignette = (uExposure > 0.0 || uBloomStrength > 0.001)
+        ? (1.0 - dot(centered, centered) * 0.16)
+        : 1.0;
     vec3 color = (sceneSample.rgb + bloom * 0.8) * vignette;
     if (uExposure > 0.0) color = vec3(1.0) - exp(-color * uExposure);
     fragColor = vec4(color, sceneSample.a);
@@ -222,7 +253,7 @@ bool GlRenderer::initialize(int width, int height) {
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
     glGenBuffers(1, &instanceBuffer_);
     glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer_);
-    constexpr GLsizei stride = 12 * sizeof(float);
+    constexpr GLsizei stride = 16 * sizeof(float);
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, nullptr);
     glVertexAttribDivisor(1, 1);
@@ -235,6 +266,9 @@ bool GlRenderer::initialize(int width, int height) {
     glEnableVertexAttribArray(4);
     glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(8 * sizeof(float)));
     glVertexAttribDivisor(4, 1);
+    glEnableVertexAttribArray(5);
+    glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<void*>(12 * sizeof(float)));
+    glVertexAttribDivisor(5, 1);
     instanceBufferCapacity_ = 0;
     resize(width, height);
     return true;
@@ -334,7 +368,7 @@ void GlRenderer::drawParticles(const std::vector<SdfInstance>& instances) {
 void GlRenderer::drawInstances(const std::vector<SdfInstance>& instances) {
     if (instances.empty()) return;
     instanceData_.clear();
-    const std::size_t floatCount = instances.size() * 12;
+    const std::size_t floatCount = instances.size() * 16;
     if (instanceData_.capacity() < floatCount) instanceData_.reserve(floatCount);
     for (const auto& instance : instances) {
         instanceData_.insert(instanceData_.end(), {
@@ -342,6 +376,7 @@ void GlRenderer::drawInstances(const std::vector<SdfInstance>& instances) {
             instance.size.x, instance.size.y,
             instance.rotation, static_cast<float>(instance.shape), instance.emissive, instance.sphericalShading,
             instance.color[0], instance.color[1], instance.color[2], instance.color[3],
+            instance.accentColor[0], instance.accentColor[1], instance.accentColor[2], instance.accentColor[3],
         });
     }
     glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);

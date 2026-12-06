@@ -76,6 +76,7 @@ fun VerifyContactSheet(
     loginComponent: LoginComponent,
     onVerified: () -> Unit,
     onDismiss: () -> Unit,
+    onSwitchToBindPhone: () -> Unit = onDismiss,
 ) {
     // 已绑真实邮箱: 验证现有邮箱(confirm-email); 否则: 绑定新邮箱(bind-email, 服务端同时置 confirmed)
     val boundEmail = remember { boundRealEmail() }
@@ -242,7 +243,7 @@ fun VerifyContactSheet(
                                 onSuccess = onVerified,
                             )
                         )
-                        onDismiss()
+                        onSwitchToBindPhone()
                     },
                     colors = AppTheme.colors.getSecondaryContainerButtonColors()
                 ) {

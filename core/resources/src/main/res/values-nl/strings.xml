@@ -1729,8 +1729,22 @@
     <string name="watermark_reset_title">Watermerk resetten</string>
     <string name="watermark_preset_privacy">Privégegevens verbergen</string>
     <string name="font_filter_all">Alle</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Handgeschreven</string>
-    <string name="font_category_multilingual">Meertalig</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Begin met een sjabloon</string>
+    <string name="watermark_start_subtitle">Kies een uitgangspunt en daarna je foto\'s. Je kunt naderhand nog lagen toevoegen, verwijderen of bewerken.</string>
+    <string name="watermark_template_blank">Leeg</string>
+    <string name="watermark_template_blank_desc">Een leeg canvas. Voeg zelf tekst, een logo of een tijdstempel toe.</string>
+    <string name="watermark_template_repeat">Tegels</string>
+    <string name="watermark_template_repeat_desc">Copyrighttekst die over de hele foto wordt herhaald.</string>
+    <string name="watermark_template_leica">Leica klassiek</string>
+    <string name="watermark_template_leica_desc">Een witte informatiebalk met camera-gegevens, tijd en locatie.</string>
+    <string name="watermark_photo_mount">Fotolijsten</string>
+    <string name="watermark_photo_mount_desc">Lijst de hele foto in zonder bij te snijden</string>
+    <string name="watermark_use_document">Alleen voor identiteitsdocumenten</string>
+    <string name="watermark_use_example">Alleen voor huurregistratie</string>
+    <string name="watermark_use_signature">Handtekening</string>
+    <string name="watermark_signature_example">© Alex de Vries</string>
+    <string name="watermark_my_templates">Mijn sjablonen</string>
+    <string name="watermark_start_pick_photo">Foto\'s kiezen</string>
+    <string name="watermark_start_selected">Geselecteerd</string>
 </resources>

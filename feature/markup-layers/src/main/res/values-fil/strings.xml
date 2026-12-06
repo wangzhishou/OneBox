@@ -262,4 +262,12 @@
     <string name="studio_effect_mask_add">Lokal na Mask</string>
     <string name="studio_effect_mask_active">May Mask</string>
     <string name="markup_filter_stack_mode">Patungin ang filter</string>
+    <string name="markup_templates_title">Mga template</string>
+    <string name="markup_templates_subtitle">Handang layout, mae-edit ang bawat layer</string>
+    <string name="markup_template_xhs_cover">Cover ng Xiaohongshu</string>
+    <string name="markup_template_wechat_header">Ulo ng artikulo</string>
+    <string name="markup_template_daily_quote">Quote ng araw</string>
+    <string name="markup_template_tech_banner">Madilim na banner</string>
+    <string name="markup_template_story_poster">Patayong story</string>
+    <string name="markup_template_promo_card">Card ng produkto</string>
 </resources>

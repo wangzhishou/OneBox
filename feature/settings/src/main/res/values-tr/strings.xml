@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Renkler ve Hareket</string>
     <string name="theme_color_system_global_hint">Tüm temalar için geçerlidir. Tema değiştirmek burayı etkilemez.</string>
     <string name="theme_palette_style_label">Renk stili</string>
-    <string name="theme_palette_style_hint">Tüm paletin ana renkten nasıl oluştuğunu değiştirir. İfade edici en canlı olanıdır.</string>
+    <string name="theme_palette_style_switch_default">%1$s kullan</string>
+    <string name="theme_palette_style_primary_only_hint">Genel palet stili \"%1$s\": yalnızca ana renk uygulanır, diğer üçü otomatik olarak türetilir.</string>
     <string name="theme_contrast_label">Kontrast</string>
     <string name="theme_color_spec_2025">Canlı renkler</string>
     <string name="theme_color_spec_2025_hint">Tüm renkleri daha yoğun ve canlı yapar (yeni renk şeması).</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">Düzenleniyor · Kaydetmek bu temayı güncelleyecek</string>
     <string name="theme_mode_creating_new">Yeni Tema · Kaydetmek yeni bir tema oluşturacak</string>
     <string name="theme_mode_creating_from">\"%s\" Tabanlı · Kaydetmek yeni bir tema oluşturacak</string>
-    <string name="theme_save_as_new">Yeni Tema Olarak Kaydet</string>
+    <string name="theme_save_as_new">Yeni tema kaydet</string>
     <string name="theme_reset_to_source">Sıfırla</string>
     <string name="theme_preset_copy">Temayı Çoğalt</string>
     <string name="theme_switch_confirm_title">Temayı Değiştir</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">Sohbet</string>
     <string name="local_models_role_translation">Çeviri</string>
     <string name="local_models_role_cutout">Kesme</string>
+    <string name="ai_service_hub_byok_free_hint">Kendi API anahtarınla ücretsiz</string>
+    <string name="ai_service_hub_local_free_hint">İndirilen yerel modeller ücretsiz</string>
 </resources>

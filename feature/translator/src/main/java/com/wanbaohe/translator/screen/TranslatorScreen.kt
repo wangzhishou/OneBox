@@ -112,6 +112,7 @@ fun TranslatorScreen(component: TranslatorComponent) {
                     onFavorite = { state.currentRecordId?.let(component::toggleFavorite) },
                     onOpenLocalModels = component.onOpenLocalModels,
                     onOpenLanguagePicker = { languagePickerRequest = it },
+                    isKeyboardOpen = isKeyboardOpen,
                     modifier = Modifier.weight(1f),
                 )
                 TranslatorTab.HISTORY -> TranslationHistoryPane(

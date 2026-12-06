@@ -68,7 +68,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
 import com.wanbaohe.base.ui.ConfirmDialog
-import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.logic.AppComponent
@@ -174,8 +173,8 @@ fun ProfileContent(
     // 语言切换入口由渠道 buildConfigField 控制: 海外多语言包全量展示; 国内渠道
     // 也展示(面板仅「跟随系统/简体中文」), 给误入英文界面的用户留恢复路径
     val showLanguageSetting = channelConfig.showLanguageSetting
-    // 支付全关的渠道(google)隐藏"请喝咖啡"购买入口; 社区入口全渠道展示, 页内按国内/海外展示不同社交账号
-    val showDonateSetting = channelConfig.enablePayment
+    // FOSS 渠道页内走外部浏览器打赏 + 免费路径, 同样放开入口; 社区入口全渠道展示
+    val showDonateSetting = channelConfig.enablePayment || FlavorType.fromName() == FlavorType.FOSS
     val showCommunitySetting = true
     // Ko-fi 打赏入口仅海外渠道(google / foss)展示; 国内渠道走 Donate 积分/支付体系
     val showSupportDevSetting = FlavorType.fromName().isOverseas
@@ -481,11 +480,7 @@ private fun ProfileStatsRow(
         horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap)
     ) {
         GlassCard(
-            onClick = {
-                ActionUtils.showLogin(source = "points_card_game") {
-                    onNavigate(Screen.Survive30s)
-                }
-            },
+            onClick = { onNavigate(Screen.BuyCoffee()) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
             style = TonalCardPaletteDefaults.containerStyle,
             colors = tintedGlassCardColors(pointsPalette.containerColor)
@@ -495,7 +490,7 @@ private fun ProfileStatsRow(
                 label = stringResource(R.string.profile_stats_points),
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
                 iconTint = pointsPalette.iconContentColor,
-                hint = stringResource(R.string.profile_stats_points_play_hint),
+                hint = stringResource(R.string.profile_stats_points_earn_hint),
             )
         }
 

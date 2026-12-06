@@ -2022,24 +2022,6 @@
     <string name="font_downloaded">다운로드됨</string>
     <string name="font_download_failed">글꼴 다운로드에 실패했습니다. 탭하여 다시 시도하세요</string>
     <string name="font_filter_all">전체</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">손글씨</string>
-    <string name="font_category_multilingual">다국어</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">다운로드 시작됨</string>
     <string name="color_info_tab">정보</string>
     <string name="color_shading_tab">음영</string>
@@ -2279,4 +2261,22 @@
     <string name="watermark_fetch_weather_title">현지 날씨 가져오기</string>
     <string name="watermark_fetching_action">가져오는 중</string>
     <string name="watermark_location_fetching">위치 정보를 가져오는 중…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">템플릿으로 시작하기</string>
+    <string name="watermark_start_subtitle">시작점을 고른 다음 사진을 고르세요. 이후에도 레이어를 추가, 삭제, 편집할 수 있습니다.</string>
+    <string name="watermark_template_blank">빈 화면</string>
+    <string name="watermark_template_blank_desc">빈 캔버스입니다. 직접 텍스트, 로고 또는 시간 표시를 추가하세요.</string>
+    <string name="watermark_template_repeat">타일</string>
+    <string name="watermark_template_repeat_desc">저작권 문구가 사진 전체에 반복됩니다.</string>
+    <string name="watermark_template_leica">라이카 클래식</string>
+    <string name="watermark_template_leica_desc">카메라 정보, 시간, 위치가 담긴 흰색 띠입니다.</string>
+    <string name="watermark_photo_mount">사진 액자</string>
+    <string name="watermark_photo_mount_desc">사진을 자르지 않고 전체를 액자에 넣기</string>
+    <string name="watermark_use_document">신분증에만 사용</string>
+    <string name="watermark_use_example">임대 등록 전용</string>
+    <string name="watermark_use_signature">서명</string>
+    <string name="watermark_signature_example">© 알렉스 김</string>
+    <string name="watermark_my_templates">내 템플릿</string>
+    <string name="watermark_start_pick_photo">사진 선택</string>
+    <string name="watermark_start_selected">선택됨</string>
 </resources>

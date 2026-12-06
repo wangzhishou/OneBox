@@ -56,6 +56,10 @@ import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.aiImageProcessPointsCost
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCompressionControl
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportMetadataPolicy
@@ -274,11 +278,22 @@ fun EditorScaffold(
     }
     val onDrawCancel: () -> Unit = { component.setActiveTool(null) }
 
+    // AI 入口积分不足:拉起全局「积分不足」弹层(免费积分/打赏入口),不再叠加 toast
+    val onAiPointsFailure: () -> Unit = {
+        AppEventBus.emit(
+            MainClickEvent(
+                from = MainClickEventFrom.MARKUP_AI,
+                type = MainShowType.BUY_COFFEE,
+            )
+        )
+    }
+
     val startAiOp: (AiImageOp) -> Unit = { op ->
         val cost = aiImageProcessPointsCost()
         ActionUtils.ensureLoginAndCheckPoints(
             source = AI_POINTS_SOURCE,
-            point = cost
+            point = cost,
+            onPointsFailure = onAiPointsFailure,
         ) {
             if (op.needsRect) {
                 aiRect = DEFAULT_AI_RECT
@@ -487,7 +502,8 @@ fun EditorScaffold(
                                             }
                                             ActionUtils.ensureLoginAndCheckPoints(
                                                 source = AI_POINTS_SOURCE,
-                                                point = aiImageProcessPointsCost()
+                                                point = aiImageProcessPointsCost(),
+                                                onPointsFailure = onAiPointsFailure,
                                             ) {
                                                 component.setAiGenerationTarget(
                                                     if (edit) AiGenerationTarget.SelectedLayer else AiGenerationTarget.NewLayer
@@ -557,7 +573,8 @@ fun EditorScaffold(
             onGenerate = { prompt ->
                 ActionUtils.ensureLoginAndCheckPoints(
                     source = AI_POINTS_SOURCE,
-                    point = aiImageProcessPointsCost()
+                    point = aiImageProcessPointsCost(),
+                    onPointsFailure = onAiPointsFailure,
                 ) {
                     component.generateSticker(
                         prompt = prompt,

@@ -100,6 +100,11 @@ fun TextSelectionMenuContainer(
     modifier: Modifier = Modifier,
     selectionState: SelectionState = rememberSelectionState(),
     preferAbove: Boolean = true,
+    /**
+     * 默认填满父容器（全屏内容页）。嵌进 verticalScroll / 高度无上界的容器时传 false，
+     * 否则 fillMaxSize 在无限高度约束下会塌成 0，正文不可见。
+     */
+    fillMaxSize: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val menuProvider = remember { ToolbarTextContextMenuProvider() }
@@ -138,7 +143,7 @@ fun TextSelectionMenuContainer(
 
     Box(
         modifier = modifier
-            .fillMaxSize()
+            .then(if (fillMaxSize) Modifier.fillMaxSize() else Modifier)
             .onGloballyPositioned { containerCoordinates = it }
     ) {
         CompositionLocalProvider(
@@ -147,7 +152,7 @@ fun TextSelectionMenuContainer(
         ) {
             SelectionContainer(
                 state = selectionState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = if (fillMaxSize) Modifier.fillMaxSize() else Modifier,
                 content = content,
             )
         }

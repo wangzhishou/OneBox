@@ -262,4 +262,12 @@
     <string name="studio_effect_mask_add">Lokale Maske</string>
     <string name="studio_effect_mask_active">Maskiert</string>
     <string name="markup_filter_stack_mode">Filter stapeln</string>
+    <string name="markup_templates_title">Vorlagen</string>
+    <string name="markup_templates_subtitle">Fertige Layouts, jede Ebene bleibt bearbeitbar</string>
+    <string name="markup_template_xhs_cover">Xiaohongshu-Cover</string>
+    <string name="markup_template_wechat_header">Artikelkopf</string>
+    <string name="markup_template_daily_quote">Zitat des Tages</string>
+    <string name="markup_template_tech_banner">Dunkles Technikbanner</string>
+    <string name="markup_template_story_poster">Vertikale Story</string>
+    <string name="markup_template_promo_card">Produktkarte</string>
 </resources>

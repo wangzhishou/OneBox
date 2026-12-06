@@ -556,7 +556,7 @@
     <string name="outlined_rect_sub">Dibuixa el recte delineat des del punt inicial fins al punt final</string>
     <string name="lasso">Lazo</string>
     <string name="lasso_sub">Dibuixa un camí ple tancat per un camí donat</string>
-    <string name="free">Gratuït</string>
+    <string name="free">Lliure</string>
     <string name="horizontal_grid">Quadrícula horitzontal</string>
     <string name="vertical_grid">Quadrícula vertical</string>
     <string name="rows_count">Recompte de files</string>
@@ -953,8 +953,22 @@
     <string name="watermark_reset_title">Restableix la marca d\'aigua</string>
     <string name="watermark_preset_privacy">Ocultació de dades privades</string>
     <string name="font_filter_all">Tots</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Manuscrites</string>
-    <string name="font_category_multilingual">Multilingüe</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Comença amb una plantilla</string>
+    <string name="watermark_start_subtitle">Tria un punt de partida i després les teves fotos. Encara pots afegir, eliminar o editar capes després.</string>
+    <string name="watermark_template_blank">Buit</string>
+    <string name="watermark_template_blank_desc">Un llenç buit. Afegeix el teu propi text, logotip o segell de temps.</string>
+    <string name="watermark_template_repeat">En mosaic</string>
+    <string name="watermark_template_repeat_desc">Text de drets d\'autor repetit a tota la foto.</string>
+    <string name="watermark_template_leica">Leica clàssica</string>
+    <string name="watermark_template_leica_desc">Una banda blanca amb dades de la càmera, hora i ubicació.</string>
+    <string name="watermark_photo_mount">Fotos emmarcades</string>
+    <string name="watermark_photo_mount_desc">Emmarca la foto sencera sense retallar-la</string>
+    <string name="watermark_use_document">Només per a documents d\'identitat</string>
+    <string name="watermark_use_example">Només per al registre del lloguer</string>
+    <string name="watermark_use_signature">Signatura</string>
+    <string name="watermark_signature_example">© Alex Ferrer</string>
+    <string name="watermark_my_templates">Les meves plantilles</string>
+    <string name="watermark_start_pick_photo">Tria fotos</string>
+    <string name="watermark_start_selected">Seleccionat</string>
 </resources>

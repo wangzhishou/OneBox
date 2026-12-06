@@ -92,6 +92,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
@@ -444,7 +445,8 @@ private fun BottomNavigationTabItem(
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val defaultSelectedContent = MaterialTheme.colorScheme.onPrimaryContainer
+    val selectedBgSeed = item.selectedContainerColor ?: MaterialTheme.colorScheme.primaryContainer
+    val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgSeed)
     val selectedContentColor = item.selectedContentColor ?: defaultSelectedContent
     val unselectedContentColor =
         item.unselectedContentColor ?: MaterialTheme.colorScheme.onSurfaceVariant
@@ -535,8 +537,8 @@ private fun CenterActionButton(
         label = "center_action_icon_rotation",
     )
     val defaultSelectedBg = MaterialTheme.colorScheme.primaryContainer
-    val defaultSelectedContent = MaterialTheme.colorScheme.onPrimaryContainer
     val selectedBgColor = action.selectedContainerColor ?: defaultSelectedBg
+    val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgColor)
     val selectedContentColor = action.selectedContentColor ?: defaultSelectedContent
 
     Column(
@@ -575,7 +577,7 @@ private fun CenterActionButton(
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             color = if (action.expanded) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                selectedContentColor
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },

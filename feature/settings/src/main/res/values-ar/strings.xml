@@ -30,7 +30,8 @@
     <string name="theme_color_system_section">الألوان والحركة</string>
     <string name="theme_color_system_global_hint">ينطبق على كل السمات. تغيير السمة لن يغيّر هذه الإعدادات.</string>
     <string name="theme_palette_style_label">نمط الألوان</string>
-    <string name="theme_palette_style_hint">يغيّر طريقة توليد لوحة الألوان كاملة من لونك الأساسي. النمط \"التعبيري\" هو الأكثر حيوية.</string>
+    <string name="theme_palette_style_switch_default">التبديل إلى %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">نمط الألوان العام هو \"%1$s\": يُطبَّق اللون الأساسي فقط، وتُشتق الألوان الثلاثة الأخرى تلقائيًا.</string>
     <string name="theme_contrast_label">التباين</string>
     <string name="theme_color_spec_2025">ألوان زاهية</string>
     <string name="theme_color_spec_2025_hint">يجعل كل لون أغنى وأكثر تشبّعًا (نظام ألوان جديد).</string>
@@ -496,4 +497,6 @@
     <string name="local_models_role_chat">دردشة</string>
     <string name="local_models_role_translation">ترجمة</string>
     <string name="local_models_role_cutout">قص</string>
+    <string name="ai_service_hub_byok_free_hint">مجاني بمفتاح API الخاص بك</string>
+    <string name="ai_service_hub_local_free_hint">النماذج المحلية المحمّلة مجانية</string>
 </resources>

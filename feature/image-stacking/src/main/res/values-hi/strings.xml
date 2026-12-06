@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">स्टैक दृश्य चुनें</string>
+    <string name="stacking_start_subtitle">पहले वांछित प्रभाव चुनें, फिर तस्वीरों की एक श्रृंखला चुनें</string>
+    <string name="stacking_start_pick_photos">तस्वीरें चुनें</string>
+    <string name="stacking_mode_remove_passersby">राहगीर हटाएँ</string>
+    <string name="stacking_mode_remove_passersby_desc">चलते लोगों को मिटाने के लिए हैंडहेल्ड संरेखण के साथ मीडियन स्टैक (3+ तस्वीरें सुझाई जाती हैं)</string>
+    <string name="stacking_mode_denoise">शोर कम करें / लंबा शटर</string>
+    <string name="stacking_mode_denoise_desc">रात के शोर को कम करने और पानी को चिकना करने के लिए फ्रेमों का औसत निकालें</string>
+    <string name="stacking_mode_light_trails">प्रकाश के निशान</string>
+    <string name="stacking_mode_light_trails_desc">तारों और यातायात लाइटों के निशान के लिए सबसे चमकीले पिक्सेल रखें</string>
+    <string name="stacking_mode_darken">गहरा करें</string>
+    <string name="stacking_mode_darken_desc">सभी फ्रेमों के सबसे गहरे पिक्सेल रखें</string>
+    <string name="stacking_mode_custom">कस्टम परतें</string>
+    <string name="stacking_mode_custom_desc">प्रत्येक फ़्रेम की पारदर्शिता, ब्लेंड मोड और स्थिति मैन्युअली समायोजित करें</string>
+    <string name="stacking_tab_mode">मोड</string>
+    <string name="stacking_tab_images">छवियाँ (%1$d)</string>
+    <string name="stacking_auto_align">हैंडहेल्ड ऑटो-संरेखण</string>
+    <string name="stacking_auto_align_sub">हाथ के कंपन की भरपाई के लिए OpenCV फ़ीचर संरेखण</string>
+    <string name="stacking_equal_opacity">क्रमिक समान मिश्रण</string>
+    <string name="stacking_apply_blend_all">सभी पर ब्लेंड लागू करें</string>
+    <string name="stacking_hold_compare">मूल से तुलना करने के लिए दबाकर रखें</string>
+    <string name="stacking_badge_original">मूल</string>
+    <string name="stacking_need_more_images">स्टैकिंग के लिए कम से कम एक और तस्वीर जोड़ें</string>
+    <string name="stacking_two_frame_hint">2 फ्रेम केवल औसत होते हैं; राहगीर हटाने के लिए 3–5+ तस्वीरें जोड़ें</string>
+    <string name="stacking_canvas_size">कैनवास आकार</string>
+    <string name="stacking_frame_label">फ्रेम %1$d</string>
+    <string name="stacking_move_left">बाएँ ले जाएँ</string>
+    <string name="stacking_move_right">दाएँ ले जाएँ</string>
+    <string name="stacking_set_base">आधार फ्रेम बनाएँ</string>
+</resources>

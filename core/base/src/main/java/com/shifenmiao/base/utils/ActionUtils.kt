@@ -37,6 +37,7 @@ import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.login.LoginChannelConfig
 import com.shifenmiao.model.login.LoginEvent
 import com.shifenmiao.model.user.event.BindPhoneEvent
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import dagger.hilt.android.EntryPointAccessors
@@ -232,24 +233,60 @@ object ActionUtils {
         onSuccess.invoke()
     }
 
+    /**
+     * AI 功能联系方式核验门控（与服务端 PointsGuard 及 AIChatComponent 口径一致）：
+     * - 未登录或已完成核验（邮箱 confirmed / 已绑手机 / 老账号豁免）→ 立即执行 [onSuccess]
+     * - 已登录但未核验 → 拉起全局 [VerifyContactSheet]，验证通过后自动续跑 [onSuccess]
+     */
+    fun ensureContactVerified(
+        source: String = "unknown",
+        onDismiss: () -> Unit = {},
+        onSuccess: () -> Unit = {},
+    ) {
+        if (!TokenStorage.isLogin() || TokenStorage.isVerified()) {
+            onSuccess.invoke()
+            return
+        }
+        AppEventBus.emit(
+            VerifyContactEvent(
+                source = source,
+                onSuccess = onSuccess,
+                onDismiss = onDismiss,
+            )
+        )
+    }
+
     fun ensureLoginAndCheckPoints(
         source: String = "unknown",
         point: Int = 0,
+        requireVerified: Boolean = true,
         onLoginFailure: (String) -> Unit = {
             showToast(R.string.login_failed)
         },
         onPointsFailure: (() -> Unit)? = null,
+        onVerifyDismiss: (() -> Unit)? = null,
         onSuccess: () -> Unit = {},
     ) {
         showLogin(
             source = source,
             onFailure = onLoginFailure
         ) {
-            checkPointsAndDo(
-                point = point,
-                onFailure = onPointsFailure,
-                onSuccess = onSuccess
-            )
+            val checkPoints = {
+                checkPointsAndDo(
+                    point = point,
+                    onFailure = onPointsFailure,
+                    onSuccess = onSuccess
+                )
+            }
+            if (requireVerified) {
+                ensureContactVerified(
+                    source = source,
+                    onDismiss = { onVerifyDismiss?.invoke() },
+                    onSuccess = checkPoints,
+                )
+            } else {
+                checkPoints()
+            }
         }
     }
 

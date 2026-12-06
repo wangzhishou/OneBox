@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">儲存失敗，請檢查儲存位置後重試。</string>
     <string name="boardgame_export_share_failed">無法開啟分享應用程式，可以先儲存檔案。</string>
     <string name="boardgame_export_preview_failed">無法載入產生的預覽，請重新產生。</string>
+    <string name="boardgame_win_reward_login_to_claim">登入或註冊後領取獲勝積分</string>
+    <string name="boardgame_win_reward_desc_xiangqi">中國象棋戰勝 AI 獎勵</string>
+    <string name="boardgame_win_reward_desc_chess">西洋棋戰勝 AI 獎勵</string>
+    <string name="boardgame_win_reward_desc_gomoku">五子棋戰勝 AI 獎勵</string>
 </resources>

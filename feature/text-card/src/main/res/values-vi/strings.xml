@@ -246,6 +246,7 @@
     <string name="textcard_canvas_follow_stationery">Theo khổ giấy</string>
     <string name="textcard_canvas_follow_stationery_desc">Dùng kích thước gốc của giấy đã chọn</string>
     <string name="textcard_category_all">Tất cả</string>
+    <string name="textcard_category_papers">Giấy</string>
     <string name="textcard_basic_papers">Giấy cơ bản</string>
     <string name="textcard_gallery_image">Ảnh thư viện</string>
     <string name="textcard_stationery_download_failed">Không thể tải giấy xuống. Kiểm tra kết nối rồi thử lại.</string>

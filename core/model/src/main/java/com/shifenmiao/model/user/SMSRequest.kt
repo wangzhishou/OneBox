@@ -23,7 +23,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class SMSRequest(
-    val phone: String
+    val phone: String,
+    val captchaToken: String,
+    val captchaCode: String,
 )
 
 @Serializable

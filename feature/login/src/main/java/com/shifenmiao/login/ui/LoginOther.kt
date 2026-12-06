@@ -54,7 +54,6 @@ import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.base.ui.button.SecondaryButton
 import com.shifenmiao.base.utils.CoreUtils
-import com.shifenmiao.base.utils.LoginUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.model.login.LoginMethod
 import com.shifenmiao.model.login.LoginState
@@ -218,10 +217,8 @@ fun LoginOther(
             )
         }
 
-        // 「自带 API Key」逃生口: BYOK 直连不扣积分、免登录, 仅渠道能力放开或管理员可见
-        if (onNavigateToAddEngine != null &&
-            (AiEngineConfig.getCapabilities().canAddEngine || LoginUtils.isAdmin())
-        ) {
+        // 「自带 API Key」逃生口只给海外渠道。国内走网关积分，登录页不引导自带 Key。
+        if (onNavigateToAddEngine != null && AiEngineConfig.getCapabilities().canAddEngine) {
             Spacer(modifier = Modifier.height(AppTheme.dimens.paddingLarge))
             OneBoxListItem(
                 headlineContent = {

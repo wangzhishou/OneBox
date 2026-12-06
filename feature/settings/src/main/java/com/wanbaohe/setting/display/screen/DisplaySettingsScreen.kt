@@ -83,11 +83,13 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.palette_selection.getSubtitle
 import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -115,6 +117,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineCelebration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorFront
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVibration
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 
 @Composable
 fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
@@ -290,6 +293,12 @@ fun GlobalAppearanceSettingItem() {
     // UiSettingsState 里 themeStyle / themeColorSpec 已经是枚举, 直接用
     val currentPaletteStyle = settingsState.themeStyle
     val currentColorSpec = settingsState.themeColorSpec
+    // 只要有一项偏离 SettingsState.Default, 标题行就露出「重置」按钮
+    val isAppearanceModified =
+        currentPaletteStyle != PaletteStyle.TonalSpot ||
+            settingsState.themeContrastLevel != 0.0 ||
+            currentColorSpec != ColorSpecVersion.Spec2021 ||
+            settingsState.isExpressiveTheme
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -325,7 +334,29 @@ fun GlobalAppearanceSettingItem() {
                         fontWeight = FontWeight.SemiBold,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
+                if (isAppearanceModified) {
+                    GlassTonalButton(
+                        onClick = {
+                            scope.launch { settingsManager.resetThemeColorAndMotion() }
+                        },
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(CoreR.string.reset),
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    }
+                }
             }
 
             Text(
@@ -386,7 +417,7 @@ fun GlobalAppearanceSettingItem() {
             }
 
             Text(
-                text = stringResource(SettingsR.string.theme_palette_style_hint),
+                text = currentPaletteStyle.getSubtitle(context),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

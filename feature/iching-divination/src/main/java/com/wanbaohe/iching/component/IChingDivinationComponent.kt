@@ -39,7 +39,6 @@ import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
 import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
-import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -490,17 +489,10 @@ class IChingDivinationComponent @AssistedInject internal constructor(
         action: () -> Unit,
     ) {
         if (isDestroyed || !isCurrentResult(expectedRecordId, result)) return
-        if (!TokenStorage.isLogin()) {
-            ActionUtils.showLogin(source = AI_INTERPRET_SOURCE) {
-                if (!isDestroyed && isCurrentResult(expectedRecordId, result)) {
-                    withAiGate(result, expectedRecordId, action)
-                }
-            }
-            return
-        }
-        ActionUtils.checkPointsAndDo(
+        ActionUtils.ensureLoginAndCheckPoints(
+            source = AI_INTERPRET_SOURCE,
             point = estimatePoints(result),
-            onFailure = {
+            onPointsFailure = {
                 if (!isDestroyed) {
                     AppEventBus.emit(
                         MainClickEvent(

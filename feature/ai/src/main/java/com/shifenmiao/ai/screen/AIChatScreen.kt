@@ -74,7 +74,7 @@ import com.shifenmiao.ai.logic.ChatInputComponent
 import com.shifenmiao.ai.model.MessageUiModel
 import com.shifenmiao.ai.ui.AIChatBottom
 import com.shifenmiao.ai.ui.AIContentNotice
-import com.shifenmiao.ai.ui.GoogleByokLoadingHint
+import com.shifenmiao.ai.ui.ByokLoadingHint
 import com.shifenmiao.ai.ui.AIPromptsPickerBottomSheet
 import com.shifenmiao.ai.ui.NewChatInput
 import com.shifenmiao.ai.ui.PlaceHolderMessageCard
@@ -551,7 +551,7 @@ fun ChatMessagesList(
                         onRobotLoading = {
                             ChatLoadingIndicator(
                                 hint = {
-                                    GoogleByokLoadingHint(
+                                    ByokLoadingHint(
                                         onClick = { onNavigate(Screen.AISettings()) }
                                     )
                                 }

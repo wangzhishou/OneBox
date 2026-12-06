@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Calendrier perpétuel</string>
     <string name="auspicious_day_tab">Choix de date</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Conversion de calendrier</string>
+    <string name="convert_tab">Conversion</string>
     <string name="share_current_tab">Partager</string>
     <string name="yi">Favorable</string>
     <string name="ji">Défavorable</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Météo indisponible pour le moment</string>
     <string name="calendar_share_year_suffix">Année</string>
     <string name="calendar_share_yi_seal">Favorable</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Rat</item><item>Buffle</item><item>Tigre</item><item>Lapin</item>
+        <item>Dragon</item><item>Serpent</item><item>Cheval</item><item>Chèvre</item>
+        <item>Singe</item><item>Coq</item><item>Chien</item><item>Cochon</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Bélier</item><item>Taureau</item><item>Gémeaux</item><item>Cancer</item>
+        <item>Lion</item><item>Vierge</item><item>Balance</item><item>Scorpion</item>
+        <item>Sagittaire</item><item>Capricorne</item><item>Verseau</item><item>Poissons</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Jour de l\'an</item><item>Saint-Valentin</item><item>Poisson d\'avril</item><item>Halloween</item>
+        <item>Thanksgiving</item><item>Réveillon</item><item>Noël</item><item>Fête des mères</item>
+        <item>Fête des pères</item><item>Jour de la Terre</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Début du printemps</item><item>Pluie</item><item>Éveil des insectes</item><item>Équinoxe de printemps</item>
+        <item>Clarté pure</item><item>Pluie des grains</item><item>Début de l\'été</item><item>Petite abondance</item>
+        <item>Grain en épi</item><item>Solstice d\'été</item><item>Chaleur légère</item><item>Grande chaleur</item>
+        <item>Début de l\'automne</item><item>Fin de la chaleur</item><item>Rosée blanche</item><item>Équinoxe d\'automne</item>
+        <item>Rosée froide</item><item>Gelée</item><item>Début de l\'hiver</item><item>Petite neige</item>
+        <item>Grande neige</item><item>Solstice d\'hiver</item><item>Petit froid</item><item>Grand froid</item>
+    </string-array>
 </resources>

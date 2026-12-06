@@ -549,7 +549,7 @@
     <string name="app_bars_shadow">Mga app bar</string>
     <string name="highlighter_sub">Gumuhit ng semi-transparent na matalas na highlighter paths</string>
     <string name="lasso_sub">Gumuhit ng saradong punong path kasunod ng ibinigay na path</string>
-    <string name="free">Libre</string>
+    <string name="free">Malaya</string>
     <string name="double_arrow">Dobleng arrow</string>
     <string name="arrow">Arrow</string>
     <string name="full_filter_sub">Ilapat ang anumang filter chain sa isang ibinigay na larawan o set ng mga larawan</string>
@@ -2024,24 +2024,6 @@
     <string name="font_downloaded">Na-download</string>
     <string name="font_download_failed">Nabigo ang pag-download ng font, i-tap para subukan muli</string>
     <string name="font_filter_all">Lahat</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Sulat-kamay</string>
-    <string name="font_category_multilingual">Multilingguwal</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Nagsimula ang pag-download</string>
     <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Shade</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Kunin ang lokal na panahon</string>
     <string name="watermark_fetching_action">Kinukuha</string>
     <string name="watermark_location_fetching">Kinukuha ang impormasyon ng lokasyon…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Magsimula sa isang template</string>
+    <string name="watermark_start_subtitle">Pumili ng panimulang punto, pagkatapos ay piliin ang iyong mga larawan. Maaari ka pa ring magdagdag, mag-alis, o mag-edit ng mga layer pagkatapos.</string>
+    <string name="watermark_template_blank">Blangko</string>
+    <string name="watermark_template_blank_desc">Isang blangko na canvas. Idagdag ang sarili mong teksto, logo, o timestamp.</string>
+    <string name="watermark_template_repeat">Naka-tile</string>
+    <string name="watermark_template_repeat_desc">Ang tekstong copyright ay inuulit sa buong larawan.</string>
+    <string name="watermark_template_leica">Klasikong Leica</string>
+    <string name="watermark_template_leica_desc">Isang puting banda na may datos ng camera, oras, at lokasyon.</string>
+    <string name="watermark_photo_mount">Mga frame ng larawan</string>
+    <string name="watermark_photo_mount_desc">I-frame ang buong larawan nang hindi ito pinuputol</string>
+    <string name="watermark_use_document">Para lang sa mga dokumento ng pagkakakilanlan</string>
+    <string name="watermark_use_example">Para lang sa pagpaparehistro ng pag-upa</string>
+    <string name="watermark_use_signature">Lagda</string>
+    <string name="watermark_signature_example">© Alex Santos</string>
+    <string name="watermark_my_templates">Mga template ko</string>
+    <string name="watermark_start_pick_photo">Pumili ng mga larawan</string>
+    <string name="watermark_start_selected">Napili</string>
 </resources>

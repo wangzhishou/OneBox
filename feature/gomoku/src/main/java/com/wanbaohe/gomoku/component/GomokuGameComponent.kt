@@ -34,6 +34,9 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ModelProvider.AppJson
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.boardgame.reward.BoardGameRewardType
+import com.wanbaohe.boardgame.reward.BoardGameWinRewarder
+import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.gomoku.application.dto.GameDetail
@@ -152,6 +155,7 @@ class GomokuGameComponent @AssistedInject constructor(
     private val aiEngineManager: AIEngineManager,
     private val gomokuAiStore: GomokuAiStore,
     private val onlinePlay: OnlinePlayUseCase,
+    private val gameRewardSession: GameRewardSessionManager,
     aiEngineCatalogManager: AIEngineCatalogManager,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
@@ -398,6 +402,7 @@ class GomokuGameComponent @AssistedInject constructor(
         lifecycle.doOnStart {
             isVisible = true
             isNavigatingAway = false
+            BoardGameWinRewarder.flushPending(gameRewardSession)
             maybeStartImmediately()
             requestAiMove()
         }
@@ -557,6 +562,8 @@ class GomokuGameComponent @AssistedInject constructor(
     }
 
     private fun applyPosition(detail: GameDetail) {
+        val wasLoaded = uiState.isLoaded
+        val previousStatus = uiState.status
         val board = FenCodec.parse(detail.currentFen)
         uiState = uiState.copy(
             boardState = board, legalMoves = GameArbiter.legalMoves(board),
@@ -565,6 +572,9 @@ class GomokuGameComponent @AssistedInject constructor(
             startedAt = detail.startedAt, blackAiConfig = detail.blackAiConfig,
             whiteAiConfig = detail.whiteAiConfig, origin = detail.origin,
         )
+        if (wasLoaded && previousStatus.isPlayable() && detail.status.isTerminal()) {
+            maybeRewardHumanWin(detail)
+        }
     }
 
     fun restart() {
@@ -678,7 +688,9 @@ class GomokuGameComponent @AssistedInject constructor(
         val config = GameAiPlayerConfig.capture(GomokuAiSource.WorkingModel, engine.copy(model = model))
         if (!config.isSupported) return
         ActionUtils.ensureLoginAndCheckPoints(
-            source = "gomoku_switch_model", point = config.source.startPoints,
+            source = "gomoku_switch_model",
+            point = config.source.startPoints,
+            requireVerified = false,
             onSuccess = {
                 if (isVisible && !isNavigatingAway && !uiState.isUpdating && setupDraft == null) {
                     when (uiState.mode.engineSlotFor(side)) {
@@ -697,7 +709,9 @@ class GomokuGameComponent @AssistedInject constructor(
         val config = GameAiPlayerConfig.capture(source, currentEngineForSide(side))
         if (source.requiresLogin) {
             ActionUtils.ensureLoginAndCheckPoints(
-                source = "gomoku_switch_ai", point = source.startPoints,
+                source = "gomoku_switch_ai",
+                point = source.startPoints,
+                requireVerified = false,
                 onSuccess = { saveAiConfig(side, config) },
             )
         } else saveAiConfig(side, config)
@@ -713,7 +727,11 @@ class GomokuGameComponent @AssistedInject constructor(
         uiState = uiState.copy(isUpdating = true)
         operationJob = componentScope.launch {
             awaitPendingMoves()
-            manageGame.updateAiConfig(gameId, side, config)?.let(::applyPosition)
+            val updated = manageGame.updateAiConfig(gameId, side, config)
+            if (updated != null && updated.mode == GameMode.HUMAN_VS_LLM && !config.source.isProfessionalEngine()) {
+                BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, updated.id, gameRewardSession)
+            }
+            updated?.let(::applyPosition)
             gomokuAiStore.update(gomokuAiStore.get().withSource(uiState.mode.engineSlotFor(side), config.source))
             uiState = uiState.copy(isUpdating = false, errorMessage = "")
             refreshAiDisplay()
@@ -801,6 +819,7 @@ class GomokuGameComponent @AssistedInject constructor(
                     onFailure()
                 },
                 onPointsFailure = onFailure,
+                onVerifyDismiss = onFailure,
                 onSuccess = onSuccess,
             )
         } else onSuccess()
@@ -990,7 +1009,10 @@ class GomokuGameComponent @AssistedInject constructor(
                 val legalMoves = GameArbiter.legalMoves(boardState)
                 val blackInfo = resolveAiDisplay(detail.blackPlayerType, detail.blackAiConfig)
                 val whiteInfo = resolveAiDisplay(detail.whitePlayerType, detail.whiteAiConfig)
+                val wasLoaded = uiState.isLoaded
+                val becameTerminal = wasLoaded && uiState.status.isPlayable() && detail.status.isTerminal()
                 if (detail.status.isTerminal() && !uiState.status.isTerminal()) showGameOverOverlay = true
+                recordDisqualifiedAiIfNeeded(detail)
 
                 uiState = uiState.copy(
                     title = detail.title,
@@ -1021,6 +1043,9 @@ class GomokuGameComponent @AssistedInject constructor(
                     whiteAiConfig = detail.whiteAiConfig,
                     origin = detail.origin,
                 )
+                if (becameTerminal) {
+                    maybeRewardHumanWin(detail)
+                }
 
                 if (detail.mode == GameMode.ONLINE_PVP && detail.onlineMetadata.roomId.isNotBlank() &&
                     !detail.status.isTerminal() && !onlineMovesObserved
@@ -1185,6 +1210,52 @@ class GomokuGameComponent @AssistedInject constructor(
         val after = boardBefore.withStonePlaced(move)
         audioFeedback.playForMove(FenCodec.encode(after), audioSettings)
     }
+
+    private fun resolveAiSource(detail: GameDetail): GomokuAiSource {
+        val aiSide = if (detail.blackPlayerType == PlayerType.LLM) Side.BLACK else Side.WHITE
+        return (if (aiSide == Side.BLACK) detail.blackAiConfig else detail.whiteAiConfig)?.source
+            ?: currentSourceForSide(aiSide)
+    }
+
+    private fun recordDisqualifiedAiIfNeeded(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        val isPro = resolveAiSource(detail).isProfessionalEngine()
+        if (!isPro) {
+            BoardGameWinRewarder.markDisqualified(BoardGameRewardType.GOMOKU, detail.id, gameRewardSession)
+            return
+        }
+        if (detail.status.isPlayable()) {
+            val isStandard = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null
+            componentScope.launch {
+                BoardGameWinRewarder.ensureSession(
+                    sessionManager = gameRewardSession,
+                    gameType = BoardGameRewardType.GOMOKU,
+                    gameId = detail.id,
+                    isStandardOpening = isStandard,
+                    isProfessionalEngine = true,
+                )
+            }
+        }
+    }
+
+    private fun maybeRewardHumanWin(detail: GameDetail) {
+        if (detail.mode != GameMode.HUMAN_VS_LLM) return
+        val humanWon = (detail.status == GameStatus.BLACK_WINS && detail.blackPlayerType == PlayerType.HUMAN) ||
+            (detail.status == GameStatus.WHITE_WINS && detail.whitePlayerType == PlayerType.HUMAN)
+        if (!humanWon) return
+        val moveSequence = detail.plies.take(detail.currentPly).joinToString(",") { it.moveUcci }
+        BoardGameWinRewarder.onHumanWin(
+            gameType = BoardGameRewardType.GOMOKU,
+            gameId = detail.id,
+            isStandardOpening = detail.initialFen == FenCodec.INITIAL_FEN && detail.origin == null,
+            isProfessionalEngine = resolveAiSource(detail).isProfessionalEngine(),
+            plyCount = detail.currentPly,
+            sessionManager = gameRewardSession,
+            moveSequence = moveSequence,
+        )
+    }
+
+    private fun GomokuAiSource.isProfessionalEngine(): Boolean = this is GomokuAiSource.RemoteEngine
 
     private fun GameStatus.isPlayable(): Boolean = this == GameStatus.PLAYING
     private fun GameStatus.isTerminal(): Boolean = this == GameStatus.BLACK_WINS ||

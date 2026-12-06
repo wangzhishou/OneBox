@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Cores e movimento</string>
     <string name="theme_color_system_global_hint">Vale para todos os temas. Trocar de tema não altera isto.</string>
     <string name="theme_palette_style_label">Estilo de cor</string>
-    <string name="theme_palette_style_hint">Muda como toda a paleta é gerada a partir da cor principal. Expressivo é o mais vivo.</string>
+    <string name="theme_palette_style_switch_default">Usar %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">O estilo de paleta global é \"%1$s\": apenas a cor principal é aplicada; as outras três são geradas automaticamente.</string>
     <string name="theme_contrast_label">Contraste</string>
     <string name="theme_color_spec_2025">Cores vivas</string>
     <string name="theme_color_spec_2025_hint">Deixa todas as cores mais intensas e saturadas (novo esquema de cores).</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">Editando · Salvar atualizará este tema</string>
     <string name="theme_mode_creating_new">Novo Tema · Salvar criará um novo tema</string>
     <string name="theme_mode_creating_from">Baseado em \"%s\" · Salvar criará um novo tema</string>
-    <string name="theme_save_as_new">Salvar como Novo Tema</string>
+    <string name="theme_save_as_new">Salvar como novo</string>
     <string name="theme_reset_to_source">Redefinir</string>
     <string name="theme_preset_copy">Duplicar Tema</string>
     <string name="theme_switch_confirm_title">Alternar Tema</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Tradução</string>
     <string name="local_models_role_cutout">Recorte</string>
+    <string name="ai_service_hub_byok_free_hint">Grátis com sua própria chave API</string>
+    <string name="ai_service_hub_local_free_hint">Modelos locais baixados são gratuitos</string>
 </resources>

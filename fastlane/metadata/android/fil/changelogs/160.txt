@@ -1,0 +1,3 @@
+• Na-optimize ang laki ng installation package para mabawasan ang download at storage.
+• Mas mabilis na startup at mas smooth na pag-scroll.
+• Mga updated na tema at bagong visual experience.

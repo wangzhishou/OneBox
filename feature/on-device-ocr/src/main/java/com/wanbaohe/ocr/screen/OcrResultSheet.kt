@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +41,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shifenmiao.common.components.text.TextSelectionMenuContainer
+import com.shifenmiao.common.components.text.TextSelectionMenuItem
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.AddPhotoAlt
 import com.t8rin.imagetoolbox.core.resources.icons.CopyAll
@@ -112,6 +113,7 @@ internal fun OcrResultSheet(
     onCreateCard: () -> Unit,
     onReRecognize: () -> Unit,
     onNewImage: () -> Unit,
+    selectionMenuItems: List<TextSelectionMenuItem>,
 ) {
     EnhancedModalBottomSheet(
         visible = visible,
@@ -224,7 +226,13 @@ internal fun OcrResultSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
-                SelectionContainer {
+                // 与图片上识别行、AI 聊天/博客/笔记一致：长按选区弹自有浮动菜单，
+                // 不弹系统 ActionMode。结果列表在 heightIn + verticalScroll 里，
+                // 必须关掉容器的 fillMaxSize，否则正文在无限高度约束下塌成 0。
+                TextSelectionMenuContainer(
+                    items = selectionMenuItems,
+                    fillMaxSize = false,
+                ) {
                     Text(
                         text = text,
                         style = MaterialTheme.typography.bodyLarge,

@@ -61,6 +61,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,6 +72,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
 // ──────────────────────────────────────────────────────────────
 //  毛玻璃分段选择按钮行 —— 替代 Material3 SingleChoiceSegmentedButtonRow
@@ -160,9 +162,9 @@ fun <T> GlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
     selectedColorForOption: ((T) -> Color)? = null,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -226,8 +228,8 @@ fun <T> GlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -483,9 +485,9 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     rowStyle: GlassStyle = GlassStyle.Regular,
     rowColor: Color = Color.Unspecified,
     selectedStyle: GlassStyle = GlassStyle.Regular,
-    selectedColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedColor: Color = TonalCardPaletteDefaults.tonedContainer(MaterialTheme.colorScheme.primaryContainer),
     selectedColorForOption: ((T) -> Color)? = null,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
@@ -575,7 +577,7 @@ private fun GlassSegmentedButton(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
     contentHorizontalPadding: Dp = 0.dp,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
     selectedIcon: (@Composable () -> Unit)? = null,
@@ -616,6 +618,7 @@ private fun GlassSegmentedButton(
                         shape = shape,
                         borderWidth = 0.dp,
                     )
+                    .clipToBounds()
                     .clickable(
                         onClick = onClick,
                         indication = null, // 取消默认点击效果，使用玻璃样式自带的高亮
@@ -650,6 +653,7 @@ private fun GlassSegmentedButton(
                 shape = shape,
                 borderWidth = 0.dp,
             )
+            .clipToBounds()
             .clickable(
                 onClick = onClick,
                 indication = null,

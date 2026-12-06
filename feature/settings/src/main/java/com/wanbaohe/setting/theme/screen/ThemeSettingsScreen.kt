@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -44,10 +45,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -71,11 +68,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +90,7 @@ import com.shifenmiao.base.utils.aiImageProcessPointsCost
 import com.shifenmiao.common.ui.BottomSaveCancelBar
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
@@ -107,8 +108,10 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.palette_selection.getTitle
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
@@ -312,6 +315,10 @@ fun ThemeSettingsScreen(
                     secondaryColor = displaySecondary,
                     tertiaryColor = displayTertiary,
                     surfaceColor = displaySurface,
+                    paletteStyle = currentSettingsState.themeStyle,
+                    onSwitchToTonalSpot = {
+                        scope.launch { settingsManager.setThemeStyle(PaletteStyle.TonalSpot.ordinal) }
+                    },
                     onPrimaryColorChange = {
                         component.updateDraftColors(
                             primary = it.toArgb(),
@@ -399,6 +406,10 @@ fun ThemeSettingsScreen(
         } else {
             stringResource(R.string.theme_preset_save)
         }
+        // 窄屏上「重置 + 取消 + 保存」三颗文字按钮排不下(小语种文案尤其长),
+        // 把重置收成图标, 宽度让给主按钮, 避免保存按钮被压得折行/截断。
+        val compactActions = LocalConfiguration.current.screenWidthDp < 420
+        val resetLabel = stringResource(R.string.theme_reset_to_source)
 
         BottomSaveCancelBar(
             cancelEnabled = editingDraft != null,
@@ -416,18 +427,25 @@ fun ThemeSettingsScreen(
                     TextButton(
                         onClick = {
                             component.resetDraftToSource()
-                        }
+                        },
+                        modifier = if (compactActions) {
+                            Modifier.semantics { contentDescription = resetLabel }
+                        } else {
+                            Modifier
+                        },
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(if (compactActions) 18.dp else 16.dp),
                         )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text(
-                            text = stringResource(R.string.theme_reset_to_source),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                        if (!compactActions) {
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Text(
+                                text = resetLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
                 }
             },
@@ -610,12 +628,16 @@ private fun ColorSchemeCard(
     secondaryColor: Color,
     tertiaryColor: Color,
     surfaceColor: Color,
+    paletteStyle: PaletteStyle,
+    onSwitchToTonalSpot: () -> Unit,
     onPrimaryColorChange: (Color) -> Unit,
     onSecondaryColorChange: (Color) -> Unit,
     onTertiaryColorChange: (Color) -> Unit,
     onSurfaceColorChange: (Color) -> Unit,
 ) {
     var editingSlot by remember { mutableStateOf<ColorSlot?>(null) }
+    val context = LocalContext.current
+    val isTonalSpot = paletteStyle == PaletteStyle.TonalSpot
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -624,13 +646,47 @@ private fun ColorSchemeCard(
             modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
-            Text(
-                text = stringResource(R.string.theme_preset_color_section),
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+            ) {
+                Text(
+                    text = stringResource(R.string.theme_preset_color_section),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!isTonalSpot) {
+                    GlassTonalButton(
+                        onClick = onSwitchToTonalSpot,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.theme_palette_style_switch_default,
+                                PaletteStyle.TonalSpot.getTitle(context),
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
+
+            if (!isTonalSpot) {
+                Text(
+                    text = stringResource(
+                        R.string.theme_palette_style_primary_only_hint,
+                        paletteStyle.getTitle(context),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -646,6 +702,7 @@ private fun ColorSchemeCard(
                     color = secondaryColor,
                     label = stringResource(R.string.theme_preset_secondary_color),
                     modifier = Modifier.weight(1f),
+                    isActive = isTonalSpot,
                     onClick = { editingSlot = ColorSlot.SECONDARY },
                 )
             }
@@ -657,12 +714,14 @@ private fun ColorSchemeCard(
                     color = tertiaryColor,
                     label = stringResource(R.string.theme_preset_tertiary_color),
                     modifier = Modifier.weight(1f),
+                    isActive = isTonalSpot,
                     onClick = { editingSlot = ColorSlot.TERTIARY },
                 )
                 ColorBlock(
                     color = surfaceColor,
                     label = stringResource(R.string.theme_preset_surface_color),
                     modifier = Modifier.weight(1f),
+                    isActive = isTonalSpot,
                     onClick = { editingSlot = ColorSlot.SURFACE },
                 )
             }
@@ -718,10 +777,11 @@ private fun ColorBlock(
     color: Color,
     label: String,
     modifier: Modifier = Modifier,
+    isActive: Boolean = true,
     onClick: () -> Unit = {},
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.alpha(if (isActive) 1f else 0.45f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
     ) {

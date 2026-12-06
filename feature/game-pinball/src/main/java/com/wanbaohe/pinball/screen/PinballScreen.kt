@@ -1,9 +1,8 @@
 package com.wanbaohe.pinball.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlexAlignContent
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -39,7 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -56,6 +61,7 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
@@ -63,6 +69,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.button.PrimaryButton
+import com.wanbaohe.common.game.GameTonalPalette
+import com.wanbaohe.common.game.rememberGameTonalPalette
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -101,6 +109,7 @@ fun PinballScreen(component: PinballComponent) {
     var isGameOverPanelVisible by remember { mutableStateOf(true) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val colorScheme = MaterialTheme.colorScheme
+    val visualPalette = rememberGameTonalPalette()
     val showTopBarIconBackground = LocalSettingsState.current.isGlassAlphaEnabled
     val topBarIconColors = IconButtonDefaults.iconButtonColors(
         containerColor = colorScheme.primaryContainer,
@@ -120,24 +129,8 @@ fun PinballScreen(component: PinballComponent) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(
-        colorScheme.surfaceContainer,
-        colorScheme.primaryContainer,
-        colorScheme.secondaryContainer,
-        colorScheme.tertiaryContainer,
-        colorScheme.onSecondaryContainer,
-        colorScheme.error,
-    ) {
-        component.updateTheme(
-            PinballThemeColors(
-                border = colorScheme.surfaceContainer.toArgb(),
-                primary = colorScheme.primaryContainer.toArgb(),
-                secondary = colorScheme.secondaryContainer.toArgb(),
-                tertiary = colorScheme.tertiaryContainer.toArgb(),
-                onSecondary = colorScheme.onSecondaryContainer.toArgb(),
-                error = colorScheme.error.toArgb(),
-            )
-        )
+    LaunchedEffect(visualPalette) {
+        component.updateTheme(visualPalette.toPinballThemeColors())
     }
 
     BaseScreen(
@@ -222,12 +215,13 @@ fun PinballScreen(component: PinballComponent) {
         foreground = {
             GameHudContainer(
                 uiState = component.uiState,
+                palette = visualPalette,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(
                         horizontal = AppTheme.dimens.pageHorizontal,
-                        vertical = 12.dp,
+                        vertical = 8.dp,
                     ),
             )
             if (
@@ -236,6 +230,7 @@ fun PinballScreen(component: PinballComponent) {
             ) {
                 GameOverlayContainer(
                     uiState = component.uiState,
+                    palette = visualPalette,
                     onLaunch = component::launch,
                     onResume = component::resume,
                     onRestart = component::restart,
@@ -255,18 +250,39 @@ fun PinballScreen(component: PinballComponent) {
     }
 }
 
+private fun GameTonalPalette.toPinballThemeColors(): PinballThemeColors = PinballThemeColors(
+    border = border.toArgb(),
+    borderInk = borderInk.toArgb(),
+    primaryContainer = primaryContainer.toArgb(),
+    onPrimaryContainer = onPrimaryContainer.toArgb(),
+    secondaryContainer = secondaryContainer.toArgb(),
+    onSecondaryContainer = onSecondaryContainer.toArgb(),
+    tertiaryContainer = tertiaryContainer.toArgb(),
+    onTertiaryContainer = onTertiaryContainer.toArgb(),
+    neutralContainer = neutralContainer.toArgb(),
+    onNeutralContainer = onNeutralContainer.toArgb(),
+    errorContainer = errorContainer.toArgb(),
+    errorInk = errorInk.toArgb(),
+    onErrorContainer = onErrorContainer.toArgb(),
+    ball = primaryAccent.toArgb(),
+    enlargedBall = tertiaryAccent.toArgb(),
+    paddle = secondaryAccent.toArgb(),
+)
+
 @Composable
 private fun GameHudContainer(
     uiState: StateFlow<PinballUiState>,
+    palette: GameTonalPalette,
     modifier: Modifier = Modifier,
 ) {
     val state by uiState.collectAsState()
-    GameHud(state = state, modifier = modifier)
+    GameHud(state = state, palette = palette, modifier = modifier)
 }
 
 @Composable
 private fun GameOverlayContainer(
     uiState: StateFlow<PinballUiState>,
+    palette: GameTonalPalette,
     onLaunch: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
@@ -277,6 +293,7 @@ private fun GameOverlayContainer(
     val state by uiState.collectAsState()
     GameOverlay(
         state = state,
+        palette = palette,
         onLaunch = onLaunch,
         onResume = onResume,
         onRestart = onRestart,
@@ -287,13 +304,17 @@ private fun GameOverlayContainer(
 }
 
 @Composable
-private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
+private fun GameHud(
+    state: PinballUiState,
+    palette: GameTonalPalette,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 20.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 18.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -310,7 +331,7 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
                     Text(
                         text = stringResource(R.string.pinball_split_active, state.ballCount),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = palette.onTertiaryContainer,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -321,7 +342,7 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
                             ceil(state.enlargeSeconds).toInt(),
                         ),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = palette.onSecondaryContainer,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(start = 16.dp),
                     )
@@ -330,7 +351,8 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
                     Text(
                         text = stringResource(R.string.pinball_combo, state.combo),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = palette.onPrimaryContainer,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(start = 16.dp),
                     )
                 }
@@ -344,14 +366,9 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
             Column {
                 Text(
                     text = state.score.toString(),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.pinball_score),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = stringResource(R.string.pinball_level_lives, state.level, state.lives),
@@ -362,7 +379,7 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(R.string.pinball_bricks_remaining, state.remainingBricks),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -378,36 +395,131 @@ private fun GameHud(state: PinballUiState, modifier: Modifier = Modifier) {
         GlassLinearProgressIndicator(
             progress = { if (state.combo > 1) state.comboProgress else 0f },
             modifier = Modifier.fillMaxWidth().height(3.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            color = palette.onPrimaryContainer,
         )
     }
 }
 
+private enum class LegendGlyph {
+    Split,
+    Enlarge,
+    Bomb,
+    Armor,
+}
+
 @Composable
-private fun PowerUpLegend() {
+private fun PowerUpLegend(palette: GameTonalPalette) {
+    val armorTileColor = lerp(palette.neutralContainer, palette.errorContainer, 0.30f)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PowerUpLegendRow(
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            containerColor = palette.tertiaryContainer,
+            inkColor = palette.onTertiaryContainer,
+            glyph = LegendGlyph.Split,
             text = stringResource(R.string.pinball_split_description),
         )
         PowerUpLegendRow(
-            color = MaterialTheme.colorScheme.tertiaryContainer,
+            containerColor = palette.secondaryContainer,
+            inkColor = palette.onSecondaryContainer,
+            glyph = LegendGlyph.Enlarge,
             text = stringResource(R.string.pinball_enlarge_description),
         )
         PowerUpLegendRow(
-            color = MaterialTheme.colorScheme.error,
+            containerColor = palette.errorContainer,
+            inkColor = palette.errorInk,
+            glyph = LegendGlyph.Bomb,
+            text = stringResource(R.string.pinball_bomb_description),
+        )
+        PowerUpLegendRow(
+            containerColor = armorTileColor,
+            inkColor = palette.onErrorContainer,
+            glyph = LegendGlyph.Armor,
             text = stringResource(R.string.pinball_armor_description),
         )
     }
 }
 
 @Composable
-private fun PowerUpLegendRow(color: Color, text: String) {
+private fun PowerUpLegendRow(
+    containerColor: Color,
+    inkColor: Color,
+    glyph: LegendGlyph,
+    text: String,
+) {
+    val diamondPath = remember { Path() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
+        Canvas(modifier = Modifier.size(18.dp)) {
+            val radius = CornerRadius(size.minDimension * 0.24f)
+            drawRoundRect(
+                color = containerColor,
+                cornerRadius = radius,
+            )
+            drawRoundRect(
+                color = inkColor.copy(alpha = 0.16f),
+                cornerRadius = radius,
+                style = Stroke(width = 1.dp.toPx()),
+            )
+            val cx = size.width * 0.5f
+            val cy = size.height * 0.5f
+            when (glyph) {
+                LegendGlyph.Split -> {
+                    val halfArm = size.minDimension * 0.24f
+                    val stroke = size.minDimension * 0.13f
+                    drawLine(
+                        color = inkColor,
+                        start = Offset(cx - halfArm, cy),
+                        end = Offset(cx + halfArm, cy),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                    drawLine(
+                        color = inkColor,
+                        start = Offset(cx, cy - halfArm),
+                        end = Offset(cx, cy + halfArm),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                }
+
+                LegendGlyph.Enlarge -> {
+                    drawCircle(
+                        color = inkColor,
+                        radius = size.minDimension * 0.22f,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = size.minDimension * 0.11f),
+                    )
+                }
+
+                LegendGlyph.Bomb -> {
+                    val halfDiag = size.minDimension * 0.27f
+                    diamondPath.reset()
+                    diamondPath.moveTo(cx, cy - halfDiag)
+                    diamondPath.lineTo(cx + halfDiag, cy)
+                    diamondPath.lineTo(cx, cy + halfDiag)
+                    diamondPath.lineTo(cx - halfDiag, cy)
+                    diamondPath.close()
+                    drawPath(path = diamondPath, color = inkColor)
+                    drawCircle(
+                        color = containerColor,
+                        radius = size.minDimension * 0.085f,
+                        center = Offset(cx, cy),
+                    )
+                }
+
+                LegendGlyph.Armor -> {
+                    val inset = size.minDimension * 0.22f
+                    drawRoundRect(
+                        color = inkColor.copy(alpha = 0.78f),
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                        cornerRadius = CornerRadius(size.minDimension * 0.12f),
+                        style = Stroke(width = size.minDimension * 0.10f),
+                    )
+                }
+            }
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
@@ -418,10 +530,10 @@ private fun PowerUpLegendRow(color: Color, text: String) {
 
 @Composable
 private fun LevelSelector(
-    currentLevel: Int,
+    state: PinballUiState,
     onSelectLevel: (Int) -> Unit,
 ) {
-    val activeSlot = ((currentLevel - 1).coerceAtLeast(0) % PINBALL_MAX_LEVEL) + 1
+    val activeSlot = state.level.coerceIn(1, PINBALL_MAX_LEVEL)
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -434,11 +546,29 @@ private fun LevelSelector(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = stringResource(R.string.pinball_select_level_description),
-            style = MaterialTheme.typography.bodySmall,
+            text = stringResource(
+                R.string.pinball_clear_progress,
+                state.clearedLevelCount,
+                PINBALL_MAX_LEVEL,
+                state.totalLevelClears,
+                state.fullClearCount,
+            ),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (state.fullClearRewardPoints > 0) {
+            Text(
+                text = stringResource(
+                    R.string.pinball_full_clear_reward_hint,
+                    PINBALL_MAX_LEVEL,
+                    state.fullClearRewardPoints,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
         LevelRows.forEach { levels ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -446,18 +576,19 @@ private fun LevelSelector(
             ) {
                 levels.forEach { level ->
                     val isCurrent = level == activeSlot
+                    val isCleared = state.isLevelCleared(level)
                     val levelDescription = stringResource(R.string.pinball_level_option, level)
                     GlassButton(
                         onClick = { onSelectLevel(level) },
-                        color = if (isCurrent) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
+                        color = when {
+                            isCurrent -> MaterialTheme.colorScheme.primaryContainer
+                            isCleared -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceContainer
                         },
-                        contentColor = if (isCurrent) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        contentColor = when {
+                            isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
+                            isCleared -> MaterialTheme.colorScheme.onSecondaryContainer
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         borderWidth = 0.dp,
                         modifier = Modifier
@@ -465,11 +596,23 @@ private fun LevelSelector(
                             .heightIn(min = 48.dp)
                             .semantics { contentDescription = levelDescription },
                     ) {
-                        Text(
-                            text = level.toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = level.toString(),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            if (isCleared) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineCheckCircleOutline,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -483,7 +626,8 @@ private fun GameDialog(
     primaryLabel: String,
     primaryIcon: ImageVector,
     onPrimary: () -> Unit,
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
+    onSystemBack: () -> Unit,
     primaryContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     primaryContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     secondaryActions: @Composable () -> Unit = {},
@@ -491,9 +635,9 @@ private fun GameDialog(
 ) {
     EnhancedAlertDialog(
         visible = true,
-        onDismissRequest = {},
+        onDismissRequest = onSystemBack,
         properties = DialogProperties(
-            dismissOnBackPress = false,
+            dismissOnBackPress = true,
             dismissOnClickOutside = false,
         ),
         title = { Text(title) },
@@ -521,22 +665,20 @@ private fun GameDialog(
                 },
             ) {
                 secondaryActions()
-                if (onBack != null) {
-                    PrimaryButton(
-                        text = stringResource(R.string.pinball_back),
-                        onClick = onBack,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.LineChevronLeft,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                }
+                PrimaryButton(
+                    text = stringResource(R.string.pinball_back),
+                    onClick = onBack,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineChevronLeft,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
                 PrimaryButton(
                     text = primaryLabel,
                     onClick = onPrimary,
@@ -559,6 +701,7 @@ private fun GameDialog(
 @Composable
 private fun GameOverlay(
     state: PinballUiState,
+    palette: GameTonalPalette,
     onLaunch: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
@@ -566,13 +709,21 @@ private fun GameOverlay(
     onSelectLevel: (Int) -> Unit,
     onShowStage: () -> Unit,
 ) {
+    val isFinalLevelComplete =
+        state.phase == PinballPhase.LevelComplete && state.level >= PINBALL_MAX_LEVEL
     val title = when (state.phase) {
         PinballPhase.Ready -> stringResource(
             if (state.score == 0 && state.lives == 3) R.string.pinball_ready else R.string.pinball_ball_ready
         )
         PinballPhase.Paused -> stringResource(R.string.pinball_paused)
         PinballPhase.GameOver -> stringResource(R.string.pinball_game_over)
-        PinballPhase.LevelComplete -> stringResource(R.string.pinball_level_complete)
+        PinballPhase.LevelComplete -> stringResource(
+            if (state.justEarnedFullClearReward) {
+                R.string.pinball_all_levels_complete
+            } else {
+                R.string.pinball_level_complete
+            }
+        )
         PinballPhase.Playing -> ""
     }
     val description = when (state.phase) {
@@ -584,19 +735,28 @@ private fun GameOverlay(
             }
         )
         PinballPhase.Paused -> stringResource(R.string.pinball_paused_description)
-        PinballPhase.LevelComplete -> stringResource(R.string.pinball_level_complete_description)
+        PinballPhase.LevelComplete -> when {
+            state.justEarnedFullClearReward -> stringResource(
+                R.string.pinball_all_levels_reward_description,
+                state.fullClearRewardPoints,
+            )
+            isFinalLevelComplete -> stringResource(R.string.pinball_final_level_complete_description)
+            else -> stringResource(R.string.pinball_level_complete_description)
+        }
         else -> null
     }
     val primaryLabel = when (state.phase) {
         PinballPhase.Ready -> stringResource(R.string.pinball_launch)
         PinballPhase.Paused -> stringResource(R.string.pinball_resume)
         PinballPhase.GameOver -> stringResource(R.string.pinball_restart)
-        PinballPhase.LevelComplete -> stringResource(R.string.pinball_next_level)
+        PinballPhase.LevelComplete -> stringResource(
+            if (isFinalLevelComplete) R.string.pinball_play_again_round else R.string.pinball_next_level
+        )
         PinballPhase.Playing -> ""
     }
     val primaryIcon = when (state.phase) {
         PinballPhase.GameOver -> Icons.Outlined.Refresh
-        PinballPhase.LevelComplete -> Icons.Outlined.LineChevronRight
+        PinballPhase.LevelComplete -> if (isFinalLevelComplete) Icons.Outlined.Refresh else Icons.Outlined.LineChevronRight
         else -> Icons.Outlined.LinePlay
     }
     val primaryAction = when (state.phase) {
@@ -609,7 +769,8 @@ private fun GameOverlay(
         primaryLabel = primaryLabel,
         primaryIcon = primaryIcon,
         onPrimary = primaryAction,
-        onBack = if (state.phase == PinballPhase.Ready) null else onBack,
+        onBack = onBack,
+        onSystemBack = if (state.phase == PinballPhase.Paused) onResume else onBack,
         secondaryActions = {
             when (state.phase) {
                 PinballPhase.GameOver -> PrimaryButton(
@@ -663,7 +824,7 @@ private fun GameOverlay(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (state.phase == PinballPhase.Ready) PowerUpLegend()
+        if (state.phase == PinballPhase.Ready) PowerUpLegend(palette = palette)
         if (state.phase == PinballPhase.GameOver || state.phase == PinballPhase.LevelComplete) {
             Text(
                 text = stringResource(R.string.pinball_score_value, state.score),
@@ -676,7 +837,7 @@ private fun GameOverlay(
             )
         }
         LevelSelector(
-            currentLevel = state.level,
+            state = state,
             onSelectLevel = onSelectLevel,
         )
     }

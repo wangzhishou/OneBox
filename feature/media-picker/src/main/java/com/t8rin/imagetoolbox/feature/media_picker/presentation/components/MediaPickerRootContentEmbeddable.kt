@@ -28,6 +28,8 @@ package com.t8rin.imagetoolbox.feature.media_picker.presentation.components
 import android.Manifest
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +66,8 @@ import com.shifenmiao.model.event.PermissionRequest
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.utils.permission.PermissionStatus
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.hasMediaImagesAccess
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.isPartialMediaImagesAccess
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.markPermissionRequested
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.rememberCurrentLifecycleEvent
@@ -89,22 +93,41 @@ fun MediaPickerRootContentEmbeddable(
     val context = LocalComponentActivity.current
 
     var isPermissionAllowed by remember {
-        mutableStateOf(true)
+        mutableStateOf(context.hasMediaImagesAccess())
     }
+    var isPartialAccess by remember {
+        mutableStateOf(context.isPartialMediaImagesAccess())
+    }
+
+    // Android 14+ 部分授权后，在内置选图器内直接唤起系统管理面板选择更多照片，
+    // 并在当前 Activity 内直接接收回调刷新媒体列表。
+    val manageSelectedPhotosLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+        onResult = {
+            val allowed = context.hasMediaImagesAccess()
+            isPermissionAllowed = allowed
+            isPartialAccess = context.isPartialMediaImagesAccess()
+            if (allowed) {
+                component.init(allowedMedia)
+            }
+        }
+    )
 
     // 申请权限统一走全局流程: 先弹用途说明(同屏告知目的)再拉起系统权限框。
     // 不能直接 ActivityCompat.requestPermissions: 那样既没有说明, requestCode 也不是
     // 全局在用的那个, 结果没人接。
-    fun requestMediaPermission(permission: String) {
+    fun requestMediaPermissions(permissions: Array<String>) {
         context.requestPermissions(
-            permissions = arrayOf(permission),
+            permissions = permissions,
             permissionRequest = PermissionRequest.ALL,
             onSuccess = {
                 isPermissionAllowed = true
+                isPartialAccess = context.isPartialMediaImagesAccess()
                 component.init(allowedMedia)
             },
             onFailed = {
-                isPermissionAllowed = false
+                isPermissionAllowed = context.hasMediaImagesAccess()
+                isPartialAccess = context.isPartialMediaImagesAccess()
             }
         )
     }
@@ -113,23 +136,44 @@ fun MediaPickerRootContentEmbeddable(
     var autoPrompted by remember { mutableStateOf(false) }
     val lifecycleEvent = rememberCurrentLifecycleEvent()
     LaunchedEffect(lifecycleEvent) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val permission = Manifest.permission.READ_MEDIA_IMAGES
-            when (context.checkPermissions(listOf(permission)).finalStatus) {
+        if (context.hasMediaImagesAccess()) {
+            isPermissionAllowed = true
+            isPartialAccess = context.isPartialMediaImagesAccess()
+            component.init(allowedMedia)
+        } else {
+            isPermissionAllowed = false
+            isPartialAccess = false
+            val permissions = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> listOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+                )
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> listOf(
+                    Manifest.permission.READ_MEDIA_IMAGES
+                )
+                else -> listOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                )
+            }
+            when (context.checkPermissions(permissions).finalStatus) {
                 PermissionStatus.ALLOWED -> {
                     isPermissionAllowed = true
+                    isPartialAccess = context.isPartialMediaImagesAccess()
                     component.init(allowedMedia)
                 }
 
                 PermissionStatus.NOT_GIVEN -> {
                     if (!autoPrompted) {
                         autoPrompted = true
-                        context.markPermissionRequested(permission)
-                        requestMediaPermission(permission)
+                        permissions.forEach { context.markPermissionRequested(it) }
+                        requestMediaPermissions(permissions.toTypedArray())
                     }
                 }
 
-                PermissionStatus.DENIED_PERMANENTLY -> Unit
+                PermissionStatus.DENIED_PERMANENTLY -> {
+                    isPermissionAllowed = false
+                    isPartialAccess = false
+                }
             }
         }
     }
@@ -149,7 +193,18 @@ fun MediaPickerRootContentEmbeddable(
                         allowedMedia = allowedMedia,
                         allowMultiple = allowMultiple,
                         component = component,
-                        onPicked = onPicked
+                        onPicked = onPicked,
+                        isPartialAccess = isPartialAccess,
+                        onManagePartialAccess = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                manageSelectedPhotosLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.READ_MEDIA_IMAGES,
+                                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+                                    )
+                                )
+                            }
+                        }
                     )
                     LaunchedEffect(Unit) {
                         component.init(allowedMedia = allowedMedia)
@@ -179,13 +234,19 @@ fun MediaPickerRootContentEmbeddable(
                     Spacer(modifier = Modifier.height(16.dp))
                     EnhancedButton(
                         onClick = {
-                            val permission =
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val permissions = when {
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> arrayOf(
+                                    Manifest.permission.READ_MEDIA_IMAGES,
+                                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+                                )
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
                                     Manifest.permission.READ_MEDIA_IMAGES
-                                } else {
+                                )
+                                else -> arrayOf(
                                     Manifest.permission.READ_EXTERNAL_STORAGE
-                                }
-                            requestMediaPermission(permission)
+                                )
+                            }
+                            requestMediaPermissions(permissions)
                         }
                     ) {
                         Text(stringResource(id = R.string.request))

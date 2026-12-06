@@ -245,6 +245,7 @@
     <string name="textcard_canvas_follow_stationery">Sundan ang papel</string>
     <string name="textcard_canvas_follow_stationery_desc">Gamitin ang orihinal na laki ng napiling papel</string>
     <string name="textcard_category_all">Lahat</string>
+    <string name="textcard_category_papers">Papel</string>
     <string name="textcard_basic_papers">Mga pangunahing papel</string>
     <string name="textcard_gallery_image">Larawan mula sa gallery</string>
     <string name="textcard_stationery_download_failed">Hindi na-download ang papel. Suriin ang koneksyon at subukang muli.</string>

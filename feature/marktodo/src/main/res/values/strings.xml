@@ -255,7 +255,7 @@
     <string name="quick_add_recognized">Recognized from title</string>
     <string name="quick_add_remove_token">Remove recognized value</string>
     <string name="quick_add_inbox">Inbox</string>
-    <string name="quick_add_save_continue">Save &amp; add another</string>
+    <string name="quick_add_draft_cleared">Draft cleared</string>
     <string name="quick_add_saving">Saving…</string>
     <string name="quick_add_submit">Add</string>
     <string name="select_exact_time_hint">Add exact time (optional)</string>

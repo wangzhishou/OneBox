@@ -19,12 +19,11 @@
 
 package com.shifenmiao.imagegeneration.provider.hunyuan
 
-import com.shifenmiao.model.ModelProvider.AppJson
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
+import com.wanbaohe.network.ParsedHttpError
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.imagegeneration.model.GeneratedImage
 import com.shifenmiao.imagegeneration.model.ImageGenerationRequest
@@ -89,9 +88,24 @@ class HunyuanImageProvider @Inject constructor(
                 request = body,
             )
         }
+        if (!response.isSuccessful) {
+            throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        }
         val responseBody = response.body()
-            ?: error(response.errorMessage())
-        responseBody.error?.let { error("${it.code.orEmpty()}: ${it.message.orEmpty()}".trim(':', ' ')) }
+            ?: throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        responseBody.error?.let { err ->
+            val msg = err.message?.takeIf(String::isNotBlank)
+            val code = err.code?.takeIf(String::isNotBlank)
+            throw GatewayHttpException(
+                ParsedHttpError(
+                    statusCode = response.code(),
+                    message = msg ?: code ?: "HTTP ${response.code()}",
+                    code = code,
+                    name = err.type?.takeIf(String::isNotBlank),
+                    hasServerMessage = msg != null || code != null,
+                )
+            )
+        }
         // 成功以最终交付图 URL 存在为准,finish_reason 可能为 null
         val image = responseBody.choices.orEmpty()
             .mapNotNull(HunyuanChoice::delta)
@@ -164,32 +178,6 @@ class HunyuanImageProvider @Inject constructor(
             }
         }.trimEnd('/')
         return "$normalizedBase/${path.trimStart('/')}"
-    }
-
-    /**
-     * 提取错误响应中的可读信息:网关错误体为 {"error": "..."},
-     * 上游混元错误体为 {"error": {"type": "...", "code": "...", "message": "..."}}。
-     */
-    private fun Response<HunyuanResponse>.errorMessage(): String {
-        val raw = runCatching { errorBody()?.string().orEmpty() }.getOrDefault("")
-        if (raw.isBlank()) return "Image generation failed: HTTP ${code()}"
-        val parsed = runCatching {
-            val obj = AppJson.parseToJsonElement(raw) as? JsonObject ?: return@runCatching null
-            fun JsonObject.str(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
-            when (val error = obj["error"]) {
-                null, is kotlinx.serialization.json.JsonNull -> obj.str("message")
-                is JsonPrimitive -> error.contentOrNull
-                else -> (error as? JsonObject)?.let {
-                    val message = it.str("message")
-                    val code = it.str("code")
-                    when {
-                        message != null && code != null -> "$code: $message"
-                        else -> message ?: code
-                    }
-                }
-            }
-        }.getOrNull()
-        return parsed ?: raw
     }
 
     companion object {

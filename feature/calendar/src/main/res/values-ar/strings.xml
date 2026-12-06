@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">التقويم الأبدي</string>
     <string name="auspicious_day_tab">يوم ميمون</string>
     <string name="bazi_tab">با زي</string>
-    <string name="convert_tab">تحويل التقويم</string>
+    <string name="convert_tab">تحويل</string>
     <string name="share_current_tab">مشاركة</string>
     <string name="yi">مستحب</string>
     <string name="ji">مكروه</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">لم يتم الحصول على الطقس بعد</string>
     <string name="calendar_share_year_suffix">سنة</string>
     <string name="calendar_share_yi_seal">مستحسن</string>
+    <string-array name="calendar_zodiac_names">
+        <item>فأر</item><item>ثور</item><item>نمر</item><item>أرنب</item>
+        <item>تنين</item><item>ثعبان</item><item>حصان</item><item>ماعز</item>
+        <item>قرد</item><item>ديك</item><item>كلب</item><item>خنزير</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>الحمل</item><item>الثور</item><item>الجوزاء</item><item>السرطان</item>
+        <item>الأسد</item><item>العذراء</item><item>الميزان</item><item>العقرب</item>
+        <item>القوس</item><item>الجدي</item><item>الدلو</item><item>الحوت</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>رأس السنة</item><item>عيد الحب</item><item>كذبة أبريل</item><item>الهالوين</item>
+        <item>عيد الشكر</item><item>ليلة الميلاد</item><item>عيد الميلاد</item><item>عيد الأم</item>
+        <item>عيد الأب</item><item>يوم الأرض</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>بدء الربيع</item><item>ماء المطر</item><item>استيقاظ الحشرات</item><item>اعتدال ربيعي</item>
+        <item>صفاء</item><item>مطر الحبوب</item><item>بدء الصيف</item><item>امتلاء صغير</item>
+        <item>سنابل</item><item>انقلاب صيفي</item><item>حر خفيف</item><item>حر شديد</item>
+        <item>بدء الخريف</item><item>نهاية الحر</item><item>ندى أبيض</item><item>اعتدال خريفي</item>
+        <item>ندى بارد</item><item>صقيع</item><item>بدء الشتاء</item><item>ثلج خفيف</item>
+        <item>ثلج كثيف</item><item>انقلاب شتوي</item><item>برد خفيف</item><item>برد شديد</item>
+    </string-array>
 </resources>

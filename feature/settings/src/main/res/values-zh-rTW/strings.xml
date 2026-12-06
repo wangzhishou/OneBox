@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">配色與動效</string>
     <string name="theme_color_system_global_hint">對所有主題生效，切換主題不會改動這裡。</string>
     <string name="theme_palette_style_label">配色風格</string>
-    <string name="theme_palette_style_hint">決定整體配色從主色怎麼變化，選「富有表現力」最活潑。</string>
+    <string name="theme_palette_style_switch_default">切回%1$s</string>
+    <string name="theme_palette_style_primary_only_hint">目前全域配色風格為「%1$s」，僅主色生效，其餘三色由系統自動派生。</string>
     <string name="theme_contrast_label">對比度</string>
     <string name="theme_color_spec_2025">鮮豔配色</string>
     <string name="theme_color_spec_2025_hint">開啟後顏色更飽和、更鮮豔（新版配色方案）。</string>
@@ -80,7 +81,7 @@
     <string name="theme_mode_editing_user">編輯中 · 儲存將更新此主題</string>
     <string name="theme_mode_creating_new">新建主題 · 儲存將建立新主題</string>
     <string name="theme_mode_creating_from">基於「%s」· 儲存將建立新主題</string>
-    <string name="theme_save_as_new">儲存為新主題</string>
+    <string name="theme_save_as_new">另存為</string>
     <string name="theme_reset_to_source">重設</string>
     <string name="theme_preset_copy">複製主題</string>
     <string name="theme_switch_confirm_title">切換主題</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">對話</string>
     <string name="local_models_role_translation">翻譯</string>
     <string name="local_models_role_cutout">去背</string>
+    <string name="ai_service_hub_byok_free_hint">自帶 API Key 免費使用</string>
+    <string name="ai_service_hub_local_free_hint">本地模型下載後免費使用</string>
 </resources>

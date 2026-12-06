@@ -88,8 +88,9 @@ class LimitsResizeComponent @AssistedInject internal constructor(
     private val _originalSize: MutableState<IntegerSize?> = mutableStateOf(null)
     val originalSize by _originalSize
 
-    private val _canSave: MutableState<Boolean> = mutableStateOf(false)
-    val canSave by _canSave
+    // 直接从当前位图与尺寸派生，避免图片加载/切换缩放模式后状态滞留。
+    val canSave: Boolean
+        get() = bitmap != null && (imageInfo.width != 0 || imageInfo.height != 0)
 
     private val _uris: MutableState<List<Uri>?> = mutableStateOf(null)
     val uris by _uris
@@ -182,6 +183,10 @@ class LimitsResizeComponent @AssistedInject internal constructor(
             _isImageLoading.value = true
             val size = bitmap?.let { it.width to it.height }
             _originalSize.value = size?.run { IntegerSize(width = first, height = second) }
+            // 首次加载图片时用原图尺寸作为默认目标尺寸，否则 Save 会一直因为宽高为 0 而禁用。
+            if (size != null && _imageInfo.value.width == 0 && _imageInfo.value.height == 0) {
+                _imageInfo.value = _imageInfo.value.copy(width = size.first, height = size.second)
+            }
             _bitmap.value = imageScaler.scaleUntilCanShow(bitmap)
             _previewBitmap.value = preview ?: _bitmap.value
             _isImageLoading.value = false
@@ -264,22 +269,14 @@ class LimitsResizeComponent @AssistedInject internal constructor(
     }
 
 
-    private fun updateCanSave() {
-        _canSave.update {
-            _bitmap.value != null && (_imageInfo.value.height != 0 || _imageInfo.value.width != 0)
-        }
-
-        registerChanges()
-    }
-
     fun updateWidth(i: Int) {
         _imageInfo.value = _imageInfo.value.copy(width = i)
-        updateCanSave()
+        registerChanges()
     }
 
     fun updateHeight(i: Int) {
         _imageInfo.value = _imageInfo.value.copy(height = i)
-        updateCanSave()
+        registerChanges()
     }
 
     fun shareBitmaps(onComplete: () -> Unit) {

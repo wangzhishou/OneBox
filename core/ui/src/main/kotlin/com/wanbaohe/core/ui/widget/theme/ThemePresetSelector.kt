@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,9 +41,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -74,7 +74,14 @@ import coil3.compose.rememberAsyncImagePainter
 import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.Constants
 import com.shifenmiao.storage.AppSharedStorage
-import com.t8rin.imagetoolbox.core.resources.icons.Theme
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.settings.domain.model.AppThemePreset
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
@@ -85,36 +92,32 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectionBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
-import com.t8rin.imagetoolbox.core.resources.icons.Transparency
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlurOn
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-
-/** 主题卡片固定高度，避免选中/删除图标出现时跳动。两行标题留给阿语等较长名字。 */
-private val CARD_FIXED_HEIGHT = 136.dp
-private val CARD_WIDTH = 64.dp
-/** 卡片宽度上限：名字真的很长时才折行，普通中文四字名远远到不了。 */
-private val CARD_MAX_WIDTH = 96.dp
-private const val CARD_HORIZONTAL_PADDING_DP = 4
+/** 主题卡片基准高度（预留两行长语言标题 + 24dp 底部按钮空间），避免选中/删除图标出现时跳动。 */
+private val CARD_BASE_HEIGHT = 144.dp
+private val CARD_WIDTH = 84.dp
+/** 卡片宽度上限：名字很长时才折行，普通中英文名都能清爽展示。 */
+private val CARD_MAX_WIDTH = 104.dp
+private const val CARD_HORIZONTAL_PADDING_DP = 6
 private val CARD_SPACING = 8.dp
+private val PREVIEW_HEIGHT = 54.dp
+private val COLOR_STRIP_HEIGHT = 7.dp
+
+/** 跟随系统字体缩放等比加高，保持同行卡片等高且放大字号时底部按钮不溢出。 */
+@Composable
+private fun rememberCardHeight(): Dp {
+    val fontScale = LocalDensity.current.fontScale
+    return remember(fontScale) {
+        CARD_BASE_HEIGHT + ((fontScale - 1f).coerceAtLeast(0f) * 32f).dp
+    }
+}
 
 /**
  * 卡片宽度按标题实测宽度来定：先量单行宽度，加上左右内边距，再夹在
  * [CARD_WIDTH]（最小）与 [CARD_MAX_WIDTH]（最大）之间。
- *
- * 之前宽度写死 64dp，系统字号一放大四字标题就放不下，被折成「新建主 / 题」
- * 这种 3+1 的孤字。整体放大字号的人本来就多，卡片跟着长一点比把字切两半强。
- * 字号为默认值时单行宽度仍小于 64dp，宽度不变。
  */
 @Composable
 private fun rememberCardWidth(label: String): Dp {
@@ -129,7 +132,7 @@ private fun rememberCardWidth(label: String): Dp {
             softWrap = false,
         ).size.width
         with(density) {
-            (singleLineWidth.toDp() + (CARD_HORIZONTAL_PADDING_DP * 2).dp + 1.dp)
+            (singleLineWidth.toDp() + (CARD_HORIZONTAL_PADDING_DP * 2).dp + 2.dp)
                 .coerceIn(CARD_WIDTH, CARD_MAX_WIDTH)
         }
     }
@@ -326,131 +329,101 @@ fun ThemePresetCard(
 
     val label = preset.displayName()
     val cardWidth = rememberCardWidth(label)
+    val cardHeight = rememberCardHeight()
+    // 首启隐私协议未同意前不发起任何网络请求(F-Droid 合规红线)；不缓存以保证同意后随下次组合自动恢复
+    val remoteBgAllowed = AppSharedStorage.loadPrivacyPolicyVersion() >= Constants.PRIVACY_POLICY_VERSION
 
     val shape = MaterialTheme.shapes.medium
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .width(cardWidth)
-            .height(CARD_FIXED_HEIGHT)
+            .height(cardHeight)
             .glassSelectionBackground(
                 selected = isSelected,
                 style = GlassStyle.Regular,
                 color = containerColor,
-                shape = shape
+                shape = shape,
             )
             .clickable { onClick() }
-            .padding(vertical = 8.dp, horizontal = 4.dp)
+            .padding(vertical = 8.dp, horizontal = CARD_HORIZONTAL_PADDING_DP.dp)
     ) {
-        val backgroundUri = preset.customBackgroundImageUri
-        // 首启隐私协议未同意前不发起任何网络请求(F-Droid 合规红线):
-        // 远程主题背景图退化为配色预览圆点, 同意后随下次组合自动恢复
-        val remoteBgAllowed = AppSharedStorage.loadPrivacyPolicyVersion() >= Constants.PRIVACY_POLICY_VERSION
-        if (preset.isDynamicColors) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .glassBackground(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar, null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        } else if (backgroundUri != null && remoteBgAllowed) {
-            Image(
-                painter = rememberAsyncImagePainter(model = backgroundUri),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape),
-            )
-        } else {
-            ThemeMiniPreview(preset, Modifier.size(40.dp))
-        }
+        // 1. 统一迷你画布：一眼看清有没有背景层（壁纸 / 流光 / 素底）、深浅调、玻璃质感与圆角性格
+        ThemeMiniPreview(
+            preset = preset,
+            isSelected = isSelected,
+            remoteBgAllowed = remoteBgAllowed,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PREVIEW_HEIGHT),
+        )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(5.dp))
 
+        // 2. 四色主题色带：Primary / Secondary / Tertiary / Surface 一览无余
+        ThemeColorStrip(
+            preset = preset,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(COLOR_STRIP_HEIGHT),
+        )
+
+        Spacer(modifier = Modifier.height(5.dp))
+
+        // 3. 主题名称（保留两行给俄语/阿语/印地语等长名称）
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
             else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
-
-        // 特效图标
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 2.dp)
-        ) {
-            if (preset.isGlassmorphismEnabled) {
-                Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Filled.Transparency, null, Modifier.size(10.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            if (preset.isLiquidGlassEnabled) {
-                Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlurOn, null, Modifier.size(10.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            if (preset.nightMode == NightMode.Dark) {
-                Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDarkMode, null, Modifier.size(10.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-        }
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // ── 选中 + 复制 + 删除 放在同一行 ──
-        if (isSelected || onCopy != null || onDelete != null) {
+        // 4. 底部轻操作区（放大点击热区到 24dp，选中勾已上移至预览窗右上角）
+        if (onCopy != null || onDelete != null) {
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                if (isSelected) {
-                    Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check, null,
-                        Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
                 if (onCopy != null) {
-                    if (isSelected) Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                        stringResource(R.string.theme_preset_copy),
-                        Modifier
-                            .size(14.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
                             .clickable { onCopy() },
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                            contentDescription = stringResource(R.string.theme_preset_copy),
+                            modifier = Modifier.size(14.dp),
+                            tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        )
+                    }
                 }
                 if (onDelete != null) {
-                    if (isSelected || onCopy != null) Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                        stringResource(R.string.theme_preset_delete),
-                        Modifier
-                            .size(14.dp)
+                    if (onCopy != null) Spacer(modifier = Modifier.width(2.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
                             .clickable { onDelete() },
-                        tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.6f)
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.theme_preset_delete),
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.75f),
+                        )
+                    }
                 }
             }
         }
@@ -458,18 +431,18 @@ fun ThemePresetCard(
 }
 
 /**
- * 主题卡片上的迷你预览: 一个"页面"里放一张"卡片"。
- *
- * 之前只有四色饼图 + 三个 10dp 小图标, 14 套主题全靠四字名字区分, 看不出
- * 有没有背景层、卡片透不透、圆角性格。这里把三件事直接画出来:
- * - 底: 有背景层(网格渐变 / 自定义图)才画渐变, 否则是纯 surface;
- * - 卡片: 玻璃开启时按 glassBaseAlpha 叠透明度, 关闭时实心;
- * - 圆角: 以 6dp 为 100% 基准, 0f 直角 / 2f 加倍。
+ * 主题卡片上的统一迷你预览画布：
+ * - 底图层：壁纸图 / 三色流光渐变 / 纯色素底（深色预设自动以深底预览，无需靠月亮小图标猜）
+ * - 前景层：迷你卡片按 [AppThemePreset.isGlassmorphismEnabled]、[AppThemePreset.glassBaseAlpha]
+ *   与 [AppThemePreset.cornerRadiusScale] 绘制（0% 直角主题直接呈锐利直角卡片）
+ * - 选中态：右上角固定小圆勾；液态玻璃在左上角给极简角标
  */
 @Composable
 fun ThemeMiniPreview(
     preset: AppThemePreset,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
+    remoteBgAllowed: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = remember(preset.colorTupleString, preset.isDynamicColors) {
@@ -479,48 +452,198 @@ fun ThemeMiniPreview(
         }
     }
     val primary = colors.getOrNull(0) ?: scheme.primary
+    val secondary = colors.getOrNull(1) ?: scheme.secondary
     val tertiary = colors.getOrNull(2) ?: scheme.tertiary
     val surface = colors.getOrNull(3) ?: scheme.surface
 
-    val hasBackdrop = preset.isMeshGradientBackgroundEnabled ||
-        preset.customBackgroundImageUri != null
-    val backdropBrush: Brush = if (hasBackdrop) {
-        Brush.linearGradient(listOf(primary, tertiary))
-    } else {
-        SolidColor(surface)
-    }
+    val backgroundUri = preset.customBackgroundImageUri
+    val hasCustomImage = backgroundUri != null && remoteBgAllowed
+    val hasBackdrop = preset.isMeshGradientBackgroundEnabled || hasCustomImage
+    val isDarkPreview = preset.nightMode == NightMode.Dark
 
-    // 圆角性格: 6dp = 100%, 0f 直角, 2f 加倍; 上限 12dp 免得预览糊成一个圆
-    val cardCorner = RoundedCornerShape(
-        (6.dp * preset.cornerRadiusScale).coerceIn(0.dp, 12.dp)
-    )
-    val cardColor = if (preset.isGlassmorphismEnabled) {
-        surface.copy(alpha = preset.glassBaseAlpha.coerceIn(0.15f, 1f))
-    } else {
-        scheme.surfaceContainerHigh
-    }
-    // 描边只在真的有背景层时画, 与 effectiveGlassBorderAlpha 的行为保持一致
-    val borderAlpha = if (hasBackdrop) preset.glassBorderAlpha.coerceIn(0f, 1f) else 0f
+    val outerCorner = RoundedCornerShape(8.dp)
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(backdropBrush),
+            .clip(outerCorner)
+            .then(
+                when {
+                    preset.isDynamicColors -> Modifier.background(
+                        Brush.linearGradient(
+                            listOf(scheme.primaryContainer, scheme.tertiaryContainer)
+                        )
+                    )
+                    hasCustomImage -> Modifier.background(scheme.surfaceContainer)
+                    preset.isMeshGradientBackgroundEnabled -> Modifier.background(
+                        Brush.linearGradient(listOf(primary, secondary, tertiary))
+                    )
+                    else -> {
+                        val plainBg = if (isDarkPreview) {
+                            lerp(Color(0xFF171920), primary, 0.14f)
+                        } else {
+                            lerp(Color(0xFFF6F6FA), surface, 0.22f)
+                        }
+                        Modifier.background(SolidColor(plainBg))
+                    }
+                }
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = 24.dp, height = 16.dp)
-                .clip(cardCorner)
-                .background(cardColor)
-                .then(
-                    if (borderAlpha > 0f) Modifier.border(
-                        width = 1.dp,
-                        color = Color.White.copy(alpha = borderAlpha),
-                        shape = cardCorner,
-                    ) else Modifier
+        // 壁纸底图
+        if (!preset.isDynamicColors && hasCustomImage) {
+            Image(
+                painter = rememberAsyncImagePainter(model = backgroundUri),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (!preset.isDynamicColors && preset.isMeshGradientBackgroundEnabled) {
+            // 流光背景按深浅模式压暗或提柔，让深色流光一眼可辨
+            val scrim = if (isDarkPreview) Color(0xFF0E1118).copy(alpha = 0.56f)
+            else Color.White.copy(alpha = 0.14f)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(scrim)
+            )
+        }
+
+        // 前景内容：动态取色显示星标，其余主题显示迷你界面卡片
+        if (preset.isDynamicColors) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStar,
+                contentDescription = null,
+                tint = scheme.onPrimaryContainer,
+                modifier = Modifier.size(22.dp),
+            )
+        } else {
+            val cardCorner = RoundedCornerShape(
+                (6.dp * preset.cornerRadiusScale).coerceIn(0.dp, 12.dp)
+            )
+            val accentCorner = RoundedCornerShape(
+                (2.dp * preset.cornerRadiusScale).coerceIn(0.dp, 4.dp)
+            )
+            val cardColor = when {
+                preset.isGlassmorphismEnabled && isDarkPreview ->
+                    Color.White.copy(alpha = (1f - preset.glassBaseAlpha * 0.65f).coerceIn(0.18f, 0.44f))
+                preset.isGlassmorphismEnabled ->
+                    Color.White.copy(alpha = preset.glassBaseAlpha.coerceIn(0.42f, 0.86f))
+                isDarkPreview -> lerp(Color(0xFF232632), primary, 0.18f)
+                else -> Color.White.copy(alpha = 0.94f)
+            }
+            val borderAlpha = if (hasBackdrop && preset.isGlassmorphismEnabled) {
+                preset.glassBorderAlpha.coerceIn(0f, 1f)
+            } else 0f
+
+            Box(
+                modifier = Modifier
+                    .size(width = 42.dp, height = 24.dp)
+                    .clip(cardCorner)
+                    .background(cardColor)
+                    .then(
+                        if (borderAlpha > 0f) Modifier.border(
+                            width = 0.75.dp,
+                            color = Color.White.copy(alpha = borderAlpha),
+                            shape = cardCorner,
+                        ) else Modifier
+                    ),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                // 迷你强调色条，让实心/素底主题（如直角锐紫）也有清晰的卡片层次
+                Box(
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .size(width = 16.dp, height = 5.dp)
+                        .clip(accentCorner)
+                        .background(primary)
                 )
-        )
+            }
+        }
+
+        // 液态玻璃极简角标（左上角）
+        if (preset.isLiquidGlassEnabled) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(4.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.35f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlurOn,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(10.dp),
+                )
+            }
+        }
+
+        // 选中角标（右上角）
+        if (isSelected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(scheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                    contentDescription = null,
+                    tint = scheme.onPrimaryContainer,
+                    modifier = Modifier.size(10.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 主题四色条：并排展示 Primary / Secondary / Tertiary / Surface，
+ * 让每套主题（包括带壁纸和单色主题）的配色方案一目了然。
+ */
+@Composable
+private fun ThemeColorStrip(
+    preset: AppThemePreset,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val swatches = remember(preset.colorTupleString, preset.isDynamicColors, scheme) {
+        if (preset.isDynamicColors) {
+            listOf(
+                scheme.primary,
+                scheme.secondary,
+                scheme.tertiary,
+                scheme.surfaceContainerHigh,
+            )
+        } else {
+            val parsed = AppThemePreset.parseColorTuple(preset.colorTupleString)
+                .mapNotNull { intColor -> intColor.takeIf { it != 0 }?.let { Color(it) } }
+            if (parsed.size >= 4) parsed.take(4)
+            else listOf(
+                parsed.getOrNull(0) ?: scheme.primary,
+                parsed.getOrNull(1) ?: scheme.secondary,
+                parsed.getOrNull(2) ?: scheme.tertiary,
+                parsed.getOrNull(3) ?: scheme.surfaceContainerHigh,
+            )
+        }
+    }
+
+    Row(
+        modifier = modifier.clip(RoundedCornerShape(4.dp)),
+    ) {
+        swatches.forEach { color ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(color)
+            )
+        }
     }
 }
 
@@ -528,47 +651,48 @@ fun ThemeMiniPreview(
 fun CreateThemeCard(onClick: () -> Unit) {
     val label = stringResource(R.string.theme_preset_create)
     val cardWidth = rememberCardWidth(label)
+    val cardHeight = rememberCardHeight()
     val shape = MaterialTheme.shapes.medium
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(cardWidth)
-            .height(CARD_FIXED_HEIGHT)
+            .height(cardHeight)
             .glassSelectionBackground(
                 selected = false,
                 style = GlassStyle.Regular,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = shape
+                shape = shape,
             )
             .clickable { onClick() }
-            .padding(vertical = 8.dp, horizontal = 4.dp)
+            .padding(vertical = 8.dp, horizontal = CARD_HORIZONTAL_PADDING_DP.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .fillMaxWidth()
+                .height(PREVIEW_HEIGHT)
                 .glassBackground(
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = CircleShape
+                    shape = RoundedCornerShape(8.dp),
                 ),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
-                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add, null,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp),
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(5.dp + COLOR_STRIP_HEIGHT + 5.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
-
-
-

@@ -15,5 +15,10 @@ android.namespace = "com.wanbaohe.pinball"
 
 dependencies {
     api(projects.feature.engineAndroid)
+    api(projects.core.base)
+    api(projects.core.storage)
     api(projects.feature.common)
+
+    // MMKV (by ABI)
+    "arm64Api"(libs.com.tencent.mmkv)
 }

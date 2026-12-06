@@ -134,9 +134,23 @@ fun AIServiceHubScreen(
             tabs.firstOrNull { it.key == initialTab }?.key ?: AIServiceHubTab.Text
         )
     }
+    val isRefreshing by engineComponent.isRefreshing.collectAsState()
+    val lastRefreshError by engineComponent.lastRefreshError.collectAsState()
+
+    val isLocalTab = selectedTab == AIServiceHubTab.Local
 
     BaseScreen(
-        title = stringResource(CoreR.string.profile_item_ai_service_and_models),
+        title = {
+            AIServiceHubTitle(
+                isRefreshing = !isLocalTab && isRefreshing,
+                refreshError = if (isLocalTab) null else lastRefreshError,
+                defaultHintRes = if (isLocalTab) {
+                    R.string.ai_service_hub_local_free_hint
+                } else {
+                    R.string.ai_service_hub_byok_free_hint
+                },
+            )
+        },
         onGoBack = onGoBack,
         showNavigationBarsPadding = false,
         supportGlassEffect = true,

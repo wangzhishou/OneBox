@@ -420,8 +420,22 @@
     <string name="watermark_reset_title">Återställ vattenstämpel</string>
     <string name="watermark_preset_privacy">Dölj privata uppgifter</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Handskrivna</string>
-    <string name="font_category_multilingual">Flerspråkig</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Börja med en mall</string>
+    <string name="watermark_start_subtitle">Välj en startpunkt och sedan dina foton. Du kan fortfarande lägga till, ta bort och ändra lager senare.</string>
+    <string name="watermark_template_blank">Tom</string>
+    <string name="watermark_template_blank_desc">En tom duk. Lägg till egen text, logotyp eller tidsstämpel.</string>
+    <string name="watermark_template_repeat">Rutnät</string>
+    <string name="watermark_template_repeat_desc">Upphovsrättstext som upprepas över hela fotot.</string>
+    <string name="watermark_template_leica">Leica klassisk</string>
+    <string name="watermark_template_leica_desc">Ett vitt informationsfält med kameradata, tid och plats.</string>
+    <string name="watermark_photo_mount">Fotoramar</string>
+    <string name="watermark_photo_mount_desc">Rama in hela fotot utan att beskära det</string>
+    <string name="watermark_use_document">Endast för identitetshandlingar</string>
+    <string name="watermark_use_example">Endast för hyresregistrering</string>
+    <string name="watermark_use_signature">Signatur</string>
+    <string name="watermark_signature_example">© Alex Lindberg</string>
+    <string name="watermark_my_templates">Mina mallar</string>
+    <string name="watermark_start_pick_photo">Välj foton</string>
+    <string name="watermark_start_selected">Vald</string>
 </resources>

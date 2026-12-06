@@ -172,7 +172,9 @@ fun GlassEditorBottomChrome(
                             tab = tab,
                             isActive = activeTabId == tab.id,
                             onClick = { onTabClick(tab.id) },
-                            modifier = Modifier.widthIn(min = itemWidth),
+                            // 必须等宽固定：用 widthIn(min=...) 时首个长标签会把自身撑宽，
+                            // 把后面的 Tab 挤到 horizontalScroll 视口外，标签被截成「Mode de mise à …」。
+                            modifier = Modifier.width(itemWidth),
                         )
                     }
                 }
@@ -223,6 +225,7 @@ private fun GlassEditorTabItem(
         EditorToolLabel(
             text = tab.label,
             color = contentColor,
+            maxLines = 2,
         )
     }
 }

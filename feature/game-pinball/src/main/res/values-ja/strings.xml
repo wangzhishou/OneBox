@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">爽快ブロック崩し</string>
-    <string name="pinball_score">今回のスコア</string>
     <string name="pinball_best">ベスト</string>
     <string name="pinball_lives">ライフ</string>
     <string name="pinball_bricks">ブロック</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">一時停止中</string>
     <string name="pinball_paused_description">進行を保持しています。準備ができたら再開してください。</string>
     <string name="pinball_select_level">ステージ選択</string>
-    <string name="pinball_select_level_description">選択したステージから新しいゲームを開始します。</string>
     <string name="pinball_level_option">ステージ %1$d</string>
     <string name="pinball_game_over">ゲームオーバー</string>
     <string name="pinball_level_complete">ステージクリア</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">戻る</string>
     <string name="pinball_back_to_scene">盤面を見る</string>
     <string name="pinball_show_result">結果を表示</string>
+    <string name="pinball_bomb_description">爆弾ブロック · 周囲のブロックを一気に爆破</string>
+    <string name="pinball_clear_progress">今周 %1$d/%2$d · 累計クリア %3$d · 全クリ %4$d 回</string>
+    <string name="pinball_full_clear_reward_hint">全 %1$d ステージクリアで %2$d ポイント獲得</string>
+    <string name="pinball_all_levels_complete">全ステージクリア！</string>
+    <string name="pinball_all_levels_reward_description">全8ステージをクリアし、%1$d ボーナスポイントを獲得しました。</string>
+    <string name="pinball_final_level_complete_description">最終ステージを攻略！ステージ1から新しい周回を始められます。</string>
+    <string name="pinball_play_again_round">もう一周プレイ</string>
 </resources>

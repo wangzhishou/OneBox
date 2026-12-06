@@ -517,7 +517,7 @@
     <string name="outlined_rect_sub">ਸ਼ੁਰੂਆਤੀ ਬਿੰਦੂ ਤੋਂ ਅੰਤ ਬਿੰਦੂ ਤੱਕ ਬਾਹਰੀ ਰੇਕਟ ਖਿੱਚਦਾ ਹੈ</string>
     <string name="lasso">ਲੱਸੋ</string>
     <string name="lasso_sub">ਦਿੱਤੇ ਮਾਰਗ ਦੁਆਰਾ ਬੰਦ ਭਰੇ ਮਾਰਗ ਨੂੰ ਖਿੱਚਦਾ ਹੈ</string>
-    <string name="free">ਮੁਫ਼ਤ</string>
+    <string name="free">ਮੁਕਤ</string>
     <string name="horizontal_grid">ਹਰੀਜ਼ੱਟਲ ਗਰਿੱਡ</string>
     <string name="vertical_grid">ਵਰਟੀਕਲ ਗਰਿੱਡ</string>
     <string name="stitch_mode">ਸਟੀਚ ਮੋਡ</string>
@@ -949,8 +949,22 @@
     <string name="watermark_reset_title">ਵਾਟਰਮਾਰਕ ਰੀਸੈੱਟ ਕਰੋ</string>
     <string name="watermark_preset_privacy">ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਛੁਪਾਓ</string>
     <string name="font_filter_all">ਸਾਰੇ</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">ਹੱਥ-ਲਿਖਤ</string>
-    <string name="font_category_multilingual">ਬਹੁਭਾਸ਼ੀ</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">ਇੱਕ ਟੈਂਪਲੇਟ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="watermark_start_subtitle">ਇੱਕ ਸ਼ੁਰੂਆਤੀ ਬਿੰਦੂ ਚੁਣੋ, ਫਿਰ ਆਪਣੀਆਂ ਤਸਵੀਰਾਂ ਚੁਣੋ। ਬਾਅਦ ਵਿੱਚ ਵੀ ਤੁਸੀਂ ਪਰਤਾਂ ਜੋੜ, ਹਟਾ ਜਾਂ ਸੰਪਾਦਿਤ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="watermark_template_blank">ਖਾਲੀ</string>
+    <string name="watermark_template_blank_desc">ਇੱਕ ਖਾਲੀ ਕੈਨਵਸ। ਆਪਣਾ ਟੈਕਸਟ, ਲੋਗੋ ਜਾਂ ਸਮਾਂ ਚਿੰਨ੍ਹ ਜੋੜੋ।</string>
+    <string name="watermark_template_repeat">ਦੁਹਰਾਇਆ ਗਿਆ</string>
+    <string name="watermark_template_repeat_desc">ਕਾਪੀਰਾਈਟ ਟੈਕਸਟ ਪੂਰੀ ਤਸਵੀਰ ਵਿੱਚ ਦੁਹਰਾਇਆ ਜਾਂਦਾ ਹੈ।</string>
+    <string name="watermark_template_leica">ਲੀਕਾ ਕਲਾਸਿਕ</string>
+    <string name="watermark_template_leica_desc">ਕੈਮਰਾ ਡਾਟਾ, ਸਮਾਂ ਅਤੇ ਸਥਾਨ ਵਾਲੀ ਇੱਕ ਚਿੱਟੀ ਪੱਟੀ।</string>
+    <string name="watermark_photo_mount">ਫੋਟੋ ਫ਼੍ਰੇਮ</string>
+    <string name="watermark_photo_mount_desc">ਤਸਵੀਰ ਨੂੰ ਕੱਟੇ ਬਿਨਾਂ ਪੂਰਾ ਫ੍ਰੇਮ ਕਰੋ</string>
+    <string name="watermark_use_document">ਸਿਰਫ਼ ਪਛਾਣ ਦਸਤਾਵੇਜ਼ਾਂ ਲਈ</string>
+    <string name="watermark_use_example">ਸਿਰਫ਼ ਕਿਰਾਏ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਲਈ</string>
+    <string name="watermark_use_signature">ਲੇਖਕ ਦਾ ਨਾਮ</string>
+    <string name="watermark_signature_example">© ਐਲੈਕਸ ਸਿੰਘ</string>
+    <string name="watermark_my_templates">ਮੇਰੇ ਟੈਂਪਲੇਟ</string>
+    <string name="watermark_start_pick_photo">ਤਸਵੀਰਾਂ ਚੁਣੋ</string>
+    <string name="watermark_start_selected">ਚੁਣਿਆ ਗਿਆ</string>
 </resources>

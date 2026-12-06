@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Farben und Bewegung</string>
     <string name="theme_color_system_global_hint">Gilt für alle Themes. Ein Themenwechsel ändert diese Einstellungen nicht.</string>
     <string name="theme_palette_style_label">Farbstil</string>
-    <string name="theme_palette_style_hint">Ändert, wie die ganze Farbpalette aus der Hauptfarbe entsteht. Expressiv ist am lebendigsten.</string>
+    <string name="theme_palette_style_switch_default">%1$s nutzen</string>
+    <string name="theme_palette_style_primary_only_hint">Der globale Palettenstil ist „%1$s“: Nur die Hauptfarbe wird verwendet, die übrigen drei werden automatisch abgeleitet.</string>
     <string name="theme_contrast_label">Kontrast</string>
     <string name="theme_color_spec_2025">Kräftige Farben</string>
     <string name="theme_color_spec_2025_hint">Macht alle Farben satter und leuchtender (neues Farbschema).</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">Bearbeitung · Speichern aktualisiert dieses Design</string>
     <string name="theme_mode_creating_new">Neues Design · Speichern erstellt ein neues Design</string>
     <string name="theme_mode_creating_from">Basiert auf \"%s\" · Speichern erstellt ein neues Design</string>
-    <string name="theme_save_as_new">Als neues Design speichern</string>
+    <string name="theme_save_as_new">Als neu speichern</string>
     <string name="theme_reset_to_source">Zurücksetzen</string>
     <string name="theme_preset_copy">Design duplizieren</string>
     <string name="theme_switch_confirm_title">Design wechseln</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Übersetzung</string>
     <string name="local_models_role_cutout">Freistellen</string>
+    <string name="ai_service_hub_byok_free_hint">Kostenlos mit eigenem API-Schlüssel</string>
+    <string name="ai_service_hub_local_free_hint">Heruntergeladene lokale Modelle sind kostenlos</string>
 </resources>

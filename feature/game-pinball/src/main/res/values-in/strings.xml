@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Bola Pantul Santai</string>
-    <string name="pinball_score">Skor ronde</string>
     <string name="pinball_best">Terbaik</string>
     <string name="pinball_lives">Nyawa</string>
     <string name="pinball_bricks">Balok</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Dijeda</string>
     <string name="pinball_paused_description">Permainan dibekukan. Lanjutkan saat siap.</string>
     <string name="pinball_select_level">Pilih level</string>
-    <string name="pinball_select_level_description">Memilih level akan memulai permainan baru dari sana.</string>
     <string name="pinball_level_option">Level %1$d</string>
     <string name="pinball_game_over">Permainan berakhir</string>
     <string name="pinball_level_complete">Dinding bersih</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Kembali</string>
     <string name="pinball_back_to_scene">Lihat arena</string>
     <string name="pinball_show_result">Lihat hasil</string>
+    <string name="pinball_bomb_description">Blok bom · meledakkan blok di sekitarnya saat terkena</string>
+    <string name="pinball_clear_progress">Putaran %1$d/%2$d · Selesai %3$d · Tuntas penuh %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Selesaikan semua %1$d level untuk hadiah %2$d poin</string>
+    <string name="pinball_all_levels_complete">Semua level tuntas!</string>
+    <string name="pinball_all_levels_reward_description">Kamu menuntaskan semua 8 level dan mendapat bonus %1$d poin.</string>
+    <string name="pinball_final_level_complete_description">Benteng terakhir bersih! Mulai putaran baru dari level 1.</string>
+    <string name="pinball_play_again_round">Putaran baru</string>
 </resources>

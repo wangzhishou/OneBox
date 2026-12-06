@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Entspannungs-Breakout</string>
-    <string name="pinball_score">Punktestand</string>
     <string name="pinball_best">Rekord</string>
     <string name="pinball_lives">Leben</string>
     <string name="pinball_bricks">Steine</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Pausiert</string>
     <string name="pinball_paused_description">Dein Lauf ist angehalten. Spiele jederzeit weiter.</string>
     <string name="pinball_select_level">Level wählen</string>
-    <string name="pinball_select_level_description">Die Auswahl startet dort einen neuen Durchgang.</string>
     <string name="pinball_level_option">Level %1$d</string>
     <string name="pinball_game_over">Spiel vorbei</string>
     <string name="pinball_level_complete">Mauer geräumt</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Zurück</string>
     <string name="pinball_back_to_scene">Spielfeld ansehen</string>
     <string name="pinball_show_result">Ergebnis zeigen</string>
+    <string name="pinball_bomb_description">Bombensteine · sprengen umliegende Steine bei Treffer</string>
+    <string name="pinball_clear_progress">Runde %1$d/%2$d · Geschafft %3$d · Komplett %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Alle %1$d Level schaffen für %2$d Punkte</string>
+    <string name="pinball_all_levels_complete">Alle Level geschafft!</string>
+    <string name="pinball_all_levels_reward_description">Du hast alle 8 Level geschafft und %1$d Bonuspunkte erhalten.</string>
+    <string name="pinball_final_level_complete_description">Letzte Festung geräumt! Starte ab Level 1 eine neue Runde.</string>
+    <string name="pinball_play_again_round">Neue Runde</string>
 </resources>

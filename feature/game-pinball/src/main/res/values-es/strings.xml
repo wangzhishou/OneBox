@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Pelota Relax</string>
-    <string name="pinball_score">Puntuación</string>
     <string name="pinball_best">Récord</string>
     <string name="pinball_lives">Vidas</string>
     <string name="pinball_bricks">Bloques</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">En pausa</string>
     <string name="pinball_paused_description">La partida está detenida. Reanúdala cuando quieras.</string>
     <string name="pinball_select_level">Elegir nivel</string>
-    <string name="pinball_select_level_description">Al elegir un nivel comenzará una nueva partida allí.</string>
     <string name="pinball_level_option">Nivel %1$d</string>
     <string name="pinball_game_over">Fin de la partida</string>
     <string name="pinball_level_complete">Muro despejado</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Atrás</string>
     <string name="pinball_back_to_scene">Ver tablero</string>
     <string name="pinball_show_result">Ver resultado</string>
+    <string name="pinball_bomb_description">Ladrillos bomba · explotan los bloques cercanos al golpearlos</string>
+    <string name="pinball_clear_progress">Ronda %1$d/%2$d · Superados %3$d · Completos %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Supera los %1$d niveles para ganar %2$d puntos</string>
+    <string name="pinball_all_levels_complete">¡Todos los niveles superados!</string>
+    <string name="pinball_all_levels_reward_description">Completaste los 8 niveles y ganaste %1$d puntos de recompensa.</string>
+    <string name="pinball_final_level_complete_description">¡Fortaleza final despejada! Empieza una nueva ronda desde el nivel 1.</string>
+    <string name="pinball_play_again_round">Nueva ronda</string>
 </resources>

@@ -239,7 +239,7 @@
     <string name="vibration_strength">Діріл күші</string>
     <string name="overwrite_file_requirements">Файлдарды қайта жазу үшін \"Explorer\" кескін көзін пайдалану керек, суреттерді қайталап көріңіз, біз сурет көзін қажеттіге өзгерттік</string>
     <string name="overwrite_files">Файлдарды қайта жазу</string>
-    <string name="free">Тегін</string>
+    <string name="free">Еркін</string>
     <string name="images_overwritten">Бастапқы тағайындалған жерде қайта жазылған кескіндер</string>
     <string name="file_explorer_picker_sub">Кескінді таңдау үшін GetContent мақсатын пайдаланыңыз. Барлық жерде жұмыс істейді, бірақ кейбір құрылғыларда таңдалған кескіндерді қабылдауда мәселелер бар екені белгілі. Бұл менің кінәм емес.</string>
     <string name="options_arrangement">Опцияларды реттеу</string>
@@ -949,8 +949,22 @@
     <string name="watermark_reset_title">Су таңбасын қалпына келтіру</string>
     <string name="watermark_preset_privacy">Жеке деректерді жасыру</string>
     <string name="font_filter_all">Барлық</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Қолжазба</string>
-    <string name="font_category_multilingual">Көптілді</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Үлгіден бастаңыз</string>
+    <string name="watermark_start_subtitle">Бастапқы нүктені таңдап, содан кейін суреттеріңізді таңдаңыз. Кейін қабаттарды қосу, жою немесе өзгертуге болады.</string>
+    <string name="watermark_template_blank">Бос</string>
+    <string name="watermark_template_blank_desc">Бос кенеп. Өз мәтініңізді, логотипіңізді немесе уақыт белгісін қосыңыз.</string>
+    <string name="watermark_template_repeat">Плитка</string>
+    <string name="watermark_template_repeat_desc">Авторлық құқық мәтіні суреттің барлығында қайталанады.</string>
+    <string name="watermark_template_leica">Leica Classic</string>
+    <string name="watermark_template_leica_desc">Камера деректері, уақыт және орын бар ақ жолақ.</string>
+    <string name="watermark_photo_mount">Сурет жиектері</string>
+    <string name="watermark_photo_mount_desc">Суретті кеспей тұтастай жиектеңіз</string>
+    <string name="watermark_use_document">Тек сәйкестендіру құжаттары үшін</string>
+    <string name="watermark_use_example">Тек жалдау тіркеуі үшін</string>
+    <string name="watermark_use_signature">Қолтаңба</string>
+    <string name="watermark_signature_example">© Алексей Қазақов</string>
+    <string name="watermark_my_templates">Менің үлгілерім</string>
+    <string name="watermark_start_pick_photo">Суреттерді таңдаңыз</string>
+    <string name="watermark_start_selected">Таңдалды</string>
 </resources>

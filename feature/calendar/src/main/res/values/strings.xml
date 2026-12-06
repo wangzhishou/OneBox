@@ -91,6 +91,14 @@
         <item>Halloween</item><item>Thanksgiving</item><item>Christmas Eve</item>
         <item>Christmas</item><item>Mother’s Day</item><item>Father’s Day</item><item>Earth Day</item>
     </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Start of Spring</item><item>Rain Water</item><item>Awakening of Insects</item><item>Spring Equinox</item>
+        <item>Clear and Bright</item><item>Grain Rain</item><item>Start of Summer</item><item>Grain Buds</item>
+        <item>Grain in Ear</item><item>Summer Solstice</item><item>Minor Heat</item><item>Major Heat</item>
+        <item>Start of Autumn</item><item>End of Heat</item><item>White Dew</item><item>Autumn Equinox</item>
+        <item>Cold Dew</item><item>Frost Descent</item><item>Start of Winter</item><item>Minor Snow</item>
+        <item>Major Snow</item><item>Winter Solstice</item><item>Minor Cold</item><item>Major Cold</item>
+    </string-array>
     <string name="solar_term_label">Solar Term</string>
     <string name="today">Today</string>
     <string name="natal_chart">Birth Chart (BaZi)</string>

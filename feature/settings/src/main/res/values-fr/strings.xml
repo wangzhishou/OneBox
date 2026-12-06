@@ -30,7 +30,8 @@
     <string name="theme_color_system_section">Couleurs et animations</string>
     <string name="theme_color_system_global_hint">S\'applique à tous les thèmes. Changer de thème ne modifie pas ces réglages.</string>
     <string name="theme_palette_style_label">Style de couleurs</string>
-    <string name="theme_palette_style_hint">Détermine comment la palette globale varie à partir de la couleur principale ; choisissez « Expressif » pour le plus dynamique.</string>
+    <string name="theme_palette_style_switch_default">Passer à %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Le style de palette global est « %1$s » : seule la couleur principale s\'applique, les trois autres sont dérivées automatiquement.</string>
     <string name="theme_contrast_label">Contraste</string>
     <string name="theme_color_spec_2025">Couleurs vives</string>
     <string name="theme_color_spec_2025_hint">Une fois activé, les couleurs sont plus saturées et plus vives (nouvelle palette de couleurs).</string>
@@ -78,7 +79,7 @@
     <string name="theme_mode_editing_user">Édition · l\'enregistrement mettra à jour ce thème</string>
     <string name="theme_mode_creating_new">Nouveau thème · l\'enregistrement créera un nouveau thème</string>
     <string name="theme_mode_creating_from">Basé sur « %s » · l\'enregistrement créera un nouveau thème</string>
-    <string name="theme_save_as_new">Enregistrer comme nouveau thème</string>
+    <string name="theme_save_as_new">Enregistrer comme nouveau</string>
     <string name="theme_reset_to_source">Réinitialiser</string>
     <string name="theme_preset_copy">Copier le thème</string>
     <string name="theme_switch_confirm_title">Changer de thème</string>
@@ -496,4 +497,6 @@
     <string name="local_models_role_chat">Discussion</string>
     <string name="local_models_role_translation">Traduction</string>
     <string name="local_models_role_cutout">Détourage</string>
+    <string name="ai_service_hub_byok_free_hint">Gratuit avec votre clé API</string>
+    <string name="ai_service_hub_local_free_hint">Les modèles locaux téléchargés sont gratuits</string>
 </resources>

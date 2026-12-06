@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Антистресс-шарик</string>
-    <string name="pinball_score">Счёт</string>
     <string name="pinball_best">Рекорд</string>
     <string name="pinball_lives">Жизни</string>
     <string name="pinball_bricks">Блоки</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Пауза</string>
     <string name="pinball_paused_description">Игра приостановлена. Продолжайте, когда будете готовы.</string>
     <string name="pinball_select_level">Выбор уровня</string>
-    <string name="pinball_select_level_description">Выбор уровня начнёт новую игру с него.</string>
     <string name="pinball_level_option">Уровень %1$d</string>
     <string name="pinball_game_over">Игра окончена</string>
     <string name="pinball_level_complete">Стена очищена</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Назад</string>
     <string name="pinball_back_to_scene">Посмотреть поле</string>
     <string name="pinball_show_result">Итоги</string>
+    <string name="pinball_bomb_description">Бомба-блоки · взрывают соседние блоки при попадании</string>
+    <string name="pinball_clear_progress">Круг %1$d/%2$d · Пройдено %3$d · Полных %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Пройдите все %1$d уровней и получите %2$d баллов</string>
+    <string name="pinball_all_levels_complete">Все уровни пройдены!</string>
+    <string name="pinball_all_levels_reward_description">Вы прошли все 8 уровней и получили %1$d бонусных баллов.</string>
+    <string name="pinball_final_level_complete_description">Финальная крепость зачищена! Начните новый круг с 1-го уровня.</string>
+    <string name="pinball_play_again_round">Новый круг</string>
 </resources>

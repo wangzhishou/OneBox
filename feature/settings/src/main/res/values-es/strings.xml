@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Colores y movimiento</string>
     <string name="theme_color_system_global_hint">Se aplica a todos los temas. Cambiar de tema no modifica esto.</string>
     <string name="theme_palette_style_label">Estilo de color</string>
-    <string name="theme_palette_style_hint">Cambia cómo se genera toda la paleta a partir del color principal. Expresivo es el más vivo.</string>
+    <string name="theme_palette_style_switch_default">Usar %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">El estilo de paleta global es \"%1$s\": solo se aplica el color principal y los otros tres se generan automáticamente.</string>
     <string name="theme_contrast_label">Contraste</string>
     <string name="theme_color_spec_2025">Colores vivos</string>
     <string name="theme_color_spec_2025_hint">Hace que todos los colores sean más intensos y saturados (nuevo esquema de color).</string>
@@ -49,7 +50,7 @@
     <string name="theme_preset_preview_gradient">Vista previa: %s</string>
     <string name="theme_color_picker_done">Listo</string>
     <string name="theme_delete_confirm_title">Eliminar tema</string>
-    <string name="theme_delete_confirm_message">¿Eliminar el tema \\"%s\\"? Esta acción no se puede deshacer.</string>
+    <string name="theme_delete_confirm_message">¿Eliminar el tema \"%s\"? Esta acción no se puede deshacer.</string>
     <string name="theme_delete_confirm_ok">Eliminar</string>
     <string name="theme_delete_confirm_cancel">Cancelar</string>
     <string name="theme_discard_title">Descartar cambios</string>
@@ -76,15 +77,15 @@
     <string name="theme_preview_banner">Vista previa · Cambios sin guardar</string>
     <string name="theme_mode_editing_user">Editando · Guardar actualizará este tema</string>
     <string name="theme_mode_creating_new">Nuevo tema · Guardar creará un tema nuevo</string>
-    <string name="theme_mode_creating_from">Basado en \\"%s\\" · Guardar creará un tema nuevo</string>
-    <string name="theme_save_as_new">Guardar como tema nuevo</string>
+    <string name="theme_mode_creating_from">Basado en \"%s\" · Guardar creará un tema nuevo</string>
+    <string name="theme_save_as_new">Guardar como nuevo</string>
     <string name="theme_reset_to_source">Restablecer</string>
     <string name="theme_preset_copy">Duplicar tema</string>
     <string name="theme_switch_confirm_title">Cambiar tema</string>
     <string name="theme_switch_confirm_message">Tienes cambios sin guardar. Cambiar de tema los descartará.</string>
     <string name="theme_saved_success">Tema guardado</string>
     <string name="theme_save_failed">Error al guardar. Inténtalo de nuevo.</string>
-    <string name="theme_delete_success">Se eliminó \\"%1$s\\"</string>
+    <string name="theme_delete_success">Se eliminó \"%1$s\"</string>
     <string name="theme_delete_failed">Error al eliminar. Inténtalo de nuevo.</string>
     <string name="theme_dynamic_colors_hint">Los colores dinámicos aún no son compatibles con temas personalizados.</string>
     <string name="theme_edit_name_desc">Editar nombre del tema</string>
@@ -140,8 +141,8 @@
     <string name="ai_engine_local_badge">Directo</string>
     <string name="ai_engine_remote_badge">Proxy</string>
     <string name="ai_engine_delete_confirm_title">Eliminar servicio local</string>
-    <string name="ai_engine_delete_confirm_message">¿Eliminar el servicio de modelo \\"%1$s\\"? Si no queda ningún servicio con el mismo nombre, sus modelos asociados también se eliminarán.</string>
-    <string name="ai_engine_delete_success">Servicio de modelo \\"%1$s\\" eliminado</string>
+    <string name="ai_engine_delete_confirm_message">¿Eliminar el servicio de modelo \"%1$s\"? Si no queda ningún servicio con el mismo nombre, sus modelos asociados también se eliminarán.</string>
+    <string name="ai_engine_delete_success">Servicio de modelo \"%1$s\" eliminado</string>
     <string name="ai_engine_delete_failed">No se pudo eliminar el servicio de modelo. Inténtelo de nuevo más tarde.</string>
     <string name="ai_engine_role_default">Predeterminado</string>
     <string name="ai_engine_role_fast">Rápido</string>
@@ -164,8 +165,8 @@
     <string name="ai_engine_model_local_hint">Los modelos locales se pueden renombrar, editar su descripción o eliminar.</string>
     <string name="ai_engine_model_remote_hint">Los modelos remotos solo se pueden elegir, no borrar en el dispositivo.</string>
     <string name="ai_engine_model_delete_confirm_title">Eliminar modelo</string>
-    <string name="ai_engine_model_delete_confirm_message">¿Eliminar el modelo \\"%1$s\\"? El servicio actual cambiará automáticamente a otro modelo disponible.</string>
-    <string name="ai_engine_model_delete_success">Modelo \\"%1$s\\" eliminado</string>
+    <string name="ai_engine_model_delete_confirm_message">¿Eliminar el modelo \"%1$s\"? El servicio actual cambiará automáticamente a otro modelo disponible.</string>
+    <string name="ai_engine_model_delete_success">Modelo \"%1$s\" eliminado</string>
     <string name="ai_engine_model_delete_failed">No se pudo eliminar el modelo. Inténtalo de nuevo más tarde.</string>
     <string name="ai_engine_model_not_editable">Este modelo proviene de una configuración remota y actualmente no se puede renombrar ni eliminar.</string>
     <string name="ai_engine_model_restore_defaults_action">Restaurar valores remotos predeterminados</string>
@@ -268,7 +269,7 @@
     <string name="tts_settings_reset_loading">Restableciendo…</string>
     <string name="tts_settings_reset_success">Restaurado al estado sin configurar</string>
     <string name="tts_settings_reset_confirm_title">Restablecer configuración del motor actual</string>
-    <string name="tts_settings_reset_confirm_message">¿Borrar la URL del endpoint, el token y los parámetros del modelo guardados para \\"%1$s\\"? Se mantendrá el tipo de motor, pero la configuración volverá al estado sin configurar.</string>
+    <string name="tts_settings_reset_confirm_message">¿Borrar la URL del endpoint, el token y los parámetros del modelo guardados para \"%1$s\"? Se mantendrá el tipo de motor, pero la configuración volverá al estado sin configurar.</string>
     <string name="tts_settings_preview_action">Vista previa</string>
     <string name="tts_settings_preview_loading">Generando vista previa…</string>
     <string name="tts_settings_preview_text">Prueba de síntesis de voz</string>
@@ -316,7 +317,7 @@
     <string name="auth_code_settings_protected_swipe_action">Desactivar</string>
     <string name="auth_code_settings_protected_close_button">Desactivar Protección</string>
     <string name="auth_code_settings_protected_verify_title">Verifica tu contraseña para desactivar la protección</string>
-    <string name="auth_code_settings_protected_remove_success">Protección con contraseña desactivada para \\"%1$s\\"</string>
+    <string name="auth_code_settings_protected_remove_success">Protección con contraseña desactivada para \"%1$s\"</string>
     <string name="auth_code_settings_immersive_enter">Entrar en Modo Inmersivo</string>
     <string name="auth_code_settings_immersive_exit">Salir del Modo Inmersivo</string>
     <string name="auth_code_settings_unnamed_item">Aplicación sin nombre</string>
@@ -505,4 +506,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Traducción</string>
     <string name="local_models_role_cutout">Recorte</string>
+    <string name="ai_service_hub_byok_free_hint">Gratis con tu propia clave API</string>
+    <string name="ai_service_hub_local_free_hint">Los modelos locales descargados son gratis</string>
 </resources>

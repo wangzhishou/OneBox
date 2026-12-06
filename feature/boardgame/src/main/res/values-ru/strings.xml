@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Не удалось сохранить файл. Проверьте место сохранения и попробуйте снова.</string>
     <string name="boardgame_export_share_failed">Не удалось открыть приложение для отправки. Можно сохранить файл.</string>
     <string name="boardgame_export_preview_failed">Не удалось загрузить созданный предпросмотр. Создайте его заново.</string>
+    <string name="boardgame_win_reward_login_to_claim">Войдите или зарегистрируйтесь, чтобы получить бонусные баллы за победу</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Бонус за победу над ИИ в сянци</string>
+    <string name="boardgame_win_reward_desc_chess">Бонус за победу над ИИ в шахматах</string>
+    <string name="boardgame_win_reward_desc_gomoku">Бонус за победу над ИИ в гомоку</string>
 </resources>

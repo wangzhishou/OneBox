@@ -46,10 +46,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.rememberRipple
 import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
+import com.wanbaohe.core.ui.widget.modifier.CornerRadiusScale
 
 /**
  * Object to hold defaults used by [CustomSlider]
@@ -293,13 +295,8 @@ object CustomSliderDefaults {
         val sliderStart = if (isRtl) sliderRight else sliderLeft
         val sliderEnd = if (isRtl) sliderLeft else sliderRight
         val tickSize = TickSize.toPx()
-        drawLine(
-            inactiveTrackColor,
-            sliderStart,
-            sliderEnd,
-            trackHeight,
-            StrokeCap.Round
-        )
+        // 圆头线宽的外接范围就是胶囊。圆角缩放为 0 时这段变成同尺寸的矩形。
+        drawScaledTrack(inactiveTrackColor, sliderStart.x, sliderEnd.x, trackHeight)
         val sliderValueEnd = Offset(
             sliderStart.x +
                     (sliderEnd.x - sliderStart.x) * activeRangeEnd,
@@ -312,13 +309,7 @@ object CustomSliderDefaults {
             center.y
         )
 
-        drawLine(
-            activeTrackColor,
-            sliderValueStart,
-            sliderValueEnd,
-            trackHeight,
-            StrokeCap.Round
-        )
+        drawScaledTrack(activeTrackColor, sliderValueStart.x, sliderValueEnd.x, trackHeight)
 
         for (tick in tickFractions) {
             val outsideFraction = tick > activeRangeEnd || tick < activeRangeStart
@@ -328,6 +319,28 @@ object CustomSliderDefaults {
                 radius = tickSize / 2f
             )
         }
+    }
+
+    /**
+     * 轨道两端按线宽的一半外扩，和原来的圆头描边外接盒一致。
+     * 圆角取这一半高度再乘组件圆角缩放：100% 仍是胶囊，0% 是矩形。
+     */
+    private fun DrawScope.drawScaledTrack(
+        color: Color,
+        startX: Float,
+        endX: Float,
+        thickness: Float,
+    ) {
+        val left = minOf(startX, endX)
+        val right = maxOf(startX, endX)
+        val extra = thickness / 2f
+        val radius = extra * CornerRadiusScale.type.strength.coerceIn(0f, 1f)
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left - extra, center.y - extra),
+            size = Size((right - left) + thickness, thickness),
+            cornerRadius = CornerRadius(radius, radius),
+        )
     }
 
     private val ThumbWidth = 20.dp

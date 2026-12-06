@@ -106,7 +106,9 @@ import com.wanbaohe.core.ui.widget.controls.ImageTransformBar
 import com.wanbaohe.core.ui.widget.controls.ResizeImageField
 import com.wanbaohe.core.ui.widget.controls.resize_group.ResizeTypeSelector
 import com.wanbaohe.core.ui.widget.controls.selection.PresetSelector
+import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeHelpButton
 import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeSelector
+import com.wanbaohe.core.ui.widget.controls.selection.rememberScaleModeHelpState
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.dialogs.ResetDialog
@@ -607,10 +609,18 @@ private fun SingleEditResizePanel(
             EditorPanelTab(id = "scale_mode", label = scaleModeLabel),
         )
     }
+    var selectedPage by rememberSaveable { mutableStateOf(0) }
+    val helpState = rememberScaleModeHelpState()
 
     EditorPagedPanel(
         tabs = subTabs,
         userScrollEnabled = false,
+        trailingHeaderContent = {
+            if (selectedPage == 2) {
+                ScaleModeHelpButton(state = helpState)
+            }
+        },
+        onPageChange = { selectedPage = it },
     ) { page ->
         when (page) {
             0 -> {
@@ -641,7 +651,6 @@ private fun SingleEditResizePanel(
                     enabled = component.bitmap != null,
                     value = component.imageInfo.resizeType,
                     onValueChange = component::setResizeType,
-                    showHeader = false,
                 )
             }
 
@@ -655,6 +664,8 @@ private fun SingleEditResizePanel(
                     ScaleModeSelector(
                         value = component.imageInfo.imageScaleMode,
                         onValueChange = component::setImageScaleMode,
+                        flatInPanel = true,
+                        helpState = helpState,
                         title = {},
                     )
                 }

@@ -269,6 +269,7 @@ fun OnDeviceOcrScreen(
             showResultSheet = false
             gallery.pickImage()
         },
+        selectionMenuItems = selectionMenuItems,
     )
 
     if (showClearHistory) {

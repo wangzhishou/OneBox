@@ -199,7 +199,7 @@
     <string name="quick_add_recognized">제목에서 인식됨</string>
     <string name="quick_add_remove_token">인식된 값 제거</string>
     <string name="quick_add_inbox">받은편지함</string>
-    <string name="quick_add_save_continue">저장 후 계속</string>
+    <string name="quick_add_draft_cleared">임시 저장 내용을 지웠습니다</string>
     <string name="quick_add_saving">저장 중…</string>
     <string name="quick_add_submit">추가</string>
     <string name="select_exact_time_hint">정확한 시간 추가(선택)</string>

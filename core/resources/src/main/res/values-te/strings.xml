@@ -171,7 +171,7 @@
     <string name="suffix">ప్రత్యయం</string>
     <string name="search_option">వెతకండి</string>
     <string name="search_option_sub">ప్రధాన స్క్రీన్‌లో అందుబాటులో ఉన్న అన్ని ఎంపికల ద్వారా శోధించే సామర్థ్యాన్ని ప్రారంభిస్తుంది</string>
-    <string name="free">ఉచిత</string>
+    <string name="free">స్వేచ్ఛ</string>
     <string name="image_preview">చిత్రం ప్రివ్యూ</string>
     <string name="image_preview_sub">ఏ రకమైన చిత్రాలనైనా ప్రివ్యూ చేయండి: GIF, SVG మరియు మొదలైనవి</string>
     <string name="image_source">చిత్ర మూలం</string>
@@ -949,8 +949,22 @@
     <string name="watermark_reset_title">వాటర్‌మార్క్‌ను రీసెట్ చేయండి</string>
     <string name="watermark_preset_privacy">వ్యక్తిగత సమాచారాన్ని దాచడం</string>
     <string name="font_filter_all">అన్నీ</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">చేతి వ్రాత</string>
-    <string name="font_category_multilingual">బహుభాషా</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">ఒక టెంప్లేట్ తో మొదలుపెట్టండి</string>
+    <string name="watermark_start_subtitle">ఒక ప్రారంభ బిందువును ఎంచుకుని, తరువాత మీ ఫోటోలను ఎంచుకోండి. తరువాత కూడా మీరు లేయర్ లను జోడించి, తీసేసి లేదా సవరించి చేసుకోవచ్చు.</string>
+    <string name="watermark_template_blank">ఖాళీ</string>
+    <string name="watermark_template_blank_desc">ఖాళీ క్యాన్వాస్. మీ స్వంత టెక్స్ట్, లోగో లేదా సమయ గుర్తును జోడించండి.</string>
+    <string name="watermark_template_repeat">పునరావృతమైన</string>
+    <string name="watermark_template_repeat_desc">కాపీరైట్ టెక్స్ట్ ఫోటో మొత్తం మీద పునరావృతమవుతుంది.</string>
+    <string name="watermark_template_leica">లీకా క్లాసిక్</string>
+    <string name="watermark_template_leica_desc">కెమెరా డేటా, సమయం మరియు స్థానంతో కూడిన తెల్లటి పట్టీ.</string>
+    <string name="watermark_photo_mount">ఫోటో ఫ్రేమ్</string>
+    <string name="watermark_photo_mount_desc">ఫోటోను కత్తిరించకుండా మొత్తం ఫ్రేమ్ చేయండి</string>
+    <string name="watermark_use_document">గుర్తింపు పత్రాల కోసం మాత్రమే</string>
+    <string name="watermark_use_example">అద్దె నమోదు కోసం మాత్రమే</string>
+    <string name="watermark_use_signature">రచయిత పేరు</string>
+    <string name="watermark_signature_example">© అలెక్స్ రావు</string>
+    <string name="watermark_my_templates">నా టెంప్లేట్లు</string>
+    <string name="watermark_start_pick_photo">ఫోటోలను ఎంచుకోండి</string>
+    <string name="watermark_start_selected">ఎంచుకోబడింది</string>
 </resources>

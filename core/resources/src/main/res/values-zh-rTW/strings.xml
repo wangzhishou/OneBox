@@ -558,7 +558,7 @@
     <string name="app_bars_shadow">應用程式列</string>
     <string name="highlighter_sub">繪製半透明銳化螢光筆路徑</string>
     <string name="lasso_sub">按給定路徑繪製封閉填滿路徑</string>
-    <string name="free">免費</string>
+    <string name="free">自由</string>
     <string name="double_arrow">雙箭頭</string>
     <string name="arrow">箭頭</string>
     <string name="full_filter_sub">對給定的單張或多張圖片套用任意濾鏡鏈</string>
@@ -1632,24 +1632,6 @@
     <string name="font_downloaded">已下載</string>
     <string name="font_download_failed">字型下載失敗，點擊重試</string>
     <string name="font_filter_all">全部</string>
-    <string name="font_category_lxgw">霞鶩系列</string>
-    <string name="font_category_noto">思源系列</string>
-    <string name="font_category_handwriting">手寫體</string>
-    <string name="font_category_multilingual">多語言</string>
-    <string name="font_noto_sans">思源黑體</string>
-    <string name="font_noto_serif">思源宋體</string>
-    <string name="font_lxgw">霞鶩文楷體</string>
-    <string name="font_honglei_xingshu">鴻雷行書簡體</string>
-    <string name="font_jiangxi_zhuokai">江西拙楷</string>
-    <string name="font_hanchan_shouzhuo">寒蟬手拙體</string>
-    <string name="font_chenyuluoyan">辰宇落雁體</string>
-    <string name="font_yozai">悠哉字體</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="wrong_font">只有 TTF 字型可以被匯入</string>
     <string name="export_fonts">匯出字型</string>
     <string name="filename_is_not_set">未設定檔案名稱</string>
@@ -2280,4 +2262,22 @@
     <string name="watermark_fetch_weather_title">取得當地天氣</string>
     <string name="watermark_fetching_action">取得中</string>
     <string name="watermark_location_fetching">正在取得位置資訊…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">先選一個範本</string>
+    <string name="watermark_start_subtitle">選好起點再挑照片，之後仍然可以自由新增、刪除和調整浮水印圖層。</string>
+    <string name="watermark_template_blank">空白</string>
+    <string name="watermark_template_blank_desc">空白畫布，文字、標誌和時間都自己加。</string>
+    <string name="watermark_template_repeat">重複</string>
+    <string name="watermark_template_repeat_desc">版權文字平鋪整張照片。</string>
+    <string name="watermark_template_leica">徠卡</string>
+    <string name="watermark_template_leica_desc">底部白帶，放機型參數、時間和定位。</string>
+    <string name="watermark_photo_mount">照片裝裱</string>
+    <string name="watermark_photo_mount_desc">加邊框但保留完整原圖</string>
+    <string name="watermark_use_document">證件限用</string>
+    <string name="watermark_use_example">僅供租屋登記使用</string>
+    <string name="watermark_use_signature">作品署名</string>
+    <string name="watermark_signature_example">© 林川</string>
+    <string name="watermark_my_templates">我的範本</string>
+    <string name="watermark_start_pick_photo">選擇照片</string>
+    <string name="watermark_start_selected">已選取</string>
 </resources>

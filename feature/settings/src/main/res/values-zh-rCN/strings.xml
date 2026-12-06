@@ -35,7 +35,8 @@
     <string name="theme_color_system_section">配色与动效</string>
     <string name="theme_color_system_global_hint">对所有主题生效，切换主题不会改动这里。</string>
     <string name="theme_palette_style_label">配色风格</string>
-    <string name="theme_palette_style_hint">决定整体配色从主色怎么变化，选「富有表现力」最活泼。</string>
+    <string name="theme_palette_style_switch_default">切回%1$s</string>
+    <string name="theme_palette_style_primary_only_hint">当前全局配色风格为「%1$s」，仅主色生效，其余三色由系统自动派生。</string>
     <string name="theme_contrast_label">对比度</string>
     <string name="theme_color_spec_2025">鲜艳配色</string>
     <string name="theme_color_spec_2025_hint">开启后颜色更饱和、更鲜艳（新版配色方案）。</string>
@@ -97,7 +98,7 @@
     <string name="theme_mode_creating_from">基于「%s」· 保存将创建新主题</string>
 
     <!-- 操作按钮 -->
-    <string name="theme_save_as_new">保存为新主题</string>
+    <string name="theme_save_as_new">另存为</string>
     <string name="theme_reset_to_source">重置</string>
     <string name="theme_preset_copy">复制主题</string>
 
@@ -543,4 +544,6 @@
     <string name="local_models_role_chat">对话</string>
     <string name="local_models_role_translation">翻译</string>
     <string name="local_models_role_cutout">抠图</string>
+    <string name="ai_service_hub_byok_free_hint">自带 API Key 免费用</string>
+    <string name="ai_service_hub_local_free_hint">本地模型下载后免费用</string>
 </resources>

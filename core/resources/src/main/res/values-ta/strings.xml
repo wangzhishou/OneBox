@@ -794,7 +794,7 @@
     <string name="outlined_rect_sub">தொடக்கப் புள்ளியிலிருந்து இறுதிப் புள்ளி வரை கோடிட்டுக் காட்டப்பட்ட வளைவை வரைகிறது</string>
     <string name="lasso">லாஸ்ஸோ</string>
     <string name="lasso_sub">கொடுக்கப்பட்ட பாதையின் மூலம் மூடிய நிரப்பப்பட்ட பாதையை வரைகிறது</string>
-    <string name="free">இலவசம்</string>
+    <string name="free">சுதந்திரம்</string>
     <string name="horizontal_grid">கிடைமட்ட கட்டம்</string>
     <string name="vertical_grid">செங்குத்து கட்டம்</string>
     <string name="stitch_mode">தையல் முறை</string>
@@ -1890,8 +1890,22 @@
     <string name="watermark_reset_title">வாட்டர்மார்க்கை மீட்டமை</string>
     <string name="watermark_preset_privacy">தனிப்பட்ட தகவலை மறைத்தல்</string>
     <string name="font_filter_all">அனைத்து</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">கையெழுத்து</string>
-    <string name="font_category_multilingual">பல்மொழி</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">ஒரு வார்ப்புருவிலிருந்து தொடங்குங்கள்</string>
+    <string name="watermark_start_subtitle">ஒரு தொடக்கப் புள்ளியைத் தேர்ந்தெடுத்து, பின்னர் உங்கள் படங்களைத் தேர்ந்தெடுங்கள். பின்னரும் நீங்கள் அடுக்குகளைச் சேர்க்க, நீக்க அல்லது திருத்தலாம்.</string>
+    <string name="watermark_template_blank">வெறுமை</string>
+    <string name="watermark_template_blank_desc">ஒரு வெற்று திரை. உங்கள் சொந்த உரை, லோகோ அல்லது நேரக் குறியீட்டைச் சேர்க்கவும்.</string>
+    <string name="watermark_template_repeat">ஓடுகள்</string>
+    <string name="watermark_template_repeat_desc">படம் முழுவதும் பதிப்புரிமை உரை மீண்டும் மீண்டும் இடம்பெறும்.</string>
+    <string name="watermark_template_leica">லீக்கா கிளாசிக்</string>
+    <string name="watermark_template_leica_desc">கேமரா தகவல், நேரம் மற்றும் இடம் கொண்ட வெள்ளைப் பட்டை.</string>
+    <string name="watermark_photo_mount">படச் சட்டங்கள்</string>
+    <string name="watermark_photo_mount_desc">படத்தை வெட்டாமல் முழுவதையும் சட்டத்தில் வைக்கவும்</string>
+    <string name="watermark_use_document">அடையாள ஆவணங்களுக்கு மட்டும்</string>
+    <string name="watermark_use_example">வாடகைப் பதிவுக்கு மட்டும்</string>
+    <string name="watermark_use_signature">கையொப்பம்</string>
+    <string name="watermark_signature_example">© அலெக்ஸ் குமார்</string>
+    <string name="watermark_my_templates">என் வார்ப்புருக்கள்</string>
+    <string name="watermark_start_pick_photo">படங்களைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="watermark_start_selected">தேர்ந்தெடுக்கப்பட்டது</string>
 </resources>

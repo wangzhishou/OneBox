@@ -565,7 +565,7 @@
     <string name="app_bars_shadow">Thanh ứng dụng</string>
     <string name="highlighter_sub">Vẽ đường bút dạ quang làm nét bán trong suốt</string>
     <string name="lasso_sub">Vẽ đường tô kín theo đường dẫn đã chỉ định</string>
-    <string name="free">Miễn phí</string>
+    <string name="free">Tự do</string>
     <string name="double_arrow">Mũi tên đôi</string>
     <string name="arrow">Mũi tên</string>
     <string name="full_filter_sub">Áp dụng chuỗi bộ lọc tùy ý cho một hoặc nhiều ảnh đã cho</string>
@@ -1639,24 +1639,6 @@
     <string name="font_downloaded">Đã tải xuống</string>
     <string name="font_download_failed">Tải phông chữ thất bại, nhấn để thử lại</string>
     <string name="font_filter_all">Tất cả</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Chữ viết tay</string>
-    <string name="font_category_multilingual">Đa ngôn ngữ</string>
-    <string name="font_noto_sans">Source Han Sans</string>
-    <string name="font_noto_serif">Source Han Serif</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu JianTi</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuoTi</string>
-    <string name="font_chenyuluoyan">ChenYu LuoYanTi</string>
-    <string name="font_yozai">YouZai Font</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="wrong_font">Chỉ có thể nhập phông chữ TTF</string>
     <string name="export_fonts">Xuất phông chữ</string>
     <string name="filename_is_not_set">Chưa đặt tên tệp</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Lấy thời tiết địa phương</string>
     <string name="watermark_fetching_action">Đang lấy</string>
     <string name="watermark_location_fetching">Đang lấy thông tin vị trí…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Bắt đầu với một mẫu</string>
+    <string name="watermark_start_subtitle">Chọn một điểm khởi đầu, rồi chọn ảnh của bạn. Sau đó bạn vẫn có thể thêm, xóa hoặc chỉnh sửa các lớp.</string>
+    <string name="watermark_template_blank">Trống</string>
+    <string name="watermark_template_blank_desc">Một canvas trống. Tự thêm văn bản, logo hoặc dấu thời gian của bạn.</string>
+    <string name="watermark_template_repeat">Lặp lại</string>
+    <string name="watermark_template_repeat_desc">Văn bản bản quyền được lặp lại trên toàn bộ bức ảnh.</string>
+    <string name="watermark_template_leica">Leica cổ điển</string>
+    <string name="watermark_template_leica_desc">Một dải thông tin màu trắng với dữ liệu máy ảnh, thời gian và vị trí.</string>
+    <string name="watermark_photo_mount">Khung ảnh</string>
+    <string name="watermark_photo_mount_desc">Đóng khung toàn bộ ảnh mà không cắt</string>
+    <string name="watermark_use_document">Chỉ dùng cho giấy tờ tùy thân</string>
+    <string name="watermark_use_example">Chỉ để đăng ký hợp đồng thuê nhà</string>
+    <string name="watermark_use_signature">Ghi tên tác giả</string>
+    <string name="watermark_signature_example">© Alex Nguyễn</string>
+    <string name="watermark_my_templates">Mẫu của tôi</string>
+    <string name="watermark_start_pick_photo">Chọn ảnh</string>
+    <string name="watermark_start_selected">Đã chọn</string>
 </resources>

@@ -121,7 +121,7 @@ internal fun DownloadableFontCard(
     val downloadedFile = (state as? FontDownloadUiState.Downloaded)?.file
     val selected = downloadedFile != null &&
         (settingsFont as? UiFontFamily.Custom)?.filePath == downloadedFile.path
-    val displayName = font.displayName(context)
+    val displayName = font.displayName()
     val selectFont: () -> Unit = {
         if (downloadedFile != null) {
             onFontSelected(UiFontFamily.Custom(displayName, downloadedFile.path))
@@ -235,7 +235,7 @@ private fun FontPreview(
     }
     SubcomposeAsyncImage(
         model = request,
-        contentDescription = font.displayName(context),
+        contentDescription = font.displayName(),
         contentScale = ContentScale.Crop,
         modifier = Modifier
             .fillMaxWidth()

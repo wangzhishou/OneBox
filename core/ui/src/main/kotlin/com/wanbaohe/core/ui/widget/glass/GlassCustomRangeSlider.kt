@@ -82,7 +82,6 @@ fun GlassCustomRangeSlider(
                 enabled = enabled,
                 style = thumbStyle,
                 glassColor = startThumbGlassColor,
-                glassBorderWidth = glassBorderWidth,
                 thumbSize = thumbSize,
             )
         },
@@ -93,7 +92,6 @@ fun GlassCustomRangeSlider(
                 enabled = enabled,
                 style = thumbStyle,
                 glassColor = endThumbGlassColor,
-                glassBorderWidth = glassBorderWidth,
                 thumbSize = thumbSize,
             )
         },

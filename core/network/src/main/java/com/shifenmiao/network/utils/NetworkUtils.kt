@@ -92,6 +92,7 @@ object NetworkUtils {
     // Data class to hold parsed error information
     data class ErrorResult(
         val message: String,
+        val code: String = "",
         val details: String = "",
         val statusCode: Int = 0,
         val requestInfo: String = "",
@@ -103,9 +104,14 @@ object NetworkUtils {
         onFriendlyErrorTip: (String) -> Unit = {},
         onFail: (String) -> Unit = {}
     ) {
-        val errorResult = parseErrorResponse(response)
+        handleErrorResult(parseErrorResponse(response), onFriendlyErrorTip, onFail)
+    }
 
-        // 记录详细的原始错误日志
+    fun handleErrorResult(
+        errorResult: ErrorResult,
+        onFriendlyErrorTip: (String) -> Unit = {},
+        onFail: (String) -> Unit = {}
+    ) {
         logDetailedError(errorResult)
         onFriendlyErrorTip(getFriendlyErrorMessageFromResult(errorResult))
         onFail(logDetailedError(errorResult))
@@ -143,7 +149,7 @@ object NetworkUtils {
         }
     }
 
-    private fun parseErrorResponse(response: Response<*>): ErrorResult {
+    fun parseErrorResponse(response: Response<*>): ErrorResult {
         val errorBody = response.errorBody()
         val statusCode = response.code()
 
@@ -151,7 +157,7 @@ object NetworkUtils {
             if (errorBody != null) {
                 try {
                     // Try to parse as Strapi error
-                    parseStrapiError(errorBody.string())
+                    parseStrapiError(errorBody.string(), statusCode)
                 } catch (e: Exception) {
                     // Fall back to generic error parsing
                     makeLog { "Failed to parse as Strapi error: ${e.message}" }
@@ -176,7 +182,7 @@ object NetworkUtils {
         }
     }
 
-    private fun parseStrapiError(errorString: String): ErrorResult {
+    private fun parseStrapiError(errorString: String, statusCode: Int): ErrorResult {
         val errorResponse: StrapiErrorResponse =
             AppJson.decodeFromString<StrapiErrorResponse>(errorString)
 
@@ -196,7 +202,9 @@ object NetworkUtils {
 
         return ErrorResult(
             message = errorResponse.error.message,
-            details = detailsMessage
+            code = errorResponse.error.code,
+            details = detailsMessage,
+            statusCode = statusCode,
         )
     }
 

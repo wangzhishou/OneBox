@@ -32,8 +32,28 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/**
+ * 资料/积分更新请求守卫: 绑定发起时的登录代数、目标账号与全局单调序号,
+ * 在写入全局 TokenStorage / LoginState 之前拦住切号、登出或慢响应乱序覆盖。
+ */
+data class ProfileRefreshGuard(
+    val authGeneration: Long,
+    val userId: Int,
+    val seq: Long,
+)
+
+enum class ProfileUpdateResult {
+    /** 同账号且序号最新: 已安全写入 TokenStorage 与 LoginState */
+    APPLIED,
+    /** 同账号但已被更新的响应覆盖: 未回写旧数据到 TokenStorage */
+    IGNORED_STALE_SEQ,
+    /** 账号已切换、已登出或响应归属不匹配: 拒绝写入 TokenStorage */
+    REJECTED_ACCOUNT_CHANGED,
+}
 
 /**
  * 轻量级登录状态持有者，@Singleton 生命周期。
@@ -52,6 +72,11 @@ class LoginStateHolder @Inject constructor(
     private val _registrationState = MutableStateFlow(RegistrationState())
     val registrationState: StateFlow<RegistrationState> = _registrationState.asStateFlow()
     private val registrationInFlight = AtomicBoolean(false)
+
+    private val stateLock = Any()
+    private var authGeneration = 0L
+    private val profileRefreshSeq = AtomicLong(0L)
+    private var lastAppliedRefreshSeq = 0L
 
     /** 已经处理过的微信授权 code（code 一次性，replay 时用于去重） */
     private val handledWechatCodes: MutableSet<String> =
@@ -86,13 +111,44 @@ class LoginStateHolder @Inject constructor(
         }
     }
 
-    fun updateLoginState(login: Login) {
+    /** 为一次静默资料刷新 (/user/me) 签发守卫; 未登录时 userId=0 后续必然被拒绝写入。 */
+    fun nextProfileRefreshGuard(): ProfileRefreshGuard = synchronized(stateLock) {
+        val activeUserId = _loginState.value.takeIf { it.isLogin && it.userId > 0 }?.userId
+            ?: TokenStorage.getLoginInfo()?.user?.id?.takeIf { it > 0 }
+            ?: 0
+        ProfileRefreshGuard(
+            authGeneration = authGeneration,
+            userId = activeUserId,
+            seq = profileRefreshSeq.incrementAndGet(),
+        )
+    }
+
+    /**
+     * 应用非登录回包 (发奖 / 扣分 / /user/me / 支付 / 邀请 / 改昵称 / 绑邮箱等):
+     * 1. 在写入 TokenStorage 之前强校验登录代数、当前在线账号与单调序号, 绝不允许借非登录回包切号或用旧响应覆盖最新余额;
+     * 2. 不触发 analytics "login" 事件, 避免轮询/发奖制造虚假登录统计。
+     */
+    fun applyProfileRefresh(login: Login, guard: ProfileRefreshGuard): ProfileUpdateResult = synchronized(stateLock) {
+        if (guard.userId <= 0 || guard.authGeneration != authGeneration) {
+            return@synchronized ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED
+        }
+        if (login.user.id != guard.userId) {
+            return@synchronized ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED
+        }
+        val currentTokenUserId = TokenStorage.getLoginInfo()?.user?.id ?: 0
+        if (currentTokenUserId != guard.userId) {
+            return@synchronized ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED
+        }
+        if (guard.seq <= lastAppliedRefreshSeq) {
+            return@synchronized ProfileUpdateResult.IGNORED_STALE_SEQ
+        }
+
+        lastAppliedRefreshSeq = guard.seq
         TokenStorage.saveTokenToLocalStorage(login)
         val user = login.user
         _loginState.value = _loginState.value.copy(
             jwt = login.jwt,
             isLogin = true,
-            showLogin = false,
             userId = user.id,
             username = user.username ?: "",
             nickname = user.nickname ?: "",
@@ -106,22 +162,63 @@ class LoginStateHolder @Inject constructor(
             totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
             confirmed = user.confirmed,
         )
-        val isWechat = user.openid?.isNotEmpty() ?: false
-        analyticsManager.logEvent(
-            "login",
-            mapOf("method" to if (isWechat) "wechat" else "account")
-        )
         syncAnalyticsUserProperties(
             vipLevel = user.vipLevel ?: 0,
-            isWechat = isWechat
+            isWechat = user.openid?.isNotEmpty() ?: false,
         )
+        ProfileUpdateResult.APPLIED
+    }
+
+    /** 仅限真实登录/注册成功流程调用: 推进登录代数并重置资料更新序号, 写入新账号登录态。 */
+    fun updateLoginState(login: Login) {
+        synchronized(stateLock) {
+            authGeneration += 1
+            lastAppliedRefreshSeq = 0L
+            TokenStorage.saveTokenToLocalStorage(login)
+            val user = login.user
+            _loginState.value = _loginState.value.copy(
+                jwt = login.jwt,
+                isLogin = true,
+                showLogin = false,
+                userId = user.id,
+                username = user.username ?: "",
+                nickname = user.nickname ?: "",
+                avatar = user.avatar,
+                emailOrMobile = user.email ?: "",
+                points = user.points ?: 0,
+                invitationCode = user.invitationCode ?: "",
+                phone = user.phone ?: "",
+                isWechat = user.openid?.isNotEmpty() ?: false,
+                vipLevel = user.vipLevel ?: 0,
+                totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
+                confirmed = user.confirmed,
+                captchaRequired = false,
+                captchaToken = "",
+                captchaImageBase64 = null,
+                captchaCode = "",
+                isCaptchaLoading = false,
+            )
+            val isWechat = user.openid?.isNotEmpty() ?: false
+            analyticsManager.logEvent(
+                "login",
+                mapOf("method" to if (isWechat) "wechat" else "account")
+            )
+            syncAnalyticsUserProperties(
+                vipLevel = user.vipLevel ?: 0,
+                isWechat = isWechat
+            )
+        }
     }
 
     fun clearLoginState() {
-        TokenStorage.clearLoginInfo()
-        _loginState.value = LoginState()
-        analyticsManager.setUserProperty("vip_level", "0")
-        analyticsManager.setUserProperty("login_method", null)
+        synchronized(stateLock) {
+            authGeneration += 1
+            lastAppliedRefreshSeq = 0L
+            TokenStorage.clearLoginInfo()
+            _loginState.value = LoginState()
+            analyticsManager.setUserProperty("vip_level", "0")
+            analyticsManager.setUserProperty("login_method", null)
+        }
     }
 
     /** 登录/登出/本地恢复时同步 GA 用户属性(国内渠道为 no-op) */

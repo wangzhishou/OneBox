@@ -3,19 +3,20 @@
 #include <array>
 #include <cstdint>
 
+#include "onebox/core/Snapshot.hpp"
 #include "onebox/ecs/Registry.hpp"
 
 namespace onebox::pinball {
 
 inline constexpr float kClassicBallRadius = 11.0F;
-inline constexpr float kClassicEnlargedBallRadius = 18.0F;
+inline constexpr float kClassicEnlargedBallRadius = 17.5F;
 inline constexpr float kDenseBallRadius = 8.0F;
-inline constexpr float kDenseEnlargedBallRadius = 12.2F;
+inline constexpr float kDenseEnlargedBallRadius = 10.2F;
 inline constexpr float kEnlargeDurationSeconds = 12.0F;
-inline constexpr std::size_t kMaxClassicBalls = 32;
-inline constexpr std::size_t kMaxFirstLevelBalls = 48;
-inline constexpr std::size_t kMaxDenseBalls = 56;
-inline constexpr std::size_t kAimDotCount = 9;
+inline constexpr std::size_t kMaxClassicBalls = 48;
+inline constexpr std::size_t kMaxFirstLevelBalls = 72;
+inline constexpr std::size_t kMaxDenseBalls = 72;
+inline constexpr std::size_t kAimDotCount = 15;
 
 inline constexpr float defaultBallRadiusForLevel(std::uint32_t level) {
     return level >= 4U ? kDenseBallRadius : kClassicBallRadius;
@@ -43,15 +44,26 @@ enum class BrickEffect : std::uint32_t {
     Split = 1,
     Enlarge = 2,
     Armor = 3,
+    Bomb = 4,
 };
 
 struct PinballPalette {
-    std::array<float, 4> border{0.5F, 0.55F, 0.58F, 1.0F};
-    std::array<float, 4> normalBrick{0.05F, 0.65F, 0.72F, 0.94F};
-    std::array<float, 4> splitBrick{1.0F, 0.35F, 0.22F, 0.96F};
-    std::array<float, 4> splitBrickContent{1.0F, 1.0F, 1.0F, 1.0F};
-    std::array<float, 4> enlargeBrick{1.0F, 0.85F, 0.15F, 0.96F};
-    std::array<float, 4> ball{0.85F, 0.12F, 0.22F, 1.0F};
+    std::array<float, 4> border{0.66F, 0.68F, 0.74F, 1.0F};
+    std::array<float, 4> borderInk{0.30F, 0.32F, 0.38F, 1.0F};
+    std::array<float, 4> primaryContainer{0.78F, 0.82F, 0.98F, 1.0F};
+    std::array<float, 4> onPrimaryContainer{0.16F, 0.24F, 0.48F, 1.0F};
+    std::array<float, 4> secondaryContainer{0.80F, 0.84F, 0.92F, 1.0F};
+    std::array<float, 4> onSecondaryContainer{0.24F, 0.28F, 0.40F, 1.0F};
+    std::array<float, 4> tertiaryContainer{0.93F, 0.78F, 0.91F, 1.0F};
+    std::array<float, 4> onTertiaryContainer{0.39F, 0.19F, 0.38F, 1.0F};
+    std::array<float, 4> neutralContainer{0.88F, 0.89F, 0.92F, 1.0F};
+    std::array<float, 4> onNeutralContainer{0.28F, 0.30F, 0.35F, 1.0F};
+    std::array<float, 4> errorContainer{0.97F, 0.80F, 0.79F, 1.0F};
+    std::array<float, 4> errorInk{0.73F, 0.10F, 0.10F, 1.0F};
+    std::array<float, 4> onErrorContainer{0.38F, 0.06F, 0.08F, 1.0F};
+    std::array<float, 4> ball{0.16F, 0.24F, 0.48F, 1.0F};
+    std::array<float, 4> enlargedBall{0.58F, 0.20F, 0.42F, 1.0F};
+    std::array<float, 4> paddle{0.24F, 0.28F, 0.40F, 1.0F};
 };
 
 struct PinballState {
@@ -75,6 +87,8 @@ struct PinballState {
     std::uint32_t hapticSequence = 0;
     float hapticStrength = 0.0F;
     PinballPalette palette{};
+    StateSnapshot lastPublishedSnapshot{};
+    bool hasPublishedSnapshot = false;
 };
 
 struct Ball {

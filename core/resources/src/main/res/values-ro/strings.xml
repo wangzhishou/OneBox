@@ -478,7 +478,7 @@
     <string name="overwrite_file_requirements">Pentru a suprascrie fișierele, trebuie să utilizați sursa de imagine \"Explorer\", încercați să alegeți din nou imaginile, am schimbat sursa imaginii cu cea necesară</string>
     <string name="overwrite_files_sub">Fișierul original va fi înlocuit cu unul nou în loc să fie salvat în folderul selectat, această opțiune trebuie ca sursa imaginii să fie \"Explorer\" sau GetContent, când comutați, va fi setată automat</string>
     <string name="empty">Gol</string>
-    <string name="free">Gratuit</string>
+    <string name="free">Liber</string>
     <string name="emoji_as_color_scheme">Emoji ca schemă de culori</string>
     <string name="mask_filter_sub">Aplicați lanțuri de filtre pe anumite zone mascate, fiecare zonă de mască poate determina propriul set de filtre</string>
     <string name="simple_variants">Variante simple</string>
@@ -1150,8 +1150,22 @@
     <string name="watermark_reset_title">Resetează marcajul</string>
     <string name="watermark_preset_privacy">Ascunderea datelor private</string>
     <string name="font_filter_all">Toate</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Manuscrise</string>
-    <string name="font_category_multilingual">Multilingv</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Începe cu un șablon</string>
+    <string name="watermark_start_subtitle">Alege un punct de plecare, apoi fotografiile tale. Poți adăuga, elimina sau edita straturi și ulterior.</string>
+    <string name="watermark_template_blank">Gol</string>
+    <string name="watermark_template_blank_desc">O pânză goală. Adaugă propriul text, logo sau marcaj de timp.</string>
+    <string name="watermark_template_repeat">Mozaic</string>
+    <string name="watermark_template_repeat_desc">Textul privind drepturile de autor repetat pe toată fotografia.</string>
+    <string name="watermark_template_leica">Leica clasic</string>
+    <string name="watermark_template_leica_desc">O bandă albă cu datele aparatului foto, ora și locația.</string>
+    <string name="watermark_photo_mount">Rame foto</string>
+    <string name="watermark_photo_mount_desc">Încadrează întreaga fotografie fără a o decupa</string>
+    <string name="watermark_use_document">Doar pentru documente de identitate</string>
+    <string name="watermark_use_example">Doar pentru înregistrarea chiriei</string>
+    <string name="watermark_use_signature">Semnătură</string>
+    <string name="watermark_signature_example">© Alex Popescu</string>
+    <string name="watermark_my_templates">Șabloanele mele</string>
+    <string name="watermark_start_pick_photo">Alege fotografii</string>
+    <string name="watermark_start_selected">Selectat</string>
 </resources>

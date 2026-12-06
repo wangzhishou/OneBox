@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Цвета и анимация</string>
     <string name="theme_color_system_global_hint">Действует для всех тем. Смена темы не изменит эти настройки.</string>
     <string name="theme_palette_style_label">Стиль цвета</string>
-    <string name="theme_palette_style_hint">Меняет, как вся палитра строится из основного цвета. Экспрессивный — самый яркий вариант.</string>
+    <string name="theme_palette_style_switch_default">Вернуть «%1$s»</string>
+    <string name="theme_palette_style_primary_only_hint">Глобальный стиль палитры — «%1$s»: действует только основной цвет, остальные три подбираются автоматически.</string>
     <string name="theme_contrast_label">Контраст</string>
     <string name="theme_color_spec_2025">Насыщенные цвета</string>
     <string name="theme_color_spec_2025_hint">Делает все цвета более насыщенными и яркими (новая цветовая схема).</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">Редактирование · Сохранение обновит эту тему</string>
     <string name="theme_mode_creating_new">Новая тема · Сохранение создаст новую тему</string>
     <string name="theme_mode_creating_from">На основе \"%s\" · Сохранение создаст новую тему</string>
-    <string name="theme_save_as_new">Сохранить как новую тему</string>
+    <string name="theme_save_as_new">Сохранить как новую</string>
     <string name="theme_reset_to_source">Сбросить</string>
     <string name="theme_preset_copy">Дублировать тему</string>
     <string name="theme_switch_confirm_title">Переключить тему</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">Чат</string>
     <string name="local_models_role_translation">Перевод</string>
     <string name="local_models_role_cutout">Вырезание</string>
+    <string name="ai_service_hub_byok_free_hint">Бесплатно со своим API-ключом</string>
+    <string name="ai_service_hub_local_free_hint">Загруженные локальные модели бесплатны</string>
 </resources>

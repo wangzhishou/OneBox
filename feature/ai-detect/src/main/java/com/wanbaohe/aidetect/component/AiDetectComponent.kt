@@ -30,7 +30,6 @@ import com.shifenmiao.model.ai.event.MainClickEvent
 import com.shifenmiao.model.ai.event.MainClickEventFrom
 import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
-import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -211,13 +210,10 @@ class AiDetectComponent @AssistedInject internal constructor(
      * 积分不足 toast + 弹购买面板, 不发起请求。
      */
     private fun withAiGate(action: () -> Unit) {
-        if (!TokenStorage.isLogin()) {
-            ActionUtils.showLogin(source = AI_DETECT_SOURCE) { withAiGate(action) }
-            return
-        }
-        ActionUtils.checkPointsAndDo(
+        ActionUtils.ensureLoginAndCheckPoints(
+            source = AI_DETECT_SOURCE,
             point = DETECT_POINTS,
-            onFailure = {
+            onPointsFailure = {
                 ActionUtils.showToast(R.string.no_points)
                 AppEventBus.emit(
                     MainClickEvent(

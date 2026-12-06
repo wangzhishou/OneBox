@@ -23,10 +23,18 @@ enum SoundCode : std::uint32_t {
 };
 
 struct SurvivePalette {
-    std::array<float, 4> primary{0.05F, 0.65F, 0.72F, 0.96F};
-    std::array<float, 4> secondary{1.0F, 0.35F, 0.22F, 0.96F};
-    std::array<float, 4> tertiary{1.0F, 0.85F, 0.15F, 0.96F};
-    std::array<float, 4> player{0.73F, 0.10F, 0.10F, 1.0F};
+    std::array<float, 4> primaryContainer{0.78F, 0.82F, 0.98F, 1.0F};
+    std::array<float, 4> onPrimaryContainer{0.16F, 0.24F, 0.48F, 1.0F};
+    std::array<float, 4> secondaryContainer{0.80F, 0.84F, 0.92F, 1.0F};
+    std::array<float, 4> onSecondaryContainer{0.24F, 0.28F, 0.40F, 1.0F};
+    std::array<float, 4> tertiaryContainer{0.93F, 0.78F, 0.91F, 1.0F};
+    std::array<float, 4> onTertiaryContainer{0.39F, 0.19F, 0.38F, 1.0F};
+    std::array<float, 4> neutralContainer{0.88F, 0.89F, 0.92F, 1.0F};
+    std::array<float, 4> onNeutralContainer{0.28F, 0.30F, 0.35F, 1.0F};
+    std::array<float, 4> errorContainer{0.97F, 0.80F, 0.79F, 1.0F};
+    std::array<float, 4> onErrorContainer{0.38F, 0.06F, 0.08F, 1.0F};
+    std::array<float, 4> player{0.73F, 0.12F, 0.14F, 1.0F};
+    std::array<float, 4> shield{0.78F, 0.82F, 0.98F, 1.0F};
 };
 
 struct SurviveState {

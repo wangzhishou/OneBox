@@ -45,8 +45,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.debugInspectorInfo
@@ -112,7 +118,7 @@ private fun ScrollableTabRowWithSubcomposeImpl(
     trailingContent: (@Composable () -> Unit)?,
     scrollState: ScrollState,
 ) {
-    Surface(modifier = modifier, color = containerColor, contentColor = contentColor) {
+    Surface(modifier = modifier.fillMaxWidth(), color = containerColor, contentColor = contentColor) {
         val coroutineScope = rememberCoroutineScope()
         val scrollableTabData =
             remember(scrollState, coroutineScope) {
@@ -120,8 +126,16 @@ private fun ScrollableTabRowWithSubcomposeImpl(
             }
         val reserveShadowRoom = LocalSettingsState.current.drawContainerShadows &&
             LocalSettingsState.current.isGlassAlphaEnabled
+        // 渐隐必须画在视口宽的盒子上。标签行自己的 layout 宽度是全部标签之和，
+        // 遮罩若跟着那一层走，淡出落在屏幕外，视口边缘仍是一刀切。
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clipToBounds()
+                .scrollEdgeFade(scrollState)
+        ) {
         SubcomposeLayout(
-            Modifier.fillMaxWidth()
+            Modifier
                 .wrapContentSize(align = Alignment.CenterStart)
                 .horizontalScroll(scrollState)
                 .selectableGroup()
@@ -236,6 +250,7 @@ private fun ScrollableTabRowWithSubcomposeImpl(
                     selectedTab = selectedTabIndex
                 )
             }
+        }
         }
     }
 }
@@ -401,4 +416,45 @@ fun Modifier.customTabIndicatorOffset(
         .offset(x = indicatorOffset)
         .width(currentTabWidth)
         .zIndex(-1f)
+}
+
+private fun Modifier.scrollEdgeFade(scrollState: ScrollState): Modifier = drawWithContent {
+    // 贴边很快擦干净，避免只切掉最后一个字母、剩下的看着像另一个词。
+    val fadePx = 56.dp.toPx().coerceIn(0f, size.width / 2f)
+    val fadeRight = scrollState.canScrollForward && fadePx > 0f
+    val fadeLeft = scrollState.canScrollBackward && fadePx > 0f
+    if (!fadeRight && !fadeLeft) {
+        drawContent()
+        return@drawWithContent
+    }
+    drawContext.canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+    drawContent()
+    if (fadeRight) {
+        drawRect(
+            brush = Brush.horizontalGradient(
+                *edgeFadeStops,
+                startX = size.width - fadePx,
+                endX = size.width,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+    if (fadeLeft) {
+        drawRect(
+            brush = Brush.horizontalGradient(
+                *edgeFadeStops,
+                startX = fadePx,
+                endX = 0f,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+    drawContext.canvas.restore()
+}
+
+/** 越靠近视口边缘擦得越干净：alpha = (1 - 进度)²。 */
+private val edgeFadeStops: Array<Pair<Float, Color>> = Array(7) { index ->
+    val progress = index / 6f
+    val remaining = 1f - progress
+    progress to Color.Black.copy(alpha = remaining * remaining)
 }

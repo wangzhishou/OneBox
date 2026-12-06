@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -140,7 +141,7 @@ private fun RailNavigationItem(
     val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        TonalCardPaletteDefaults.tonedContent(selectedContainerColor)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }

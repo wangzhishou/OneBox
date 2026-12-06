@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">Relaxing Pinball</string>
-    <string name="pinball_score">Run score</string>
     <string name="pinball_best">Best</string>
     <string name="pinball_lives">Lives</string>
     <string name="pinball_bricks">Bricks</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">Paused</string>
     <string name="pinball_paused_description">Your run is frozen. Resume when you are ready.</string>
     <string name="pinball_select_level">Choose a level</string>
-    <string name="pinball_select_level_description">Selecting a level starts a new run there.</string>
     <string name="pinball_level_option">Level %1$d</string>
     <string name="pinball_game_over">Game over</string>
     <string name="pinball_level_complete">Wall cleared</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">Back</string>
     <string name="pinball_back_to_scene">Review</string>
     <string name="pinball_show_result">Show result</string>
+    <string name="pinball_bomb_description">Bomb bricks · blast surrounding bricks on hit</string>
+    <string name="pinball_clear_progress">Round %1$d/%2$d · Cleared %3$d · Full clears %4$d</string>
+    <string name="pinball_full_clear_reward_hint">Clear all %1$d levels to earn %2$d points</string>
+    <string name="pinball_all_levels_complete">All levels cleared!</string>
+    <string name="pinball_all_levels_reward_description">You cleared all 8 levels and earned %1$d bonus points.</string>
+    <string name="pinball_final_level_complete_description">Final fortress cleared! Start a fresh round from level 1.</string>
+    <string name="pinball_play_again_round">New round</string>
 </resources>

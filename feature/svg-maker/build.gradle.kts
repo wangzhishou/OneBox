@@ -30,8 +30,9 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.svg_maker"
+android.namespace = "com.wanbaohe.svgmaker"
 
 dependencies {
+    implementation(projects.feature.common)
     implementation(libs.onebox.svg)
 }

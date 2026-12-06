@@ -14,6 +14,7 @@ SdfInstance makeInstance(Entity entity, const Registry& registry) {
         render.emissive,
         render.sphericalShading,
         render.color,
+        render.accentColor,
     };
 }
 

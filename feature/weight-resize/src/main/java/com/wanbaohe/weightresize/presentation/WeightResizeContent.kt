@@ -106,7 +106,9 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.ImageUtils.rememberHumanFileSize
 import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
+import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeHelpButton
 import com.wanbaohe.core.ui.widget.controls.selection.ScaleModeSelector
+import com.wanbaohe.core.ui.widget.controls.selection.rememberScaleModeHelpState
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
@@ -593,9 +595,11 @@ private fun WeightModePanel(
             EditorPanelTab(id = "scale", label = scaleLabel),
         )
     }
+    val helpState = rememberScaleModeHelpState()
     EditorPagedPanel(
         tabs = subTabs,
         userScrollEnabled = false,
+        trailingHeaderContent = { ScaleModeHelpButton(state = helpState) },
     ) {
         Column(
             modifier = Modifier
@@ -607,6 +611,8 @@ private fun WeightModePanel(
                 modifier = Modifier.fillMaxWidth(),
                 value = component.imageScaleMode,
                 onValueChange = component::setImageScaleMode,
+                flatInPanel = true,
+                helpState = helpState,
                 title = {},
             )
         }

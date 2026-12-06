@@ -1,0 +1,3 @@
+• Taille du pack d’installation optimisée pour réduire le téléchargement et l’espace requis.
+• Démarrage plus rapide et défilement plus fluide.
+• Thèmes actualisés et expérience visuelle renouvelée.

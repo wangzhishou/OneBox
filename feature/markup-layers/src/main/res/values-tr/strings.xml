@@ -246,4 +246,12 @@
     <string name="studio_effect_mask_add">Yerel Maske</string>
     <string name="studio_effect_mask_active">Maskeli</string>
     <string name="markup_filter_stack_mode">Filtreleri üst üste ekle</string>
+    <string name="markup_templates_title">Şablonlar</string>
+    <string name="markup_templates_subtitle">Hazır düzenler, her katman düzenlenebilir</string>
+    <string name="markup_template_xhs_cover">Xiaohongshu kapağı</string>
+    <string name="markup_template_wechat_header">Yazı başlığı</string>
+    <string name="markup_template_daily_quote">Günün sözü</string>
+    <string name="markup_template_tech_banner">Koyu banner</string>
+    <string name="markup_template_story_poster">Dikey hikâye</string>
+    <string name="markup_template_promo_card">Ürün kartı</string>
 </resources>

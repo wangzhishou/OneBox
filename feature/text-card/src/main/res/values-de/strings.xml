@@ -245,6 +245,7 @@
     <string name="textcard_canvas_follow_stationery">An Briefpapier anpassen</string>
     <string name="textcard_canvas_follow_stationery_desc">Originalgröße des ausgewählten Briefpapiers verwenden</string>
     <string name="textcard_category_all">Alle</string>
+    <string name="textcard_category_papers">Papier</string>
     <string name="textcard_basic_papers">Basis-Papiere</string>
     <string name="textcard_gallery_image">Galeriebild</string>
     <string name="textcard_stationery_download_failed">Briefpapier konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.</string>

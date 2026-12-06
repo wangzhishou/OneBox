@@ -549,7 +549,7 @@
     <string name="app_bars_shadow">Barras de aplicación</string>
     <string name="highlighter_sub">Dibuja trazos de resaltador semitransparentes y nítidos</string>
     <string name="lasso_sub">Dibuja una ruta cerrada y rellena a lo largo de la ruta dada</string>
-    <string name="free">Gratis</string>
+    <string name="free">Libre</string>
     <string name="double_arrow">Flecha doble</string>
     <string name="arrow">Flecha</string>
     <string name="full_filter_sub">Aplica cualquier cadena de filtros a una imagen única o a un conjunto de imágenes</string>
@@ -2024,24 +2024,6 @@
     <string name="font_downloaded">Descargada</string>
     <string name="font_download_failed">No se pudo descargar la fuente. Toca para reintentar</string>
     <string name="font_filter_all">Todo</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Manuscritas</string>
-    <string name="font_category_multilingual">Multilingüe</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">Descarga iniciada</string>
     <string name="color_info_tab">Info</string>
     <string name="color_shading_tab">Sombreado</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Obtener el tiempo local</string>
     <string name="watermark_fetching_action">Obteniendo</string>
     <string name="watermark_location_fetching">Obteniendo información de ubicación…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Empieza con una plantilla</string>
+    <string name="watermark_start_subtitle">Elige un punto de partida y después tus fotos. Luego puedes añadir, quitar o editar capas.</string>
+    <string name="watermark_template_blank">En blanco</string>
+    <string name="watermark_template_blank_desc">Un lienzo vacío. Añade tu propio texto, logo o marca de tiempo.</string>
+    <string name="watermark_template_repeat">En mosaico</string>
+    <string name="watermark_template_repeat_desc">Texto de copyright repetido en toda la foto.</string>
+    <string name="watermark_template_leica">Leica clásica</string>
+    <string name="watermark_template_leica_desc">Una franja blanca con datos de la cámara, hora y ubicación.</string>
+    <string name="watermark_photo_mount">Fotos enmarcadas</string>
+    <string name="watermark_photo_mount_desc">Enmarca la foto completa sin recortarla</string>
+    <string name="watermark_use_document">Solo para documentos de identidad</string>
+    <string name="watermark_use_example">Solo para el registro del alquiler</string>
+    <string name="watermark_use_signature">Firma</string>
+    <string name="watermark_signature_example">© Álex López</string>
+    <string name="watermark_my_templates">Mis plantillas</string>
+    <string name="watermark_start_pick_photo">Elegir fotos</string>
+    <string name="watermark_start_selected">Seleccionado</string>
 </resources>

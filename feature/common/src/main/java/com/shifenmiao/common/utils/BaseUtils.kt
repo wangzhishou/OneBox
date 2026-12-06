@@ -29,8 +29,10 @@ import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.ConsumePointsEvent
 import com.shifenmiao.model.points.RewardPoints
 import com.shifenmiao.model.points.RewardPointsEvent
+import com.shifenmiao.model.user.Login
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.storage.TokenStorage
+import com.wanbaohe.core.model.user.RefreshUserEvent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.t8rin.imagetoolbox.core.utils.getString
 import kotlin.math.roundToInt
@@ -87,12 +89,15 @@ object BaseUtils {
         )
     }
 
-    private fun showRewardToast(rewardPoints: RewardPoints) {
-
+    fun showRewardPointsToast(points: Int) {
+        if (points <= 0) return
         AppToastHost.showToast(
-            AppContext.getContext()
-                .getString(R.string.reward_points, rewardPoints.points)
+            AppContext.getContext().getString(R.string.reward_points, points)
         )
+    }
+
+    private fun showRewardToast(rewardPoints: RewardPoints) {
+        showRewardPointsToast(rewardPoints.points)
     }
 
     fun consumePoints(
@@ -141,13 +146,20 @@ object BaseUtils {
         desc: String = "",
         source: String = "",
         bizId: String = "",
-        showToast: Boolean = true
+        proofHash: String = "",
+        integrityToken: String = "",
+        showToast: Boolean = true,
+        onSuccess: () -> Unit = {},
+        onFailure: (String) -> Unit = {},
+        onFailureWithCode: ((httpCode: Int?, errorCode: String, message: String) -> Unit)? = null,
     ) {
         val rewardPoints = RewardPoints().apply {
             this.points = points
             this.desc = desc
             this.source = source
             this.bizId = bizId
+            this.proofHash = proofHash
+            this.integrityToken = integrityToken
         }
         AppEventBus.emit(
             RewardPointsEvent(
@@ -156,10 +168,29 @@ object BaseUtils {
                     if (showToast) {
                         showRewardToast(rewardPoints)
                     }
+                    onSuccess()
                 },
                 onFailure = {
                     AppToastHost.showFailureToast(it)
-                }
+                    onFailure(it)
+                },
+                onFailureWithCode = { code, errorCode, msg ->
+                    AppToastHost.showFailureToast(msg)
+                    onFailureWithCode?.invoke(code, errorCode, msg) ?: onFailure(msg)
+                },
+            )
+        )
+    }
+
+    fun refreshUserProfile(
+        onSuccess: (Login) -> Unit = {},
+        onFailure: (String) -> Unit = {},
+    ) {
+        if (!TokenStorage.isLogin()) return
+        AppEventBus.emit(
+            RefreshUserEvent(
+                onSuccess = onSuccess,
+                onFailure = onFailure,
             )
         )
     }

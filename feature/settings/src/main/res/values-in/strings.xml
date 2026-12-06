@@ -32,7 +32,8 @@
     <string name="theme_color_system_section">Warna dan Gerakan</string>
     <string name="theme_color_system_global_hint">Berlaku untuk semua tema. Mengganti tema tidak akan mengubah ini.</string>
     <string name="theme_palette_style_label">Gaya warna</string>
-    <string name="theme_palette_style_hint">Mengubah cara seluruh palet terbentuk dari warna utama. Ekspresif paling hidup.</string>
+    <string name="theme_palette_style_switch_default">Gunakan %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Gaya palet global adalah \"%1$s\": hanya warna utama yang berlaku, tiga warna lainnya diturunkan otomatis.</string>
     <string name="theme_contrast_label">Kontras</string>
     <string name="theme_color_spec_2025">Warna cerah</string>
     <string name="theme_color_spec_2025_hint">Membuat semua warna lebih pekat dan cerah (skema warna baru).</string>
@@ -77,7 +78,7 @@
     <string name="theme_mode_editing_user">Mengedit · Menyimpan akan memperbarui tema ini</string>
     <string name="theme_mode_creating_new">Tema Baru · Menyimpan akan membuat tema baru</string>
     <string name="theme_mode_creating_from">Berdasarkan \"%s\" · Menyimpan akan membuat tema baru</string>
-    <string name="theme_save_as_new">Simpan sebagai Tema Baru</string>
+    <string name="theme_save_as_new">Simpan tema baru</string>
     <string name="theme_reset_to_source">Atur Ulang</string>
     <string name="theme_preset_copy">Duplikat Tema</string>
     <string name="theme_switch_confirm_title">Ganti Tema</string>
@@ -498,4 +499,6 @@
     <string name="local_models_role_chat">Obrolan</string>
     <string name="local_models_role_translation">Terjemahan</string>
     <string name="local_models_role_cutout">Potong</string>
+    <string name="ai_service_hub_byok_free_hint">Gratis dengan kunci API sendiri</string>
+    <string name="ai_service_hub_local_free_hint">Model lokal yang diunduh gratis</string>
 </resources>

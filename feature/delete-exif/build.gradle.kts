@@ -30,7 +30,7 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.delete_exif"
+android.namespace = "com.wanbaohe.deleteexif"
 
 dependencies {
     implementation(projects.feature.common)

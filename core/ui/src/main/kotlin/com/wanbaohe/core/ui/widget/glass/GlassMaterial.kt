@@ -90,7 +90,10 @@ private fun chromaticContrastAlpha(
     val frostLum = if (isLight) 1f else 0f
     val under = frostAlpha * frostLum + (1f - frostAlpha) * backdropLum
     if (abs(colorLum - under) < 0.22f) return tintAlpha
-    val inkIsDark = colorLum >= 0.5f
+    // WCAG 暗/亮字分界在相对亮度 ≈ 0.179 (HCT Tone ≈ 50)；之前误用 0.5f (Tone ≈ 76)，
+    // 会把 Spec2025 中等明度容器 (Tone 58–70, lum 0.25–0.45, 上方本是深字) 误判成白字深底，
+    // 强行把 tintAlpha 顶到 0.92 变成扎眼实色块。
+    val inkIsDark = colorLum >= 0.22f
     val floor = if (inkIsDark) 0.68f else 0.24f
     val shown = tintAlpha * colorLum + (1f - tintAlpha) * under
     val readable = if (inkIsDark) shown >= floor else shown <= floor

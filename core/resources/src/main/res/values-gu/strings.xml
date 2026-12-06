@@ -168,8 +168,22 @@
     <string name="watermark_reset_title">વોટરમાર્ક રીસેટ કરો</string>
     <string name="watermark_preset_privacy">ખાનગી માહિતી છુપાવો</string>
     <string name="font_filter_all">All</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">હસ્તલિખિત</string>
-    <string name="font_category_multilingual">બહુભાષી</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">એક ટેમ્પલેટથી શરૂ કરો</string>
+    <string name="watermark_start_subtitle">એક શરૂઆતનો બિંદુ પસંદ કરો, પછી તમારા ફોટા પસંદ કરો. પછીથી પણ તમે સ્તરો ઉમેરી, દૂર કે સંપાદિત કરી શકો છો.</string>
+    <string name="watermark_template_blank">ખાલી</string>
+    <string name="watermark_template_blank_desc">એક ખાલી કેનવાસ. તમારો પોતાનો ટેક્સ્ટ, લોગો કે સમય ચિહ્ન ઉમેરો.</string>
+    <string name="watermark_template_repeat">પુનરાવર્તિત</string>
+    <string name="watermark_template_repeat_desc">કૉપિરાઇટ ટેક્સ્ટ આખા ફોટામાં પુનરાવર્તિત થાય છે.</string>
+    <string name="watermark_template_leica">લાઇકા ક્લાસિક</string>
+    <string name="watermark_template_leica_desc">કેમેરા ડેટા, સમય અને સ્થાન સાથે એક સફેદ પટ્ટી.</string>
+    <string name="watermark_photo_mount">ફોટો ફ્રેમ</string>
+    <string name="watermark_photo_mount_desc">આખો ફોટો કાપ્યા વિના ફ્રેમ કરો</string>
+    <string name="watermark_use_document">ફક્ત ઓળખ દસ્તાવેજો માટે</string>
+    <string name="watermark_use_example">ફક્ત ભાડાની નોંધણી માટે</string>
+    <string name="watermark_use_signature">લેખકનું નામ</string>
+    <string name="watermark_signature_example">© એલેક્સ પટેલ</string>
+    <string name="watermark_my_templates">મારા ટેમ્પલેટ</string>
+    <string name="watermark_start_pick_photo">ફોટા પસંદ કરો</string>
+    <string name="watermark_start_selected">પસંદ કરેલ</string>
 </resources>

@@ -33,8 +33,15 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.interfaces.singleton.AppContext
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.imageprocess.ImageProcessOp
+import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.network.repository.BaiduImageProcessRepository
+import com.shifenmiao.network.utils.NetworkUtils
+import com.wanbaohe.network.GatewayHttpException
 
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
@@ -318,10 +325,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 if (editResult == null) {
                     val failure = result.exceptionOrNull()
                     if (failure is CancellationException) throw failure
-                    AppToastHost.showFailureToast(
-                        failure?.message?.takeIf { it.isNotBlank() }
-                            ?: AppContext.getContext().getString(R.string.id_photo_ai_process_failed)
-                    )
+                    handleAiFailure(failure)
                     return@launch
                 }
                 beautifiedBitmap = editResult.bitmap
@@ -380,10 +384,7 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 if (foreground == null) {
                     val failure = result.exceptionOrNull()
                     if (failure is CancellationException) throw failure
-                    AppToastHost.showFailureToast(
-                        failure?.message?.takeIf { it.isNotBlank() }
-                            ?: AppContext.getContext().getString(R.string.id_photo_ai_process_failed)
-                    )
+                    handleAiFailure(failure)
                     return@launch
                 }
                 segmentForegroundCache[base] = foreground
@@ -397,6 +398,38 @@ class IdPhotoComponent @AssistedInject internal constructor(
                 _isBgProcessing.update { false }
             }
         }
+    }
+
+    private fun handleAiFailure(failure: Throwable?) {
+        val gatewayError = (failure as? GatewayHttpException)?.error
+        if (gatewayError != null) {
+            when {
+                gatewayError.isContactVerificationRequired -> {
+                    AppEventBus.emit(VerifyContactEvent(source = AI_POINTS_SOURCE))
+                }
+                gatewayError.isPointsInsufficient -> {
+                    AppEventBus.emit(
+                        MainClickEvent(
+                            from = MainClickEventFrom.ID_PHOTO,
+                            type = MainShowType.BUY_COFFEE,
+                        )
+                    )
+                }
+            }
+            val displayMessage = if (gatewayError.hasServerMessage) {
+                gatewayError.message
+            } else {
+                "${AppContext.getContext().getString(R.string.id_photo_ai_process_failed)} (${gatewayError.message})"
+            }
+            AppToastHost.showFailureToast(displayMessage)
+            return
+        }
+        val message = when (failure) {
+            is java.io.IOException -> NetworkUtils.getFriendlyErrorMessage(failure)
+            else -> failure?.message?.takeIf { it.isNotBlank() }
+                ?: AppContext.getContext().getString(R.string.id_photo_ai_process_failed)
+        }
+        AppToastHost.showFailureToast(message)
     }
 
     private fun recomposePreview() {

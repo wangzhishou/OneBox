@@ -19,12 +19,11 @@
 
 package com.shifenmiao.imagegeneration.provider.qwen
 
-import com.shifenmiao.model.ModelProvider.AppJson
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
+import com.wanbaohe.network.ParsedHttpError
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.imagegeneration.model.GeneratedImage
 import com.shifenmiao.imagegeneration.model.ImageGenerationRequest
@@ -89,9 +88,22 @@ class QwenImageProvider @Inject constructor(
                 request = body,
             )
         }
+        if (!response.isSuccessful) {
+            throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        }
         val responseBody = response.body()
-            ?: error(response.errorMessage())
-        responseBody.code?.let { error("$it: ${responseBody.message.orEmpty()}") }
+            ?: throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        responseBody.code?.takeIf(String::isNotBlank)?.let { code ->
+            val msg = responseBody.message?.takeIf(String::isNotBlank)
+            throw GatewayHttpException(
+                ParsedHttpError(
+                    statusCode = response.code(),
+                    message = msg ?: code,
+                    code = code,
+                    hasServerMessage = msg != null,
+                )
+            )
+        }
         val images = responseBody.output?.choices.orEmpty()
             .flatMap { it.message?.content.orEmpty() }
             .mapNotNull(QwenContent::image)
@@ -170,24 +182,6 @@ class QwenImageProvider @Inject constructor(
             }
         }.trimEnd('/')
         return "$normalizedBase/${path.trimStart('/')}"
-    }
-
-    /**
-     * 提取错误响应中的可读信息:网关错误体为 {"error": "..."},
-     * 上游 DashScope 错误体为 {"code": "...", "message": "..."},避免 toast 直接展示原始 JSON。
-     */
-    private fun Response<QwenResponse>.errorMessage(): String {
-        val raw = runCatching { errorBody()?.string().orEmpty() }.getOrDefault("")
-        if (raw.isBlank()) return "Image generation failed: HTTP ${code()}"
-        val parsed = runCatching {
-            val obj = AppJson.parseToJsonElement(raw) as? JsonObject ?: return@runCatching null
-            fun str(key: String) = (obj[key] as? JsonPrimitive)?.contentOrNull
-            str("error")
-                ?: str("message")?.let { message ->
-                    str("code")?.let { "$it: $message" } ?: message
-                }
-        }.getOrNull()
-        return parsed ?: raw
     }
 
     companion object {

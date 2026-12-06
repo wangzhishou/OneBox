@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stacking_start_title">Yığın sahnesi seçin</string>
+    <string name="stacking_start_subtitle">Önce istediğiniz efekti, ardından bir dizi fotoğraf seçin</string>
+    <string name="stacking_start_pick_photos">Fotoğraf seç</string>
+    <string name="stacking_mode_remove_passersby">Yayaları kaldır</string>
+    <string name="stacking_mode_remove_passersby_desc">Hareket eden kalabalığı silmek için elde tutma hizalamalı medyan yığın (3+ fotoğraf önerilir)</string>
+    <string name="stacking_mode_denoise">Gürültü azaltma / Uzun pozlama</string>
+    <string name="stacking_mode_denoise_desc">Gece gürültüsünü azaltmak ve suyu yumuşatmak için kareleri ortala</string>
+    <string name="stacking_mode_light_trails">Işık izleri</string>
+    <string name="stacking_mode_light_trails_desc">Yıldız ve trafik ışığı izleri için en parlak pikselleri koru</string>
+    <string name="stacking_mode_darken">Karart</string>
+    <string name="stacking_mode_darken_desc">Tüm karelerdeki en koyu pikselleri koru</string>
+    <string name="stacking_mode_custom">Özel katmanlar</string>
+    <string name="stacking_mode_custom_desc">Her karenin opaklığını, karıştırma modunu ve konumunu elle ayarla</string>
+    <string name="stacking_tab_mode">Mod</string>
+    <string name="stacking_tab_images">Görseller (%1$d)</string>
+    <string name="stacking_auto_align">Elde otomatik hizalama</string>
+    <string name="stacking_auto_align_sub">El titremesini telafi etmek için OpenCV özellik hizalaması</string>
+    <string name="stacking_equal_opacity">Kademeli eşit karıştırma</string>
+    <string name="stacking_apply_blend_all">Karıştırmayı tümüne uygula</string>
+    <string name="stacking_hold_compare">Orijinalle karşılaştırmak için basılı tut</string>
+    <string name="stacking_badge_original">Orijinal</string>
+    <string name="stacking_need_more_images">Yığınlama için en az bir fotoğraf daha ekleyin</string>
+    <string name="stacking_two_frame_hint">2 kare ortalama birleştirilir; temiz yaya kaldırma için 3–5+ fotoğraf ekleyin</string>
+    <string name="stacking_canvas_size">Tuval boyutu</string>
+    <string name="stacking_frame_label">Kare %1$d</string>
+    <string name="stacking_move_left">Sola taşı</string>
+    <string name="stacking_move_right">Sağa taşı</string>
+    <string name="stacking_set_base">Temel kare yap</string>
+</resources>

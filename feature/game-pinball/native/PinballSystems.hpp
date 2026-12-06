@@ -7,15 +7,20 @@ namespace onebox::pinball {
 
 inline constexpr float kWorldWidth = 720.0F;
 inline constexpr float kWorldHeight = 1280.0F;
-inline constexpr float kPlayfieldTopY = 148.0F;
-inline constexpr float kPaddleY = 1068.0F;
+inline constexpr float kPlayfieldTopY = 126.0F;
+inline constexpr float kPaddleY = 1104.0F;
 inline constexpr std::uint32_t kGameCommandLaunch = static_cast<std::uint32_t>(CommonCommand::GameSpecific);
 inline constexpr std::uint32_t kGameCommandTheme = kGameCommandLaunch + 1;
 inline constexpr std::uint32_t kGameCommandSelectLevel = kGameCommandTheme + 1;
 inline constexpr std::uint32_t kMaxSelectableLevel = 8;
 
+struct BrickVisual {
+    std::array<float, 4> color{};
+    std::array<float, 4> accentColor{};
+};
+
 PinballState* state(EngineContext& context);
-std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Brick& brick);
+BrickVisual resolveBrickVisual(const PinballPalette& palette, const Brick& brick, std::uint32_t level);
 SdfShape resolveBrickShape(const Brick& brick);
 Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlargeSeconds = 0.0F);
 void applyPalette(EngineContext& context);

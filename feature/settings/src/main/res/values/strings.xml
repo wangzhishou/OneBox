@@ -35,7 +35,8 @@
     <string name="theme_color_system_section">Colors &amp; Motion</string>
     <string name="theme_color_system_global_hint">Applies to every theme. Switching themes will not change these.</string>
     <string name="theme_palette_style_label">Color style</string>
-    <string name="theme_palette_style_hint">Changes how the whole palette grows out of your main color. \"Expressive\" looks the liveliest.</string>
+    <string name="theme_palette_style_switch_default">Use %1$s</string>
+    <string name="theme_palette_style_primary_only_hint">Global palette style is \"%1$s\": only the primary color applies; the other three are generated automatically.</string>
     <string name="theme_contrast_label">Contrast</string>
     <string name="theme_color_spec_2025">Vivid colors</string>
     <string name="theme_color_spec_2025_hint">Makes every color richer and more saturated (new color scheme).</string>
@@ -97,7 +98,7 @@
     <string name="theme_mode_creating_from">Based on \"%s\" · Saving will create a new theme</string>
 
     <!-- Action buttons -->
-    <string name="theme_save_as_new">Save as New Theme</string>
+    <string name="theme_save_as_new">Save as New</string>
     <string name="theme_reset_to_source">Reset</string>
     <string name="theme_preset_copy">Duplicate Theme</string>
 
@@ -543,4 +544,6 @@
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Translation</string>
     <string name="local_models_role_cutout">Cutout</string>
+    <string name="ai_service_hub_byok_free_hint">Free with your own API key</string>
+    <string name="ai_service_hub_local_free_hint">Downloaded local models are free</string>
 </resources>

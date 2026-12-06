@@ -1274,8 +1274,22 @@
     <string name="watermark_reset_title">بازنشانی واترمارک</string>
     <string name="watermark_preset_privacy">پنهان‌سازی اطلاعات خصوصی</string>
     <string name="font_filter_all">همه</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">دست‌نویس</string>
-    <string name="font_category_multilingual">چندزبانه</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">با یک قالب شروع کنید</string>
+    <string name="watermark_start_subtitle">یک نقطه شروع انتخاب کنید، سپس عکس های خود را برگزینید. بعدها هم می توانید لایه ها را اضافه، حذف یا ویرایش کنید.</string>
+    <string name="watermark_template_blank">خالی</string>
+    <string name="watermark_template_blank_desc">یک بوم خالی. متن، لوگو یا مهر زمانی خود را اضافه کنید.</string>
+    <string name="watermark_template_repeat">کاشی کاری</string>
+    <string name="watermark_template_repeat_desc">متن کپی رایت در سراسر عکس تکرار می شود.</string>
+    <string name="watermark_template_leica">لایکا کلاسیک</string>
+    <string name="watermark_template_leica_desc">نوار سفیدی با اطلاعات دوربین، زمان و مکان.</string>
+    <string name="watermark_photo_mount">قاب عکس</string>
+    <string name="watermark_photo_mount_desc">تمام عکس را بدون برش قاب بگیرید</string>
+    <string name="watermark_use_document">فقط برای مدارک شناسایی</string>
+    <string name="watermark_use_example">فقط برای ثبت اجاره نامه</string>
+    <string name="watermark_use_signature">امضا</string>
+    <string name="watermark_signature_example">© الکس محمدی</string>
+    <string name="watermark_my_templates">قالب های من</string>
+    <string name="watermark_start_pick_photo">انتخاب عکس ها</string>
+    <string name="watermark_start_selected">انتخاب شده</string>
 </resources>

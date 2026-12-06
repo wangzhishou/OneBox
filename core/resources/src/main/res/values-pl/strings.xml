@@ -1929,8 +1929,22 @@
     <string name="watermark_reset_title">Resetuj znak wodny</string>
     <string name="watermark_preset_privacy">Ukrywanie danych prywatnych</string>
     <string name="font_filter_all">Wszystkie</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Odręczne</string>
-    <string name="font_category_multilingual">Wielojęzyczne</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Zacznij od szablonu</string>
+    <string name="watermark_start_subtitle">Wybierz punkt wyjścia, a potem zdjęcia. Później i tak możesz dodawać, usuwać i edytować warstwy.</string>
+    <string name="watermark_template_blank">Pusty</string>
+    <string name="watermark_template_blank_desc">Puste płótno. Dodaj własny tekst, logo lub znacznik czasu.</string>
+    <string name="watermark_template_repeat">Mozaika</string>
+    <string name="watermark_template_repeat_desc">Tekst praw autorskich powtórzony na całym zdjęciu.</string>
+    <string name="watermark_template_leica">Leica klasyczna</string>
+    <string name="watermark_template_leica_desc">Biały pasek z danymi aparatu, godziną i lokalizacją.</string>
+    <string name="watermark_photo_mount">Ramki do zdjęć</string>
+    <string name="watermark_photo_mount_desc">Obramuj całe zdjęcie bez przycinania</string>
+    <string name="watermark_use_document">Tylko do dokumentów tożsamości</string>
+    <string name="watermark_use_example">Tylko do rejestracji najmu</string>
+    <string name="watermark_use_signature">Podpis</string>
+    <string name="watermark_signature_example">© Alex Kowalski</string>
+    <string name="watermark_my_templates">Moje szablony</string>
+    <string name="watermark_start_pick_photo">Wybierz zdjęcia</string>
+    <string name="watermark_start_selected">Zaznaczone</string>
 </resources>

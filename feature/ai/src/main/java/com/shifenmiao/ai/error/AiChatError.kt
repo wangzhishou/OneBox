@@ -37,7 +37,7 @@ import kotlinx.serialization.json.contentOrNull
  * AI 聊天失败的语义分类。
  *
  * 只描述"用户该知道什么 / 该做什么"，不携带任何 provider 细节；
- * 具体文案统一走 [titleRes] / [descriptionRes]，保证 14 种语言的卡片结构一致。
+ * 具体文案统一走 [titleRes] / [descriptionRes]，保证所有已支持语言的卡片结构一致。
  */
 enum class AiChatErrorKind(
     @StringRes val titleRes: Int,
@@ -62,6 +62,10 @@ enum class AiChatErrorKind(
     UNKNOWN(R.string.ai_chat_error_title_unknown, R.string.ai_chat_error_desc_unknown),
     ;
 
+    /** 积分语义固定且所有语言已有本地文案，不展示后台语言或历史响应中的旧文案。 */
+    val usesLocalizedBackendMessage: Boolean
+        get() = this == POINTS
+
     /** 这些类型值得在服务端文案之外再补一句"接下来怎么办"。 */
     val showsHint: Boolean
         get() = this in setOf(
@@ -73,7 +77,7 @@ enum class AiChatErrorKind(
 /**
  * 一条可以直接渲染的聊天错误。
  *
- * [message] 优先保留后台返回的原文（这是用户最需要看到的信息），
+ * [message] 优先保留后台返回的原文；积分等语义固定的错误直接使用本地多语言文案，
  * [hint] 是本地的"下一步"提示；[technicalDetail] 只放在可折叠的详情里。
  */
 data class AiChatError(
@@ -157,8 +161,9 @@ object AiChatErrorFactory {
             ?.take(MAX_BACKEND_MESSAGE)
         val kind = resolveKind(statusCode, code, backendMessage)
         val description = string(kind.descriptionRes)
-        val message = backendMessage ?: description
-        val hint = if (backendMessage != null && kind.showsHint && backendMessage != description) {
+        val useLocalizedMessage = kind.usesLocalizedBackendMessage
+        val message = if (useLocalizedMessage) description else backendMessage ?: description
+        val hint = if (!useLocalizedMessage && backendMessage != null && kind.showsHint && backendMessage != description) {
             description
         } else {
             ""
@@ -169,7 +174,9 @@ object AiChatErrorFactory {
             append('\n').append(method).append(' ').append(url.substringBefore('?'))
             if (!code.isNullOrBlank()) append("\ncode=").append(code)
             val trimmedBody = body.trim()
-            if (trimmedBody.isNotEmpty()) append("\n\n").append(trimmedBody.take(MAX_DETAIL))
+            if (!useLocalizedMessage && trimmedBody.isNotEmpty()) {
+                append("\n\n").append(trimmedBody.take(MAX_DETAIL))
+            }
         }
         return AiChatError(kind, message, hint, statusCode, code, detail)
     }
@@ -218,6 +225,7 @@ object AiChatErrorFactory {
         val kind = resolveKind(status, code, rawMessage)
         val description = string(kind.descriptionRes)
         val display = when {
+            kind.usesLocalizedBackendMessage -> description
             rawMessage.isEmpty() || rawMessage == "Unknown error" -> description
             isTechnicalText(rawMessage) -> description
             else -> rawMessage.take(MAX_BACKEND_MESSAGE)
@@ -229,7 +237,7 @@ object AiChatErrorFactory {
                 if (isNotEmpty()) append("\n")
                 append("code=").append(code)
             }
-            if (rawMessage.isNotEmpty()) {
+            if (!kind.usesLocalizedBackendMessage && rawMessage.isNotEmpty()) {
                 if (isNotEmpty()) append("\n\n")
                 append(rawMessage)
             }
@@ -244,7 +252,7 @@ object AiChatErrorFactory {
             val (status, code) = decoded
             val kind = resolveKind(status, code, text)
             val description = string(kind.descriptionRes)
-            val display = text.ifBlank { description }
+            val display = if (kind.usesLocalizedBackendMessage) description else text.ifBlank { description }
             val hint = if (kind.showsHint && display != description) description else ""
             val detail = buildString {
                 status?.let { append("HTTP ").append(it) }
@@ -347,6 +355,7 @@ object AiChatErrorFactory {
         val kind = resolveKind(status, token, backendMessage ?: text)
         val description = string(kind.descriptionRes)
         val display = when {
+            kind.usesLocalizedBackendMessage -> description
             backendMessage != null &&
                 !isTechnicalText(backendMessage) &&
                 !isGenericHttpMessage(backendMessage, "") ->

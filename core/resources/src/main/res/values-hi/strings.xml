@@ -2024,24 +2024,6 @@
     <string name="font_downloaded">डाउनलोड हो गया</string>
     <string name="font_download_failed">फ़ॉन्ट डाउनलोड विफल, पुनः प्रयास के लिए टैप करें</string>
     <string name="font_filter_all">सभी</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">हस्तलिखित</string>
-    <string name="font_category_multilingual">बहुभाषी</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">डाउनलोड शुरू हुआ</string>
     <string name="color_info_tab">जानकारी</string>
     <string name="color_shading_tab">छाया</string>
@@ -2281,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">स्थानीय मौसम प्राप्त करें</string>
     <string name="watermark_fetching_action">प्राप्त किया जा रहा है</string>
     <string name="watermark_location_fetching">स्थान जानकारी प्राप्त की जा रही है…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">एक टेम्पलेट से शुरू करें</string>
+    <string name="watermark_start_subtitle">एक शुरुआती बिंदु चुनें, फिर अपनी तस्वीरें चुनें. आप बाद में भी लेयर जोड़, हटा या संपादित कर सकते हैं.</string>
+    <string name="watermark_template_blank">खाली</string>
+    <string name="watermark_template_blank_desc">एक खाली कैनवास. अपना खुद का टेक्स्ट, लोगो या टाइमस्टैम्प जोड़ें.</string>
+    <string name="watermark_template_repeat">दोहराया हुआ</string>
+    <string name="watermark_template_repeat_desc">कॉपीराइट टेक्स्ट पूरी तस्वीर में दोहराया जाता है.</string>
+    <string name="watermark_template_leica">लीका क्लासिक</string>
+    <string name="watermark_template_leica_desc">कैमरा डेटा, समय और स्थान के साथ एक सफ़ेद पट्टी.</string>
+    <string name="watermark_photo_mount">फ़ोटो फ़्रेम</string>
+    <string name="watermark_photo_mount_desc">पूरी तस्वीर को बिना काटे फ्रेम करें</string>
+    <string name="watermark_use_document">केवल पहचान दस्तावेज़ों के लिए</string>
+    <string name="watermark_use_example">केवल किराया पंजीकरण के लिए</string>
+    <string name="watermark_use_signature">लेखक का नाम</string>
+    <string name="watermark_signature_example">© अलेक्स शर्मा</string>
+    <string name="watermark_my_templates">मेरे टेम्पलेट</string>
+    <string name="watermark_start_pick_photo">तस्वीरें चुनें</string>
+    <string name="watermark_start_selected">चयनित</string>
 </resources>

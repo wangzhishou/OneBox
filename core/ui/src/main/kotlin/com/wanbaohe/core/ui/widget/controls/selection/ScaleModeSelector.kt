@@ -59,7 +59,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,6 +94,32 @@ import com.t8rin.imagetoolbox.core.utils.getString
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 
+/** 缩放模式帮助弹窗的显隐状态，便于把帮助按钮放到面板标题栏右侧。 */
+class ScaleModeHelpState internal constructor() {
+    var visible by mutableStateOf(false)
+        internal set
+
+    internal fun updateVisible(value: Boolean) {
+        visible = value
+    }
+
+    internal fun setVisibleTrue() {
+        visible = true
+    }
+}
+
+@Composable
+fun rememberScaleModeHelpState(): ScaleModeHelpState = remember { ScaleModeHelpState() }
+
+/** 放在 EditorPagedPanel.trailingHeaderContent 里的帮助按钮。 */
+@Composable
+fun ScaleModeHelpButton(
+    state: ScaleModeHelpState,
+    modifier: Modifier = Modifier,
+) {
+    SupportingButton(onClick = state::setVisibleTrue, modifier = modifier)
+}
+
 @Composable
 fun ScaleModeSelector(
     value: ImageScaleMode,
@@ -103,6 +128,9 @@ fun ScaleModeSelector(
     backgroundColor: Color = Color.Unspecified,
     shape: Shape = ShapeDefaults.extraLarge,
     enableItemsCardBackground: Boolean = true,
+    /** 折叠面板内平铺：去掉外层和选项卡片背景，帮助按钮交给面板标题栏。 */
+    flatInPanel: Boolean = false,
+    helpState: ScaleModeHelpState? = null,
     titlePadding: PaddingValues = PaddingValues(top = 8.dp),
     titleArrangement: Arrangement.Horizontal = Arrangement.Center,
     entries: List<ImageScaleMode> = ImageScaleMode.defaultEntries(),
@@ -137,7 +165,8 @@ fun ScaleModeSelector(
     }
 ) {
     val isColorSpaceSelectionVisible = enableItemsCardBackground && value !is ImageScaleMode.Base
-    var showInfoSheet by rememberSaveable { mutableStateOf(false) }
+    val fallbackHelpState = rememberScaleModeHelpState()
+    val effectiveHelpState = helpState ?: fallbackHelpState
     val settingsState = LocalSettingsState.current
 
     LaunchedEffect(settingsState) {
@@ -147,34 +176,35 @@ fun ScaleModeSelector(
     }
 
     Column(
-        modifier = modifier
-            .container(
-                shape = shape,
-                color = backgroundColor
-            ),
+        modifier = modifier.then(
+            if (!flatInPanel) {
+                Modifier.container(
+                    shape = shape,
+                    color = backgroundColor
+                )
+            } else Modifier
+        ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(titlePadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = titleArrangement
-        ) {
-            title()
-            Spacer(modifier = Modifier.width(8.dp))
-            SupportingButton(
-                onClick = {
-                    showInfoSheet = true
-                }
-            )
+        if (!flatInPanel) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(titlePadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = titleArrangement
+            ) {
+                title()
+                Spacer(modifier = Modifier.width(8.dp))
+                SupportingButton(onClick = effectiveHelpState::setVisibleTrue)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
-        Spacer(modifier = Modifier.height(8.dp))
 
         val chipsModifier = Modifier
             .fillMaxWidth()
             .then(
-                if (enableItemsCardBackground) {
+                if (enableItemsCardBackground && !flatInPanel) {
                     Modifier
                         .padding(horizontal = 8.dp)
                         .container(
@@ -199,7 +229,7 @@ fun ScaleModeSelector(
             horizontalItemSpacing = 8.dp,
             rows = StaggeredGridCells.Adaptive(30.dp),
             modifier = Modifier
-                .heightIn(max = if (enableItemsCardBackground) 160.dp else 140.dp)
+                .heightIn(max = if (enableItemsCardBackground && !flatInPanel) 160.dp else 140.dp)
                 .then(chipsModifier)
                 .fadingEdges(
                     scrollableState = state,
@@ -255,8 +285,9 @@ fun ScaleModeSelector(
                 itemContentText = {
                     it.title
                 },
-                containerColor = MaterialTheme.colorScheme.surface,
-                shape = ShapeDefaults.bottom,
+                containerColor = if (flatInPanel) Color.Transparent else MaterialTheme.colorScheme.surface,
+                shape = if (flatInPanel) ShapeDefaults.default else ShapeDefaults.bottom,
+                behaveAsContainer = !flatInPanel,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp)
@@ -265,7 +296,7 @@ fun ScaleModeSelector(
             )
         }
 
-        AnimatedVisibility(isColorSpaceSelectionVisible || enableItemsCardBackground) {
+        AnimatedVisibility(!flatInPanel && (isColorSpaceSelectionVisible || enableItemsCardBackground)) {
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -323,10 +354,8 @@ fun ScaleModeSelector(
                 }
             }
         },
-        visible = showInfoSheet,
-        onDismiss = {
-            showInfoSheet = it
-        },
+        visible = effectiveHelpState.visible,
+        onDismiss = effectiveHelpState::updateVisible,
         title = stringResource(R.string.scale_mode),
     )
 }

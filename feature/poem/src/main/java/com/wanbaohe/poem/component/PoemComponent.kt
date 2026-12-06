@@ -320,16 +320,13 @@ class PoemComponent @AssistedInject internal constructor(
      * 不足弹打赏浮动层(与 OCR 等模块一致)。
      */
     private fun withAiGate(source: String, poem: Poem, action: () -> Unit) {
-        if (!TokenStorage.isLogin()) {
-            ActionUtils.showLogin(source = source) { withAiGate(source, poem, action) }
-            return
-        }
         val estimatedPoints = BaseUtils.tokenToPoints(
             StringUtils.calculateTokens(poem.content.joinToString(""))
         ) * POINTS_ESTIMATE_MARGIN
-        ActionUtils.checkPointsAndDo(
+        ActionUtils.ensureLoginAndCheckPoints(
+            source = source,
             point = estimatedPoints,
-            onFailure = {
+            onPointsFailure = {
                 AppEventBus.emit(
                     MainClickEvent(
                         from = MainClickEventFrom.POEM,

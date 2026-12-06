@@ -2023,24 +2023,6 @@
     <string name="font_downloaded">İndirildi</string>
     <string name="font_download_failed">Yazı tipi indirilemedi, tekrar denemek için dokunun</string>
     <string name="font_filter_all">Tümü</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">El yazısı</string>
-    <string name="font_category_multilingual">Çok dilli</string>
-    <string name="font_noto_sans">Noto Sans SC</string>
-    <string name="font_noto_serif">Noto Serif SC</string>
-    <string name="font_lxgw">LXGW WenKai</string>
-    <string name="font_honglei_xingshu">HongLei XingShu</string>
-    <string name="font_jiangxi_zhuokai">JiangXi ZhuoKai</string>
-    <string name="font_hanchan_shouzhuo">HanChan ShouZhuo</string>
-    <string name="font_chenyuluoyan">ChenYuluoyan Thin</string>
-    <string name="font_yozai">Yozai</string>
-    <string name="font_caveat">Caveat</string>
-    <string name="font_tajawal">Tajawal</string>
-    <string name="font_mukta">Mukta</string>
-    <string name="font_sarabun">Sarabun</string>
-    <string name="font_noto_sans_jp">Noto Sans JP</string>
-    <string name="font_noto_sans_kr">Noto Sans KR</string>
     <string name="download_started">İndirme başlatıldı</string>
     <string name="color_info_tab">Bilgi</string>
     <string name="color_shading_tab">Gölge</string>
@@ -2280,4 +2262,22 @@
     <string name="watermark_fetch_weather_title">Yerel hava durumunu al</string>
     <string name="watermark_fetching_action">Alınıyor</string>
     <string name="watermark_location_fetching">Konum bilgisi alınıyor…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Bir şablonla başlayın</string>
+    <string name="watermark_start_subtitle">Bir başlangıç seçin, ardından fotoğraflarınızı seçin. Katmanları daha sonra ekleyebilir, silebilir veya düzenleyebilirsiniz.</string>
+    <string name="watermark_template_blank">Boş</string>
+    <string name="watermark_template_blank_desc">Boş bir tuval. Kendi metninizi, logonuzu veya zaman damganızı ekleyin.</string>
+    <string name="watermark_template_repeat">Yinelenen</string>
+    <string name="watermark_template_repeat_desc">Telif hakkı metni fotoğrafın tamamına tekrarlanır.</string>
+    <string name="watermark_template_leica">Klasik Leica</string>
+    <string name="watermark_template_leica_desc">Kamera verileri, saat ve konum içeren beyaz bir bilgi şeridi.</string>
+    <string name="watermark_photo_mount">Fotoğraf çerçeveleri</string>
+    <string name="watermark_photo_mount_desc">Fotoğrafı kırpmadan tamamını çerçeveleyin</string>
+    <string name="watermark_use_document">Sadece kimlik belgeleri için</string>
+    <string name="watermark_use_example">Yalnızca kira kaydı için</string>
+    <string name="watermark_use_signature">İmza</string>
+    <string name="watermark_signature_example">© Alex Yılmaz</string>
+    <string name="watermark_my_templates">Şablonlarım</string>
+    <string name="watermark_start_pick_photo">Fotoğraf seç</string>
+    <string name="watermark_start_selected">Seçili</string>
 </resources>

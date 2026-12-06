@@ -22,4 +22,8 @@ plugins {
     alias(libs.plugins.image.toolbox.compose)
 }
 
-android.namespace = "com.t8rin.imagetoolbox.feature.wallpapers_export"
+android.namespace = "com.wanbaohe.wallpapersexport"
+
+dependencies {
+    implementation(projects.feature.common)
+}

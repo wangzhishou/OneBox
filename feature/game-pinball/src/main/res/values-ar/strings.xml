@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pinball_title">كرة الاسترخاء</string>
-    <string name="pinball_score">نقاط الجولة</string>
     <string name="pinball_best">الأفضل</string>
     <string name="pinball_lives">المحاولات</string>
     <string name="pinball_bricks">المكعبات</string>
@@ -27,7 +26,6 @@
     <string name="pinball_paused">متوقف مؤقتاً</string>
     <string name="pinball_paused_description">تم تجميد تقدمك. تابع عندما تكون مستعداً.</string>
     <string name="pinball_select_level">اختر المستوى</string>
-    <string name="pinball_select_level_description">اختيار مستوى يبدأ جولة جديدة منه.</string>
     <string name="pinball_level_option">المستوى %1$d</string>
     <string name="pinball_game_over">انتهت اللعبة</string>
     <string name="pinball_level_complete">تم مسح الجدار</string>
@@ -37,4 +35,11 @@
     <string name="pinball_back">رجوع</string>
     <string name="pinball_back_to_scene">معاينة</string>
     <string name="pinball_show_result">عرض النتيجة</string>
+    <string name="pinball_bomb_description">قوالب القنابل · تفجر القوالب المحيطة عند الإصابة</string>
+    <string name="pinball_clear_progress">الجولة %1$d/%2$d · المُنجز %3$d · إكمال كامل %4$d</string>
+    <string name="pinball_full_clear_reward_hint">أكمل جميع المستويات %1$d لربح %2$d نقطة</string>
+    <string name="pinball_all_levels_complete">تم إكمال جميع المستويات!</string>
+    <string name="pinball_all_levels_reward_description">أكملت جميع المستويات الثمانية وحصلت على %1$d نقطة مكافأة.</string>
+    <string name="pinball_final_level_complete_description">تم مسح القلعة الأخيرة! ابدأ جولة جديدة من المستوى 1.</string>
+    <string name="pinball_play_again_round">جولة جديدة</string>
 </resources>

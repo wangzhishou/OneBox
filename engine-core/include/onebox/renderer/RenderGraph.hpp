@@ -17,6 +17,7 @@ struct SdfInstance {
     float emissive = 0.0F;
     float sphericalShading = 0.0F;
     std::array<float, 4> color{};
+    std::array<float, 4> accentColor{};
 };
 
 class RenderBackend {

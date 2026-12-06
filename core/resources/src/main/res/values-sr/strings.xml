@@ -357,7 +357,7 @@
     <string name="overwrite_files">Оверврите Филес</string>
     <string name="overwrite_files_sub">Оригинална датотека ће бити замењена новом уместо чувања у изабраном фолдеру, ова опција треба да извор слике буде \"Екплорер\" или ГетЦонтент, када ово пребаците, аутоматски ће бити подешена</string>
     <string name="search_option">Претрага</string>
-    <string name="free">бесплатно</string>
+    <string name="free">Слободно</string>
     <string name="create_issue">Цреате Иссуе</string>
     <string name="presets_sub" formatted="false">Ако сте изабрали унапред подешено 125, слика ће бити сачувана као 125% величине оригиналне слике са 100% квалитетом. Ако изаберете унапред подешено 50, слика ће бити сачувана са 50% величине и 50% квалитета.</string>
     <string name="presets_sub_bytes">Пресет овде одређује %% излазне датотеке, тј. ако изаберете унапред подешено 50 на слици од 5мб онда ћете након чувања добити слику од 2,5мб</string>
@@ -949,8 +949,22 @@
     <string name="watermark_reset_title">Resetuj vodeni žig</string>
     <string name="watermark_preset_privacy">Сакривање приватних података</string>
     <string name="font_filter_all">Све</string>
-    <string name="font_category_lxgw">LXGW</string>
-    <string name="font_category_noto">Noto</string>
-    <string name="font_category_handwriting">Рукописни</string>
-    <string name="font_category_multilingual">Вишејезични</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Почни са шаблоном</string>
+    <string name="watermark_start_subtitle">Изабери полазну тачку, па своје фотографије. Слојеве можеш додавати, уклањати и уређивати и касније.</string>
+    <string name="watermark_template_blank">Празно</string>
+    <string name="watermark_template_blank_desc">Празно платно. Додај сопствени текст, лого или временски жиг.</string>
+    <string name="watermark_template_repeat">Плочице</string>
+    <string name="watermark_template_repeat_desc">Текст о ауторским правима се понавља преко целе фотографије.</string>
+    <string name="watermark_template_leica">Leica класик</string>
+    <string name="watermark_template_leica_desc">Бела трака са подацима о камери, времену и локацији.</string>
+    <string name="watermark_photo_mount">Оквири за фотографије</string>
+    <string name="watermark_photo_mount_desc">Уоквири целу фотографију без сечења</string>
+    <string name="watermark_use_document">Само за документа за идентификација</string>
+    <string name="watermark_use_example">Само за регистрацију закупа</string>
+    <string name="watermark_use_signature">Потпис</string>
+    <string name="watermark_signature_example">© Алекс Петровић</string>
+    <string name="watermark_my_templates">Моји шаблони</string>
+    <string name="watermark_start_pick_photo">Изабери фотографије</string>
+    <string name="watermark_start_selected">Изабрано</string>
 </resources>

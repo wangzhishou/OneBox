@@ -774,7 +774,7 @@
     <string name="ai_bottom_sheet_title">Select Model</string>
     <string name="ai_tencent">Tencent Hunyuan</string>
     <string name="ai_tencent_description">Tencent Hunyuan is a powerful LLM with strong Chinese writing, complex logical reasoning, and reliable task execution capabilities.</string>
-    <string name="need_coffee">Not enough points. Get more points to continue.</string>
+    <string name="need_coffee">Not Enough Points</string>
     <string name="need_coffee_description">Most features in OneBox are free. Points are mainly used for premium AI compute and server costs. Invite friends to earn free points, or switch to a free model.</string>
     <string name="free_coffee">Get Free Points</string>
     <string name="current_points">Current points: %s</string>
@@ -1400,7 +1400,7 @@
 
     <!-- Theme Presets -->
     <string name="theme_preset_section">Choose a Theme</string>
-    <string name="theme_preset_create">New Theme</string>
+    <string name="theme_preset_create">New</string>
     <string name="theme_preset_create_title">New Theme</string>
     <string name="theme_preset_name_hint">Theme name</string>
     <string name="theme_preset_save">Save</string>
@@ -1416,18 +1416,11 @@
     <!-- Built-in theme preset display names (mapped by AppThemePreset built-in ids) -->
     <string name="theme_preset_name_dynamic">Dynamic</string>
     <string name="theme_preset_name_logo">Brand</string>
+    <string name="theme_preset_name_sharp_violet">Sharp Violet</string>
     <string name="theme_preset_name_sakura_pink">Sakura Pink</string>
-    <string name="theme_preset_name_mint_fresh">Mint Soda</string>
-    <string name="theme_preset_name_starry_blue">Misty Blue</string>
+    <string name="theme_preset_name_cloud_line">Cloud Line</string>
     <string name="theme_preset_name_pure_gray">Simple Gray</string>
-    <string name="theme_preset_name_pure_glass_gray">Smoke Gray</string>
-    <string name="theme_preset_name_lavender_dream">Lavender</string>
-    <string name="theme_preset_name_sunset_warm">Caramel Latte</string>
-    <string name="theme_preset_name_ocean_deep">Deep Ocean</string>
-    <string name="theme_preset_name_starfield">Star Field</string>
-    <string name="theme_preset_name_daybreak">Dawn</string>
-    <string name="theme_preset_name_mono_aurora">Mono Flow</string>
-    <string name="theme_preset_name_mono_plain">Mono Plain</string>
+    <string name="theme_preset_name_pleiades">Pleiades</string>
     <string name="theme_preset_copy_suffix"> Copy</string>
     <string name="theme_settings_title">Theme Settings</string>
     <string name="theme_settings_description">Customize colors, glass effects, and backgrounds.</string>
@@ -1667,10 +1660,10 @@
     <string name="ad_watch_description">Watch rewarded ads to earn points.</string>
     <string name="ad_watch_earn_entry">Watch ads to earn points</string>
     <string name="ad_watch_earn_subtitle">Watch a short ad, get free points every day</string>
-    <string name="byok_entry_title">Use your own API key</string>
-    <string name="byok_entry_subtitle">Connects to your own account — no points spent, works without sign-in</string>
+    <string name="byok_entry_title">API Key &amp; Local AI</string>
+    <string name="byok_entry_subtitle">Free with your own key or local models, no sign-in</string>
     <string name="byok_login_hint_title">Don\'t want to sign up?</string>
-    <string name="byok_login_hint_subtitle">Use your own API key for free AI chat</string>
+    <string name="byok_login_hint_subtitle">Free with your own API key or local models</string>
     <string name="donate_earn_points">Donate to earn points</string>
 
     <string name="survive_30s_screen_title">Survive 30 Seconds</string>
@@ -2486,4 +2479,33 @@
     <string name="draw_import_keep_strokes">Keep strokes</string>
     <string name="draw_import_clear_strokes">Clear strokes</string>
     <string name="draw_clear_confirm_message">Clear all strokes on the canvas? You can still undo this action.</string>
+    <string name="points_free_section_title">Free ways</string>
+    <string name="points_free_badge">Free</string>
+    <string name="points_paid_badge">Instant · VIP</string>
+    <string name="play_game_earn_subtitle">Survive 30s to win bonus points</string>
+    <string name="profile_stats_points_earn_hint">Earn points</string>
+    <string name="points_reward_game_tag">+%d pts</string>
+    <string name="points_reward_ad_tag">+%d / ad</string>
+    <string name="points_reward_byok_tag">0 pts cost</string>
+    <string name="points_tier_recommended">Recommended</string>
+    <string name="foss_donate_external_badge">External browser</string>
+    <string name="foss_donate_member_id_hint">Please include your Member ID in the donation note so we can credit your points.</string>
+    <string name="foss_donate_member_id_label">Member ID: %s</string>
+    <string name="foss_donate_login_to_view_id">Sign in to view Member ID</string>
+    <string name="foss_donate_open_browser">Donate in Browser</string>
+    <string name="foss_donate_id_copied_toast">Member ID copied — paste it into the donation note</string>
+    <string name="invite_earn_entry">Invite friends</string>
+    <string name="invite_earn_subtitle">Share or enter an invite code for bonus points</string>
+    <string name="points_reward_invite_tag">Bonus pts</string>
+    <string name="media_picker_partial_access_hint">Limited access to selected photos</string>
+    <string name="media_picker_manage_access">Select more</string>
+    <string name="pinball_earn_subtitle">Clear all 8 levels to win bonus points</string>
+    <string name="boardgame_earn_subtitle">Beat the AI engine in a standard game to earn points</string>
+    <string name="points_reward_boardgame_tag">+%d pts</string>
+    <string name="captcha_code_label">Image code</string>
+    <string name="captcha_code_required">Enter the 6-digit image code</string>
+    <string name="captcha_code_invalid">Incorrect, expired, or already used. Enter the code from the new image.</string>
+    <string name="captcha_refresh">Refresh image code</string>
+    <string name="captcha_image">Image captcha</string>
+    <string name="captcha_load_failed">Unable to load the image code. Please try again.</string>
 </resources>

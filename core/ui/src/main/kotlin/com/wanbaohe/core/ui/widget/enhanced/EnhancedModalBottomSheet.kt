@@ -110,6 +110,7 @@ fun EnhancedModalBottomSheet(
     nestedScrollEnabled: Boolean = false,
     cancelable: Boolean = true,
     dragToDismissEnabled: Boolean = true,
+    dismissOnBackPress: Boolean = cancelable,
     enableBackHandler: Boolean = true,
     enableGlass: Boolean = true,
     sheetContent: @Composable ColumnScope.() -> Unit,
@@ -120,6 +121,7 @@ fun EnhancedModalBottomSheet(
         enableGlass = enableGlass,
         cancelable = cancelable,
         dragToDismissEnabled = dragToDismissEnabled,
+        dismissOnBackPress = dismissOnBackPress,
         nestedScrollEnabled = nestedScrollEnabled,
         dragHandle = {},
         visible = visible,
@@ -344,6 +346,7 @@ private fun EnhancedModalSheetImpl(
     sheetModifier: Modifier = Modifier,
     cancelable: Boolean = true,
     dragToDismissEnabled: Boolean = true,
+    dismissOnBackPress: Boolean = cancelable,
     skipHalfExpanded: Boolean = true,
     shape: Shape = ShapeDefaults.extremeLarge.only(CornerSides.Top),
     elevation: Dp = 0.dp,
@@ -485,7 +488,7 @@ private fun EnhancedModalSheetImpl(
             content = {
                 PredictiveBackObserver(
                     onProgress = { progress ->
-                        if (cancelable) predictiveBackProgress = progress
+                        if (dismissOnBackPress) predictiveBackProgress = progress
                     },
                     // onClean's only job now is to translate a completed back-gesture into
                     // onVisibleChange(false). The 400ms delay + resetPredictiveBack() were
@@ -494,7 +497,7 @@ private fun EnhancedModalSheetImpl(
                     // (re-arming the 400ms wait), and if the user re-opened within 400ms the
                     // reset was skipped, leaving the sheet at 0.8× scale.
                     onClean = { isCompleted ->
-                        if (isCompleted && cancelable) {
+                        if (isCompleted && dismissOnBackPress) {
                             onVisibleChange(false)
                         } else resetPredictiveBack()
                     },

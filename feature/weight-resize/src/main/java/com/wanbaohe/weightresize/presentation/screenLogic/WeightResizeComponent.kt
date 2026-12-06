@@ -94,8 +94,9 @@ class WeightResizeComponent @AssistedInject internal constructor(
     private val _imageSize: MutableState<Long> = mutableLongStateOf(0L)
     val imageSize by _imageSize
 
-    private val _canSave = mutableStateOf(false)
-    val canSave by _canSave
+    // 直接从当前位图与压缩目标派生，避免图片加载或切换模式后状态滞留。
+    val canSave: Boolean
+        get() = bitmap != null && if (handMode) maxBytes > 0L else presetSelected > 0
 
     private val _presetSelected: MutableState<Int> = mutableIntStateOf(-1)
     val presetSelected by _presetSelected
@@ -195,7 +196,6 @@ class WeightResizeComponent @AssistedInject internal constructor(
                 _bitmap.value = null
                 _previewBitmap.value = null
                 _imageSize.value = 0L
-                _canSave.value = false
                 registerChangesCleared()
             }
         }
@@ -233,23 +233,7 @@ class WeightResizeComponent @AssistedInject internal constructor(
                     imageGetter.getImage(uri.toString())
                 }.getOrNull()?.image?.let { bitmap ->
                     runSuspendCatching {
-                        if (handMode) {
-                            imageScaler.scaleByMaxBytes(
-                                image = bitmap,
-                                maxBytes = maxBytes,
-                                imageFormat = imageFormat,
-                                imageScaleMode = imageScaleMode
-                            )
-                        } else {
-                            imageScaler.scaleByMaxBytes(
-                                image = bitmap,
-                                maxBytes = (fileController.getSize(uri.toString()) ?: 0)
-                                    .times(presetSelected / 100f)
-                                    .toLong(),
-                                imageFormat = imageFormat,
-                                imageScaleMode = imageScaleMode
-                            )
-                        }
+                        scaleBitmapForUri(uri = uri.toString(), bitmap = bitmap)
                     }.getOrNull()?.let { (data, imageInfo) ->
 
                         results.add(
@@ -292,27 +276,51 @@ class WeightResizeComponent @AssistedInject internal constructor(
         }.onFailure(onFailure)
     }
 
-    private fun updateCanSave() {
-        _canSave.value =
-            _bitmap.value != null && (_maxBytes.value != 0L && _handMode.value || !_handMode.value && _presetSelected.value != -1)
-
-        registerChanges()
-    }
-
     fun updateMaxBytes(newBytes: String) {
-        val b = newBytes.toLongOrNull() ?: 0
-        _maxBytes.value = b * 1024
-        updateCanSave()
+        val targetBytes = (newBytes.toLongOrNull() ?: 0L).coerceAtLeast(0L) * 1024
+        if (targetBytes > 0L) {
+            if (_handMode.value && _maxBytes.value == targetBytes && _presetSelected.value == -1) {
+                return
+            }
+            _handMode.value = true
+            _maxBytes.value = targetBytes
+            _presetSelected.value = -1
+            registerChanges()
+        } else if (_handMode.value && _maxBytes.value != 0L) {
+            _maxBytes.value = 0L
+            registerChanges()
+        }
     }
 
     fun selectPreset(preset: Preset) {
-        preset.value()?.let { _presetSelected.value = it }
-        updateCanSave()
+        preset.value()?.takeIf { it > 0 }?.let { value ->
+            if (!_handMode.value && _presetSelected.value == value && _maxBytes.value == 0L) {
+                return
+            }
+            _handMode.value = false
+            _presetSelected.value = value
+            _maxBytes.value = 0L
+            registerChanges()
+        }
     }
 
-    fun updateHandMode() {
-        _handMode.value = !_handMode.value
-        updateCanSave()
+    private suspend fun scaleBitmapForUri(
+        uri: String,
+        bitmap: Bitmap
+    ): Pair<ByteArray, ImageInfo>? {
+        val targetMaxBytes = if (handMode) {
+            maxBytes
+        } else {
+            (fileController.getSize(uri) ?: 0L)
+                .times(presetSelected / 100f)
+                .toLong()
+        }
+        return imageScaler.scaleByMaxBytes(
+            image = bitmap,
+            maxBytes = targetMaxBytes,
+            imageFormat = imageFormat,
+            imageScaleMode = imageScaleMode
+        )
     }
 
     fun shareBitmaps(onComplete: () -> Unit) {
@@ -322,23 +330,7 @@ class WeightResizeComponent @AssistedInject internal constructor(
                 uris = uris?.map { it.toString() } ?: emptyList(),
                 imageLoader = { uri ->
                     imageGetter.getImage(uri)?.image?.let { bitmap ->
-                        if (handMode) {
-                            imageScaler.scaleByMaxBytes(
-                                image = bitmap,
-                                maxBytes = maxBytes,
-                                imageFormat = imageFormat,
-                                imageScaleMode = imageScaleMode
-                            )
-                        } else {
-                            imageScaler.scaleByMaxBytes(
-                                image = bitmap,
-                                maxBytes = (fileController.getSize(uri) ?: 0)
-                                    .times(presetSelected / 100f)
-                                    .toLong(),
-                                imageFormat = imageFormat,
-                                imageScaleMode = imageScaleMode
-                            )
-                        }
+                        scaleBitmapForUri(uri = uri, bitmap = bitmap)
                     }?.let { (data, imageInfo) ->
                         imageGetter.getImage(data)!! to imageInfo
                     }
@@ -387,8 +379,10 @@ class WeightResizeComponent @AssistedInject internal constructor(
     }
 
     fun setImageScaleMode(imageScaleMode: ImageScaleMode) {
-        _imageScaleMode.update { imageScaleMode }
-        updateCanSave()
+        if (_imageScaleMode.value != imageScaleMode) {
+            _imageScaleMode.update { imageScaleMode }
+            registerChanges()
+        }
     }
 
     fun cacheCurrentImage(onComplete: (Uri) -> Unit) {
@@ -396,23 +390,7 @@ class WeightResizeComponent @AssistedInject internal constructor(
             _isSaving.value = true
             selectedUri?.toString()?.let { uri ->
                 imageGetter.getImage(uri)?.image?.let { bitmap ->
-                    if (handMode) {
-                        imageScaler.scaleByMaxBytes(
-                            image = bitmap,
-                            maxBytes = maxBytes,
-                            imageFormat = imageFormat,
-                            imageScaleMode = imageScaleMode
-                        )
-                    } else {
-                        imageScaler.scaleByMaxBytes(
-                            image = bitmap,
-                            maxBytes = (fileController.getSize(uri) ?: 0)
-                                .times(presetSelected / 100f)
-                                .toLong(),
-                            imageFormat = imageFormat,
-                            imageScaleMode = imageScaleMode
-                        )
-                    }
+                    scaleBitmapForUri(uri = uri, bitmap = bitmap)
                 }?.let { scaled ->
                     scaled.first to scaled.second.copy(imageFormat = imageFormat)
                 }?.let { (image, imageInfo) ->
@@ -444,23 +422,7 @@ class WeightResizeComponent @AssistedInject internal constructor(
             val list = mutableListOf<Uri>()
             uris?.forEach { uri ->
                 imageGetter.getImage(uri.toString())?.image?.let { bitmap ->
-                    if (handMode) {
-                        imageScaler.scaleByMaxBytes(
-                            image = bitmap,
-                            maxBytes = maxBytes,
-                            imageFormat = imageFormat,
-                            imageScaleMode = imageScaleMode
-                        )
-                    } else {
-                        imageScaler.scaleByMaxBytes(
-                            image = bitmap,
-                            maxBytes = (fileController.getSize(uri.toString()) ?: 0)
-                                .times(presetSelected / 100f)
-                                .toLong(),
-                            imageFormat = imageFormat,
-                            imageScaleMode = imageScaleMode
-                        )
-                    }
+                    scaleBitmapForUri(uri = uri.toString(), bitmap = bitmap)
                 }?.let { scaled ->
                     scaled.first to scaled.second.copy(imageFormat = imageFormat)
                 }?.let { (image, imageInfo) ->

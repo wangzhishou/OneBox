@@ -71,4 +71,8 @@
     <string name="boardgame_export_save_failed">Die Datei konnte nicht gespeichert werden. Prüfen Sie den Speicherort und versuchen Sie es erneut.</string>
     <string name="boardgame_export_share_failed">Es konnte keine App zum Teilen geöffnet werden. Sie können die Datei stattdessen speichern.</string>
     <string name="boardgame_export_preview_failed">Die erstellte Vorschau konnte nicht geladen werden. Bitte erneut erstellen.</string>
+    <string name="boardgame_win_reward_login_to_claim">Melde dich an oder registriere dich, um deine Siegpunkte abzuholen</string>
+    <string name="boardgame_win_reward_desc_xiangqi">Xiangqi-KI-Siegbonus</string>
+    <string name="boardgame_win_reward_desc_chess">Schach-KI-Siegbonus</string>
+    <string name="boardgame_win_reward_desc_gomoku">Gomoku-KI-Siegbonus</string>
 </resources>

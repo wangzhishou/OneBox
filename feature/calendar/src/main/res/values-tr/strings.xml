@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Sürekli Takvim</string>
     <string name="auspicious_day_tab">Uğurlu Gün</string>
     <string name="bazi_tab">BaZi</string>
-    <string name="convert_tab">Takvim Dönüşümü</string>
+    <string name="convert_tab">Dönüştür</string>
     <string name="share_current_tab">Paylaş</string>
     <string name="yi">Uğurlu</string>
     <string name="ji">Uğursuz</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Hava durumu henüz alınamadı</string>
     <string name="calendar_share_year_suffix">Yıl</string>
     <string name="calendar_share_yi_seal">Uygun</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Sıçan</item><item>Manda</item><item>Kaplan</item><item>Tavşan</item>
+        <item>Ejderha</item><item>Yılan</item><item>At</item><item>Keçi</item>
+        <item>Maymun</item><item>Horoz</item><item>Köpek</item><item>Domuz</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Koç</item><item>Boğa</item><item>İkizler</item><item>Yengeç</item>
+        <item>Aslan</item><item>Başak</item><item>Terazi</item><item>Akrep</item>
+        <item>Yay</item><item>Oğlak</item><item>Kova</item><item>Balık</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Yılbaşı</item><item>Sevgililer Günü</item><item>1 Nisan</item><item>Cadılar Bayramı</item>
+        <item>Şükran Günü</item><item>Noel arifesi</item><item>Noel</item><item>Anneler Günü</item>
+        <item>Babalar Günü</item><item>Dünya Günü</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>İlkbahar başlangıcı</item><item>Yağmur suyu</item><item>Böceklerin uyanışı</item><item>İlkbahar ekinoksu</item>
+        <item>Berraklık</item><item>Tahıl yağmuru</item><item>Yaz başlangıcı</item><item>Küçük doluluk</item>
+        <item>Başak</item><item>Yaz gündönümü</item><item>Küçük sıcak</item><item>Büyük sıcak</item>
+        <item>Sonbahar başlangıcı</item><item>Sıcağın bitişi</item><item>Ak çiy</item><item>Sonbahar ekinoksu</item>
+        <item>Soğuk çiy</item><item>Kırağı</item><item>Kış başlangıcı</item><item>Küçük kar</item>
+        <item>Büyük kar</item><item>Kış gündönümü</item><item>Küçük soğuk</item><item>Büyük soğuk</item>
+    </string-array>
 </resources>

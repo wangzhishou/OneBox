@@ -297,7 +297,7 @@ private fun HistoryConversationCard(
         ) {
             Text(
                 text = primaryTitle,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

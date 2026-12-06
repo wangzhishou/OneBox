@@ -20,12 +20,11 @@
 package com.shifenmiao.imagegeneration.provider.openai
 
 import android.content.Context
-import com.shifenmiao.model.ModelProvider.AppJson
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
+import com.wanbaohe.network.ParsedHttpError
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.imagegeneration.R
 import com.shifenmiao.imagegeneration.model.GeneratedImage
@@ -95,9 +94,24 @@ class OpenAiImageProvider @Inject constructor(
             authorization = "Bearer $token",
             request = body,
         )
+        if (!response.isSuccessful) {
+            throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        }
         val responseBody = response.body()
-            ?: error(response.errorMessage())
-        responseBody.error?.let { error(it.message ?: it.code ?: "Image generation failed") }
+            ?: throw GatewayHttpException(HttpErrorBodyParser.parse(response))
+        responseBody.error?.let { err ->
+            val msg = err.message?.takeIf(String::isNotBlank)
+            val code = err.code?.takeIf(String::isNotBlank)
+            throw GatewayHttpException(
+                ParsedHttpError(
+                    statusCode = response.code(),
+                    message = msg ?: code ?: "HTTP ${response.code()}",
+                    code = code,
+                    name = err.type?.takeIf(String::isNotBlank),
+                    hasServerMessage = msg != null || code != null,
+                )
+            )
+        }
         val images = responseBody.data.orEmpty().mapNotNull { item ->
             item.url?.takeIf(String::isNotBlank)
                 // gpt-image-1 系列只回 b64_json,包成 data: URI 由 loader 解码落盘
@@ -145,23 +159,6 @@ class OpenAiImageProvider @Inject constructor(
             }
         }.trimEnd('/')
         return "$normalizedBase/${path.trimStart('/')}"
-    }
-
-    /** OpenAI 错误体为 {"error": {"message": "...", "type": "...", "code": "..."}}。 */
-    private fun Response<OpenAiImageResponse>.errorMessage(): String {
-        val raw = runCatching { errorBody()?.string().orEmpty() }.getOrDefault("")
-        if (raw.isBlank()) return "Image generation failed: HTTP ${code()}"
-        val parsed = runCatching {
-            val error = (AppJson.parseToJsonElement(raw) as? JsonObject)?.get("error")
-            when {
-                error == null || error is kotlinx.serialization.json.JsonNull -> null
-                error is JsonPrimitive -> error.contentOrNull
-                else -> (error as? JsonObject)?.let {
-                    (it["message"] as? JsonPrimitive)?.contentOrNull
-                }
-            }
-        }.getOrNull()
-        return parsed ?: raw
     }
 
     companion object {

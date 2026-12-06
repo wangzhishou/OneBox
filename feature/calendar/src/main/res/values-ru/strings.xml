@@ -23,7 +23,7 @@
     <string name="calendar_screen_title">Вечный календарь</string>
     <string name="auspicious_day_tab">Благоприятный день</string>
     <string name="bazi_tab">Бацзы</string>
-    <string name="convert_tab">Конвертация календаря</string>
+    <string name="convert_tab">Пересчёт</string>
     <string name="share_current_tab">Поделиться</string>
     <string name="yi">Благоприятный</string>
     <string name="ji">Неблагоприятный</string>
@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">Погода пока недоступна</string>
     <string name="calendar_share_year_suffix">Год</string>
     <string name="calendar_share_yi_seal">Благоприятно</string>
+    <string-array name="calendar_zodiac_names">
+        <item>Крыса</item><item>Буйвол</item><item>Тигр</item><item>Кролик</item>
+        <item>Дракон</item><item>Змея</item><item>Лошадь</item><item>Коза</item>
+        <item>Обезьяна</item><item>Петух</item><item>Собака</item><item>Свинья</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>Овен</item><item>Телец</item><item>Близнецы</item><item>Рак</item>
+        <item>Лев</item><item>Дева</item><item>Весы</item><item>Скорпион</item>
+        <item>Стрелец</item><item>Козерог</item><item>Водолей</item><item>Рыбы</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>Новый год</item><item>День влюблённых</item><item>День смеха</item><item>Хэллоуин</item>
+        <item>День благодарения</item><item>Сочельник</item><item>Рождество</item><item>День матери</item>
+        <item>День отца</item><item>День Земли</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>Начало весны</item><item>Дождевая вода</item><item>Пробуждение насекомых</item><item>Весеннее равноденствие</item>
+        <item>Ясные дни</item><item>Хлебные дожди</item><item>Начало лета</item><item>Малое изобилие</item>
+        <item>Колос</item><item>Летнее солнцестояние</item><item>Малая жара</item><item>Большая жара</item>
+        <item>Начало осени</item><item>Конец жары</item><item>Белая роса</item><item>Осеннее равноденствие</item>
+        <item>Холодная роса</item><item>Выпадение инея</item><item>Начало зимы</item><item>Малый снег</item>
+        <item>Большой снег</item><item>Зимнее солнцестояние</item><item>Малые холода</item><item>Большие холода</item>
+    </string-array>
 </resources>

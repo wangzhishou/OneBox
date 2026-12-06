@@ -266,4 +266,27 @@
     <string name="calendar_share_weather_unavailable">暫未取得天氣</string>
     <string name="calendar_share_year_suffix">年</string>
     <string name="calendar_share_yi_seal">宜</string>
+    <string-array name="calendar_zodiac_names">
+        <item>鼠</item><item>牛</item><item>虎</item><item>兔</item>
+        <item>龍</item><item>蛇</item><item>馬</item><item>羊</item>
+        <item>猴</item><item>雞</item><item>狗</item><item>豬</item>
+    </string-array>
+    <string-array name="calendar_constellation_names">
+        <item>白羊</item><item>金牛</item><item>雙子</item><item>巨蟹</item>
+        <item>獅子</item><item>處女</item><item>天秤</item><item>天蠍</item>
+        <item>射手</item><item>摩羯</item><item>水瓶</item><item>雙魚</item>
+    </string-array>
+    <string-array name="calendar_solar_festival_names">
+        <item>元旦</item><item>情人節</item><item>愚人節</item><item>萬聖節</item>
+        <item>感恩節</item><item>平安夜</item><item>聖誕節</item><item>母親節</item>
+        <item>父親節</item><item>地球日</item>
+    </string-array>
+    <string-array name="calendar_solar_term_names">
+        <item>立春</item><item>雨水</item><item>驚蟄</item><item>春分</item>
+        <item>清明</item><item>穀雨</item><item>立夏</item><item>小滿</item>
+        <item>芒種</item><item>夏至</item><item>小暑</item><item>大暑</item>
+        <item>立秋</item><item>處暑</item><item>白露</item><item>秋分</item>
+        <item>寒露</item><item>霜降</item><item>立冬</item><item>小雪</item>
+        <item>大雪</item><item>冬至</item><item>小寒</item><item>大寒</item>
+    </string-array>
 </resources>

@@ -36,19 +36,23 @@ import androidx.compose.ui.unit.sp
  *
  * 做法与全局底部导航栏 `BottomNavigationBar` 的 Tab 文案一致:字号从 9sp 起按 0.5sp
  * 步进回退到样式字号,极端窄屏仍放不下时才退回省略号。
+ *
+ * [maxLines] 默认 1 供浮动竖栏使用；底部通栏 Tab 空间更宽但标签更长（如法语长译名），
+ * 传 2 允许折行，避免缩到 9sp 仍被截成「Mode de mise à …」。
  */
 @Composable
 fun EditorToolLabel(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
+    maxLines: Int = 1,
 ) {
     val style = MaterialTheme.typography.labelSmall
     Text(
         text = text,
         style = style,
         color = color,
-        maxLines = 1,
+        maxLines = maxLines,
         autoSize = TextAutoSize.StepBased(
             minFontSize = 9.sp,
             maxFontSize = style.fontSize,
