@@ -195,4 +195,22 @@
     <string name="watermark_reset_title">ජල සලකුණ නැවත සකසන්න</string>
     <string name="watermark_preset_privacy">පෞද්ගලික තොරතුරු සැඟවීම</string>
     <string name="font_filter_all">All</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">සැකිල්ලකින් ආරම්භ කරන්න</string>
+    <string name="watermark_start_subtitle">ආරම්භක ලක්ෂ්‍යයක් තෝරා, පසුව ඔබේ ඡායාරූප තෝරන්න. පසුවද ස්ථර එකතු කිරීමට, ඉවත් කිරීමට හෝ සංස්කරණය කිරීමට හැකිය.</string>
+    <string name="watermark_template_blank">හිස්</string>
+    <string name="watermark_template_blank_desc">හිස් කැන්වසයක්. ඔබේම පාඨය, ලාංඡනය හෝ වේලා මුද්‍රාව එකතු කරන්න.</string>
+    <string name="watermark_template_repeat">උළු</string>
+    <string name="watermark_template_repeat_desc">ප්‍රකාශන හිමිකම් පාඨය ඡායාරූපය පුරා නැවත නැවත දිස් වේ.</string>
+    <string name="watermark_template_leica">ලයිකා සම්භාව්‍ය</string>
+    <string name="watermark_template_leica_desc">කැමරා දත්ත, වේලාව සහ ස්ථානය සහිත සුදු පටියක්.</string>
+    <string name="watermark_photo_mount">ඡායාරූප රාමු</string>
+    <string name="watermark_photo_mount_desc">ඡායාරූපය කපා හැරීමෙන් තොරව සම්පූර්ණයෙන් රාමු කරන්න</string>
+    <string name="watermark_use_document">හැඳුනුම් ලේඛන සඳහා පමණි</string>
+    <string name="watermark_use_example">කුලී ලියාපදිංචිය සඳහා පමණි</string>
+    <string name="watermark_use_signature">අත්සන</string>
+    <string name="watermark_signature_example">© ඇලෙක්ස් සිල්වා</string>
+    <string name="watermark_my_templates">මගේ සැකිලි</string>
+    <string name="watermark_start_pick_photo">ඡායාරූප තෝරන්න</string>
+    <string name="watermark_start_selected">තෝරාගත්</string>
 </resources>

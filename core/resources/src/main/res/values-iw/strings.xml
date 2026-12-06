@@ -956,4 +956,22 @@
     <string name="watermark_reset_title">איפוס סימן המים</string>
     <string name="watermark_preset_privacy">הסתרת מידע פרטי</string>
     <string name="font_filter_all">את כל</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">התחילו מתבנית</string>
+    <string name="watermark_start_subtitle">בחרו נקודת פתיחה ואחר כך את התמונות שלכם. עדיין אפשר להוסיף, להסיר ולערוך שכבות בהמשך.</string>
+    <string name="watermark_template_blank">ריק</string>
+    <string name="watermark_template_blank_desc">קנבס ריק. הוסיפו טקסט, לוגו או חותמת זמן משלכם.</string>
+    <string name="watermark_template_repeat">אריחים</string>
+    <string name="watermark_template_repeat_desc">טקסט זכויות יוצרים החוזר על עצמו בכל התמונה.</string>
+    <string name="watermark_template_leica">לייקה קלאסית</string>
+    <string name="watermark_template_leica_desc">רצועה לבנה עם נתוני המצלמה, השעה והמיקום.</string>
+    <string name="watermark_photo_mount">מסגרות לתמונות</string>
+    <string name="watermark_photo_mount_desc">מסגרו את כל התמונה בלי לחתוך אותה</string>
+    <string name="watermark_use_document">רק למסמכי זהות</string>
+    <string name="watermark_use_example">לרישום חכירה בלבד</string>
+    <string name="watermark_use_signature">חתימה</string>
+    <string name="watermark_signature_example">© אלכס כהן</string>
+    <string name="watermark_my_templates">התבניות שלי</string>
+    <string name="watermark_start_pick_photo">בחרו תמונות</string>
+    <string name="watermark_start_selected">נבחר</string>
 </resources>

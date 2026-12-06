@@ -949,4 +949,22 @@
     <string name="watermark_reset_title">سۇ بەلگىسىنى قايتا تەڭشەش</string>
     <string name="watermark_preset_privacy">شەخسىي ئۇچۇرنى يۇشۇرۇش</string>
     <string name="font_filter_all">ھەممىسى</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">قېلىپتىن باشلاڭ</string>
+    <string name="watermark_start_subtitle">باشلىنىش نۇقتىسىنى تاللاپ، ئاندىن رەسىملىرىڭىزنى تاللاڭ. كېيىنمۇ قەۋەتلەرنى قوشۇپ، ئۆچۈرۈپ ياكى تەھرىرلىيەلەيسىز.</string>
+    <string name="watermark_template_blank">قۇرۇق</string>
+    <string name="watermark_template_blank_desc">قۇرۇق كاناپ. ئۆز تېكىستىڭىز، لوگويىڭىز ياكى ۋاقىت بەلگىسىنى قوشۇڭ.</string>
+    <string name="watermark_template_repeat">كاھىش</string>
+    <string name="watermark_template_repeat_desc">نەشر ھوقۇقى تېكىستى پۈتۈن رەسىمگە تەكرارلىنىدۇ.</string>
+    <string name="watermark_template_leica">Leica كلاسسىك</string>
+    <string name="watermark_template_leica_desc">كامېرا ئۇچۇرى، ۋاقىت ۋە ئورۇن يېزىلغان ئاق لېنتا.</string>
+    <string name="watermark_photo_mount">رەسىم رامكىسى</string>
+    <string name="watermark_photo_mount_desc">رەسىمنى كەسمەي پۈتۈنلەي رامكىغا ئېلىڭ</string>
+    <string name="watermark_use_document">پەقەت كىملىك ھۆججىتى ئۈچۈن</string>
+    <string name="watermark_use_example">پەقەت ئىجارە تىزىملاش ئۈچۈن</string>
+    <string name="watermark_use_signature">ئىمزا</string>
+    <string name="watermark_signature_example">© ئەلېكس ئەلى</string>
+    <string name="watermark_my_templates">مېنىڭ قېلىپلىرىم</string>
+    <string name="watermark_start_pick_photo">رەسىملەرنى تاللاڭ</string>
+    <string name="watermark_start_selected">تاللاندى</string>
 </resources>

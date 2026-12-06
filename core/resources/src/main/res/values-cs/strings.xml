@@ -1137,4 +1137,22 @@
     <string name="watermark_reset_title">Obnovit vodoznak</string>
     <string name="watermark_preset_privacy">Skrytí soukromých údajů</string>
     <string name="font_filter_all">Všechno</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Začni se šablonou</string>
+    <string name="watermark_start_subtitle">Vyber výchozí bod a pak své fotky. Vrstvy můžeš později pořád přidávat, odebírat a upravovat.</string>
+    <string name="watermark_template_blank">Prázdné</string>
+    <string name="watermark_template_blank_desc">Prázdné plátno. Přidej vlastní text, logo nebo časovou značku.</string>
+    <string name="watermark_template_repeat">Dlaždice</string>
+    <string name="watermark_template_repeat_desc">Text autorských práv opakovaný přes celou fotku.</string>
+    <string name="watermark_template_leica">Leica klasická</string>
+    <string name="watermark_template_leica_desc">Bílý informační pruh s údaji o fotoaparátu, časem a polohou.</string>
+    <string name="watermark_photo_mount">Fotorámečky</string>
+    <string name="watermark_photo_mount_desc">Zarámuj celou fotku bez oříznutí</string>
+    <string name="watermark_use_document">Pouze pro doklady totožnosti</string>
+    <string name="watermark_use_example">Pouze pro registraci pronájmu</string>
+    <string name="watermark_use_signature">Podpis</string>
+    <string name="watermark_signature_example">© Alex Novák</string>
+    <string name="watermark_my_templates">Moje šablony</string>
+    <string name="watermark_start_pick_photo">Vyber fotky</string>
+    <string name="watermark_start_selected">Vybrané</string>
 </resources>

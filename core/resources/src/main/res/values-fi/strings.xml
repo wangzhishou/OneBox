@@ -603,4 +603,22 @@
     <string name="watermark_reset_title">Nollaa vesileima</string>
     <string name="watermark_preset_privacy">Yksityistietojen peittäminen</string>
     <string name="font_filter_all">All</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Aloita mallilla</string>
+    <string name="watermark_start_subtitle">Valitse lähtökohta ja sitten kuvasi. Voit silti lisätä, poistaa ja muokata tasoja myöhemmin.</string>
+    <string name="watermark_template_blank">Tyhjä</string>
+    <string name="watermark_template_blank_desc">Tyhjä kankaanpohja. Lisää oma teksti, logo tai aikaleima.</string>
+    <string name="watermark_template_repeat">Ruudukko</string>
+    <string name="watermark_template_repeat_desc">Tekijänoikeusteksti toistuu koko valokuvassa.</string>
+    <string name="watermark_template_leica">Leica klassinen</string>
+    <string name="watermark_template_leica_desc">Valkoinen tietopalkki, jossa kameran tiedot, aika ja sijainti.</string>
+    <string name="watermark_photo_mount">Valokuvakehykset</string>
+    <string name="watermark_photo_mount_desc">Kehystä koko kuva ilman rajausta</string>
+    <string name="watermark_use_document">Vain henkilötodistuksia varten</string>
+    <string name="watermark_use_example">Vain vuokrauksen rekisteröintiin</string>
+    <string name="watermark_use_signature">Allekirjoitus</string>
+    <string name="watermark_signature_example">© Alex Virtanen</string>
+    <string name="watermark_my_templates">Omat mallit</string>
+    <string name="watermark_start_pick_photo">Valitse kuvat</string>
+    <string name="watermark_start_selected">Valittu</string>
 </resources>

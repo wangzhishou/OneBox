@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Obter clima local</string>
     <string name="watermark_fetching_action">Obtendo</string>
     <string name="watermark_location_fetching">Obtendo informações de localização…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Comece com um modelo</string>
+    <string name="watermark_start_subtitle">Escolha um ponto de partida e depois suas fotos. Você ainda pode adicionar, remover ou editar camadas depois.</string>
+    <string name="watermark_template_blank">Em branco</string>
+    <string name="watermark_template_blank_desc">Uma tela vazia. Adicione seu próprio texto, logo ou data e hora.</string>
+    <string name="watermark_template_repeat">Em mosaico</string>
+    <string name="watermark_template_repeat_desc">Texto de direitos autorais repetido em toda a foto.</string>
+    <string name="watermark_template_leica">Leica clássica</string>
+    <string name="watermark_template_leica_desc">Uma faixa branca com dados da câmera, horário e localização.</string>
+    <string name="watermark_photo_mount">Molduras de foto</string>
+    <string name="watermark_photo_mount_desc">Enquadre a foto inteira sem recortar</string>
+    <string name="watermark_use_document">Apenas para documentos de identidade</string>
+    <string name="watermark_use_example">Apenas para registro de aluguel</string>
+    <string name="watermark_use_signature">Assinatura</string>
+    <string name="watermark_signature_example">© Alex Silva</string>
+    <string name="watermark_my_templates">Meus modelos</string>
+    <string name="watermark_start_pick_photo">Escolher fotos</string>
+    <string name="watermark_start_selected">Selecionado</string>
 </resources>

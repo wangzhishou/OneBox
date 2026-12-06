@@ -222,4 +222,22 @@
     <string name="watermark_reset_title">Lähtesta vesimärk</string>
     <string name="watermark_preset_privacy">Privaatsete andmete varjamine</string>
     <string name="font_filter_all">All</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Alusta malliga</string>
+    <string name="watermark_start_subtitle">Vali lähtepunkt ja siis oma fotod. Kihte saad hiljemgi lisada, eemaldada ja muuta.</string>
+    <string name="watermark_template_blank">Tühi</string>
+    <string name="watermark_template_blank_desc">Tühi lõuend. Lisa oma tekst, logo või ajatempel.</string>
+    <string name="watermark_template_repeat">Plaadid</string>
+    <string name="watermark_template_repeat_desc">Autoriõiguse tekst kordub kogu foto ulatuses.</string>
+    <string name="watermark_template_leica">Leica klassikaline</string>
+    <string name="watermark_template_leica_desc">Valge teaberiba kaamera andmete, aja ja asukohaga.</string>
+    <string name="watermark_photo_mount">Fotoraamid</string>
+    <string name="watermark_photo_mount_desc">Raami kogu foto ilma kärpimata</string>
+    <string name="watermark_use_document">Ainult isikutunnistustele</string>
+    <string name="watermark_use_example">Ainult üüriregistratsiooniks</string>
+    <string name="watermark_use_signature">Allkiri</string>
+    <string name="watermark_signature_example">© Alex Tamm</string>
+    <string name="watermark_my_templates">Minu mallid</string>
+    <string name="watermark_start_pick_photo">Vali fotod</string>
+    <string name="watermark_start_selected">Valitud</string>
 </resources>

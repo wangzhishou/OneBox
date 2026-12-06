@@ -2262,4 +2262,22 @@
     <string name="watermark_fetch_weather_title">取得當地天氣</string>
     <string name="watermark_fetching_action">取得中</string>
     <string name="watermark_location_fetching">正在取得位置資訊…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">先選一個範本</string>
+    <string name="watermark_start_subtitle">選好起點再挑照片，之後仍然可以自由新增、刪除和調整浮水印圖層。</string>
+    <string name="watermark_template_blank">空白</string>
+    <string name="watermark_template_blank_desc">空白畫布，文字、標誌和時間都自己加。</string>
+    <string name="watermark_template_repeat">重複</string>
+    <string name="watermark_template_repeat_desc">版權文字平鋪整張照片。</string>
+    <string name="watermark_template_leica">徠卡</string>
+    <string name="watermark_template_leica_desc">底部白帶，放機型參數、時間和定位。</string>
+    <string name="watermark_photo_mount">照片裝裱</string>
+    <string name="watermark_photo_mount_desc">加邊框但保留完整原圖</string>
+    <string name="watermark_use_document">證件限用</string>
+    <string name="watermark_use_example">僅供租屋登記使用</string>
+    <string name="watermark_use_signature">作品署名</string>
+    <string name="watermark_signature_example">© 林川</string>
+    <string name="watermark_my_templates">我的範本</string>
+    <string name="watermark_start_pick_photo">選擇照片</string>
+    <string name="watermark_start_selected">已選取</string>
 </resources>

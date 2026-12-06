@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Lấy thời tiết địa phương</string>
     <string name="watermark_fetching_action">Đang lấy</string>
     <string name="watermark_location_fetching">Đang lấy thông tin vị trí…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Bắt đầu với một mẫu</string>
+    <string name="watermark_start_subtitle">Chọn một điểm khởi đầu, rồi chọn ảnh của bạn. Sau đó bạn vẫn có thể thêm, xóa hoặc chỉnh sửa các lớp.</string>
+    <string name="watermark_template_blank">Trống</string>
+    <string name="watermark_template_blank_desc">Một canvas trống. Tự thêm văn bản, logo hoặc dấu thời gian của bạn.</string>
+    <string name="watermark_template_repeat">Lặp lại</string>
+    <string name="watermark_template_repeat_desc">Văn bản bản quyền được lặp lại trên toàn bộ bức ảnh.</string>
+    <string name="watermark_template_leica">Leica cổ điển</string>
+    <string name="watermark_template_leica_desc">Một dải thông tin màu trắng với dữ liệu máy ảnh, thời gian và vị trí.</string>
+    <string name="watermark_photo_mount">Khung ảnh</string>
+    <string name="watermark_photo_mount_desc">Đóng khung toàn bộ ảnh mà không cắt</string>
+    <string name="watermark_use_document">Chỉ dùng cho giấy tờ tùy thân</string>
+    <string name="watermark_use_example">Chỉ để đăng ký hợp đồng thuê nhà</string>
+    <string name="watermark_use_signature">Ghi tên tác giả</string>
+    <string name="watermark_signature_example">© Alex Nguyễn</string>
+    <string name="watermark_my_templates">Mẫu của tôi</string>
+    <string name="watermark_start_pick_photo">Chọn ảnh</string>
+    <string name="watermark_start_selected">Đã chọn</string>
 </resources>

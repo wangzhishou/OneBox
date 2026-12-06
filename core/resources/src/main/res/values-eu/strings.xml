@@ -949,4 +949,22 @@
     <string name="watermark_reset_title">Berrezarri uraren marka</string>
     <string name="watermark_preset_privacy">Datu pribatuen ezkutatzea</string>
     <string name="font_filter_all">Denak</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Hasi txantiloi batekin</string>
+    <string name="watermark_start_subtitle">Aukeratu abiapuntu bat eta gero zure argazkiak. Geroago ere gehitu, kendu edo editatu ditzakezu geruzak.</string>
+    <string name="watermark_template_blank">Hutsik</string>
+    <string name="watermark_template_blank_desc">Mihise hutsa. Gehitu zure testua, logotipoa edo denbora-marka.</string>
+    <string name="watermark_template_repeat">Errepikatuta</string>
+    <string name="watermark_template_repeat_desc">Egile eskubideen testua argazki osoan errepikatzen da.</string>
+    <string name="watermark_template_leica">Leica klasikoa</string>
+    <string name="watermark_template_leica_desc">Kameraren datuak, ordua eta kokapena dituen zerrenda zuria.</string>
+    <string name="watermark_photo_mount">Argazki-markoak</string>
+    <string name="watermark_photo_mount_desc">Markoztatu argazki osoa moztu gabe</string>
+    <string name="watermark_use_document">Identitate-dokumentuetarako soilik</string>
+    <string name="watermark_use_example">Alokairu-erregistrorako soilik</string>
+    <string name="watermark_use_signature">Sinadura</string>
+    <string name="watermark_signature_example">© Alex Etxebarria</string>
+    <string name="watermark_my_templates">Nire txantiloiak</string>
+    <string name="watermark_start_pick_photo">Aukeratu argazkiak</string>
+    <string name="watermark_start_selected">Hautatuta</string>
 </resources>

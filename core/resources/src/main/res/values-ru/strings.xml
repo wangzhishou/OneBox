@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Получить местную погоду</string>
     <string name="watermark_fetching_action">Получение</string>
     <string name="watermark_location_fetching">Получение информации о местоположении…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Начните с шаблона</string>
+    <string name="watermark_start_subtitle">Выберите основу, затем фотографии. Слои можно добавлять, удалять и редактировать позже.</string>
+    <string name="watermark_template_blank">Пустой</string>
+    <string name="watermark_template_blank_desc">Пустой холст. Добавьте свой текст, логотип или метку времени.</string>
+    <string name="watermark_template_repeat">Плитка</string>
+    <string name="watermark_template_repeat_desc">Текст об авторских правах, повторяющийся по всей фотографии.</string>
+    <string name="watermark_template_leica">Leica Classic</string>
+    <string name="watermark_template_leica_desc">Белая информационная полоса с данными камеры, временем и местом.</string>
+    <string name="watermark_photo_mount">Фоторамки</string>
+    <string name="watermark_photo_mount_desc">Оформите всю фотографию рамкой без обрезки</string>
+    <string name="watermark_use_document">Только для документов, удостоверяющих личность</string>
+    <string name="watermark_use_example">Только для регистрации аренды</string>
+    <string name="watermark_use_signature">Подпись</string>
+    <string name="watermark_signature_example">© Алексей Смирнов</string>
+    <string name="watermark_my_templates">Мои шаблоны</string>
+    <string name="watermark_start_pick_photo">Выбрать фотографии</string>
+    <string name="watermark_start_selected">Выбрано</string>
 </resources>

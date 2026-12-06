@@ -2261,4 +2261,22 @@
     <string name="watermark_fetch_weather_title">현지 날씨 가져오기</string>
     <string name="watermark_fetching_action">가져오는 중</string>
     <string name="watermark_location_fetching">위치 정보를 가져오는 중…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">템플릿으로 시작하기</string>
+    <string name="watermark_start_subtitle">시작점을 고른 다음 사진을 고르세요. 이후에도 레이어를 추가, 삭제, 편집할 수 있습니다.</string>
+    <string name="watermark_template_blank">빈 화면</string>
+    <string name="watermark_template_blank_desc">빈 캔버스입니다. 직접 텍스트, 로고 또는 시간 표시를 추가하세요.</string>
+    <string name="watermark_template_repeat">타일</string>
+    <string name="watermark_template_repeat_desc">저작권 문구가 사진 전체에 반복됩니다.</string>
+    <string name="watermark_template_leica">라이카 클래식</string>
+    <string name="watermark_template_leica_desc">카메라 정보, 시간, 위치가 담긴 흰색 띠입니다.</string>
+    <string name="watermark_photo_mount">사진 액자</string>
+    <string name="watermark_photo_mount_desc">사진을 자르지 않고 전체를 액자에 넣기</string>
+    <string name="watermark_use_document">신분증에만 사용</string>
+    <string name="watermark_use_example">임대 등록 전용</string>
+    <string name="watermark_use_signature">서명</string>
+    <string name="watermark_signature_example">© 알렉스 김</string>
+    <string name="watermark_my_templates">내 템플릿</string>
+    <string name="watermark_start_pick_photo">사진 선택</string>
+    <string name="watermark_start_selected">선택됨</string>
 </resources>

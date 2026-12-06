@@ -1186,4 +1186,22 @@
     <string name="watermark_reset_title">Reimposta watermark</string>
     <string name="watermark_preset_privacy">Oscuramento privacy</string>
     <string name="font_filter_all">Tutto</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Inizia con un modello</string>
+    <string name="watermark_start_subtitle">Scegli un punto di partenza, poi le tue foto. Puoi comunque aggiungere, rimuovere o modificare i livelli in seguito.</string>
+    <string name="watermark_template_blank">Vuoto</string>
+    <string name="watermark_template_blank_desc">Una tela vuota. Aggiungi testo, logo o data e ora personalizzati.</string>
+    <string name="watermark_template_repeat">A mosaico</string>
+    <string name="watermark_template_repeat_desc">Testo di copyright ripetuto su tutta la foto.</string>
+    <string name="watermark_template_leica">Leica classica</string>
+    <string name="watermark_template_leica_desc">Una banda bianca con dati della fotocamera, ora e posizione.</string>
+    <string name="watermark_photo_mount">Cornici foto</string>
+    <string name="watermark_photo_mount_desc">Inquadra la foto intera senza ritagliarla</string>
+    <string name="watermark_use_document">Solo per documenti d\'identità</string>
+    <string name="watermark_use_example">Solo per la registrazione di un affitto</string>
+    <string name="watermark_use_signature">Firma</string>
+    <string name="watermark_signature_example">© Alex Rossi</string>
+    <string name="watermark_my_templates">I miei modelli</string>
+    <string name="watermark_start_pick_photo">Scegli le foto</string>
+    <string name="watermark_start_selected">Selezionato</string>
 </resources>

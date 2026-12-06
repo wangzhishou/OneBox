@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Kunin ang lokal na panahon</string>
     <string name="watermark_fetching_action">Kinukuha</string>
     <string name="watermark_location_fetching">Kinukuha ang impormasyon ng lokasyon…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Magsimula sa isang template</string>
+    <string name="watermark_start_subtitle">Pumili ng panimulang punto, pagkatapos ay piliin ang iyong mga larawan. Maaari ka pa ring magdagdag, mag-alis, o mag-edit ng mga layer pagkatapos.</string>
+    <string name="watermark_template_blank">Blangko</string>
+    <string name="watermark_template_blank_desc">Isang blangko na canvas. Idagdag ang sarili mong teksto, logo, o timestamp.</string>
+    <string name="watermark_template_repeat">Naka-tile</string>
+    <string name="watermark_template_repeat_desc">Ang tekstong copyright ay inuulit sa buong larawan.</string>
+    <string name="watermark_template_leica">Klasikong Leica</string>
+    <string name="watermark_template_leica_desc">Isang puting banda na may datos ng camera, oras, at lokasyon.</string>
+    <string name="watermark_photo_mount">Mga frame ng larawan</string>
+    <string name="watermark_photo_mount_desc">I-frame ang buong larawan nang hindi ito pinuputol</string>
+    <string name="watermark_use_document">Para lang sa mga dokumento ng pagkakakilanlan</string>
+    <string name="watermark_use_example">Para lang sa pagpaparehistro ng pag-upa</string>
+    <string name="watermark_use_signature">Lagda</string>
+    <string name="watermark_signature_example">© Alex Santos</string>
+    <string name="watermark_my_templates">Mga template ko</string>
+    <string name="watermark_start_pick_photo">Pumili ng mga larawan</string>
+    <string name="watermark_start_selected">Napili</string>
 </resources>

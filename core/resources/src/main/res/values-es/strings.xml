@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Obtener el tiempo local</string>
     <string name="watermark_fetching_action">Obteniendo</string>
     <string name="watermark_location_fetching">Obteniendo información de ubicación…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Empieza con una plantilla</string>
+    <string name="watermark_start_subtitle">Elige un punto de partida y después tus fotos. Luego puedes añadir, quitar o editar capas.</string>
+    <string name="watermark_template_blank">En blanco</string>
+    <string name="watermark_template_blank_desc">Un lienzo vacío. Añade tu propio texto, logo o marca de tiempo.</string>
+    <string name="watermark_template_repeat">En mosaico</string>
+    <string name="watermark_template_repeat_desc">Texto de copyright repetido en toda la foto.</string>
+    <string name="watermark_template_leica">Leica clásica</string>
+    <string name="watermark_template_leica_desc">Una franja blanca con datos de la cámara, hora y ubicación.</string>
+    <string name="watermark_photo_mount">Fotos enmarcadas</string>
+    <string name="watermark_photo_mount_desc">Enmarca la foto completa sin recortarla</string>
+    <string name="watermark_use_document">Solo para documentos de identidad</string>
+    <string name="watermark_use_example">Solo para el registro del alquiler</string>
+    <string name="watermark_use_signature">Firma</string>
+    <string name="watermark_signature_example">© Álex López</string>
+    <string name="watermark_my_templates">Mis plantillas</string>
+    <string name="watermark_start_pick_photo">Elegir fotos</string>
+    <string name="watermark_start_selected">Seleccionado</string>
 </resources>

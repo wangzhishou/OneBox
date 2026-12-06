@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Dapatkan cuaca lokal</string>
     <string name="watermark_fetching_action">Mengambil</string>
     <string name="watermark_location_fetching">Mengambil info lokasi…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Mulai dengan template</string>
+    <string name="watermark_start_subtitle">Pilih titik awal, lalu pilih foto Anda. Anda tetap bisa menambah, menghapus, atau mengedit layer kemudian.</string>
+    <string name="watermark_template_blank">Kosong</string>
+    <string name="watermark_template_blank_desc">Kanvas kosong. Tambahkan teks, logo, atau stempel waktu sendiri.</string>
+    <string name="watermark_template_repeat">Berulang</string>
+    <string name="watermark_template_repeat_desc">Teks hak cipta diulang di seluruh foto.</string>
+    <string name="watermark_template_leica">Leica klasik</string>
+    <string name="watermark_template_leica_desc">Pita putih berisi data kamera, waktu, dan lokasi.</string>
+    <string name="watermark_photo_mount">Bingkai foto</string>
+    <string name="watermark_photo_mount_desc">Bingkai seluruh foto tanpa memotongnya</string>
+    <string name="watermark_use_document">Hanya untuk dokumen identitas</string>
+    <string name="watermark_use_example">Hanya untuk pendaftaran sewa</string>
+    <string name="watermark_use_signature">Nama kreator</string>
+    <string name="watermark_signature_example">© Alex Pratama</string>
+    <string name="watermark_my_templates">Template saya</string>
+    <string name="watermark_start_pick_photo">Pilih foto</string>
+    <string name="watermark_start_selected">Dipilih</string>
 </resources>

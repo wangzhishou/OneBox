@@ -1947,4 +1947,22 @@
     <string name="watermark_reset_title">Скинути водяний знак</string>
     <string name="watermark_preset_privacy">Приховування приватних даних</string>
     <string name="font_filter_all">все</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Почніть із шаблону</string>
+    <string name="watermark_start_subtitle">Виберіть основу, потім свої фото. Пізніше можна додавати, видаляти та редагувати шари.</string>
+    <string name="watermark_template_blank">Порожній</string>
+    <string name="watermark_template_blank_desc">Порожнє полотно. Додайте власний текст, логотип або позначку часу.</string>
+    <string name="watermark_template_repeat">Плитка</string>
+    <string name="watermark_template_repeat_desc">Текст про авторські права, повторений по всій фотографії.</string>
+    <string name="watermark_template_leica">Leica Classic</string>
+    <string name="watermark_template_leica_desc">Біла інформаційна смуга з даними камери, часом і місцем.</string>
+    <string name="watermark_photo_mount">Фоторамки</string>
+    <string name="watermark_photo_mount_desc">Оформіть усе фото рамкою без обрізання</string>
+    <string name="watermark_use_document">Тільки для документів, що посвідчують особу</string>
+    <string name="watermark_use_example">Тільки для реєстрації оренди</string>
+    <string name="watermark_use_signature">Підпис</string>
+    <string name="watermark_signature_example">© Олексій Коваленко</string>
+    <string name="watermark_my_templates">Мої шаблони</string>
+    <string name="watermark_start_pick_photo">Вибрати фото</string>
+    <string name="watermark_start_selected">Вибрано</string>
 </resources>

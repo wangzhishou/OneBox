@@ -2263,4 +2263,22 @@
     <string name="watermark_fetch_weather_title">Lokales Wetter abrufen</string>
     <string name="watermark_fetching_action">Wird abgerufen</string>
     <string name="watermark_location_fetching">Standortinformationen werden abgerufen…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Mit einer Vorlage beginnen</string>
+    <string name="watermark_start_subtitle">Wähle einen Ausgangspunkt und dann deine Fotos. Ebenen kannst du später trotzdem hinzufügen, entfernen oder bearbeiten.</string>
+    <string name="watermark_template_blank">Leer</string>
+    <string name="watermark_template_blank_desc">Eine leere Leinwand. Füge eigenen Text, ein Logo oder einen Zeitstempel hinzu.</string>
+    <string name="watermark_template_repeat">Kacheln</string>
+    <string name="watermark_template_repeat_desc">Urheberrechtstext, der über das ganze Foto wiederholt wird.</string>
+    <string name="watermark_template_leica">Leica Classic</string>
+    <string name="watermark_template_leica_desc">Ein weißes Informationsband mit Kameradaten, Uhrzeit und Ort.</string>
+    <string name="watermark_photo_mount">Fotorahmen</string>
+    <string name="watermark_photo_mount_desc">Das ganze Foto rahmen, ohne es zu beschneiden</string>
+    <string name="watermark_use_document">Nur für Ausweisdokumente</string>
+    <string name="watermark_use_example">Nur für die Mietanmeldung</string>
+    <string name="watermark_use_signature">Signatur</string>
+    <string name="watermark_signature_example">© Alex Berg</string>
+    <string name="watermark_my_templates">Meine Vorlagen</string>
+    <string name="watermark_start_pick_photo">Fotos auswählen</string>
+    <string name="watermark_start_selected">Ausgewählt</string>
 </resources>

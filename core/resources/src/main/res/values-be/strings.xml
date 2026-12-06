@@ -1043,4 +1043,22 @@
     <string name="watermark_reset_title">Скінуць вадзяны знак</string>
     <string name="watermark_preset_privacy">Прыхаванне асабістых даных</string>
     <string name="font_filter_all">Усе</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Пачніце з шаблону</string>
+    <string name="watermark_start_subtitle">Выберыце аснову, затым свае фота. Пазней можна дадаваць, выдаляць і рэдагаваць слаі.</string>
+    <string name="watermark_template_blank">Пусты</string>
+    <string name="watermark_template_blank_desc">Пустое палатно. Дадайце свой тэкст, лагатып або пазнаку часу.</string>
+    <string name="watermark_template_repeat">Плітка</string>
+    <string name="watermark_template_repeat_desc">Тэкст пра аўтарскія правы, паўтораны па ўсёй фатаграфіі.</string>
+    <string name="watermark_template_leica">Leica Classic</string>
+    <string name="watermark_template_leica_desc">Белая інфармацыйная паласа з данымі камеры, часам і месцам.</string>
+    <string name="watermark_photo_mount">Фаторамкі</string>
+    <string name="watermark_photo_mount_desc">Аформіце ўсё фота рамкай без абрэзкі</string>
+    <string name="watermark_use_document">Толькі для дакументаў, якія пасведчваюць асобу</string>
+    <string name="watermark_use_example">Толькі для рэгістрацыі арэнды</string>
+    <string name="watermark_use_signature">Подпіс</string>
+    <string name="watermark_signature_example">© Аляксей Іваноў</string>
+    <string name="watermark_my_templates">Мае шаблоны</string>
+    <string name="watermark_start_pick_photo">Выбраць фота</string>
+    <string name="watermark_start_selected">Выбрана</string>
 </resources>

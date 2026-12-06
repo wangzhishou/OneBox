@@ -204,4 +204,22 @@
     <string name="watermark_reset_title">Atkurti vandenženklį</string>
     <string name="watermark_preset_privacy">Privačių duomenų slėpimas</string>
     <string name="font_filter_all">All</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Pradėkite nuo šablono</string>
+    <string name="watermark_start_subtitle">Pasirinkite pradžios tašką, tada nuotraukas. Vėliau vis galite pridėti, pašalinti ar redaguoti sluoksnius.</string>
+    <string name="watermark_template_blank">Tuščia</string>
+    <string name="watermark_template_blank_desc">Tuščia drobė. Pridėkite savo tekstą, logotipą ar laiko žymą.</string>
+    <string name="watermark_template_repeat">Plytelės</string>
+    <string name="watermark_template_repeat_desc">Autorių teisių tekstas kartojasi per visą nuotrauką.</string>
+    <string name="watermark_template_leica">Leica klasika</string>
+    <string name="watermark_template_leica_desc">Balta informacinė juosta su fotoaparato duomenimis, laiku ir vieta.</string>
+    <string name="watermark_photo_mount">Nuotraukų rėmai</string>
+    <string name="watermark_photo_mount_desc">Įrėminkite visą nuotrauką jos nekerpdami</string>
+    <string name="watermark_use_document">Tik asmens tapatybės dokumentams</string>
+    <string name="watermark_use_example">Tik nuomos registracijai</string>
+    <string name="watermark_use_signature">Parašas</string>
+    <string name="watermark_signature_example">© Alexas Kazlauskas</string>
+    <string name="watermark_my_templates">Mano šablonai</string>
+    <string name="watermark_start_pick_photo">Pasirinkite nuotraukas</string>
+    <string name="watermark_start_selected">Pasirinkta</string>
 </resources>

@@ -2262,4 +2262,22 @@
     <string name="watermark_fetch_weather_title">現地の天気を取得</string>
     <string name="watermark_fetching_action">取得中</string>
     <string name="watermark_location_fetching">位置情報を取得中…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">テンプレートから始める</string>
+    <string name="watermark_start_subtitle">出発点を選び、次に写真を選びます。後からレイヤーの追加・削除・編集もできます。</string>
+    <string name="watermark_template_blank">空白</string>
+    <string name="watermark_template_blank_desc">空のキャンバスです。文字、ロゴ、日時を自由に追加してください。</string>
+    <string name="watermark_template_repeat">タイル</string>
+    <string name="watermark_template_repeat_desc">著作権表示が写真全体に繰り返し表示されます。</string>
+    <string name="watermark_template_leica">ライカ クラシック</string>
+    <string name="watermark_template_leica_desc">カメラ情報、時刻、位置を表示する白い帯です。</string>
+    <string name="watermark_photo_mount">写真の額装</string>
+    <string name="watermark_photo_mount_desc">写真を切らずに全体を額に入れます</string>
+    <string name="watermark_use_document">身分証明書のみに使用</string>
+    <string name="watermark_use_example">賃貸登録のみに使用</string>
+    <string name="watermark_use_signature">署名</string>
+    <string name="watermark_signature_example">© アレックス・田中</string>
+    <string name="watermark_my_templates">マイテンプレート</string>
+    <string name="watermark_start_pick_photo">写真を選ぶ</string>
+    <string name="watermark_start_selected">選択済み</string>
 </resources>

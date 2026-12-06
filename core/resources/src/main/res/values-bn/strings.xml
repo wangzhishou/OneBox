@@ -211,4 +211,22 @@
     <string name="watermark_reset_title">জলছাপ রিসেট করুন</string>
     <string name="watermark_preset_privacy">গোপনীয় তথ্য আড়াল</string>
     <string name="font_filter_all">All</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">একটি টেমপ্লেট দিয়ে শুরু করুন</string>
+    <string name="watermark_start_subtitle">একটি শুরুর বিন্দু বেছে নিন, তারপর আপনার ছবিগুলি বেছে নিন। পরে আপনি স্তর যোগ, সরানো বা সম্পাদনা করতে পারবেন।</string>
+    <string name="watermark_template_blank">ফাঁকা</string>
+    <string name="watermark_template_blank_desc">একটি ফাঁকা ক্যানভাস। নিজের পাঠ্য, লোগো বা সময় চিহ্ন যোগ করুন।</string>
+    <string name="watermark_template_repeat">পুনরাবৃত্ত</string>
+    <string name="watermark_template_repeat_desc">কপিরাইট পাঠ্য পুরো ছবিতে পুনরাবৃত্তি হয়।</string>
+    <string name="watermark_template_leica">লাইকা ক্লাসিক</string>
+    <string name="watermark_template_leica_desc">ক্যামেরার তথ্য, সময় ও অবস্থানসহ একটি সাদা পট্টি।</string>
+    <string name="watermark_photo_mount">ছবির ফ্রেম</string>
+    <string name="watermark_photo_mount_desc">ছবিটি না কেটে পুরোটা ফ্রেমে বসান</string>
+    <string name="watermark_use_document">শুধুমাত্র পরিচয়পত্রের জন্য</string>
+    <string name="watermark_use_example">শুধু ভাড়া নিবন্ধনের জন্য</string>
+    <string name="watermark_use_signature">লেখকের নাম</string>
+    <string name="watermark_signature_example">© অ্যালেক্স রায়</string>
+    <string name="watermark_my_templates">আমার টেমপ্লেট</string>
+    <string name="watermark_start_pick_photo">ছবি বেছে নিন</string>
+    <string name="watermark_start_selected">নির্বাচিত</string>
 </resources>

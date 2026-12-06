@@ -2262,4 +2262,22 @@
     <string name="watermark_fetch_weather_title">Yerel hava durumunu al</string>
     <string name="watermark_fetching_action">Alınıyor</string>
     <string name="watermark_location_fetching">Konum bilgisi alınıyor…</string>
+    <!-- Watermark start templates -->
+    <string name="watermark_start_title">Bir şablonla başlayın</string>
+    <string name="watermark_start_subtitle">Bir başlangıç seçin, ardından fotoğraflarınızı seçin. Katmanları daha sonra ekleyebilir, silebilir veya düzenleyebilirsiniz.</string>
+    <string name="watermark_template_blank">Boş</string>
+    <string name="watermark_template_blank_desc">Boş bir tuval. Kendi metninizi, logonuzu veya zaman damganızı ekleyin.</string>
+    <string name="watermark_template_repeat">Yinelenen</string>
+    <string name="watermark_template_repeat_desc">Telif hakkı metni fotoğrafın tamamına tekrarlanır.</string>
+    <string name="watermark_template_leica">Klasik Leica</string>
+    <string name="watermark_template_leica_desc">Kamera verileri, saat ve konum içeren beyaz bir bilgi şeridi.</string>
+    <string name="watermark_photo_mount">Fotoğraf çerçeveleri</string>
+    <string name="watermark_photo_mount_desc">Fotoğrafı kırpmadan tamamını çerçeveleyin</string>
+    <string name="watermark_use_document">Sadece kimlik belgeleri için</string>
+    <string name="watermark_use_example">Yalnızca kira kaydı için</string>
+    <string name="watermark_use_signature">İmza</string>
+    <string name="watermark_signature_example">© Alex Yılmaz</string>
+    <string name="watermark_my_templates">Şablonlarım</string>
+    <string name="watermark_start_pick_photo">Fotoğraf seç</string>
+    <string name="watermark_start_selected">Seçili</string>
 </resources>
