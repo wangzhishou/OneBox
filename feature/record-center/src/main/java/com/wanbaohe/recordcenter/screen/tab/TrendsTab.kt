@@ -19,9 +19,7 @@
 
 package com.wanbaohe.recordcenter.screen.tab
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -45,25 +43,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.common.components.sectionGradient
-import com.shifenmiao.common.components.sectionIconColor
-import com.shifenmiao.common.components.sectionIconContainerColor
-import com.shifenmiao.common.components.sectionThemeForIndex
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAreaChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingUp
+import com.wanbaohe.base.ui.card.TonalCardIcon
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.charts.BarChartEntry
 import com.wanbaohe.core.ui.widget.charts.CompareBarChart
 import com.wanbaohe.core.ui.widget.charts.LineTrendChart
 import com.wanbaohe.core.ui.widget.charts.TrendSeries
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.model.RecordTrendSummary
 import com.wanbaohe.recordcenter.registry.TrendChartKind
@@ -71,12 +64,12 @@ import com.wanbaohe.recordcenter.screen.util.formatChartDate
 import com.wanbaohe.recordcenter.screen.util.formatRecordValueParts
 import java.math.BigDecimal
 import java.math.RoundingMode
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 /**
  * 趋势 tab:每种记录类型一张趋势卡片 —— 最新值 + 较上周增量 + 近 7 天图表。
- * 图表复用 core/ui 的 LineTrendChart / CompareBarChart,卡片配色与记录 tab 一致。
+ * 图表复用 core/ui 的 LineTrendChart / CompareBarChart。
+ * 底色、文字色、图标色与记录 tab 一样,复用首页内容卡的 [TonalCardPaletteDefaults]。
  */
 @Composable
 fun TrendsTab(
@@ -117,11 +110,9 @@ private fun TrendCard(
     onClick: () -> Unit,
 ) {
     val definition = summary.definition
-    val theme = sectionThemeForIndex(themeIndex)
-    val containerColor = sectionGradient(theme)
-    val contentColor = tintedGlassContentColor(containerColor)
-    val iconBgColor = sectionIconContainerColor(theme)
-    val accentColor = sectionIconColor(theme)
+    val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
+    val secondaryColor = palette.descriptionColor.copy(alpha = SECONDARY_TEXT_ALPHA)
+    val accentColor = palette.accentColor
 
     val chartUnit = remember(definition) {
         definition.chartFieldKeys.firstOrNull()
@@ -138,8 +129,12 @@ private fun TrendCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = TREND_CARD_HEIGHT),
-        shape = ThemeCorners(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = TonalCardPaletteDefaults.shape,
+        style = TonalCardPaletteDefaults.containerStyle,
+        colors = CardDefaults.cardColors(
+            containerColor = palette.containerColor,
+            contentColor = palette.titleColor,
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -151,18 +146,12 @@ private fun TrendCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .background(iconBgColor),
-                    contentAlignment = Alignment.Center,
-                ) {
+                TonalCardIcon(palette) { iconModifier, tint ->
                     Icon(
                         imageVector = definition.icon,
                         contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(20.dp),
+                        tint = tint,
+                        modifier = iconModifier,
                     )
                 }
                 Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
@@ -170,13 +159,13 @@ private fun TrendCard(
                         text = stringResource(definition.titleRes),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = contentColor,
+                        color = palette.titleColor,
                     )
                     if (chartUnit != null) {
                         Text(
                             text = chartUnit,
                             style = MaterialTheme.typography.labelSmall,
-                            color = contentColor.copy(alpha = 0.7f),
+                            color = secondaryColor,
                             maxLines = 1,
                         )
                     }
@@ -188,11 +177,11 @@ private fun TrendCard(
                     text = valueParts.first,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = contentColor,
+                    color = palette.titleColor,
                 )
                 WeekDeltaRow(
                     summary = summary,
-                    contentColor = contentColor,
+                    secondaryColor = secondaryColor,
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -213,14 +202,14 @@ private fun TrendCard(
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAreaChart,
                         contentDescription = null,
-                        tint = contentColor.copy(alpha = 0.4f),
+                        tint = palette.descriptionColor.copy(alpha = 0.45f),
                         modifier = Modifier.size(28.dp),
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.record_center_trend_empty),
                         style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.6f),
+                        color = secondaryColor,
                     )
                 }
             }
@@ -232,7 +221,7 @@ private fun TrendCard(
 @Composable
 private fun WeekDeltaRow(
     summary: RecordTrendSummary,
-    contentColor: Color,
+    secondaryColor: Color,
 ) {
     val deltas = summary.definition.chartFieldKeys
         .map { summary.weekDeltas[it] }
@@ -265,7 +254,7 @@ private fun WeekDeltaRow(
         Text(
             text = stringResource(R.string.record_center_vs_last_week),
             style = MaterialTheme.typography.labelSmall,
-            color = contentColor.copy(alpha = 0.7f),
+            color = secondaryColor,
             maxLines = 1,
         )
     }
@@ -280,8 +269,8 @@ private fun TrendCardChart(
     val xLabels = remember(summary) { summary.dayStarts.map(::formatChartDate) }
     val seriesColors = listOf(
         accentColor,
-        MaterialTheme.colorScheme.onTertiaryContainer,
-        MaterialTheme.colorScheme.onErrorContainer,
+        TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.onTertiaryContainer),
+        TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.onErrorContainer),
     )
 
     when (definition.trendChartKind) {
@@ -335,3 +324,6 @@ private val TrendDownColor = Color(0xFF34A853)
 
 private val TREND_CARD_HEIGHT = 218.dp
 private val TREND_CHART_HEIGHT = 88.dp
+
+/** 与首页内容卡简介、记录 tab 次级文字同一档。 */
+private const val SECONDARY_TEXT_ALPHA = 0.78f

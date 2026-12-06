@@ -19,7 +19,6 @@
 
 package com.wanbaohe.recordcenter.screen.tab
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
@@ -46,31 +45,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shifenmiao.common.components.sectionGradient
-import com.shifenmiao.common.components.sectionIconColor
-import com.shifenmiao.common.components.sectionIconContainerColor
-import com.shifenmiao.common.components.sectionThemeForIndex
 import com.shifenmiao.database.recordcenter.entity.HealthRecordEntity
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.wanbaohe.base.ui.card.TonalCardIcon
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.recordcenter.R
 import com.wanbaohe.recordcenter.registry.RecordTypeDefinition
 import com.wanbaohe.recordcenter.screen.util.formatRecordValueParts
 import com.wanbaohe.recordcenter.screen.util.formatRelativeDate
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
 /**
- * 记录 tab:每种记录类型一张彩色宫格卡片(配色循环复用 FeaturedGrid 的 SectionTheme),
- * 展示最新一条记录的大数字,点击进入该类型列表页。
+ * 记录 tab:每种记录类型一张彩色宫格卡片,展示最新一条记录的大数字,点击进入该类型列表页。
+ * 底色、文字色、图标色复用首页内容卡的 [TonalCardPaletteDefaults]。
  */
 @Composable
 fun RecordsTab(
@@ -113,12 +106,8 @@ private fun RecordTypeGridCard(
     latest: HealthRecordEntity?,
     onClick: () -> Unit,
 ) {
-    val theme = sectionThemeForIndex(themeIndex)
-    val containerColor = sectionGradient(theme)
-    // 与 FeaturedCard 一致:内容色按混合后的有效底色自动选深/浅,保证任意主题下可读
-    val contentColor = tintedGlassContentColor(containerColor)
-    val iconBgColor = sectionIconContainerColor(theme)
-    val iconTint = sectionIconColor(theme)
+    val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
+    val secondaryColor = palette.descriptionColor.copy(alpha = SECONDARY_TEXT_ALPHA)
 
     val valueParts = remember(latest) {
         latest?.let { formatRecordValueParts(definition, it.fieldsJson) }
@@ -130,8 +119,12 @@ private fun RecordTypeGridCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = RECORD_CARD_HEIGHT),
-        shape = ThemeCorners(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = TonalCardPaletteDefaults.shape,
+        style = TonalCardPaletteDefaults.containerStyle,
+        colors = CardDefaults.cardColors(
+            containerColor = palette.containerColor,
+            contentColor = palette.titleColor,
+        ),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -140,19 +133,12 @@ private fun RecordTypeGridCard(
                     .padding(start = 16.dp, top = 16.dp, end = 40.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // 软色圆角图标容器
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-                        .background(iconBgColor),
-                    contentAlignment = Alignment.Center,
-                ) {
+                TonalCardIcon(palette) { iconModifier, tint ->
                     Icon(
                         imageVector = definition.icon,
                         contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(24.dp),
+                        tint = tint,
+                        modifier = iconModifier,
                     )
                 }
                 val titleStyle = MaterialTheme.typography.titleMedium.copy(
@@ -163,7 +149,7 @@ private fun RecordTypeGridCard(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(definition.titleRes),
                     style = titleStyle,
-                    color = contentColor,
+                    color = palette.titleColor,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 12.sp,
@@ -182,14 +168,14 @@ private fun RecordTypeGridCard(
                             text = valueParts.first,
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = contentColor,
+                            color = palette.titleColor,
                             modifier = Modifier.weight(1f),
                         )
                         valueParts.second?.let { unit ->
                             Text(
                                 text = unit,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = contentColor.copy(alpha = 0.7f),
+                                color = secondaryColor,
                                 maxLines = 1,
                             )
                         }
@@ -197,7 +183,7 @@ private fun RecordTypeGridCard(
                     Text(
                         text = dateLabel.orEmpty(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.7f),
+                        color = secondaryColor,
                         maxLines = 1,
                     )
                 } else {
@@ -205,12 +191,12 @@ private fun RecordTypeGridCard(
                         text = "--",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = contentColor.copy(alpha = 0.7f),
+                        color = secondaryColor,
                     )
                     Text(
                         text = stringResource(R.string.record_center_no_record),
                         style = MaterialTheme.typography.labelSmall,
-                        color = contentColor.copy(alpha = 0.7f),
+                        color = secondaryColor,
                         maxLines = 1,
                     )
                 }
@@ -218,7 +204,7 @@ private fun RecordTypeGridCard(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                 contentDescription = null,
-                tint = contentColor.copy(alpha = 0.6f),
+                tint = secondaryColor,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 12.dp)
@@ -230,3 +216,6 @@ private fun RecordTypeGridCard(
 
 /** 宫格卡片最小高度。标题固定一行，同行数值对齐；大字体仍可撑高。 */
 private val RECORD_CARD_HEIGHT = 176.dp
+
+/** 与首页内容卡简介同一档:同色相,略透明。 */
+private const val SECONDARY_TEXT_ALPHA = 0.78f
