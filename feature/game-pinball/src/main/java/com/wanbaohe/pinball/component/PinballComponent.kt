@@ -80,7 +80,8 @@ class PinballComponent @AssistedInject internal constructor(
                 if (clearedMask == PINBALL_ALL_LEVELS_MASK) {
                     fullClears += 1
                     clearedMask = 0
-                    earnedFullReward = rewardPoints > 0
+                    earnedFullReward = rewardPoints > 0 &&
+                        gameRewardSession.peekTicket(REWARD_SOURCE)?.source == REWARD_SOURCE
                 }
             }
 

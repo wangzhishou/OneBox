@@ -24,12 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.pay.PayState
 import com.shifenmiao.model.state.UIState
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.profile.components.NeedCoffeeTextInfo
 import com.wanbaohe.profile.viewmodel.PayComponent
@@ -60,19 +60,31 @@ fun BuyCoffeeDialogModalSheet(
             payComponent = payComponent,
             onNavigateToAdWatch = {
                 appComponent.hideBuyCoffeeDialogModalSheet()
-                appComponent.onNavigate(com.wanbaohe.core.ui.utils.navigation.Screen.AdWatch)
+                appComponent.onNavigate(Screen.AdWatch)
             },
             onNavigateToPlayGame = {
-                ActionUtils.showLogin(source = "points_card_game") {
-                    appComponent.hideBuyCoffeeDialogModalSheet()
-                    appComponent.onNavigate(com.wanbaohe.core.ui.utils.navigation.Screen.Survive30s)
-                }
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.Survive30s)
+            },
+            onNavigateToPinball = {
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.Pinball)
+            },
+            onNavigateToXiangqi = {
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.XiangqiRouter())
+            },
+            onNavigateToChess = {
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.ChessRouter())
+            },
+            onNavigateToGomoku = {
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.GomokuRouter())
             },
             onNavigateToAddEngine = {
                 appComponent.hideBuyCoffeeDialogModalSheet()
-                appComponent.onNavigate(
-                    com.wanbaohe.core.ui.utils.navigation.Screen.AISettings()
-                )
+                appComponent.onNavigate(Screen.AISettings())
             }
         ) {
             NeedCoffeeTextInfo()

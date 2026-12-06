@@ -823,16 +823,8 @@ sealed interface NavigationChild {
             onGoBack = appComponent.onGoBack,
             onNavigateToVipLevel = { appComponent.onNavigate(Screen.VipLevel()) },
             onNavigateToAdWatch = { appComponent.onNavigate(Screen.AdWatch) },
-            onNavigateToPlayGame = {
-                com.shifenmiao.base.utils.ActionUtils.showLogin(source = "points_card_game") {
-                    appComponent.onNavigate(Screen.Survive30s)
-                }
-            },
-            onNavigateToPinball = {
-                com.shifenmiao.base.utils.ActionUtils.showLogin(source = "points_card_pinball") {
-                    appComponent.onNavigate(Screen.Pinball)
-                }
-            },
+            onNavigateToPlayGame = { appComponent.onNavigate(Screen.Survive30s) },
+            onNavigateToPinball = { appComponent.onNavigate(Screen.Pinball) },
             onNavigateToXiangqi = { appComponent.onNavigate(Screen.XiangqiRouter()) },
             onNavigateToChess = { appComponent.onNavigate(Screen.ChessRouter()) },
             onNavigateToGomoku = { appComponent.onNavigate(Screen.GomokuRouter()) },
