@@ -2310,4 +2310,9 @@
     <string name="captcha_refresh">画像認証コードを更新</string>
     <string name="captcha_image">画像認証コード</string>
     <string name="captcha_load_failed">画像認証コードを読み込めませんでした。もう一度お試しください。</string>
+    <string name="game_points_deducted_toast">-%1$d ポイント · 残り %2$d</string>
+    <string name="game_points_insufficient_toast">ポイント不足（必要 %1$d · 残り %2$d）。無料でリトライするかポイントを獲得してください。</string>
+    <string name="game_undo_with_points">待った -%1$d</string>
+    <string name="game_pinball_revive_points">コンティニュー（+3 ライフ · -%1$d pt）</string>
+    <string name="game_survive30s_revive_points">復活（2秒無敵 · -%1$d pt）</string>
 </resources>

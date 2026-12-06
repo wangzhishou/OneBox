@@ -21,6 +21,7 @@ package com.shifenmiao.storage
 
 import com.shifenmiao.model.user.Login
 import com.tencent.mmkv.MMKV
+import com.wanbaohe.core.storage.PendingGamePointsStorage
 
 object TokenStorage {
 
@@ -105,10 +106,16 @@ object TokenStorage {
         mmkv.remove(KEY_TOKEN)
     }
 
+    /** 当前账号有效可用积分（服务端基准余额减去本地尚未同步的游戏待扣积分）。 */
+    fun availablePoints(): Int {
+        val user = getLoginInfo()?.user ?: return 0
+        val serverPoints = user.points ?: 0
+        val pending = PendingGamePointsStorage.pendingPointsFor(user.id)
+        return (serverPoints - pending).coerceAtLeast(0)
+    }
+
     fun canConsumePoints(point: Int = 0): Boolean {
-        getLoginInfo()?.let {
-            return (it.user.points ?: 0) >= point
-        }
-        return false
+        if (!isLogin()) return false
+        return availablePoints() >= point
     }
 }

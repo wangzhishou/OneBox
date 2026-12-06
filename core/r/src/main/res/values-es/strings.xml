@@ -2318,4 +2318,9 @@
     <string name="captcha_refresh">Actualizar código de la imagen</string>
     <string name="captcha_image">Imagen de verificación</string>
     <string name="captcha_load_failed">No se pudo cargar el código. Inténtalo de nuevo.</string>
+    <string name="game_points_deducted_toast">-%1$d pts · %2$d restantes</string>
+    <string name="game_points_insufficient_toast">Faltan puntos (requiere %1$d, tienes %2$d). Reinicia gratis o gana más puntos.</string>
+    <string name="game_undo_with_points">Deshacer -%1$d</string>
+    <string name="game_pinball_revive_points">Continuar (+3 vidas · -%1$d pts)</string>
+    <string name="game_survive30s_revive_points">Revivir (escudo 2s · -%1$d pts)</string>
 </resources>

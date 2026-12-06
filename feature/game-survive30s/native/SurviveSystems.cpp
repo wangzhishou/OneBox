@@ -165,6 +165,15 @@ void spawnObstacles(EngineContext& context) {
     }
 }
 
+std::array<float, 4> playerColorForState(const SurvivePalette& palette, float invincibleSeconds) {
+    const float ratio = std::clamp(invincibleSeconds / 1.1F, 0.0F, 1.0F);
+    return ratio > 0.0F
+        ? mixColor(palette.player, palette.onPrimaryContainer, ratio * 0.40F)
+        : palette.player;
+}
+
+}  // namespace
+
 void clearNearbyObstacles(EngineContext& context) {
     auto& registry = context.registry();
     const auto& gameState = *state(context);
@@ -181,15 +190,6 @@ void clearNearbyObstacles(EngineContext& context) {
     }
     for (const Entity entity : removed) registry.destroy(entity);
 }
-
-std::array<float, 4> playerColorForState(const SurvivePalette& palette, float invincibleSeconds) {
-    const float ratio = std::clamp(invincibleSeconds / 1.1F, 0.0F, 1.0F);
-    return ratio > 0.0F
-        ? mixColor(palette.player, palette.onPrimaryContainer, ratio * 0.40F)
-        : palette.player;
-}
-
-}  // namespace
 
 SurviveState* state(EngineContext& context) {
     auto& states = context.registry().pool<SurviveState>();

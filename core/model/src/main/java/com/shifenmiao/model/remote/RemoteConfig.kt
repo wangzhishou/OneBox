@@ -432,7 +432,14 @@ data class RemoteConfig(
      * 远端可动态调整；未下发时默认 100 分，下发 <= 0 可关闭奖励。
      * 必须追加在 Parcelable 末尾。
      */
-    val boardGameWinRewardPoints: Int? = 100
+    val boardGameWinRewardPoints: Int? = 100,
+
+    /**
+     * 赚积分小游戏的辅助/续命消耗策略（棋类悔棋、弹球续命、坚持30秒复活等）。
+     * 未下发时使用客户端内置默认值；单项单价 <= 0 表示该项全免费。
+     * 必须追加在 Parcelable 末尾。
+     */
+    val gamePointsConfig: GamePointsConfig? = null
 ) : Parcelable {
 
     /**
@@ -517,7 +524,8 @@ data class RemoteConfig(
         litertCutoutModel = mergeField(net.litertCutoutModel, litertCutoutModel),
         localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() },
         fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() },
-        boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints)
+        boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints),
+        gamePointsConfig = mergeField(net.gamePointsConfig, gamePointsConfig)
     )
 
     /**
@@ -592,7 +600,8 @@ data class RemoteConfig(
                 litertCutoutModel == other.litertCutoutModel &&
                 localTranslationModelV3Url == other.localTranslationModelV3Url &&
                 fossDonateChannels == other.fossDonateChannels &&
-                boardGameWinRewardPoints == other.boardGameWinRewardPoints
+                boardGameWinRewardPoints == other.boardGameWinRewardPoints &&
+                gamePointsConfig == other.gamePointsConfig
     }
 
     override fun hashCode(): Int {
@@ -653,10 +662,33 @@ data class RemoteConfig(
             litertCutoutModel,
             localTranslationModelV3Url,
             fossDonateChannels,
-            boardGameWinRewardPoints
+            boardGameWinRewardPoints,
+            gamePointsConfig
         )
     }
 }
+
+/**
+ * 游戏辅助/续命积分消耗配置（远程可热调，留给后续更多游戏扩展）。
+ */
+@Parcelize
+@Serializable
+data class GamePointsConfig(
+    /** 棋类人机对局每局免费悔棋次数（默认 3）。 */
+    val boardGameFreeUndoCount: Int? = null,
+    /** 棋类超额悔棋单次消耗积分（默认 10；<= 0 关闭扣分）。 */
+    val boardGameUndoPoints: Int? = null,
+    /** 解压弹球每关最多原地续命次数（默认 2）。 */
+    val pinballMaxRevives: Int? = null,
+    /** 解压弹球原地续命单次消耗积分（默认 15；<= 0 关闭扣分）。 */
+    val pinballRevivePoints: Int? = null,
+    /** 坚持30秒单局最多原地复活次数（默认 1）。 */
+    val survive30sMaxRevives: Int? = null,
+    /** 坚持30秒原地复活单次消耗积分（默认 20；<= 0 关闭扣分）。 */
+    val survive30sRevivePoints: Int? = null,
+    /** 坚持30秒展示复活入口的最短坚持秒数（默认 10）。 */
+    val survive30sReviveMinSeconds: Int? = null,
+) : Parcelable
 
 /**
  * AI 聊天快速开始条目:文案 + 模块标识。

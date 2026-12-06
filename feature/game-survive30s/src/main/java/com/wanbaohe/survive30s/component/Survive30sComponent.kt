@@ -8,10 +8,13 @@ package com.wanbaohe.survive30s.component
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import com.arkivanov.essenty.lifecycle.doOnStop
 import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.tencent.mmkv.MMKV
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.common.points.GamePointsAction
+import com.wanbaohe.common.points.GamePointsManager
 import com.wanbaohe.common.reward.GameRewardSessionManager
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
@@ -43,18 +46,30 @@ class Survive30sComponent @AssistedInject internal constructor(
     val engineController = EngineController(GAME_ID)
 
     private val mkv by lazy { MMKV.mmkvWithID("survive30s") }
-    private val _uiState = MutableStateFlow(Survive30sUiState(bestTime = loadBestTime()))
+    private val _uiState = MutableStateFlow(
+        Survive30sUiState(
+            bestTime = loadBestTime(),
+            maxRevives = GamePointsManager.survive30sMaxRevives(),
+            reviveCost = GamePointsManager.costFor(GamePointsAction.SURVIVE30S_REVIVE),
+            reviveMinSeconds = GamePointsManager.survive30sReviveMinSeconds(),
+        )
+    )
     val uiState = _uiState.asStateFlow()
     private var lastSoundSequence = 0
+    private var reviveInFlight = false
 
     init {
         componentScope.launch {
             ALL_SOUNDS.map { url -> async { audioPlayer.warmUp(url) } }.awaitAll()
         }
+        componentContext.lifecycle.doOnStop {
+            GamePointsManager.flushPending()
+        }
         componentContext.lifecycle.doOnDestroy {
             engineController.close()
             audioPlayer.stopBackground()
             audioPlayer.stopEffect()
+            GamePointsManager.flushPending()
         }
     }
 
@@ -67,10 +82,32 @@ class Survive30sComponent @AssistedInject internal constructor(
 
     fun startGame() {
         lastSoundSequence = 0
+        reviveInFlight = false
+        _uiState.update {
+            it.copy(
+                revivesUsed = 0,
+                maxRevives = GamePointsManager.survive30sMaxRevives(),
+                reviveCost = GamePointsManager.costFor(GamePointsAction.SURVIVE30S_REVIVE),
+                reviveMinSeconds = GamePointsManager.survive30sReviveMinSeconds(),
+            )
+        }
         engineController.dispatch(EngineCommands.RESET)
         playSound(SOUND_BGM, isBackground = true)
         componentScope.launch {
             gameRewardSession.start(source = REWARD_SOURCE, bindingKey = REWARD_SOURCE)
+        }
+    }
+
+    fun revive() {
+        if (!_uiState.value.canRevive || reviveInFlight) return
+        GamePointsManager.spend(
+            action = GamePointsAction.SURVIVE30S_REVIVE,
+            canProceed = { _uiState.value.canRevive && !reviveInFlight },
+        ) {
+            reviveInFlight = true
+            _uiState.update { it.copy(revivesUsed = it.revivesUsed + 1) }
+            engineController.dispatch(GAME_COMMAND_REVIVE)
+            playSound(SOUND_BGM, isBackground = true)
         }
     }
 
@@ -118,6 +155,9 @@ class Survive30sComponent @AssistedInject internal constructor(
     fun updateSnapshot(snapshot: EngineSnapshot) {
         val previous = _uiState.value
         val gameState = GameState.entries.getOrElse(snapshot.integers[0]) { GameState.IDLE }
+        if (gameState != GameState.GAME_OVER) {
+            reviveInFlight = false
+        }
         val elapsed = snapshot.floats[0]
         val isNewTerminalState = gameState != previous.gameState
         val bestTime = if (
@@ -165,6 +205,7 @@ class Survive30sComponent @AssistedInject internal constructor(
     }
 
     private fun onWin() {
+        GamePointsManager.flushPending()
         audioPlayer.stopBackground()
         val state = _uiState.value
         val winPoints = RemoteConfigStorage.getRemoteConfig().survive30sWinPoints ?: DEFAULT_WIN_POINTS
@@ -213,6 +254,7 @@ class Survive30sComponent @AssistedInject internal constructor(
         private const val REWARD_SOURCE = "survive_30s_game"
         private const val DEFAULT_WIN_POINTS = 100
         private const val GAME_COMMAND_THEME = 257
+        private const val GAME_COMMAND_REVIVE = GAME_COMMAND_THEME + 1
         private const val THEME_PAYLOAD_BYTES = 48
         private const val SOUND_BASE = "https://images.oneboxable.com/audio/survive30s"
         private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"

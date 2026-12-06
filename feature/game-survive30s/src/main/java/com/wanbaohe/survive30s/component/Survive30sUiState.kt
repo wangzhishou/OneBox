@@ -23,7 +23,17 @@ data class Survive30sUiState(
     val phase: SurvivalPhase = SurvivalPhase.Warmup,
     val canvasWidth: Float = 0f,
     val canvasHeight: Float = 0f,
-)
+    val revivesUsed: Int = 0,
+    val maxRevives: Int = 1,
+    val reviveCost: Int = 20,
+    val reviveMinSeconds: Int = 10,
+) {
+    val canRevive: Boolean
+        get() = gameState == GameState.GAME_OVER &&
+            reviveCost > 0 &&
+            revivesUsed < maxRevives &&
+            elapsedSec >= reviveMinSeconds
+}
 
 enum class SurvivalPhase {
     Warmup,

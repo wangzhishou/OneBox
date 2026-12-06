@@ -25,6 +25,10 @@ import retrofit2.Response
 class ConsumePointsEvent(
     var onSuccess: (str: Response<Login>) -> Unit = { _ -> },
     var onFailure: (str: String) -> Unit = { _ -> },
+    var onFailureWithCode: ((httpCode: Int?, message: String) -> Unit)? = null,
     var consumePoints: ConsumePoints = ConsumePoints()
 ) {
+    fun notifyFailure(httpCode: Int?, message: String) {
+        onFailureWithCode?.invoke(httpCode, message) ?: onFailure(message)
+    }
 }

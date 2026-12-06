@@ -2212,4 +2212,9 @@
     <string name="captcha_refresh">รีเฟรชแคปช่า</string>
     <string name="captcha_image">ภาพแคปช่า</string>
     <string name="captcha_load_failed">โหลดแคปช่าไม่สำเร็จ กรุณาลองใหม่ภายหลัง</string>
+    <string name="game_points_deducted_toast">-%1$d คะแนน · เหลือ %2$d</string>
+    <string name="game_points_insufficient_toast">คะแนนไม่พอ (ต้องใช้ %1$d เหลือ %2$d) เริ่มใหม่ฟรีหรือรับคะแนนเพิ่ม</string>
+    <string name="game_undo_with_points">ย้อนกลับ -%1$d</string>
+    <string name="game_pinball_revive_points">เล่นต่อ (+3 ชีวิต · -%1$d คะแนน)</string>
+    <string name="game_survive30s_revive_points">ฟื้นชีพ (อมตะ 2 วิ · -%1$d คะแนน)</string>
 </resources>

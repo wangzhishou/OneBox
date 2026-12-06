@@ -80,6 +80,20 @@ void SurviveGame::onCommand(EngineContext& context, const Command& command) {
         }
         return;
     }
+    if (command.type == kGameCommandRevive) {
+        if (gameState->phase == GamePhase::GameOver) {
+            context.events().clear();
+            gameState->phase = GamePhase::Playing;
+            gameState->invincibleSeconds = 2.0F;
+            gameState->dangerLevel = 0.0F;
+            if (auto* body = context.registry().get<RigidBody>(gameState->player)) {
+                body->dynamic = true;
+            }
+            clearNearbyObstacles(context);
+            emitSound(context, SoundShieldGain);
+        }
+        return;
+    }
     const auto type = static_cast<CommonCommand>(command.type);
     if (type == CommonCommand::PointerDown || type == CommonCommand::PointerMove) {
         gameState->playerTarget = {

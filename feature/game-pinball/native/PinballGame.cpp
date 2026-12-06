@@ -858,6 +858,17 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
         }
         return;
     }
+    if (command.type == kGameCommandRevive) {
+        if (gameState->phase == Phase::GameOver) {
+            gameState->lives = 3U;
+            gameState->awaitingInitialStart = false;
+            resetBall(context);
+            if (gameState->level <= 3U) {
+                launch(context);
+            }
+        }
+        return;
+    }
 
     const auto type = static_cast<CommonCommand>(command.type);
     if (type == CommonCommand::PointerDown) {

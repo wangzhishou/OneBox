@@ -61,6 +61,7 @@ import com.shifenmiao.model.pay.google.GooglePayVerifyRequest
 import com.shifenmiao.model.pay.wechat.WechatPayQueryRequest
 import com.shifenmiao.model.pay.wechat.WechatPayResult
 import com.shifenmiao.model.points.ConsumePointsEvent
+import com.wanbaohe.common.points.GamePointsManager
 import com.shifenmiao.model.points.RewardPointsEvent
 import com.wanbaohe.core.model.user.RefreshUserEvent
 import com.shifenmiao.model.user.CaptchaResponse
@@ -235,6 +236,10 @@ class LoginComponent @AssistedInject internal constructor(
         }
         componentScope.launch {
             AppEventBus.bindPhoneEvents.collect { onBindPhoneEvent(it) }
+        }
+        // 启动后延迟一帧补同步上次未完成的游戏待扣积分（等 consumePointsEvents 订阅就绪）
+        componentScope.launch {
+            GamePointsManager.flushPending()
         }
     }
 
@@ -492,16 +497,19 @@ class LoginComponent @AssistedInject internal constructor(
         val guard = loginStateHolder.nextProfileRefreshGuard()
         CoroutineScope(defaultDispatcher).launch {
             val consumePoints = consumePointsEvent.consumePoints
-            val response = NetworkUtils.safeApiCall {
+            val response = NetworkUtils.safeApiCall(
+                onError = { consumePointsEvent.notifyFailure(null, it) }
+            ) {
                 apiService.consumePoints(consumePoints)
             }
-            response?.let {
+            response?.let { resp ->
                 responseHandle(
-                    response = it,
+                    response = resp,
                     onSuccess = consumePointsEvent.onSuccess,
-                    onFail = consumePointsEvent.onFailure,
+                    onFail = { msg -> consumePointsEvent.notifyFailure(resp.code(), msg) },
                     onlyUpdate = true,
                     updateGuard = guard,
+                    invokeSuccessOnAccountChanged = true,
                 )
             }
         }
@@ -615,6 +623,7 @@ class LoginComponent @AssistedInject internal constructor(
         onFail: (str: String) -> Unit = { _ -> },
         onlyUpdate: Boolean = false,
         updateGuard: ProfileRefreshGuard? = null,
+        invokeSuccessOnAccountChanged: Boolean = false,
     ) {
         if (response.isSuccessful) {
             val loginResponse = response.body()
@@ -630,6 +639,10 @@ class LoginComponent @AssistedInject internal constructor(
                     val result = updateGuard?.let { loginStateHolder.applyProfileRefresh(loginResponse, it) }
                         ?: ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED
                     if (result == ProfileUpdateResult.REJECTED_ACCOUNT_CHANGED) {
+                        // 服务端已完成扣费但请求在途期间切号/登出：不覆写当前登录态，仍通知调用方按原账号清账防双扣
+                        if (invokeSuccessOnAccountChanged) {
+                            onSuccess(response)
+                        }
                         return
                     }
                     onSuccess(response)
@@ -656,6 +669,7 @@ class LoginComponent @AssistedInject internal constructor(
     private fun updateUserState(login: Login) {
         loginStateHolder.updateLoginState(login)
         resetRegistrationCaptchaState()
+        GamePointsManager.flushPending()
     }
 
     /**

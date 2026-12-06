@@ -12,6 +12,7 @@ inline constexpr float kPaddleY = 1104.0F;
 inline constexpr std::uint32_t kGameCommandLaunch = static_cast<std::uint32_t>(CommonCommand::GameSpecific);
 inline constexpr std::uint32_t kGameCommandTheme = kGameCommandLaunch + 1;
 inline constexpr std::uint32_t kGameCommandSelectLevel = kGameCommandTheme + 1;
+inline constexpr std::uint32_t kGameCommandRevive = kGameCommandSelectLevel + 1;
 inline constexpr std::uint32_t kMaxSelectableLevel = 8;
 
 struct BrickVisual {

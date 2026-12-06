@@ -62,6 +62,9 @@ object ActionUtils {
         authorizationCodeStateHolder = entryPoint.getAuthorizationCodeStateHolder()
     }
 
+    fun getString(resId: Int, vararg args: Any): String =
+        if (args.isEmpty()) resourceProvider.getString(resId) else resourceProvider.getString(resId, *args)
+
     fun showToast(
         message: String,
         duration: ToastDuration = ToastDuration.Short

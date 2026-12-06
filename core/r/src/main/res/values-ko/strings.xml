@@ -2307,4 +2307,9 @@
     <string name="captcha_refresh">이미지 인증 코드 새로고침</string>
     <string name="captcha_image">이미지 인증 코드</string>
     <string name="captcha_load_failed">이미지 인증 코드를 불러오지 못했습니다. 다시 시도하세요.</string>
+    <string name="game_points_deducted_toast">-%1$d 포인트 · 남은 %2$d</string>
+    <string name="game_points_insufficient_toast">포인트 부족(%1$d 필요, 남은 %2$d). 무료로 다시 시작하거나 포인트를 모으세요.</string>
+    <string name="game_undo_with_points">무르기 -%1$d</string>
+    <string name="game_pinball_revive_points">이어하기 (+3 목숨 · -%1$d pt)</string>
+    <string name="game_survive30s_revive_points">부활 (2초 무적 · -%1$d pt)</string>
 </resources>

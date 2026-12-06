@@ -123,6 +123,7 @@ import com.wanbaohe.boardgame.ui.FallbackCardHeight
 import com.wanbaohe.boardgame.ui.StatusCard
 import com.wanbaohe.boardgame.ui.StatusCardHeight
 import com.wanbaohe.boardgame.R as BoardGameR
+import com.shifenmiao.core.R as CoreR
 import kotlinx.coroutines.delay
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.boardgame.ui.accentTextButtonColors
@@ -628,6 +629,7 @@ private fun GameActionBar(
         isImmersive = immersiveState?.isImmersive == true,
         fullscreenEnabled = immersiveState != null,
         undoEnabled = component.canUndo,
+        undoPointsCost = component.undoPointsCost,
         redoEnabled = component.canRedo,
         onSetup = component::beginSetup,
         setupEnabled = component.canSetup,
@@ -955,6 +957,7 @@ private fun ActionBar(
     isImmersive: Boolean,
     fullscreenEnabled: Boolean,
     undoEnabled: Boolean,
+    undoPointsCost: Int,
     redoEnabled: Boolean,
     onSetup: () -> Unit,
     setupEnabled: Boolean,
@@ -983,7 +986,11 @@ private fun ActionBar(
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = stringResource(R.string.xiangqi_undo),
+                contentDescription = if (undoPointsCost > 0) {
+                    stringResource(CoreR.string.game_undo_with_points, undoPointsCost)
+                } else {
+                    stringResource(R.string.xiangqi_undo)
+                },
                 enabled = undoEnabled,
                 onClick = onUndo,
             ),

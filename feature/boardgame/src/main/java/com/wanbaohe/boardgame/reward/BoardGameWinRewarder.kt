@@ -27,6 +27,7 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import com.tencent.mmkv.MMKV
 import com.wanbaohe.boardgame.R
+import com.wanbaohe.common.points.GamePointsManager
 import com.wanbaohe.common.reward.GameRewardSessionManager
 
 /**
@@ -146,6 +147,7 @@ object BoardGameWinRewarder {
         sessionManager: GameRewardSessionManager,
         moveSequence: String = "",
     ) {
+        GamePointsManager.flushPending()
         if (gameId.isBlank() || plyCount <= 0) return
         if (!isStandardOpening || !isProfessionalEngine) return
         if (isDisqualified(gameType, gameId)) return

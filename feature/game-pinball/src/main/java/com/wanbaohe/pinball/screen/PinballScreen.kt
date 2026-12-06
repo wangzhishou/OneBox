@@ -76,6 +76,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.engine.android.surface.GameSurface
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.pinball.R
 import com.wanbaohe.pinball.component.PINBALL_MAX_LEVEL
 import com.wanbaohe.pinball.component.PinballComponent
@@ -234,6 +235,7 @@ fun PinballScreen(component: PinballComponent) {
                     onLaunch = component::launch,
                     onResume = component::resume,
                     onRestart = component::restart,
+                    onRevive = component::revive,
                     onBack = component.onGoBack,
                     onSelectLevel = component::selectLevel,
                     onShowStage = { isGameOverPanelVisible = false },
@@ -286,6 +288,7 @@ private fun GameOverlayContainer(
     onLaunch: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
+    onRevive: () -> Unit,
     onBack: () -> Unit,
     onSelectLevel: (Int) -> Unit,
     onShowStage: () -> Unit,
@@ -297,6 +300,7 @@ private fun GameOverlayContainer(
         onLaunch = onLaunch,
         onResume = onResume,
         onRestart = onRestart,
+        onRevive = onRevive,
         onBack = onBack,
         onSelectLevel = onSelectLevel,
         onShowStage = onShowStage,
@@ -705,6 +709,7 @@ private fun GameOverlay(
     onLaunch: () -> Unit,
     onResume: () -> Unit,
     onRestart: () -> Unit,
+    onRevive: () -> Unit,
     onBack: () -> Unit,
     onSelectLevel: (Int) -> Unit,
     onShowStage: () -> Unit,
@@ -834,6 +839,22 @@ private fun GameOverlay(
             Text(
                 text = stringResource(R.string.pinball_best_value, state.bestScore),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (state.canRevive) {
+            PrimaryButton(
+                text = stringResource(CoreR.string.game_pinball_revive_points, state.reviveCost),
+                onClick = onRevive,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Outlined.LinePlay,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
         }
         LevelSelector(

@@ -2307,4 +2307,9 @@
     <string name="captcha_refresh">Segarkan kode gambar</string>
     <string name="captcha_image">Gambar kode verifikasi</string>
     <string name="captcha_load_failed">Kode gambar gagal dimuat. Coba lagi.</string>
+    <string name="game_points_deducted_toast">-%1$d poin · sisa %2$d</string>
+    <string name="game_points_insufficient_toast">Poin kurang (perlu %1$d, sisa %2$d). Mulai ulang gratis atau kumpulkan poin.</string>
+    <string name="game_undo_with_points">Urung -%1$d</string>
+    <string name="game_pinball_revive_points">Lanjutkan (+3 nyawa · -%1$d poin)</string>
+    <string name="game_survive30s_revive_points">Bangkit (perisai 2d · -%1$d poin)</string>
 </resources>

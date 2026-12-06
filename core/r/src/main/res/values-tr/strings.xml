@@ -2318,4 +2318,9 @@
     <string name="captcha_refresh">Görseldeki kodu yenile</string>
     <string name="captcha_image">Doğrulama kodu görseli</string>
     <string name="captcha_load_failed">Görseldeki kod yüklenemedi. Tekrar deneyin.</string>
+    <string name="game_points_deducted_toast">-%1$d puan · %2$d kaldı</string>
+    <string name="game_points_insufficient_toast">Yetersiz puan (%1$d gerekli, %2$d kaldı). Ücretsiz yeniden başla veya puan kazan.</string>
+    <string name="game_undo_with_points">Geri Al -%1$d</string>
+    <string name="game_pinball_revive_points">Devam Et (+3 can · -%1$d puan)</string>
+    <string name="game_survive30s_revive_points">Canlan (2 sn kalkan · -%1$d puan)</string>
 </resources>

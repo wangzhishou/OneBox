@@ -68,6 +68,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.boardgame.R as BoardGameR
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.boardgame.model.BoardGameAction
 import com.wanbaohe.boardgame.model.PlayerBarData
 import com.wanbaohe.boardgame.ui.ActionBar
@@ -437,7 +438,10 @@ private fun GameControls(component: GomokuGameComponent, onExport: () -> Unit, o
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = stringResource(R.string.gomoku_undo),
+                contentDescription = component.undoPointsCost.let { cost ->
+                    if (cost > 0) stringResource(CoreR.string.game_undo_with_points, cost)
+                    else stringResource(R.string.gomoku_undo)
+                },
                 enabled = component.canUndo,
                 onClick = component::undo,
             ),

@@ -85,6 +85,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.engine.android.EngineController
 import com.wanbaohe.engine.android.EngineSnapshot
 import com.wanbaohe.engine.android.surface.GameSurface
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.survive30s.R
 import com.wanbaohe.survive30s.component.GameState
 import com.wanbaohe.survive30s.component.SURVIVE_GAME_DURATION
@@ -282,6 +283,9 @@ fun Survive30sScreen(
                         elapsed = state.elapsedSec,
                         bestTime = state.bestTime,
                         nearMissCount = state.nearMissCount,
+                        canRevive = state.canRevive,
+                        reviveCost = state.reviveCost,
+                        onRevive = component::revive,
                         onRestart = component::startGame,
                         onBack = component.onGoBack,
                         onShowStage = { isGameOverPanelVisible = false },
@@ -597,6 +601,9 @@ private fun GameOverOverlay(
     elapsed: Float,
     bestTime: Float,
     nearMissCount: Int,
+    canRevive: Boolean,
+    reviveCost: Int,
+    onRevive: () -> Unit,
     onRestart: () -> Unit,
     onBack: () -> Unit,
     onShowStage: () -> Unit,
@@ -628,6 +635,22 @@ private fun GameOverOverlay(
             text = stringResource(R.string.survive_30s_near_miss_count, nearMissCount),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (canRevive) {
+            PrimaryButton(
+                text = stringResource(CoreR.string.game_survive30s_revive_points, reviveCost),
+                onClick = onRevive,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                icon = {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
+            )
+        }
         PrimaryButton(
             text = stringResource(R.string.survive_30s_back_to_scene),
             onClick = onShowStage,

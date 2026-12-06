@@ -2305,4 +2305,9 @@
     <string name="captcha_refresh">Làm mới mã trong hình</string>
     <string name="captcha_image">Hình ảnh mã xác minh</string>
     <string name="captcha_load_failed">Không thể tải mã trong hình. Vui lòng thử lại.</string>
+    <string name="game_points_deducted_toast">-%1$d điểm · còn %2$d</string>
+    <string name="game_points_insufficient_toast">Không đủ điểm (cần %1$d, còn %2$d). Chơi lại miễn phí hoặc kiếm thêm điểm.</string>
+    <string name="game_undo_with_points">Hoàn tác -%1$d</string>
+    <string name="game_pinball_revive_points">Tiếp tục (+3 mạng · -%1$d điểm)</string>
+    <string name="game_survive30s_revive_points">Hồi sinh (khiên 2s · -%1$d điểm)</string>
 </resources>

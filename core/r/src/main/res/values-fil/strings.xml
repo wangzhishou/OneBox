@@ -2318,4 +2318,9 @@
     <string name="captcha_refresh">I-refresh ang code sa larawan</string>
     <string name="captcha_image">Larawan ng verification code</string>
     <string name="captcha_load_failed">Hindi na-load ang code sa larawan. Subukang muli.</string>
+    <string name="game_points_deducted_toast">-%1$d pts · %2$d natitira</string>
+    <string name="game_points_insufficient_toast">Kulang ang puntos (kailangan %1$d, natitira %2$d). Mag-restart nang libre o kumita pa ng puntos.</string>
+    <string name="game_undo_with_points">I-undo -%1$d</string>
+    <string name="game_pinball_revive_points">Magpatuloy (+3 buhay · -%1$d pts)</string>
+    <string name="game_survive30s_revive_points">Bumangon (2s kalasag · -%1$d pts)</string>
 </resources>

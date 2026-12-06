@@ -30,7 +30,13 @@ data class PinballUiState(
     val fullClearCount: Int = 0,
     val fullClearRewardPoints: Int = PINBALL_DEFAULT_FULL_CLEAR_REWARD_POINTS,
     val justEarnedFullClearReward: Boolean = false,
+    val revivesUsed: Int = 0,
+    val maxRevives: Int = 2,
+    val reviveCost: Int = 15,
 ) {
+    val canRevive: Boolean
+        get() = phase == PinballPhase.GameOver && reviveCost > 0 && revivesUsed < maxRevives
+
     val isLiveCanvasInteractive: Boolean
         get() = phase == PinballPhase.Playing || (phase == PinballPhase.Ready && !awaitingInitialStart)
 

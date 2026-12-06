@@ -2508,4 +2508,9 @@
     <string name="captcha_refresh">Refresh image code</string>
     <string name="captcha_image">Image captcha</string>
     <string name="captcha_load_failed">Unable to load the image code. Please try again.</string>
+    <string name="game_points_deducted_toast">-%1$d pts · %2$d left</string>
+    <string name="game_points_insufficient_toast">Need %1$d pts (%2$d left). Restart for free or earn more points.</string>
+    <string name="game_undo_with_points">Undo -%1$d</string>
+    <string name="game_pinball_revive_points">Continue (+3 lives · -%1$d pts)</string>
+    <string name="game_survive30s_revive_points">Revive (2s shield · -%1$d pts)</string>
 </resources>

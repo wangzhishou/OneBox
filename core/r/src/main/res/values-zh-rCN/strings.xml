@@ -2474,4 +2474,9 @@
     <string name="captcha_refresh">刷新图形验证码</string>
     <string name="captcha_image">图形验证码图片</string>
     <string name="captcha_load_failed">图形验证码加载失败，请稍后重试</string>
+    <string name="game_points_deducted_toast">已消耗 %1$d 积分，剩余 %2$d 积分</string>
+    <string name="game_points_insufficient_toast">积分不足（需 %1$d 积分，当前剩余 %2$d），可免费重开或前往赚取积分</string>
+    <string name="game_undo_with_points">悔棋 -%1$d</string>
+    <string name="game_pinball_revive_points">原地续命（+3 命 · -%1$d 积分）</string>
+    <string name="game_survive30s_revive_points">原地复活（2 秒无敌 · -%1$d 积分）</string>
 </resources>

@@ -76,6 +76,7 @@ import com.wanbaohe.boardgame.ui.BoardResultBadge
 import com.wanbaohe.boardgame.ui.BoardStartOverlay
 import com.wanbaohe.boardgame.ui.LocalBoardGameImmersiveModeState
 import com.wanbaohe.boardgame.R as BoardGameR
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.chess.R
 import com.wanbaohe.chess.application.port.outbound.MoveDecision
 import com.wanbaohe.chess.component.ChessGameComponent
@@ -462,7 +463,10 @@ private fun GameActions(component: ChessGameComponent, onExport: () -> Unit) {
             ),
             BoardGameAction(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                contentDescription = stringResource(R.string.chess_undo),
+                contentDescription = component.undoPointsCost.let { cost ->
+                    if (cost > 0) stringResource(CoreR.string.game_undo_with_points, cost)
+                    else stringResource(R.string.chess_undo)
+                },
                 enabled = component.canUndo,
                 onClick = component::undo,
             ),
