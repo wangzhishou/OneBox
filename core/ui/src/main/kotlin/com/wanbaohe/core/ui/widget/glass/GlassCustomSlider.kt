@@ -21,12 +21,7 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.annotation.IntRange
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
@@ -38,13 +33,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -55,8 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.core.ui.utils.helper.rememberRipple
 import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSliderState
@@ -109,7 +100,6 @@ fun GlassCustomSlider(
                 enabled = enabled,
                 style = thumbStyle,
                 glassColor = thumbGlassColor,
-                glassBorderWidth = glassBorderWidth,
                 thumbSize = thumbSize,
             )
         },
@@ -219,8 +209,10 @@ fun GlassCustomSlider(
 
 @Stable
 object GlassCustomSliderDefaults {
-    val ThumbSize: DpSize = DpSize(30.dp, 30.dp)
     val TrackHeight: Dp = 40.dp
+
+    /** 跟轨道同高，顶边和底边都贴在背景上，不再在轨道外多出一圈。 */
+    val ThumbSize: DpSize = DpSize(TrackHeight, TrackHeight)
     val TrackShape: Shape = ThemeCorners(percent = 50)
 
     /**
@@ -250,58 +242,28 @@ object GlassCustomSliderDefaults {
 
     @Composable
     fun Thumb(
+        @Suppress("UNUSED_PARAMETER")
         interactionSource: MutableInteractionSource,
         modifier: Modifier = Modifier,
         colors: CustomSliderColors = CustomSliderDefaults.colors(),
         enabled: Boolean = true,
         style: GlassStyle = GlassStyle.Medium,
         glassColor: Color = Color.Unspecified,
-        glassBorderWidth: Dp = 0.5.dp,
         thumbSize: DpSize = ThumbSize,
     ) {
-        val interactions = remember { mutableStateListOf<Interaction>() }
-        LaunchedEffect(interactionSource) {
-            interactionSource.interactions.collect { interaction ->
-                when (interaction) {
-                    is PressInteraction.Press -> interactions.add(interaction)
-                    is PressInteraction.Release -> interactions.remove(interaction.press)
-                    is PressInteraction.Cancel -> interactions.remove(interaction.press)
-                    is DragInteraction.Start -> interactions.add(interaction)
-                    is DragInteraction.Stop -> interactions.remove(interaction.start)
-                    is DragInteraction.Cancel -> interactions.remove(interaction.start)
-                }
-            }
-        }
-
-        val elevation = if (interactions.isNotEmpty()) 6.dp else 1.dp
         val resolvedGlassColor = glassColor.takeUnless { it == Color.Unspecified }
             ?: colors.thumbColor(enabled)
-        val showThumbShadow = enabled && LocalSettingsState.current.isGlassAlphaEnabled
         val thumbShape = AutoCircleShape()
 
         Spacer(
             modifier = modifier
                 .size(thumbSize)
-                .indication(
-                    interactionSource = interactionSource,
-                    indication = rememberRipple(
-                        bounded = false,
-                        radius = 20.dp,
-                    ),
-                )
-                .hoverable(interactionSource = interactionSource)
-                .then(
-                    if (showThumbShadow) {
-                        Modifier.shadow(elevation, thumbShape, clip = false)
-                    } else {
-                        Modifier
-                    }
-                )
+                .clip(thumbShape)
                 .glassBackground(
                     style = style,
                     shape = thumbShape,
                     color = resolvedGlassColor,
-                    borderWidth = glassBorderWidth,
+                    borderWidth = 0.dp,
                 )
         )
     }
