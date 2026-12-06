@@ -14,8 +14,13 @@ inline constexpr std::uint32_t kGameCommandTheme = kGameCommandLaunch + 1;
 inline constexpr std::uint32_t kGameCommandSelectLevel = kGameCommandTheme + 1;
 inline constexpr std::uint32_t kMaxSelectableLevel = 8;
 
+struct BrickVisual {
+    std::array<float, 4> color{};
+    std::array<float, 4> accentColor{};
+};
+
 PinballState* state(EngineContext& context);
-std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Brick& brick);
+BrickVisual resolveBrickVisual(const PinballPalette& palette, const Brick& brick, std::uint32_t level);
 SdfShape resolveBrickShape(const Brick& brick);
 Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlargeSeconds = 0.0F);
 void applyPalette(EngineContext& context);

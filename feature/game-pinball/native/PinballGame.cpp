@@ -100,7 +100,8 @@ void addBorderVisual(
     render.shape = SdfShape::RoundedBox;
     render.size = size;
     render.color = state(context)->palette.border;
-    render.emissive = 0.10F;
+    render.accentColor = state(context)->palette.borderInk;
+    render.emissive = 0.0F;
 }
 
 void addBorderBlock(
@@ -133,13 +134,15 @@ void addBrick(
     collider.layer = 4;
     const Brick brickData{hitPoints, hitPoints, score, effect, variant};
     registry.add<Brick>(brickEntity) = brickData;
+    const BrickVisual visual = resolveBrickVisual(gameState->palette, brickData, gameState->level);
     auto& render = registry.add<GlowRender>(brickEntity);
     render.shape = resolveBrickShape(brickData);
     render.size = size;
-    render.color = resolveBrickColor(gameState->palette, brickData);
-    render.emissive = (effect == BrickEffect::Split || effect == BrickEffect::Armor || effect == BrickEffect::Bomb)
-        ? 0.16F
-        : 0.10F;
+    render.color = visual.color;
+    render.accentColor = visual.accentColor;
+    render.emissive = (effect == BrickEffect::Split || effect == BrickEffect::Armor || effect == BrickEffect::Bomb || effect == BrickEffect::Enlarge)
+        ? 0.04F
+        : 0.0F;
     ++gameState->remainingBricks;
 }
 
@@ -827,13 +830,25 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
     auto* gameState = state(context);
     if (!gameState) return;
     if (command.type == kGameCommandTheme) {
-        gameState->palette.border = readColor(command, 0);
-        gameState->palette.normalBrick = readColor(command, 4);
-        gameState->palette.splitBrick = readColor(command, 8);
-        gameState->palette.enlargeBrick = readColor(command, 12);
-        gameState->palette.bombBrick = readColor(command, 16);
-        gameState->palette.ball = readColor(command, 20);
-        applyPalette(context);
+        if (command.payloadSize >= 64U) {
+            gameState->palette.border = readColor(command, 0);
+            gameState->palette.borderInk = readColor(command, 4);
+            gameState->palette.primaryContainer = readColor(command, 8);
+            gameState->palette.onPrimaryContainer = readColor(command, 12);
+            gameState->palette.secondaryContainer = readColor(command, 16);
+            gameState->palette.onSecondaryContainer = readColor(command, 20);
+            gameState->palette.tertiaryContainer = readColor(command, 24);
+            gameState->palette.onTertiaryContainer = readColor(command, 28);
+            gameState->palette.neutralContainer = readColor(command, 32);
+            gameState->palette.onNeutralContainer = readColor(command, 36);
+            gameState->palette.errorContainer = readColor(command, 40);
+            gameState->palette.errorInk = readColor(command, 44);
+            gameState->palette.onErrorContainer = readColor(command, 48);
+            gameState->palette.ball = readColor(command, 52);
+            gameState->palette.enlargedBall = readColor(command, 56);
+            gameState->palette.paddle = readColor(command, 60);
+            applyPalette(context);
+        }
         return;
     }
     if (command.type == kGameCommandSelectLevel) {
@@ -980,8 +995,9 @@ void PinballGame::buildWorld(
     auto& paddleRender = registry.add<GlowRender>(paddle);
     paddleRender.shape = SdfShape::RoundedBox;
     paddleRender.size = {paddleWidth, 20.0F};
-    paddleRender.color = gameState.palette.ball;
-    paddleRender.emissive = 0.14F;
+    paddleRender.color = gameState.palette.paddle;
+    paddleRender.accentColor = gameState.palette.onSecondaryContainer;
+    paddleRender.emissive = 0.06F;
     paddleRender.sphericalShading = 1.0F;
 
     for (std::size_t i = 0; i < gameState.aimDots.size(); ++i) {
@@ -992,7 +1008,8 @@ void PinballGame::buildWorld(
         dotRender.size = {6.0F, 6.0F};
         dotRender.color = gameState.palette.ball;
         dotRender.color[3] = 0.0F;
-        dotRender.emissive = 0.35F;
+        dotRender.accentColor = gameState.palette.onPrimaryContainer;
+        dotRender.emissive = 0.08F;
         gameState.aimDots[i] = dotEntity;
     }
 

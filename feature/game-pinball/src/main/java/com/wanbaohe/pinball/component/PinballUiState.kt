@@ -45,9 +45,19 @@ data class PinballUiState(
 
 data class PinballThemeColors(
     val border: Int,
-    val normalBrick: Int,
-    val splitBrick: Int,
-    val enlargeBrick: Int,
-    val bombBrick: Int,
+    val borderInk: Int,
+    val primaryContainer: Int,
+    val onPrimaryContainer: Int,
+    val secondaryContainer: Int,
+    val onSecondaryContainer: Int,
+    val tertiaryContainer: Int,
+    val onTertiaryContainer: Int,
+    val neutralContainer: Int,
+    val onNeutralContainer: Int,
+    val errorContainer: Int,
+    val errorInk: Int,
+    val onErrorContainer: Int,
     val ball: Int,
+    val enlargedBall: Int,
+    val paddle: Int,
 )

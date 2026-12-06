@@ -35,6 +35,7 @@ void spawnBrickParticles(
     EngineContext& context,
     Vec2 origin,
     const std::array<float, 4>& color,
+    const std::array<float, 4>& accentColor,
     int count,
     float speedScale = 1.0F
 ) {
@@ -46,6 +47,8 @@ void spawnBrickParticles(
         static_cast<std::size_t>(count),
         kMaxPinballParticles - particles.entities().size()
     ));
+    const bool hasAccent = accentColor[3] > 0.01F;
+    const std::array<float, 4> blendedSpark = hasAccent ? mixColor(color, accentColor, 0.48F) : color;
     std::uint32_t rng = static_cast<std::uint32_t>(
         context.elapsedSeconds * 1000000.0F + origin.x * 37.0F + origin.y * 91.0F
     ) | 1U;
@@ -60,16 +63,27 @@ void spawnBrickParticles(
         auto& glow = registry.add<GlowRender>(particle);
         glow.shape = SdfShape::Circle;
         glow.size = {size, size};
-        glow.color = color;
-        glow.color[3] = 0.95F;
-        glow.emissive = 0.35F;
+        glow.color = (hasAccent && (i % 3 == 0)) ? accentColor : blendedSpark;
+        glow.color[3] = 0.92F;
+        glow.accentColor = glow.color;
+        glow.emissive = 0.12F;
         particles.add(particle, lifetime, lifetime);
     }
 }
 
-void setBallSize(Registry& registry, Entity entity, float radius) {
+void setBallVisual(
+    Registry& registry,
+    Entity entity,
+    const PinballPalette& palette,
+    float radius,
+    bool enlarged
+) {
     if (auto* collider = registry.get<CircleCollider>(entity)) collider->radius = radius;
-    if (auto* render = registry.get<GlowRender>(entity)) render->size = {radius * 2.0F, radius * 2.0F};
+    if (auto* render = registry.get<GlowRender>(entity)) {
+        render->size = {radius * 2.0F, radius * 2.0F};
+        render->color = enlarged ? palette.enlargedBall : palette.ball;
+        render->accentColor = enlarged ? palette.onTertiaryContainer : palette.onPrimaryContainer;
+    }
 }
 
 Vec2 rotated(const Vec2& value, float angle) {
@@ -136,7 +150,14 @@ void detonateBombs(
     std::size_t cursor = 0;
     while (cursor < pendingBombs.size()) {
         const Vec2 center = pendingBombs[cursor++];
-        spawnBrickParticles(context, center, gameState->palette.bombBrick, 14, 1.35F);
+        spawnBrickParticles(
+            context,
+            center,
+            gameState->palette.errorContainer,
+            gameState->palette.errorInk,
+            14,
+            1.35F
+        );
         context.audioEvents().push({196.0F, 0.24F, 0.18F});
         ++gameState->hapticSequence;
         gameState->hapticStrength = 0.72F;
@@ -155,7 +176,9 @@ void detonateBombs(
             if (targetBrick->hitPoints > 0) {
                 gameState->score += 35U;
                 if (auto* render = registry.get<GlowRender>(candidate)) {
-                    render->color = resolveBrickColor(gameState->palette, *targetBrick);
+                    const BrickVisual visual = resolveBrickVisual(gameState->palette, *targetBrick, gameState->level);
+                    render->color = visual.color;
+                    render->accentColor = visual.accentColor;
                     render->shape = resolveBrickShape(*targetBrick);
                 }
                 continue;
@@ -168,7 +191,14 @@ void detonateBombs(
             if (gameState->remainingBricks > 0) --gameState->remainingBricks;
 
             if (const auto* render = registry.get<GlowRender>(candidate)) {
-                spawnBrickParticles(context, targetTransform->position, render->color, 4, 1.05F);
+                spawnBrickParticles(
+                    context,
+                    targetTransform->position,
+                    render->color,
+                    render->accentColor,
+                    4,
+                    1.05F
+                );
             }
             if (targetBrick->effect == BrickEffect::Split) {
                 splitBall(context, sourceBall);
@@ -208,56 +238,106 @@ PinballState* state(EngineContext& context) {
     return states.empty() ? nullptr : &states.front();
 }
 
-std::array<float, 4> resolveBrickColor(const PinballPalette& palette, const Brick& brick) {
+BrickVisual resolveBrickVisual(const PinballPalette& palette, const Brick& brick, std::uint32_t level) {
     switch (brick.effect) {
         case BrickEffect::Split:
-            return palette.splitBrick;
+            return {palette.tertiaryContainer, palette.onTertiaryContainer};
         case BrickEffect::Enlarge:
-            return palette.enlargeBrick;
+            return {palette.secondaryContainer, palette.onSecondaryContainer};
         case BrickEffect::Bomb:
-            return palette.bombBrick;
+            return {palette.errorContainer, palette.errorInk};
         case BrickEffect::Armor: {
-            if (brick.hitPoints >= 3) return mixColor(palette.border, palette.bombBrick, 0.35F);
-            if (brick.hitPoints == 2) return mixColor(palette.border, palette.splitBrick, 0.45F);
-            return mixColor(palette.normalBrick, palette.enlargeBrick, 0.40F);
+            if (brick.hitPoints >= 3) {
+                return {
+                    mixColor(palette.neutralContainer, palette.errorContainer, 0.30F),
+                    palette.onErrorContainer,
+                };
+            }
+            if (brick.hitPoints == 2) {
+                return {
+                    mixColor(palette.neutralContainer, palette.tertiaryContainer, 0.36F),
+                    palette.onTertiaryContainer,
+                };
+            }
+            return {palette.primaryContainer, palette.onPrimaryContainer};
         }
         case BrickEffect::Normal: {
-            const float luma = palette.normalBrick[0] * 0.299F
-                + palette.normalBrick[1] * 0.587F
-                + palette.normalBrick[2] * 0.114F;
-            const std::array<float, 4> lightTint = luma > 0.62F
-                ? mixColor(palette.normalBrick, palette.enlargeBrick, 0.22F)
-                : std::array<float, 4>{
-                    std::min(1.0F, palette.normalBrick[0] * 1.14F + 0.06F),
-                    std::min(1.0F, palette.normalBrick[1] * 1.12F + 0.05F),
-                    std::min(1.0F, palette.normalBrick[2] * 1.10F + 0.04F),
-                    palette.normalBrick[3],
-                };
-            const std::array<float, 4> deepShade = luma < 0.32F
-                ? mixColor(palette.normalBrick, palette.border, 0.26F)
-                : std::array<float, 4>{
-                    palette.normalBrick[0] * 0.84F,
-                    palette.normalBrick[1] * 0.85F,
-                    palette.normalBrick[2] * 0.88F,
-                    palette.normalBrick[3],
-                };
-            std::array<float, 4> base = palette.normalBrick;
+            // 每关围绕首页卡片四色（Primary / Secondary / Tertiary / Neutral）与柔和 error 色阶做差异化编排
+            const std::uint32_t slot = level == 0U ? 0U : ((level - 1U) % 8U);
+            BrickVisual v0{palette.primaryContainer, palette.onPrimaryContainer};
+            BrickVisual v1{palette.neutralContainer, palette.onNeutralContainer};
+            BrickVisual v2{
+                mixColor(palette.primaryContainer, palette.secondaryContainer, 0.55F),
+                palette.onSecondaryContainer,
+            };
+
+            switch (slot) {
+                case 0U:  // 第 1 关：首页卡片织锦（主色柔蓝 × 中性云灰 × 雾蓝灰，配柔紫红分裂与珊瑚炸弹）
+                    break;
+                case 1U:  // 第 2 关：静谧蓝雾庭院（主色柔蓝渐变到浅云与次级蓝灰）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {mixColor(palette.primaryContainer, palette.neutralContainer, 0.48F), palette.onPrimaryContainer};
+                    v2 = {palette.secondaryContainer, palette.onSecondaryContainer};
+                    break;
+                case 2U:  // 第 3 关：绯紫拱门（柔粉雾 × 云灰 × 主色蓝）
+                    v0 = {mixColor(palette.tertiaryContainer, palette.neutralContainer, 0.38F), palette.onTertiaryContainer};
+                    v1 = {palette.neutralContainer, palette.onNeutralContainer};
+                    v2 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    break;
+                case 3U:  // 第 4 关：双锁人字纹（主色柔蓝 × 云灰亮带 × 紫蓝柔带）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {palette.neutralContainer, palette.onNeutralContainer};
+                    v2 = {mixColor(palette.primaryContainer, palette.tertiaryContainer, 0.38F), palette.onTertiaryContainer};
+                    break;
+                case 4U:  // 第 5 关：拼色迷宫 Bento 格子（云灰 × 主色柔蓝 × 雾蓝）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {palette.neutralContainer, palette.onNeutralContainer};
+                    v2 = {mixColor(palette.secondaryContainer, palette.primaryContainer, 0.42F), palette.onSecondaryContainer};
+                    break;
+                case 5U:  // 第 6 关：三叉菱环（珠光雾 × 主色蓝 × 鸢尾紫蓝）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {mixColor(palette.neutralContainer, palette.primaryContainer, 0.28F), palette.onNeutralContainer};
+                    v2 = {mixColor(palette.tertiaryContainer, palette.primaryContainer, 0.45F), palette.onTertiaryContainer};
+                    break;
+                case 6U:  // 第 7 关：环形核心堡垒（柔珊瑚云 × 主色柔蓝 × 中性云灰）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {mixColor(palette.errorContainer, palette.neutralContainer, 0.46F), palette.onErrorContainer};
+                    v2 = {palette.neutralContainer, palette.onNeutralContainer};
+                    break;
+                default:  // 第 8 关：双城终章（鸢尾紫蓝 × 主色柔蓝 × 中性银云）
+                    v0 = {palette.primaryContainer, palette.onPrimaryContainer};
+                    v1 = {palette.neutralContainer, palette.onNeutralContainer};
+                    v2 = {mixColor(palette.primaryContainer, palette.tertiaryContainer, 0.44F), palette.onPrimaryContainer};
+                    break;
+            }
+
+            BrickVisual resolved = v0;
             if (brick.variant == 1U) {
-                base = lightTint;
+                resolved = v1;
             } else if (brick.variant == 2U) {
-                base = deepShade;
+                resolved = v2;
             }
-            if (brick.maxHitPoints > 1 && brick.hitPoints == brick.maxHitPoints) {
-                return mixColor(base, palette.enlargeBrick, 0.32F);
+            if (brick.maxHitPoints > 1 && brick.hitPoints >= 2) {
+                if (slot == 7U) {
+                    return {
+                        mixColor(palette.errorContainer, palette.tertiaryContainer, 0.45F),
+                        palette.onErrorContainer,
+                    };
+                }
+                return {
+                    mixColor(resolved.color, palette.tertiaryContainer, 0.32F),
+                    palette.onPrimaryContainer,
+                };
             }
-            return base;
+            return resolved;
         }
     }
-    return palette.normalBrick;
+    return {palette.primaryContainer, palette.onPrimaryContainer};
 }
 
 SdfShape resolveBrickShape(const Brick& brick) {
     if (brick.effect == BrickEffect::Split) return SdfShape::SplitBrick;
+    if (brick.effect == BrickEffect::Enlarge) return SdfShape::EnlargeBrick;
     if (brick.effect == BrickEffect::Bomb) return SdfShape::BombBrick;
     if (brick.effect == BrickEffect::Armor && brick.hitPoints >= 2) return SdfShape::ArmorBrick;
     if (brick.maxHitPoints > 1 && brick.hitPoints >= 2) return SdfShape::ArmorBrick;
@@ -268,7 +348,8 @@ Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlar
     auto& registry = context.registry();
     const auto* gameState = state(context);
     const std::uint32_t level = gameState ? gameState->level : 1U;
-    const float radius = enlargeSeconds > 0.0F
+    const bool enlarged = enlargeSeconds > 0.0F;
+    const float radius = enlarged
         ? enlargedBallRadiusForLevel(level)
         : defaultBallRadiusForLevel(level);
     const Entity ball = registry.create();
@@ -282,10 +363,13 @@ Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlar
     collider.restitution = 0.99F;
     collider.layer = 1;
     registry.add<Ball>(ball) = {!body.dynamic, enlargeSeconds};
+    const PinballPalette fallbackPalette{};
+    const auto& palette = gameState ? gameState->palette : fallbackPalette;
     auto& render = registry.add<GlowRender>(ball);
     render.size = {radius * 2.0F, radius * 2.0F};
-    render.color = gameState ? gameState->palette.ball : PinballPalette{}.ball;
-    render.emissive = 0.16F;
+    render.color = enlarged ? palette.enlargedBall : palette.ball;
+    render.accentColor = enlarged ? palette.onTertiaryContainer : palette.onPrimaryContainer;
+    render.emissive = 0.08F;
     render.sphericalShading = 1.0F;
     return ball;
 }
@@ -299,26 +383,43 @@ void applyPalette(EngineContext& context) {
         const auto* brick = registry.get<Brick>(entity);
         auto* render = registry.get<GlowRender>(entity);
         if (!brick || !render) continue;
-        render->color = resolveBrickColor(palette, *brick);
+        const BrickVisual visual = resolveBrickVisual(palette, *brick, gameState->level);
+        render->color = visual.color;
+        render->accentColor = visual.accentColor;
         render->shape = resolveBrickShape(*brick);
     }
     for (const Entity entity : registry.pool<BorderTag>().entities()) {
-        if (auto* render = registry.get<GlowRender>(entity)) render->color = palette.border;
+        if (auto* render = registry.get<GlowRender>(entity)) {
+            render->color = palette.border;
+            render->accentColor = palette.borderInk;
+        }
     }
     for (const Entity entity : registry.pool<Bumper>().entities()) {
-        if (auto* render = registry.get<GlowRender>(entity)) render->color = palette.enlargeBrick;
+        if (auto* render = registry.get<GlowRender>(entity)) {
+            render->color = palette.secondaryContainer;
+            render->accentColor = palette.onSecondaryContainer;
+        }
     }
     for (const Entity entity : registry.pool<Ball>().entities()) {
-        if (auto* render = registry.get<GlowRender>(entity)) render->color = palette.ball;
+        const auto* ball = registry.get<Ball>(entity);
+        const bool enlarged = ball && ball->enlargeSeconds > 0.0F;
+        if (auto* render = registry.get<GlowRender>(entity)) {
+            render->color = enlarged ? palette.enlargedBall : palette.ball;
+            render->accentColor = enlarged ? palette.onTertiaryContainer : palette.onPrimaryContainer;
+        }
     }
     for (std::size_t i = 0; i < gameState->aimDots.size(); ++i) {
         if (auto* render = registry.get<GlowRender>(gameState->aimDots[i])) {
             const float alpha = render->color[3];
             render->color = palette.ball;
             render->color[3] = alpha;
+            render->accentColor = palette.onPrimaryContainer;
         }
     }
-    if (auto* render = registry.get<GlowRender>(gameState->paddle)) render->color = palette.ball;
+    if (auto* render = registry.get<GlowRender>(gameState->paddle)) {
+        render->color = palette.paddle;
+        render->accentColor = palette.onSecondaryContainer;
+    }
     for (auto& camera : registry.pool<Camera2D>().values()) {
         camera.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
         camera.toneMappingExposure = 0.0F;
@@ -360,7 +461,7 @@ void resetBall(EngineContext& context) {
     if (auto* velocity = registry.get<Velocity>(gameState->ball)) velocity->value = {};
     if (auto* body = registry.get<RigidBody>(gameState->ball)) body->dynamic = false;
     if (auto* ball = registry.get<Ball>(gameState->ball)) *ball = {};
-    setBallSize(registry, gameState->ball, ballRadius);
+    setBallVisual(registry, gameState->ball, gameState->palette, ballRadius, /*enlarged=*/false);
 }
 
 void paddleControlSystem(EngineContext& context, float deltaSeconds) {
@@ -511,7 +612,9 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
         auto* ball = registry.get<Ball>(entity);
         if (ball && ball->enlargeSeconds > 0.0F) {
             ball->enlargeSeconds = std::max(0.0F, ball->enlargeSeconds - deltaSeconds);
-            if (ball->enlargeSeconds == 0.0F) setBallSize(registry, entity, defaultRadius);
+            if (ball->enlargeSeconds == 0.0F) {
+                setBallVisual(registry, entity, gameState->palette, defaultRadius, /*enlarged=*/false);
+            }
         }
         auto* velocity = registry.get<Velocity>(entity);
         if (!velocity || length(velocity->value) < 0.001F) continue;
@@ -580,9 +683,11 @@ void brickHitSystem(EngineContext& context, float) {
             if (brick->hitPoints > 0) {
                 gameState->score += 35U;
                 if (auto* render = registry.get<GlowRender>(event.entityB)) {
-                    render->color = resolveBrickColor(gameState->palette, *brick);
+                    const BrickVisual visual = resolveBrickVisual(gameState->palette, *brick, gameState->level);
+                    render->color = visual.color;
+                    render->accentColor = visual.accentColor;
                     render->shape = resolveBrickShape(*brick);
-                    spawnBrickParticles(context, event.point, render->color, 3, 0.85F);
+                    spawnBrickParticles(context, event.point, render->color, render->accentColor, 3, 0.85F);
                 }
                 continue;
             }
@@ -594,7 +699,7 @@ void brickHitSystem(EngineContext& context, float) {
             if (gameState->remainingBricks > 0) --gameState->remainingBricks;
 
             if (const auto* render = registry.get<GlowRender>(event.entityB)) {
-                spawnBrickParticles(context, event.point, render->color, 6, 1.0F);
+                spawnBrickParticles(context, event.point, render->color, render->accentColor, 6, 1.0F);
             }
 
             if (brick->effect == BrickEffect::Split) {
@@ -602,7 +707,13 @@ void brickHitSystem(EngineContext& context, float) {
             } else if (brick->effect == BrickEffect::Enlarge) {
                 if (auto* ball = registry.get<Ball>(event.entityA)) {
                     ball->enlargeSeconds = kEnlargeDurationSeconds;
-                    setBallSize(registry, event.entityA, enlargedBallRadiusForLevel(gameState->level));
+                    setBallVisual(
+                        registry,
+                        event.entityA,
+                        gameState->palette,
+                        enlargedBallRadiusForLevel(gameState->level),
+                        /*enlarged=*/true
+                    );
                 }
             } else if (brick->effect == BrickEffect::Bomb) {
                 if (const auto* brickTransform = registry.get<Transform>(event.entityB)) {

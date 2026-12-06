@@ -177,11 +177,21 @@ class PinballComponent @AssistedInject internal constructor(
     fun updateTheme(colors: PinballThemeColors) {
         val payload = ByteBuffer.allocate(THEME_PAYLOAD_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
             putInt(colors.border)
-            putInt(colors.normalBrick)
-            putInt(colors.splitBrick)
-            putInt(colors.enlargeBrick)
-            putInt(colors.bombBrick)
+            putInt(colors.borderInk)
+            putInt(colors.primaryContainer)
+            putInt(colors.onPrimaryContainer)
+            putInt(colors.secondaryContainer)
+            putInt(colors.onSecondaryContainer)
+            putInt(colors.tertiaryContainer)
+            putInt(colors.onTertiaryContainer)
+            putInt(colors.neutralContainer)
+            putInt(colors.onNeutralContainer)
+            putInt(colors.errorContainer)
+            putInt(colors.errorInk)
+            putInt(colors.onErrorContainer)
             putInt(colors.ball)
+            putInt(colors.enlargedBall)
+            putInt(colors.paddle)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
     }
@@ -204,7 +214,7 @@ class PinballComponent @AssistedInject internal constructor(
         const val KEY_FULL_CLEAR_COUNT = "full_clear_count"
         const val GAME_COMMAND_THEME = 257
         const val GAME_COMMAND_SELECT_LEVEL = GAME_COMMAND_THEME + 1
-        const val THEME_PAYLOAD_BYTES = 24
+        const val THEME_PAYLOAD_BYTES = 64
         const val LEVEL_PAYLOAD_BYTES = 4
     }
 }

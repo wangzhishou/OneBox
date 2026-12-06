@@ -70,13 +70,14 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePauseBars
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.wanbaohe.base.ui.button.PrimaryButton
+import com.wanbaohe.common.game.GameTonalPalette
+import com.wanbaohe.common.game.rememberGameTonalPalette
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -104,6 +105,7 @@ fun Survive30sScreen(
     var previousShieldCount by remember { mutableStateOf(state.shieldCount) }
     var isGameOverPanelVisible by remember { mutableStateOf(true) }
     val colorScheme = MaterialTheme.colorScheme
+    val tonalPalette = rememberGameTonalPalette()
     val showTopBarIconBackground = LocalSettingsState.current.isGlassAlphaEnabled
     val topBarIconColors = IconButtonDefaults.iconButtonColors(
         containerColor = colorScheme.primaryContainer,
@@ -132,24 +134,8 @@ fun Survive30sScreen(
         previousGameState = state.gameState
         previousShieldCount = state.shieldCount
     }
-    LaunchedEffect(
-        colorScheme.surface,
-        colorScheme.primaryContainer,
-        colorScheme.secondaryContainer,
-        colorScheme.tertiaryContainer,
-        colorScheme.outline,
-        colorScheme.error,
-    ) {
-        component.updateTheme(
-            SurviveThemeColors(
-                surface = colorScheme.surface.toArgb(),
-                primary = colorScheme.primaryContainer.toArgb(),
-                secondary = colorScheme.secondaryContainer.toArgb(),
-                tertiary = colorScheme.tertiaryContainer.toArgb(),
-                outline = colorScheme.outline.toArgb(),
-                player = colorScheme.error.toArgb(),
-            )
-        )
+    LaunchedEffect(tonalPalette) {
+        component.updateTheme(tonalPalette.toSurviveThemeColors())
     }
 
     var dragTargetX by remember { mutableStateOf(Float.NaN) }
@@ -270,6 +256,7 @@ fun Survive30sScreen(
             if (state.gameState == GameState.PLAYING) {
                 GameHud(
                     state = state,
+                    palette = tonalPalette,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
@@ -317,14 +304,30 @@ fun Survive30sScreen(
     }
 }
 
+private fun GameTonalPalette.toSurviveThemeColors(): SurviveThemeColors = SurviveThemeColors(
+    primaryContainer = primaryContainer.toArgb(),
+    onPrimaryContainer = onPrimaryContainer.toArgb(),
+    secondaryContainer = secondaryContainer.toArgb(),
+    onSecondaryContainer = onSecondaryContainer.toArgb(),
+    tertiaryContainer = tertiaryContainer.toArgb(),
+    onTertiaryContainer = onTertiaryContainer.toArgb(),
+    neutralContainer = neutralContainer.toArgb(),
+    onNeutralContainer = onNeutralContainer.toArgb(),
+    errorContainer = errorContainer.toArgb(),
+    onErrorContainer = onErrorContainer.toArgb(),
+    player = errorInk.toArgb(),
+    shield = primaryContainer.toArgb(),
+)
+
 @Composable
 private fun GameHud(
     state: Survive30sUiState,
+    palette: GameTonalPalette,
     modifier: Modifier = Modifier,
 ) {
     val progress = (state.elapsedSec / SURVIVE_GAME_DURATION).coerceIn(0f, 1f)
     val remaining = (SURVIVE_GAME_DURATION - state.elapsedSec).coerceAtLeast(0f)
-    val timerColor = timerColorFor(progress)
+    val timerColor = timerColorFor(progress, palette)
     val phaseLabel = when (state.phase) {
         SurvivalPhase.Warmup -> stringResource(R.string.survive_30s_phase_warmup)
         SurvivalPhase.Rush -> stringResource(R.string.survive_30s_phase_rush)
@@ -345,9 +348,9 @@ private fun GameHud(
                 },
                 style = MaterialTheme.typography.labelLarge,
                 color = if (state.invincibleSec > 0f) {
-                    MaterialTheme.colorScheme.tertiary
+                    palette.onPrimaryContainer
                 } else {
-                    dangerColorFor(state.dangerLevel)
+                    dangerColorFor(state.dangerLevel, palette)
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
@@ -408,14 +411,10 @@ private fun GameHud(
     }
 }
 
-@Composable
-private fun dangerColorFor(dangerLevel: Float): Color {
-    val colorScheme = MaterialTheme.colorScheme
-    return when {
-        dangerLevel > 0.8f -> colorScheme.onErrorContainer
-        dangerLevel > 0.45f -> colorScheme.onTertiaryContainer
-        else -> colorScheme.onPrimaryContainer
-    }
+private fun dangerColorFor(dangerLevel: Float, palette: GameTonalPalette): Color = when {
+    dangerLevel > 0.8f -> palette.errorInk
+    dangerLevel > 0.45f -> palette.onTertiaryContainer
+    else -> palette.onPrimaryContainer
 }
 
 @Composable
@@ -437,14 +436,10 @@ private fun TimerProgressBar(
     )
 }
 
-@Composable
-private fun timerColorFor(progress: Float): Color {
-    val colorScheme = MaterialTheme.colorScheme
-    return when {
-        progress < 0.33f -> colorScheme.onPrimaryContainer
-        progress < 0.66f -> colorScheme.onTertiaryContainer
-        else -> colorScheme.onErrorContainer
-    }
+private fun timerColorFor(progress: Float, palette: GameTonalPalette): Color = when {
+    progress < 0.33f -> palette.onPrimaryContainer
+    progress < 0.66f -> palette.onTertiaryContainer
+    else -> palette.errorInk
 }
 
 @Composable

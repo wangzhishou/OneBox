@@ -99,12 +99,18 @@ class Survive30sComponent @AssistedInject internal constructor(
 
     fun updateTheme(colors: SurviveThemeColors) {
         val payload = ByteBuffer.allocate(THEME_PAYLOAD_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
-            putInt(colors.surface)
-            putInt(colors.primary)
-            putInt(colors.secondary)
-            putInt(colors.tertiary)
-            putInt(colors.outline)
+            putInt(colors.primaryContainer)
+            putInt(colors.onPrimaryContainer)
+            putInt(colors.secondaryContainer)
+            putInt(colors.onSecondaryContainer)
+            putInt(colors.tertiaryContainer)
+            putInt(colors.onTertiaryContainer)
+            putInt(colors.neutralContainer)
+            putInt(colors.onNeutralContainer)
+            putInt(colors.errorContainer)
+            putInt(colors.onErrorContainer)
             putInt(colors.player)
+            putInt(colors.shield)
         }
         engineController.dispatch(GAME_COMMAND_THEME, payload.array())
     }
@@ -207,7 +213,7 @@ class Survive30sComponent @AssistedInject internal constructor(
         private const val REWARD_SOURCE = "survive_30s_game"
         private const val DEFAULT_WIN_POINTS = 100
         private const val GAME_COMMAND_THEME = 257
-        private const val THEME_PAYLOAD_BYTES = 24
+        private const val THEME_PAYLOAD_BYTES = 48
         private const val SOUND_BASE = "https://images.oneboxable.com/audio/survive30s"
         private const val SOUND_BGM = "$SOUND_BASE/bgm.ogg"
         private const val SOUND_GAME_OVER = "$SOUND_BASE/game_over.ogg"

@@ -63,11 +63,21 @@ void SurviveGame::onCommand(EngineContext& context, const Command& command) {
     auto* gameState = state(context);
     if (!gameState) return;
     if (command.type == kGameCommandTheme) {
-        gameState->palette.primary = readColor(command, 4);
-        gameState->palette.secondary = readColor(command, 8);
-        gameState->palette.tertiary = readColor(command, 12);
-        gameState->palette.player = readColor(command, 20);
-        applyPalette(context);
+        if (command.payloadSize >= 48U) {
+            gameState->palette.primaryContainer = readColor(command, 0);
+            gameState->palette.onPrimaryContainer = readColor(command, 4);
+            gameState->palette.secondaryContainer = readColor(command, 8);
+            gameState->palette.onSecondaryContainer = readColor(command, 12);
+            gameState->palette.tertiaryContainer = readColor(command, 16);
+            gameState->palette.onTertiaryContainer = readColor(command, 20);
+            gameState->palette.neutralContainer = readColor(command, 24);
+            gameState->palette.onNeutralContainer = readColor(command, 28);
+            gameState->palette.errorContainer = readColor(command, 32);
+            gameState->palette.onErrorContainer = readColor(command, 36);
+            gameState->palette.player = readColor(command, 40);
+            gameState->palette.shield = readColor(command, 44);
+            applyPalette(context);
+        }
         return;
     }
     const auto type = static_cast<CommonCommand>(command.type);
@@ -119,9 +129,10 @@ void SurviveGame::buildWorld(EngineContext& context, GamePhase phase) {
     registry.add<Transform>(ring).position = gameState.playerTarget;
     auto& ringRender = registry.add<GlowRender>(ring);
     ringRender.size = {kPlayerRadius * 3.1F, kPlayerRadius * 3.1F};
-    ringRender.color = palette.tertiary;
+    ringRender.color = palette.shield;
     ringRender.color[3] = 0.0F;
-    ringRender.emissive = 0.12F;
+    ringRender.accentColor = palette.onPrimaryContainer;
+    ringRender.emissive = 0.06F;
     gameState.shieldRing = ring;
 
     const Entity player = registry.create();
@@ -139,7 +150,8 @@ void SurviveGame::buildWorld(EngineContext& context, GamePhase phase) {
     auto& render = registry.add<GlowRender>(player);
     render.size = {kPlayerRadius * 2.0F, kPlayerRadius * 2.0F};
     render.color = palette.player;
-    render.emissive = 0.12F;
+    render.accentColor = palette.onErrorContainer;
+    render.emissive = 0.08F;
     render.sphericalShading = 1.0F;
     gameState.player = player;
     applyPalette(context);

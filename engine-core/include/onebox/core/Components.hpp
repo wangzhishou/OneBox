@@ -45,12 +45,14 @@ enum class SdfShape : std::uint32_t {
     SplitBrick = 2,
     ArmorBrick = 3,
     BombBrick = 4,
+    EnlargeBrick = 5,
 };
 
 struct GlowRender {
     SdfShape shape = SdfShape::Circle;
     Vec2 size{1.0F, 1.0F};
     std::array<float, 4> color{1.0F, 1.0F, 1.0F, 1.0F};
+    std::array<float, 4> accentColor{0.0F, 0.0F, 0.0F, 0.0F};
     float emissive = 0.0F;
     float sphericalShading = 0.0F;
 };

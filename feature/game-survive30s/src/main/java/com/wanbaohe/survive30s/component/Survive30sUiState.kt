@@ -40,10 +40,16 @@ enum class GameState {
 }
 
 data class SurviveThemeColors(
-    val surface: Int,
-    val primary: Int,
-    val secondary: Int,
-    val tertiary: Int,
-    val outline: Int,
+    val primaryContainer: Int,
+    val onPrimaryContainer: Int,
+    val secondaryContainer: Int,
+    val onSecondaryContainer: Int,
+    val tertiaryContainer: Int,
+    val onTertiaryContainer: Int,
+    val neutralContainer: Int,
+    val onNeutralContainer: Int,
+    val errorContainer: Int,
+    val onErrorContainer: Int,
     val player: Int,
+    val shield: Int,
 )

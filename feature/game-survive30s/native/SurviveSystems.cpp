@@ -8,11 +8,53 @@
 namespace onebox::survive30s {
 namespace {
 
-std::array<float, 4> obstacleColor(const SurvivePalette& palette, std::uint32_t colorIndex) {
-    switch (colorIndex % 3U) {
-        case 0: return palette.primary;
-        case 1: return palette.secondary;
-        default: return palette.tertiary;
+struct ObstacleVisual {
+    std::array<float, 4> color{};
+    std::array<float, 4> accentColor{};
+};
+
+std::array<float, 4> mixColor(
+    const std::array<float, 4>& a,
+    const std::array<float, 4>& b,
+    float ratio
+) {
+    const float t = std::clamp(ratio, 0.0F, 1.0F);
+    return {
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+        a[3] + (b[3] - a[3]) * t,
+    };
+}
+
+ObstacleVisual obstacleVisual(
+    const SurvivePalette& palette,
+    std::uint32_t colorIndex,
+    DifficultyPhase difficulty
+) {
+    // 6 个柔和容器色阶槽位对应首页卡片四色 + 柔和过渡色，避免与高对比 error 玩家球混色
+    switch (colorIndex % 6U) {
+        case 0U:
+            return {palette.primaryContainer, palette.onPrimaryContainer};
+        case 1U:
+            return {palette.tertiaryContainer, palette.onTertiaryContainer};
+        case 2U:
+            return {palette.secondaryContainer, palette.onSecondaryContainer};
+        case 3U:
+            return {palette.neutralContainer, palette.onNeutralContainer};
+        case 4U:
+            return {
+                mixColor(palette.primaryContainer, palette.tertiaryContainer, 0.46F),
+                palette.onTertiaryContainer,
+            };
+        default:
+            if (difficulty == DifficultyPhase::Warmup) {
+                return {
+                    mixColor(palette.errorContainer, palette.tertiaryContainer, 0.48F),
+                    palette.onTertiaryContainer,
+                };
+            }
+            return {palette.errorContainer, palette.onErrorContainer};
     }
 }
 
@@ -77,10 +119,12 @@ Entity spawnObstacle(
     collider.sensor = true;
     const std::uint32_t colorIndex = static_cast<std::uint32_t>(random(gameState, 0.0F, 6.0F)) % 6U;
     registry.add<Obstacle>(entity) = {type, colorIndex, false};
+    const ObstacleVisual visual = obstacleVisual(gameState.palette, colorIndex, gameState.difficulty);
     auto& render = registry.add<GlowRender>(entity);
     render.size = {radius * 2.0F, radius * 2.0F};
-    render.color = obstacleColor(gameState.palette, colorIndex);
-    render.emissive = 0.12F;
+    render.color = visual.color;
+    render.accentColor = visual.accentColor;
+    render.emissive = 0.06F;
     render.sphericalShading = 1.0F;
     return entity;
 }
@@ -138,6 +182,13 @@ void clearNearbyObstacles(EngineContext& context) {
     for (const Entity entity : removed) registry.destroy(entity);
 }
 
+std::array<float, 4> playerColorForState(const SurvivePalette& palette, float invincibleSeconds) {
+    const float ratio = std::clamp(invincibleSeconds / 1.1F, 0.0F, 1.0F);
+    return ratio > 0.0F
+        ? mixColor(palette.player, palette.onPrimaryContainer, ratio * 0.40F)
+        : palette.player;
+}
+
 }  // namespace
 
 SurviveState* state(EngineContext& context) {
@@ -154,18 +205,23 @@ void applyPalette(EngineContext& context) {
     for (const Entity entity : registry.pool<Obstacle>().entities()) {
         const auto* obstacle = registry.get<Obstacle>(entity);
         if (auto* render = registry.get<GlowRender>(entity); render && obstacle) {
-            render->color = obstacleColor(palette, obstacle->colorIndex);
+            const ObstacleVisual visual = obstacleVisual(palette, obstacle->colorIndex, gameState->difficulty);
+            render->color = visual.color;
+            render->accentColor = visual.accentColor;
+            render->emissive = 0.06F;
         }
     }
     if (auto* render = registry.get<GlowRender>(gameState->player)) {
-        render->color = palette.player;
-        render->emissive = 0.12F;
+        render->color = playerColorForState(palette, gameState->invincibleSeconds);
+        render->accentColor = palette.onErrorContainer;
+        render->emissive = 0.08F;
     }
     if (auto* render = registry.get<GlowRender>(gameState->shieldRing)) {
         const float alpha = render->color[3];
-        render->color = palette.tertiary;
+        render->color = palette.shield;
         render->color[3] = alpha;
-        render->emissive = 0.12F;
+        render->accentColor = palette.onPrimaryContainer;
+        render->emissive = 0.06F;
     }
     for (auto& camera : registry.pool<Camera2D>().values()) {
         camera.clearColor = {0.0F, 0.0F, 0.0F, 0.0F};
@@ -205,6 +261,7 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
         : (gameState->elapsedSeconds < 20.0F ? DifficultyPhase::Rush : DifficultyPhase::Storm);
     if (difficulty != gameState->difficulty) {
         gameState->difficulty = difficulty;
+        applyPalette(context);
         emitSound(context, SoundPhaseChange);
     }
     if (gameState->elapsedSeconds >= kGameDuration) {
@@ -373,8 +430,12 @@ void renderStateSystem(EngineContext& context, float) {
         ring->position = player->position;
     }
     if (auto* ring = registry.get<GlowRender>(gameState->shieldRing)) {
-        ring->color[3] = gameState->invincibleSeconds > 0.0F ? 0.42F : 0.0F;
+        const float ratio = std::clamp(gameState->invincibleSeconds / 1.1F, 0.0F, 1.0F);
+        ring->color[3] = ratio * 0.46F;
         ring->size = {kPlayerRadius * 3.1F, kPlayerRadius * 3.1F};
+    }
+    if (auto* playerRender = registry.get<GlowRender>(gameState->player)) {
+        playerRender->color = playerColorForState(gameState->palette, gameState->invincibleSeconds);
     }
 }
 
