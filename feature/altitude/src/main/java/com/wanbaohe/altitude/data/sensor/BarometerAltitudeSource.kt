@@ -56,8 +56,10 @@ class BarometerAltitudeSource @Inject constructor(
     fun altitudeFlow(): Flow<Float> = callbackFlow {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                val pressure = event.values[0]           // hPa
+                val pressure = event.values.firstOrNull() ?: return // hPa
+                if (!pressure.isFinite() || pressure <= 0f) return
                 val altitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure)
+                if (!altitude.isFinite()) return
                 trySend(altitude)
             }
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit

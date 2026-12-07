@@ -81,13 +81,14 @@ internal fun ElevationGaugeSection(
     locationAccessPermanentlyDenied: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val safeAltitudeMeters = state.currentAltitudeMeters?.takeIf { it.isFinite() }
     val animatedMeters by animateFloatAsState(
-        targetValue = state.currentAltitudeMeters ?: 0f,
+        targetValue = safeAltitudeMeters ?: 0f,
         animationSpec = tween(durationMillis = 800),
         label = "altitude_anim"
     )
-    val displayValue = remember(animatedMeters, state.unit, state.currentAltitudeMeters) {
-        if (state.currentAltitudeMeters == null) "--"
+    val displayValue = remember(animatedMeters, state.unit, safeAltitudeMeters) {
+        if (safeAltitudeMeters == null) "--"
         else "%,.0f".format(state.unit.fromMeters(animatedMeters))
     }
 
@@ -110,9 +111,13 @@ internal fun ElevationGaugeSection(
     }
 
     // 仪表弧度进度（0~1），使用对数映射让中低海拔视觉更接近设计稿。
+    // 负海拔（海平面以下或高气压下气压计读数偏负）先钳位到 0，避免 ln(负数) 产生 NaN 导致动画崩溃。
     val maxAlt = 9000f
+    val clampedAltitude = (safeAltitudeMeters ?: 0f).coerceAtLeast(0f)
+    val targetProgress = (ln(clampedAltitude + 1f) / ln(maxAlt + 1f))
+        .let { if (it.isFinite()) it.coerceIn(0f, 1f) else 0f }
     val progress by animateFloatAsState(
-        targetValue = ((ln((state.currentAltitudeMeters ?: 0f) + 1f) / ln(maxAlt + 1f))).coerceIn(0f, 1f),
+        targetValue = targetProgress,
         animationSpec = tween(1000),
         label = "gauge_progress"
     )
@@ -218,12 +223,12 @@ internal fun ElevationGaugeSection(
                                 text = value,
                                 fontSize = numberFontSize,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (state.currentAltitudeMeters != null) onSurface
+                                color = if (safeAltitudeMeters != null) onSurface
                                 else onSurface.copy(alpha = 0.3f),
                                 textAlign = TextAlign.Center,
                                 letterSpacing = (-1.6).sp
                             )
-                            if (state.currentAltitudeMeters != null) {
+                            if (safeAltitudeMeters != null) {
                                 Text(
                                     text = state.unit.suffix.uppercase(),
                                     fontSize = unitFontSize,

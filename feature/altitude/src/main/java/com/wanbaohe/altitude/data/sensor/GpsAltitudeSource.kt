@@ -105,13 +105,17 @@ class GpsAltitudeSource @Inject constructor(
                 val verticalAvailable =
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasVerticalAccuracy()
                 val verticalAccuracy =
-                    if (verticalAvailable) location.verticalAccuracyMeters else 0f
+                    if (verticalAvailable) location.verticalAccuracyMeters.takeIf { it.isFinite() } ?: 0f else 0f
                 // 只要设备报告 hasAltitude，就先展示高度；垂直精度可用性由 UI 单独提示。
-                val altitude: Double? = if (location.hasAltitude()) location.altitude else null
+                val altitude: Double? = if (location.hasAltitude()) {
+                    location.altitude.takeIf { it.isFinite() }
+                } else {
+                    null
+                }
                 trySend(
                     GpsReading(
                         altitudeMeters = altitude,
-                        accuracyMeters = location.accuracy,
+                        accuracyMeters = location.accuracy.takeIf { it.isFinite() } ?: 0f,
                         verticalAccuracyMeters = verticalAccuracy,
                         isVerticalAccuracyAvailable = verticalAvailable,
                         latitude = location.latitude,
@@ -131,12 +135,16 @@ class GpsAltitudeSource @Inject constructor(
             if (lastKnown != null) {
                 val verticalAvailable =
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && lastKnown.hasVerticalAccuracy()
-                val va = if (verticalAvailable) lastKnown.verticalAccuracyMeters else 0f
-                val altitude: Double? = if (lastKnown.hasAltitude()) lastKnown.altitude else null
+                val va = if (verticalAvailable) lastKnown.verticalAccuracyMeters.takeIf { it.isFinite() } ?: 0f else 0f
+                val altitude: Double? = if (lastKnown.hasAltitude()) {
+                    lastKnown.altitude.takeIf { it.isFinite() }
+                } else {
+                    null
+                }
                 trySend(
                     GpsReading(
                         altitudeMeters = altitude,
-                        accuracyMeters = lastKnown.accuracy,
+                        accuracyMeters = lastKnown.accuracy.takeIf { it.isFinite() } ?: 0f,
                         verticalAccuracyMeters = va,
                         isVerticalAccuracyAvailable = verticalAvailable,
                         latitude = lastKnown.latitude,

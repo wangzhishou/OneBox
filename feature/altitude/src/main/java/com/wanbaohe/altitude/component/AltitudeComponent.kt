@@ -194,7 +194,9 @@ class AltitudeComponent @AssistedInject internal constructor(
         // 订阅历史记录（实时更新）
         repository.getAll()
             .onEach { records ->
-                val trend = records.take(TREND_LIMIT).reversed().map { it.altitudeMeters }
+                val trend = records.take(TREND_LIMIT).reversed()
+                    .map { it.altitudeMeters }
+                    .filter { it.isFinite() }
                 _uiState.update { current ->
                     val base = current.copy(history = records, trendPoints = trend)
                     if (current.locationPermissionGranted) base else base.withSavedAltitude(records.firstOrNull())
@@ -239,8 +241,8 @@ class AltitudeComponent @AssistedInject internal constructor(
             )
         }
         return copy(
-            currentAltitudeMeters = record.altitudeMeters,
-            accuracyMeters = record.accuracyMeters,
+            currentAltitudeMeters = record.altitudeMeters.takeIf { it.isFinite() },
+            accuracyMeters = record.accuracyMeters.takeIf { it.isFinite() } ?: 0f,
             latitude = record.latitude,
             longitude = record.longitude,
             altitudeSource = record.source,
@@ -481,7 +483,7 @@ class AltitudeComponent @AssistedInject internal constructor(
     private fun startGpsTracking() {
         gpsSource.altitudeFlow()
             .onEach { reading ->
-                val altitudeFloat = reading.altitudeMeters?.toFloat()
+                val altitudeFloat = reading.altitudeMeters?.toFloat()?.takeIf { it.isFinite() }
                 _uiState.value = if (altitudeFloat != null) {
                     // 收到有效 GPS 高程：更新全部字段，GPS 优先覆盖气压计
                     val delta = previousAltitudeMeters?.let { altitudeFloat - it }
@@ -519,6 +521,7 @@ class AltitudeComponent @AssistedInject internal constructor(
         if (!barometerSource.isAvailable) return
         barometerSource.altitudeFlow()
             .onEach { baroMeters ->
+                if (!baroMeters.isFinite()) return@onEach
                 // 仅当当前没有 GPS 高程时才使用气压计值
                 if (_uiState.value.altitudeSource != AltitudeSource.GPS) {
                     val delta = previousAltitudeMeters?.let { baroMeters - it }
