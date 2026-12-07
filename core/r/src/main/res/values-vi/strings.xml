@@ -19,12 +19,12 @@
   -->
 
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
     <string name="app_description">Một ứng dụng, hơn 90 công cụ: xử lý hình ảnh, trò chuyện AI, công cụ hiệu suất, trò chơi nhỏ—tất cả trong một chiếc hộp.</string>
     <string name="app_description_download_des">\n\nTải xuống: https://gitcode.com/wangzhishou/OneBox/releases\nMã nguồn mở: https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
-    <string name="app_slogan">Hộp vạn năng, vạn vật đều có thể AI</string>
+    <string name="app_launcher_name">OneBox</string>
+    <string name="app_slogan">OneBox — vạn vật đều có thể AI</string>
     <string name="dialog_title">Gợi ý</string>
     <string name="button_close">Đóng</string>
     <string name="button_confirm">Xác nhận</string>
@@ -495,7 +495,7 @@
     <string name="profile_verify_now">Xác minh ngay</string>
     <string name="profile_verify_email">Xác minh email</string>
     <string name="profile_email_verified_success">Xác minh email thành công</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">Nhắc nhở tiêu thụ điểm</string>
     <string name="no_points">Điểm dự kiến không đủ, mời bạn bè có thể nhận điểm miễn phí.</string>
     <string name="consume_points">\"Tiêu thụ điểm %d \"</string>
@@ -605,7 +605,7 @@
     <string name="ai_chat_quick_start_4">Dùng SHA-256 tính mã băm của đoạn văn này: OneBox</string>
     <string name="ai_chat_quick_start_5">Mở công cụ nén ảnh, và cho tôi biết cách nén ảnh xuống dưới 1 MB</string>
     <string name="ai_chat_quick_start_6">Tìm PDF trong tệp của tôi, và tóm tắt mỗi tệp dùng để làm gì</string>
-    <string name="ai_chat_quick_start_7">Tìm kiếm trực tuyến WanBaoHe OneBox là gì, giải thích bằng ba câu</string>
+    <string name="ai_chat_quick_start_7">Tìm kiếm trực tuyến OneBox là gì, giải thích bằng ba câu</string>
     <string name="ai_chat_quick_start_8">Mở công cụ PDF, và cho tôi biết cách tạo PDF từ ảnh</string>
     <string name="ai_chat_quick_start_9">Xem tôi đã lưu những kết nối lưu trữ đám mây nào</string>
     <string name="ai_chat_quick_start_10">Đổi chủ đề thành tối, màu chính dùng màu xanh ngọc, và bật gradient lưới</string>
@@ -851,7 +851,7 @@
     <string name="upload_cancel">Chọn hủy</string>
     <string name="feedback_upload_image">Tải ảnh lên</string>
     <string name="upload_max_files">Tối đa có thể tải lên %s ảnh</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">Trợ lý thông minh</string>
     <string name="dispaly">Hiển thị</string>
     <string name="hide">Ẩn</string>
@@ -1656,7 +1656,7 @@
     <string name="vip_level_0_name">Người qua đường A</string>
     <string name="vip_level_0_desc">Người mới đến, bắt đầu hành trình của bạn</string>
     <string name="vip_level_1_name">Học việc nhập môn</string>
-    <string name="vip_level_1_desc">Thử sức lần đầu, làm quen với WanBaoHe</string>
+    <string name="vip_level_1_desc">Thử sức lần đầu, làm quen với OneBox</string>
     <string name="vip_level_2_name">Mới nhập môn</string>
     <string name="vip_level_2_desc">Càng vào guồng, khám phá thêm nhiều khả năng</string>
     <string name="vip_level_3_name">Thu hoạch nhỏ</string>

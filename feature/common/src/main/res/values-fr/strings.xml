@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">La copie locale a été nettoyée, veuillez restaurer depuis un fichier du cloud</string>
     <string name="backup_center_rejected_missing_db">La sauvegarde ne contient pas la base de données principale</string>
     <string name="backup_center_rejected_schema">Cette sauvegarde provient d\'une version plus récente de l\'app</string>
-    <string name="backup_center_rejected_unreadable">Ce fichier n\'est pas une sauvegarde WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Ce fichier n\'est pas une sauvegarde OneBox</string>
     <string name="backup_center_restore">Restaurer</string>
     <string name="backup_center_restore_failed">Échec de la restauration, données inchangées</string>
     <string name="backup_center_restore_failed_rolled_back">Échec de la restauration, retour à l\'état précédent effectué</string>

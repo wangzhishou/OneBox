@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Yerel kopya temizlendi, lütfen bulut sürücüsünden bir dosya seçerek geri yükleyin</string>
     <string name="backup_center_rejected_missing_db">Yedekte ana veritabanı eksik</string>
     <string name="backup_center_rejected_schema">Bu yedek daha yeni bir uygulama sürümünden</string>
-    <string name="backup_center_rejected_unreadable">Bu dosya bir WanBaoHe yedeği değil</string>
+    <string name="backup_center_rejected_unreadable">Bu dosya bir OneBox yedeği değil</string>
     <string name="backup_center_restore">Geri yükle</string>
     <string name="backup_center_restore_failed">Geri yükleme başarısız, veriler değiştirilmedi</string>
     <string name="backup_center_restore_failed_rolled_back">Geri yükleme başarısız, geri yükleme öncesi duruma dönüldü</string>

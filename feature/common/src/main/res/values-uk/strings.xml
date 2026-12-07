@@ -96,7 +96,7 @@
     <string name="backup_center_restore_succeeded">Відновлення завершено, перезапуск…</string>
     <string name="backup_center_restore_failed">Не вдалося відновити, дані не змінено</string>
     <string name="backup_center_restore_failed_rolled_back">Не вдалося відновити, виконано відкат до стану перед відновленням</string>
-    <string name="backup_center_rejected_unreadable">Цей файл не є резервною копією WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Цей файл не є резервною копією OneBox</string>
     <string name="backup_center_rejected_schema">Ця резервна копія з новішої версії App</string>
     <string name="backup_center_rejected_app">Для відновлення потрібно оновити App (резервна копія з %1$s)</string>
     <string name="backup_center_rejected_missing_db">У резервній копії відсутня основна база даних</string>

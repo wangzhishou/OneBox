@@ -301,7 +301,7 @@
     <string name="dsh_cloud_help_step3">3. Once claimed, the connection starts automatically — or tap “Connect to my computer” here</string>
     <string name="dsh_cloud_help_fallback">No plugin page? You can also tap “Generate bind code” and run this on your computer:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Your traffic is encrypted and relayed by the WanBaoHe server, only between devices on your own account. The bind code is valid for 10 minutes and can be used only once.</string>
+    <string name="dsh_cloud_help_note">Your traffic is encrypted and relayed by the OneBox server, only between devices on your own account. The bind code is valid for 10 minutes and can be used only once.</string>
     <string name="dsh_cloud_got_it">Got it</string>
     <string name="dsh_cloud_scan_connect">Scan to connect</string>
     <string name="dsh_cloud_paste_link">Paste link</string>

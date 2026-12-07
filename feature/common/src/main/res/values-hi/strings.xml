@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">स्थानीय कॉपी साफ़ कर दी गई है, कृपया क्लाउड स्टोरेज से फ़ाइल चुनकर रिस्टोर करें</string>
     <string name="backup_center_rejected_missing_db">बैकअप में मुख्य डेटाबेस नहीं है</string>
     <string name="backup_center_rejected_schema">यह बैकअप ऐप के नए संस्करण से है</string>
-    <string name="backup_center_rejected_unreadable">यह फ़ाइल WanBaoHe बैकअप नहीं है</string>
+    <string name="backup_center_rejected_unreadable">यह फ़ाइल OneBox बैकअप नहीं है</string>
     <string name="backup_center_restore">रिस्टोर करें</string>
     <string name="backup_center_restore_failed">रिस्टोर विफल, डेटा में कोई बदलाव नहीं</string>
     <string name="backup_center_restore_failed_rolled_back">रिस्टोर विफल, रिस्टोर से पहले की स्थिति में वापस लौटाया गया</string>

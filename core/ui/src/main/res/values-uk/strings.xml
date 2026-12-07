@@ -14,12 +14,12 @@
     <string name="date_picker_day_label">День</string>
     <string name="date_picker_current_year">Цього року</string>
     <string name="blessing_effect_merit_plus_one">Удачі +1</string>
-    <string name="date_picker_month_format">%d місяць</string>
+    <string name="date_picker_month_format">%d міс.</string>
     <string name="date_picker_previous_month">Попередній місяць</string>
     <string name="date_picker_next_month">Наступний місяць</string>
     <string name="date_picker_year_format">%d р.</string>
-    <string name="date_picker_year_month_format">%1$d р. %2$d місяць</string>
-    <string name="date_picker_date_format">%1$d р. %2$d місяць %3$d день</string>
+    <string name="date_picker_year_month_format">%2$d.%1$d</string>
+    <string name="date_picker_date_format">%3$d.%2$d.%1$d</string>
     <string name="date_picker_weekday_sun">Нд</string>
     <string name="date_picker_weekday_mon">Пн</string>
     <string name="date_picker_weekday_tue">Вт</string>

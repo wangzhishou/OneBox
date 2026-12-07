@@ -197,9 +197,15 @@
     <string name="xiangqi_result_unknown">Niezakończona</string>
     <string name="xiangqi_import_success">Import zakończony sukcesem</string>
     <plurals name="xiangqi_import_partial">
+        <item quantity="one">Zaimportowano %1$d ruch, pominięto %2$d</item>
+        <item quantity="few">Zaimportowano %1$d ruchy, pominięto %2$d</item>
+        <item quantity="many">Zaimportowano %1$d ruchów, pominięto %2$d</item>
         <item quantity="other">Zaimportowano %1$d ruchów, pominięto %2$d</item>
     </plurals>
     <plurals name="xiangqi_ply_count">
+        <item quantity="one">%1$d ruch</item>
+        <item quantity="few">%1$d ruchy</item>
+        <item quantity="many">%1$d ruchów</item>
         <item quantity="other">%1$d ruchów</item>
     </plurals>
     <string name="xiangqi_copy_notation">Kopiuj</string>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
     <string name="app_description">แอปเดียว 90+ เครื่องมือ: ประมวลผลภาพ แชท AI เครื่องมือเพิ่มประสิทธิภาพ มินิเกม — รวมไว้ในกล่องเดียว</string>
     <string name="app_description_download_des">\n\nดาวน์โหลด: https://gitcode.com/wangzhishou/OneBox/releases\nโอเพนซอร์ส: https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
-    <string name="app_slogan">กล่องสารพัดประโยชน์ ทุกสิ่งทุกอย่างทำได้ด้วย AI</string>
+    <string name="app_launcher_name">OneBox</string>
+    <string name="app_slogan">OneBox — ทุกสิ่งทุกอย่างทำได้ด้วย AI</string>
     <string name="dialog_title">คำแนะนำ</string>
     <string name="button_close">ปิด</string>
     <string name="button_confirm">ยืนยัน</string>
@@ -523,7 +523,7 @@
     <string name="profile_verify_now">ยืนยันทันที</string>
     <string name="profile_verify_email">ยืนยันอีเมล</string>
     <string name="profile_email_verified_success">ยืนยันอีเมลสำเร็จ</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">แจ้งเตือนการใช้คะแนน</string>
     <string name="no_points">คะแนนโดยประมาณไม่เพียงพอ เชิญเพื่อนเพื่อรับคะแนนฟรี</string>
     <string name="consume_points">\"ใช้คะแนน %d \"</string>
@@ -633,7 +633,7 @@
     <string name="ai_chat_quick_start_4">คำนวณแฮชของข้อความนี้ด้วย SHA-256: OneBox</string>
     <string name="ai_chat_quick_start_5">เปิดเครื่องมือบีบอัดรูปภาพ และบอกวิธีบีบอัดรูปให้เหลือไม่เกิน 1 MB</string>
     <string name="ai_chat_quick_start_6">ค้นหา PDF ในไฟล์ของฉันและสรุปว่าแต่ละไฟล์ใช้ทำอะไร</string>
-    <string name="ai_chat_quick_start_7">ค้นหาข้อมูลออนไลน์ว่า WanBaoHe OneBox คืออะไร อธิบายด้วยสามประโยค</string>
+    <string name="ai_chat_quick_start_7">ค้นหาข้อมูลออนไลน์ว่า OneBox คืออะไร อธิบายด้วยสามประโยค</string>
     <string name="ai_chat_quick_start_8">เปิดเครื่องมือ PDF และบอกฉันว่าจะทำรูปภาพเป็น PDF ได้อย่างไร</string>
     <string name="ai_chat_quick_start_9">ดูว่าฉันบันทึกการเชื่อมต่อคลาวด์สตอเรจใดไว้แล้วบ้าง</string>
     <string name="ai_chat_quick_start_10">เปลี่ยนธีมเป็นโหมดมืด ใช้สีหลักเป็นสีฟ้าไซแอน และเปิดการไล่ระดับแบบกริด</string>
@@ -906,7 +906,7 @@
     <string name="upload_cancel">เลือกยกเลิก</string>
     <string name="feedback_upload_image">อัปโหลดรูปภาพ</string>
     <string name="upload_max_files">อัปโหลดรูปภาพได้สูงสุด %s รูป</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">ผู้ช่วยอัจฉริยะ</string>
     <string name="dispaly">แสดง</string>
     <string name="hide">ซ่อน</string>
@@ -1234,7 +1234,7 @@
     <string name="add_to_home_screen">เดสก์ท็อป</string>
     <string name="item_action_start_entry">เริ่มต้น</string>
     <string name="start_entry_set_toast">ตั้งเป็นจุดเริ่มต้นแล้ว ครั้งถัดไปจะเข้าสู่「%1$s」โดยตรง</string>
-    <string name="cannot_create_shortcut">สร้างทางลัดบนเดสก์ท็อปไม่สำเร็จ โปรดเปิดสิทธิ์「ทางลัดบนเดสก์ท็อป」ให้ WanBaoHe ในการตั้งค่าระบบ</string>
+    <string name="cannot_create_shortcut">สร้างทางลัดบนเดสก์ท็อปไม่สำเร็จ โปรดเปิดสิทธิ์「ทางลัดบนเดสก์ท็อป」ให้ OneBox ในการตั้งค่าระบบ</string>
     <string name="pdf_export_prepare">กำลังเตรียมส่งออก PDF...</string>
     <string name="pdf_export_failure">ส่งออก PDF ไม่สำเร็จ: %s</string>
     <string name="pdf_url_not_found">ไม่พบไฟล์ Pdf อาจไม่มีสิทธิ์เข้าถึง</string>

@@ -116,7 +116,7 @@
     <string name="lifetime_countdown_holiday_hint">วันนับถอยหลังนี้ระบบเพิ่มให้อัตโนมัติตามปฏิทินจันทรคติ/สุริยคติ และมีผลทุกปี สามารถลบแล้วเพิ่มเองได้</string>
     <string name="lifetime_event_picker_delete">ลบ</string>
     <string name="lifetime_date_ymd">%1$d ปี %2$d เดือน %3$d วัน</string>
-    <string name="lifetime_lunar_date">จันทรคติ %1$s年 %2$s%3$s</string>
+    <string name="lifetime_lunar_date">จันทรคติ %1$s %2$s%3$s</string>
     <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
     <string name="lifetime_status_today">วันนี้</string>
     <string name="lifetime_unit_days_until">วันข้างหน้า</string>

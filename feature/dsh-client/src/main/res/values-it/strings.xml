@@ -258,7 +258,7 @@
     <string name="dsh_cloud_help_step3">3. Dopo la conferma la connessione è automatica; puoi anche toccare «Connetti il mio computer» in questa pagina</string>
     <string name="dsh_cloud_help_fallback">Nessuna pagina del plugin? Puoi anche toccare «Genera codice di associazione» ed eseguire sul computer:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Nota: la connessione viene inoltrata in modo crittografato tramite i server WanBaoHe e avviene solo tra i dispositivi del tuo account; il codice di associazione è valido per 10 minuti e monouso.</string>
+    <string name="dsh_cloud_help_note">Nota: la connessione viene inoltrata in modo crittografato tramite i server OneBox e avviene solo tra i dispositivi del tuo account; il codice di associazione è valido per 10 minuti e monouso.</string>
     <string name="dsh_cloud_got_it">Ho capito</string>
     <string name="dsh_cloud_scan_connect">Connetti con QR</string>
     <string name="dsh_cloud_paste_link">Incolla link</string>

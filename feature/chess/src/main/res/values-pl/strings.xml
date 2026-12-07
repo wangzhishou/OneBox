@@ -83,6 +83,9 @@
     <string name="chess_library_open_analysis">Analiza</string>
     <string name="chess_library_review">Odtwarzanie</string>
     <plurals name="chess_ply_count">
+        <item quantity="one">Ruch %1$d</item>
+        <item quantity="few">Ruch %1$d</item>
+        <item quantity="many">Ruch %1$d</item>
         <item quantity="other">Ruch %1$d</item>
     </plurals>
     <string name="chess_no_history">Brak ruchów</string>
@@ -150,6 +153,9 @@
     <string name="chess_check">Szach</string>
     <string name="chess_promotion_title">Promocja na</string>
     <plurals name="chess_import_partial">
+        <item quantity="one">Zaimportowano %1$d posunięcie, pominięto %2$d</item>
+        <item quantity="few">Zaimportowano %1$d posunięcia, pominięto %2$d</item>
+        <item quantity="many">Zaimportowano %1$d posunięć, pominięto %2$d</item>
         <item quantity="other">Zaimportowano %1$d posunięć, pominięto %2$d</item>
     </plurals>
     <string name="chess_player_remote">Gracz online</string>

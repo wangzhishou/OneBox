@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
     <string name="app_description">Un\'app, oltre 90 strumenti: elaborazione immagini, chat AI, strumenti di produttività, mini giochi — tutto in un\'unica scatola.</string>
     <string name="app_description_download_des">\n\nDownload: https://gitcode.com/wangzhishou/OneBox/releases\nOpen source: https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
-    <string name="app_slogan">WanBaoHe: tutto può essere AI</string>
+    <string name="app_launcher_name">OneBox</string>
+    <string name="app_slogan">OneBox: tutto può essere AI</string>
     <string name="dialog_title">Suggerimento</string>
     <string name="button_close">Chiudi</string>
     <string name="button_confirm">Conferma</string>
@@ -523,7 +523,7 @@
     <string name="profile_verify_now">Verifica ora</string>
     <string name="profile_verify_email">Verifica email</string>
     <string name="profile_email_verified_success">Email verificata con successo</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">Avviso consumo punti</string>
     <string name="no_points">Punti stimati insufficienti, invita amici per ottenere punti gratuiti.</string>
     <string name="consume_points">\"Punti consumati %d \"</string>
@@ -633,7 +633,7 @@
     <string name="ai_chat_quick_start_4">Calcola l\'hash di questo testo con SHA-256: OneBox</string>
     <string name="ai_chat_quick_start_5">Apri lo strumento di compressione immagini e spiegami come comprimere una foto sotto 1 MB</string>
     <string name="ai_chat_quick_start_6">Trova i PDF nei miei file e riassumi a cosa serve ciascuno</string>
-    <string name="ai_chat_quick_start_7">Cerca online cos\'è WanBaoHe OneBox e spiegalo in tre frasi</string>
+    <string name="ai_chat_quick_start_7">Cerca online cos\'è OneBox e spiegalo in tre frasi</string>
     <string name="ai_chat_quick_start_8">Apri lo strumento PDF e dimmi come trasformare le foto in PDF</string>
     <string name="ai_chat_quick_start_9">Mostrami quali connessioni cloud ho già salvato</string>
     <string name="ai_chat_quick_start_10">Imposta il tema scuro, colore principale ciano e attiva il gradiente a griglia</string>
@@ -906,7 +906,7 @@
     <string name="upload_cancel">Seleziona annulla</string>
     <string name="feedback_upload_image">Caricamento immagini</string>
     <string name="upload_max_files">Puoi caricare al massimo %s immagini</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">Assistente intelligente</string>
     <string name="dispaly">Mostra</string>
     <string name="hide">Nascondi</string>
@@ -1234,7 +1234,7 @@
     <string name="add_to_home_screen">Desktop</string>
     <string name="item_action_start_entry">Avvia</string>
     <string name="start_entry_set_toast">Impostato come punto di avvio, al prossimo avvio si entrerà direttamente in «%1$s»</string>
-    <string name="cannot_create_shortcut">Creazione del collegamento sul desktop non riuscita, abilita l\'autorizzazione «Collegamento sul desktop» per WanBaoHe nelle impostazioni di sistema</string>
+    <string name="cannot_create_shortcut">Creazione del collegamento sul desktop non riuscita, abilita l\'autorizzazione «Collegamento sul desktop» per OneBox nelle impostazioni di sistema</string>
     <string name="pdf_export_prepare">Preparazione dell\'esportazione PDF in corso...</string>
     <string name="pdf_export_failure">Esportazione PDF non riuscita: %s</string>
     <string name="pdf_url_not_found">Il file Pdf non esiste, potrebbe mancare l\'autorizzazione</string>
@@ -1774,7 +1774,7 @@
     <string name="vip_level_0_name">Principiante</string>
     <string name="vip_level_0_desc">Appena arrivato, inizia il tuo viaggio</string>
     <string name="vip_level_1_name">Apprendista</string>
-    <string name="vip_level_1_desc">Primi passi, alla scoperta di WanBaoHe</string>
+    <string name="vip_level_1_desc">Primi passi, alla scoperta di OneBox</string>
     <string name="vip_level_2_name">Primi passi</string>
     <string name="vip_level_2_desc">Sempre meglio, esplora nuove possibilità</string>
     <string name="vip_level_3_name">Piccoli successi</string>
@@ -2042,8 +2042,8 @@
     <string name="robot_quick_whisper_short">Storie</string>
     <string name="robot_quick_hide">Riduci</string>
     <string name="floating_robot_channel_name">Assistente AI flottante</string>
-    <string name="floating_robot_notification_title">Assistente AI WanBaoHe</string>
-    <string name="floating_robot_notification_text">Assistente flottante attivo tra le app, tocca per aprire WanBaoHe</string>
+    <string name="floating_robot_notification_title">Assistente AI OneBox</string>
+    <string name="floating_robot_notification_text">Assistente flottante attivo tra le app, tocca per aprire OneBox</string>
     <string name="floating_robot_notification_close">Riduci</string>
     <string name="robot_clip_hint_url">Link negli appunti rilevato, tocca per riassumere i punti chiave</string>
     <string name="robot_clip_hint_foreign">Testo in lingua straniera rilevato, tocca per tradurre rapidamente</string>

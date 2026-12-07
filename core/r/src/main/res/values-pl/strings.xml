@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
-    <string name="app_description">Jeden App, ponad 90 narzędzi: obróbka obrazów, czat AI, narzędzia produktywności, mini-gry — wszystko w jednym pudełku.</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
+    <string name="app_description">Jedna aplikacja, ponad 90 narzędzi: obróbka obrazów, czat AI, narzędzia produktywności, mini-gry — wszystko w jednym pudełku.</string>
     <string name="app_description_download_des">\n\nPobierz: https://gitcode.com/wangzhishou/OneBox/releases\nOpen source: https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
-    <string name="app_slogan">WanBaoHe — wszystko może być AI</string>
+    <string name="app_launcher_name">OneBox</string>
+    <string name="app_slogan">OneBox — wszystko może być AI</string>
     <string name="dialog_title">Wskazówka</string>
     <string name="button_close">Zamknij</string>
     <string name="button_confirm">Potwierdź</string>
@@ -502,7 +502,7 @@
     <string name="login_error_msg_empty_verification_code">Hasło nie może być puste</string>
     <string name="login_error_msg_invalid_verification_code">Hasło musi składać się z cyfr</string>
     <string name="login_error_msg_verification_code_length">Hasło to 6 cyfr</string>
-    <string name="wechat_login_tips">Zeskanuj kod QR, aby obserwować oficjalne konto, i wyślij wiadomość „WanBaoHe” lub „666”, aby otrzymać hasło logowania.</string>
+    <string name="wechat_login_tips">Zeskanuj kod QR, aby obserwować oficjalne konto, i wyślij wiadomość „万宝盒” lub „666”, aby otrzymać hasło logowania.</string>
     <string name="button_share_qr_code">Udostępnij kod QR</string>
     <string name="button_copy_wechat_public_account">Kopiuj oficjalne konto</string>
     <string name="or">Inne logowanie zewnętrzne</string>
@@ -523,7 +523,7 @@
     <string name="profile_verify_now">Zweryfikuj teraz</string>
     <string name="profile_verify_email">Zweryfikuj e-mail</string>
     <string name="profile_email_verified_success">E-mail został zweryfikowany</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">Informacja o zużyciu punktów</string>
     <string name="no_points">Szacowana liczba punktów jest niewystarczająca. Zaproś znajomych, aby otrzymać punkty za darmo.</string>
     <string name="consume_points">\"Zużyto punktów %d \"</string>
@@ -633,7 +633,7 @@
     <string name="ai_chat_quick_start_4">Oblicz hash SHA-256 tego tekstu: OneBox</string>
     <string name="ai_chat_quick_start_5">Otwórz narzędzie kompresji obrazów i powiedz mi, jak skompresować zdjęcie do poniżej 1 MB</string>
     <string name="ai_chat_quick_start_6">Znajdź pliki PDF w moich plikach i podsumuj, do czego służy każdy z nich</string>
-    <string name="ai_chat_quick_start_7">Wyszukaj w internecie, czym jest WanBaoHe OneBox, i wyjaśnij w trzech zdaniach</string>
+    <string name="ai_chat_quick_start_7">Wyszukaj w internecie, czym jest OneBox, i wyjaśnij w trzech zdaniach</string>
     <string name="ai_chat_quick_start_8">Otwórz narzędzie PDF i powiedz mi, jak zrobić PDF ze zdjęć</string>
     <string name="ai_chat_quick_start_9">Sprawdź, jakie połączenia z chmurą mam już zapisane</string>
     <string name="ai_chat_quick_start_10">Ustaw motyw na ciemny, kolor główny na cyjan i włącz gradient siatki</string>
@@ -906,7 +906,7 @@
     <string name="upload_cancel">Wybierz anulowanie</string>
     <string name="feedback_upload_image">Przesyłanie obrazów</string>
     <string name="upload_max_files">Można przesłać maksymalnie %s obrazów</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">Inteligentny asystent</string>
     <string name="dispaly">Pokaż</string>
     <string name="hide">Ukryj</string>
@@ -1234,7 +1234,7 @@
     <string name="add_to_home_screen">Pulpit</string>
     <string name="item_action_start_entry">Uruchom</string>
     <string name="start_entry_set_toast">Ustawiono jako punkt startowy, przy następnym uruchomieniu aplikacja przejdzie bezpośrednio do „%1$s”</string>
-    <string name="cannot_create_shortcut">Nie udało się utworzyć skrótu na pulpicie. Włącz uprawnienie „Skrót na pulpicie” dla WanBaoHe w ustawieniach systemowych</string>
+    <string name="cannot_create_shortcut">Nie udało się utworzyć skrótu na pulpicie. Włącz uprawnienie „Skrót na pulpicie” dla OneBox w ustawieniach systemowych</string>
     <string name="pdf_export_prepare">Przygotowywanie eksportu PDF...</string>
     <string name="pdf_export_failure">Eksport PDF nie powiódł się: %s</string>
     <string name="pdf_url_not_found">Plik PDF nie istnieje, możliwy brak uprawnień</string>
@@ -1774,7 +1774,7 @@
     <string name="vip_level_0_name">Przechodzień</string>
     <string name="vip_level_0_desc">Nowy tutaj, rozpocznij swoją podróż</string>
     <string name="vip_level_1_name">Początkujący uczeń</string>
-    <string name="vip_level_1_desc">Pierwsze kroki z WanBaoHe</string>
+    <string name="vip_level_1_desc">Pierwsze kroki z OneBox</string>
     <string name="vip_level_2_name">Początkujący</string>
     <string name="vip_level_2_desc">Coraz lepiej, odkrywaj więcej możliwości</string>
     <string name="vip_level_3_name">Pierwsze sukcesy</string>
@@ -1860,6 +1860,9 @@
     <string name="comment">Wiadomości</string>
     <string name="comments_title">Wiadomości</string>
     <plurals name="comments_count_format">
+        <item quantity="one">Łącznie %1$d wiadomość</item>
+        <item quantity="few">Łącznie %1$d wiadomości</item>
+        <item quantity="many">Łącznie %1$d wiadomości</item>
         <item quantity="other">Łącznie %1$d wiadomości</item>
     </plurals>
     <string name="comment_close">Zamknij</string>
@@ -1918,33 +1921,63 @@
     <string name="app_update_dialog_confirm">Zaktualizuj teraz</string>
     <string name="app_update_dialog_later">Później</string>
     <plurals name="d_seconds_ago">
+        <item quantity="one">%d s temu</item>
+        <item quantity="few">%d s temu</item>
+        <item quantity="many">%d s temu</item>
         <item quantity="other">%d s temu</item>
     </plurals>
     <plurals name="d_minutes_ago">
+        <item quantity="one">%d min temu</item>
+        <item quantity="few">%d min temu</item>
+        <item quantity="many">%d min temu</item>
         <item quantity="other">%d min temu</item>
     </plurals>
     <plurals name="d_hours_ago">
+        <item quantity="one">%1$d godz. temu</item>
+        <item quantity="few">%1$d godz. temu</item>
+        <item quantity="many">%1$d godz. temu</item>
         <item quantity="other">%1$d godz. temu</item>
     </plurals>
     <plurals name="favorite_usage_count">
+        <item quantity="one">Użyto %d raz</item>
+        <item quantity="few">Użyto %d razy</item>
+        <item quantity="many">Użyto %d razy</item>
         <item quantity="other">Użyto %d razy</item>
     </plurals>
     <plurals name="favorite_time_minutes_ago">
+        <item quantity="one">%d min temu</item>
+        <item quantity="few">%d min temu</item>
+        <item quantity="many">%d min temu</item>
         <item quantity="other">%d min temu</item>
     </plurals>
     <plurals name="favorite_time_hours_ago">
+        <item quantity="one">%d godz. temu</item>
+        <item quantity="few">%d godz. temu</item>
+        <item quantity="many">%d godz. temu</item>
         <item quantity="other">%d godz. temu</item>
     </plurals>
     <plurals name="favorite_time_days_ago">
+        <item quantity="one">%d dzień temu</item>
+        <item quantity="few">%d dni temu</item>
+        <item quantity="many">%d dni temu</item>
         <item quantity="other">%d dni temu</item>
     </plurals>
     <plurals name="time_minutes_ago_format">
+        <item quantity="one">%1$d min temu</item>
+        <item quantity="few">%1$d min temu</item>
+        <item quantity="many">%1$d min temu</item>
         <item quantity="other">%1$d min temu</item>
     </plurals>
     <plurals name="time_hours_ago_format">
+        <item quantity="one">%1$d godz. temu</item>
+        <item quantity="few">%1$d godz. temu</item>
+        <item quantity="many">%1$d godz. temu</item>
         <item quantity="other">%1$d godz. temu</item>
     </plurals>
     <plurals name="time_days_ago_format">
+        <item quantity="one">%1$d dzień temu</item>
+        <item quantity="few">%1$d dni temu</item>
+        <item quantity="many">%1$d dni temu</item>
         <item quantity="other">%1$d dni temu</item>
     </plurals>
     <string name="time_due_today">Wygasa dziś</string>
@@ -1958,15 +1991,27 @@
     <string name="card_more_actions">Więcej działań</string>
     <string name="expand">Rozwiń</string>
     <plurals name="ai_reasoning_seconds">
+        <item quantity="one">Głębokie myślenie (zajęło %d s)</item>
+        <item quantity="few">Głębokie myślenie (zajęło %d s)</item>
+        <item quantity="many">Głębokie myślenie (zajęło %d s)</item>
         <item quantity="other">Głębokie myślenie (zajęło %d s)</item>
     </plurals>
     <plurals name="ai_chat_token_count">
+        <item quantity="one">%1$s token</item>
+        <item quantity="few">%1$s tokeny</item>
+        <item quantity="many">%1$s tokenów</item>
         <item quantity="other">%1$s tokenów</item>
     </plurals>
     <plurals name="play_points_count">
+        <item quantity="one">Zdobyto %s punkt</item>
+        <item quantity="few">Zdobyto %s punkty</item>
+        <item quantity="many">Zdobyto %s punktów</item>
         <item quantity="other">Zdobyto %s punktów</item>
     </plurals>
     <plurals name="token_usage_request_times">
+        <item quantity="one">%d żądanie</item>
+        <item quantity="few">%d żądania</item>
+        <item quantity="many">%d żądań</item>
         <item quantity="other">%d żądań</item>
     </plurals>
     <string name="file_viewer_title">Podgląd pliku</string>
@@ -2042,8 +2087,8 @@
     <string name="robot_quick_whisper_short">Opowieści</string>
     <string name="robot_quick_hide">Zwiń</string>
     <string name="floating_robot_channel_name">Pływający asystent AI</string>
-    <string name="floating_robot_notification_title">Asystent AI WanBaoHe</string>
-    <string name="floating_robot_notification_text">Pływający asystent między aplikacjami działa, dotknij, aby otworzyć WanBaoHe</string>
+    <string name="floating_robot_notification_title">Asystent AI OneBox</string>
+    <string name="floating_robot_notification_text">Pływający asystent między aplikacjami działa, dotknij, aby otworzyć OneBox</string>
     <string name="floating_robot_notification_close">Zwiń</string>
     <string name="robot_clip_hint_url">Wykryto link w schowku, kliknij, abym podsumował najważniejsze punkty</string>
     <string name="robot_clip_hint_foreign">Wykryto fragment w obcym języku, kliknij, abym szybko przetłumaczył</string>
@@ -2126,7 +2171,7 @@
     <string name="clear_space_toast_freed">Zwolniono %1$s</string>
     <string name="clear_space_toast_nothing_to_clear">Brak elementów do wyczyszczenia</string>
     <string name="clear_space_photo_permission_title">Lokalne skanowanie zdjęć w albumie</string>
-    <string name="clear_space_photo_permission_desc">100% analizy offline duplikatów serii zdjęć, bardzo dużych oryginałów i zrzutów ekranu; usunięcie trafia do kosza systemowego, skąd można przywrócić przez 30 dni.</string>
+    <string name="clear_space_photo_permission_desc">Skanowanie offline w 100% duplikatów serii zdjęć, bardzo dużych oryginałów i zrzutów ekranu; usunięcie trafia do kosza systemowego, skąd można przywrócić przez 30 dni.</string>
     <string name="clear_space_photo_action_scan">Rozpocznij skanowanie</string>
     <string name="clear_space_photo_action_rescan">Skanuj ponownie</string>
     <string name="clear_space_photo_scanning">Lokalna analiza miniatur albumu…</string>

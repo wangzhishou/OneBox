@@ -48,9 +48,15 @@
     <string name="activity_log_archive_unnamed">Archiwum</string>
     <string name="activity_log_archive_unknown_folder">Wybrane foldery</string>
     <plurals name="activity_log_archive_created_description">
+        <item quantity="one">Zapisano „%1$s”, łącznie %2$d plik</item>
+        <item quantity="few">Zapisano „%1$s”, łącznie %2$d pliki</item>
+        <item quantity="many">Zapisano „%1$s”, łącznie %2$d plików</item>
         <item quantity="other">Zapisano „%1$s”, łącznie %2$d plików</item>
     </plurals>
     <plurals name="activity_log_archive_extracted_description">
+        <item quantity="one">Rozpakowano %1$d plik do „%2$s”</item>
+        <item quantity="few">Rozpakowano %1$d pliki do „%2$s”</item>
+        <item quantity="many">Rozpakowano %1$d plików do „%2$s”</item>
         <item quantity="other">Rozpakowano %1$d plików do „%2$s”</item>
     </plurals>
 </resources>

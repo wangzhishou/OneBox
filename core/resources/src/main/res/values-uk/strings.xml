@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_launcher_name">WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_launcher_name">OneBox</string>
     <string name="default_folder">Documents/OneBox</string>
     <string name="telegram">Telegram</string>
     <string name="github">GitHub</string>
@@ -2211,7 +2211,7 @@
     <string name="watermark_time_format">Формат часу</string>
     <string name="watermark_time_date">yyyy-MM-dd</string>
     <string name="watermark_time_datetime">yyyy-MM-dd HH:mm</string>
-    <string name="watermark_time_local">yyyy年M月d日 HH:mm</string>
+    <string name="watermark_time_local">dd.MM.yyyy HH:mm</string>
     <string name="watermark_time_clock">HH:mm</string>
     <string name="watermark_replace_preset_title">Замінити на цей пресет?</string>
     <string name="watermark_replace_preset_sub">Шари на полотні буде замінено, можна скасувати.</string>

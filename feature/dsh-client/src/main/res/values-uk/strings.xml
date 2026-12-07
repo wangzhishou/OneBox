@@ -258,7 +258,7 @@
     <string name="dsh_cloud_help_step3">3. Після успішного приєднання з\'єднання встановиться автоматично; також можна натиснути «Підключити мій комп\'ютер» на цій сторінці</string>
     <string name="dsh_cloud_help_fallback">Немає сторінки плагіна? Натисніть «Створити код прив\'язки» та виконайте на комп\'ютері:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Примітка: з\'єднання передається через зашифрований сервер WanBaoHe і лише між пристроями вашого власного облікового запису; код прив\'язки дійсний 10 хвилин і використовується лише один раз.</string>
+    <string name="dsh_cloud_help_note">Примітка: з\'єднання передається через зашифрований сервер OneBox і лише між пристроями вашого власного облікового запису; код прив\'язки дійсний 10 хвилин і використовується лише один раз.</string>
     <string name="dsh_cloud_got_it">Зрозуміло</string>
     <string name="dsh_cloud_scan_connect">Сканувати QR-код</string>
     <string name="dsh_cloud_paste_link">Вставити посилання</string>

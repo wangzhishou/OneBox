@@ -96,7 +96,7 @@
     <string name="backup_center_restore_succeeded">Przywracanie zakończone, ponowne uruchamianie…</string>
     <string name="backup_center_restore_failed">Przywracanie nie powiodło się, dane nie zostały zmienione</string>
     <string name="backup_center_restore_failed_rolled_back">Przywracanie nie powiodło się, przywrócono stan sprzed przywracania</string>
-    <string name="backup_center_rejected_unreadable">Ten plik nie jest kopią zapasową WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Ten plik nie jest kopią zapasową OneBox</string>
     <string name="backup_center_rejected_schema">Ta kopia zapasowa pochodzi z nowszej wersji aplikacji</string>
     <string name="backup_center_rejected_app">Aby przywrócić, zaktualizuj aplikację (kopia zapasowa z %1$s)</string>
     <string name="backup_center_rejected_missing_db">W kopii zapasowej brakuje głównej bazy danych</string>

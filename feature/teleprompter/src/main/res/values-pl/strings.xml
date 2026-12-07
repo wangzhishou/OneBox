@@ -4,6 +4,9 @@
     <string name="teleprompter_my_scripts">Moje skrypty</string>
     <string name="teleprompter_recent_scripts">Ostatnie skrypty</string>
     <plurals name="teleprompter_scripts_total">
+        <item quantity="one">Skrypty: %d</item>
+        <item quantity="few">Skrypty: %d</item>
+        <item quantity="many">Skrypty: %d</item>
         <item quantity="other">Skrypty: %d</item>
     </plurals>
     <string name="teleprompter_empty">Brak skryptów. Dotknij + w prawym górnym rogu, aby utworzyć</string>
@@ -14,6 +17,9 @@
     <string name="teleprompter_ai_assist_prompt">Jesteś asystentem skryptów do telepromptera. Gdy użytkownik opisze scenę, czas trwania lub temat, użyj narzędzia manage_teleprompter, aby utworzyć lub zaktualizować skrypt. Pisz potocznym językiem, krótkimi zdaniami, odpowiednimi do czytania na głos, i kontroluj liczbę znaków według wymaganego czasu (po chińsku ok. 4 znaki na sekundę). Po wygenerowaniu krótko potwierdź tytuł i liczbę znaków.</string>
     <string name="teleprompter_ai_assist_fill_in">Napisz 30-sekundowe wstępne przemówienie i zapisz je w teleprompterze</string>
     <plurals name="teleprompter_word_count">
+        <item quantity="one">%d znak</item>
+        <item quantity="few">%d znaki</item>
+        <item quantity="many">%d znaków</item>
         <item quantity="other">%d znaków</item>
     </plurals>
     <string name="teleprompter_new_script">Nowy skrypt</string>
@@ -69,6 +75,9 @@
     <string name="teleprompter_log_updated_desc">Zaktualizowano scenariusz promptera „%1$s” (%2$d znaków)</string>
     <string name="teleprompter_log_deleted_desc">Usunięto scenariusz promptera „%1$s”</string>
     <plurals name="teleprompter_word_count_latin">
+        <item quantity="one">%d słowo</item>
+        <item quantity="few">%d słowa</item>
+        <item quantity="many">%d słów</item>
         <item quantity="other">%d słów</item>
     </plurals>
 </resources>

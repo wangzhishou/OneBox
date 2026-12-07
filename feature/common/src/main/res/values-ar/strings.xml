@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">تم تنظيف النسخة المحلية، يرجى اختيار ملف من السحابة للاستعادة</string>
     <string name="backup_center_rejected_missing_db">النسخة الاحتياطية تفتقد قاعدة البيانات الرئيسية</string>
     <string name="backup_center_rejected_schema">هذه النسخة الاحتياطية من إصدار أحدث من التطبيق</string>
-    <string name="backup_center_rejected_unreadable">هذا الملف ليس نسخة احتياطية من WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">هذا الملف ليس نسخة احتياطية من OneBox</string>
     <string name="backup_center_restore">استعادة</string>
     <string name="backup_center_restore_failed">فشلت الاستعادة، لم يتم تغيير البيانات</string>
     <string name="backup_center_restore_failed_rolled_back">فشلت الاستعادة، تم التراجع إلى الحالة السابقة</string>

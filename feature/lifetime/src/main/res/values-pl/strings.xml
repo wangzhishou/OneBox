@@ -115,8 +115,8 @@
     <string name="lifetime_countdown_holiday_badge">Święto</string>
     <string name="lifetime_countdown_holiday_hint">To odliczanie jest automatycznie dodawane przez system według kalendarza księżycowego/słonecznego i obowiązuje co roku. Możesz je usunąć i dodać ręcznie.</string>
     <string name="lifetime_event_picker_delete">Usuń</string>
-    <string name="lifetime_date_ymd">%1$d年%2$d月%3$d日</string>
-    <string name="lifetime_lunar_date">Księżycowy %1$s年 %2$s%3$s</string>
+    <string name="lifetime_date_ymd">%3$d.%2$d.%1$d</string>
+    <string name="lifetime_lunar_date">Księżycowy %1$s %2$s%3$s</string>
     <string name="lifetime_frequency_value_label">%1$s%2$d%3$s</string>
     <string name="lifetime_status_today">Dzisiaj</string>
     <string name="lifetime_unit_days_until">dni później</string>

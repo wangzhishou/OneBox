@@ -277,7 +277,7 @@
     <string name="dsh_cloud_help_step3">3. Sau khi nhận thành công sẽ tự động kết nối; cũng có thể nhấn \"Kết nối máy tính của tôi\" trên trang này</string>
     <string name="dsh_cloud_help_fallback">Không có trang plugin? Cũng có thể nhấn \"Tạo mã liên kết\", rồi chạy trên máy tính:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Lưu ý: kết nối được mã hóa và chuyển tiếp qua máy chủ WanBaoHe, chỉ truyền giữa các thiết bị trong cùng tài khoản của bạn; mã liên kết có hiệu lực trong 10 phút, dùng một lần là hết hiệu lực.</string>
+    <string name="dsh_cloud_help_note">Lưu ý: kết nối được mã hóa và chuyển tiếp qua máy chủ OneBox, chỉ truyền giữa các thiết bị trong cùng tài khoản của bạn; mã liên kết có hiệu lực trong 10 phút, dùng một lần là hết hiệu lực.</string>
     <string name="dsh_cloud_got_it">Đã hiểu</string>
     <string name="dsh_cloud_scan_connect">Quét mã kết nối</string>
     <string name="dsh_cloud_paste_link">Dán liên kết</string>

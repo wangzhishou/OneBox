@@ -277,7 +277,7 @@
     <string name="dsh_cloud_help_step3">3. Une fois revendiqué, la connexion est automatique ; vous pouvez aussi appuyer sur « Connecter mon ordinateur » sur cette page</string>
     <string name="dsh_cloud_help_fallback">Pas de page de plugin ? Vous pouvez aussi appuyer sur « Générer un code de liaison » et exécuter sur votre ordinateur :</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Remarque : la connexion est chiffrée et relayée par le serveur WanBaoHe, et ne transite qu\'entre les appareils de votre propre compte ; le code de liaison est valable 10 minutes et à usage unique.</string>
+    <string name="dsh_cloud_help_note">Remarque : la connexion est chiffrée et relayée par le serveur OneBox, et ne transite qu\'entre les appareils de votre propre compte ; le code de liaison est valable 10 minutes et à usage unique.</string>
     <string name="dsh_cloud_got_it">Compris</string>
     <string name="dsh_cloud_scan_connect">Scanner pour connecter</string>
     <string name="dsh_cloud_paste_link">Coller le lien</string>

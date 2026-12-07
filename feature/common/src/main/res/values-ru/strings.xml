@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Локальная копия удалена, выберите файл из облака для восстановления</string>
     <string name="backup_center_rejected_missing_db">В резервной копии отсутствует основная база данных</string>
     <string name="backup_center_rejected_schema">Эта копия создана более новой версией приложения</string>
-    <string name="backup_center_rejected_unreadable">Этот файл не является резервной копией WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Этот файл не является резервной копией OneBox</string>
     <string name="backup_center_restore">Восстановить</string>
     <string name="backup_center_restore_failed">Не удалось восстановить, данные не изменены</string>
     <string name="backup_center_restore_failed_rolled_back">Не удалось восстановить, выполнен откат к состоянию до восстановления</string>

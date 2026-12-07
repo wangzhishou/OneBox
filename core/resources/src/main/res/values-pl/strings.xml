@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_launcher_name">WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_launcher_name">OneBox</string>
     <string name="default_folder">Documents/OneBox</string>
     <string name="telegram">Telegram</string>
     <string name="github">GitHub</string>
@@ -1961,8 +1961,8 @@
     <string name="wallpapers_export_not_avaialbe">Ze względu na ograniczenia polityki Play Store ta funkcja nie może być zawarta w bieżącej kompilacji. Aby korzystać z tej funkcji, pobierz ImageToolbox z innego źródła. Dostępne kompilacje znajdziesz na stronie GitHub poniżej.</string>
     <string name="open_github_page">Otwórz stronę GitHub</string>
     <plurals name="color_count">
-        <item quantity="one">%s kolorów</item>
-        <item quantity="few">%s kolorów</item>
+        <item quantity="one">%s kolor</item>
+        <item quantity="few">%s kolory</item>
         <item quantity="many">%s kolorów</item>
         <item quantity="other">%s kolorów</item>
     </plurals>
@@ -2211,7 +2211,7 @@
     <string name="watermark_time_format">Format czasu</string>
     <string name="watermark_time_date">yyyy-MM-dd</string>
     <string name="watermark_time_datetime">yyyy-MM-dd HH:mm</string>
-    <string name="watermark_time_local">yyyy年M月d日 HH:mm</string>
+    <string name="watermark_time_local">dd.MM.yyyy HH:mm</string>
     <string name="watermark_time_clock">HH:mm</string>
     <string name="watermark_replace_preset_title">Zastąpić tym presetem?</string>
     <string name="watermark_replace_preset_sub">Warstwy na kanwie zostaną zastąpione. Możesz to cofnąć.</string>

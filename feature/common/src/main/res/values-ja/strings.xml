@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">ローカルコピーは削除されました。クラウドストレージからファイルを選択して復元してください</string>
     <string name="backup_center_rejected_missing_db">バックアップにメインデータベースがありません</string>
     <string name="backup_center_rejected_schema">このバックアップは新しいバージョンのアプリからのものです</string>
-    <string name="backup_center_rejected_unreadable">このファイルはWanBaoHeのバックアップではありません</string>
+    <string name="backup_center_rejected_unreadable">このファイルはOneBoxのバックアップではありません</string>
     <string name="backup_center_restore">復元</string>
     <string name="backup_center_restore_failed">復元に失敗しました。データは変更されていません</string>
     <string name="backup_center_restore_failed_rolled_back">復元に失敗しました。復元前の状態にロールバックしました</string>

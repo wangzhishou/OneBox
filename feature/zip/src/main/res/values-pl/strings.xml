@@ -31,18 +31,33 @@
     <string name="zip_archive_closed">Archiwum zostało zamknięte, otwórz je ponownie</string>
     <string name="zip_encrypted_open">Otwieranie archiwów z hasłem nie jest jeszcze obsługiwane</string>
     <plurals name="zip_file_count">
+        <item quantity="one">%d plik</item>
+        <item quantity="few">%d pliki</item>
+        <item quantity="many">%d plików</item>
         <item quantity="other">%d plików</item>
     </plurals>
     <plurals name="zip_added_summary">
+        <item quantity="one">Łącznie %1$d plik · razem %2$s</item>
+        <item quantity="few">Łącznie %1$d pliki · razem %2$s</item>
+        <item quantity="many">Łącznie %1$d plików · razem %2$s</item>
         <item quantity="other">Łącznie %1$d plików · razem %2$s</item>
     </plurals>
     <plurals name="zip_archive_summary">
+        <item quantity="one">%1$d plik · %2$s</item>
+        <item quantity="few">%1$d pliki · %2$s</item>
+        <item quantity="many">%1$d plików · %2$s</item>
         <item quantity="other">%1$d plików · %2$s</item>
     </plurals>
     <plurals name="zip_archive_summary_compressed">
+        <item quantity="one">%1$d plik · %2$s · skompresowano %3$d%%</item>
+        <item quantity="few">%1$d pliki · %2$s · skompresowano %3$d%%</item>
+        <item quantity="many">%1$d plików · %2$s · skompresowano %3$d%%</item>
         <item quantity="other">%1$d plików · %2$s · skompresowano %3$d%%</item>
     </plurals>
     <plurals name="zip_extract_success">
+        <item quantity="one">Rozpakowano %d plik</item>
+        <item quantity="few">Rozpakowano %d pliki</item>
+        <item quantity="many">Rozpakowano %d plików</item>
         <item quantity="other">Rozpakowano %d plików</item>
     </plurals>
     <string name="zip_extract_destination_unavailable">Nie rozpakowano: system nie pozwala aplikacji zapisywać bezpośrednio w katalogu głównym Download. Wybierz podkatalog (lub utwórz nowy).</string>

@@ -83,6 +83,9 @@
     <string name="gomoku_library_open_analysis">Analiza</string>
     <string name="gomoku_library_review">Odtwarzanie</string>
     <plurals name="gomoku_ply_count">
+        <item quantity="one">Ruch %1$d</item>
+        <item quantity="few">Ruch %1$d</item>
+        <item quantity="many">Ruch %1$d</item>
         <item quantity="other">Ruch %1$d</item>
     </plurals>
     <string name="gomoku_no_history">Brak ruchów</string>
@@ -144,6 +147,9 @@
     <string name="gomoku_tts_draw">Komunikat o remisie</string>
     <string name="gomoku_tts_test_text">Cześć, to dźwięk komunikatu w gomoku.</string>
     <plurals name="gomoku_import_partial">
+        <item quantity="one">Zaimportowano %1$d ruch, pominięto %2$d</item>
+        <item quantity="few">Zaimportowano %1$d ruchy, pominięto %2$d</item>
+        <item quantity="many">Zaimportowano %1$d ruchów, pominięto %2$d</item>
         <item quantity="other">Zaimportowano %1$d ruchów, pominięto %2$d</item>
     </plurals>
     <string name="gomoku_player_remote">Gracz online</string>

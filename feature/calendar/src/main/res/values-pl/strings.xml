@@ -42,7 +42,7 @@
     <string name="calendar_share_yi_seal">Pomyślne</string>
     <string name="calendar_share_ji_seal">Niepomyślne</string>
     <string name="calendar_share_blessing">Wszystkiego najlepszego, spokoju i pomyślności</string>
-    <string name="calendar_share_brand">WanBaoHe · Kalendarz wieczny</string>
+    <string name="calendar_share_brand">OneBox · Kalendarz wieczny</string>
     <string name="calendar_share_year_suffix">rok</string>
     <string-array name="calendar_zodiac_names">
         <item>Szczur</item>

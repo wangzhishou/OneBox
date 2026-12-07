@@ -277,7 +277,7 @@
     <string name="dsh_cloud_help_step3">3. بعد أن يستلمه جهاز الكمبيوتر يبدأ الاتصال تلقائيًا — أو اضغط على «الاتصال بجهاز الكمبيوتر الخاص بي» هنا</string>
     <string name="dsh_cloud_help_fallback">ألا تجد صفحة الإضافة؟ يمكنك أيضًا الضغط على «إنشاء رمز الربط» وتشغيل الأمر التالي على جهاز الكمبيوتر:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">بياناتك مشفّرة ويمرّرها خادم WanBaoHe، وذلك فقط بين الأجهزة المرتبطة بحسابك. رمز الربط صالح لمدة 10 دقائق ويمكن استخدامه مرة واحدة فقط.</string>
+    <string name="dsh_cloud_help_note">بياناتك مشفّرة ويمرّرها خادم OneBox، وذلك فقط بين الأجهزة المرتبطة بحسابك. رمز الربط صالح لمدة 10 دقائق ويمكن استخدامه مرة واحدة فقط.</string>
     <string name="dsh_cloud_got_it">فهمت</string>
     <string name="dsh_cloud_scan_connect">مسح للاتصال</string>
     <string name="dsh_cloud_paste_link">لصق الرابط</string>

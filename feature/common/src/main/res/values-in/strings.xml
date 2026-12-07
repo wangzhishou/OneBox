@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Salinan lokal telah dibersihkan, silakan pulihkan dari file di penyimpanan cloud</string>
     <string name="backup_center_rejected_missing_db">Cadangan tidak memiliki database utama</string>
     <string name="backup_center_rejected_schema">Cadangan ini berasal dari versi aplikasi yang lebih baru</string>
-    <string name="backup_center_rejected_unreadable">File ini bukan cadangan WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">File ini bukan cadangan OneBox</string>
     <string name="backup_center_restore">Pulihkan</string>
     <string name="backup_center_restore_failed">Pemulihan gagal, data tidak diubah</string>
     <string name="backup_center_restore_failed_rolled_back">Pemulihan gagal, telah dikembalikan ke status sebelum pemulihan</string>

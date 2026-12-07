@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">A cópia local foi limpa, selecione um arquivo no armazenamento em nuvem para restaurar</string>
     <string name="backup_center_rejected_missing_db">O backup não contém o banco de dados principal</string>
     <string name="backup_center_rejected_schema">Este backup é de uma versão mais recente do app</string>
-    <string name="backup_center_rejected_unreadable">Este arquivo não é um backup do WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Este arquivo não é um backup do OneBox</string>
     <string name="backup_center_restore">Restaurar</string>
     <string name="backup_center_restore_failed">Falha na restauração, os dados não foram alterados</string>
     <string name="backup_center_restore_failed_rolled_back">Falha na restauração, revertido ao estado anterior</string>

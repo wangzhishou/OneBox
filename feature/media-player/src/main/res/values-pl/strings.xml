@@ -72,6 +72,9 @@
     <string name="media_permission_settings_message">Aby przeglądać wszystkie treści na urządzeniu, zezwól na dostęp do muzyki i filmów w ustawieniach systemowych.</string>
     <string name="media_open_settings">Przejdź do ustawień</string>
     <plurals name="media_queue_count">
+        <item quantity="one">Łącznie utworów: %1$d</item>
+        <item quantity="few">Łącznie utworów: %1$d</item>
+        <item quantity="many">Łącznie utworów: %1$d</item>
         <item quantity="other">Łącznie utworów: %1$d</item>
     </plurals>
     <string name="media_unsupported_format">Format „%1$s” nie jest obsługiwany przez wbudowany odtwarzacz, pominięto</string>

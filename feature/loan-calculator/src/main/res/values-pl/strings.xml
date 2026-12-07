@@ -35,9 +35,15 @@
     <string name="loan_input_error_rate">Wprowadź prawidłowe roczne oprocentowanie</string>
     <string name="loan_input_error_method">Wybierz sposób spłaty</string>
     <plurals name="loan_term_months">
+        <item quantity="one">%1$d mies.</item>
+        <item quantity="few">%1$d mies.</item>
+        <item quantity="many">%1$d mies.</item>
         <item quantity="other">%1$d mies.</item>
     </plurals>
     <plurals name="loan_term_years_count">
+        <item quantity="one">%1$d rok</item>
+        <item quantity="few">%1$d lata</item>
+        <item quantity="many">%1$d lat</item>
         <item quantity="other">%1$d lat</item>
     </plurals>
     <string name="loan_term_years">%1$s (%2$s)</string>

@@ -258,7 +258,7 @@
     <string name="dsh_cloud_help_step3">3. เมื่ออ้างสิทธิ์สำเร็จจะเชื่อมต่ออัตโนมัติ หรือแตะ \"เชื่อมต่อคอมพิวเตอร์ของฉัน\" ในหน้านี้</string>
     <string name="dsh_cloud_help_fallback">ไม่มีหน้าปลั๊กอิน? แตะ \"สร้างรหัสผูก\" แล้วรันบนคอมพิวเตอร์:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">หมายเหตุ: การเชื่อมต่อถูกเข้ารหัสและส่งต่อผ่านเซิร์ฟเวอร์ WanBaoHe โดยส่งเฉพาะระหว่างอุปกรณ์ในบัญชีของคุณเท่านั้น รหัสผูกมีอายุ 10 นาทีและใช้ได้ครั้งเดียว</string>
+    <string name="dsh_cloud_help_note">หมายเหตุ: การเชื่อมต่อถูกเข้ารหัสและส่งต่อผ่านเซิร์ฟเวอร์ OneBox โดยส่งเฉพาะระหว่างอุปกรณ์ในบัญชีของคุณเท่านั้น รหัสผูกมีอายุ 10 นาทีและใช้ได้ครั้งเดียว</string>
     <string name="dsh_cloud_got_it">เข้าใจแล้ว</string>
     <string name="dsh_cloud_scan_connect">สแกนเพื่อเชื่อมต่อ</string>
     <string name="dsh_cloud_paste_link">วางลิงก์</string>

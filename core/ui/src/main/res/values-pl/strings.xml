@@ -14,12 +14,12 @@
     <string name="date_picker_day_label">dzień</string>
     <string name="date_picker_current_year">W tym roku</string>
     <string name="blessing_effect_merit_plus_one">Szczęście +1</string>
-    <string name="date_picker_month_format">%d miesiąc</string>
+    <string name="date_picker_month_format">%d mies.</string>
     <string name="date_picker_previous_month">Poprzedni miesiąc</string>
     <string name="date_picker_next_month">Następny miesiąc</string>
-    <string name="date_picker_year_format">%d rok</string>
-    <string name="date_picker_year_month_format">%1$d rok %2$d miesiąc</string>
-    <string name="date_picker_date_format">%1$d rok %2$d miesiąc %3$d dzień</string>
+    <string name="date_picker_year_format">%d r.</string>
+    <string name="date_picker_year_month_format">%2$d.%1$d</string>
+    <string name="date_picker_date_format">%3$d.%2$d.%1$d</string>
     <string name="date_picker_weekday_sun">Nd</string>
     <string name="date_picker_weekday_mon">Pn</string>
     <string name="date_picker_weekday_tue">Wt</string>

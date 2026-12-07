@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
     <string name="app_description">Один застосунок, 90+ інструментів: обробка зображень, AI-чат, інструменти продуктивності, міні-ігри — усе в одній коробці.</string>
     <string name="app_description_download_des">\n\nЗавантажити: https://gitcode.com/wangzhishou/OneBox/releases\nВідкритий код: https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
-    <string name="app_slogan">Універсальна коробка — усе можна з AI</string>
+    <string name="app_launcher_name">OneBox</string>
+    <string name="app_slogan">OneBox — усе можна з AI</string>
     <string name="dialog_title">Підказка</string>
     <string name="button_close">Закрити</string>
     <string name="button_confirm">Підтвердити</string>
@@ -502,7 +502,7 @@
     <string name="login_error_msg_empty_verification_code">Код не може бути порожнім</string>
     <string name="login_error_msg_invalid_verification_code">Код має складатися з цифр</string>
     <string name="login_error_msg_verification_code_length">Код — 6 цифр</string>
-    <string name="wechat_login_tips">扫描二维码关注公众号，并发送消息“万宝盒”或“666“，获取登录口令。</string>
+    <string name="wechat_login_tips">Відскануйте QR-код, щоб підписатися на наш офіційний акаунт WeChat, і надішліть «万宝盒» або «666», щоб отримати код входу.</string>
     <string name="button_share_qr_code">Поділитися QR-кодом</string>
     <string name="button_copy_wechat_public_account">Копіювати офіційний акаунт</string>
     <string name="or">Інші сторонні входи</string>
@@ -523,7 +523,7 @@
     <string name="profile_verify_now">Підтвердити зараз</string>
     <string name="profile_verify_email">Підтвердити email</string>
     <string name="profile_email_verified_success">Email успішно підтверджено</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">Підказка про витрату балів</string>
     <string name="no_points">Орієнтовно балів недостатньо. Запрошуйте друзів, щоб безкоштовно отримати бали.</string>
     <string name="consume_points">\"Витрачено балів %d \"</string>
@@ -633,7 +633,7 @@
     <string name="ai_chat_quick_start_4">Обчисли хеш SHA-256 цього тексту: OneBox</string>
     <string name="ai_chat_quick_start_5">Відкрити інструмент стиснення зображень і підкажи, як стиснути фото до 1 МБ</string>
     <string name="ai_chat_quick_start_6">Знайди PDF у моїх файлах і підсумуй, для чого кожен із них</string>
-    <string name="ai_chat_quick_start_7">Пошукай в інтернеті, що таке WanBaoHe OneBox, і поясни в трьох реченнях</string>
+    <string name="ai_chat_quick_start_7">Пошукай в інтернеті, що таке OneBox, і поясни в трьох реченнях</string>
     <string name="ai_chat_quick_start_8">Відкрий інструмент PDF і розкажи, як зробити PDF із фото</string>
     <string name="ai_chat_quick_start_9">Подивись, які підключення хмарного сховища я вже зберіг</string>
     <string name="ai_chat_quick_start_10">Зміни тему на темну, основним кольором зроби бірюзовий і ввімкни сітчастий градієнт</string>
@@ -906,7 +906,7 @@
     <string name="upload_cancel">Скасувати вибір</string>
     <string name="feedback_upload_image">Завантаження зображень</string>
     <string name="upload_max_files">Можна завантажити щонайбільше %s зображень</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">Розумний помічник</string>
     <string name="dispaly">Показати</string>
     <string name="hide">Приховати</string>
@@ -1234,7 +1234,7 @@
     <string name="add_to_home_screen">Робочий стіл</string>
     <string name="item_action_start_entry">Запустити</string>
     <string name="start_entry_set_toast">Установлено як точку входу, наступний запуск одразу відкриє «%1$s»</string>
-    <string name="cannot_create_shortcut">Не вдалося створити ярлик на робочому столі. Увімкніть дозвіл «Ярлики на робочому столі» для WanBaoHe в налаштуваннях системи</string>
+    <string name="cannot_create_shortcut">Не вдалося створити ярлик на робочому столі. Увімкніть дозвіл «Ярлики на робочому столі» для OneBox в налаштуваннях системи</string>
     <string name="pdf_export_prepare">Підготовка до експорту PDF...</string>
     <string name="pdf_export_failure">Не вдалося експортувати PDF: %s</string>
     <string name="pdf_url_not_found">Файл PDF не існує, можливо, немає дозволу</string>
@@ -1774,7 +1774,7 @@
     <string name="vip_level_0_name">Перехожий</string>
     <string name="vip_level_0_desc">Новачок, почніть свою подорож</string>
     <string name="vip_level_1_name">Учень-початківець</string>
-    <string name="vip_level_1_desc">Перші кроки, знайомство з WanBaoHe</string>
+    <string name="vip_level_1_desc">Перші кроки, знайомство з OneBox</string>
     <string name="vip_level_2_name">Перший погляд</string>
     <string name="vip_level_2_desc">Все краще, досліджуйте більше можливостей</string>
     <string name="vip_level_3_name">Перші здобутки</string>
@@ -2042,8 +2042,8 @@
     <string name="robot_quick_whisper_short">Історії</string>
     <string name="robot_quick_hide">Згорнути</string>
     <string name="floating_robot_channel_name">Плаваючий AI-помічник</string>
-    <string name="floating_robot_notification_title">AI-помічник WanBaoHe</string>
-    <string name="floating_robot_notification_text">Плаваючий помічник працює між застосунками, торкніться, щоб відкрити WanBaoHe</string>
+    <string name="floating_robot_notification_title">AI-помічник OneBox</string>
+    <string name="floating_robot_notification_text">Плаваючий помічник працює між застосунками, торкніться, щоб відкрити OneBox</string>
     <string name="floating_robot_notification_close">Згорнути</string>
     <string name="robot_clip_hint_url">Знайдено посилання в буфері обміну, торкніться, щоб я підсумував ключові моменти</string>
     <string name="robot_clip_hint_foreign">Знайдено фрагмент іноземною мовою, торкніться, щоб я швидко переклав</string>

@@ -42,7 +42,7 @@
     <string name="calendar_share_yi_seal">เหมาะ</string>
     <string name="calendar_share_ji_seal">ไม่เหมาะ</string>
     <string name="calendar_share_blessing">สมหวังทุกประการ ปลอดภัยราบรื่น</string>
-    <string name="calendar_share_brand">WanBaoHe · ปฏิทินหมื่นปี</string>
+    <string name="calendar_share_brand">OneBox · ปฏิทินหมื่นปี</string>
     <string name="calendar_share_year_suffix">ปี</string>
     <string-array name="calendar_zodiac_names">
         <item>หนู</item>
@@ -278,11 +278,11 @@
     <string name="taishen_nine_star">เทพทารกและดาวเก้า</string>
     <string name="jishen_yiqu">เทพมงคลที่ควรเข้าใกล้</string>
     <string name="xiongshen_yiji">เทพอัปมงคลที่ควรหลีกเลี่ยง</string>
-    <string name="year_month_format">%1$d年%2$d月</string>
-    <string name="year_value_format">%1$d年</string>
-    <string name="date_ymd_format">%1$d年%2$d月%3$d日</string>
-    <string name="month_day_format">%1$d月%2$d日</string>
-    <string name="full_solar_date_format">%1$d年%2$d月%3$d日 %4$s</string>
+    <string name="year_month_format">%1$d ปี %2$d เดือน</string>
+    <string name="year_value_format">%1$d ปี</string>
+    <string name="date_ymd_format">%1$d ปี %2$d เดือน %3$d วัน</string>
+    <string name="month_day_format">%1$d เดือน %2$d วัน</string>
+    <string name="full_solar_date_format">%4$s, %1$d ปี %2$d เดือน %3$d วัน</string>
     <string name="zodiac_chip">ปีนักษัตร%1$s</string>
     <string name="constellation_chip">ราศี%1$s</string>
     <string name="upcoming_festivals_title">เทศกาลและวันสำคัญ 30 วันข้างหน้า</string>

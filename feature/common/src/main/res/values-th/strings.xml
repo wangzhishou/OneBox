@@ -96,7 +96,7 @@
     <string name="backup_center_restore_succeeded">กู้คืนเสร็จสิ้น กำลังรีสตาร์ท…</string>
     <string name="backup_center_restore_failed">กู้คืนล้มเหลว ข้อมูลไม่ถูกเปลี่ยนแปลง</string>
     <string name="backup_center_restore_failed_rolled_back">กู้คืนล้มเหลว ย้อนกลับสู่สถานะก่อนกู้คืนแล้ว</string>
-    <string name="backup_center_rejected_unreadable">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ OneBox</string>
     <string name="backup_center_rejected_schema">ข้อมูลสำรองนี้มาจากแอปเวอร์ชันใหม่กว่า</string>
     <string name="backup_center_rejected_app">ต้องอัปเกรดแอปจึงจะกู้คืนได้ (ข้อมูลสำรองจาก %1$s)</string>
     <string name="backup_center_rejected_missing_db">ข้อมูลสำรองขาดฐานข้อมูลหลัก</string>

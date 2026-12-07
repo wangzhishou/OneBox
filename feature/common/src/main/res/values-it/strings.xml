@@ -96,7 +96,7 @@
     <string name="backup_center_restore_succeeded">Ripristino completato, riavvio in corso…</string>
     <string name="backup_center_restore_failed">Ripristino non riuscito, dati invariati</string>
     <string name="backup_center_restore_failed_rolled_back">Ripristino non riuscito, ripristinato lo stato precedente</string>
-    <string name="backup_center_rejected_unreadable">Questo file non è un backup di WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Questo file non è un backup di OneBox</string>
     <string name="backup_center_rejected_schema">Questo backup proviene da una versione più recente dell\'app</string>
     <string name="backup_center_rejected_app">Aggiorna l\'app per ripristinare (backup da %1$s)</string>
     <string name="backup_center_rejected_missing_db">Nel backup manca il database principale</string>

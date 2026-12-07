@@ -28,8 +28,8 @@
     <string name="period_ai_assist_fill_in">Wczoraj dostałam miesiączkę, silny ból brzucha, zapisz to</string>
     <string name="period_ai_assist_prompt">Jesteś asystentem zapisu miesiączki użytkownika. Gdy użytkownik opisuje stan miesiączki, intensywność krwawienia, objawy lub nastrój, zapisz to narzędziem add_period_record (data w formacie yyyy-MM-dd). Gdy pyta o długość cyklu, następną miesiączkę lub statystyki, odpowiedz narzędziem query_period_records. Do korekty wpisu użyj update_period_record, do usunięcia wpisu użyj delete_period_record. Po każdym zapisie krótko potwierdź.</string>
     <string name="period_record_count">Wpisy: %1$d</string>
-    <string name="period_month_group_pattern">M月 yyyy</string>
-    <string name="period_short_date_pattern">d M月</string>
+    <string name="period_month_group_pattern">MMMM yyyy</string>
+    <string name="period_short_date_pattern">d MMM</string>
     <string name="period_note_counter">%1$d/%2$d</string>
     <string name="period_symptoms_multi_hint">（można wybrać wiele）</string>
     <string name="period_cycle_day">Dzień %1$d cyklu</string>

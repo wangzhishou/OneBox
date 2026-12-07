@@ -109,6 +109,9 @@
     <string name="textcard_home_input_hint">Wklej lub wpisz cytat, fragment książki, ogłoszenie albo długi artykuł…</string>
     <string name="textcard_recent_projects">Ostatnie prace</string>
     <plurals name="textcard_project_meta">
+        <item quantity="one">%1$d str. · %2$s</item>
+        <item quantity="few">%1$d str. · %2$s</item>
+        <item quantity="many">%1$d str. · %2$s</item>
         <item quantity="other">%1$d str. · %2$s</item>
     </plurals>
     <string name="textcard_continue_editing">Kontynuuj edycję</string>

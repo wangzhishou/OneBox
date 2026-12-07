@@ -24,8 +24,8 @@
   -->
 
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_launcher_name">WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_launcher_name">OneBox</string>
     <string name="default_folder">Documents/OneBox</string>
     <string name="telegram">Telegram</string>
     <string name="github">GitHub</string>

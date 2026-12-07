@@ -42,7 +42,7 @@
     <string name="calendar_share_yi_seal">Сприятливо</string>
     <string name="calendar_share_ji_seal">Несприятливо</string>
     <string name="calendar_share_blessing">Усього найкращого, миру й добробуту</string>
-    <string name="calendar_share_brand">WanBaoHe · Вічний календар</string>
+    <string name="calendar_share_brand">OneBox · Вічний календар</string>
     <string name="calendar_share_year_suffix">рік</string>
     <string-array name="calendar_zodiac_names">
         <item>Щур</item>

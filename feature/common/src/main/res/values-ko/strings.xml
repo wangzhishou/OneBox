@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">로컬 사본이 정리되었습니다. 클라우드에서 파일을 선택해 복원하세요</string>
     <string name="backup_center_rejected_missing_db">백업에 기본 데이터베이스가 없습니다</string>
     <string name="backup_center_rejected_schema">이 백업은 더 최신 버전의 앱에서 생성되었습니다</string>
-    <string name="backup_center_rejected_unreadable">이 파일은 WanBaoHe 백업이 아닙니다</string>
+    <string name="backup_center_rejected_unreadable">이 파일은 OneBox 백업이 아닙니다</string>
     <string name="backup_center_restore">복원</string>
     <string name="backup_center_restore_failed">복원 실패, 데이터가 변경되지 않았습니다</string>
     <string name="backup_center_restore_failed_rolled_back">복원 실패, 복원 전 상태로 롤백되었습니다</string>

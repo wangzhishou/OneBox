@@ -28,8 +28,8 @@
     <string name="period_ai_assist_fill_in">เมื่อวานมีประจำเดือน ปวดท้องมาก ช่วยบันทึกให้หน่อย</string>
     <string name="period_ai_assist_prompt">คุณคือผู้ช่วยบันทึกประจำเดือนของผู้ใช้ เมื่อผู้ใช้อธิบายสถานะประจำเดือน ปริมาณ อาการ หรืออารมณ์ ให้ใช้เครื่องมือ add_period_record เพื่อบันทึก (วันที่ในรูปแบบ yyyy-MM-dd) เมื่อผู้ใช้ถามความยาวรอบเดือน ประจำเดือนครั้งถัดไป หรือสถิติ ให้ใช้ query_period_records ตอบ เมื่อต้องแก้ไขบันทึกให้ใช้ update_period_record เมื่อต้องลบบันทึกให้ใช้ delete_period_record หลังบันทึกทุกครั้งให้ยืนยันสั้นๆ</string>
     <string name="period_record_count">%1$d รายการ</string>
-    <string name="period_month_group_pattern">M月 yyyy</string>
-    <string name="period_short_date_pattern">d M月</string>
+    <string name="period_month_group_pattern">MMMM yyyy</string>
+    <string name="period_short_date_pattern">d MMM</string>
     <string name="period_note_counter">%1$d/%2$d</string>
     <string name="period_symptoms_multi_hint">(เลือกได้หลายข้อ)</string>
     <string name="period_cycle_day">วันที่ %1$d ของรอบ</string>

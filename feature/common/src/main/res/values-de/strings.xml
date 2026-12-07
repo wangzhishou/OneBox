@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Lokale Kopie bereinigt, bitte Datei aus dem Cloud-Speicher zum Wiederherstellen wählen</string>
     <string name="backup_center_rejected_missing_db">Sicherung enthält keine Hauptdatenbank</string>
     <string name="backup_center_rejected_schema">Diese Sicherung stammt aus einer neueren App-Version</string>
-    <string name="backup_center_rejected_unreadable">Diese Datei ist keine WanBaoHe-Sicherung</string>
+    <string name="backup_center_rejected_unreadable">Diese Datei ist keine OneBox-Sicherung</string>
     <string name="backup_center_restore">Wiederherstellen</string>
     <string name="backup_center_restore_failed">Wiederherstellung fehlgeschlagen, Daten unverändert</string>
     <string name="backup_center_restore_failed_rolled_back">Wiederherstellung fehlgeschlagen, auf Zustand vor der Wiederherstellung zurückgesetzt</string>

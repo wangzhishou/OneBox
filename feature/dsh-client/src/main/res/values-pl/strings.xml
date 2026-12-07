@@ -258,7 +258,7 @@
     <string name="dsh_cloud_help_step3">3. Po pomyślnym przejęciu połączenie nastąpi automatycznie; możesz też dotknąć „Połącz z moim komputerem” na tej stronie</string>
     <string name="dsh_cloud_help_fallback">Brak strony wtyczki? Możesz też dotknąć „Wygeneruj kod powiązania” i uruchomić na komputerze:</string>
     <string name="dsh_cloud_help_step2_cmd">dsh-connector -code 123456</string>
-    <string name="dsh_cloud_help_note">Uwaga: połączenie jest szyfrowane i przekazywane przez serwer WanBaoHe, dane przesyłane są tylko między urządzeniami na Twoim koncie; kod powiązania jest ważny 10 minut i jednorazowy.</string>
+    <string name="dsh_cloud_help_note">Uwaga: połączenie jest szyfrowane i przekazywane przez serwer OneBox, dane przesyłane są tylko między urządzeniami na Twoim koncie; kod powiązania jest ważny 10 minut i jednorazowy.</string>
     <string name="dsh_cloud_got_it">Rozumiem</string>
     <string name="dsh_cloud_scan_connect">Skanuj, aby połączyć</string>
     <string name="dsh_cloud_paste_link">Wklej link</string>

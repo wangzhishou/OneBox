@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Nalinis na ang lokal na kopya, pumili ng file mula sa cloud drive para i-restore</string>
     <string name="backup_center_rejected_missing_db">Walang pangunahing database ang backup</string>
     <string name="backup_center_rejected_schema">Ang backup na ito ay galing sa mas bagong bersyon ng App</string>
-    <string name="backup_center_rejected_unreadable">Hindi ito backup ng WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Hindi ito backup ng OneBox</string>
     <string name="backup_center_restore">I-restore</string>
     <string name="backup_center_restore_failed">Nabigo ang pag-restore, walang nabago sa data</string>
     <string name="backup_center_restore_failed_rolled_back">Nabigo ang pag-restore, naibalik sa estado bago ang pag-restore</string>

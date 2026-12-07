@@ -112,7 +112,7 @@
     <string name="backup_center_rejected_missing_copy">Bản sao cục bộ đã được dọn dẹp, vui lòng chọn tệp từ ổ đĩa mạng để khôi phục</string>
     <string name="backup_center_rejected_missing_db">Bản sao lưu thiếu cơ sở dữ liệu chính</string>
     <string name="backup_center_rejected_schema">Bản sao lưu này đến từ phiên bản App mới hơn</string>
-    <string name="backup_center_rejected_unreadable">Tệp này không phải bản sao lưu của WanBaoHe</string>
+    <string name="backup_center_rejected_unreadable">Tệp này không phải bản sao lưu của OneBox</string>
     <string name="backup_center_restore">Khôi phục</string>
     <string name="backup_center_restore_failed">Khôi phục thất bại, dữ liệu không thay đổi</string>
     <string name="backup_center_restore_failed_rolled_back">Khôi phục thất bại, đã hoàn tác về trạng thái trước khi khôi phục</string>

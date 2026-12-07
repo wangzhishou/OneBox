@@ -14,12 +14,12 @@
     <string name="date_picker_day_label">giorno</string>
     <string name="date_picker_current_year">Quest\'anno</string>
     <string name="blessing_effect_merit_plus_one">Fortuna +1</string>
-    <string name="date_picker_month_format">%d月</string>
+    <string name="date_picker_month_format">%d</string>
     <string name="date_picker_previous_month">Mese scorso</string>
     <string name="date_picker_next_month">Mese prossimo</string>
-    <string name="date_picker_year_format">%d年</string>
-    <string name="date_picker_year_month_format">%1$d年%2$d月</string>
-    <string name="date_picker_date_format">%1$d年%2$d月%3$d日</string>
+    <string name="date_picker_year_format">%d</string>
+    <string name="date_picker_year_month_format">%1$d-%2$02d</string>
+    <string name="date_picker_date_format">%1$d-%2$02d-%3$02d</string>
     <string name="date_picker_weekday_sun">Dom</string>
     <string name="date_picker_weekday_mon">Lun</string>
     <string name="date_picker_weekday_tue">Mar</string>

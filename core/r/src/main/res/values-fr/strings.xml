@@ -19,11 +19,11 @@
   -->
 
 <resources>
-    <string name="app_name">WanBaoHe</string>
-    <string name="app_copyright">Copyright © 2026 WanBaoHe</string>
+    <string name="app_name">OneBox</string>
+    <string name="app_copyright">Copyright © 2026 OneBox</string>
     <string name="app_description">Une app, plus de 90 outils : traitement d\'images, chat IA, outils de productivité, mini-jeux — le tout dans une seule boîte.</string>
     <string name="app_description_download_des">\n\nTéléchargement : https://gitcode.com/wangzhishou/OneBox/releases\nOpen source : https://github.com/wangzhishou/OneBox</string>
-    <string name="app_launcher_name">WanBaoHe</string>
+    <string name="app_launcher_name">OneBox</string>
     <string name="app_slogan">Tout peut se faire avec l\'IA</string>
     <string name="dialog_title">Astuce</string>
     <string name="button_close">Fermer</string>
@@ -495,7 +495,7 @@
     <string name="profile_verify_now">Vérifier maintenant</string>
     <string name="profile_verify_email">Vérifier l\'e-mail</string>
     <string name="profile_email_verified_success">E-mail vérifié avec succès</string>
-    <string name="default_user_nickname">WanBaoHe</string>
+    <string name="default_user_nickname">OneBoxer</string>
     <string name="profile_item_show_points_tip">Avis de consommation de points</string>
     <string name="no_points">Points estimés insuffisants. Invitez des amis pour obtenir des points gratuitement.</string>
     <string name="consume_points">\"Points consommés %d \"</string>
@@ -605,7 +605,7 @@
     <string name="ai_chat_quick_start_4">Calculer le hachage SHA-256 de ce texte : OneBox</string>
     <string name="ai_chat_quick_start_5">Ouvrir l\'outil de compression d\'images et m\'expliquer comment compresser une photo sous 1 Mo</string>
     <string name="ai_chat_quick_start_6">Trouver les PDF dans mes fichiers et résumer à quoi sert chacun</string>
-    <string name="ai_chat_quick_start_7">Rechercher en ligne ce qu\'est WanBaoHe OneBox et l\'expliquer en trois phrases</string>
+    <string name="ai_chat_quick_start_7">Rechercher en ligne ce qu\'est OneBox et l\'expliquer en trois phrases</string>
     <string name="ai_chat_quick_start_8">Ouvrir l\'outil PDF et m\'expliquer comment créer un PDF à partir de photos</string>
     <string name="ai_chat_quick_start_9">Voir quelles connexions de stockage cloud j\'ai déjà enregistrées</string>
     <string name="ai_chat_quick_start_10">Passer le thème en sombre, utiliser le cyan comme couleur principale et activer le dégradé en grille</string>
@@ -851,7 +851,7 @@
     <string name="upload_cancel">Choisir Annuler</string>
     <string name="feedback_upload_image">Téléverser une image</string>
     <string name="upload_max_files">Vous pouvez télécharger jusqu\'à %s images</string>
-    <string name="onebox_ai">WanBaoHe AI</string>
+    <string name="onebox_ai">OneBox AI</string>
     <string name="profile_item_disable_robot">Assistant intelligent</string>
     <string name="dispaly">Afficher</string>
     <string name="hide">Masquer</string>
@@ -1656,7 +1656,7 @@
     <string name="vip_level_0_name">Passant</string>
     <string name="vip_level_0_desc">Nouveau venu, commencez votre voyage</string>
     <string name="vip_level_1_name">Apprenti débutant</string>
-    <string name="vip_level_1_desc">Premiers pas, découvrez WanBaoHe</string>
+    <string name="vip_level_1_desc">Premiers pas, découvrez OneBox</string>
     <string name="vip_level_2_name">Premier aperçu</string>
     <string name="vip_level_2_desc">Progressez, explorez plus de possibilités</string>
     <string name="vip_level_3_name">Premiers succès</string>
