@@ -43,7 +43,7 @@ reimagined = "1.5.0"
 shadowsPlus = "1.0.4"
 exifinterface = "1.4.2"
 # 与 detektCompose 0.6.8 依赖的 Detekt API 版本对齐。
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 detektCompose = "0.6.8"
 decompose = "3.6.2"
 essenty = "2.7.1"
