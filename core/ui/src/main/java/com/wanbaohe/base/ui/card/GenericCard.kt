@@ -28,11 +28,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,8 +41,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -78,20 +76,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppHeightMode
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.theme.AppWidthMode
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassThin
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import kotlin.time.Duration.Companion.milliseconds
 
 data class CardAction(
     val icon: ImageVector,
@@ -152,10 +151,10 @@ private fun ActionGridOverlay(
                 clickedActionIndex = index
                 action.onClick()
                 scope.launch {
-                    delay(200) // 给用户一点视觉反馈时间
+                    delay(200.milliseconds) // 给用户一点视觉反馈时间
                     if (action.autoHideAfterClick) {
                         onHide()
-                        delay(100)
+                        delay(100.milliseconds)
                     }
                     clickedActionIndex = null
                 }
@@ -299,7 +298,7 @@ private fun genericTonalCardSpec(maxTitleLines: Int): GenericTonalCardSpec {
 @Composable
 fun GenericTonalCard(
     id: Int,
-    themeColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    themeColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     iconContentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconContainerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     actionContainerColor: Color = MaterialTheme.colorScheme.tertiaryContainer,

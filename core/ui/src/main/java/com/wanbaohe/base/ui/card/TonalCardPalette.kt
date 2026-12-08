@@ -232,7 +232,7 @@ object TonalCardPaletteDefaults {
         val isLight = colors.surface.luminance() > 0.5f
         val colorIndex = Math.floorMod(index, CARD_COLOR_CYCLE)
         val (containerColor, contentColor) = if (colorIndex == 3) {
-            val surfaceSeed = colors.surfaceContainerHigh
+            val surfaceSeed = colors.surfaceContainer
             val primary = colors.primaryContainer
             val secondary = colors.secondaryContainer
             val tertiary = colors.tertiaryContainer
