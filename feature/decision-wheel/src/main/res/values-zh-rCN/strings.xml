@@ -31,7 +31,6 @@
     <string name="start">开始</string>
     <string name="wheel_title">转盘标题</string>
     <string name="options_list_count">选项列表 (%1$d)</string>
-    <string name="add_option">添加选项</string>
     <string name="save">保存</string>
     <string name="delete">删除</string>
     <string name="add_new_option">添加新选项</string>

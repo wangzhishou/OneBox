@@ -32,7 +32,6 @@
     <string name="start">Başlat</string>
     <string name="wheel_title">Çark Başlığı</string>
     <string name="options_list_count">Seçenek Listesi ( %1$d )</string>
-    <string name="add_option">Seçenek Ekle</string>
     <string name="save">Kaydet</string>
     <string name="delete">Sil</string>
     <string name="add_new_option">Yeni Seçenek Ekle</string>

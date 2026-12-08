@@ -32,7 +32,6 @@
     <string name="start">Mulai</string>
     <string name="wheel_title">Judul Roda</string>
     <string name="options_list_count">Daftar Opsi ( %1$d )</string>
-    <string name="add_option">Tambah Opsi</string>
     <string name="save">Simpan</string>
     <string name="delete">Hapus</string>
     <string name="add_new_option">Tambah Opsi Baru</string>

@@ -31,7 +31,6 @@
     <string name="start">ابدأ</string>
     <string name="wheel_title">عنوان العجلة</string>
     <string name="options_list_count">قائمة الخيارات ( %1$d )</string>
-    <string name="add_option">إضافة خيارات</string>
     <string name="save">حفظ</string>
     <string name="delete">حذف</string>
     <string name="add_new_option">إضافة خيارات جديدة</string>

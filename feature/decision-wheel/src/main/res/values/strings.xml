@@ -30,7 +30,6 @@
     <string name="start">Start</string>
     <string name="wheel_title">Wheel Title</string>
     <string name="options_list_count">Options List (  %1$d )</string>
-    <string name="add_option">Add Options</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="add_new_option">Add New Options</string>

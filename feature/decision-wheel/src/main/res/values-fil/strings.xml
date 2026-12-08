@@ -32,7 +32,6 @@
     <string name="start">Simulan</string>
     <string name="wheel_title">Pamagat ng Wheel</string>
     <string name="options_list_count">Listahan ng mga Opsyon (  %1$d )</string>
-    <string name="add_option">Magdagdag ng mga Opsyon</string>
     <string name="save">I-save</string>
     <string name="delete">Tanggalin</string>
     <string name="add_new_option">Magdagdag ng Bagong mga Opsyon</string>

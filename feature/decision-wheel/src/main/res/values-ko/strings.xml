@@ -32,7 +32,6 @@
     <string name="start">시작</string>
     <string name="wheel_title">돌림판 제목</string>
     <string name="options_list_count">옵션 목록 ( %1$d )</string>
-    <string name="add_option">옵션 추가</string>
     <string name="save">저장</string>
     <string name="delete">삭제</string>
     <string name="add_new_option">새 옵션 추가</string>

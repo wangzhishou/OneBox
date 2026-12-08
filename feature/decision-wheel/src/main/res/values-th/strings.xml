@@ -12,7 +12,6 @@
     <string name="start">เริ่ม</string>
     <string name="wheel_title">ชื่อวงล้อ</string>
     <string name="options_list_count">รายการตัวเลือก (%1$d)</string>
-    <string name="add_option">เพิ่มตัวเลือก</string>
     <string name="save">บันทึก</string>
     <string name="delete">ลบ</string>
     <string name="add_new_option">เพิ่มตัวเลือกใหม่</string>

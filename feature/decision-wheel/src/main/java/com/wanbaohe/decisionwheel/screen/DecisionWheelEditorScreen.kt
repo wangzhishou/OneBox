@@ -31,9 +31,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -43,6 +45,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -58,10 +61,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -225,61 +230,32 @@ fun DecisionWheelEditorScreen(
                 )
             }
 
+            // 三个等宽按钮横排，长文案会在词中间折断。图标在上、短文案在下，
+            // 添加用「Add / 添加」，AI 两个动作按词折行，不再把最后一个字母甩到下一行。
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlassTonalButton(
+                EditorBarButton(
+                    text = stringResource(R.string.add),
+                    icon = Icons.Outlined.Add,
+                    colors = AppTheme.colors.getSecondaryContainerButtonColors(),
                     onClick = { showAddDialog = true },
+                )
+                EditorBarButton(
+                    text = stringResource(R.string.ai_create_options),
+                    icon = Icons.Outlined.LineAutoFix,
                     colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = stringResource(R.string.add_option),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.add_option))
-                }
-
-                GlassTonalButton(
-                    onClick = { showAiDialog = true },
-                    colors = AppTheme.colors.getSecondaryContainerButtonColors(),
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineAutoFix,
-                        contentDescription = stringResource(R.string.ai_create_options),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.ai_create_options))
-                }
-
+                    onClick = { component.prepareAiCreate { showAiDialog = true } },
+                )
                 // 弹窗里那次是"就地生成一批"，这个是把人送去 AI 助手继续聊
-                GlassTonalButton(
-                    onClick = component::openAiAssistant,
+                EditorBarButton(
+                    text = stringResource(R.string.ai_assistant_action),
+                    icon = Icons.Outlined.LineAssistant,
                     colors = AppTheme.colors.getSurfaceContainerButtonColors(),
-                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineAssistant,
-                        contentDescription = stringResource(R.string.ai_assistant_action),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.ai_assistant_action))
-                }
+                    onClick = component::openAiAssistant,
+                )
             }
         }
     }
@@ -504,6 +480,49 @@ private fun UndoBar(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 )
+            )
+        }
+    }
+}
+
+/**
+ * 底栏动作：图标在上、文案在下，三个按钮等宽。
+ * 文案按词折行，最多两行，避免「AI Assistan / t」这种把最后一个字母甩下去。
+ */
+@Composable
+private fun RowScope.EditorBarButton(
+    text: String,
+    icon: ImageVector,
+    colors: ButtonColors,
+    onClick: () -> Unit,
+) {
+    GlassTonalButton(
+        onClick = onClick,
+        colors = colors,
+        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+        modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 68.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = text,
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -12,7 +12,6 @@
     <string name="start">Почати</string>
     <string name="wheel_title">Назва колеса</string>
     <string name="options_list_count">Список варіантів (%1$d)</string>
-    <string name="add_option">Додати варіант</string>
     <string name="save">Зберегти</string>
     <string name="delete">Видалити</string>
     <string name="add_new_option">Додати новий варіант</string>

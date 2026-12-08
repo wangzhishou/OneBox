@@ -22,9 +22,15 @@ package com.wanbaohe.decisionwheel.component
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.shifenmiao.interfaces.singleton.AppContext
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
+import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.com.color.ColorGenerator
@@ -236,22 +242,43 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
     // ─── AI 生成选项 ────────────────────────────────────────────────────────
 
     /**
+     * 打开「AI 创建」前的准入。直连引擎直接放行；代理路由先走全局登录，
+     * 登录成功后再开弹窗。积分预估和成功后扣费仍由 [AIPromptExecutor] 的 MANAGED 计费负责。
+     */
+    fun prepareAiCreate(onReady: () -> Unit) {
+        aiPromptExecutor.runWithAccessGate(source = AI_CREATE_SOURCE, onAllowed = onReady)
+    }
+
+    /**
      * 让当前引擎的模型按用户描述列出候选选项。
      *
      * 结果只先放进 [WheelEditorUiState.aiSuggestions] 供用户在弹窗里过一眼，
      * 确认后才 [applyAiSuggestions] 落进草稿 —— AI 会胡说，加之前人得看一眼。
+     * 生成前再过一次准入，避免弹窗开着时登录态变了还直接打到代理。
      */
     fun requestAiOptions(input: String) {
         val prompt = input.trim()
         if (prompt.isBlank() || _uiState.value.aiGenerating) return
+        aiPromptExecutor.runWithAccessGate(source = AI_CREATE_SOURCE) {
+            generateAiOptions(prompt)
+        }
+    }
+
+    private fun generateAiOptions(prompt: String) {
         componentScope.launch {
             _uiState.update {
                 it.copy(aiGenerating = true, aiError = null, aiSuggestions = emptyList())
             }
             val result = aiPromptExecutor.execute(
                 input = prompt,
-                systemPrompt = aiSystemPrompt()
+                systemPrompt = aiSystemPrompt(),
+                billingDesc = AppContext.getString(R.string.ai_create_options),
             )
+            if (result.isBlocked) {
+                _uiState.update { it.copy(aiGenerating = false) }
+                showAiBlocked(result.errorMessage)
+                return@launch
+            }
             val names = parseOptionNames(result.content)
             _uiState.update {
                 it.copy(
@@ -264,6 +291,19 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
                 )
             }
         }
+    }
+
+    /** 代理路由被门槛拦住：未登录不该走到这里；已登录则是积分不足，toast 并打开打赏面板。 */
+    private fun showAiBlocked(message: String?) {
+        val fallback = ActionUtils.getString(com.shifenmiao.core.R.string.no_points)
+        ActionUtils.showToast(message?.takeIf { it.isNotBlank() } ?: fallback)
+        if (!TokenStorage.isLogin()) return
+        AppEventBus.emit(
+            MainClickEvent(
+                from = MainClickEventFrom.DECISION_WHEEL,
+                type = MainShowType.BUY_COFFEE,
+            )
+        )
     }
 
     /** 把 AI 候选一次性加进草稿。 */
@@ -360,6 +400,7 @@ class DecisionWheelEditorComponent @AssistedInject internal constructor(
     companion object {
         private const val MAX_AI_OPTIONS = 20
         private const val MAX_OPTION_LENGTH = 24
+        private const val AI_CREATE_SOURCE = "decision_wheel_ai_create"
 
         /** 匹配 "1." "2、" "- " "• " "* " 这类列表前缀 */
         private val LIST_PREFIX = Regex("^([0-9]{1,2}\\s*[.、)．:]\\s*|[-•*·]\\s*)")

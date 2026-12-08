@@ -32,7 +32,6 @@
     <string name="start">शुरू करें</string>
     <string name="wheel_title">पहिया शीर्षक</string>
     <string name="options_list_count">विकल्प सूची (  %1$d )</string>
-    <string name="add_option">विकल्प जोड़ें</string>
     <string name="save">सहेजें</string>
     <string name="delete">हटाएं</string>
     <string name="add_new_option">नए विकल्प जोड़ें</string>

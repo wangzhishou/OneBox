@@ -32,7 +32,6 @@
     <string name="start">開始</string>
     <string name="wheel_title">ホイールのタイトル</string>
     <string name="options_list_count">オプションリスト（ %1$d ）</string>
-    <string name="add_option">オプションを追加</string>
     <string name="save">保存</string>
     <string name="delete">削除</string>
     <string name="add_new_option">新しいオプションを追加</string>

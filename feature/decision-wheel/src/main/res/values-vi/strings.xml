@@ -31,7 +31,6 @@
     <string name="start">Bắt đầu</string>
     <string name="wheel_title">Tiêu đề vòng quay</string>
     <string name="options_list_count">Danh sách lựa chọn (%1$d)</string>
-    <string name="add_option">Thêm lựa chọn</string>
     <string name="save">Lưu</string>
     <string name="delete">Xóa</string>
     <string name="add_new_option">Thêm lựa chọn mới</string>

@@ -32,7 +32,6 @@
     <string name="start">Inicio</string>
     <string name="wheel_title">Título de la rueda</string>
     <string name="options_list_count">Lista de opciones ( %1$d )</string>
-    <string name="add_option">Agregar opciones</string>
     <string name="save">Guardar</string>
     <string name="delete">Eliminar</string>
     <string name="add_new_option">Agregar nuevas opciones</string>

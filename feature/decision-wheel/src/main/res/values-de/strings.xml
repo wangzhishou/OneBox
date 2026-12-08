@@ -32,7 +32,6 @@
     <string name="start">Start</string>
     <string name="wheel_title">Titel des Rads</string>
     <string name="options_list_count">Optionsliste ( %1$d )</string>
-    <string name="add_option">Optionen hinzufügen</string>
     <string name="save">Speichern</string>
     <string name="delete">Löschen</string>
     <string name="add_new_option">Neue Optionen hinzufügen</string>
