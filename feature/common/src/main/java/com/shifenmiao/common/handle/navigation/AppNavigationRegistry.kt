@@ -659,6 +659,20 @@ object AppNavigationRegistry {
             ),
             // 设置子页与工具子页：不在 Screen.entries 里，但都是无参可渲染页面
             staticScreen(
+                screen = Screen.NoiseMeter,
+                aliases = listOf(
+                    "noise_meter",
+                    "noisemeter",
+                    "decibel",
+                    "sound_meter",
+                    "db_meter",
+                    "噪音检测",
+                    "分贝仪",
+                    "分贝测试",
+                    "噪音测试",
+                )
+            ),
+            staticScreen(
                 screen = Screen.DataSync,
                 aliases = listOf("data_sync", "sync", "backup_sync", "数据同步", "备份同步")
             ),

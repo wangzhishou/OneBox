@@ -27,6 +27,8 @@ import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.shifenmiao.database.altitude.dao.AltitudeRecordDao
 import com.shifenmiao.database.altitude.entity.AltitudeRecordEntity
+import com.shifenmiao.database.noisemeter.dao.NoiseMeterRecordDao
+import com.shifenmiao.database.noisemeter.entity.NoiseMeterRecordEntity
 import com.shifenmiao.database.aidetect.dao.AiDetectRecordDao
 import com.shifenmiao.database.aidetect.entity.AiDetectRecordEntity
 import com.shifenmiao.database.bookkeeping.dao.BookkeepingCategoryDao
@@ -180,8 +182,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
         HouseholdLocationEntity::class,
         HouseholdItemEntity::class,
         PeriodRecordEntity::class,
+        NoiseMeterRecordEntity::class,
     ],
-    version = Release153Migrations.VERSION,
+    version = Release154Migrations.VERSION,
     exportSchema = true
 )
 @TypeConverters(MarkTodoTypeConverters::class)
@@ -219,6 +222,8 @@ abstract class FeatureDatabase : RoomDatabase() {
     abstract fun idPhotoSizeDao(): IdPhotoSizeDao
 
     abstract fun altitudeRecordDao(): AltitudeRecordDao
+
+    abstract fun noiseMeterRecordDao(): NoiseMeterRecordDao
 
     abstract fun speedTestRecordDao(): SpeedTestRecordDao
 
@@ -451,6 +456,7 @@ abstract class FeatureDatabase : RoomDatabase() {
                         *Release151Migrations.feature,
                         *Release152Migrations.feature,
                         *Release153Migrations.feature,
+                        *Release154Migrations.feature,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

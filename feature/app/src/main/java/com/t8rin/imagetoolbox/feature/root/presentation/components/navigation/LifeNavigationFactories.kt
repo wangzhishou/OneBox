@@ -38,6 +38,7 @@ import com.shifenmiao.marktodo.screenLogic.MarkTodoRouterComponent
 import com.shifenmiao.webview.browser.BrowserComponent
 import com.wanbaohe.a2ui.workbench.A2uiWorkbenchComponent
 import com.wanbaohe.altitude.component.AltitudeComponent
+import com.wanbaohe.noisemeter.component.NoiseMeterComponent
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
 import com.wanbaohe.blessingwall.component.BlessingRecordComponent
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
@@ -120,6 +121,7 @@ class LifeNavigationFactories @Inject constructor(
     val sudokuComponentFactory: com.wanbaohe.sudoku.component.SudokuComponent.Factory,
     val adWatchComponentFactory: com.wanbaohe.adwatch.component.AdWatchComponent.Factory,
     val altitudeComponentFactory: AltitudeComponent.Factory,
+    val noiseMeterComponentFactory: NoiseMeterComponent.Factory,
     val onDeviceOcrComponentFactory: OnDeviceOcrComponent.Factory,
     val compassComponentFactory: CompassComponent.Factory,
     val deviceStatusComponentFactory: DeviceStatusComponent.Factory,

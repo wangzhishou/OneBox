@@ -718,6 +718,7 @@ object IconRegistry {
         "DocConvertDocument" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatConversion },
         "AIHistoryCenter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory },
         "Altitude" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAltitude },
+        "NoiseMeter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq },
         "SpeedTest" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest },
         "UnitConverter" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter },
         "LoanCalculator" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator },

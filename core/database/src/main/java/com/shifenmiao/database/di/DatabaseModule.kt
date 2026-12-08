@@ -335,6 +335,11 @@ object DatabaseModule {
     }
 
     @Provides
+    fun provideNoiseMeterRecordDao(database: FeatureDatabase): com.shifenmiao.database.noisemeter.dao.NoiseMeterRecordDao {
+        return database.noiseMeterRecordDao()
+    }
+
+    @Provides
     fun provideSpeedTestRecordDao(database: FeatureDatabase): com.shifenmiao.database.speedtest.dao.SpeedTestRecordDao {
         return database.speedTestRecordDao()
     }

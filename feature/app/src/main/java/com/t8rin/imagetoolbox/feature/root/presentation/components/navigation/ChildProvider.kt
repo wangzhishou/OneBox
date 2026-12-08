@@ -155,6 +155,7 @@ import com.wanbaohe.imagesplitting.presentation.screenLogic.ImageSplitterCompone
 import com.t8rin.imagetoolbox.library_details.presentation.screenLogic.LibraryDetailsComponent
 import com.wanbaohe.noisegeneration.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.altitude.component.AltitudeComponent
+import com.wanbaohe.noisemeter.component.NoiseMeterComponent
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
 import com.wanbaohe.translator.component.TranslatorComponent
 import com.wanbaohe.app.component.ActivityLogComponent
@@ -1296,6 +1297,13 @@ class ChildProvider @Inject constructor(
 
         is Screen.Altitude -> NavigationChild.Altitude(
             altitudeComponent = lifeFactories.get().altitudeComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack
+            )
+        )
+
+        is Screen.NoiseMeter -> NavigationChild.NoiseMeter(
+            noiseMeterComponent = lifeFactories.get().noiseMeterComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack
             )

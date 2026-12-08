@@ -61,6 +61,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApngTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
@@ -358,6 +359,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.Translator -> "Translator"
     is Screen.DocConvertDocument -> "DocConvertDocument"
     is Screen.Altitude -> "Altitude"
+    is Screen.NoiseMeter -> "NoiseMeter"
     is Screen.SpeedTest -> "SpeedTest"
     is Screen.DshClient -> "DshClient"
     is Screen.UnitConverter -> "UnitConverter"
@@ -524,6 +526,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.VipLevel -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium
     is Screen.AIHistoryCenter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
     is Screen.Altitude -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAltitude
+    is Screen.NoiseMeter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
     is Screen.SpeedTest -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest
     is Screen.DshClient -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot
     is Screen.UnitConverter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter
@@ -853,6 +856,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     AIGCImage(),
                     Screen.AIHistoryCenter(),
                     Screen.Altitude,
+                    Screen.NoiseMeter,
                     Screen.SpeedTest,
                     Screen.DshClient,
                     Screen.UnitConverter(),

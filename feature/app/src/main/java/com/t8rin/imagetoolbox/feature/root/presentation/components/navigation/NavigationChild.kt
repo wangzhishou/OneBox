@@ -199,6 +199,8 @@ import com.wanbaohe.noisegeneration.presentation.NoiseGenerationContent
 import com.wanbaohe.noisegeneration.presentation.screenLogic.NoiseGenerationComponent
 import com.wanbaohe.altitude.component.AltitudeComponent
 import com.wanbaohe.altitude.screen.AltitudeScreen
+import com.wanbaohe.noisemeter.component.NoiseMeterComponent
+import com.wanbaohe.noisemeter.screen.NoiseMeterScreen
 import com.wanbaohe.ocr.component.OnDeviceOcrComponent
 import com.wanbaohe.ocr.screen.OnDeviceOcrScreen
 import com.wanbaohe.translator.component.TranslatorComponent
@@ -1327,6 +1329,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             AltitudeScreen(component = altitudeComponent)
+        }
+    }
+
+    class NoiseMeter(
+        val noiseMeterComponent: NoiseMeterComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            NoiseMeterScreen(component = noiseMeterComponent)
         }
     }
 

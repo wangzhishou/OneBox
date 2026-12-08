@@ -119,6 +119,7 @@ dependencies {
     implementation(projects.feature.ocrDocument)
     implementation(projects.feature.onDeviceOcr)
     implementation(projects.feature.altitude)
+    implementation(projects.feature.noiseMeter)
     implementation(projects.feature.speedTest)
     implementation(projects.feature.dshClient)
     implementation(projects.feature.unitConverter)

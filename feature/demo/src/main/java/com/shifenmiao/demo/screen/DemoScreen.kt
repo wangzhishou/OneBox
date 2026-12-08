@@ -104,6 +104,7 @@ import java.util.Date
 import java.util.Locale
 import com.shifenmiao.demo.R as DemoR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompass
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
 
 @Composable
 fun DemoScreen(
@@ -748,6 +749,10 @@ private data class DemoNavigationEntry(
 )
 
 private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
+    DemoNavigationEntry(
+        getString(R.string.noise_meter),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,
+    ) { Screen.NoiseMeter },
     DemoNavigationEntry(
         getString(R.string.a2ui_screen),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDashboardCustomize,

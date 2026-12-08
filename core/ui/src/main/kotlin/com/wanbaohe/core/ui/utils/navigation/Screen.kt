@@ -1754,6 +1754,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("NoiseMeter")
+    data object NoiseMeter : Screen(
+        id = 1129,
+        title = com.shifenmiao.core.R.string.noise_meter,
+        subtitle = com.shifenmiao.core.R.string.noise_meter_description,
+    )
+
+    @Serializable
     @SerialName("SpeedTest")
     data object SpeedTest : Screen(
         id = 1048,
