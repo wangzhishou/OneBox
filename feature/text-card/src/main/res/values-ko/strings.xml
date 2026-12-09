@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">텍스트 카드</string>
-    <string name="textcard_select_canvas_title">캔버스 선택</string>
-    <string name="textcard_select_canvas_hint">캔버스 크기를 선택하고 텍스트 카드를 만들어 보세요</string>
     <string name="textcard_canvas_portrait">세로형 게시물</string>
     <string name="textcard_canvas_portrait_desc">SNS 게시물에 적합</string>
     <string name="textcard_canvas_square">정사각형 게시물</string>
     <string name="textcard_canvas_square_desc">피드와 커버에 적합</string>
     <string name="textcard_start_create">만들기 시작</string>
-    <string name="textcard_back">뒤로</string>
-    <string name="textcard_save">저장</string>
-    <string name="textcard_tab_basic">기본 도구</string>
-    <string name="textcard_tab_background">용지</string>    <string name="textcard_tab_text_style">텍스트 스타일</string>
+    <string name="textcard_tab_background">용지</string>
     <string name="textcard_tab_layers">레이어</string>
-    <string name="textcard_paper_background">용지 배경</string>
     <string name="textcard_paper_none">없음</string>
     <string name="textcard_paper_lined">줄무늬</string>
     <string name="textcard_paper_grid">모눈</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">컬러 용지</string>
     <string name="textcard_gradient">그라데이션</string>
     <string name="textcard_custom">사용자 지정</string>
-    <string name="textcard_mesh_edit_title">그라데이션 편집</string>
-    <string name="textcard_mesh_edit_hint">컨트롤 포인트를 드래그하여 이동하고, 탭하여 선택한 후 아래에서 색상을 변경하세요</string>
     <string name="textcard_custom_background">사용자 지정 배경</string>
     <string name="textcard_pick_from_gallery">갤러리에서 선택</string>
-    <string name="textcard_go_image_creation">적합한 이미지가 없나요? 이미지 만들기에서 만들어 보세요</string>
-    <string name="textcard_background_opacity">배경 불투명도</string>    <string name="textcard_text_settings">텍스트 설정</string>
-    <string name="textcard_text_target">편집 중</string>
+    <string name="textcard_background_opacity">배경 불투명도</string>
+    <string name="textcard_text_settings">텍스트 설정</string>
     <string name="textcard_add_text">텍스트</string>
-    <string name="textcard_add_decoration">스티커</string>
     <string name="textcard_delete_selected">삭제</string>
     <string name="textcard_new_block_content">새 텍스트</string>
     <string name="textcard_empty_text_hint">탭하여 텍스트 입력</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">줄 간격</string>
     <string name="textcard_opacity">불투명도</string>
     <string name="textcard_alignment">정렬</string>
-    <string name="textcard_align_left">왼쪽</string>
-    <string name="textcard_align_center">가운데</string>
-    <string name="textcard_align_right">오른쪽</string>
-    <string name="textcard_align_justify">양쪽 정렬</string>
-    <string name="textcard_font_style">글꼴 스타일</string>
     <string name="textcard_bold">굵게</string>
     <string name="textcard_italic">기울임</string>
     <string name="textcard_text_color">텍스트 색상</string>
-    <string name="textcard_layers_title">레이어</string>
-    <string name="textcard_layer_background">배경</string>
     <string name="textcard_layer_text">텍스트</string>
-    <string name="textcard_layer_decoration">장식</string>
     <string name="textcard_layer_toggle_visible">표시 전환</string>
     <string name="textcard_layer_toggle_locked">잠금 전환</string>
-    <string name="textcard_decoration_title">장식</string>
-    <string name="textcard_decoration_none">없음</string>
-    <string name="textcard_edit_text_title">텍스트 편집</string>
-    <string name="textcard_edit_title_hint">제목</string>
-    <string name="textcard_edit_body_hint">본문</string>
     <string name="textcard_save_failed">저장 실패</string>
-    <string name="textcard_add_image_layer">AI로 이미지 생성</string>
-    <string name="textcard_generate_image_hint">생성할 이미지를 설명하세요. 예: 달에서 기타를 치는 고양이</string>
-    <string name="textcard_generate_image_action">생성</string>
-    <string name="textcard_generate_image_empty">이미지 설명을 입력해 주세요</string>
-    <string name="textcard_layer_image">이미지</string>
-    <string name="textcard_generate_points_hint">생성 시 %1$d 포인트 차감</string>
-    <string name="textcard_image_layer_loading">생성 중…</string>
-    <string name="textcard_image_layer_error">생성 실패</string>
-    <string name="textcard_generate_image_running">이미지를 생성하는 중입니다. 잠시만 기다려 주세요</string>
-    <string name="textcard_edit_image_title">AI로 이미지 편집</string>
-    <string name="textcard_edit_image_hint">편집 내용을 설명하세요. 예: 배경을 별이 빛나는 하늘로 바꾸기</string>
-    <string name="textcard_edit_image_history">기록</string>
-    <string name="textcard_edit_image_current">현재</string>
-    <string name="textcard_layer_reset_position">위치 초기화</string>
     <string name="textcard_add_shape">도형</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">그리기</string>
     <string name="textcard_draw_done">완료</string>
     <string name="textcard_layer_shape">도형</string>
     <string name="textcard_shape_rect">사각형</string>
     <string name="textcard_shape_circle">원</string>
-    <string name="textcard_shape_triangle">삼각형</string>
     <string name="textcard_shape_arrow">화살표</string>
     <string name="textcard_shape_line">선</string>
-    <string name="textcard_shape_star">별</string>
     <string name="textcard_shape_filled">채우기</string>
     <string name="textcard_draw_width">선 굵기</string>
     <string name="textcard_canvas_custom">사용자 지정 크기</string>
@@ -127,7 +87,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d페이지 · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">편집 계속하기</string>
     <string name="textcard_rename_project">프로젝트 이름 바꾸기</string>
     <string name="textcard_delete_project">프로젝트 삭제</string>
     <string name="textcard_delete_project_hint">“%1$s” 프로젝트를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</string>
@@ -140,7 +99,6 @@
     <string name="textcard_template_excerpt_desc">책과 시에 어울리는 따뜻한 질감의 용지</string>
     <string name="textcard_template_notice">간결한 공지</string>
     <string name="textcard_template_notice_desc">공지와 안내에 어울리는 깔끔한 정사각형 레이아웃</string>
-    <string name="textcard_template_apply_hint">시각적 스타일만 변경되며 입력한 텍스트는 그대로 유지됩니다.</string>
     <string name="textcard_role_title">제목</string>
     <string name="textcard_role_body">본문</string>
     <string name="textcard_role_author">작성자</string>
@@ -153,7 +111,6 @@
     <string name="textcard_output_pages">여러 페이지 카드</string>
     <string name="textcard_output_long_image">하나의 긴 이미지</string>
     <string name="textcard_page_number">페이지 번호 표시</string>
-    <string name="textcard_page_number_hint">페이지가 두 개 이상일 때 자동으로 표시됩니다</string>
     <string name="textcard_long_image_too_large">콘텐츠에 %1$d px의 높이가 필요합니다. 대신 여러 페이지로 &#xB0B4;&#xBCF4;&#xB0B4;&#xC138;&#xC694;.</string>
     <string name="textcard_page_count">총 %1$d페이지</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -162,12 +119,6 @@
     <string name="textcard_edit_background_advanced">이미지 만들기에서 편집</string>
     <string name="textcard_export_title">&#xB0B4;&#xBCF4;&#xB0B4;&#xAE30; / 공유</string>
     <string name="textcard_export_action">&#xB0B4;&#xBCF4;&#xB0B4;&#xAE30;</string>
-    <string name="textcard_export_pages_info">%1$d페이지 · %2$s px</string>
-    <string name="textcard_export_long_info">하나의 긴 이미지 · %2$s px</string>
-    <string name="textcard_export_format">형식</string>
-    <string name="textcard_export_quality">품질</string>
-    <string name="textcard_share_after_export">&#xB0B4;&#xBCF4;&#xB0B8; 후 공유</string>
-    <string name="textcard_share_after_export_hint">&#xB0B4;&#xBCF4;&#xB0B8; 모든 페이지를 시스템 공유 시트에 포함</string>
     <string name="textcard_export_pages_success">%1$d페이지를 OneBox &#xD3F4;&#xB354;에 저장했습니다</string>
     <string name="textcard_export_partial_failure">%1$d페이지를 &#xB0B4;&#xBCF4;&#xB0B4;&#xC9C0; 못했습니다</string>
     <string name="textcard_layout_error">현재 텍스트 스타일을 이 캔버스에 모두 담을 수 없습니다. 캔버스 크기 또는 텍스트 크기를 조정하세요.</string>
@@ -176,7 +127,6 @@
     <string name="textcard_canvas_editing_hint">텍스트 편집 중 · Enter로 줄 바꿈</string>
     <string name="textcard_canvas_screen">화면 크기</string>
     <string name="textcard_canvas_screen_desc">9:16 전체 화면 캔버스</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">작품 복제</string>
     <string name="textcard_export_again">다시 &#xB0B4;&#xBCF4;&#xB0B4;&#xAE30;</string>
     <string name="textcard_export_all_pages">모든 페이지</string>
@@ -191,7 +141,6 @@
     <string name="textcard_resize_text_width">텍스트 상자 너비 조정</string>
     <string name="textcard_rotate_text">텍스트 회전</string>
     <string name="textcard_save_as_template">현재 스타일을 내 템플릿으로 저장</string>
-    <string name="textcard_save_images">이미지 저장</string>
     <string name="textcard_scale_text">텍스트 크기 조정</string>
     <string name="textcard_share_failed">공유 실패</string>
     <string name="textcard_share_images">이미지 공유</string>

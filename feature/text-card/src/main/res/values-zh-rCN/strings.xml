@@ -20,8 +20,6 @@
 
 <resources>
     <string name="textcard_title">文字卡片</string>
-    <string name="textcard_select_canvas_title">选择画布</string>
-    <string name="textcard_select_canvas_hint">选择合适的画布尺寸，开始创建你的文字卡片</string>
     <string name="textcard_canvas_portrait">竖版卡片</string>
     <string name="textcard_canvas_portrait_desc">适合小红书笔记与社交分享</string>
     <string name="textcard_canvas_square">方形贴图</string>
@@ -33,12 +31,8 @@
     <string name="textcard_custom_size_title">自定义画布尺寸</string>
     <string name="textcard_canvas_width">宽 (px)</string>
     <string name="textcard_canvas_height">高 (px)</string>
-    <string name="textcard_back">返回</string>
-    <string name="textcard_save">保存</string>
-    <string name="textcard_tab_basic">基础工具</string>
-    <string name="textcard_tab_background">纸张背景</string>    <string name="textcard_tab_text_style">文字设置</string>
+    <string name="textcard_tab_background">纸张背景</string>
     <string name="textcard_tab_layers">图层</string>
-    <string name="textcard_paper_background">纸张背景</string>
     <string name="textcard_refresh_papers">刷新纸张</string>
     <string name="textcard_paper_none">无</string>
     <string name="textcard_paper_lined">横线纸</string>
@@ -48,15 +42,11 @@
     <string name="textcard_paper_colorful">彩色纸</string>
     <string name="textcard_gradient">渐变色</string>
     <string name="textcard_custom">自定义</string>
-    <string name="textcard_mesh_edit_title">编辑渐变</string>
-    <string name="textcard_mesh_edit_hint">拖动控制点调整位置，点按选中后在下方修改颜色</string>
     <string name="textcard_custom_background">自定义背景</string>
     <string name="textcard_pick_from_gallery">从相册选择</string>
-    <string name="textcard_go_image_creation">没有合适的图？去图片创作做一张</string>
-    <string name="textcard_background_opacity">背景透明度</string>    <string name="textcard_text_settings">文字设置</string>
-    <string name="textcard_text_target">当前编辑</string>
+    <string name="textcard_background_opacity">背景透明度</string>
+    <string name="textcard_text_settings">文字设置</string>
     <string name="textcard_add_text">文字</string>
-    <string name="textcard_add_decoration">贴纸</string>
     <string name="textcard_delete_selected">删除</string>
     <string name="textcard_new_block_content">新的文字</string>
     <string name="textcard_empty_text_hint">点击输入文字</string>
@@ -66,11 +56,6 @@
     <string name="textcard_line_spacing">行间距</string>
     <string name="textcard_opacity">不透明度</string>
     <string name="textcard_alignment">对齐方式</string>
-    <string name="textcard_align_left">左对齐</string>
-    <string name="textcard_align_center">居中</string>
-    <string name="textcard_align_right">右对齐</string>
-    <string name="textcard_align_justify">两端对齐</string>
-    <string name="textcard_font_style">字体样式</string>
     <string name="textcard_bold">加粗</string>
     <string name="textcard_italic">斜体</string>
     <string name="textcard_underline">下划线</string>
@@ -79,43 +64,18 @@
     <string name="textcard_text_background">文字背景</string>
     <string name="textcard_text_outline">描边</string>
     <string name="textcard_outline_width">描边粗细</string>
-    <string name="textcard_layers_title">图层</string>
-    <string name="textcard_layer_background">背景</string>
     <string name="textcard_layer_text">文字</string>
-    <string name="textcard_layer_decoration">装饰</string>
     <string name="textcard_layer_toggle_visible">切换可见性</string>
     <string name="textcard_layer_toggle_locked">切换锁定</string>
-    <string name="textcard_decoration_title">装饰</string>
-    <string name="textcard_decoration_none">无</string>
-    <string name="textcard_edit_text_title">编辑文字</string>
-    <string name="textcard_edit_title_hint">标题</string>
-    <string name="textcard_edit_body_hint">正文</string>
     <string name="textcard_save_failed">保存失败</string>
-    <string name="textcard_add_image_layer">AI 生成图片</string>
-    <string name="textcard_generate_image_hint">描述想要生成的图片,如:一只在月球上弹吉他的猫</string>
-    <string name="textcard_generate_image_action">生成</string>
-    <string name="textcard_generate_image_empty">请输入图片描述</string>
-    <string name="textcard_layer_image">图片</string>
-    <string name="textcard_generate_points_hint">每次生成消耗 %1$d 积分</string>
-    <string name="textcard_image_layer_loading">生成中…</string>
-    <string name="textcard_image_layer_error">生成失败</string>
-    <string name="textcard_generate_image_running">图片正在生成中,请稍候</string>
-    <string name="textcard_edit_image_title">AI 编辑图片</string>
-    <string name="textcard_edit_image_hint">描述想要的修改,如:把背景换成星空</string>
-    <string name="textcard_edit_image_history">历史版本</string>
-    <string name="textcard_edit_image_current">当前</string>
-    <string name="textcard_layer_reset_position">重置位置</string>
     <string name="textcard_add_shape">形状</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">画笔</string>
     <string name="textcard_draw_done">完成</string>
     <string name="textcard_layer_shape">形状</string>
     <string name="textcard_shape_rect">矩形</string>
     <string name="textcard_shape_circle">圆形</string>
-    <string name="textcard_shape_triangle">三角形</string>
     <string name="textcard_shape_arrow">箭头</string>
     <string name="textcard_shape_line">线条</string>
-    <string name="textcard_shape_star">星形</string>
     <string name="textcard_shape_filled">填充</string>
     <string name="textcard_draw_width">粗细</string>
     <string name="textcard_editing_selection">正在调整:选中的文字</string>
@@ -128,7 +88,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d 页 · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">继续编辑</string>
     <string name="textcard_rename_project">重命名作品</string>
     <string name="textcard_delete_project">删除作品</string>
     <string name="textcard_delete_project_hint">确定删除“%1$s”吗？此操作无法撤销。</string>
@@ -141,7 +100,6 @@
     <string name="textcard_template_excerpt_desc">温暖纸张，适合书摘与诗词</string>
     <string name="textcard_template_notice">简洁公告</string>
     <string name="textcard_template_notice_desc">干净方形版式，适合通知与说明</string>
-    <string name="textcard_template_apply_hint">只更换视觉样式，已输入的文字保持不变。</string>
     <string name="textcard_role_title">标题</string>
     <string name="textcard_role_body">正文</string>
     <string name="textcard_role_author">作者</string>
@@ -156,7 +114,6 @@
     <string name="textcard_output_pages">多页卡片</string>
     <string name="textcard_output_long_image">连续长图</string>
     <string name="textcard_page_number">显示页码</string>
-    <string name="textcard_page_number_hint">超过一页时自动显示</string>
     <string name="textcard_long_image_too_large">内容需要 %1$d px 高度，请改用多页卡片导出。</string>
     <string name="textcard_page_count">共 %1$d 页</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -165,24 +122,16 @@
     <string name="textcard_edit_background_advanced">去图片创作编辑</string>
     <string name="textcard_export_title">导出 / 分享</string>
     <string name="textcard_export_action">导出</string>
-    <string name="textcard_export_pages_info">共 %1$d 页 · %2$s px</string>
-    <string name="textcard_export_long_info">连续长图 · %2$s px</string>
-    <string name="textcard_export_format">格式</string>
-    <string name="textcard_export_quality">质量</string>
-    <string name="textcard_share_after_export">导出后分享</string>
-    <string name="textcard_share_after_export_hint">通过系统分享面板发送全部导出页面</string>
     <string name="textcard_export_pages_success">已保存 %1$d 页到 OneBox 文件夹</string>
     <string name="textcard_export_partial_failure">%1$d 页导出失败</string>
     <string name="textcard_layout_error">当前画布无法容纳文字样式，请调整画布尺寸或文字大小。</string>
     <string name="textcard_paste_clipboard">粘贴</string>
     <string name="textcard_import_text">导入</string>
     <string name="textcard_hide_options">收起</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_insert_page_break">在此处分页</string>
     <string name="textcard_export_scope">导出范围</string>
     <string name="textcard_export_all_pages">全部页面</string>
     <string name="textcard_export_current_page">当前页</string>
-    <string name="textcard_save_images">保存</string>
     <string name="textcard_share_images">分享</string>
     <string name="textcard_export_preparing">排版中…</string>
     <string name="textcard_layout_failed_short">排版失败</string>

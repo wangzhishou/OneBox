@@ -28,6 +28,7 @@ import com.t8rin.imagetoolbox.core.domain.image.model.Quality
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
+import com.t8rin.logger.makeLog
 import com.wanbaohe.textcard.domain.SavedTextCardImage
 import com.wanbaohe.textcard.domain.TextCardExportResult
 import com.wanbaohe.textcard.domain.TextCardExportService
@@ -62,6 +63,7 @@ class AndroidTextCardExportService @Inject internal constructor(
         val timestamp = System.currentTimeMillis()
         val saved = mutableListOf<SavedTextCardImage>()
         val failed = mutableListOf<Int>()
+        var firstError: String? = null
         states.forEachIndexed { position, indexedState ->
             coroutineContext.ensureActive()
             val index = indexedState.index
@@ -96,17 +98,29 @@ class AndroidTextCardExportService @Inject internal constructor(
                         )
                     } else {
                         failed += page
+                        if (firstError == null) {
+                            firstError = (result as? SaveResult.Error.Exception)?.throwable?.message
+                                ?: "Failed to save page $page"
+                        }
                     }
                 } finally {
                     rendered.recycle()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Throwable) {
+            } catch (failure: Throwable) {
+                failure.makeLog("TextCardExport")
                 failed += page
+                if (firstError == null) {
+                    firstError = failure.message ?: failure::class.simpleName
+                }
             }
         }
-        return TextCardExportResult(saved = saved, failedPages = failed)
+        return TextCardExportResult(
+            saved = saved,
+            failedPages = failed,
+            errorMessage = firstError,
+        )
     }
 
     override suspend fun share(

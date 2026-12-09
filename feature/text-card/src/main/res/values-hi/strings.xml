@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">टेक्स्ट कार्ड</string>
-    <string name="textcard_select_canvas_title">कैनवास चुनें</string>
-    <string name="textcard_select_canvas_hint">अपना टेक्स्ट कार्ड शुरू करने के लिए कैनवास आकार चुनें</string>
     <string name="textcard_canvas_portrait">पोर्ट्रेट</string>
     <string name="textcard_canvas_portrait_desc">सोशल मीडिया पोस्ट के लिए उपयुक्त</string>
     <string name="textcard_canvas_square">स्क्वायर</string>
     <string name="textcard_canvas_square_desc">फ़ीड और कवर के लिए उपयुक्त</string>
     <string name="textcard_start_create">बनाना शुरू करें</string>
-    <string name="textcard_back">वापस</string>
-    <string name="textcard_save">सहेजें</string>
-    <string name="textcard_tab_basic">बुनियादी टूल</string>
-    <string name="textcard_tab_background">कागज़</string>    <string name="textcard_tab_text_style">टेक्स्ट स्टाइल</string>
+    <string name="textcard_tab_background">कागज़</string>
     <string name="textcard_tab_layers">लेयर</string>
-    <string name="textcard_paper_background">कागज़ की पृष्ठभूमि</string>
     <string name="textcard_paper_none">कोई नहीं</string>
     <string name="textcard_paper_lined">लाइन वाला</string>
     <string name="textcard_paper_grid">ग्रिड</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">रंगीन कागज़</string>
     <string name="textcard_gradient">ग्रेडिएंट</string>
     <string name="textcard_custom">कस्टम</string>
-    <string name="textcard_mesh_edit_title">ग्रेडिएंट संपादित करें</string>
-    <string name="textcard_mesh_edit_hint">कंट्रोल पॉइंट को खींचकर घुमाएँ; किसी पॉइंट को चुनने के लिए टैप करें और नीचे उसका रंग बदलें</string>
     <string name="textcard_custom_background">कस्टम पृष्ठभूमि</string>
     <string name="textcard_pick_from_gallery">गैलरी से चुनें</string>
-    <string name="textcard_go_image_creation">कोई उपयुक्त छवि नहीं? इमेज क्रिएशन में एक बनाएं</string>
-    <string name="textcard_background_opacity">पृष्ठभूमि अपारदर्शिता</string>    <string name="textcard_text_settings">टेक्स्ट सेटिंग</string>
-    <string name="textcard_text_target">संपादन</string>
+    <string name="textcard_background_opacity">पृष्ठभूमि अपारदर्शिता</string>
+    <string name="textcard_text_settings">टेक्स्ट सेटिंग</string>
     <string name="textcard_add_text">टेक्स्ट</string>
-    <string name="textcard_add_decoration">स्टिकर</string>
     <string name="textcard_delete_selected">हटाएं</string>
     <string name="textcard_new_block_content">नया टेक्स्ट</string>
     <string name="textcard_empty_text_hint">टेक्स्ट दर्ज करने के लिए टैप करें</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">पंक्ति रिक्ति</string>
     <string name="textcard_opacity">अपारदर्शिता</string>
     <string name="textcard_alignment">संरेखण</string>
-    <string name="textcard_align_left">बाएं</string>
-    <string name="textcard_align_center">बीच</string>
-    <string name="textcard_align_right">दाएं</string>
-    <string name="textcard_align_justify">जस्टिफ़ाई</string>
-    <string name="textcard_font_style">फ़ॉन्ट शैली</string>
     <string name="textcard_bold">बोल्ड</string>
     <string name="textcard_italic">इटैलिक</string>
     <string name="textcard_text_color">टेक्स्ट रंग</string>
-    <string name="textcard_layers_title">लेयर</string>
-    <string name="textcard_layer_background">पृष्ठभूमि</string>
     <string name="textcard_layer_text">टेक्स्ट</string>
-    <string name="textcard_layer_decoration">सजावट</string>
     <string name="textcard_layer_toggle_visible">दृश्यता टॉगल करें</string>
     <string name="textcard_layer_toggle_locked">लॉक टॉगल करें</string>
-    <string name="textcard_decoration_title">सजावट</string>
-    <string name="textcard_decoration_none">कोई नहीं</string>
-    <string name="textcard_edit_text_title">टेक्स्ट संपादित करें</string>
-    <string name="textcard_edit_title_hint">शीर्षक</string>
-    <string name="textcard_edit_body_hint">मुख्य भाग</string>
     <string name="textcard_save_failed">सहेजना विफल</string>
-    <string name="textcard_add_image_layer">AI से छवि बनाएं</string>
-    <string name="textcard_generate_image_hint">छवि का वर्णन करें, जैसे चंद्रमा पर गिटार बजाती एक बिल्ली</string>
-    <string name="textcard_generate_image_action">बनाएं</string>
-    <string name="textcard_generate_image_empty">कृपया छवि का विवरण दर्ज करें</string>
-    <string name="textcard_layer_image">छवि</string>
-    <string name="textcard_generate_points_hint">प्रत्येक जेनरेशन पर %1$d पॉइंट</string>
-    <string name="textcard_image_layer_loading">बन रहा है…</string>
-    <string name="textcard_image_layer_error">विफल</string>
-    <string name="textcard_generate_image_running">एक छवि बन रही है, कृपया प्रतीक्षा करें</string>
-    <string name="textcard_edit_image_title">AI से छवि संपादित करें</string>
-    <string name="textcard_edit_image_hint">संपादन का वर्णन करें, जैसे पृष्ठभूमि को तारों भरे आसमान से बदलें</string>
-    <string name="textcard_edit_image_history">इतिहास</string>
-    <string name="textcard_edit_image_current">वर्तमान</string>
-    <string name="textcard_layer_reset_position">स्थिति रीसेट करें</string>
     <string name="textcard_add_shape">आकार</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">ड्रा</string>
     <string name="textcard_draw_done">हो गया</string>
     <string name="textcard_layer_shape">आकार</string>
     <string name="textcard_shape_rect">आयत</string>
     <string name="textcard_shape_circle">वृत्त</string>
-    <string name="textcard_shape_triangle">त्रिभुज</string>
     <string name="textcard_shape_arrow">तीर</string>
     <string name="textcard_shape_line">रेखा</string>
-    <string name="textcard_shape_star">तारा</string>
     <string name="textcard_shape_filled">भरा हुआ</string>
     <string name="textcard_draw_width">स्ट्रोक चौड़ाई</string>
     <string name="textcard_canvas_custom">कस्टम आकार</string>
@@ -127,7 +87,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d पेज · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">संपादन जारी रखें</string>
     <string name="textcard_rename_project">प्रोजेक्ट का नाम बदलें</string>
     <string name="textcard_delete_project">प्रोजेक्ट हटाएं</string>
     <string name="textcard_delete_project_hint">क्या आप “%1$s” को हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।</string>
@@ -140,7 +99,6 @@
     <string name="textcard_template_excerpt_desc">किताबों और कविताओं के लिए गर्माहट भरा कागज़</string>
     <string name="textcard_template_notice">सरल घोषणा</string>
     <string name="textcard_template_notice_desc">घोषणाओं के लिए साफ़ स्क्वायर लेआउट</string>
-    <string name="textcard_template_apply_hint">सिर्फ़ विज़ुअल स्टाइल बदलेगी। आपका टेक्स्ट यथावत रहेगा।</string>
     <string name="textcard_role_title">शीर्षक</string>
     <string name="textcard_role_body">मुख्य पाठ</string>
     <string name="textcard_role_author">लेखक</string>
@@ -153,7 +111,6 @@
     <string name="textcard_output_pages">मल्टीपेज कार्ड</string>
     <string name="textcard_output_long_image">लंबी इमेज</string>
     <string name="textcard_page_number">पेज नंबर दिखाएं</string>
-    <string name="textcard_page_number_hint">एक से अधिक पेज होने पर अपने आप दिखेंगे</string>
     <string name="textcard_long_image_too_large">सामग्री के लिए %1$d px ऊँचाई चाहिए। इसके बजाय मल्टीपेज एक्सपोर्ट का उपयोग करें।</string>
     <string name="textcard_page_count">कुल %1$d पेज</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -162,12 +119,6 @@
     <string name="textcard_edit_background_advanced">इमेज क्रिएशन में संपादित करें</string>
     <string name="textcard_export_title">एक्सपोर्ट / शेयर</string>
     <string name="textcard_export_action">एक्सपोर्ट</string>
-    <string name="textcard_export_pages_info">कुल %1$d पेज · %2$s px</string>
-    <string name="textcard_export_long_info">लंबी इमेज · %2$s px</string>
-    <string name="textcard_export_format">फ़ॉर्मैट</string>
-    <string name="textcard_export_quality">क्वालिटी</string>
-    <string name="textcard_share_after_export">एक्सपोर्ट के बाद शेयर करें</string>
-    <string name="textcard_share_after_export_hint">सिस्टम शेयर शीट में एक्सपोर्ट किए गए सभी पेज शामिल करें</string>
     <string name="textcard_export_pages_success">%1$d पेज OneBox फ़ोल्डर में सहेजे गए</string>
     <string name="textcard_export_partial_failure">%1$d पेज एक्सपोर्ट नहीं हो सके</string>
     <string name="textcard_layout_error">इस कैनवास में मौजूदा टेक्स्ट स्टाइल के साथ टेक्स्ट नहीं समा सकता। कैनवास या टेक्स्ट का आकार बदलें।</string>
@@ -176,7 +127,6 @@
     <string name="textcard_canvas_editing_hint">टेक्स्ट संपादन · Enter से नई पंक्ति जोड़ें</string>
     <string name="textcard_canvas_screen">स्क्रीन</string>
     <string name="textcard_canvas_screen_desc">फुल-स्क्रीन 9:16 कैनवास</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">प्रोजेक्ट डुप्लिकेट करें</string>
     <string name="textcard_export_again">फिर से निर्यात करें</string>
     <string name="textcard_export_all_pages">सभी पेज</string>
@@ -191,7 +141,6 @@
     <string name="textcard_resize_text_width">टेक्स्ट बॉक्स की चौड़ाई बदलें</string>
     <string name="textcard_rotate_text">टेक्स्ट घुमाएं</string>
     <string name="textcard_save_as_template">वर्तमान शैली को मेरे टेम्पलेट के रूप में सहेजें</string>
-    <string name="textcard_save_images">चित्र सहेजें</string>
     <string name="textcard_scale_text">टेक्स्ट का आकार बदलें</string>
     <string name="textcard_share_failed">साझा करने में विफल</string>
     <string name="textcard_share_images">चित्र साझा करें</string>

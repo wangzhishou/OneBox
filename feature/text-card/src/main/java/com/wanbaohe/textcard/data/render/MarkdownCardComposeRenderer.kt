@@ -55,6 +55,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 
 /**
  * 推导卡片背景在 Markdown 渲染下的深浅属性，用于联动公式、流程图和代码块底色。
@@ -100,6 +101,15 @@ internal fun CardMarkdownBody(
 }
 
 /**
+ * Markdown 离屏光栅化失败异常（如无前台 Activity 或渲染超时），
+ * 避免静默降级为原始 Markdown 纯文本源码输出到导出图片。
+ */
+internal class MarkdownRasterizationException(
+    message: String,
+    cause: Throwable? = null,
+) : IOException(message, cause)
+
+/**
  * 离屏 Compose Markdown 块光栅化器：
  * 利用当前宿主 Activity 挂载不可见 ComposeView，通过 GraphicsLayer 捕获高清透明底 Bitmap，
  * 使导出的公式、流程图、代码高亮与表格和预览 100% 像素一致。
@@ -113,9 +123,19 @@ internal object ComposeMarkdownBlockRasterizer {
         isDarkBackground: Boolean,
     ): Bitmap? = withContext(Dispatchers.Main.immediate) {
         if (block.content.isBlank() || contentWidth <= 0 || canvasWidth <= 0) return@withContext null
-        val activity = ContextUtils.currentActivity() as? ComponentActivity ?: return@withContext null
-        if (activity.isDestroyed || activity.isFinishing) return@withContext null
-        val decorView = activity.window?.decorView as? ViewGroup ?: return@withContext null
+        val activity = ContextUtils.currentActivity() as? ComponentActivity
+            ?: throw MarkdownRasterizationException(
+                "Markdown card export requires an active foreground window (Activity unavailable)"
+            )
+        if (activity.isDestroyed || activity.isFinishing) {
+            throw MarkdownRasterizationException(
+                "Markdown card export requires an active foreground window (Activity finishing)"
+            )
+        }
+        val decorView = activity.window?.decorView as? ViewGroup
+            ?: throw MarkdownRasterizationException(
+                "Markdown card export failed: host window decorView is unavailable"
+            )
 
         val result = CompletableDeferred<Bitmap?>()
         val composeView = ComposeView(activity).apply {
@@ -184,13 +204,16 @@ internal object ComposeMarkdownBlockRasterizer {
                     }
                 }
             }
-            withTimeoutOrNull(CAPTURE_TIMEOUT_MS) { result.await() }
+            val captured = withTimeoutOrNull(CAPTURE_TIMEOUT_MS) { result.await() }
+            captured ?: throw MarkdownRasterizationException(
+                "Markdown card offscreen capture failed or timed out after ${CAPTURE_TIMEOUT_MS}ms"
+            )
         } finally {
             (composeView.parent as? ViewGroup)?.removeView(composeView)
         }
     }
 
-    private const val MAX_SETTLE_FRAMES = 45
-    private const val REQUIRED_STABLE_FRAMES = 4
+    private const val MAX_SETTLE_FRAMES = 30
+    private const val REQUIRED_STABLE_FRAMES = 3
     private const val CAPTURE_TIMEOUT_MS = 3_500L
 }

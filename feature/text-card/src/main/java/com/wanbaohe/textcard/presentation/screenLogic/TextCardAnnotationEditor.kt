@@ -40,7 +40,7 @@ import com.wanbaohe.textcard.domain.render.TextCardLayout
 import java.util.UUID
 
 enum class TextCardAnnotationPanel {
-    Shape, Layers
+    Shape, Layers, TextStyle
 }
 
 internal class TextCardAnnotationEditor(
@@ -116,6 +116,12 @@ internal class TextCardAnnotationEditor(
         endTextEdit()
         drawSession = null
         panel = TextCardAnnotationPanel.Layers
+    }
+
+    fun openTextStylePanel() {
+        if (selectedTextBlock == null) return
+        drawSession = null
+        panel = TextCardAnnotationPanel.TextStyle
     }
 
     fun select(id: String?) {
@@ -263,13 +269,19 @@ internal class TextCardAnnotationEditor(
         }
     }
 
-    fun moveAnnotation(id: String, targetIndex: Int) {
+    fun reorderPageAnnotations(orderedIds: List<String>) {
+        if (orderedIds.size < 2) return
+        val idSet = orderedIds.toSet()
         mutate(true) { current ->
-            val sourceIndex = current.annotations.indexOfFirst { it.id == id }
-            if (sourceIndex < 0) return@mutate current
-            val updated = current.annotations.toMutableList()
-            val annotation = updated.removeAt(sourceIndex)
-            updated.add(targetIndex.coerceIn(0, updated.size), annotation)
+            val currentById = current.annotations.associateBy { it.id }
+            val reordered = orderedIds.mapNotNull { currentById[it] }
+            if (reordered.size != idSet.size) return@mutate current
+            val currentPageOrder = current.annotations.filter { it.id in idSet }.map { it.id }
+            if (currentPageOrder == orderedIds) return@mutate current
+            val iterator = reordered.iterator()
+            val updated = current.annotations.map { item ->
+                if (item.id in idSet) iterator.next() else item
+            }
             current.copy(annotations = updated)
         }
     }

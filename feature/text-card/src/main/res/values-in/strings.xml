@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">Kartu Teks</string>
-    <string name="textcard_select_canvas_title">Pilih Kanvas</string>
-    <string name="textcard_select_canvas_hint">Pilih ukuran kanvas untuk mulai membuat kartu teksmu</string>
     <string name="textcard_canvas_portrait">Vertikal</string>
     <string name="textcard_canvas_portrait_desc">Cocok untuk media sosial</string>
     <string name="textcard_canvas_square">Persegi</string>
     <string name="textcard_canvas_square_desc">Cocok untuk feed dan sampul</string>
     <string name="textcard_start_create">Mulai Membuat</string>
-    <string name="textcard_back">Kembali</string>
-    <string name="textcard_save">Simpan</string>
-    <string name="textcard_tab_basic">Alat Dasar</string>
-    <string name="textcard_tab_background">Kertas</string>    <string name="textcard_tab_text_style">Gaya Teks</string>
+    <string name="textcard_tab_background">Kertas</string>
     <string name="textcard_tab_layers">Lapisan</string>
-    <string name="textcard_paper_background">Latar Kertas</string>
     <string name="textcard_paper_none">Tidak ada</string>
     <string name="textcard_paper_lined">Bergaris</string>
     <string name="textcard_paper_grid">Kotak-kotak</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">Kertas Warna</string>
     <string name="textcard_gradient">Gradien</string>
     <string name="textcard_custom">Kustom</string>
-    <string name="textcard_mesh_edit_title">Edit Gradien</string>
-    <string name="textcard_mesh_edit_hint">Seret titik kontrol untuk memindahkannya; ketuk untuk memilih titik, lalu ubah warnanya di bawah</string>
     <string name="textcard_custom_background">Latar Kustom</string>
     <string name="textcard_pick_from_gallery">Pilih dari galeri</string>
-    <string name="textcard_go_image_creation">Tidak ada gambar yang cocok? Buat satu di Kreasi Gambar</string>
-    <string name="textcard_background_opacity">Opasitas Latar</string>    <string name="textcard_text_settings">Pengaturan Teks</string>
-    <string name="textcard_text_target">Mengedit</string>
+    <string name="textcard_background_opacity">Opasitas Latar</string>
+    <string name="textcard_text_settings">Pengaturan Teks</string>
     <string name="textcard_add_text">Teks</string>
-    <string name="textcard_add_decoration">Stiker</string>
     <string name="textcard_delete_selected">Hapus</string>
     <string name="textcard_new_block_content">Teks baru</string>
     <string name="textcard_empty_text_hint">Ketuk untuk memasukkan teks</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">Spasi Baris</string>
     <string name="textcard_opacity">Opasitas</string>
     <string name="textcard_alignment">Perataan</string>
-    <string name="textcard_align_left">Kiri</string>
-    <string name="textcard_align_center">Tengah</string>
-    <string name="textcard_align_right">Kanan</string>
-    <string name="textcard_align_justify">Rata penuh</string>
-    <string name="textcard_font_style">Gaya Font</string>
     <string name="textcard_bold">Tebal</string>
     <string name="textcard_italic">Miring</string>
     <string name="textcard_text_color">Warna Teks</string>
-    <string name="textcard_layers_title">Lapisan</string>
-    <string name="textcard_layer_background">Latar</string>
     <string name="textcard_layer_text">Teks</string>
-    <string name="textcard_layer_decoration">Dekorasi</string>
     <string name="textcard_layer_toggle_visible">Alihkan visibilitas</string>
     <string name="textcard_layer_toggle_locked">Alihkan kunci</string>
-    <string name="textcard_decoration_title">Dekorasi</string>
-    <string name="textcard_decoration_none">Tidak ada</string>
-    <string name="textcard_edit_text_title">Edit Teks</string>
-    <string name="textcard_edit_title_hint">Judul</string>
-    <string name="textcard_edit_body_hint">Isi</string>
     <string name="textcard_save_failed">Gagal menyimpan</string>
-    <string name="textcard_add_image_layer">Buat Gambar (AI)</string>
-    <string name="textcard_generate_image_hint">Deskripsikan gambar, mis. kucing bermain gitar di bulan</string>
-    <string name="textcard_generate_image_action">Buat</string>
-    <string name="textcard_generate_image_empty">Masukkan deskripsi gambar</string>
-    <string name="textcard_layer_image">Gambar</string>
-    <string name="textcard_generate_points_hint">%1$d poin per pembuatan</string>
-    <string name="textcard_image_layer_loading">Membuat…</string>
-    <string name="textcard_image_layer_error">Gagal</string>
-    <string name="textcard_generate_image_running">Gambar sedang dibuat, mohon tunggu</string>
-    <string name="textcard_edit_image_title">Edit Gambar (AI)</string>
-    <string name="textcard_edit_image_hint">Deskripsikan editnya, mis. ganti latar dengan langit berbintang</string>
-    <string name="textcard_edit_image_history">Riwayat</string>
-    <string name="textcard_edit_image_current">Saat ini</string>
-    <string name="textcard_layer_reset_position">Reset posisi</string>
     <string name="textcard_add_shape">Bentuk</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">Gambar</string>
     <string name="textcard_draw_done">Selesai</string>
     <string name="textcard_layer_shape">Bentuk</string>
     <string name="textcard_shape_rect">Persegi</string>
     <string name="textcard_shape_circle">Lingkaran</string>
-    <string name="textcard_shape_triangle">Segitiga</string>
     <string name="textcard_shape_arrow">Panah</string>
     <string name="textcard_shape_line">Garis</string>
-    <string name="textcard_shape_star">Bintang</string>
     <string name="textcard_shape_filled">Terisi</string>
     <string name="textcard_draw_width">Ketebalan goresan</string>
     <string name="textcard_canvas_custom">Ukuran Kustom</string>
@@ -127,7 +87,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d halaman · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">Lanjutkan mengedit</string>
     <string name="textcard_rename_project">Ganti nama proyek</string>
     <string name="textcard_delete_project">Hapus proyek</string>
     <string name="textcard_delete_project_hint">Hapus “%1$s”? Tindakan ini tidak dapat dibatalkan.</string>
@@ -140,7 +99,6 @@
     <string name="textcard_template_excerpt_desc">Kertas bernuansa hangat untuk buku dan puisi</string>
     <string name="textcard_template_notice">Pengumuman sederhana</string>
     <string name="textcard_template_notice_desc">Tata letak persegi yang bersih untuk pengumuman</string>
-    <string name="textcard_template_apply_hint">Hanya gaya visual yang berubah. Teks yang Anda masukkan tetap sama.</string>
     <string name="textcard_role_title">Judul</string>
     <string name="textcard_role_body">Isi</string>
     <string name="textcard_role_author">Penulis</string>
@@ -153,7 +111,6 @@
     <string name="textcard_output_pages">Kartu multihalaman</string>
     <string name="textcard_output_long_image">Gambar panjang</string>
     <string name="textcard_page_number">Tampilkan nomor halaman</string>
-    <string name="textcard_page_number_hint">Ditampilkan otomatis saat ada lebih dari satu halaman</string>
     <string name="textcard_long_image_too_large">Konten memerlukan tinggi %1$d px. Gunakan ekspor multihalaman sebagai gantinya.</string>
     <string name="textcard_page_count">Jumlah halaman: %1$d</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -162,12 +119,6 @@
     <string name="textcard_edit_background_advanced">Edit di Kreasi Gambar</string>
     <string name="textcard_export_title">Ekspor / Bagikan</string>
     <string name="textcard_export_action">Ekspor</string>
-    <string name="textcard_export_pages_info">%1$d halaman · %2$s px</string>
-    <string name="textcard_export_long_info">Gambar panjang · %2$s px</string>
-    <string name="textcard_export_format">Format</string>
-    <string name="textcard_export_quality">Kualitas</string>
-    <string name="textcard_share_after_export">Bagikan setelah diekspor</string>
-    <string name="textcard_share_after_export_hint">Sertakan semua halaman yang diekspor dalam menu berbagi sistem</string>
     <string name="textcard_export_pages_success">%1$d halaman disimpan ke folder OneBox</string>
     <string name="textcard_export_partial_failure">%1$d halaman gagal diekspor</string>
     <string name="textcard_layout_error">Kanvas ini tidak dapat memuat gaya teks saat ini. Sesuaikan ukuran kanvas atau ukuran teks.</string>
@@ -176,7 +127,6 @@
     <string name="textcard_canvas_editing_hint">Mengedit teks · Enter menambah baris baru</string>
     <string name="textcard_canvas_screen">Layar</string>
     <string name="textcard_canvas_screen_desc">Kanvas layar penuh 9:16</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">Duplikat proyek</string>
     <string name="textcard_export_again">Ekspor lagi</string>
     <string name="textcard_export_all_pages">Semua halaman</string>
@@ -191,7 +141,6 @@
     <string name="textcard_resize_text_width">Atur lebar kotak teks</string>
     <string name="textcard_rotate_text">Putar teks</string>
     <string name="textcard_save_as_template">Simpan gaya saat ini sebagai template saya</string>
-    <string name="textcard_save_images">Simpan gambar</string>
     <string name="textcard_scale_text">Ubah skala teks</string>
     <string name="textcard_share_failed">Gagal membagikan</string>
     <string name="textcard_share_images">Bagikan gambar</string>

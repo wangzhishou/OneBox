@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalFoundationApi::class)
+
 /*
  * OneBox is a free AI agent and toolbox for Android
  * Copyright (c) 2026 zhishouwang(网址兽)
@@ -19,6 +21,7 @@
 
 package com.wanbaohe.textcard.presentation.editor
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -35,6 +38,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.text.TextRange
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckBoxBlank
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDragHandle
@@ -93,6 +98,7 @@ import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
 import com.wanbaohe.textcard.domain.model.needsReview
 import com.wanbaohe.textcard.presentation.editor.panels.PanelSettingRow
 import com.wanbaohe.textcard.presentation.editor.panels.PanelSliderRow
+import com.wanbaohe.textcard.presentation.editor.panels.TextStylePanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationEditor
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationPanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
@@ -134,16 +140,26 @@ internal fun BoxScope.AnnotationToolRail(
             ),
         )
     } else {
-        listOf(
-            EditorRailTool("text", Icons.Outlined.LineText, stringResource(R.string.textcard_add_text)),
-            EditorRailTool("draw", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDraw, stringResource(R.string.textcard_draw)),
-            EditorRailTool("shape", Icons.Outlined.LineCheckBoxBlank, stringResource(R.string.textcard_add_shape)),
-            EditorRailTool("layers", Icons.Outlined.LineMarkupLayers, stringResource(R.string.textcard_tab_layers)),
-        )
+        buildList {
+            add(EditorRailTool("text", Icons.Outlined.LineText, stringResource(R.string.textcard_add_text)))
+            if (editor.selectedTextBlock != null) {
+                add(
+                    EditorRailTool(
+                        "style",
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
+                        stringResource(R.string.textcard_text_settings),
+                    )
+                )
+            }
+            add(EditorRailTool("draw", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDraw, stringResource(R.string.textcard_draw)))
+            add(EditorRailTool("shape", Icons.Outlined.LineCheckBoxBlank, stringResource(R.string.textcard_add_shape)))
+            add(EditorRailTool("layers", Icons.Outlined.LineMarkupLayers, stringResource(R.string.textcard_tab_layers)))
+        }
     }
     val activeId = when {
         drawSession != null && drawSession.isEraser -> "eraser"
         drawSession != null -> null
+        editor.panel == TextCardAnnotationPanel.TextStyle -> "style"
         editor.textEditId != null -> "text"
         editor.panel == TextCardAnnotationPanel.Shape -> "shape"
         editor.panel == TextCardAnnotationPanel.Layers -> "layers"
@@ -162,6 +178,7 @@ internal fun BoxScope.AnnotationToolRail(
             onToolClick = { tool ->
                 when (tool.id) {
                     "text" -> editor.addText()
+                    "style" -> editor.openTextStylePanel()
                     "draw" -> editor.startDrawing()
                     "shape" -> editor.openShapePanel()
                     "layers" -> editor.openLayers()
@@ -245,15 +262,20 @@ internal fun AnnotationBottomBar(
 }
 
 @Composable
-internal fun AnnotationPanels(component: TextCardComponent) {
+internal fun AnnotationPanels(
+    component: TextCardComponent,
+    annotationFieldState: TextFieldState? = null,
+    onAnnotationEditingSync: () -> Unit = {},
+) {
     val editor = component.annotationEditor
     EnhancedModalBottomSheet(
         visible = editor.panel != null,
         title = stringResource(
-            if (editor.panel == TextCardAnnotationPanel.Shape) {
-                R.string.textcard_add_shape
-            } else {
-                R.string.textcard_tab_layers
+            when (editor.panel) {
+                TextCardAnnotationPanel.Shape -> R.string.textcard_add_shape
+                TextCardAnnotationPanel.Layers -> R.string.textcard_tab_layers
+                TextCardAnnotationPanel.TextStyle -> R.string.textcard_text_settings
+                null -> R.string.textcard_tab_layers
             }
         ),
         onDismiss = { editor.dismissPanel() },
@@ -271,6 +293,25 @@ internal fun AnnotationPanels(component: TextCardComponent) {
             when (editor.panel) {
                 TextCardAnnotationPanel.Shape -> ShapeAnnotationPanel(editor)
                 TextCardAnnotationPanel.Layers -> AnnotationLayersPanel(component)
+                TextCardAnnotationPanel.TextStyle -> TextStylePanel(
+                    component = component,
+                    editingState = annotationFieldState,
+                    editingBlock = editor.selectedTextBlock,
+                    onEditingSync = onAnnotationEditingSync,
+                    onWholeBlockStyleApplied = {
+                        val field = annotationFieldState ?: return@TextStylePanel
+                        val block = editor.selectedTextBlock ?: return@TextStylePanel
+                        field.edit {
+                            getSpanStyles(TextRange(0, field.text.length)).forEach { removeStyle(it) }
+                            block.styleSpans.forEach { span ->
+                                span.clamped(field.text.length)?.let {
+                                    addStyle(it.toSpanStyle(), it.start, it.end)
+                                }
+                            }
+                        }
+                        onAnnotationEditingSync()
+                    },
+                )
                 null -> Unit
             }
         }
@@ -399,13 +440,7 @@ private fun AnnotationLayersPanel(component: TextCardComponent) {
                 val dragModifier = Modifier.draggableHandle(
                     onDragStarted = { haptics.press() },
                     onDragStopped = {
-                        val targetIndex = displayList.indexOfFirst { it.id == annotation.id }
-                        if (targetIndex >= 0) {
-                            editor.moveAnnotation(
-                                annotation.id,
-                                displayList.lastIndex - targetIndex
-                            )
-                        }
+                        editor.reorderPageAnnotations(displayList.asReversed().map { it.id })
                     },
                 )
                 val selected = editor.selectedId == annotation.id

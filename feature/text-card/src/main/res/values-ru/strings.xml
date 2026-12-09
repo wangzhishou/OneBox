@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">Текстовая карточка</string>
-    <string name="textcard_select_canvas_title">Выбор холста</string>
-    <string name="textcard_select_canvas_hint">Выберите размер холста и начните создавать текстовую карточку</string>
     <string name="textcard_canvas_portrait">Портрет</string>
     <string name="textcard_canvas_portrait_desc">Подходит для постов в соцсетях</string>
     <string name="textcard_canvas_square">Квадрат</string>
     <string name="textcard_canvas_square_desc">Подходит для лент и обложек</string>
     <string name="textcard_start_create">Начать создание</string>
-    <string name="textcard_back">Назад</string>
-    <string name="textcard_save">Сохранить</string>
-    <string name="textcard_tab_basic">Основные инструменты</string>
-    <string name="textcard_tab_background">Бумага</string>    <string name="textcard_tab_text_style">Стиль текста</string>
+    <string name="textcard_tab_background">Бумага</string>
     <string name="textcard_tab_layers">Слои</string>
-    <string name="textcard_paper_background">Фон бумаги</string>
     <string name="textcard_paper_none">Нет</string>
     <string name="textcard_paper_lined">В линейку</string>
     <string name="textcard_paper_grid">В клетку</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">Цветная бумага</string>
     <string name="textcard_gradient">Градиент</string>
     <string name="textcard_custom">Свой</string>
-    <string name="textcard_mesh_edit_title">Редактировать градиент</string>
-    <string name="textcard_mesh_edit_hint">Перетаскивайте контрольные точки, чтобы перемещать их; нажмите на точку, чтобы выбрать её, и измените цвет ниже</string>
     <string name="textcard_custom_background">Свой фон</string>
     <string name="textcard_pick_from_gallery">Выбрать из галереи</string>
-    <string name="textcard_go_image_creation">Нет подходящего изображения? Создайте его в «Создании изображений»</string>
-    <string name="textcard_background_opacity">Непрозрачность фона</string>    <string name="textcard_text_settings">Настройки текста</string>
-    <string name="textcard_text_target">Редактирование</string>
+    <string name="textcard_background_opacity">Непрозрачность фона</string>
+    <string name="textcard_text_settings">Настройки текста</string>
     <string name="textcard_add_text">Текст</string>
-    <string name="textcard_add_decoration">Стикер</string>
     <string name="textcard_delete_selected">Удалить</string>
     <string name="textcard_new_block_content">Новый текст</string>
     <string name="textcard_empty_text_hint">Нажмите, чтобы ввести текст</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">Межстрочный интервал</string>
     <string name="textcard_opacity">Непрозрачность</string>
     <string name="textcard_alignment">Выравнивание</string>
-    <string name="textcard_align_left">Слева</string>
-    <string name="textcard_align_center">По центру</string>
-    <string name="textcard_align_right">Справа</string>
-    <string name="textcard_align_justify">По ширине</string>
-    <string name="textcard_font_style">Стиль шрифта</string>
     <string name="textcard_bold">Жирный</string>
     <string name="textcard_italic">Курсив</string>
     <string name="textcard_text_color">Цвет текста</string>
-    <string name="textcard_layers_title">Слои</string>
-    <string name="textcard_layer_background">Фон</string>
     <string name="textcard_layer_text">Текст</string>
-    <string name="textcard_layer_decoration">Украшение</string>
     <string name="textcard_layer_toggle_visible">Переключить видимость</string>
     <string name="textcard_layer_toggle_locked">Переключить блокировку</string>
-    <string name="textcard_decoration_title">Украшение</string>
-    <string name="textcard_decoration_none">Нет</string>
-    <string name="textcard_edit_text_title">Редактировать текст</string>
-    <string name="textcard_edit_title_hint">Заголовок</string>
-    <string name="textcard_edit_body_hint">Основной текст</string>
     <string name="textcard_save_failed">Не удалось сохранить</string>
-    <string name="textcard_add_image_layer">Создать изображение (ИИ)</string>
-    <string name="textcard_generate_image_hint">Опишите изображение, например кот, играющий на гитаре на Луне</string>
-    <string name="textcard_generate_image_action">Создать</string>
-    <string name="textcard_generate_image_empty">Введите описание изображения</string>
-    <string name="textcard_layer_image">Изображение</string>
-    <string name="textcard_generate_points_hint">%1$d баллов за генерацию</string>
-    <string name="textcard_image_layer_loading">Создаётся…</string>
-    <string name="textcard_image_layer_error">Не удалось</string>
-    <string name="textcard_generate_image_running">Изображение генерируется, подождите</string>
-    <string name="textcard_edit_image_title">Редактировать изображение (ИИ)</string>
-    <string name="textcard_edit_image_hint">Опишите правку, например заменить фон на звёздное небо</string>
-    <string name="textcard_edit_image_history">История</string>
-    <string name="textcard_edit_image_current">Текущее</string>
-    <string name="textcard_layer_reset_position">Сбросить позицию</string>
     <string name="textcard_add_shape">Фигура</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">Рисовать</string>
     <string name="textcard_draw_done">Готово</string>
     <string name="textcard_layer_shape">Фигура</string>
     <string name="textcard_shape_rect">Прямоугольник</string>
     <string name="textcard_shape_circle">Круг</string>
-    <string name="textcard_shape_triangle">Треугольник</string>
     <string name="textcard_shape_arrow">Стрелка</string>
     <string name="textcard_shape_line">Линия</string>
-    <string name="textcard_shape_star">Звезда</string>
     <string name="textcard_shape_filled">Заливка</string>
     <string name="textcard_draw_width">Толщина штриха</string>
     <string name="textcard_canvas_custom">Свой размер</string>
@@ -130,7 +90,6 @@
         <item quantity="many">%1$d стр. · %2$s</item>
         <item quantity="other">%1$d стр. · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">Продолжить редактирование</string>
     <string name="textcard_rename_project">Переименовать проект</string>
     <string name="textcard_delete_project">Удалить проект</string>
     <string name="textcard_delete_project_hint">Удалить «%1$s»? Это действие нельзя отменить.</string>
@@ -143,7 +102,6 @@
     <string name="textcard_template_excerpt_desc">Бумага тёплых тонов для отрывков и стихов</string>
     <string name="textcard_template_notice">Простое объявление</string>
     <string name="textcard_template_notice_desc">Лаконичный квадратный макет для объявлений</string>
-    <string name="textcard_template_apply_hint">Меняется только визуальный стиль. Введённый текст остаётся без изменений.</string>
     <string name="textcard_role_title">Заголовок</string>
     <string name="textcard_role_body">Основной текст</string>
     <string name="textcard_role_author">Автор</string>
@@ -156,7 +114,6 @@
     <string name="textcard_output_pages">Многостраничные карточки</string>
     <string name="textcard_output_long_image">Длинное изображение</string>
     <string name="textcard_page_number">Номера страниц</string>
-    <string name="textcard_page_number_hint">Показываются автоматически, если страниц больше одной</string>
     <string name="textcard_long_image_too_large">Для содержимого требуется высота %1$d px. Экспортируйте его как многостраничные карточки.</string>
     <string name="textcard_page_count">Страниц: %1$d</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -165,12 +122,6 @@
     <string name="textcard_edit_background_advanced">Редактировать в «Создании изображений»</string>
     <string name="textcard_export_title">Экспорт / Поделиться</string>
     <string name="textcard_export_action">Экспорт</string>
-    <string name="textcard_export_pages_info">%1$d стр. · %2$s px</string>
-    <string name="textcard_export_long_info">Цельное длинное изображение · %2$s px</string>
-    <string name="textcard_export_format">Формат</string>
-    <string name="textcard_export_quality">Качество</string>
-    <string name="textcard_share_after_export">Поделиться после экспорта</string>
-    <string name="textcard_share_after_export_hint">Добавить все экспортированные страницы в системное меню «Поделиться»</string>
     <string name="textcard_export_pages_success">Сохранено страниц в папку OneBox: %1$d</string>
     <string name="textcard_export_partial_failure">Не удалось экспортировать страниц: %1$d</string>
     <string name="textcard_layout_error">Текст с текущим стилем не помещается на холсте. Измените размер холста или текста.</string>
@@ -179,7 +130,6 @@
     <string name="textcard_canvas_editing_hint">Редактирование текста · Enter добавляет новую строку</string>
     <string name="textcard_canvas_screen">Экран</string>
     <string name="textcard_canvas_screen_desc">Полноэкранный холст 9:16</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">Дублировать проект</string>
     <string name="textcard_export_again">Экспортировать снова</string>
     <string name="textcard_export_all_pages">Все страницы</string>
@@ -194,7 +144,6 @@
     <string name="textcard_resize_text_width">Изменить ширину текстового поля</string>
     <string name="textcard_rotate_text">Повернуть текст</string>
     <string name="textcard_save_as_template">Сохранить текущий стиль как мой шаблон</string>
-    <string name="textcard_save_images">Сохранить изображения</string>
     <string name="textcard_scale_text">Изменить масштаб текста</string>
     <string name="textcard_share_failed">Не удалось поделиться</string>
     <string name="textcard_share_images">Поделиться изображениями</string>

@@ -102,6 +102,9 @@ internal class DefaultTextCardService @Inject constructor(
             layoutEngine.layout(document).withAnnotations(document)
         }
         val result = exportService.export(document, layout, pageIndices = null)
+        if (result.saved.isEmpty() && result.failedPages.isNotEmpty() && !result.errorMessage.isNullOrBlank()) {
+            throw IOException(result.errorMessage)
+        }
         if (result.saved.isNotEmpty()) {
             recordSaveLog(result, actorType)
         }

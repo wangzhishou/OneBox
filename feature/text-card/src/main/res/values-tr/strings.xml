@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">Metin Kartı</string>
-    <string name="textcard_select_canvas_title">Tuval Seç</string>
-    <string name="textcard_select_canvas_hint">Metin kartını oluşturmaya başlamak için bir tuval boyutu seç</string>
     <string name="textcard_canvas_portrait">Dikey</string>
     <string name="textcard_canvas_portrait_desc">Sosyal medya gönderileri için ideal</string>
     <string name="textcard_canvas_square">Kare</string>
     <string name="textcard_canvas_square_desc">Akışlar ve kapaklar için ideal</string>
     <string name="textcard_start_create">Oluşturmaya Başla</string>
-    <string name="textcard_back">Geri</string>
-    <string name="textcard_save">Kaydet</string>
-    <string name="textcard_tab_basic">Temel Araçlar</string>
-    <string name="textcard_tab_background">Kağıt</string>    <string name="textcard_tab_text_style">Metin Stili</string>
+    <string name="textcard_tab_background">Kağıt</string>
     <string name="textcard_tab_layers">Katmanlar</string>
-    <string name="textcard_paper_background">Kağıt Arka Planı</string>
     <string name="textcard_paper_none">Yok</string>
     <string name="textcard_paper_lined">Çizgili</string>
     <string name="textcard_paper_grid">Kareli</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">Renkli Kağıt</string>
     <string name="textcard_gradient">Gradyan</string>
     <string name="textcard_custom">Özel</string>
-    <string name="textcard_mesh_edit_title">Gradyanı Düzenle</string>
-    <string name="textcard_mesh_edit_hint">Kontrol noktalarını sürükleyerek taşı; bir noktayı seçmek için dokun, ardından aşağıdan rengini değiştir</string>
     <string name="textcard_custom_background">Özel Arka Plan</string>
     <string name="textcard_pick_from_gallery">Galeriden seç</string>
-    <string name="textcard_go_image_creation">Uygun görsel yok mu? Görsel Oluşturma\'da bir tane yap</string>
-    <string name="textcard_background_opacity">Arka Plan Saydamlığı</string>    <string name="textcard_text_settings">Metin Ayarları</string>
-    <string name="textcard_text_target">Düzenleniyor</string>
+    <string name="textcard_background_opacity">Arka Plan Saydamlığı</string>
+    <string name="textcard_text_settings">Metin Ayarları</string>
     <string name="textcard_add_text">Metin</string>
-    <string name="textcard_add_decoration">Çıkartma</string>
     <string name="textcard_delete_selected">Sil</string>
     <string name="textcard_new_block_content">Yeni metin</string>
     <string name="textcard_empty_text_hint">Metin girmek için dokun</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">Satır Aralığı</string>
     <string name="textcard_opacity">Saydamlık</string>
     <string name="textcard_alignment">Hizalama</string>
-    <string name="textcard_align_left">Sol</string>
-    <string name="textcard_align_center">Orta</string>
-    <string name="textcard_align_right">Sağ</string>
-    <string name="textcard_align_justify">İki yana yasla</string>
-    <string name="textcard_font_style">Yazı Tipi Stili</string>
     <string name="textcard_bold">Kalın</string>
     <string name="textcard_italic">İtalik</string>
     <string name="textcard_text_color">Metin Rengi</string>
-    <string name="textcard_layers_title">Katmanlar</string>
-    <string name="textcard_layer_background">Arka Plan</string>
     <string name="textcard_layer_text">Metin</string>
-    <string name="textcard_layer_decoration">Süsleme</string>
     <string name="textcard_layer_toggle_visible">Görünürlüğü değiştir</string>
     <string name="textcard_layer_toggle_locked">Kilidi değiştir</string>
-    <string name="textcard_decoration_title">Süsleme</string>
-    <string name="textcard_decoration_none">Yok</string>
-    <string name="textcard_edit_text_title">Metni Düzenle</string>
-    <string name="textcard_edit_title_hint">Başlık</string>
-    <string name="textcard_edit_body_hint">Gövde</string>
     <string name="textcard_save_failed">Kaydetme başarısız</string>
-    <string name="textcard_add_image_layer">YZ ile görsel oluştur</string>
-    <string name="textcard_generate_image_hint">Görseli tarif edin, örn. Ay\'da gitar çalan bir kedi</string>
-    <string name="textcard_generate_image_action">Oluştur</string>
-    <string name="textcard_generate_image_empty">Lütfen bir görsel açıklaması girin</string>
-    <string name="textcard_layer_image">Görsel</string>
-    <string name="textcard_generate_points_hint">Oluşturma başına %1$d puan</string>
-    <string name="textcard_image_layer_loading">Oluşturuluyor…</string>
-    <string name="textcard_image_layer_error">Başarısız</string>
-    <string name="textcard_generate_image_running">Bir görsel oluşturuluyor, lütfen bekleyin</string>
-    <string name="textcard_edit_image_title">Görseli YZ ile düzenle</string>
-    <string name="textcard_edit_image_hint">Düzenlemeyi tarif edin, örn. arka planı yıldızlı gökyüzüyle değiştirin</string>
-    <string name="textcard_edit_image_history">Geçmiş</string>
-    <string name="textcard_edit_image_current">Mevcut</string>
-    <string name="textcard_layer_reset_position">Konumu sıfırla</string>
     <string name="textcard_add_shape">Şekil</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">Çiz</string>
     <string name="textcard_draw_done">Bitti</string>
     <string name="textcard_layer_shape">Şekil</string>
     <string name="textcard_shape_rect">Dikdörtgen</string>
     <string name="textcard_shape_circle">Daire</string>
-    <string name="textcard_shape_triangle">Üçgen</string>
     <string name="textcard_shape_arrow">Ok</string>
     <string name="textcard_shape_line">Çizgi</string>
-    <string name="textcard_shape_star">Yıldız</string>
     <string name="textcard_shape_filled">Dolu</string>
     <string name="textcard_draw_width">Fırça kalınlığı</string>
     <string name="textcard_canvas_custom">Özel Boyut</string>
@@ -127,7 +87,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d sayfa · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">Düzenlemeye devam et</string>
     <string name="textcard_rename_project">Projeyi yeniden adlandır</string>
     <string name="textcard_delete_project">Projeyi sil</string>
     <string name="textcard_delete_project_hint">“%1$s” silinsin mi? Bu işlem geri alınamaz.</string>
@@ -140,7 +99,6 @@
     <string name="textcard_template_excerpt_desc">Kitap alıntıları ve şiirler için sıcak tonlu kâğıt</string>
     <string name="textcard_template_notice">Sade duyuru</string>
     <string name="textcard_template_notice_desc">Duyurular için sade kare düzen</string>
-    <string name="textcard_template_apply_hint">Yalnızca görsel stil değişir. Yazdığın metin aynı kalır.</string>
     <string name="textcard_role_title">Başlık</string>
     <string name="textcard_role_body">Gövde</string>
     <string name="textcard_role_author">Yazar</string>
@@ -153,7 +111,6 @@
     <string name="textcard_output_pages">Çok sayfalı kartlar</string>
     <string name="textcard_output_long_image">Uzun görsel</string>
     <string name="textcard_page_number">Sayfa numaraları</string>
-    <string name="textcard_page_number_hint">Birden fazla sayfa olduğunda otomatik gösterilir</string>
     <string name="textcard_long_image_too_large">İçerik için %1$d px yükseklik gerekiyor. Bunun yerine çok sayfalı kartlar olarak dışa aktar.</string>
     <string name="textcard_page_count">Sayfa: %1$d</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -162,12 +119,6 @@
     <string name="textcard_edit_background_advanced">Görsel Oluşturma\'da düzenle</string>
     <string name="textcard_export_title">Dışa aktar / Paylaş</string>
     <string name="textcard_export_action">Dışa aktar</string>
-    <string name="textcard_export_pages_info">%1$d sayfa · %2$s px</string>
-    <string name="textcard_export_long_info">Kesintisiz uzun görsel · %2$s px</string>
-    <string name="textcard_export_format">Biçim</string>
-    <string name="textcard_export_quality">Kalite</string>
-    <string name="textcard_share_after_export">Dışa aktardıktan sonra paylaş</string>
-    <string name="textcard_share_after_export_hint">Dışa aktarılan tüm sayfaları sistem paylaşım menüsüne ekle</string>
     <string name="textcard_export_pages_success">%1$d sayfa OneBox klasörüne kaydedildi</string>
     <string name="textcard_export_partial_failure">%1$d sayfa dışa aktarılamadı</string>
     <string name="textcard_layout_error">Metin mevcut stiliyle tuvale sığmıyor. Tuvalin veya metnin boyutunu ayarla.</string>
@@ -176,7 +127,6 @@
     <string name="textcard_canvas_editing_hint">Metin düzenleniyor · Enter yeni satır ekler</string>
     <string name="textcard_canvas_screen">Ekran</string>
     <string name="textcard_canvas_screen_desc">Tam ekran 9:16 tuval</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">Projeyi çoğalt</string>
     <string name="textcard_export_again">Yeniden dışa aktar</string>
     <string name="textcard_export_all_pages">Tüm sayfalar</string>
@@ -191,7 +141,6 @@
     <string name="textcard_resize_text_width">Metin kutusu genişliğini ayarla</string>
     <string name="textcard_rotate_text">Metni döndür</string>
     <string name="textcard_save_as_template">Geçerli stili şablonum olarak kaydet</string>
-    <string name="textcard_save_images">Görselleri kaydet</string>
     <string name="textcard_scale_text">Metni ölçeklendir</string>
     <string name="textcard_share_failed">Paylaşım başarısız</string>
     <string name="textcard_share_images">Görselleri paylaş</string>

@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">Kard ng Teksto</string>
-    <string name="textcard_select_canvas_title">Piliin ang Canvas</string>
-    <string name="textcard_select_canvas_hint">Pumili ng laki ng canvas para simulan ang iyong text card</string>
     <string name="textcard_canvas_portrait">Portrait Post</string>
     <string name="textcard_canvas_portrait_desc">Angkop para sa social media posts</string>
     <string name="textcard_canvas_square">Square Post</string>
     <string name="textcard_canvas_square_desc">Angkop para sa feed at cover</string>
     <string name="textcard_start_create">Simulan ang Paggawa</string>
-    <string name="textcard_back">Bumalik</string>
-    <string name="textcard_save">I-save</string>
-    <string name="textcard_tab_basic">Mga Pangunahing Tool</string>
-    <string name="textcard_tab_background">Papel</string>    <string name="textcard_tab_text_style">Estilo ng Teksto</string>
+    <string name="textcard_tab_background">Papel</string>
     <string name="textcard_tab_layers">Mga Layer</string>
-    <string name="textcard_paper_background">Background na Papel</string>
     <string name="textcard_paper_none">Wala</string>
     <string name="textcard_paper_lined">May Guhit</string>
     <string name="textcard_paper_grid">Grid</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">Makulay na Papel</string>
     <string name="textcard_gradient">Gradient</string>
     <string name="textcard_custom">Custom</string>
-    <string name="textcard_mesh_edit_title">I-edit ang Gradient</string>
-    <string name="textcard_mesh_edit_hint">I-drag ang mga control point para ilipat; i-tap ang isang point para piliin, pagkatapos ay baguhin ang kulay nito sa ibaba</string>
     <string name="textcard_custom_background">Custom na Background</string>
     <string name="textcard_pick_from_gallery">Pumili mula sa gallery</string>
-    <string name="textcard_go_image_creation">Walang angkop na larawan? Gumawa ng isa sa Image Creation</string>
-    <string name="textcard_background_opacity">Opacity ng Background</string>    <string name="textcard_text_settings">Mga Setting ng Teksto</string>
-    <string name="textcard_text_target">Nag-e-edit</string>
+    <string name="textcard_background_opacity">Opacity ng Background</string>
+    <string name="textcard_text_settings">Mga Setting ng Teksto</string>
     <string name="textcard_add_text">Teksto</string>
-    <string name="textcard_add_decoration">Sticker</string>
     <string name="textcard_delete_selected">Burahin</string>
     <string name="textcard_new_block_content">Bagong teksto</string>
     <string name="textcard_empty_text_hint">I-tap para maglagay ng teksto</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">Espasyo ng mga Linya</string>
     <string name="textcard_opacity">Opacity</string>
     <string name="textcard_alignment">Pagkakahanay</string>
-    <string name="textcard_align_left">Kaliwa</string>
-    <string name="textcard_align_center">Gitna</string>
-    <string name="textcard_align_right">Kanan</string>
-    <string name="textcard_align_justify">Justify</string>
-    <string name="textcard_font_style">Estilo ng Font</string>
     <string name="textcard_bold">Bold</string>
     <string name="textcard_italic">Italic</string>
     <string name="textcard_text_color">Kulay ng Teksto</string>
-    <string name="textcard_layers_title">Mga Layer</string>
-    <string name="textcard_layer_background">Background</string>
     <string name="textcard_layer_text">Teksto</string>
-    <string name="textcard_layer_decoration">Dekorasyon</string>
     <string name="textcard_layer_toggle_visible">I-toggle ang visibility</string>
     <string name="textcard_layer_toggle_locked">I-toggle ang lock</string>
-    <string name="textcard_decoration_title">Dekorasyon</string>
-    <string name="textcard_decoration_none">Wala</string>
-    <string name="textcard_edit_text_title">I-edit ang Teksto</string>
-    <string name="textcard_edit_title_hint">Pamagat</string>
-    <string name="textcard_edit_body_hint">Nilalaman</string>
     <string name="textcard_save_failed">Nabigo ang pag-save</string>
-    <string name="textcard_add_image_layer">Bumuo ng Larawan (AI)</string>
-    <string name="textcard_generate_image_hint">Ilarawan ang larawan, hal. pusang nag-gitara sa buwan</string>
-    <string name="textcard_generate_image_action">Gawin</string>
-    <string name="textcard_generate_image_empty">Maglagay ng paglalarawan ng larawan</string>
-    <string name="textcard_layer_image">Larawan</string>
-    <string name="textcard_generate_points_hint">%1$d puntos bawat generate</string>
-    <string name="textcard_image_layer_loading">Ginagawa…</string>
-    <string name="textcard_image_layer_error">Nabigo</string>
-    <string name="textcard_generate_image_running">May larawan pa ring ginagawa, hintayin muna</string>
-    <string name="textcard_edit_image_title">I-edit ang Larawan (AI)</string>
-    <string name="textcard_edit_image_hint">Ilarawan ang edit, hal. palitan ang background ng starry sky</string>
-    <string name="textcard_edit_image_history">Kasaysayan</string>
-    <string name="textcard_edit_image_current">Kasalukuyan</string>
-    <string name="textcard_layer_reset_position">I-reset ang posisyon</string>
     <string name="textcard_add_shape">Hugis</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">Gumuhit</string>
     <string name="textcard_draw_done">Tapos</string>
     <string name="textcard_layer_shape">Hugis</string>
     <string name="textcard_shape_rect">Parihaba</string>
     <string name="textcard_shape_circle">Bilog</string>
-    <string name="textcard_shape_triangle">Tatsulok</string>
     <string name="textcard_shape_arrow">Pana</string>
     <string name="textcard_shape_line">Linya</string>
-    <string name="textcard_shape_star">Bituin</string>
     <string name="textcard_shape_filled">Punong</string>
     <string name="textcard_draw_width">Kapal ng guhit</string>
     <string name="textcard_canvas_custom">Pasadyang Laki</string>
@@ -128,7 +88,6 @@
         <item quantity="one">%1$d pahina · %2$s</item>
         <item quantity="other">%1$d pahina · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">Magpatuloy sa pag-edit</string>
     <string name="textcard_rename_project">Palitan ang pangalan ng proyekto</string>
     <string name="textcard_delete_project">Burahin ang proyekto</string>
     <string name="textcard_delete_project_hint">Burahin ang “%1$s”? Hindi na ito maibabalik.</string>
@@ -141,7 +100,6 @@
     <string name="textcard_template_excerpt_desc">Papel na may warm na tono para sa mga book excerpt at tula</string>
     <string name="textcard_template_notice">Simpleng anunsyo</string>
     <string name="textcard_template_notice_desc">Malinis na square layout para sa mga anunsyo</string>
-    <string name="textcard_template_apply_hint">Visual style lang ang magbabago. Mananatiling pareho ang iyong teksto.</string>
     <string name="textcard_role_title">Pamagat</string>
     <string name="textcard_role_body">Nilalaman</string>
     <string name="textcard_role_author">May-akda</string>
@@ -154,7 +112,6 @@
     <string name="textcard_output_pages">Mga multipage card</string>
     <string name="textcard_output_long_image">Mahabang larawan</string>
     <string name="textcard_page_number">Mga numero ng pahina</string>
-    <string name="textcard_page_number_hint">Awtomatikong ipinapakita kapag lampas sa isang pahina</string>
     <string name="textcard_long_image_too_large">Kailangan ng content ng %1$d px na taas. Mag-export na lang ng mga multipage card.</string>
     <string name="textcard_page_count">Mga pahina: %1$d</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -163,12 +120,6 @@
     <string name="textcard_edit_background_advanced">I-edit sa Image Creation</string>
     <string name="textcard_export_title">I-export / I-share</string>
     <string name="textcard_export_action">I-export</string>
-    <string name="textcard_export_pages_info">%1$d pahina · %2$s px</string>
-    <string name="textcard_export_long_info">Tuloy-tuloy na mahabang larawan · %2$s px</string>
-    <string name="textcard_export_format">Format</string>
-    <string name="textcard_export_quality">Kalidad</string>
-    <string name="textcard_share_after_export">I-share pagkatapos i-export</string>
-    <string name="textcard_share_after_export_hint">Isama ang bawat na-export na pahina sa system share sheet</string>
     <string name="textcard_export_pages_success">Na-save ang %1$d pahina sa OneBox folder</string>
     <string name="textcard_export_partial_failure">Nabigong i-export ang %1$d pahina</string>
     <string name="textcard_layout_error">Hindi kasya ang teksto sa canvas gamit ang kasalukuyang estilo. Ayusin ang laki ng canvas o ng teksto.</string>
@@ -177,7 +128,6 @@
     <string name="textcard_canvas_editing_hint">Nag-e-edit ng teksto · Magdagdag ng bagong linya gamit ang Enter</string>
     <string name="textcard_canvas_screen">Screen</string>
     <string name="textcard_canvas_screen_desc">Full-screen 9:16 canvas</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">Kopyahin ang proyekto</string>
     <string name="textcard_export_again">I-export muli</string>
     <string name="textcard_export_all_pages">Lahat ng page</string>
@@ -192,7 +142,6 @@
     <string name="textcard_resize_text_width">Ayusin ang lapad ng text box</string>
     <string name="textcard_rotate_text">Paikutin ang teksto</string>
     <string name="textcard_save_as_template">I-save ang kasalukuyang estilo bilang template ko</string>
-    <string name="textcard_save_images">I-save ang mga larawan</string>
     <string name="textcard_scale_text">I-scale ang teksto</string>
     <string name="textcard_share_failed">Nabigong ibahagi</string>
     <string name="textcard_share_images">I-share ang mga larawan</string>

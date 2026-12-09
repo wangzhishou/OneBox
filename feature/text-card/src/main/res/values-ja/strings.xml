@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">テキストカード</string>
-    <string name="textcard_select_canvas_title">キャンバスを選択</string>
-    <string name="textcard_select_canvas_hint">キャンバスサイズを選んでテキストカードを作成しましょう</string>
     <string name="textcard_canvas_portrait">縦長ポスト</string>
     <string name="textcard_canvas_portrait_desc">SNS投稿に最適</string>
     <string name="textcard_canvas_square">正方形ポスト</string>
     <string name="textcard_canvas_square_desc">フィードやカバーに最適</string>
     <string name="textcard_start_create">作成を開始</string>
-    <string name="textcard_back">戻る</string>
-    <string name="textcard_save">保存</string>
-    <string name="textcard_tab_basic">基本ツール</string>
-    <string name="textcard_tab_background">用紙</string>    <string name="textcard_tab_text_style">文字設定</string>
+    <string name="textcard_tab_background">用紙</string>
     <string name="textcard_tab_layers">レイヤー</string>
-    <string name="textcard_paper_background">用紙の背景</string>
     <string name="textcard_paper_none">なし</string>
     <string name="textcard_paper_lined">罫線</string>
     <string name="textcard_paper_grid">方眼</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">カラー用紙</string>
     <string name="textcard_gradient">グラデーション</string>
     <string name="textcard_custom">カスタム</string>
-    <string name="textcard_mesh_edit_title">グラデーションを編集</string>
-    <string name="textcard_mesh_edit_hint">コントロールポイントをドラッグして移動し、タップして選択してから下で色を変更します</string>
     <string name="textcard_custom_background">カスタム背景</string>
     <string name="textcard_pick_from_gallery">ギャラリーから選択</string>
-    <string name="textcard_go_image_creation">適切な画像がない場合は、画像作成で作りましょう</string>
-    <string name="textcard_background_opacity">背景の不透明度</string>    <string name="textcard_text_settings">文字設定</string>
-    <string name="textcard_text_target">編集中</string>
+    <string name="textcard_background_opacity">背景の不透明度</string>
+    <string name="textcard_text_settings">文字設定</string>
     <string name="textcard_add_text">テキスト</string>
-    <string name="textcard_add_decoration">ステッカー</string>
     <string name="textcard_delete_selected">削除</string>
     <string name="textcard_new_block_content">新しいテキスト</string>
     <string name="textcard_empty_text_hint">タップして文字を入力</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">行間隔</string>
     <string name="textcard_opacity">不透明度</string>
     <string name="textcard_alignment">配置</string>
-    <string name="textcard_align_left">左揃え</string>
-    <string name="textcard_align_center">中央揃え</string>
-    <string name="textcard_align_right">右揃え</string>
-    <string name="textcard_align_justify">両端揃え</string>
-    <string name="textcard_font_style">フォントスタイル</string>
     <string name="textcard_bold">太字</string>
     <string name="textcard_italic">斜体</string>
     <string name="textcard_text_color">文字色</string>
-    <string name="textcard_layers_title">レイヤー</string>
-    <string name="textcard_layer_background">背景</string>
     <string name="textcard_layer_text">テキスト</string>
-    <string name="textcard_layer_decoration">デコレーション</string>
     <string name="textcard_layer_toggle_visible">表示を切り替え</string>
     <string name="textcard_layer_toggle_locked">ロックを切り替え</string>
-    <string name="textcard_decoration_title">デコレーション</string>
-    <string name="textcard_decoration_none">なし</string>
-    <string name="textcard_edit_text_title">テキストを編集</string>
-    <string name="textcard_edit_title_hint">タイトル</string>
-    <string name="textcard_edit_body_hint">本文</string>
     <string name="textcard_save_failed">保存に失敗しました</string>
-    <string name="textcard_add_image_layer">AI で画像生成</string>
-    <string name="textcard_generate_image_hint">生成したい画像を説明してください。例:月でギターを弾く猫</string>
-    <string name="textcard_generate_image_action">生成</string>
-    <string name="textcard_generate_image_empty">画像の説明を入力してください</string>
-    <string name="textcard_layer_image">画像</string>
-    <string name="textcard_generate_points_hint">生成ごとに %1$d ポイント消費</string>
-    <string name="textcard_image_layer_loading">生成中…</string>
-    <string name="textcard_image_layer_error">生成失敗</string>
-    <string name="textcard_generate_image_running">画像を生成しています。しばらくお待ちください</string>
-    <string name="textcard_edit_image_title">AI で画像を編集</string>
-    <string name="textcard_edit_image_hint">編集内容を説明してください。例:背景を星空に変える</string>
-    <string name="textcard_edit_image_history">履歴</string>
-    <string name="textcard_edit_image_current">現在</string>
-    <string name="textcard_layer_reset_position">位置をリセット</string>
     <string name="textcard_add_shape">図形</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">描画</string>
     <string name="textcard_draw_done">完了</string>
     <string name="textcard_layer_shape">図形</string>
     <string name="textcard_shape_rect">四角形</string>
     <string name="textcard_shape_circle">円</string>
-    <string name="textcard_shape_triangle">三角形</string>
     <string name="textcard_shape_arrow">矢印</string>
     <string name="textcard_shape_line">直線</string>
-    <string name="textcard_shape_star">星</string>
     <string name="textcard_shape_filled">塗りつぶし</string>
     <string name="textcard_draw_width">線の太さ</string>
     <string name="textcard_canvas_custom">カスタムサイズ</string>
@@ -127,7 +87,6 @@
     <plurals name="textcard_project_meta">
         <item quantity="other">%1$d ページ · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">編集を続ける</string>
     <string name="textcard_rename_project">作品名を変更</string>
     <string name="textcard_delete_project">作品を削除</string>
     <string name="textcard_delete_project_hint">「%1$s」を削除しますか？この操作は元に戻せません。</string>
@@ -140,7 +99,6 @@
     <string name="textcard_template_excerpt_desc">書籍や詩に合う温かみのある用紙</string>
     <string name="textcard_template_notice">シンプルなお知らせ</string>
     <string name="textcard_template_notice_desc">お知らせに合うすっきりした正方形レイアウト</string>
-    <string name="textcard_template_apply_hint">変更されるのは見た目のスタイルのみです。入力したテキストはそのまま保持されます。</string>
     <string name="textcard_role_title">タイトル</string>
     <string name="textcard_role_body">本文</string>
     <string name="textcard_role_author">著者</string>
@@ -153,7 +111,6 @@
     <string name="textcard_output_pages">複数ページのカード</string>
     <string name="textcard_output_long_image">1枚の長い画像</string>
     <string name="textcard_page_number">ページ番号を表示</string>
-    <string name="textcard_page_number_hint">2ページ以上ある場合に自動で表示されます</string>
     <string name="textcard_long_image_too_large">コンテンツには高さ %1$d px が必要です。代わりに複数ページで書き出してください。</string>
     <string name="textcard_page_count">全 %1$d ページ</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -162,12 +119,6 @@
     <string name="textcard_edit_background_advanced">画像作成で編集</string>
     <string name="textcard_export_title">書き出し / 共有</string>
     <string name="textcard_export_action">書き出す</string>
-    <string name="textcard_export_pages_info">%1$d ページ · %2$s px</string>
-    <string name="textcard_export_long_info">1枚の長い画像 · %2$s px</string>
-    <string name="textcard_export_format">形式</string>
-    <string name="textcard_export_quality">画質</string>
-    <string name="textcard_share_after_export">書き出し後に共有</string>
-    <string name="textcard_share_after_export_hint">書き出したすべてのページをシステムの共有シートに含めます</string>
     <string name="textcard_export_pages_success">%1$d ページを OneBox フォルダーに保存しました</string>
     <string name="textcard_export_partial_failure">%1$d ページの書き出しに失敗しました</string>
     <string name="textcard_layout_error">現在の文字スタイルでは、このキャンバスに収まりません。キャンバスサイズまたは文字サイズを調整してください。</string>
@@ -176,7 +127,6 @@
     <string name="textcard_canvas_editing_hint">テキストを編集中 · Enterで改行</string>
     <string name="textcard_canvas_screen">画面サイズ</string>
     <string name="textcard_canvas_screen_desc">9:16 全画面キャンバス</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">作品を複製</string>
     <string name="textcard_export_again">再度書き出す</string>
     <string name="textcard_export_all_pages">すべてのページ</string>
@@ -191,7 +141,6 @@
     <string name="textcard_resize_text_width">テキストボックスの幅を調整</string>
     <string name="textcard_rotate_text">テキストを回転</string>
     <string name="textcard_save_as_template">現在のスタイルをテンプレートに保存</string>
-    <string name="textcard_save_images">画像を保存</string>
     <string name="textcard_scale_text">テキストを拡大縮小</string>
     <string name="textcard_share_failed">共有に失敗しました</string>
     <string name="textcard_share_images">画像を共有</string>

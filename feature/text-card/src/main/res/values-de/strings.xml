@@ -20,19 +20,13 @@
 
 <resources>
     <string name="textcard_title">Textkarte</string>
-    <string name="textcard_select_canvas_title">Leinwand wählen</string>
-    <string name="textcard_select_canvas_hint">Wähle eine Leinwandgröße für deine Textkarte</string>
     <string name="textcard_canvas_portrait">Hochformat</string>
     <string name="textcard_canvas_portrait_desc">Ideal für Social-Media-Posts</string>
     <string name="textcard_canvas_square">Quadratformat</string>
     <string name="textcard_canvas_square_desc">Ideal für Feeds und Cover</string>
     <string name="textcard_start_create">Erstellen starten</string>
-    <string name="textcard_back">Zurück</string>
-    <string name="textcard_save">Speichern</string>
-    <string name="textcard_tab_basic">Basis-Werkzeuge</string>
-    <string name="textcard_tab_background">Papier</string>    <string name="textcard_tab_text_style">Textstil</string>
+    <string name="textcard_tab_background">Papier</string>
     <string name="textcard_tab_layers">Ebenen</string>
-    <string name="textcard_paper_background">Papierhintergrund</string>
     <string name="textcard_paper_none">Kein</string>
     <string name="textcard_paper_lined">Liniert</string>
     <string name="textcard_paper_grid">Kariert</string>
@@ -41,15 +35,11 @@
     <string name="textcard_paper_colorful">Farbiges Papier</string>
     <string name="textcard_gradient">Farbverlauf</string>
     <string name="textcard_custom">Benutzerdefiniert</string>
-    <string name="textcard_mesh_edit_title">Farbverlauf bearbeiten</string>
-    <string name="textcard_mesh_edit_hint">Ziehe die Kontrollpunkte, um sie zu verschieben; tippe einen Punkt an und ändere unten seine Farbe</string>
     <string name="textcard_custom_background">Eigener Hintergrund</string>
     <string name="textcard_pick_from_gallery">Aus Galerie wählen</string>
-    <string name="textcard_go_image_creation">Kein passendes Bild? Erstelle eins in „Bildgestaltung“</string>
-    <string name="textcard_background_opacity">Hintergrund-Deckkraft</string>    <string name="textcard_text_settings">Texteinstellungen</string>
-    <string name="textcard_text_target">Bearbeitung</string>
+    <string name="textcard_background_opacity">Hintergrund-Deckkraft</string>
+    <string name="textcard_text_settings">Texteinstellungen</string>
     <string name="textcard_add_text">Text</string>
-    <string name="textcard_add_decoration">Sticker</string>
     <string name="textcard_delete_selected">Löschen</string>
     <string name="textcard_new_block_content">Neuer Text</string>
     <string name="textcard_empty_text_hint">Tippen, um Text einzugeben</string>
@@ -59,51 +49,21 @@
     <string name="textcard_line_spacing">Zeilenabstand</string>
     <string name="textcard_opacity">Deckkraft</string>
     <string name="textcard_alignment">Ausrichtung</string>
-    <string name="textcard_align_left">Links</string>
-    <string name="textcard_align_center">Zentriert</string>
-    <string name="textcard_align_right">Rechts</string>
-    <string name="textcard_align_justify">Blocksatz</string>
-    <string name="textcard_font_style">Schriftstil</string>
     <string name="textcard_bold">Fett</string>
     <string name="textcard_italic">Kursiv</string>
     <string name="textcard_text_color">Textfarbe</string>
-    <string name="textcard_layers_title">Ebenen</string>
-    <string name="textcard_layer_background">Hintergrund</string>
     <string name="textcard_layer_text">Text</string>
-    <string name="textcard_layer_decoration">Dekoration</string>
     <string name="textcard_layer_toggle_visible">Sichtbarkeit umschalten</string>
     <string name="textcard_layer_toggle_locked">Sperre umschalten</string>
-    <string name="textcard_decoration_title">Dekoration</string>
-    <string name="textcard_decoration_none">Keine</string>
-    <string name="textcard_edit_text_title">Text bearbeiten</string>
-    <string name="textcard_edit_title_hint">Titel</string>
-    <string name="textcard_edit_body_hint">Text</string>
     <string name="textcard_save_failed">Speichern fehlgeschlagen</string>
-    <string name="textcard_add_image_layer">Bild mit KI generieren</string>
-    <string name="textcard_generate_image_hint">Beschreibe das Bild, z. B. eine Katze, die auf dem Mond Gitarre spielt</string>
-    <string name="textcard_generate_image_action">Generieren</string>
-    <string name="textcard_generate_image_empty">Bitte eine Bildbeschreibung eingeben</string>
-    <string name="textcard_layer_image">Bild</string>
-    <string name="textcard_generate_points_hint">%1$d Punkte pro Generierung</string>
-    <string name="textcard_image_layer_loading">Wird generiert…</string>
-    <string name="textcard_image_layer_error">Fehlgeschlagen</string>
-    <string name="textcard_generate_image_running">Ein Bild wird gerade generiert, bitte warten</string>
-    <string name="textcard_edit_image_title">Bild mit KI bearbeiten</string>
-    <string name="textcard_edit_image_hint">Beschreibe die Änderung, z. B. ersetze den Hintergrund durch einen Sternenhimmel</string>
-    <string name="textcard_edit_image_history">Verlauf</string>
-    <string name="textcard_edit_image_current">Aktuell</string>
-    <string name="textcard_layer_reset_position">Position zurücksetzen</string>
     <string name="textcard_add_shape">Form</string>
-    <string name="textcard_rail_ai">AI</string>
     <string name="textcard_draw">Zeichnen</string>
     <string name="textcard_draw_done">Fertig</string>
     <string name="textcard_layer_shape">Form</string>
     <string name="textcard_shape_rect">Rechteck</string>
     <string name="textcard_shape_circle">Kreis</string>
-    <string name="textcard_shape_triangle">Dreieck</string>
     <string name="textcard_shape_arrow">Pfeil</string>
     <string name="textcard_shape_line">Linie</string>
-    <string name="textcard_shape_star">Stern</string>
     <string name="textcard_shape_filled">Gefüllt</string>
     <string name="textcard_draw_width">Strichstärke</string>
     <string name="textcard_canvas_custom">Eigene Größe</string>
@@ -128,7 +88,6 @@
         <item quantity="one">%1$d Seite · %2$s</item>
         <item quantity="other">%1$d Seiten · %2$s</item>
     </plurals>
-    <string name="textcard_continue_editing">Weiterbearbeiten</string>
     <string name="textcard_rename_project">Projekt umbenennen</string>
     <string name="textcard_delete_project">Projekt löschen</string>
     <string name="textcard_delete_project_hint">„%1$s“ löschen? Das kann nicht rückgängig gemacht werden.</string>
@@ -141,7 +100,6 @@
     <string name="textcard_template_excerpt_desc">Warmes Papier für Buchauszüge und Gedichte</string>
     <string name="textcard_template_notice">Schlichte Ankündigung</string>
     <string name="textcard_template_notice_desc">Klares quadratisches Layout für Ankündigungen</string>
-    <string name="textcard_template_apply_hint">Nur der visuelle Stil ändert sich. Dein Text bleibt unverändert.</string>
     <string name="textcard_role_title">Titel</string>
     <string name="textcard_role_body">Text</string>
     <string name="textcard_role_author">Autor</string>
@@ -154,7 +112,6 @@
     <string name="textcard_output_pages">Mehrseitige Karten</string>
     <string name="textcard_output_long_image">Langes Bild</string>
     <string name="textcard_page_number">Seitenzahlen</string>
-    <string name="textcard_page_number_hint">Erscheint automatisch bei mehr als einer Seite</string>
     <string name="textcard_long_image_too_large">Der Inhalt benötigt eine Höhe von %1$d px. Exportiere stattdessen als mehrseitige Karten.</string>
     <string name="textcard_page_count">Seiten: %1$d</string>
     <string name="textcard_page_indicator">%1$d / %2$d</string>
@@ -163,12 +120,6 @@
     <string name="textcard_edit_background_advanced">In „Bildgestaltung“ bearbeiten</string>
     <string name="textcard_export_title">Exportieren / Teilen</string>
     <string name="textcard_export_action">Exportieren</string>
-    <string name="textcard_export_pages_info">%1$d Seiten · %2$s px</string>
-    <string name="textcard_export_long_info">Durchgehendes langes Bild · %2$s px</string>
-    <string name="textcard_export_format">Format</string>
-    <string name="textcard_export_quality">Qualität</string>
-    <string name="textcard_share_after_export">Nach dem Export teilen</string>
-    <string name="textcard_share_after_export_hint">Alle exportierten Seiten über das Teilen-Menü des Systems versenden</string>
     <string name="textcard_export_pages_success">%1$d Seiten im OneBox-Ordner gespeichert</string>
     <string name="textcard_export_partial_failure">%1$d Seite(n) konnten nicht exportiert werden</string>
     <string name="textcard_layout_error">Der Text passt mit dem aktuellen Stil nicht auf die Leinwand. Passe die Leinwand- oder Textgröße an.</string>
@@ -177,7 +128,6 @@
     <string name="textcard_canvas_editing_hint">Text bearbeiten · Eingabetaste fügt einen Zeilenumbruch hinzu</string>
     <string name="textcard_canvas_screen">Bildschirm</string>
     <string name="textcard_canvas_screen_desc">Vollbild-Leinwand 9:16</string>
-    <string name="textcard_create_summary">%1$s · %2$s · %3$s</string>
     <string name="textcard_duplicate_project">Projekt duplizieren</string>
     <string name="textcard_export_again">Erneut exportieren</string>
     <string name="textcard_export_all_pages">Alle Seiten</string>
@@ -192,7 +142,6 @@
     <string name="textcard_resize_text_width">Textbreite anpassen</string>
     <string name="textcard_rotate_text">Text drehen</string>
     <string name="textcard_save_as_template">Aktuellen Stil als meine Vorlage speichern</string>
-    <string name="textcard_save_images">Bilder speichern</string>
     <string name="textcard_scale_text">Text skalieren</string>
     <string name="textcard_share_failed">Teilen fehlgeschlagen</string>
     <string name="textcard_share_images">Bilder teilen</string>

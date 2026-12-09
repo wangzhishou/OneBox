@@ -32,6 +32,7 @@ data class SavedTextCardImage(
 data class TextCardExportResult(
     val saved: List<SavedTextCardImage>,
     val failedPages: List<Int>,
+    val errorMessage: String? = null,
 )
 
 interface TextCardExportService {

@@ -62,15 +62,20 @@ import com.wanbaohe.textcard.domain.model.manualPageBreaks
 @Composable
 fun ContentPanel(
     states: Map<TextCardRole, TextFieldState>,
+    selectedRole: TextCardRole,
+    onSelectRole: (TextCardRole) -> Unit,
     contentMode: TextCardContentMode,
     onContentModeChange: (TextCardContentMode) -> Unit,
     onOpenMarkdownEditor: () -> Unit,
     onFocusRole: (TextCardRole) -> Unit,
-    onPaste: () -> Unit,
+    onPaste: (TextCardRole) -> Unit,
     onImport: () -> Unit,
 ) {
-    val role = TextCardRole.Body
+    val role = selectedRole
     val state = states.getValue(role)
+    val roles = remember {
+        listOf(TextCardRole.Body, TextCardRole.Title, TextCardRole.Author, TextCardRole.Source)
+    }
     var lastSelection by remember(state) { mutableStateOf(state.selection) }
     LaunchedEffect(state) {
         snapshotFlow { state.selection }.collect { lastSelection = it }
@@ -117,7 +122,22 @@ fun ContentPanel(
             )
         }
 
-        if (contentMode == TextCardContentMode.Markdown) {
+        GlassSegmentedButtonRow(
+            options = roles,
+            selectedOption = role,
+            onOptionSelected = onSelectRole,
+            buttonHeight = 32.dp,
+            label = { item ->
+                Text(
+                    text = stringResource(item.labelRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        if (role == TextCardRole.Body && contentMode == TextCardContentMode.Markdown) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
@@ -154,7 +174,7 @@ fun ContentPanel(
                     onClick = onOpenMarkdownEditor,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onPaste) {
+                TextButton(onClick = { onPaste(role) }) {
                     Text(stringResource(R.string.textcard_paste_clipboard))
                 }
                 TextButton(onClick = onImport) {
@@ -165,7 +185,7 @@ fun ContentPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 84.dp, max = 148.dp)
+                    .heightIn(min = if (role == TextCardRole.Body) 84.dp else 52.dp, max = 148.dp)
                     .glassBackground(
                         style = GlassStyle.Thin,
                         shape = ShapeDefaults.default
@@ -173,7 +193,13 @@ fun ContentPanel(
             ) {
                 if (state.text.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.textcard_home_input_hint),
+                        text = stringResource(
+                            if (role == TextCardRole.Body) {
+                                R.string.textcard_home_input_hint
+                            } else {
+                                role.labelRes()
+                            }
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -197,23 +223,25 @@ fun ContentPanel(
                 horizontalArrangement = Arrangement.End,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                TextButton(onClick = onPaste) {
+                TextButton(onClick = { onPaste(role) }) {
                     Text(stringResource(R.string.textcard_paste_clipboard))
                 }
-                TextButton(onClick = onImport) {
-                    Text(stringResource(R.string.textcard_import_text))
-                }
-                TextButton(
-                    onClick = {
-                        val start = lastSelection.min.coerceIn(0, state.text.length)
-                        val end = lastSelection.max.coerceIn(0, state.text.length)
-                        state.edit { replace(start, end, "\u000C") }
+                if (role == TextCardRole.Body) {
+                    TextButton(onClick = onImport) {
+                        Text(stringResource(R.string.textcard_import_text))
                     }
-                ) {
-                    Text(stringResource(R.string.textcard_insert_page_break))
+                    TextButton(
+                        onClick = {
+                            val start = lastSelection.min.coerceIn(0, state.text.length)
+                            val end = lastSelection.max.coerceIn(0, state.text.length)
+                            state.edit { replace(start, end, "\u000C") }
+                        }
+                    ) {
+                        Text(stringResource(R.string.textcard_insert_page_break))
+                    }
                 }
             }
-            state.text.toString().manualPageBreaks().forEachIndexed { index, pageBreak ->
+            if (role == TextCardRole.Body) state.text.toString().manualPageBreaks().forEachIndexed { index, pageBreak ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()

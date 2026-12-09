@@ -112,6 +112,7 @@ import com.wanbaohe.textcard.presentation.editor.panels.PagesPanel
 import com.wanbaohe.textcard.presentation.editor.panels.StationeryPanel
 import com.wanbaohe.textcard.presentation.editor.panels.TextStylePanel
 import com.wanbaohe.textcard.presentation.screenLogic.EditorPanel
+import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationPanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardProjectSaveStatus
 import kotlinx.coroutines.flow.drop
@@ -290,10 +291,14 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         Unit
     }
     val onOpenStylePanel = {
-        if (component.selectedRole == null) component.selectRole(TextCardRole.Body)
-        textPanelInitialPage = 1
-        textPanelVersion++
-        component.setActivePanel(EditorPanel.Content)
+        if (component.annotationEditor.isActive && component.annotationEditor.selectedTextBlock != null) {
+            component.annotationEditor.openTextStylePanel()
+        } else {
+            if (component.selectedRole == null) component.selectRole(TextCardRole.Body)
+            textPanelInitialPage = 1
+            textPanelVersion++
+            component.setActivePanel(EditorPanel.Content)
+        }
         focusManager.clearFocus()
         keyboardController?.hide()
         Unit
@@ -573,7 +578,8 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         onEditingSync = syncCanvasState,
                                         onOpenStylePanel = onOpenStylePanel,
                                         onClearSelectionStyles = onClearSelectionStyles,
-                                        selectionToolbarVisible = component.activePanel != EditorPanel.Content,
+                                        selectionToolbarVisible = component.activePanel != EditorPanel.Content &&
+                                            component.annotationEditor.panel != TextCardAnnotationPanel.TextStyle,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
@@ -621,7 +627,8 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                     onEditingSync = syncCanvasState,
                                     onOpenStylePanel = onOpenStylePanel,
                                     onClearSelectionStyles = onClearSelectionStyles,
-                                    selectionToolbarVisible = component.activePanel != EditorPanel.Content,
+                                    selectionToolbarVisible = component.activePanel != EditorPanel.Content &&
+                                        component.annotationEditor.panel != TextCardAnnotationPanel.TextStyle,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -686,7 +693,8 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         onEditingSync = syncCanvasState,
                                         onOpenStylePanel = onOpenStylePanel,
                                         onClearSelectionStyles = onClearSelectionStyles,
-                                        selectionToolbarVisible = component.activePanel != EditorPanel.Content,
+                                        selectionToolbarVisible = component.activePanel != EditorPanel.Content &&
+                                            component.annotationEditor.panel != TextCardAnnotationPanel.TextStyle,
                                         modifier = Modifier.heightIn(max = previewMaxHeight)
                                     )
                                 }
@@ -825,6 +833,10 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                         if (page == 0) {
                                             ContentPanel(
                                                 states = fieldStates,
+                                                selectedRole = component.selectedRole ?: TextCardRole.Body,
+                                                onSelectRole = { role ->
+                                                    component.selectRole(role)
+                                                },
                                                 contentMode = component.document.contentMode,
                                                 onContentModeChange = component::updateContentMode,
                                                 onOpenMarkdownEditor = { showMarkdownEditor = true },
@@ -833,12 +845,12 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                                         component.document.block(role).id
                                                     )
                                                 },
-                                                onPaste = {
+                                                onPaste = { role ->
                                                     clipboard.getText()?.text?.let { pasted ->
-                                                        val state = fieldStates.getValue(TextCardRole.Body)
+                                                        val state = fieldStates.getValue(role)
                                                         state.edit { replace(0, length, pasted) }
                                                         component.beginTextEdit(
-                                                            component.document.body.id
+                                                            component.document.block(role).id
                                                         )
                                                     }
                                                 },
@@ -915,7 +927,11 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         }
     )
 
-    AnnotationPanels(component)
+    AnnotationPanels(
+        component = component,
+        annotationFieldState = annotationFieldState,
+        onAnnotationEditingSync = syncAnnotationState,
+    )
 
     TextCardExportSheet(
         visible = showExportSheet,

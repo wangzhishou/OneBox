@@ -125,7 +125,9 @@ internal class TextCardExportCoordinator(
                     AppToastHost.showConfetti()
                     onRegisterSave()
                 }
-                if (result.failedPages.isNotEmpty()) {
+                if (result.saved.isEmpty() && !result.errorMessage.isNullOrBlank()) {
+                    AppToastHost.showFailureToast(result.errorMessage)
+                } else if (result.failedPages.isNotEmpty()) {
                     AppToastHost.showToast(
                         message = appContext.getString(
                             R.string.textcard_export_partial_failure,

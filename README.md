@@ -115,7 +115,7 @@ OneBox ships **107 feature modules**. Local tools run entirely on-device; only t
 | `feature/load-net-image` | Net Image Loader | Paste a URL to parse, preview and download images from the page |
 | `feature/pick-color` | Color Picker | Tap / drag to pick pixel colors, with pan and zoom modes |
 | `feature/collage-maker` | Collage Maker | Collages of up to 10 photos with templates, spacing, rounded corners, backgrounds |
-| `feature/text-card` | Text Cards | Turn quotes into beautiful cards with paper backgrounds, layers and AI illustrations |
+| `feature/text-card` | Text Cards | Turn quotes and Markdown (with formulas & diagrams) into styled cards with paper backgrounds, multi-page/long-image export and page annotations |
 
 ### Filters & Effects
 
