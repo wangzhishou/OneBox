@@ -32,6 +32,11 @@ import kotlin.random.Random
 object StringUtils {
 
     private val REPEATED_PATH_SLASHES = Regex("/{2,}")
+    private val TOKEN_SPLIT_REGEX = Regex(
+        "\\s+|(?=\\p{Punct})|(?<=\\p{Punct})|" +
+            "(?=[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF])|" +
+            "(?<=[\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF])"
+    )
 
     fun isValidEmail(email: String): Boolean {
         if (email.trim().isEmpty()) {
@@ -255,10 +260,9 @@ object StringUtils {
             return 0
         }
         // Split the input string by spaces, punctuation marks, and Chinese characters to get the tokens
-        val tokens =
-            input.split(Regex("\\s+|(?=\\p{Punct})|(?<=\\p{Punct})|(?=\\p{IsHan})|(?<=\\p{IsHan})"))
+        val tokens = input.split(TOKEN_SPLIT_REGEX)
         // Filter out any empty tokens and return the count
-        return tokens.filter { it.isNotEmpty() }.size
+        return tokens.count { it.isNotEmpty() }
     }
 
     fun getHighlightedDescription(

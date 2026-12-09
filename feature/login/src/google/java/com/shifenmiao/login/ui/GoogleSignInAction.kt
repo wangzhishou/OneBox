@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -38,6 +39,7 @@ import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
 import com.shifenmiao.base.utils.ActionUtils
+import kotlinx.coroutines.isActive
 
 /**
  * 本机 Play 服务是否真能完成 Google 登录。
@@ -89,8 +91,11 @@ fun rememberGoogleSignInAction(
         }
     }
 
+    val coroutineScope = rememberCoroutineScope()
+    val signInContract = remember { ActivityResultContracts.StartIntentSenderForResult() }
+    var isRequestingIntent by remember { mutableStateOf(false) }
     val googleSignInLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartIntentSenderForResult()
+        contract = signInContract
     ) { result ->
         val client = signInClient ?: return@rememberLauncherForActivityResult
         try {
@@ -108,12 +113,27 @@ fun rememberGoogleSignInAction(
 
     return click@{
         val client = signInClient ?: return@click
-        client.getSignInIntent(signInRequest)
-            .addOnSuccessListener { pendingIntent ->
-                googleSignInLauncher.launch(
-                    IntentSenderRequest.Builder(pendingIntent.intentSender).build()
-                )
-            }
-            .addOnFailureListener(::showFailure)
+        if (isRequestingIntent || !coroutineScope.isActive) return@click
+        isRequestingIntent = true
+        try {
+            client.getSignInIntent(signInRequest)
+                .addOnSuccessListener { pendingIntent ->
+                    if (!coroutineScope.isActive) return@addOnSuccessListener
+                    try {
+                        googleSignInLauncher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    } catch (e: Exception) {
+                        showFailure(e)
+                    }
+                }
+                .addOnFailureListener { error ->
+                    if (coroutineScope.isActive) showFailure(error)
+                }
+                .addOnCompleteListener { isRequestingIntent = false }
+        } catch (e: Exception) {
+            isRequestingIntent = false
+            showFailure(e)
+        }
     }
 }
