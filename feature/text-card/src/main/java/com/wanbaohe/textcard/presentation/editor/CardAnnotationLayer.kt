@@ -103,7 +103,7 @@ internal fun BoxWithConstraintsScope.CardAnnotationLayer(
                 minHeightPx = 1f,
                 maxHeightPx = canvasHeightPx,
                 onGestureStart = editor::beginTransform,
-                onResize = { width, _, left, top ->
+                onResize = { width, height, left, top ->
                     editor.updateTextBlock(type.block.id) {
                         it.copy(
                             widthRatio = width / canvasWidthPx,
@@ -114,7 +114,7 @@ internal fun BoxWithConstraintsScope.CardAnnotationLayer(
                         annotation.id,
                         annotation.transform.copy(
                             centerX = ((left + width / 2f) / canvasWidthPx).coerceIn(0f, 1f),
-                            centerY = (top / canvasHeightPx).coerceIn(0f, 1f),
+                            centerY = ((top + height / 2f) / canvasHeightPx).coerceIn(0f, 1f),
                         )
                     )
                 },

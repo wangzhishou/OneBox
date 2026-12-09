@@ -137,6 +137,12 @@ internal object ComposeMarkdownBlockRasterizer {
                 "Markdown card export failed: host window decorView is unavailable"
             )
 
+        val isComplex = block.content.contains("```") ||
+            block.content.contains("$$") ||
+            block.content.contains("![")
+        val maxSettleFrames = if (isComplex) MAX_COMPLEX_SETTLE_FRAMES else MAX_SETTLE_FRAMES
+        val timeoutMs = if (isComplex) COMPLEX_CAPTURE_TIMEOUT_MS else CAPTURE_TIMEOUT_MS
+
         val result = CompletableDeferred<Bitmap?>()
         val composeView = ComposeView(activity).apply {
             alpha = 0f
@@ -179,7 +185,7 @@ internal object ComposeMarkdownBlockRasterizer {
                     LaunchedEffect(block.content, contentWidth) {
                         var lastHeight = -1
                         var stableFrames = 0
-                        for (frame in 0 until MAX_SETTLE_FRAMES) {
+                        for (frame in 0 until maxSettleFrames) {
                             withFrameNanos { }
                             val current = measuredHeight
                             if (current > 0 && current == lastHeight) {
@@ -204,16 +210,18 @@ internal object ComposeMarkdownBlockRasterizer {
                     }
                 }
             }
-            val captured = withTimeoutOrNull(CAPTURE_TIMEOUT_MS) { result.await() }
+            val captured = withTimeoutOrNull(timeoutMs) { result.await() }
             captured ?: throw MarkdownRasterizationException(
-                "Markdown card offscreen capture failed or timed out after ${CAPTURE_TIMEOUT_MS}ms"
+                "Markdown card offscreen capture failed or timed out after ${timeoutMs}ms"
             )
         } finally {
             (composeView.parent as? ViewGroup)?.removeView(composeView)
         }
     }
 
-    private const val MAX_SETTLE_FRAMES = 30
+    private const val MAX_SETTLE_FRAMES = 45
+    private const val MAX_COMPLEX_SETTLE_FRAMES = 90
     private const val REQUIRED_STABLE_FRAMES = 3
-    private const val CAPTURE_TIMEOUT_MS = 3_500L
+    private const val CAPTURE_TIMEOUT_MS = 5_000L
+    private const val COMPLEX_CAPTURE_TIMEOUT_MS = 8_000L
 }

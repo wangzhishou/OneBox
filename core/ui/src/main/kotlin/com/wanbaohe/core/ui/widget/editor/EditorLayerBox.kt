@@ -49,24 +49,25 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.editor.LayerTransform
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.outlined.RotateRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
 
 /**
  * One finger moves the selected layer. Explicit handles resize/rotate; multi-touch is never
@@ -220,8 +221,6 @@ fun BoxWithConstraintsScope.EditorLayerBox(
         val inverseScale = 1f / chromeScale
         // 标记外观不随图层变换:缩放由 inverseScale 抵消、旋转由 counterRotation 抵消,
         // 缩放/旋转选中区域时标记大小与朝向恒定。
-        // 偏移 = 半个热区(把标记中心压在角/边上,中心锚定对任何缩放都不变)
-        // + 外扩距离 × inverseScale(屏幕外扩距离恒定)。
         val counterRotation = -localTransform.rotation
         // 选框动效与图文卡片一致:就地编辑态不隐藏,弱化显示(alphaScale 0.4)
         AnimatedSelectionBorder(
@@ -231,119 +230,27 @@ fun BoxWithConstraintsScope.EditorLayerBox(
             alphaScale = if (gesturesEnabled) 1f else 0.4f
         )
         if (canTransform && showHandles && boxSize != IntSize.Zero) {
+            val density = LocalDensity.current
+            val visualBoxHeightDp = with(density) { (boxSize.height * chromeScale).toDp() }
+            val edgeHandleTouchHeight = (visualBoxHeightDp * 0.5f).coerceIn(14.dp, 48.dp)
             var startTransform by remember { mutableStateOf(localTransform) }
             var centerRoot by remember { mutableStateOf(Offset.Zero) }
             var startDistance by remember { mutableStateOf(1f) }
             var startAngle by remember { mutableStateOf(0f) }
 
-            // 四角等比缩放;左右可改框宽,上下及无框宽配置的边中点等比缩放。
-            // 旋转与删除放在选框外,避免占用角手柄或遮挡正文。
-            listOf(
-                Triple(Alignment.TopStart, -1, -1),
-                Triple(Alignment.TopEnd, 1, -1),
-                Triple(Alignment.BottomStart, -1, 1),
-                Triple(Alignment.BottomEnd, 1, 1),
-            ).forEach { (corner, signX, signY) ->
-                LayerTransformHandle(
-                    description = labels.scale,
-                    alignment = corner,
-                    offsetX = (signX * HANDLE_HALF_DP).dp,
-                    offsetY = (signY * HANDLE_HALF_DP).dp,
-                    inverseScale = inverseScale,
-                    counterRotation = counterRotation,
-                    onStart = { root ->
-                        startTransform = localTransform
-                        centerRoot = elementCoordinates?.localToRoot(
-                            Offset(boxSize.width / 2f, boxSize.height / 2f)
-                        ) ?: root
-                        startDistance = (root - centerRoot).getDistance().coerceAtLeast(1f)
-                        start()
-                    },
-                    onDrag = { root ->
-                        update(
-                            startTransform.copy(
-                                scale = (startTransform.scale *
-                                    (root - centerRoot).getDistance() / startDistance)
-                                    .coerceIn(0.1f, 10f)
-                            )
-                        )
-                    },
-                    onEnd = finish,
-                    onLongPressDrag = moveBy
-                ) {
-                    HandleBlock()
-                }
-            }
-            if (rotationEnabled) {
-                LayerTransformHandle(
-                    description = labels.rotate,
-                    alignment = Alignment.TopCenter,
-                    offsetY = -(HANDLE_HALF_DP.dp + HANDLE_OUTSIDE_DP.dp * inverseScale),
-                    inverseScale = inverseScale,
-                    counterRotation = counterRotation,
-                    onStart = { root ->
-                        startTransform = localTransform
-                        centerRoot = elementCoordinates?.localToRoot(
-                            Offset(boxSize.width / 2f, boxSize.height / 2f)
-                        ) ?: root
-                        startAngle = atan2(root.y - centerRoot.y, root.x - centerRoot.x)
-                        start()
-                    },
-                    onDrag = { root ->
-                        val angle = atan2(root.y - centerRoot.y, root.x - centerRoot.x)
-                        update(
-                            startTransform.copy(
-                                rotation = startTransform.rotation +
-                                    Math.toDegrees((angle - startAngle).toDouble()).toFloat()
-                            )
-                        )
-                    },
-                    onEnd = finish,
-                    onLongPressDrag = moveBy
-                ) {
-                    HandleIcon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight)
-                }
-            }
-            listOf(
-                Triple(Alignment.TopCenter, 0, -1),
-                Triple(Alignment.BottomCenter, 0, 1),
-            ).forEach { (edge, signX, signY) ->
-                LayerTransformHandle(
-                    description = labels.scale,
-                    alignment = edge,
-                    offsetX = (signX * HANDLE_HALF_DP).dp,
-                    offsetY = (signY * HANDLE_HALF_DP).dp,
-                    inverseScale = inverseScale,
-                    counterRotation = counterRotation,
-                    onStart = { root ->
-                        startTransform = localTransform
-                        centerRoot = elementCoordinates?.localToRoot(
-                            Offset(boxSize.width / 2f, boxSize.height / 2f)
-                        ) ?: root
-                        startDistance = (root - centerRoot).getDistance().coerceAtLeast(1f)
-                        start()
-                    },
-                    onDrag = { root ->
-                        update(
-                            startTransform.copy(
-                                scale = (startTransform.scale *
-                                    (root - centerRoot).getDistance() / startDistance)
-                                    .coerceIn(0.1f, 10f)
-                            )
-                        )
-                    },
-                    onEnd = finish,
-                    onLongPressDrag = moveBy
-                ) {
-                    HandleBlock(horizontal = true)
-                }
-            }
-            if (resizeConfig == null) {
-                listOf(Alignment.CenterStart to -1, Alignment.CenterEnd to 1).forEach { (edge, sign) ->
+            // 独立 matchParentSize 覆盖层 + 0x0 锚点，避免 48.dp 触控热区撑高父容器
+            Box(modifier = Modifier.matchParentSize()) {
+                // 四角等比缩放;左右可改框宽,上下及无框宽配置的边中点等比缩放。
+                // 旋转与删除放在选框外,避免占用角手柄或遮挡正文。
+                listOf(
+                    Alignment.TopStart,
+                    Alignment.TopEnd,
+                    Alignment.BottomStart,
+                    Alignment.BottomEnd,
+                ).forEach { corner ->
                     LayerTransformHandle(
                         description = labels.scale,
-                        alignment = edge,
-                        offsetX = (sign * HANDLE_HALF_DP).dp,
+                        alignment = corner,
                         inverseScale = inverseScale,
                         counterRotation = counterRotation,
                         onStart = { root ->
@@ -364,94 +271,195 @@ fun BoxWithConstraintsScope.EditorLayerBox(
                             )
                         },
                         onEnd = finish,
-                    onLongPressDrag = moveBy
+                        onLongPressDrag = moveBy
                     ) {
-                        HandleBlock(horizontal = false)
+                        HandleBlock()
                     }
                 }
-            }
-            resizeConfig?.let { config ->
-                listOf(-1, 1).forEach { edge ->
-                    var startRoot by remember { mutableStateOf(Offset.Zero) }
-                    var axisRoot by remember { mutableStateOf(Offset(1f, 0f)) }
-                    var startSize by remember { mutableStateOf(IntSize.Zero) }
+                if (rotationEnabled) {
                     LayerTransformHandle(
-                        description = labels.resizeWidth,
-                        alignment = if (edge < 0) Alignment.CenterStart else Alignment.CenterEnd,
-                        offsetX = (edge * HANDLE_HALF_DP).dp,
+                        description = labels.rotate,
+                        alignment = Alignment.TopCenter,
+                        offsetY = -(HANDLE_OUTSIDE_DP.dp * inverseScale),
                         inverseScale = inverseScale,
                         counterRotation = counterRotation,
                         onStart = { root ->
-                            startRoot = root
-                            startSize = boxSize
                             startTransform = localTransform
-                            axisRoot = elementCoordinates?.let {
-                                it.localToRoot(Offset(1f, 0f)) - it.localToRoot(Offset.Zero)
-                            } ?: Offset(1f, 0f)
-                            changing = true
-                            config.onGestureStart()
+                            centerRoot = elementCoordinates?.localToRoot(
+                                Offset(boxSize.width / 2f, boxSize.height / 2f)
+                            ) ?: root
+                            startAngle = atan2(root.y - centerRoot.y, root.x - centerRoot.x)
+                            start()
                         },
                         onDrag = { root ->
-                            val drag = root - startRoot
-                            val projected = (drag.x * axisRoot.x + drag.y * axisRoot.y) /
-                                (axisRoot.x * axisRoot.x + axisRoot.y * axisRoot.y).coerceAtLeast(0.001f)
-                            val width = (startSize.width + edge * projected)
-                                .coerceIn(config.minWidthPx, config.maxWidthPx)
-                            val shift = Offset(edge * (width - startSize.width) / 2f, 0f)
-                                .rotateBy(startTransform.rotation) * startTransform.scale
-                            val left = startTransform.centerX * canvasWidth +
-                                shift.x - width / 2f
-                            val top = startTransform.centerY * canvasHeight +
-                                shift.y - startSize.height / 2f
-                            localTransform = startTransform.copy(
-                                centerX = ((left + width / 2f) / canvasWidth).coerceIn(0f, 1f),
-                                centerY = ((top + startSize.height / 2f) / canvasHeight).coerceIn(0f, 1f)
+                            val angle = atan2(root.y - centerRoot.y, root.x - centerRoot.x)
+                            update(
+                                startTransform.copy(
+                                    rotation = startTransform.rotation +
+                                        Math.toDegrees((angle - startAngle).toDouble()).toFloat()
+                                )
                             )
-                            config.onResize(width, startSize.height.toFloat(), left, top)
                         },
                         onEnd = finish,
-                    onLongPressDrag = moveBy
+                        onLongPressDrag = moveBy
                     ) {
-                        HandleBlock(horizontal = false)
+                        HandleIcon(Icons.Outlined.LineRotateRight)
                     }
                 }
-            }
-        }
-        if (canTransform && showHandles && onDelete != null) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = HANDLE_HALF_DP.dp + HANDLE_OUTSIDE_DP.dp * inverseScale)
-                    .graphicsLayer {
-                        scaleX = inverseScale
-                        scaleY = inverseScale
-                        rotationZ = counterRotation
+                listOf(
+                    Alignment.TopCenter,
+                    Alignment.BottomCenter,
+                ).forEach { edge ->
+                    LayerTransformHandle(
+                        description = labels.scale,
+                        alignment = edge,
+                        inverseScale = inverseScale,
+                        counterRotation = counterRotation,
+                        onStart = { root ->
+                            startTransform = localTransform
+                            centerRoot = elementCoordinates?.localToRoot(
+                                Offset(boxSize.width / 2f, boxSize.height / 2f)
+                            ) ?: root
+                            startDistance = (root - centerRoot).getDistance().coerceAtLeast(1f)
+                            start()
+                        },
+                        onDrag = { root ->
+                            update(
+                                startTransform.copy(
+                                    scale = (startTransform.scale *
+                                        (root - centerRoot).getDistance() / startDistance)
+                                        .coerceIn(0.1f, 10f)
+                                )
+                            )
+                        },
+                        onEnd = finish,
+                        onLongPressDrag = moveBy
+                    ) {
+                        HandleBlock(horizontal = true)
                     }
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onDelete)
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(24.dp).clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.errorContainer)
-                        .border(1.dp, Color.White, CircleShape)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = labels.delete,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(18.dp)
-                    )
+                }
+                if (resizeConfig == null) {
+                    listOf(Alignment.CenterStart, Alignment.CenterEnd).forEach { edge ->
+                        LayerTransformHandle(
+                            description = labels.scale,
+                            alignment = edge,
+                            inverseScale = inverseScale,
+                            counterRotation = counterRotation,
+                            touchHeight = edgeHandleTouchHeight,
+                            onStart = { root ->
+                                startTransform = localTransform
+                                centerRoot = elementCoordinates?.localToRoot(
+                                    Offset(boxSize.width / 2f, boxSize.height / 2f)
+                                ) ?: root
+                                startDistance = (root - centerRoot).getDistance().coerceAtLeast(1f)
+                                start()
+                            },
+                            onDrag = { root ->
+                                update(
+                                    startTransform.copy(
+                                        scale = (startTransform.scale *
+                                            (root - centerRoot).getDistance() / startDistance)
+                                            .coerceIn(0.1f, 10f)
+                                    )
+                                )
+                            },
+                            onEnd = finish,
+                            onLongPressDrag = moveBy
+                        ) {
+                            HandleBlock(horizontal = false)
+                        }
+                    }
+                }
+                resizeConfig?.let { config ->
+                    listOf(-1, 1).forEach { edge ->
+                        var startRoot by remember { mutableStateOf(Offset.Zero) }
+                        var axisRoot by remember { mutableStateOf(Offset(1f, 0f)) }
+                        var startSize by remember { mutableStateOf(IntSize.Zero) }
+                        LayerTransformHandle(
+                            description = labels.resizeWidth,
+                            alignment = if (edge < 0) Alignment.CenterStart else Alignment.CenterEnd,
+                            inverseScale = inverseScale,
+                            counterRotation = counterRotation,
+                            touchHeight = edgeHandleTouchHeight,
+                            onStart = { root ->
+                                startRoot = root
+                                startSize = boxSize
+                                startTransform = localTransform
+                                axisRoot = elementCoordinates?.let {
+                                    it.localToRoot(Offset(1f, 0f)) - it.localToRoot(Offset.Zero)
+                                } ?: Offset(1f, 0f)
+                                changing = true
+                                config.onGestureStart()
+                            },
+                            onDrag = { root ->
+                                val drag = root - startRoot
+                                val projected = (drag.x * axisRoot.x + drag.y * axisRoot.y) /
+                                    (axisRoot.x * axisRoot.x + axisRoot.y * axisRoot.y).coerceAtLeast(0.001f)
+                                val width = (startSize.width + edge * projected)
+                                    .coerceIn(config.minWidthPx, config.maxWidthPx)
+                                val shift = Offset(edge * (width - startSize.width) / 2f, 0f)
+                                    .rotateBy(startTransform.rotation) * startTransform.scale
+                                val left = startTransform.centerX * canvasWidth +
+                                    shift.x - width / 2f
+                                val top = startTransform.centerY * canvasHeight +
+                                    shift.y - startSize.height / 2f
+                                localTransform = startTransform.copy(
+                                    centerX = ((left + width / 2f) / canvasWidth).coerceIn(0f, 1f),
+                                    centerY = ((top + startSize.height / 2f) / canvasHeight).coerceIn(0f, 1f)
+                                )
+                                config.onResize(width, startSize.height.toFloat(), left, top)
+                            },
+                            onEnd = finish,
+                            onLongPressDrag = moveBy
+                        ) {
+                            HandleBlock(horizontal = false)
+                        }
+                    }
+                }
+                if (onDelete != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .offset(y = HANDLE_OUTSIDE_DP.dp * inverseScale)
+                            .layout { measurable, _ ->
+                                val placeable = measurable.measure(Constraints())
+                                layout(0, 0) {
+                                    placeable.place(-placeable.width / 2, -placeable.height / 2)
+                                }
+                            }
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .graphicsLayer {
+                                    scaleX = inverseScale
+                                    scaleY = inverseScale
+                                    rotationZ = counterRotation
+                                }
+                                .clip(CircleShape)
+                                .clickable(role = Role.Button, onClick = onDelete)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(24.dp).clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.errorContainer)
+                                    .border(1.dp, Color.White, CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineClose,
+                                    contentDescription = labels.delete,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
-
-/** 手柄热区半宽:标记中心压在角/边上时的对齐补偿量 */
-private const val HANDLE_HALF_DP = 24
 
 /** 旋转、删除与边中点之间保留一个完整热区半径。 */
 private const val HANDLE_OUTSIDE_DP = 24
@@ -465,6 +473,8 @@ private fun BoxScope.LayerTransformHandle(
     counterRotation: Float,
     offsetX: Dp = 0.dp,
     offsetY: Dp = 0.dp,
+    touchWidth: Dp = 48.dp,
+    touchHeight: Dp = 48.dp,
     onStart: (Offset) -> Unit,
     onDrag: (Offset) -> Unit,
     onEnd: () -> Unit,
@@ -477,61 +487,71 @@ private fun BoxScope.LayerTransformHandle(
     val currentOnEnd by rememberUpdatedState(onEnd)
     val currentOnLongPressDrag by rememberUpdatedState(onLongPressDrag)
     Box(
-        contentAlignment = Alignment.Center,
         modifier = Modifier
             .align(alignment)
             .offset(offsetX, offsetY)
-            .graphicsLayer {
-                scaleX = inverseScale
-                scaleY = inverseScale
-                rotationZ = counterRotation
-            }
-            .size(48.dp)
-            .onGloballyPositioned { coordinates = it }
-            .semantics { contentDescription = description }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    if (down.isConsumed) return@awaitEachGesture
-                    val startRoot = coordinates?.localToRoot(down.position) ?: down.position
-                    down.consume()
-                    var dragging = false
-                    var longPressDragging = false
-                    try {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.changes.size > 1 || event.changes.any { it.isConsumed }) break
-                            val change = event.changes.first()
-                            val root = coordinates?.localToRoot(change.position) ?: change.position
-                            if (!dragging &&
-                                (root - startRoot).getDistance() > viewConfiguration.touchSlop
-                            ) {
-                                dragging = true
-                                longPressDragging = currentOnLongPressDrag != null &&
-                                    change.uptimeMillis - down.uptimeMillis >=
-                                    viewConfiguration.longPressTimeoutMillis
-                                currentOnStart(startRoot)
-                            }
-                            if (dragging && change.positionChange() != Offset.Zero) {
-                                if (longPressDragging) {
-                                    currentOnLongPressDrag?.invoke(change.positionChange())
-                                } else {
-                                    currentOnDrag(root)
-                                }
-                                change.consume()
-                            }
-                            if (!change.pressed) {
-                                if (dragging) change.consume()
-                                break
-                            }
-                        }
-                    } finally {
-                        if (dragging) currentOnEnd()
-                    }
+            .layout { measurable, _ ->
+                val placeable = measurable.measure(Constraints())
+                layout(0, 0) {
+                    placeable.place(-placeable.width / 2, -placeable.height / 2)
                 }
-            },
-        content = visual
-    )
+            }
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(width = touchWidth, height = touchHeight)
+                .graphicsLayer {
+                    scaleX = inverseScale
+                    scaleY = inverseScale
+                    rotationZ = counterRotation
+                }
+                .onGloballyPositioned { coordinates = it }
+                .semantics { contentDescription = description }
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (down.isConsumed) return@awaitEachGesture
+                        val startRoot = coordinates?.localToRoot(down.position) ?: down.position
+                        down.consume()
+                        var dragging = false
+                        var longPressDragging = false
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                if (event.changes.size > 1 || event.changes.any { it.isConsumed }) break
+                                val change = event.changes.first()
+                                val root = coordinates?.localToRoot(change.position) ?: change.position
+                                if (!dragging &&
+                                    (root - startRoot).getDistance() > viewConfiguration.touchSlop
+                                ) {
+                                    dragging = true
+                                    longPressDragging = currentOnLongPressDrag != null &&
+                                        change.uptimeMillis - down.uptimeMillis >=
+                                        viewConfiguration.longPressTimeoutMillis
+                                    currentOnStart(startRoot)
+                                }
+                                if (dragging && change.positionChange() != Offset.Zero) {
+                                    if (longPressDragging) {
+                                        currentOnLongPressDrag?.invoke(change.positionChange())
+                                    } else {
+                                        currentOnDrag(root)
+                                    }
+                                    change.consume()
+                                }
+                                if (!change.pressed) {
+                                    if (dragging) change.consume()
+                                    break
+                                }
+                            }
+                        } finally {
+                            if (dragging) currentOnEnd()
+                        }
+                    }
+                },
+            content = visual
+        )
+    }
 }
 
 /** 角用手柄为方块,边中点用方向条,旋转和删除不占用调整区域。 */
