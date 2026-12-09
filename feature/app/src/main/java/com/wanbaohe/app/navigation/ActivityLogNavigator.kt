@@ -74,6 +74,7 @@ object ActivityLogNavigator {
                 initialRecordId = payload?.optString("recordId").orEmpty()
             )
             ActivityCategory.ARCHIVE -> resolveArchive(payload)
+            ActivityCategory.FILE_CONVERT -> resolveFileConvert(entry, payload)
             ActivityCategory.COLOR_PALETTE -> resolveColorPalette(payload)
             ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
             ActivityCategory.ICHING -> resolveIChing(payload)
@@ -246,6 +247,26 @@ object ActivityLogNavigator {
                 runCatching { Screen.ZipBrowser(uri = Uri.parse(archive)) }.getOrNull()
             } ?: Screen.Zip()
         }
+    }
+
+    // ── 文件格式转换 ────────────────────────────────
+    // 写入方：WebViewLocalDocToPdfService.recordExportLog / PdfConversionService.recordFileConvert
+    // payload 统一带 fileUri + fileName；screenRoute 在这两处都是空串，必须走 payload 解析。
+    private fun resolveFileConvert(entry: ActivityLogEntry, payload: JSONObject?): Screen? {
+        payload?.optString("fileUri")?.takeIf { it.isNotBlank() }?.let { raw ->
+            runCatching { Uri.parse(raw) }.getOrNull()?.let { uri ->
+                val fileName = payload.optString("fileName")
+                val isPdf = fileName.endsWith(".pdf", ignoreCase = true) ||
+                    uri.lastPathSegment?.endsWith(".pdf", ignoreCase = true) == true
+                return if (isPdf) {
+                    Screen.PdfTools(Screen.PdfTools.Type.Preview(pdfUri = uri))
+                } else {
+                    Screen.ImagePreview(uris = listOf(uri))
+                }
+            }
+        }
+        // 兜底：老日志没有 fileUri 时仍按 screenRoute 回到转换工具页
+        return resolveByScreenRoute(entry)
     }
 
     // ── 调色板 ──────────────────────────────────────
