@@ -233,23 +233,6 @@
     <string name="agent_tool_base64_decode_failed">Base64 解码失败，当前仅支持可解析为图片的 Base64 内容</string>
     <string name="agent_tool_base64_failed">Base64 工具执行失败: %1$s</string>
 
-    <string name="agent_tool_webp_title">WebP 工具</string>
-    <string name="agent_tool_webp_summary">将 WebP 文件提取为多帧图片，或将多张图片合成为 WebP 动画</string>
-    <string name="agent_tool_webp_param_action">操作类型。extract_frames 从 WebP 提取帧，create_webp 将多张图片合成为 WebP。</string>
-    <string name="agent_tool_webp_param_webp_uri">extract_frames 模式下要读取的 WebP 文件 URI。</string>
-    <string name="agent_tool_webp_param_image_uris">create_webp 模式下要合成的图片 URI 列表。</string>
-    <string name="agent_tool_webp_param_image_format">extract_frames 时输出图片格式，可选 png/jpg/webp，默认 png。</string>
-    <string name="agent_tool_webp_param_quality">输出图片质量，整数 1-100，默认 100。</string>
-    <string name="agent_tool_webp_param_repeat_count">create_webp 时动画循环次数，0 表示无限循环，默认 1。</string>
-    <string name="agent_tool_webp_param_delay">create_webp 时每帧间隔，单位毫秒，默认 1000。</string>
-    <string name="agent_tool_webp_param_width">create_webp 时输出宽度，不填则使用第一张图片的原始宽度。</string>
-    <string name="agent_tool_webp_param_height">create_webp 时输出高度，不填则使用第一张图片的原始高度。</string>
-    <string name="agent_tool_webp_invalid_action">未知操作: %1$s</string>
-    <string name="agent_tool_webp_missing_webp_uri">extract_frames 模式需要 webp_uri 参数</string>
-    <string name="agent_tool_webp_missing_image_uris">create_webp 模式需要 image_uris 参数，且至少包含一张图片</string>
-    <string name="agent_tool_webp_extract_failed">WebP 帧提取失败: %1$s</string>
-    <string name="agent_tool_webp_create_failed">WebP 合成失败: %1$s</string>
-    <string name="agent_tool_webp_failed">WebP 工具执行失败: %1$s</string>
 
     <string name="agent_tool_generate_image_title">生成图片</string>
     <string name="agent_tool_generate_image_summary">根据文字描述生成 AI 图片,并保存到 App 工作目录</string>

@@ -1226,8 +1226,6 @@
     <string name="altitude_detail_time">Heure d\'enregistrement</string>
     <string name="speed_test">Test de vitesse réseau</string>
     <string name="speed_test_description">Mesurez la vitesse de téléchargement et la latence actuelles, conservez l\'historique</string>
-    <string name="dsh_client">Client DSH</string>
-    <string name="dsh_client_description">Connectez-vous à l\'hôte DeepSeek Harness pour dialoguer avec l\'Agent</string>
     <string name="unit_converter">Conversion d\'unités</string>
     <string name="unit_converter_description">Conversion entre 16 catégories d\'unités : longueur, masse, température, surface, volume, etc.</string>
     <string name="dead_pixel_test">Test de pixels morts</string>

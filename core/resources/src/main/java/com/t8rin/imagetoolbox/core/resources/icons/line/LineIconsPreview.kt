@@ -550,7 +550,6 @@ private fun LineIconsPreview() {
         "WaterDrop" to Icons.Outlined.LineWaterDrop,
         "Watermarking" to Icons.Outlined.LineWatermarking,
         "Waves" to Icons.Outlined.LineWaves,
-        "WebpTools" to Icons.Outlined.LineWebpTools,
         "Wechat" to Icons.Outlined.LineWechat,
         "WeightResize" to Icons.Outlined.LineWeightResize,
         "Wifi" to Icons.Outlined.LineWifi,

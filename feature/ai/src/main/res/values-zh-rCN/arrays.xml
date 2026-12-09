@@ -213,22 +213,6 @@
         <item>先预览一下这个文件的 Base64 内容</item>
     </string-array>
 
-    <string-array name="agent_tool_webp_keywords">
-        <item>WebP</item>
-        <item>图片合成</item>
-        <item>动画</item>
-        <item>帧提取</item>
-        <item>webp 转图片</item>
-        <item>图片转 webp</item>
-        <item>动图</item>
-        <item>格式转换</item>
-    </string-array>
-    <string-array name="agent_tool_webp_examples">
-        <item>把这个 WebP 文件拆成单帧图片</item>
-        <item>帮我把这几张图合成一个 WebP 动画</item>
-        <item>提取这个 WebP 的所有帧</item>
-    </string-array>
-
     <string-array name="agent_tool_generate_image_keywords">
         <item>生成图片</item>
         <item>文生图</item>

@@ -33,7 +33,6 @@ Di' cosa vuoi e OneBox lo trasforma in uno strumento o un'app:
 • Ad Watch: guarda un annuncio con premio per guadagnare punti AI — decidi tu, mai obbligatorio
 
 【C'è anche】
-• Client DSH: abbinalo a DeepSeek Harness sul tuo computer tramite un relay cifrato e guidalo dal telefono
 • OneBox si evolve da sola: i tuoi feedback vengono letti da un product manager AI, poi codificati, testati e rilasciati
 
 【Perché OneBox】

@@ -33,7 +33,6 @@ Huwag nang maghanap sa menu. Sabihin ang gusto mo at gagawin ito ng OneBox na gu
 • Ad Watch: manood ng rewarded ad para kumita ng AI points — desisyon mo, hindi pinipilit
 
 【Kasama rin】
-• DSH client: mag-pair sa DeepSeek Harness (DSH) sa computer mo sa encrypted relay, kontrolin ito mula sa phone mo
 • Kusang nag-e-evolve pa ang OneBox: binabasa ng AI product manager ang feedback mo, tapos kinu-code, tine-test at nire-release
 
 【Bakit OneBox】

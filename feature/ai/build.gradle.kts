@@ -61,7 +61,6 @@ dependencies {
     implementation(projects.feature.markdownEdit)
     implementation(projects.feature.webview)
     implementation(projects.feature.base64Tools)
-    implementation(projects.feature.webpTools)
     implementation(projects.feature.checksumTools)
     implementation(projects.feature.scanQrCode)
     implementation(projects.feature.fileBrowser)

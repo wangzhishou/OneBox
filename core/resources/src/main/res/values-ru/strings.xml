@@ -1415,14 +1415,7 @@
     <string name="links_preview_sub">Включить получение предпросмотра ссылок, где доступен текст (QR-коды, OCR и т. д.)</string>
     <string name="ico_size_warning">Максимальный размер сохранения для файла Ico составляет всего 256×256, большие значения будут принудительно уменьшены в создаваемом изображении</string>
     <string name="gif_type_to_webp">GIF в WEBP</string>
-    <string name="webp_type_to_image_sub">Преобразовать файл WEBP в набор изображений</string>
-    <string name="webp_type_to_webp_sub">Преобразовать набор изображений в файл WEBP</string>
-    <string name="webp_type_to_webp">Изображения в WEBP</string>
     <string name="gif_type_to_webp_sub">Преобразовать изображение GIF в анимацию WEBP</string>
-    <string name="webp_tools">Инструменты WEBP</string>
-    <string name="webp_type_to_image">WEBP в изображения</string>
-    <string name="select_webp_image_to_start">Выберите изображение WEBP для начала</string>
-    <string name="webp_tools_sub">Преобразуйте изображения в анимации WEBP или извлеките кадры из заданной анимации WEBP</string>
     <string name="default_draw_color">Цвет рисования по умолчанию</string>
     <string name="default_draw_path_mode">Режим пути рисования по умолчанию</string>
     <string name="add_timestamp">Добавить временную метку</string>

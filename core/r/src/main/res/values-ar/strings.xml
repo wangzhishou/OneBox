@@ -1167,8 +1167,6 @@
     <string name="altitude_detail_time">وقت التسجيل</string>
     <string name="speed_test">اختبار السرعة</string>
     <string name="speed_test_description">اختبر سرعة تنزيل الشبكة وزمن الاستجابة، واحفظ السجل.</string>
-    <string name="dsh_client">عميل DSH</string>
-    <string name="dsh_client_description">اتصل بمضيف DeepSeek Harness لإجراء محادثات الوكيل.</string>
     <string name="unit_converter">محوّل الوحدات</string>
     <string name="unit_converter_description">حوّل بين 16 فئة: الطول والوزن والحرارة والمساحة والحجم وغيرها.</string>
     <string name="dead_pixel_test">اختبار البكسلات الميتة</string>

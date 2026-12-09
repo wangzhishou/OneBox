@@ -935,8 +935,6 @@
     <string name="collages_info">Podržením obrázku jej můžete vyměnit, posunem a zvětšením upravit polohu</string>
     <string name="as_file">Jako soubor</string>
     <string name="save_as_file">Uložit jako soubor</string>
-    <string name="webp_tools_sub">Převézt obrázky na animovaný obrázek WEBP nebo extrahovat snímky z dané animace WEBP</string>
-    <string name="webp_type_to_image">WEBP na obrázky</string>
     <string name="variation">Varianty</string>
     <string name="tones">Tóny</string>
     <string name="tints">Nádech</string>
@@ -1002,11 +1000,6 @@
     <string name="lines_threshold">Práh čar</string>
     <string name="quadratic_threshold">Kvadratický práh</string>
     <string name="path_scale">Měřítko cesty</string>
-    <string name="webp_tools">Nástroje pro WEBP</string>
-    <string name="webp_type_to_webp">Obrázky na WEBP</string>
-    <string name="select_webp_image_to_start">Začněte výběrem WEBP obrázku</string>
-    <string name="webp_type_to_image_sub">Převést soubor WEBP na dávku obrázků</string>
-    <string name="webp_type_to_webp_sub">Převést dávku obrázků na WEBP soubor</string>
     <string name="save_as_qr_code_image">Uložit jako obrázek s QR kódem</string>
     <string name="delete_template">Smazat šablonu</string>
     <string name="filter_preview">Náhled filtru</string>

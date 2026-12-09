@@ -148,10 +148,6 @@ internal fun List<Uri>.screenList(
                     mergedList + Screen.ApngTools(
                         Screen.ApngTools.Type.ApngToImage(uris.firstOrNull())
                     )
-                } else if (uri.type("webp")) {
-                    mergedList + Screen.WebpTools(
-                        Screen.WebpTools.Type.WebpToImage(uris.firstOrNull())
-                    )
                 } else mergedList
             }
         }
@@ -186,11 +182,6 @@ internal fun List<Uri>.screenList(
                 add(
                     Screen.ApngTools(
                         Screen.ApngTools.Type.ImageToApng(uris)
-                    )
-                )
-                add(
-                    Screen.WebpTools(
-                        Screen.WebpTools.Type.ImageToWebp(uris)
                     )
                 )
                 add(Screen.DeleteExif(uris))

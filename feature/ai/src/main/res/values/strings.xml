@@ -233,23 +233,6 @@
     <string name="agent_tool_base64_decode_failed">Base64 decode failed; currently only supports Base64 content that can be parsed as an image</string>
     <string name="agent_tool_base64_failed">Base64 tool execution failed: %1$s</string>
 
-    <string name="agent_tool_webp_title">WebP Tool</string>
-    <string name="agent_tool_webp_summary">Extract WebP files into frame images, or combine multiple images into a WebP animation</string>
-    <string name="agent_tool_webp_param_action">Action type. extract_frames extracts frames from a WebP; create_webp combines images into WebP.</string>
-    <string name="agent_tool_webp_param_webp_uri">WebP file URI to read in extract_frames mode.</string>
-    <string name="agent_tool_webp_param_image_uris">Image URI list to combine in create_webp mode.</string>
-    <string name="agent_tool_webp_param_image_format">Output image format for extract_frames; options png/jpg/webp, default png.</string>
-    <string name="agent_tool_webp_param_quality">Output image quality, integer 1-100, default 100.</string>
-    <string name="agent_tool_webp_param_repeat_count">Animation loop count for create_webp; 0 means infinite, default 1.</string>
-    <string name="agent_tool_webp_param_delay">Per-frame interval for create_webp, in milliseconds, default 1000.</string>
-    <string name="agent_tool_webp_param_width">Output width for create_webp; uses first image\'s original width if omitted.</string>
-    <string name="agent_tool_webp_param_height">Output height for create_webp; uses first image\'s original height if omitted.</string>
-    <string name="agent_tool_webp_invalid_action">Unknown action: %1$s</string>
-    <string name="agent_tool_webp_missing_webp_uri">extract_frames mode requires the webp_uri parameter</string>
-    <string name="agent_tool_webp_missing_image_uris">create_webp mode requires the image_uris parameter, with at least one image</string>
-    <string name="agent_tool_webp_extract_failed">WebP frame extraction failed: %1$s</string>
-    <string name="agent_tool_webp_create_failed">WebP composition failed: %1$s</string>
-    <string name="agent_tool_webp_failed">WebP tool execution failed: %1$s</string>
 
     <string name="agent_tool_generate_image_title">Generate Image</string>
     <string name="agent_tool_generate_image_summary">Generate an AI image from a text prompt and save it to the app workspace</string>

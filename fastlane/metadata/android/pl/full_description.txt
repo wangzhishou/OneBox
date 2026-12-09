@@ -33,7 +33,6 @@ Koniec z przekopywaniem menu. Powiedz, czego chcesz, a OneBox zamieni to w dzia�
 • Ad Watch: obejrzyj reklamę z nagrodą, aby zdobyć punkty AI — to Twój wybór, nigdy przymus
 
 【W środku znajdziesz też】
-• Klient DSH: połącz się z DeepSeek Harness na komputerze przez szyfrowany przekaźnik i steruj nim z telefonu
 • OneBox rozwija się sam: Twoje opinie czyta menedżer produktu AI, a potem koduje, testuje i wdraża zmiany
 
 【Dlaczego OneBox】

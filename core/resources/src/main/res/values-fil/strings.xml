@@ -1415,14 +1415,7 @@
     <string name="links_preview_sub">Paganahin ang pagkuha ng preview ng link kung saan available ang text (QR codes, OCR, atbp.)</string>
     <string name="ico_size_warning">Ang maximum na laki ng pag-save para sa isang Ico file ay 256×256 lamang, ang mas malalaking halaga ay ipipilit sa nabuong imahe</string>
     <string name="gif_type_to_webp">GIF sa WEBP</string>
-    <string name="webp_type_to_image_sub">I-convert ang isang WEBP file sa isang batch ng mga imahe</string>
-    <string name="webp_type_to_webp_sub">I-convert ang isang batch ng mga imahe sa isang WEBP file</string>
-    <string name="webp_type_to_webp">Mga imahe sa WEBP</string>
     <string name="gif_type_to_webp_sub">I-convert ang isang GIF na imahe sa isang WEBP animation</string>
-    <string name="webp_tools">Mga tool sa WEBP</string>
-    <string name="webp_type_to_image">WEBP sa mga imahe</string>
-    <string name="select_webp_image_to_start">Pumili ng isang WEBP na imahe upang magsimula</string>
-    <string name="webp_tools_sub">I-convert ang mga imahe sa mga WEBP animation, o kunin ang mga frame mula sa isang ibinigay na WEBP animation</string>
     <string name="default_draw_color">Default na kulay ng pagguhit</string>
     <string name="default_draw_path_mode">Default na mode ng landas ng pagguhit</string>
     <string name="add_timestamp">Magdagdag ng timestamp</string>

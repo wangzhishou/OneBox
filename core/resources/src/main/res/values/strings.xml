@@ -1463,14 +1463,7 @@
     <string name="links_preview_sub">Enable link preview retrieval where text is available (QR codes, OCR, etc.)</string>
     <string name="ico_size_warning">The maximum save size for an Ico file is only 256×256, larger values will be forced in the generated image</string>
     <string name="gif_type_to_webp">GIF to WEBP</string>
-    <string name="webp_type_to_image_sub">Convert a WEBP file into a batch of images</string>
-    <string name="webp_type_to_webp_sub">Convert a batch of images into a WEBP file</string>
-    <string name="webp_type_to_webp">Images to WEBP</string>
     <string name="gif_type_to_webp_sub">Convert a GIF image into a WEBP animation</string>
-    <string name="webp_tools">WEBP tools</string>
-    <string name="webp_type_to_image">WEBP to images</string>
-    <string name="select_webp_image_to_start">Select a WEBP image to start</string>
-    <string name="webp_tools_sub">Convert images into WEBP animations, or extract frames from a given WEBP animation</string>
     <string name="default_draw_color">Default draw color</string>
     <string name="default_draw_path_mode">Default draw path mode</string>
     <string name="add_timestamp">Add timestamp</string>

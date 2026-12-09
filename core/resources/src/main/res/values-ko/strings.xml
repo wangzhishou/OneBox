@@ -1413,14 +1413,7 @@
     <string name="links_preview_sub">텍스트가 있는 곳에서 링크 미리보기 검색 활성화 (QR 코드, OCR 등)</string>
     <string name="ico_size_warning">Ico 파일의 최대 저장 크기는 256×256뿐이며, 더 큰 값은 생성된 이미지에서 강제로 조정됩니다</string>
     <string name="gif_type_to_webp">GIF를 WEBP로</string>
-    <string name="webp_type_to_image_sub">WEBP 파일을 이미지 배치로 변환</string>
-    <string name="webp_type_to_webp_sub">이미지 배치를 WEBP 파일로 변환</string>
-    <string name="webp_type_to_webp">이미지를 WEBP로</string>
     <string name="gif_type_to_webp_sub">GIF 이미지를 WEBP 애니메이션으로 변환</string>
-    <string name="webp_tools">WEBP 도구</string>
-    <string name="webp_type_to_image">WEBP를 이미지로</string>
-    <string name="select_webp_image_to_start">시작하려면 WEBP 이미지를 선택하세요</string>
-    <string name="webp_tools_sub">이미지를 WEBP 애니메이션으로 변환하거나 주어진 WEBP 애니메이션에서 프레임을 추출합니다</string>
     <string name="default_draw_color">기본 그리기 색상</string>
     <string name="default_draw_path_mode">기본 그리기 경로 모드</string>
     <string name="add_timestamp">타임스탬프 추가</string>

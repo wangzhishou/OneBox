@@ -33,7 +33,6 @@ Fini de fouiller les menus. Dites ce que vous voulez, OneBox en fait un outil ou
 • Ad Watch : regardez une pub récompensée pour gagner des points IA — c'est vous qui décidez, jamais imposé
 
 【Également inclus】
-• Client DSH : associez DeepSeek Harness sur votre ordinateur via un relais chiffré, pilotez-le depuis votre téléphone
 • OneBox évolue même toute seule : vos retours sont lus par un chef de produit IA, puis codés, testés et déployés
 
 【Pourquoi OneBox】

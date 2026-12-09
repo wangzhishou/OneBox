@@ -35,7 +35,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.Close
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.DshWhale
 import com.t8rin.imagetoolbox.core.resources.icons.EditAlt
 import com.t8rin.imagetoolbox.core.resources.icons.Github
 import com.t8rin.imagetoolbox.core.resources.icons.ImageText
@@ -137,7 +136,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnitConverter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWallpapersExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWebpTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeightResize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
@@ -660,7 +658,6 @@ object IconRegistry {
         "ImageStacking" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageStacking },
         "ImageSplitting" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageSplitting },
         "ColorTools" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools },
-        "WebpTools" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWebpTools },
         "NoiseGeneration" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNoiseGeneration },
         "CollageMaker" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCollageMaker },
         "MarkupLayers" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkupLayers },
@@ -676,7 +673,6 @@ object IconRegistry {
         "NewApp" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApp },
         "Calendar" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalendar },
         "Bookkeeping" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBookkeeping },
-        "DshClient" to { com.t8rin.imagetoolbox.core.resources.Icons.Rounded.DshWhale },
         "Feedback" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlog },
         "Marquee" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarquee },
         "Online" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOnline },

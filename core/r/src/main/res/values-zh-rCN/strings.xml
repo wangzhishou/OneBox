@@ -1427,10 +1427,6 @@
     <string name="speed_test">网络测速</string>
     <string name="speed_test_description">检测当前网络下载速度与延迟，保存历史记录</string>
 
-    <!-- DSH 客户端 -->
-    <string name="dsh_client">DSH 客户端</string>
-    <string name="dsh_client_description">连接 DeepSeek Harness 主机，进行 Agent 对话</string>
-
     <!-- Unit Converter -->
     <string name="unit_converter">单位换算</string>
     <string name="unit_converter_description">长度、质量、温度、面积、体积等16大类单位互换</string>

@@ -1438,14 +1438,7 @@
     <string name="links_preview_sub">เปิดใช้งานการดึงตัวอย่างลิงก์ในตำแหน่งที่มีข้อความที่เข้าถึงได้ (QR code, OCR ฯลฯ)</string>
     <string name="ico_size_warning">ขนาดบันทึกสูงสุดของไฟล์ Ico ต้องไม่เกิน 256×256 ค่าที่มากกว่าจะถูกบังคับใช้ในภาพที่สร้างขึ้น</string>
     <string name="gif_type_to_webp">แปลง GIF เป็น WEBP</string>
-    <string name="webp_type_to_image_sub">แปลงไฟล์ WEBP เป็นชุดภาพ</string>
-    <string name="webp_type_to_webp_sub">แปลงชุดภาพเป็นไฟล์ WEBP</string>
-    <string name="webp_type_to_webp">แปลงภาพเป็น WEBP</string>
     <string name="gif_type_to_webp_sub">แปลงภาพ GIF เป็นภาพเคลื่อนไหว WEBP</string>
-    <string name="webp_tools">เครื่องมือ WEBP</string>
-    <string name="webp_type_to_image">แปลง WEBP เป็นหลายรูปภาพ</string>
-    <string name="select_webp_image_to_start">เลือกรูปภาพ WEBP เพื่อเริ่มต้น</string>
-    <string name="webp_tools_sub">แปลงรูปภาพเป็นภาพเคลื่อนไหว WEBP หรือแยกเฟรมจากภาพเคลื่อนไหว WEBP ที่กำหนด</string>
     <string name="default_draw_color">สีวาดเริ่มต้น</string>
     <string name="default_draw_path_mode">โหมดเส้นทางวาดเริ่มต้น</string>
     <string name="add_timestamp">เพิ่มการประทับเวลา</string>

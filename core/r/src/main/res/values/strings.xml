@@ -1316,10 +1316,6 @@
     <string name="speed_test">Speed Test</string>
     <string name="speed_test_description">Test network download speed and latency, save history.</string>
 
-    <!-- DSH Client -->
-    <string name="dsh_client">DSH Client</string>
-    <string name="dsh_client_description">Connect to a DeepSeek Harness host for agent conversations.</string>
-
     <!-- Unit Converter -->
     <string name="unit_converter">Unit Converter</string>
     <string name="unit_converter_description">Convert between 16 categories: length, weight, temperature, area, volume, and more.</string>

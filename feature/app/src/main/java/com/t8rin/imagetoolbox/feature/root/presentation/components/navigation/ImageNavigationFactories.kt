@@ -63,7 +63,6 @@ import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.wanbaohe.svgmaker.presentation.screenLogic.SvgMakerComponent
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
@@ -115,7 +114,6 @@ class ImageNavigationFactories @Inject constructor(
     val svgMakerComponentFactory: SvgMakerComponent.Factory,
     val wallpapersExportComponentFactory: WallpapersExportComponent.Factory,
     val watermarkingComponentFactory: WatermarkingComponent.Factory,
-    val webpToolsComponentFactory: WebpToolsComponent.Factory,
     val weightResizeComponentFactory: WeightResizeComponent.Factory,
     val zipComponentFactory: ZipComponent.Factory,
     val zipBrowserComponentFactory: ZipBrowserComponent.Factory,

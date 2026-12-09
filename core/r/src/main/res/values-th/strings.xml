@@ -1336,8 +1336,6 @@
     <string name="altitude_aqi_value">คุณภาพอากาศ %1$s</string>
     <string name="speed_test">ทดสอบความเร็วเครือข่าย</string>
     <string name="speed_test_description">ตรวจสอบความเร็วในการดาวน์โหลดและความหน่วงของเครือข่ายปัจจุบัน บันทึกประวัติ</string>
-    <string name="dsh_client">ไคลเอนต์ DSH</string>
-    <string name="dsh_client_description">เชื่อมต่อโฮสต์ DeepSeek Harness เพื่อสนทนากับ Agent</string>
     <string name="unit_converter">แปลงหน่วย</string>
     <string name="unit_converter_description">แปลงหน่วย 16 ประเภท เช่น ความยาว มวล อุณหภูมิ พื้นที่ ปริมาตร</string>
     <string name="dead_pixel_test">ตรวจสอบจุดเสียของหน้าจอ</string>

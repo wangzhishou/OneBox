@@ -860,56 +860,6 @@ sealed class Screen(
     }
 
     @Serializable
-    @SerialName("WebpTools")
-    data class WebpTools(
-        val type: Type? = null
-    ) : Screen(
-        id = 31,
-        title = R.string.webp_tools,
-        subtitle = R.string.webp_tools_sub
-    ) {
-        @Serializable
-        sealed class Type(
-            @StringRes val title: Int,
-            @StringRes val subtitle: Int
-        ) {
-
-            val icon: ImageVector
-                get() = when (this) {
-                    is WebpToImage -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImagePreview
-                    is ImageToWebp -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Webp
-                }
-
-            @Serializable
-            @SerialName("WebpToImage")
-            data class WebpToImage(
-                val webpUri: Uri? = null
-            ) : Type(
-                title = R.string.webp_type_to_image,
-                subtitle = R.string.webp_type_to_image_sub
-            )
-
-            @Serializable
-            @SerialName("ImageToWebp")
-            data class ImageToWebp(
-                val imageUris: List<Uri>? = null
-            ) : Type(
-                title = R.string.webp_type_to_webp,
-                subtitle = R.string.webp_type_to_webp_sub
-            )
-
-            companion object {
-                val entries by lazy {
-                    listOf(
-                        ImageToWebp(),
-                        WebpToImage()
-                    )
-                }
-            }
-        }
-    }
-
-    @Serializable
     @SerialName("NoiseGeneration")
     data object NoiseGeneration : Screen(
         id = 32,
@@ -1778,14 +1728,6 @@ sealed class Screen(
         id = 1049,
         title = com.shifenmiao.core.R.string.unit_converter,
         subtitle = com.shifenmiao.core.R.string.unit_converter_description,
-    )
-
-    @Serializable
-    @SerialName("DshClient")
-    data object DshClient : Screen(
-        id = 1096,
-        title = com.shifenmiao.core.R.string.dsh_client,
-        subtitle = com.shifenmiao.core.R.string.dsh_client_description,
     )
 
     @Serializable

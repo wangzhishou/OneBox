@@ -152,7 +152,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnitConverter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWallpapersExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWebpTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeightResize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
@@ -234,7 +233,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen.UserInfo
 import com.wanbaohe.core.ui.utils.navigation.Screen.WallpapersExport
 import com.wanbaohe.core.ui.utils.navigation.Screen.Watermarking
 import com.wanbaohe.core.ui.utils.navigation.Screen.WebView
-import com.wanbaohe.core.ui.utils.navigation.Screen.WebpTools
 import com.wanbaohe.core.ui.utils.navigation.Screen.WeightResize
 import com.wanbaohe.core.ui.utils.navigation.Screen.Zip
 import com.wanbaohe.core.ui.utils.navigation.Screen.ZipBrowser
@@ -313,7 +311,6 @@ internal fun Screen.simpleName(): String = when (this) {
     is ImageStacking -> "Image_Stacking"
     is ImageSplitting -> "Image_Splitting"
     is ColorTools -> "Color_Tools"
-    is WebpTools -> "WEBP_Tools"
     is NoiseGeneration -> "Noise_Generation"
     is CollageMaker -> "Collage_Maker"
     is LibrariesInfo -> "Libraries_Info"
@@ -362,7 +359,6 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.Altitude -> "Altitude"
     is Screen.NoiseMeter -> "NoiseMeter"
     is Screen.SpeedTest -> "SpeedTest"
-    is Screen.DshClient -> "DshClient"
     is Screen.UnitConverter -> "UnitConverter"
     is Screen.Compass -> "Compass"
     is Screen.DeviceStatus -> "DeviceStatus"
@@ -458,7 +454,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is ImageStacking -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageStacking
     is ImageSplitting -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageSplitting
     is ColorTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
-    is WebpTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWebpTools
     is NoiseGeneration -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNoiseGeneration
     is CollageMaker -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCollageMaker
     is MarkupLayers -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkupLayers
@@ -530,7 +525,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Altitude -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAltitude
     is Screen.NoiseMeter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
     is Screen.SpeedTest -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest
-    is Screen.DshClient -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot
     is Screen.UnitConverter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter
     is Screen.LoanCalculator -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator
     is Screen.DiceRoller -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller
@@ -784,7 +778,6 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     AsciiArt(),
                     Calendar(),
                     CalendarShare(),
-                    WebpTools(),
                     Screen.CreateNote(),
                     Screen.CreateHtml(),
                     AudioCoverExtractor()
@@ -861,7 +854,6 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.Altitude,
                     Screen.NoiseMeter,
                     Screen.SpeedTest,
-                    Screen.DshClient,
                     Screen.UnitConverter(),
                     Screen.LoanCalculator,
                     Screen.DiceRoller,

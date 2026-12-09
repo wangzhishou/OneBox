@@ -1336,8 +1336,6 @@
     <string name="altitude_aqi_value">Jakość powietrza %1$s</string>
     <string name="speed_test">Test prędkości sieci</string>
     <string name="speed_test_description">Sprawdź prędkość pobierania i opóźnienie sieci, zapisuj historię</string>
-    <string name="dsh_client">Klient DSH</string>
-    <string name="dsh_client_description">Połącz z hostem DeepSeek Harness, prowadź rozmowę z Agentem</string>
     <string name="unit_converter">Konwersja jednostek</string>
     <string name="unit_converter_description">16 kategorii jednostek: długość, masa, temperatura, powierzchnia, objętość itp.</string>
     <string name="dead_pixel_test">Test martwych pikseli</string>

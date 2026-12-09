@@ -1414,14 +1414,7 @@
     <string name="links_preview_sub">テキストが利用可能な場所（QRコード、OCRなど）でリンクプレビューの取得を有効にする</string>
     <string name="ico_size_warning">Icoファイルの最大保存サイズは256×256のみで、それより大きい値は生成画像で強制されます</string>
     <string name="gif_type_to_webp">GIFからWEBPへ</string>
-    <string name="webp_type_to_image_sub">WEBPファイルを画像のバッチに変換</string>
-    <string name="webp_type_to_webp_sub">画像のバッチをWEBPファイルに変換</string>
-    <string name="webp_type_to_webp">画像からWEBPへ</string>
     <string name="gif_type_to_webp_sub">GIF画像をWEBPアニメーションに変換</string>
-    <string name="webp_tools">WEBPツール</string>
-    <string name="webp_type_to_image">WEBPから画像へ</string>
-    <string name="select_webp_image_to_start">開始するWEBP画像を選択</string>
-    <string name="webp_tools_sub">画像をWEBPアニメーションに変換、または指定されたWEBPアニメーションからフレームを抽出</string>
     <string name="default_draw_color">デフォルトの描画色</string>
     <string name="default_draw_path_mode">デフォルトの描画パスモード</string>
     <string name="add_timestamp">タイムスタンプを追加</string>

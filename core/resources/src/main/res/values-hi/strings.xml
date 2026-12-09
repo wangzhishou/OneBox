@@ -1415,14 +1415,7 @@
     <string name="links_preview_sub">लिंक पूर्वावलोकन प्राप्ति सक्षम करें जहां टेक्स्ट उपलब्ध है (QR कोड, OCR, आदि)</string>
     <string name="ico_size_warning">Ico फ़ाइल के लिए अधिकतम सेव आकार केवल 256×256 है, बड़े मान उत्पन्न छवि में बलपूर्वक लागू होंगे</string>
     <string name="gif_type_to_webp">GIF से WEBP</string>
-    <string name="webp_type_to_image_sub">WEBP फ़ाइल को छवियों के बैच में बदलें</string>
-    <string name="webp_type_to_webp_sub">छवियों के बैच को WEBP फ़ाइल में बदलें</string>
-    <string name="webp_type_to_webp">छवियाँ से WEBP</string>
     <string name="gif_type_to_webp_sub">GIF छवि को WEBP एनीमेशन में बदलें</string>
-    <string name="webp_tools">WEBP उपकरण</string>
-    <string name="webp_type_to_image">WEBP से छवियाँ</string>
-    <string name="select_webp_image_to_start">शुरू करने के लिए एक WEBP छवि चुनें</string>
-    <string name="webp_tools_sub">छवियों को WEBP एनीमेशन में बदलें, या दिए गए WEBP एनीमेशन से फ्रेम निकालें</string>
     <string name="default_draw_color">डिफ़ॉल्ट ड्रॉ रंग</string>
     <string name="default_draw_path_mode">डिफ़ॉल्ट ड्रॉ पथ मोड</string>
     <string name="add_timestamp">टाइमस्टैम्प जोड़ें</string>

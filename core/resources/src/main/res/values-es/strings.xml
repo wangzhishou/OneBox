@@ -1415,14 +1415,7 @@
     <string name="links_preview_sub">Habilitar la recuperación de vista previa de enlaces donde haya texto disponible (códigos QR, OCR, etc.)</string>
     <string name="ico_size_warning">El tamaño máximo de guardado para un archivo Ico es solo 256×256, los valores más grandes se forzarán en la imagen generada</string>
     <string name="gif_type_to_webp">GIF a WEBP</string>
-    <string name="webp_type_to_image_sub">Convertir un archivo WEBP en un lote de imágenes</string>
-    <string name="webp_type_to_webp_sub">Convertir un lote de imágenes en un archivo WEBP</string>
-    <string name="webp_type_to_webp">Imágenes a WEBP</string>
     <string name="gif_type_to_webp_sub">Convertir una imagen GIF en una animación WEBP</string>
-    <string name="webp_tools">Herramientas WEBP</string>
-    <string name="webp_type_to_image">WEBP a imágenes</string>
-    <string name="select_webp_image_to_start">Selecciona una imagen WEBP para comenzar</string>
-    <string name="webp_tools_sub">Convierta imágenes en animaciones WEBP, o extraiga fotogramas de una animación WEBP dada</string>
     <string name="default_draw_color">Color de dibujo predeterminado</string>
     <string name="default_draw_path_mode">Modo de ruta de dibujo predeterminado</string>
     <string name="add_timestamp">Agregar marca de tiempo</string>

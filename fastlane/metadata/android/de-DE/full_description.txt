@@ -33,7 +33,6 @@ Kein Suchen mehr in Menüs. Sag, was du willst, und OneBox macht daraus ein funk
 • Ad Watch: Rewarded Ad ansehen und KI-Punkte verdienen — deine Entscheidung, nie erzwungen
 
 【Außerdem an Bord】
-• DSH-Client: koppeln mit DeepSeek Harness auf deinem Computer über ein verschlüsseltes Relay und vom Handy aus steuern
 • OneBox entwickelt sich sogar selbst weiter: Dein Feedback wird von einer KI als Produktmanagerin gelesen, dann programmiert, getestet und ausgeliefert
 
 【Warum OneBox】

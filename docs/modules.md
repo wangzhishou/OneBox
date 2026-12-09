@@ -47,7 +47,6 @@
 | `limits-resize` | 限制尺寸缩放 | 限制尺寸缩放，在最大宽高限制内缩放，支持跳过/重编码/缩放三种模式 |
 | `gif-tools` | GIF工具 | GIF动图工具，多图合成GIF动画，可配置帧率、重复次数、尺寸，支持逐帧预览 |
 | `apng-tools` | APNG工具 | APNG动图工具，多图合成APNG动画，可配置帧延迟、重复次数 |
-| `webp-tools` | WebP工具 | WebP动图工具，多图合成WebP动画，可配置帧延迟、重复次数 |
 | `svg-maker` | SVG生成器 | SVG矢量图生成，将位图转换为SVG矢量格式 |
 
 ## 四、元数据与编码
@@ -78,7 +77,6 @@
 | `ai-image` | AI绘图 | AI图片生成（AIGC），文字描述生成图片，支持分享/复制/编辑 |
 | `visual-automation` | 视觉自动化 | 视觉自动化，截屏传给AI多模态模型，实现基于截图的UI自动化操作 |
 | `ai-detect` | AI检测 | 检测一段文本或一张图片是否由 AI 生成（朱雀 AIGC 检测，经 Go 网关代理） |
-| `dsh-client` | DSH客户端 | 在手机上指挥电脑里运行的 DeepSeek Harness Agent：扫码配对、端到端加密，支持局域网直连与云端中继 |
 
 ## 七、水印与证件
 

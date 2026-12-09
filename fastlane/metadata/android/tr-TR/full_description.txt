@@ -33,7 +33,6 @@ Menülerde araç aramak yok. Ne istediğinizi söyleyin; OneBox onu çalışan b
 • Reklam İzle: ödüllü reklam izleyip AI puanı kazanın — tercih sizin, asla zorunlu değil
 
 【Bunlar da var】
-• DSH istemcisi: şifreli bir aktarım üzerinden bilgisayarınızdaki DeepSeek Harness (DSH) ile eşleşin, telefonunuzdan yönetin — açık kaynaklı onebox-dsh-bridge eklentisiyle çalışır
 • OneBox kendi kendine de evriliyor: geri bildiriminizi bir AI ürün yöneticisi okur; sonra kodlanır, test edilir ve yayınlanır
 
 【Neden OneBox】

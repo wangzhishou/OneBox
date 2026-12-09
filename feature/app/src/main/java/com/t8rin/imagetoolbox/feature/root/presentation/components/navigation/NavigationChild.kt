@@ -181,8 +181,6 @@ import com.wanbaohe.wallpapersexport.presentation.WallpapersExportContent
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.WatermarkingContent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.WebpToolsContent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.wanbaohe.weightresize.presentation.WeightResizeContent
 import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.ZipBrowserContent
@@ -285,8 +283,6 @@ import com.wanbaohe.profile.screen.VipLevelScreen
 import com.wanbaohe.profile.viewmodel.PayComponent
 import com.wanbaohe.schedule.component.ScheduleComponent
 import com.wanbaohe.schedule.screen.ScheduleScreen
-import com.wanbaohe.dsh.component.DshRootComponent
-import com.wanbaohe.dsh.screen.DshRootScreen
 import com.wanbaohe.speedtest.component.SpeedTestComponent
 import com.wanbaohe.speedtest.screen.SpeedTestScreen
 import com.wanbaohe.setting.router.SettingRouterScreen
@@ -458,11 +454,6 @@ sealed interface NavigationChild {
     class Watermarking(private val component: WatermarkingComponent) : NavigationChild {
         @Composable
         override fun Content() = WatermarkingContent(component)
-    }
-
-    class WebpTools(private val component: WebpToolsComponent) : NavigationChild {
-        @Composable
-        override fun Content() = WebpToolsContent(component)
     }
 
     class WeightResize(private val component: WeightResizeComponent) : NavigationChild {
@@ -1350,15 +1341,6 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             SpeedTestScreen(component = speedTestComponent)
-        }
-    }
-
-    class DshClient(
-        val dshRootComponent: DshRootComponent
-    ) : NavigationChild {
-        @Composable
-        override fun Content() {
-            DshRootScreen(component = dshRootComponent)
         }
     }
 

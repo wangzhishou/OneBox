@@ -1415,14 +1415,7 @@
     <string name="links_preview_sub">Aktifkan pengambilan pratinjau tautan jika teks tersedia (kode QR, OCR, dll.)</string>
     <string name="ico_size_warning">Ukuran simpan maksimum untuk file Ico hanya 256×256, nilai yang lebih besar akan dipaksakan pada gambar yang dihasilkan</string>
     <string name="gif_type_to_webp">GIF ke WEBP</string>
-    <string name="webp_type_to_image_sub">Ubah file WEBP menjadi kumpulan gambar</string>
-    <string name="webp_type_to_webp_sub">Ubah kumpulan gambar menjadi file WEBP</string>
-    <string name="webp_type_to_webp">Gambar ke WEBP</string>
     <string name="gif_type_to_webp_sub">Ubah gambar GIF menjadi animasi WEBP</string>
-    <string name="webp_tools">Alat WEBP</string>
-    <string name="webp_type_to_image">WEBP ke gambar</string>
-    <string name="select_webp_image_to_start">Pilih gambar WEBP untuk memulai</string>
-    <string name="webp_tools_sub">Ubah gambar menjadi animasi WEBP, atau ekstrak bingkai dari animasi WEBP yang diberikan</string>
     <string name="default_draw_color">Warna gambar default</string>
     <string name="default_draw_path_mode">Mode jalur gambar default</string>
     <string name="add_timestamp">Tambahkan stempel waktu</string>

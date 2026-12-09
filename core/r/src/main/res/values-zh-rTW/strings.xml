@@ -1212,8 +1212,6 @@
     <string name="altitude_detail_time">記錄時間</string>
     <string name="speed_test">網路測速</string>
     <string name="speed_test_description">檢測目前網路下載速度與延遲，儲存歷史記錄</string>
-    <string name="dsh_client">DSH 用戶端</string>
-    <string name="dsh_client_description">連接 DeepSeek Harness 主機，進行 Agent 對話</string>
     <string name="unit_converter">單位換算</string>
     <string name="unit_converter_description">長度、質量、溫度、面積、體積等16大類單位互換</string>
     <string name="dead_pixel_test">螢幕壞點檢測</string>
