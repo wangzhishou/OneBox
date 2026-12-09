@@ -2090,12 +2090,6 @@
     <string name="floating_robot_notification_title">Asystent AI OneBox</string>
     <string name="floating_robot_notification_text">Pływający asystent między aplikacjami działa, dotknij, aby otworzyć OneBox</string>
     <string name="floating_robot_notification_close">Zwiń</string>
-    <string name="robot_clip_hint_url">Wykryto link w schowku, kliknij, abym podsumował najważniejsze punkty</string>
-    <string name="robot_clip_hint_foreign">Wykryto fragment w obcym języku, kliknij, abym szybko przetłumaczył</string>
-    <string name="robot_clip_hint_general">Odczytano zawartość schowka, kliknij, aby przekazać ją AI</string>
-    <string name="robot_clip_prompt_url">Pomóż mi podsumować najważniejsze punkty tego linku:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Pomóż mi dokładnie i naturalnie przetłumaczyć poniższą treść:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Pomóż mi przetworzyć poniższą zawartość schowka:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Globalny asystent pływający między aplikacjami</string>
     <string name="ai_assistant_system_robot_desc">Wyświetlaj nad innymi aplikacjami (po włączeniu asystent w aplikacji zostanie automatycznie ukryty).</string>
     <string name="ai_assistant_system_robot_need_permission">Wymagane uprawnienie do okien pływających systemu.</string>
@@ -2191,9 +2185,7 @@
     <string name="clear_space_photo_slim_skipped">Wybrane zdjęcia są już wystarczająco małe, nie trzeba ich ponownie kompresować</string>
     <string name="clear_space_photo_trash_unsupported">Bieżąca wersja systemu nie obsługuje zbiorczego potwierdzenia kosza</string>
     <string name="clear_space_photo_trash_done">Przeniesiono do kosza systemowego</string>
-    <string name="robot_quick_clipboard">Schowek</string>
     <string name="robot_hidden_toast">Asystent został zwinięty, możesz go ponownie włączyć w ustawieniach „Asystent AI”</string>
-    <string name="robot_clip_empty_toast">W schowku nie ma rozpoznawalnego tekstu</string>
     <string name="ai_model_tag_local">Lokalnie</string>
     <string name="unified_crop_rotate_left">Obróć w lewo</string>
     <string name="unified_crop_rotate_right">Obróć w prawo</string>

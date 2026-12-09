@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">Assistente IA OneBox</string>
     <string name="floating_robot_notification_text">Assistente flutuante ativo. Toque para abrir o OneBox.</string>
     <string name="floating_robot_notification_close">Fechar</string>
-    <string name="robot_clip_hint_url">Link na área de transferência, toque para resumir</string>
-    <string name="robot_clip_hint_foreign">Texto estrangeiro detectado, toque para traduzir</string>
-    <string name="robot_clip_hint_general">Área de transferência pronta, toque para perguntar à IA</string>
-    <string name="robot_clip_prompt_url">Resuma os pontos principais deste link:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Traduza o texto a seguir de forma precisa e natural:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Ajude-me a processar este conteúdo da área de transferência:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Assistente Flutuante Entre Apps</string>
     <string name="ai_assistant_system_robot_desc">Exibir sobre outros apps (oculta o assistente interno).</string>
     <string name="ai_assistant_system_robot_need_permission">Permissão de sobreposição necessária.</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">As fotos selecionadas já estão compactas</string>
     <string name="clear_space_photo_trash_unsupported">A lixeira em lote requer Android 11+</string>
     <string name="clear_space_photo_trash_done">Movido para a lixeira</string>
-    <string name="robot_quick_clipboard">Área de transf.</string>
     <string name="robot_hidden_toast">Assistente oculto. Reative nas configurações do Assistente IA.</string>
-    <string name="robot_clip_empty_toast">Nenhum texto legível na área de transferência</string>
     <string name="ai_model_tag_local">Local</string>
     <string name="unified_crop_rotate_left">Girar à esquerda</string>
     <string name="unified_crop_rotate_right">Girar à direita</string>

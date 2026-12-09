@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,46 +82,38 @@ import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.robot.RobotPose
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-/** 统一的 AI 助手长按快捷动作枚举（应用内与跨 App 悬浮窗完全一致） */
-enum class AssistantQuickActionType {
-    NOTE,
-    TODO,
-    SCAN,
-    TRANSLATE,
-    DAILY_WHISPER,
-    CLIPBOARD,
-    SWITCH_SKIN,
-    HIDE,
+/** 统一的 AI 助手「放风筝」快捷动作（复用 [QuickLaunchAction] + 助手自身控制项，应用内与跨 App 悬浮窗一致） */
+sealed interface AssistantKiteAction {
+    data class Launch(val action: QuickLaunchAction) : AssistantKiteAction
+    data object SwitchSkin : AssistantKiteAction
+    data object Hide : AssistantKiteAction
 }
 
 @Immutable
 private data class KiteQuickActionItem(
-    val type: AssistantQuickActionType,
+    val action: AssistantKiteAction,
     val icon: ImageVector,
     val label: String,
+    val paletteIndex: Int? = null,
     val isDestructive: Boolean = false,
 )
 
@@ -198,7 +191,7 @@ fun AnchoredKiteQuickMenuOverlay(
     safeBottomPx: Float,
     anchorTopLeft: IntOffset,
     anchorSize: IntSize,
-    onAction: (AssistantQuickActionType) -> Unit,
+    onAction: (AssistantKiteAction) -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (containerSize.width <= 0 || containerSize.height <= 0 || anchorSize.width <= 0) return
@@ -235,7 +228,7 @@ fun AssistantKiteQuickMenuStage(
     anchorTopLeft: IntOffset,
     anchorSize: IntSize,
     targetScrimAlpha: Float,
-    onAction: (AssistantQuickActionType) -> Unit,
+    onAction: (AssistantKiteAction) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     onCollapseFinished: (() -> Unit)? = null,
@@ -319,7 +312,7 @@ fun AssistantKiteQuickMenuStage(
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "assistant_kite_breeze")
-    val breezePhase by infiniteTransition.animateFloat(
+    val breezePhaseState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
@@ -329,22 +322,65 @@ fun AssistantKiteQuickMenuStage(
         label = "kite_breeze_phase",
     )
 
-    val measuredSizes = remember { mutableStateMapOf<AssistantQuickActionType, IntSize>() }
-    val defaultBtnW = with(density) { 108.dp.toPx() }
-    val defaultBtnH = with(density) { 42.dp.toPx() }
-    val edgePadPx = with(density) { 14.dp.toPx() }
-    val sagLimitPx = with(density) { 26.dp.toPx() }
-    val swayPx = with(density) { 4.5.dp.toPx() }
-    val lineStrokePx = with(density) { 1.45.dp.toPx() }
-    val knotRadiusPx = with(density) { 2.8.dp.toPx() }
-    val spoolRadiusPx = with(density) { 4.2.dp.toPx() }
+    val measuredSizes = remember { mutableStateMapOf<AssistantKiteAction, IntSize>() }
+    val defaultBtnW = with(density) { 104.dp.toPx() }
+    val defaultBtnH = with(density) { 36.dp.toPx() }
+    val edgePadPx = with(density) { 10.dp.toPx() }
+    val topPadPx = with(density) { 10.dp.toPx() }
+    val bottomPadPx = with(density) { 16.dp.toPx() }
+    val sagLimitPx = with(density) { 22.dp.toPx() }
+    val swayPx = with(density) { 3.6.dp.toPx() }
+    val lineStrokePx = with(density) { 1.05.dp.toPx() }
+    val knotRadiusPx = with(density) { 2.2.dp.toPx() }
+    val spoolRadiusPx = with(density) { 3.8.dp.toPx() }
 
     val scrimColor = MaterialTheme.colorScheme.scrim
     val primaryLineTint = lerp(MaterialTheme.colorScheme.primaryContainer, Color.White, 0.38f)
     val endLineTint = lerp(MaterialTheme.colorScheme.secondaryContainer, Color.White, 0.45f)
     val stringPath = remember { Path() }
+    val lineStroke = remember(lineStrokePx) { Stroke(width = lineStrokePx, cap = StrokeCap.Round) }
+    // 所有风筝线从手心放射，用单实例径向渐变 Brush 替代每帧 22 次 linearGradient + listOf 分配
+    val lineBrush = remember(primaryLineTint, endLineTint, handAnchor, containerSize) {
+        val radius = max(containerSize.width, containerSize.height).toFloat().coerceAtLeast(1f)
+        Brush.radialGradient(
+            colors = listOf(
+                primaryLineTint.copy(alpha = 0.42f),
+                endLineTint.copy(alpha = 0.42f * 0.65f),
+            ),
+            center = handAnchor,
+            radius = radius,
+        )
+    }
 
     val totalCount = actions.size.coerceAtLeast(1)
+
+    // 画线与胶囊定位共用同一套安全区夹紧中心，确保任何动画/微风相位下均不出屏且线端严丝合缝
+    fun resolveKiteCenter(
+        spec: KiteNodeSpec,
+        itemProgress: Float,
+        breezePhase: Float,
+        btnW: Float,
+        btnH: Float,
+        containerW: Float,
+        containerH: Float,
+    ): Offset {
+        val floatDx = sin(breezePhase + spec.phaseX) * spec.ampXPx * itemProgress
+        val floatDy = cos(breezePhase * spec.harmonicY + spec.phaseY) * spec.ampYPx * itemProgress
+
+        val minCenterX = edgePadPx + btnW * 0.5f
+        val maxCenterX = (containerW - edgePadPx - btnW * 0.5f).coerceAtLeast(minCenterX)
+        val minCenterY = safeTopPx + topPadPx + btnH * 0.5f
+        val maxCenterY = (containerH - safeBottomPx - bottomPadPx - btnH * 0.5f).coerceAtLeast(minCenterY)
+
+        val clampedTargetX = spec.targetCenter.x.coerceIn(minCenterX, maxCenterX)
+        val clampedTargetY = spec.targetCenter.y.coerceIn(minCenterY, maxCenterY)
+        val rawX = handAnchor.x + (clampedTargetX - handAnchor.x) * itemProgress + floatDx
+        val rawY = handAnchor.y + (clampedTargetY - handAnchor.y) * itemProgress + floatDy
+        return Offset(
+            x = rawX.coerceIn(minCenterX, maxCenterX),
+            y = rawY.coerceIn(minCenterY, maxCenterY),
+        )
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         // 1. 全屏遮罩层（对齐 AlertDialog 压暗比例，点击空白收起）
@@ -365,30 +401,28 @@ fun AssistantKiteQuickMenuStage(
                 ),
         )
 
-        // 2. 单层轻量风筝线画布（二次贝塞尔柔韧垂弧 + 微风摆动，每帧复用同一 Path 零分配）
+        // 2. 单层轻量风筝线画布（复用 Path / Brush / Stroke，绘制期零临时对象分配）
         Canvas(modifier = Modifier.fillMaxSize()) {
             val activeAlpha = expandProgress.coerceIn(0f, 1f)
             if (activeAlpha <= 0.02f) return@Canvas
+            val breezePhase = breezePhaseState.value
 
             actions.forEachIndexed { index, action ->
                 val spec = kiteSpecs.getOrNull(index) ?: return@forEachIndexed
                 val itemProgress = staggeredItemProgress(expandProgress, index, totalCount)
                 if (itemProgress <= 0.02f) return@forEachIndexed
 
-                val floatDx = sin(breezePhase + spec.phaseX) * spec.ampXPx * itemProgress
-                val floatDy = cos(breezePhase * spec.harmonicY + spec.phaseY) * spec.ampYPx * itemProgress
-
-                val sizePx = measuredSizes[action.type]
+                val sizePx = measuredSizes[action.action]
                 val btnW = (sizePx?.width?.toFloat() ?: defaultBtnW).coerceAtLeast(1f)
                 val btnH = (sizePx?.height?.toFloat() ?: defaultBtnH).coerceAtLeast(1f)
-
-                val clampedTargetX = spec.targetCenter.x.coerceIn(
-                    edgePadPx + btnW * 0.5f,
-                    (size.width - edgePadPx - btnW * 0.5f).coerceAtLeast(edgePadPx + btnW * 0.5f),
-                )
-                val currentCenter = Offset(
-                    x = handAnchor.x + (clampedTargetX - handAnchor.x) * itemProgress + floatDx,
-                    y = handAnchor.y + (spec.targetCenter.y - handAnchor.y) * itemProgress + floatDy,
+                val currentCenter = resolveKiteCenter(
+                    spec = spec,
+                    itemProgress = itemProgress,
+                    breezePhase = breezePhase,
+                    btnW = btnW,
+                    btnH = btnH,
+                    containerW = size.width,
+                    containerH = size.height,
                 )
 
                 val attachPoint = computeCapsuleEdgeAnchor(
@@ -415,72 +449,65 @@ fun AssistantKiteQuickMenuStage(
                         attachPoint.y,
                     )
 
-                    val lineAlpha = (0.58f * itemProgress).coerceIn(0f, 1f)
+                    val clampedProgress = itemProgress.coerceIn(0f, 1f)
                     drawPath(
                         path = stringPath,
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                primaryLineTint.copy(alpha = lineAlpha),
-                                endLineTint.copy(alpha = lineAlpha * 0.78f),
-                            ),
-                            start = handAnchor,
-                            end = attachPoint,
-                        ),
-                        style = Stroke(width = lineStrokePx, cap = StrokeCap.Round),
+                        brush = lineBrush,
+                        alpha = clampedProgress,
+                        style = lineStroke,
                     )
 
                     // 按钮端系绳小结
                     drawCircle(
-                        color = endLineTint.copy(alpha = (0.78f * itemProgress).coerceIn(0f, 1f)),
+                        color = endLineTint,
                         radius = knotRadiusPx,
                         center = attachPoint,
+                        alpha = 0.64f * clampedProgress,
                     )
                 }
             }
 
             // 助手手心收线小光环
             drawCircle(
-                color = primaryLineTint.copy(alpha = (0.72f * activeAlpha).coerceIn(0f, 1f)),
+                color = primaryLineTint,
                 radius = spoolRadiusPx * activeAlpha,
                 center = handAnchor,
+                alpha = 0.72f * activeAlpha,
             )
         }
 
-        // 3. 散落在空白处的 Glass 风筝胶囊按钮
+        // 3. 散落在空白处的 Glass 风筝胶囊按钮（在 placement / draw 阶段读 breezePhaseState，展开后飘动期零重组）
         actions.forEachIndexed { index, item ->
             val spec = kiteSpecs.getOrNull(index) ?: return@forEachIndexed
             val itemProgress = staggeredItemProgress(expandProgress, index, totalCount)
             if (itemProgress > 0.01f) {
-                val floatDx = sin(breezePhase + spec.phaseX) * spec.ampXPx * itemProgress
-                val floatDy = cos(breezePhase * spec.harmonicY + spec.phaseY) * spec.ampYPx * itemProgress
-                val floatTilt = sin(breezePhase + spec.phaseTilt) * 1.8f * itemProgress
-
-                val sizePx = measuredSizes[item.type]
-                val btnW = sizePx?.width?.toFloat() ?: defaultBtnW
-                val btnH = sizePx?.height?.toFloat() ?: defaultBtnH
-
-                val clampedTargetX = spec.targetCenter.x.coerceIn(
-                    edgePadPx + btnW * 0.5f,
-                    (containerSize.width - edgePadPx - btnW * 0.5f).coerceAtLeast(edgePadPx + btnW * 0.5f),
-                )
-                val centerX = handAnchor.x + (clampedTargetX - handAnchor.x) * itemProgress + floatDx
-                val centerY = handAnchor.y + (spec.targetCenter.y - handAnchor.y) * itemProgress + floatDy
-
                 KiteActionCapsule(
                     item = item,
                     progress = itemProgress,
-                    tiltDeg = floatTilt,
-                    onClick = { if (expanded) onAction(item.type) },
+                    tiltDegProvider = { sin(breezePhaseState.value + spec.phaseTilt) * 1.8f * itemProgress },
+                    onClick = { if (expanded) onAction(item.action) },
                     modifier = Modifier
                         .offset {
+                            val sizePx = measuredSizes[item.action]
+                            val btnW = sizePx?.width?.toFloat() ?: defaultBtnW
+                            val btnH = sizePx?.height?.toFloat() ?: defaultBtnH
+                            val currentCenter = resolveKiteCenter(
+                                spec = spec,
+                                itemProgress = itemProgress,
+                                breezePhase = breezePhaseState.value,
+                                btnW = btnW,
+                                btnH = btnH,
+                                containerW = containerSize.width.toFloat(),
+                                containerH = containerSize.height.toFloat(),
+                            )
                             IntOffset(
-                                x = (centerX - btnW * 0.5f).roundToInt(),
-                                y = (centerY - btnH * 0.5f).roundToInt(),
+                                x = (currentCenter.x - btnW * 0.5f).roundToInt(),
+                                y = (currentCenter.y - btnH * 0.5f).roundToInt(),
                             )
                         }
                         .onSizeChanged { measured ->
-                            if (measuredSizes[item.type] != measured) {
-                                measuredSizes[item.type] = measured
+                            if (measuredSizes[item.action] != measured) {
+                                measuredSizes[item.action] = measured
                             }
                         },
                 )
@@ -496,10 +523,11 @@ fun AssistantKiteQuickMenuStage(
 private fun KiteActionCapsule(
     item: KiteQuickActionItem,
     progress: Float,
-    tiltDeg: Float,
+    tiltDegProvider: () -> Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tonalPalette = item.paletteIndex?.let { TonalCardPaletteDefaults.forIndex(it) }
     val containerColor: Color = if (item.isDestructive) {
         MaterialTheme.colorScheme.errorContainer
     } else {
@@ -510,19 +538,19 @@ private fun KiteActionCapsule(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val badgeColor: Color = if (item.isDestructive) {
-        MaterialTheme.colorScheme.error
-    } else {
-        MaterialTheme.colorScheme.primaryContainer
+    val badgeColor: Color = when {
+        item.isDestructive -> MaterialTheme.colorScheme.error
+        tonalPalette != null -> tonalPalette.containerColor
+        else -> MaterialTheme.colorScheme.primaryContainer
     }
-    val badgeContentColor: Color = if (item.isDestructive) {
-        MaterialTheme.colorScheme.onError
-    } else {
-        MaterialTheme.colorScheme.onPrimaryContainer
+    val badgeContentColor: Color = when {
+        item.isDestructive -> MaterialTheme.colorScheme.onError
+        tonalPalette != null -> tonalPalette.iconContentColor
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
     val clampedAlpha = progress.coerceIn(0f, 1f)
-    val scale = 0.52f + 0.48f * progress
+    val scale = 0.56f + 0.44f * progress
 
     Row(
         modifier = modifier
@@ -530,9 +558,9 @@ private fun KiteActionCapsule(
                 scaleX = scale
                 scaleY = scale
                 alpha = clampedAlpha
-                rotationZ = tiltDeg
+                rotationZ = tiltDegProvider()
             }
-            .height(42.dp)
+            .height(36.dp)
             .glassBackground(
                 style = GlassStyle.Thick,
                 color = containerColor,
@@ -540,12 +568,12 @@ private fun KiteActionCapsule(
             )
             .clip(CircleShape)
             .clickable(onClick = onClick)
-            .padding(start = 7.dp, end = 13.dp),
+            .padding(start = 5.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(28.dp)
+                .size(24.dp)
                 .glassBackground(
                     style = GlassStyle.Medium,
                     color = badgeColor,
@@ -556,88 +584,65 @@ private fun KiteActionCapsule(
             Icon(
                 imageVector = item.icon,
                 contentDescription = item.label,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(14.5.dp),
                 tint = badgeContentColor,
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = item.label,
-            fontSize = 13.sp,
-            lineHeight = 16.sp,
+            fontSize = 12.sp,
+            lineHeight = 14.sp,
             fontWeight = FontWeight.Medium,
             color = contentColor,
             maxLines = 1,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 9.5.sp,
+                maxFontSize = 12.sp,
+                stepSize = 0.5.sp,
+            ),
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 112.dp),
+            modifier = Modifier.widthIn(max = 78.dp),
         )
     }
 }
 
 @Composable
 private fun rememberKiteQuickActions(): List<KiteQuickActionItem> {
-    val noteLabel = stringResource(CoreR.string.nav_notebook)
-    val todoLabel = stringResource(CoreR.string.nav_todo_list)
-    val scanLabel = stringResource(CoreR.string.nav_new_qr_code)
-    val translateLabel = stringResource(CoreR.string.translator)
-    val whisperLabel = stringResource(CoreR.string.robot_quick_daily_whisper)
-    val clipboardLabel = stringResource(CoreR.string.robot_quick_clipboard)
+    val allEntries = QuickLaunchAction.allEntries
+    val launchLabels = allEntries.map { stringResource(it.labelRes) }
     val switchSkinLabel = stringResource(CoreR.string.robot_quick_switch_skin)
     val hideLabel = stringResource(CoreR.string.robot_quick_hide)
 
-    return remember(
-        noteLabel,
-        todoLabel,
-        scanLabel,
-        translateLabel,
-        whisperLabel,
-        clipboardLabel,
-        switchSkinLabel,
-        hideLabel,
-    ) {
-        listOf(
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.NOTE,
-                icon = Icons.Outlined.LineNote,
-                label = noteLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.TODO,
-                icon = Icons.Outlined.LineSchedule,
-                label = todoLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.SCAN,
-                icon = Icons.Outlined.LineScanQrCode,
-                label = scanLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.TRANSLATE,
-                icon = Icons.Rounded.Language,
-                label = translateLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.DAILY_WHISPER,
-                icon = Icons.Outlined.LineMagic,
-                label = whisperLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.CLIPBOARD,
-                icon = Icons.Outlined.LinePrompt,
-                label = clipboardLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.SWITCH_SKIN,
-                icon = Icons.Outlined.LineTheme,
-                label = switchSkinLabel,
-            ),
-            KiteQuickActionItem(
-                type = AssistantQuickActionType.HIDE,
-                icon = Icons.Outlined.LineClose,
-                label = hideLabel,
-                isDestructive = true,
-            ),
-        )
+    return remember(launchLabels, switchSkinLabel, hideLabel) {
+        buildList(allEntries.size + 2) {
+            // 收起与换肤贴近助手手边，方便单手控制；其后按统一注册表全量 20 项由近及远铺满空白区
+            add(
+                KiteQuickActionItem(
+                    action = AssistantKiteAction.Hide,
+                    icon = Icons.Outlined.LineClose,
+                    label = hideLabel,
+                    isDestructive = true,
+                ),
+            )
+            add(
+                KiteQuickActionItem(
+                    action = AssistantKiteAction.SwitchSkin,
+                    icon = Icons.Outlined.LineTheme,
+                    label = switchSkinLabel,
+                ),
+            )
+            allEntries.forEachIndexed { index, action ->
+                add(
+                    KiteQuickActionItem(
+                        action = AssistantKiteAction.Launch(action),
+                        icon = action.icon,
+                        label = launchLabels[index],
+                        paletteIndex = index,
+                    ),
+                )
+            }
+        }
     }
 }
 
@@ -646,11 +651,14 @@ private fun staggeredItemProgress(
     index: Int,
     totalCount: Int,
 ): Float {
-    if (totalCount <= 1) return masterProgress
-    val maxDelay = 0.21f
+    if (totalCount <= 1) return masterProgress.coerceIn(0f, 1.04f)
+    val maxDelay = 0.28f
     val delay = (index.toFloat() / (totalCount - 1).toFloat()) * maxDelay
     val span = 1f - maxDelay
-    return ((masterProgress - delay) / span).coerceAtLeast(0f)
+    // 严格封顶：禁止因交错除数 span < 1 把靠前节点的位移与缩放放大到 > 1（避免向外炸出屏幕）
+    val base = ((masterProgress.coerceAtMost(1f) - delay) / span).coerceIn(0f, 1f)
+    val springOvershoot = (masterProgress - 1f).coerceIn(0f, 0.04f)
+    return base + springOvershoot * base
 }
 
 /** 计算胶囊轮廓朝向手心锚点的精确切入点，让风筝线自然系在按钮边缘而非穿过文字 */
@@ -679,9 +687,10 @@ private fun computeCapsuleEdgeAnchor(
 }
 
 /**
- * 在屏幕空白区域生成带随机感且保证不重叠的 8 个风筝锚点：
- * 1. 自动朝远离助手的空白象限扇形展开（错落远近两层 + 随机扰动）；
- * 2. 经胶囊椭球斥力、助手避让框、风筝线防穿切与屏幕安全边距 28 轮松弛收敛。
+ * 在全屏空白安全区生成带自然错落感且保证互不重叠的满屏风筝群锚点（支持全量 22 项）：
+ * 1. 按屏幕宽自适应列数（竖屏 3 列、平板/横屏 4~5 列）构建交错蜂窝槽位，自动剔除助手本体保护区；
+ * 2. 槽位按到助手手心距离由近到远排序分配（收起/换肤与高频入口优先贴近手边，低频项自然向外舒展）；
+ * 3. 叠加微幅随机扰动并经 18 轮椭球斥力松弛 + 助手避让 + 安全区夹紧，保证每次放飞灵动且零重叠。
  */
 private fun computeBlankSpaceKiteSpecs(
     count: Int,
@@ -697,86 +706,103 @@ private fun computeBlankSpaceKiteSpecs(
     if (count <= 0) return emptyList()
     val rng = Random(seed * 9973 + 37)
 
-    val halfBtnW = with(density) { 64.dp.toPx() }
-    val halfBtnH = with(density) { 26.dp.toPx() }
-    val edgePad = with(density) { 16.dp.toPx() }
+    val halfBtnW = with(density) { 54.dp.toPx() }
+    val halfBtnH = with(density) { 19.dp.toPx() }
+    val edgePad = with(density) { 10.dp.toPx() }
 
     val minX = edgePad + halfBtnW
     val maxX = (containerSize.width - edgePad - halfBtnW).coerceAtLeast(minX)
-    val minY = safeTopPx + with(density) { 14.dp.toPx() } + halfBtnH
-    val maxY = (containerSize.height - safeBottomPx - with(density) { 22.dp.toPx() } - halfBtnH).coerceAtLeast(minY)
+    val minY = safeTopPx + with(density) { 10.dp.toPx() } + halfBtnH
+    val maxY = (containerSize.height - safeBottomPx - with(density) { 14.dp.toPx() } - halfBtnH).coerceAtLeast(minY)
+
+    val usableW = (maxX - minX).coerceAtLeast(1f)
+    val usableH = (maxY - minY).coerceAtLeast(1f)
+    val containerWidthDp = containerSize.width / density.density
 
     val robotCenterX = anchorTopLeft.x + anchorSize.width * 0.5f
     val robotCenterY = anchorTopLeft.y + anchorSize.height * 0.5f
+    val robotExclX = anchorSize.width * 0.48f + halfBtnW + with(density) { 8.dp.toPx() }
+    val robotExclY = anchorSize.height * 0.46f + halfBtnH + with(density) { 8.dp.toPx() }
 
-    val safeCenterX = (minX + maxX) * 0.5f
-    val safeCenterY = (minY + maxY) * 0.5f
-
-    // 将风筝群中心拉向屏幕空白处，但限制最大牵绳跨度，避免在大屏/长屏上飘得过远难单手触达
-    val maxShiftX = with(density) { 250.dp.toPx() }
-    val maxShiftY = with(density) { 245.dp.toPx() }
-    val biasDx = (safeCenterX - robotCenterX).coerceIn(-maxShiftX, maxShiftX)
-    val biasDy = (safeCenterY - robotCenterY).coerceIn(-maxShiftY, maxShiftY)
-
-    val zoneCenterX = (robotCenterX + biasDx * 0.78f).coerceIn(minX, maxX)
-    val zoneCenterY = (robotCenterY + biasDy * 0.82f).coerceIn(minY, maxY)
-
-    val zoneHalfW = min((maxX - minX) * 0.5f, with(density) { 200.dp.toPx() }).coerceAtLeast(1f)
-    val zoneHalfH = min((maxY - minY) * 0.5f, with(density) { 230.dp.toPx() }).coerceAtLeast(1f)
-
-    val boxLeft = (zoneCenterX - zoneHalfW).coerceAtLeast(minX)
-    val boxRight = (zoneCenterX + zoneHalfW).coerceAtMost(maxX).coerceAtLeast(boxLeft)
-    val boxTop = (zoneCenterY - zoneHalfH).coerceAtLeast(minY)
-    val boxBottom = (zoneCenterY + zoneHalfH).coerceAtMost(maxY).coerceAtLeast(boxTop)
-
-    // 朝向空白区的主风向角，生成错落扇形初始分布
-    val mainDirX = if (abs(zoneCenterX - handAnchor.x) < 8f && abs(zoneCenterY - handAnchor.y) < 8f) {
-        0f
-    } else {
-        zoneCenterX - handAnchor.x
-    }
-    val mainDirY = if (abs(zoneCenterX - handAnchor.x) < 8f && abs(zoneCenterY - handAnchor.y) < 8f) {
-        1f
-    } else {
-        zoneCenterY - handAnchor.y
-    }
-    val baseAngle = atan2(mainDirY, mainDirX)
-    val nearCentered = hypot(zoneCenterX - robotCenterX, zoneCenterY - robotCenterY) < with(density) { 72.dp.toPx() }
-    val fanSpread = if (nearCentered) (PI * 1.65).toFloat() else (PI * 0.88).toFloat()
-
-    val innerRadius = with(density) { 126.dp.toPx() }
-    val outerRadius = with(density) { 252.dp.toPx() }
-    val radialJitter = with(density) { 36.dp.toPx() }
-
-    val xs = FloatArray(count)
-    val ys = FloatArray(count)
-    val tierParity = rng.nextInt(2)
-
-    for (i in 0 until count) {
-        val fraction = if (count == 1) 0.5f else i.toFloat() / (count - 1).toFloat()
-        val jitterAngle = (rng.nextFloat() - 0.5f) * (fanSpread / count.coerceAtLeast(2)) * 0.72f
-        val angle = baseAngle - fanSpread * 0.5f + fanSpread * fraction + jitterAngle
-        val baseR = if ((i + tierParity) % 2 == 0) innerRadius else outerRadius
-        val r = (baseR + (rng.nextFloat() - 0.45f) * radialJitter * 2f).coerceAtLeast(innerRadius * 0.82f)
-
-        xs[i] = (handAnchor.x + cos(angle) * r).coerceIn(boxLeft, boxRight)
-        ys[i] = (handAnchor.y + sin(angle) * r).coerceIn(boxTop, boxBottom)
+    fun isInsideRobotExclusion(x: Float, y: Float): Boolean {
+        val nx = (x - robotCenterX) / robotExclX
+        val ny = (y - robotCenterY) / robotExclY
+        return nx * nx + ny * ny < 0.92f
     }
 
-    // 根据可用面积自适应斥力半径，小屏分屏下平滑收紧而不堆叠
-    val boxArea = ((boxRight - boxLeft + halfBtnW * 2f) * (boxBottom - boxTop + halfBtnH * 2f)).coerceAtLeast(1f)
-    val idealItemArea = (halfBtnW * 2.25f) * (halfBtnH * 2.55f) * count
-    val tightness = sqrt((boxArea / idealItemArea).coerceIn(0.56f, 1f))
+    val cols = when {
+        containerWidthDp >= 720f -> 5
+        containerWidthDp >= 520f -> 4
+        else -> 3
+    }
+    val baseRows = ceil(count.toFloat() / cols.toFloat()).toInt() + 1
+    val parityShiftSign = if (seed % 2 == 0) 1f else -1f
 
-    val sepX = with(density) { 136.dp.toPx() } * tightness
-    val sepY = with(density) { 62.dp.toPx() } * tightness
-    val robotExclX = anchorSize.width * 0.54f + halfBtnW + with(density) { 10.dp.toPx() }
-    val robotExclY = anchorSize.height * 0.50f + halfBtnH + with(density) { 10.dp.toPx() }
-    val lineClearX = halfBtnW + with(density) { 10.dp.toPx() }
-    val lineClearY = halfBtnH + with(density) { 10.dp.toPx() }
+    // 生成覆盖全屏的交错槽位；若因避开助手导致有效槽位不足，则自动加密行数
+    var chosenSlots: List<Offset> = emptyList()
+    var finalRows = baseRows
+    for (rows in baseRows..(baseRows + 5)) {
+        finalRows = rows
+        val stepX = if (cols > 1) usableW / (cols - 1) else 0f
+        val stepY = if (rows > 1) usableH / (rows - 1) else 0f
+        val staggerX = min(stepX * 0.14f, with(density) { 14.dp.toPx() })
+        val jitterX = min(stepX * 0.08f, with(density) { 8.dp.toPx() })
+        val jitterY = min(stepY * 0.18f, with(density) { 13.dp.toPx() })
 
-    repeat(28) {
-        // 1. 按钮间椭球斥力（防重叠）
+        val valid = ArrayList<Offset>(rows * cols)
+        for (r in 0 until rows) {
+            val rowStagger = if (r % 2 == 0) staggerX * parityShiftSign else -staggerX * parityShiftSign
+            val baseY = if (rows > 1) minY + r * stepY else (minY + maxY) * 0.5f
+            for (c in 0 until cols) {
+                val baseX = if (cols > 1) minX + c * stepX else (minX + maxX) * 0.5f
+                // 边缘列只向内轻错位，避免被夹紧后贴齐成死板竖直线
+                val edgeAdjustedStagger = when (c) {
+                    0 -> if (rowStagger > 0f) rowStagger else rowStagger * 0.25f
+                    cols - 1 -> if (rowStagger < 0f) rowStagger else rowStagger * 0.25f
+                    else -> rowStagger
+                }
+                val x = (baseX + edgeAdjustedStagger + (rng.nextFloat() - 0.5f) * 2f * jitterX)
+                    .coerceIn(minX, maxX)
+                val y = (baseY + (rng.nextFloat() - 0.5f) * 2f * jitterY)
+                    .coerceIn(minY, maxY)
+                if (!isInsideRobotExclusion(x, y)) {
+                    valid.add(Offset(x, y))
+                }
+            }
+        }
+        if (valid.size >= count) {
+            chosenSlots = valid
+            break
+        }
+        chosenSlots = valid
+    }
+
+    // 极端窄矮窗口兜底：若仍少于 count，按安全区均匀补足
+    if (chosenSlots.size < count) {
+        val fallback = ArrayList(chosenSlots)
+        while (fallback.size < count) {
+            val fx = minX + rng.nextFloat() * usableW
+            val fy = minY + rng.nextFloat() * usableH
+            fallback.add(Offset(fx, fy))
+        }
+        chosenSlots = fallback
+    }
+
+    // 按到助手手心距离由近到远排序，优先保留最近且舒展的 count 个槽位
+    val sortedSlots = chosenSlots
+        .sortedBy { slot -> hypot(slot.x - handAnchor.x, slot.y - handAnchor.y) }
+        .take(count)
+
+    val xs = FloatArray(count) { sortedSlots[it].x }
+    val ys = FloatArray(count) { sortedSlots[it].y }
+
+    val stepXRef = if (cols > 1) usableW / (cols - 1) else usableW
+    val stepYRef = if (finalRows > 1) usableH / (finalRows - 1) else usableH
+    val sepX = min(with(density) { 116.dp.toPx() }, stepXRef * 0.94f).coerceAtLeast(halfBtnW * 1.45f)
+    val sepY = min(with(density) { 46.dp.toPx() }, stepYRef * 0.88f).coerceAtLeast(halfBtnH * 1.65f)
+
+    repeat(18) {
+        // 1. 胶囊间椭球斥力（严格防重叠）
         for (i in 0 until count) {
             for (j in i + 1 until count) {
                 var dx = xs[j] - xs[i]
@@ -790,7 +816,7 @@ private fun computeBlankSpaceKiteSpecs(
                 val distSq = nx * nx + ny * ny
                 if (distSq < 1f) {
                     val dist = sqrt(distSq).coerceAtLeast(0.05f)
-                    val push = (1f - dist) * 0.52f
+                    val push = (1f - dist) * 0.48f
                     val px = (nx / dist) * sepX * push
                     val py = (ny / dist) * sepY * push
                     xs[i] -= px
@@ -801,49 +827,12 @@ private fun computeBlankSpaceKiteSpecs(
             }
         }
 
-        // 2. 风筝线防穿切其它按钮（保持线条清爽不缠绕）
-        for (i in 0 until count) {
-            val sx = xs[i] - handAnchor.x
-            val sy = ys[i] - handAnchor.y
-            val segLenSq = sx * sx + sy * sy
-            if (segLenSq < 100f) continue
-
-            for (j in 0 until count) {
-                if (i == j) continue
-                val t = (((xs[j] - handAnchor.x) * sx + (ys[j] - handAnchor.y) * sy) / segLenSq)
-                if (t <= 0.14f || t >= 0.86f) continue
-
-                val closestX = handAnchor.x + sx * t
-                val closestY = handAnchor.y + sy * t
-                val ox = xs[j] - closestX
-                val oy = ys[j] - closestY
-                val enx = ox / lineClearX
-                val eny = oy / lineClearY
-                val dSq = enx * enx + eny * eny
-                if (dSq < 1f) {
-                    val segLen = sqrt(segLenSq)
-                    // 沿风筝线法线推开挡路按钮
-                    var perpX = -sy / segLen
-                    var perpY = sx / segLen
-                    if (perpX * ox + perpY * oy < 0f) {
-                        perpX = -perpX
-                        perpY = -perpY
-                    }
-                    val nudge = (1f - sqrt(dSq).coerceAtLeast(0.05f)) * with(density) { 9.dp.toPx() }
-                    xs[j] += perpX * nudge
-                    ys[j] += perpY * nudge
-                    xs[i] -= perpX * nudge * 0.35f
-                    ys[i] -= perpY * nudge * 0.35f
-                }
-            }
-        }
-
-        // 3. 避开助手自身区域并夹紧在屏幕安全区内
+        // 2. 避开助手自身区域并夹紧在屏幕安全区内
         for (i in 0 until count) {
             var rx = xs[i] - robotCenterX
             var ry = ys[i] - robotCenterY
             if (abs(rx) < 0.5f && abs(ry) < 0.5f) {
-                rx = if (zoneCenterX < robotCenterX) -4f else 4f
+                rx = if (robotCenterX > (minX + maxX) * 0.5f) -4f else 4f
                 ry = 4f
             }
             val rnx = rx / robotExclX
@@ -867,8 +856,8 @@ private fun computeBlankSpaceKiteSpecs(
             phaseX = rng.nextFloat() * (2f * PI.toFloat()),
             phaseY = rng.nextFloat() * (2f * PI.toFloat()),
             phaseTilt = rng.nextFloat() * (2f * PI.toFloat()),
-            ampXPx = with(density) { (3.5f + rng.nextFloat() * 3.5f).dp.toPx() },
-            ampYPx = with(density) { (4.5f + rng.nextFloat() * 3.5f).dp.toPx() },
+            ampXPx = with(density) { (2.2f + rng.nextFloat() * 2.0f).dp.toPx() },
+            ampYPx = with(density) { (2.8f + rng.nextFloat() * 2.2f).dp.toPx() },
             harmonicY = if (index % 2 == 0) 1 else 2,
         )
     }

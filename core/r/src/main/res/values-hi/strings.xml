@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">OneBox AI सहायक</string>
     <string name="floating_robot_notification_text">फ़्लोटिंग सहायक सक्रिय है। OneBox खोलने के लिए टैप करें।</string>
     <string name="floating_robot_notification_close">बंद करें</string>
-    <string name="robot_clip_hint_url">क्लिपबोर्ड में लिंक मिला, सारांश के लिए टैप करें</string>
-    <string name="robot_clip_hint_foreign">विदेशी टेक्स्ट मिला, अनुवाद के लिए टैप करें</string>
-    <string name="robot_clip_hint_general">क्लिपबोर्ड तैयार है, AI से पूछने के लिए टैप करें</string>
-    <string name="robot_clip_prompt_url">कृपया इस लिंक के मुख्य बिंदुओं का सारांश दें:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">कृपया निम्न टेक्स्ट का सटीक और स्वाभाविक अनुवाद करें:\n%1$s</string>
-    <string name="robot_clip_prompt_general">कृपया इस क्लिपबोर्ड सामग्री को प्रोसेस करने में मदद करें:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">क्रॉस-ऐप फ़्लोटिंग सहायक</string>
     <string name="ai_assistant_system_robot_desc">अन्य ऐप्स के ऊपर दिखाएँ (इन-ऐप सहायक छिपाता है)।</string>
     <string name="ai_assistant_system_robot_need_permission">ओवरले अनुमति आवश्यक है।</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">चयनित फ़ोटो पहले से कॉम्पैक्ट हैं</string>
     <string name="clear_space_photo_trash_unsupported">बैच ट्रैश के लिए Android 11+ आवश्यक है</string>
     <string name="clear_space_photo_trash_done">सिस्टम ट्रैश में भेजा गया</string>
-    <string name="robot_quick_clipboard">क्लिपबोर्ड</string>
     <string name="robot_hidden_toast">सहायक छिपाया गया। AI सहायक सेटिंग्स से फिर चालू करें।</string>
-    <string name="robot_clip_empty_toast">क्लिपबोर्ड में कोई पठनीय टेक्स्ट नहीं है</string>
     <string name="ai_model_tag_local">लोकल</string>
     <string name="unified_crop_rotate_left">बाएँ घुमाएँ</string>
     <string name="unified_crop_rotate_right">दाएँ घुमाएँ</string>

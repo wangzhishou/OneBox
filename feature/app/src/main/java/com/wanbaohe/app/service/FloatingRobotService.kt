@@ -55,7 +55,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -94,8 +94,6 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.shifenmiao.common.robot.ActiveAssistantAvatar
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
-import com.shifenmiao.common.robot.AssistantBubbleMessage
-import com.shifenmiao.common.robot.ClipboardAssistantInspector
 import com.shifenmiao.common.robot.FloatingFlingStepResult
 import com.shifenmiao.common.robot.FloatingFlingStepper
 import com.shifenmiao.common.robot.FloatingPhysicsBounds
@@ -109,9 +107,10 @@ import com.wanbaohe.common.robot.ASSISTANT_STREAMING_HEAD_TOP_FRACTION
 import com.wanbaohe.common.robot.ASSISTANT_VISUAL_BOTTOM_FRACTION
 import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
 import com.wanbaohe.common.robot.AdaptiveSpeechBubble
+import com.wanbaohe.common.robot.AssistantKiteAction
 import com.wanbaohe.common.robot.AssistantKiteQuickMenuStage
 import com.wanbaohe.common.robot.AssistantLiveStatusBus
-import com.wanbaohe.common.robot.AssistantQuickActionType
+import com.wanbaohe.common.robot.QuickLaunchAction
 import com.wanbaohe.common.robot.kiteHoldingPoseModifier
 import com.wanbaohe.common.robot.resolveKitesOnLeft
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
@@ -181,9 +180,9 @@ private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
  * 跨所有 App 的系统级悬浮助手服务（SYSTEM_ALERT_WINDOW + specialUse 前台保活）。
  *
  * 与应用内悬浮助手共享同一套视觉、手势与状态流：
- * - 复用 [AssistantKiteQuickMenuStage]（统一 8 键 Glass 放风筝漂浮菜单 + 全屏模糊遮罩 + 收起动画完成后缩窗防闪跳）；
+ * - 单击展开 [AssistantKiteQuickMenuStage]（全量复用 [QuickLaunchAction] 的 Glass 放风筝菜单 + 全屏模糊遮罩），长按直达 AI 聊天浮层；
  * - 独立悬浮气泡窗口复用 [AdaptiveSpeechBubble]（不挤占机器人窗口尺寸，四向自适应防出屏，实时订阅 [AssistantLiveStatusBus]）；
- * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点进对话）及熄屏/贴边严格停帧省电。
+ * - 缓存屏幕安全尺寸、按 Choreographer 合批拖拽 IPC、支持平滑贴边半隐藏（首点探出、再点放风筝）及熄屏/贴边严格停帧省电。
  */
 class FloatingRobotService : Service() {
     private lateinit var windowManager: WindowManager
@@ -269,15 +268,6 @@ class FloatingRobotService : Service() {
 
     companion object {
         const val EXTRA_QUICK_ACTION = "onebox_floating_robot_quick_action"
-        const val EXTRA_CLIPBOARD_PROMPT = "onebox_floating_robot_clipboard_prompt"
-        const val ACTION_AI_CHAT = "ai_chat"
-        const val ACTION_AI_CHAT_WITH_PROMPT = "ai_chat_with_prompt"
-        const val ACTION_NOTE = "note"
-        const val ACTION_TODO = "todo"
-        const val ACTION_SCAN = "scan"
-        const val ACTION_PROMPT = "prompt"
-        const val ACTION_TRANSLATE = "translate"
-        const val ACTION_DAILY_WHISPER = "daily_whisper"
 
         private const val ACTION_CLOSE_SERVICE = "com.wanbaohe.app.action.CLOSE_FLOATING_ROBOT"
         private const val CHANNEL_ID = "floating_robot_channel"
@@ -468,8 +458,14 @@ class FloatingRobotService : Service() {
                         menuExpanded = showQuickMenu,
                         windowExpandedForMenu = menuWindowExpanded,
                         onDismissMenu = { requestCloseQuickMenu() },
+                        onOpenAiChat = {
+                            performHaptic(HapticFeedbackConstants.LONG_PRESS)
+                            requestCloseQuickMenu()
+                            triggerBurstMotion(RobotMotion.Waving, 700L)
+                            launchOneBoxAction(QuickLaunchAction.AI_CHAT)
+                        },
                         onCollapseMenuFinished = { finalizeQuickMenuCollapse() },
-                        onAction = { actionType -> handleQuickAction(actionType) },
+                        onAction = { kiteAction -> handleQuickAction(kiteAction) },
                     )
                 }
             }
@@ -497,7 +493,7 @@ class FloatingRobotService : Service() {
                     val activeText = streamingBubbleText ?: overlayBubbleText
                     val shouldShow = !menuWindowExpanded && !isDraggingOrFlinging && !activeText.isNullOrBlank()
                     val activeClick: (() -> Unit)? = if (isStreaming) {
-                        { launchOneBoxAction(ACTION_AI_CHAT) }
+                        { launchOneBoxAction(QuickLaunchAction.AI_CHAT) }
                     } else {
                         overlayBubbleAction
                     }
@@ -565,8 +561,9 @@ class FloatingRobotService : Service() {
         menuExpanded: Boolean,
         windowExpandedForMenu: Boolean,
         onDismissMenu: () -> Unit,
+        onOpenAiChat: () -> Unit,
         onCollapseMenuFinished: () -> Unit,
-        onAction: (AssistantQuickActionType) -> Unit,
+        onAction: (AssistantKiteAction) -> Unit,
     ) {
         if (windowExpandedForMenu) {
             val density = LocalDensity.current
@@ -602,10 +599,11 @@ class FloatingRobotService : Service() {
                         modifier = Modifier
                             .offset { menuAnchorScreenOffset }
                             .size(COLLAPSED_SIZE_DP.dp)
-                            .clickable(
+                            .combinedClickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                                 onClick = onDismissMenu,
+                                onLongClick = onOpenAiChat,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -653,7 +651,7 @@ class FloatingRobotService : Service() {
                     showOverlayBubble(
                         text = getString(CoreR.string.robot_bubble_completed),
                         durationMs = 3000L,
-                        onClick = { launchOneBoxAction(ACTION_AI_CHAT) },
+                        onClick = { launchOneBoxAction(QuickLaunchAction.AI_CHAT) },
                     )
                 } else {
                     updateBubbleWindowVisibilityAndPosition()
@@ -666,55 +664,19 @@ class FloatingRobotService : Service() {
         }
     }
 
-    private fun handleQuickAction(actionType: AssistantQuickActionType) {
+    private fun handleQuickAction(kiteAction: AssistantKiteAction) {
         performHaptic(HapticFeedbackConstants.CLOCK_TICK)
         requestCloseQuickMenu()
-        when (actionType) {
-            AssistantQuickActionType.NOTE -> {
+        when (kiteAction) {
+            is AssistantKiteAction.Launch -> {
                 triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                launchOneBoxAction(ACTION_NOTE)
+                launchOneBoxAction(kiteAction.action)
             }
-            AssistantQuickActionType.TODO -> {
-                triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                launchOneBoxAction(ACTION_TODO)
-            }
-            AssistantQuickActionType.SCAN -> {
-                triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                launchOneBoxAction(ACTION_SCAN)
-            }
-            AssistantQuickActionType.TRANSLATE -> {
-                triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                launchOneBoxAction(ACTION_TRANSLATE)
-            }
-            AssistantQuickActionType.DAILY_WHISPER -> {
-                triggerBurstMotion(RobotMotion.HappyJump, 700L)
-                launchOneBoxAction(ACTION_DAILY_WHISPER)
-            }
-            AssistantQuickActionType.CLIPBOARD -> {
-                val clipMsg: AssistantBubbleMessage? = ClipboardAssistantInspector.inspectOnDoubleTap(
-                    onOpenAiChat = { launchOneBoxAction(ACTION_AI_CHAT) },
-                    onOpenAiChatWithPrompt = { prompt -> launchOneBoxWithPrompt(prompt) },
-                )
-                if (clipMsg != null) {
-                    triggerBurstMotion(RobotMotion.HappyJump, 800L)
-                    showOverlayBubble(
-                        text = clipMsg.text,
-                        durationMs = clipMsg.durationMillis,
-                        onClick = clipMsg.onClick,
-                    )
-                } else {
-                    showOverlayBubble(
-                        text = getString(CoreR.string.robot_clip_empty_toast),
-                        durationMs = 2400L,
-                        onClick = null,
-                    )
-                }
-            }
-            AssistantQuickActionType.SWITCH_SKIN -> {
+            AssistantKiteAction.SwitchSkin -> {
                 AssistantAvatarRegistry.cycleNext()
                 triggerBurstMotion(RobotMotion.HappyJump, 800L)
             }
-            AssistantQuickActionType.HIDE -> {
+            AssistantKiteAction.Hide -> {
                 stopSelf()
             }
         }
@@ -1079,8 +1041,9 @@ class FloatingRobotService : Service() {
                     if (!isMoving) {
                         longPressTriggered = true
                         performHaptic(HapticFeedbackConstants.LONG_PRESS)
-                        if (showQuickMenu) requestCloseQuickMenu() else openQuickMenu()
-                        triggerBurstMotion(RobotMotion.Waving, 650L)
+                        if (showQuickMenu) requestCloseQuickMenu()
+                        triggerBurstMotion(RobotMotion.Waving, 700L)
+                        launchOneBoxAction(QuickLaunchAction.AI_CHAT)
                     }
                 }
                 mainHandler.postDelayed(longPressRunnable!!, LONG_PRESS_TIMEOUT_MS)
@@ -1147,16 +1110,21 @@ class FloatingRobotService : Service() {
                         }
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                         if (tappedWhilePeeked) {
-                            // 半隐藏态首次点击只做“探出唤醒”，不强行切回万宝盒
+                            // 半隐藏态首次点击只做“探出唤醒”，不强行展开菜单或切回万宝盒
                             tappedWhilePeeked = false
                             triggerBurstMotion(RobotMotion.Waving, 600L)
                             scheduleIdlePeek()
                         } else if (showQuickMenu) {
                             requestCloseQuickMenu()
-                        } else {
+                        } else if (AssistantLiveStatusBus.status.value.isActiveOutsideChat) {
+                            // AI 后台流式回答中单击直达聊天查看进度
                             triggerBurstMotion(RobotMotion.Waving, 700L)
-                            launchOneBoxAction(ACTION_AI_CHAT)
+                            launchOneBoxAction(QuickLaunchAction.AI_CHAT)
                             scheduleIdlePeek()
+                        } else {
+                            performHaptic(HapticFeedbackConstants.CLOCK_TICK)
+                            openQuickMenu()
+                            triggerBurstMotion(RobotMotion.Waving, 650L)
                         }
                     } else {
                         scheduleIdlePeek()
@@ -1385,21 +1353,10 @@ class FloatingRobotService : Service() {
     }
 
     /** 通过 Intent 携带快捷动作参数拉起万宝盒并直达指定模块 */
-    private fun launchOneBoxAction(actionKey: String) {
+    private fun launchOneBoxAction(action: QuickLaunchAction) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(EXTRA_QUICK_ACTION, actionKey)
-        }
-        if (launchIntent != null) {
-            startActivity(launchIntent)
-        }
-    }
-
-    private fun launchOneBoxWithPrompt(prompt: String) {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(EXTRA_QUICK_ACTION, ACTION_AI_CHAT_WITH_PROMPT)
-            putExtra(EXTRA_CLIPBOARD_PROMPT, prompt)
+            putExtra(EXTRA_QUICK_ACTION, action.actionKey)
         }
         if (launchIntent != null) {
             startActivity(launchIntent)

@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">OneBox AI Asistanı</string>
     <string name="floating_robot_notification_text">Yüzen asistan etkin. OneBox\'ı açmak için dokunun.</string>
     <string name="floating_robot_notification_close">Kapat</string>
-    <string name="robot_clip_hint_url">Panoda bağlantı algılandı, özetlemek için dokunun</string>
-    <string name="robot_clip_hint_foreign">Yabancı metin algılandı, çevirmek için dokunun</string>
-    <string name="robot_clip_hint_general">Pano hazır, AI\'ya sormak için dokunun</string>
-    <string name="robot_clip_prompt_url">Lütfen bu bağlantının temel noktalarını özetle:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Lütfen şu metni doğru ve doğal bir şekilde çevir:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Lütfen bu pano içeriğini işlememe yardım et:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Uygulamalar Arası Yüzen Asistan</string>
     <string name="ai_assistant_system_robot_desc">Diğer uygulamaların üzerinde göster (uygulama içi asistanı gizler).</string>
     <string name="ai_assistant_system_robot_need_permission">Üstte gösterme izni gerekli.</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">Seçili fotoğraflar zaten yeterince küçük</string>
     <string name="clear_space_photo_trash_unsupported">Toplu çöp kutusu için Android 11+ gerekir</string>
     <string name="clear_space_photo_trash_done">Sistem çöp kutusuna taşındı</string>
-    <string name="robot_quick_clipboard">Pano</string>
     <string name="robot_hidden_toast">Asistan gizlendi. Yapay Zeka Asistanı ayarlarından tekrar açabilirsiniz.</string>
-    <string name="robot_clip_empty_toast">Panoda okunabilir metin yok</string>
     <string name="ai_model_tag_local">Yerel</string>
     <string name="unified_crop_rotate_left">Sola döndür</string>
     <string name="unified_crop_rotate_right">Sağa döndür</string>

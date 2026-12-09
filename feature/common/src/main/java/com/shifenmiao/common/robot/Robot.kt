@@ -73,8 +73,8 @@ private enum class RobotVisualMode {
 /**
  * 纯净的悬浮助手本体组件：
  * - 尺寸严格等于 `robotState.size`（彻底剥离气泡占位高度，避免顶部提前反弹）；
- * - 去掉 `onDoubleTap` 监听，单击直达 AI 对话零延迟响应；
- * - 说话气泡与径向快捷菜单由外层 [com.shifenmiao.common.components.FloatingRobotDragController] 作为独立浮层锚定渲染。
+ * - 去掉 `onDoubleTap` 监听，单击 0ms 响应展开「放风筝」快捷菜单，长按直达 AI 聊天浮层；
+ * - 说话气泡与「放风筝」快捷菜单由外层 [com.shifenmiao.common.components.FloatingRobotDragController] 作为独立浮层锚定渲染。
  */
 @Composable
 fun FloatingRobot(
@@ -93,6 +93,7 @@ fun FloatingRobot(
     kitesOnLeft: Boolean = true,
     bubbleTipState: BubbleTipState = rememberBubbleTipState(),
     onLongPress: () -> Unit = {},
+    onCompletedBubbleClick: () -> Unit = onRobotClick,
     avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
 ) {
     val isStreaming = streamingMessage != null
@@ -198,7 +199,7 @@ fun FloatingRobot(
         wasStreaming = false
 
         if (hasJustFinishedStreaming) {
-            bubbleTipState.showCompletedHint(onClick = onRobotClick)
+            bubbleTipState.showCompletedHint(onClick = onCompletedBubbleClick)
             visualMode = RobotVisualMode.Sleeping
         } else if (visualMode == RobotVisualMode.Streaming) {
             visualMode = RobotVisualMode.Normal
@@ -209,7 +210,7 @@ fun FloatingRobot(
         }
     }
 
-    // 不绑定 onDoubleTap，确保单击 0ms 立即响应打开 AI 对话
+    // 不绑定 onDoubleTap，确保单击 0ms 立即响应展开快捷菜单，长按直达 AI 聊天
     val stableOnTap = remember(onRobotClick, bubbleTipState) {
         {
             visualMode = RobotVisualMode.Normal
@@ -219,10 +220,12 @@ fun FloatingRobot(
             onRobotClick()
         }
     }
-    val stableOnLongPress = remember(onLongPress) {
+    val stableOnLongPress = remember(onLongPress, bubbleTipState) {
         {
+            visualMode = RobotVisualMode.Normal
             burstMotion = RobotMotion.Waving
             burstToken += 1
+            bubbleTipState.markUserClicked()
             onLongPress()
         }
     }

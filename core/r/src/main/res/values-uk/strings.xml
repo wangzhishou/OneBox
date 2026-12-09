@@ -2045,12 +2045,6 @@
     <string name="floating_robot_notification_title">AI-помічник OneBox</string>
     <string name="floating_robot_notification_text">Плаваючий помічник працює між застосунками, торкніться, щоб відкрити OneBox</string>
     <string name="floating_robot_notification_close">Згорнути</string>
-    <string name="robot_clip_hint_url">Знайдено посилання в буфері обміну, торкніться, щоб я підсумував ключові моменти</string>
-    <string name="robot_clip_hint_foreign">Знайдено фрагмент іноземною мовою, торкніться, щоб я швидко переклав</string>
-    <string name="robot_clip_hint_general">Вміст буфера обміну прочитано, торкніться, щоб передати AI</string>
-    <string name="robot_clip_prompt_url">Допоможи мені підсумувати ключові моменти цього посилання:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Допоможи мені точно й природно перекласти такий текст:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Допоможи мені обробити такий вміст буфера обміну:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Глобальний плаваючий помічник між застосунками</string>
     <string name="ai_assistant_system_robot_desc">Показувати поверх інших застосунків (після ввімкнення помічник у застосунку автоматично ховається).</string>
     <string name="ai_assistant_system_robot_need_permission">Потрібен дозвіл системного плаваючого вікна.</string>
@@ -2146,9 +2140,7 @@
     <string name="clear_space_photo_slim_skipped">Вибрані фото вже достатньо стиснуті, повторне стиснення не потрібне</string>
     <string name="clear_space_photo_trash_unsupported">Поточна версія системи не підтримує підтвердження масового переміщення до кошика</string>
     <string name="clear_space_photo_trash_done">Переміщено до системного кошика</string>
-    <string name="robot_quick_clipboard">Буфер обміну</string>
     <string name="robot_hidden_toast">Помічник згорнуто, його можна знову ввімкнути в налаштуваннях «AI-помічник»</string>
-    <string name="robot_clip_empty_toast">У буфері обміну немає розпізнаваного тексту</string>
     <string name="ai_model_tag_local">Локально</string>
     <string name="unified_crop_rotate_left">Повернути ліворуч</string>
     <string name="unified_crop_rotate_right">Повернути праворуч</string>

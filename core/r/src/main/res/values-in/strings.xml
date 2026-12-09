@@ -2137,12 +2137,6 @@
     <string name="floating_robot_notification_title">Asisten AI OneBox</string>
     <string name="floating_robot_notification_text">Asisten mengambang aktif. Ketuk untuk membuka OneBox.</string>
     <string name="floating_robot_notification_close">Tutup</string>
-    <string name="robot_clip_hint_url">Tautan terdeteksi di papan klip, ketuk untuk meringkas</string>
-    <string name="robot_clip_hint_foreign">Teks asing terdeteksi, ketuk untuk menerjemahkan</string>
-    <string name="robot_clip_hint_general">Papan klip siap, ketuk untuk bertanya ke AI</string>
-    <string name="robot_clip_prompt_url">Tolong ringkas poin utama dari tautan ini:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Tolong terjemahkan teks berikut secara akurat dan alami:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Tolong bantu saya memproses isi papan klip ini:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Asisten Mengambang Lintas Aplikasi</string>
     <string name="ai_assistant_system_robot_desc">Tampilkan di atas aplikasi lain (menyembunyikan asisten dalam aplikasi).</string>
     <string name="ai_assistant_system_robot_need_permission">Izin overlay diperlukan.</string>
@@ -2238,9 +2232,7 @@
     <string name="clear_space_photo_slim_skipped">Foto terpilih sudah cukup ringkas</string>
     <string name="clear_space_photo_trash_unsupported">Sampah massal memerlukan Android 11+</string>
     <string name="clear_space_photo_trash_done">Dipindahkan ke Sampah sistem</string>
-    <string name="robot_quick_clipboard">Papan klip</string>
     <string name="robot_hidden_toast">Asisten disembunyikan. Aktifkan kembali di pengaturan Asisten AI.</string>
-    <string name="robot_clip_empty_toast">Tidak ada teks yang dapat dibaca di papan klip</string>
     <string name="ai_model_tag_local">Lokal</string>
     <string name="unified_crop_rotate_left">Putar ke kiri</string>
     <string name="unified_crop_rotate_right">Putar ke kanan</string>

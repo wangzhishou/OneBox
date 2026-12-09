@@ -78,6 +78,7 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.utils.BackEventObserver
 import com.t8rin.logger.makeLog
 import com.wanbaohe.app.service.FloatingRobotService
+import com.wanbaohe.common.robot.QuickLaunchAction
 import com.wanbaohe.profile.viewmodel.PayComponent
 import dagger.Lazy
 import dagger.assisted.Assisted
@@ -376,36 +377,14 @@ class RootComponent @AssistedInject internal constructor(
     }
 
     fun handleDeeplinks(intent: Intent?, context: Context) {
-        // 跨 App 悬浮窗单击/长按径向菜单的快捷直达路由
+        // 跨 App 悬浮窗单击风筝菜单 / 长按进 AI 聊天的统一快捷直达路由
         val floatingAction = intent?.getStringExtra(FloatingRobotService.EXTRA_QUICK_ACTION)
         if (!floatingAction.isNullOrBlank()) {
             intent.removeExtra(FloatingRobotService.EXTRA_QUICK_ACTION)
-            when (floatingAction) {
-                FloatingRobotService.ACTION_AI_CHAT -> appComponent.showAIChat()
-                FloatingRobotService.ACTION_AI_CHAT_WITH_PROMPT -> {
-                    val prompt = intent.getStringExtra(FloatingRobotService.EXTRA_CLIPBOARD_PROMPT).orEmpty()
-                    intent.removeExtra(FloatingRobotService.EXTRA_CLIPBOARD_PROMPT)
-                    if (prompt.isNotBlank()) {
-                        navigateTo(
-                            Screen.AITabChatScreen(
-                                conversation = Conversation(
-                                    title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
-                                    template = prompt,
-                                    entryType = AIConversationEntryType.ASSISTANT,
-                                ),
-                            ),
-                        )
-                    } else {
-                        appComponent.showAIChat()
-                    }
-                }
-                FloatingRobotService.ACTION_NOTE -> navigateTo(Screen.CreateNote())
-                FloatingRobotService.ACTION_TODO -> navigateTo(Screen.MarkTodoRouter())
-                FloatingRobotService.ACTION_SCAN -> navigateTo(Screen.ScanCode)
-                FloatingRobotService.ACTION_PROMPT -> navigateTo(Screen.EditPromptItem())
-                FloatingRobotService.ACTION_TRANSLATE -> navigateTo(Screen.Translator())
-                FloatingRobotService.ACTION_DAILY_WHISPER -> navigateTo(Screen.DailyWhisper)
-            }
+            QuickLaunchAction.fromActionKey(floatingAction)?.execute(
+                onOpenAiChat = appComponent::showAIChat,
+                onNavigate = ::navigateTo,
+            )
             return
         }
 

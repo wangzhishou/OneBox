@@ -2137,12 +2137,6 @@
     <string name="floating_robot_notification_title">OneBox AI 어시스턴트</string>
     <string name="floating_robot_notification_text">플로팅 어시스턴트 실행 중. 탭하여 OneBox 열기</string>
     <string name="floating_robot_notification_close">닫기</string>
-    <string name="robot_clip_hint_url">클립보드 링크 감지됨, 탭하여 요약</string>
-    <string name="robot_clip_hint_foreign">외국어 텍스트 감지됨, 탭하여 번역</string>
-    <string name="robot_clip_hint_general">클립보드 내용 준비됨, 탭하여 AI에 요청</string>
-    <string name="robot_clip_prompt_url">이 링크의 핵심 내용을 요약해 주세요:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">다음 텍스트를 자연스럽고 정확하게 번역해 주세요:\n%1$s</string>
-    <string name="robot_clip_prompt_general">다음 클립보드 내용을 처리해 주세요:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">다른 앱 위 플로팅 어시스턴트</string>
     <string name="ai_assistant_system_robot_desc">다른 앱 위에 표시합니다(앱 내 어시스턴트는 숨김).</string>
     <string name="ai_assistant_system_robot_need_permission">다른 앱 위에 표시 권한이 필요합니다.</string>
@@ -2238,9 +2232,7 @@
     <string name="clear_space_photo_slim_skipped">선택한 사진은 이미 충분히 작습니다</string>
     <string name="clear_space_photo_trash_unsupported">일괄 휴지통 이동은 Android 11 이상에서 지원됩니다</string>
     <string name="clear_space_photo_trash_done">시스템 휴지통으로 이동했습니다</string>
-    <string name="robot_quick_clipboard">클립보드</string>
     <string name="robot_hidden_toast">어시스턴트를 숨겼습니다. AI 어시스턴트 설정에서 다시 켤 수 있습니다.</string>
-    <string name="robot_clip_empty_toast">클립보드에 읽을 수 있는 텍스트가 없습니다</string>
     <string name="ai_model_tag_local">로컬</string>
     <string name="unified_crop_rotate_left">왼쪽으로 회전</string>
     <string name="unified_crop_rotate_right">오른쪽으로 회전</string>

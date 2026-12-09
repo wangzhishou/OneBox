@@ -2140,12 +2140,6 @@
     <string name="floating_robot_notification_title">萬寶盒 AI 助手</string>
     <string name="floating_robot_notification_text">跨 App 懸浮助手執行中，點擊開啟萬寶盒</string>
     <string name="floating_robot_notification_close">收起</string>
-    <string name="robot_clip_hint_url">偵測到剪貼簿連結，點我幫你整理重點</string>
-    <string name="robot_clip_hint_foreign">偵測到外文片段，點我幫你快速翻譯</string>
-    <string name="robot_clip_hint_general">已讀取剪貼簿內容，點我交給 AI 處理</string>
-    <string name="robot_clip_prompt_url">請幫我整理這個連結的核心重點：\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">請幫我準確自然地翻譯以下內容：\n%1$s</string>
-    <string name="robot_clip_prompt_general">請幫我處理以下剪貼簿內容：\n%1$s</string>
     <string name="ai_assistant_system_robot_title">跨 App 全域懸浮助手</string>
     <string name="ai_assistant_system_robot_desc">在其他應用程式上方顯示（開啟後自動隱藏應用程式內助手）。</string>
     <string name="ai_assistant_system_robot_need_permission">需要系統懸浮窗權限。</string>
@@ -2241,9 +2235,7 @@
     <string name="clear_space_photo_slim_skipped">所選照片已足夠精簡，無需重複壓縮</string>
     <string name="clear_space_photo_trash_unsupported">目前系統版本不支援批次回收筒確認</string>
     <string name="clear_space_photo_trash_done">已移至系統資源回收筒</string>
-    <string name="robot_quick_clipboard">剪貼簿</string>
     <string name="robot_hidden_toast">助手已收起，可在「AI 助手」設定中重新開啟</string>
-    <string name="robot_clip_empty_toast">剪貼簿暫無可識別文字</string>
     <string name="ai_model_tag_local">本機</string>
     <string name="unified_crop_rotate_left">向左旋轉</string>
     <string name="unified_crop_rotate_right">向右旋轉</string>

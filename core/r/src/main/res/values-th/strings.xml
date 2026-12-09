@@ -2045,12 +2045,6 @@
     <string name="floating_robot_notification_title">ผู้ช่วย AI OneBox</string>
     <string name="floating_robot_notification_text">ผู้ช่วยแบบลอยข้ามแอปกำลังทำงาน แตะเพื่อเปิด OneBox</string>
     <string name="floating_robot_notification_close">ย่อ</string>
-    <string name="robot_clip_hint_url">พบลิงก์ในคลิปบอร์ด แตะให้ฉันสรุปประเด็นสำคัญ</string>
-    <string name="robot_clip_hint_foreign">พบข้อความภาษาต่างประเทศ แตะให้ฉันแปลอย่างรวดเร็ว</string>
-    <string name="robot_clip_hint_general">อ่านเนื้อหาคลิปบอร์ดแล้ว แตะให้ AI จัดการ</string>
-    <string name="robot_clip_prompt_url">ช่วยสรุปประเด็นสำคัญของลิงก์นี้ให้หน่อย:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">ช่วยแปลเนื้อหาต่อไปนี้อย่างถูกต้องและเป็นธรรมชาติ:\n%1$s</string>
-    <string name="robot_clip_prompt_general">ช่วยจัดการเนื้อหาคลิปบอร์ดต่อไปนี้ให้หน่อย:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">ผู้ช่วยลอยข้ามแอปแบบทั่วระบบ</string>
     <string name="ai_assistant_system_robot_desc">แสดงเหนือแอปอื่น (เมื่อเปิดจะซ่อนผู้ช่วยในแอปอัตโนมัติ)</string>
     <string name="ai_assistant_system_robot_need_permission">ต้องได้รับสิทธิ์หน้าต่างลอยของระบบ</string>
@@ -2146,9 +2140,7 @@
     <string name="clear_space_photo_slim_skipped">รูปภาพที่เลือกมีขนาดกะทัดรัดเพียงพอแล้ว ไม่จำเป็นต้องบีบอัดซ้ำ</string>
     <string name="clear_space_photo_trash_unsupported">เวอร์ชันระบบปัจจุบันไม่รองรับการยืนยันถังรีไซเคิลแบบกลุ่ม</string>
     <string name="clear_space_photo_trash_done">ย้ายไปถังรีไซเคิลของระบบแล้ว</string>
-    <string name="robot_quick_clipboard">คลิปบอร์ด</string>
     <string name="robot_hidden_toast">ผู้ช่วยถูกย่อแล้ว สามารถเปิดใหม่ได้ในการตั้งค่า「ผู้ช่วย AI」</string>
-    <string name="robot_clip_empty_toast">ไม่พบข้อความที่สามารถอ่านได้ในคลิปบอร์ด</string>
     <string name="ai_model_tag_local">ในเครื่อง</string>
     <string name="unified_crop_rotate_left">หมุนซ้าย</string>
     <string name="unified_crop_rotate_right">หมุนขวา</string>

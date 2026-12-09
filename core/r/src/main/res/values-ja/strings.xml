@@ -2141,12 +2141,6 @@
     <string name="floating_robot_notification_title">OneBox AIアシスタント</string>
     <string name="floating_robot_notification_text">フローティングアシスタント稼働中。タップしてOneBoxを開く</string>
     <string name="floating_robot_notification_close">閉じる</string>
-    <string name="robot_clip_hint_url">クリップボードのリンクを検出、タップで要約</string>
-    <string name="robot_clip_hint_foreign">外国語テキストを検出、タップで翻訳</string>
-    <string name="robot_clip_hint_general">クリップボードを検出、タップでAIに依頼</string>
-    <string name="robot_clip_prompt_url">このリンクの要点をまとめてください：\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">次のテキストを自然で正確に翻訳してください：\n%1$s</string>
-    <string name="robot_clip_prompt_general">次のクリップボード内容を処理してください：\n%1$s</string>
     <string name="ai_assistant_system_robot_title">他アプリ上フローティングアシスタント</string>
     <string name="ai_assistant_system_robot_desc">他のアプリの上に表示します（アプリ内アシスタントは非表示）。</string>
     <string name="ai_assistant_system_robot_need_permission">オーバーレイ権限が必要です。</string>
@@ -2242,9 +2236,7 @@
     <string name="clear_space_photo_slim_skipped">選択した写真はすでに十分軽量です</string>
     <string name="clear_space_photo_trash_unsupported">一括ゴミ箱移動にはAndroid 11以降が必要です</string>
     <string name="clear_space_photo_trash_done">システムのゴミ箱へ移動しました</string>
-    <string name="robot_quick_clipboard">クリップボード</string>
     <string name="robot_hidden_toast">アシスタントを非表示にしました。AIアシスタント設定から再表示できます。</string>
-    <string name="robot_clip_empty_toast">クリップボードに読み取れるテキストがありません</string>
     <string name="ai_model_tag_local">ローカル</string>
     <string name="unified_crop_rotate_left">左に回転</string>
     <string name="unified_crop_rotate_right">右に回転</string>

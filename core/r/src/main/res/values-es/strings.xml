@@ -2149,12 +2149,6 @@
     <string name="floating_robot_notification_title">Asistente IA OneBox</string>
     <string name="floating_robot_notification_text">Asistente flotante activo. Toca para abrir OneBox.</string>
     <string name="floating_robot_notification_close">Cerrar</string>
-    <string name="robot_clip_hint_url">Enlace en portapapeles, toca para resumir</string>
-    <string name="robot_clip_hint_foreign">Texto en otro idioma, toca para traducir</string>
-    <string name="robot_clip_hint_general">Portapapeles listo, toca para pedir ayuda a la IA</string>
-    <string name="robot_clip_prompt_url">Resume los puntos clave de este enlace:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Traduce el siguiente texto de forma precisa y natural:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Ayúdame a procesar este contenido del portapapeles:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Asistente flotante entre apps</string>
     <string name="ai_assistant_system_robot_desc">Mostrar sobre otras apps (oculta el asistente interno).</string>
     <string name="ai_assistant_system_robot_need_permission">Se requiere permiso de superposición.</string>
@@ -2250,9 +2244,7 @@
     <string name="clear_space_photo_slim_skipped">Las fotos seleccionadas ya son compactas</string>
     <string name="clear_space_photo_trash_unsupported">La papelera por lotes requiere Android 11+</string>
     <string name="clear_space_photo_trash_done">Movido a la papelera del sistema</string>
-    <string name="robot_quick_clipboard">Portapapeles</string>
     <string name="robot_hidden_toast">Asistente oculto. Vuelve a activarlo en ajustes de Asistente IA.</string>
-    <string name="robot_clip_empty_toast">No hay texto legible en el portapapeles</string>
     <string name="ai_model_tag_local">Local</string>
     <string name="unified_crop_rotate_left">Girar a la izquierda</string>
     <string name="unified_crop_rotate_right">Girar a la derecha</string>

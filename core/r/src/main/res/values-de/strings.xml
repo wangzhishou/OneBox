@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">OneBox KI-Assistent</string>
     <string name="floating_robot_notification_text">Schwebender Assistent aktiv. Tippen zum Öffnen von OneBox.</string>
     <string name="floating_robot_notification_close">Schließen</string>
-    <string name="robot_clip_hint_url">Link in Zwischenablage erkannt, tippen zum Zusammenfassen</string>
-    <string name="robot_clip_hint_foreign">Fremdsprachiger Text erkannt, tippen zum Übersetzen</string>
-    <string name="robot_clip_hint_general">Zwischenablage bereit, tippen für KI-Hilfe</string>
-    <string name="robot_clip_prompt_url">Bitte fasse die wichtigsten Punkte dieses Links zusammen:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Bitte übersetze folgenden Text genau und natürlich:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Bitte hilf mir mit diesem Inhalt aus der Zwischenablage:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">App-übergreifender Assistent</string>
     <string name="ai_assistant_system_robot_desc">Über anderen Apps anzeigen (blendet In-App-Assistent aus).</string>
     <string name="ai_assistant_system_robot_need_permission">Overlay-Berechtigung erforderlich.</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">Ausgewählte Fotos sind bereits kompakt</string>
     <string name="clear_space_photo_trash_unsupported">Sammel-Papierkorb erfordert Android 11+</string>
     <string name="clear_space_photo_trash_done">In den System-Papierkorb verschoben</string>
-    <string name="robot_quick_clipboard">Zwischenablage</string>
     <string name="robot_hidden_toast">Assistent ausgeblendet. In den KI-Assistent-Einstellungen wieder aktivierbar.</string>
-    <string name="robot_clip_empty_toast">Kein lesbarer Text in der Zwischenablage</string>
     <string name="ai_model_tag_local">Lokal</string>
     <string name="unified_crop_rotate_left">Nach links drehen</string>
     <string name="unified_crop_rotate_right">Nach rechts drehen</string>

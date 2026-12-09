@@ -2341,12 +2341,6 @@
     <string name="floating_robot_notification_title">OneBox AI Assistant</string>
     <string name="floating_robot_notification_text">Floating assistant is active. Tap to open OneBox.</string>
     <string name="floating_robot_notification_close">Close</string>
-    <string name="robot_clip_hint_url">Link detected in clipboard, tap to summarize</string>
-    <string name="robot_clip_hint_foreign">Foreign text detected, tap to translate</string>
-    <string name="robot_clip_hint_general">Clipboard text ready, tap to ask AI</string>
-    <string name="robot_clip_prompt_url">Please summarize the key points of this link:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Please translate the following text accurately and naturally:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Please help me process this clipboard content:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Cross-App Floating Assistant</string>
     <string name="ai_assistant_system_robot_desc">Display over other apps (disables in-app assistant).</string>
     <string name="ai_assistant_system_robot_need_permission">Overlay permission required.</string>
@@ -2442,9 +2436,7 @@
     <string name="clear_space_photo_slim_skipped">Selected photos are already compact</string>
     <string name="clear_space_photo_trash_unsupported">Batch system Trash requires Android 11+</string>
     <string name="clear_space_photo_trash_done">Moved to system Trash</string>
-    <string name="robot_quick_clipboard">Clipboard</string>
     <string name="robot_hidden_toast">Assistant hidden. Re-enable it in AI Assistant settings.</string>
-    <string name="robot_clip_empty_toast">No readable text in clipboard</string>
     <string name="ai_model_tag_local">Local</string>
     <string name="unified_crop_rotate_left">Rotate left</string>
     <string name="unified_crop_rotate_right">Rotate right</string>

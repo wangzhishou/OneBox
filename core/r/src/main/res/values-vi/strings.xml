@@ -2135,12 +2135,6 @@
     <string name="floating_robot_notification_title">Trợ lý AI OneBox</string>
     <string name="floating_robot_notification_text">Trợ lý nổi đang hoạt động. Chạm để mở OneBox.</string>
     <string name="floating_robot_notification_close">Đóng</string>
-    <string name="robot_clip_hint_url">Phát hiện liên kết, chạm để tóm tắt</string>
-    <string name="robot_clip_hint_foreign">Phát hiện văn bản ngoại ngữ, chạm để dịch</string>
-    <string name="robot_clip_hint_general">Bộ nhớ tạm sẵn sàng, chạm để hỏi AI</string>
-    <string name="robot_clip_prompt_url">Hãy tóm tắt các ý chính của liên kết này:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Hãy dịch đoạn văn bản sau một cách chính xác và tự nhiên:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Hãy giúp tôi xử lý nội dung bộ nhớ tạm này:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Trợ lý nổi liên ứng dụng</string>
     <string name="ai_assistant_system_robot_desc">Hiển thị trên ứng dụng khác (ẩn trợ lý trong ứng dụng).</string>
     <string name="ai_assistant_system_robot_need_permission">Cần quyền hiển thị trên ứng dụng khác.</string>
@@ -2236,9 +2230,7 @@
     <string name="clear_space_photo_slim_skipped">Ảnh đã chọn vốn đã gọn nhẹ</string>
     <string name="clear_space_photo_trash_unsupported">Xóa hàng loạt vào thùng rác cần Android 11+</string>
     <string name="clear_space_photo_trash_done">Đã chuyển vào Thùng rác hệ thống</string>
-    <string name="robot_quick_clipboard">Bảng nhớ tạm</string>
     <string name="robot_hidden_toast">Đã ẩn trợ lý. Bật lại trong cài đặt Trợ lý AI.</string>
-    <string name="robot_clip_empty_toast">Không có văn bản đọc được trong bảng nhớ tạm</string>
     <string name="ai_model_tag_local">Cục bộ</string>
     <string name="unified_crop_rotate_left">Xoay sang trái</string>
     <string name="unified_crop_rotate_right">Xoay sang phải</string>

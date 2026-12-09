@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">Assistant IA OneBox</string>
     <string name="floating_robot_notification_text">Assistant flottant actif. Touchez pour ouvrir OneBox.</string>
     <string name="floating_robot_notification_close">Fermer</string>
-    <string name="robot_clip_hint_url">Lien détecté, touchez pour résumer</string>
-    <string name="robot_clip_hint_foreign">Texte étranger détecté, touchez pour traduire</string>
-    <string name="robot_clip_hint_general">Presse-papiers prêt, touchez pour l\'IA</string>
-    <string name="robot_clip_prompt_url">Veuillez résumer les points clés de ce lien :\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Veuillez traduire ce texte de façon précise et naturelle :\n%1$s</string>
-    <string name="robot_clip_prompt_general">Veuillez m\'aider à traiter ce contenu :\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Assistant flottant inter-apps</string>
     <string name="ai_assistant_system_robot_desc">Afficher sur les autres apps (masque l\'assistant intégré).</string>
     <string name="ai_assistant_system_robot_need_permission">Autorisation de superposition requise.</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">Les photos sélectionnées sont déjà compactes</string>
     <string name="clear_space_photo_trash_unsupported">La corbeille par lots requiert Android 11+</string>
     <string name="clear_space_photo_trash_done">Déplacé dans la corbeille</string>
-    <string name="robot_quick_clipboard">Presse-papiers</string>
     <string name="robot_hidden_toast">Assistant masqué. Réactivez-le dans les paramètres de l\'Assistant IA.</string>
-    <string name="robot_clip_empty_toast">Aucun texte lisible dans le presse-papiers</string>
     <string name="ai_model_tag_local">Local</string>
     <string name="unified_crop_rotate_left">Pivoter vers la gauche</string>
     <string name="unified_crop_rotate_right">Pivoter vers la droite</string>

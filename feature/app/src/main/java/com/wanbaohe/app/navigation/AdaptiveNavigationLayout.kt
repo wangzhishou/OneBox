@@ -498,81 +498,12 @@ private fun QuickCreateFloatingPanel(
         expanded = expanded,
         onDismiss = onDismiss,
         bottomBarHeight = bottomBarHeight,
-        onNavigateToQrCode = {
+        onSelectAction = { action ->
             onDismiss()
-            rootComponent.navigateToNew(Screen.ScanCode)
-        },
-        onNavigateToNotebook = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.CreateNote())
-        },
-        onNavigateToMarkdown = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.MarkdownEditor())
-        },
-        onNavigateToHtml = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.CreateHtml())
-        },
-        onNavigateToPrompt = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.EditPromptItem())
-        },
-        onNavigateToTodoList = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.MarkTodoRouter())
-        },
-        onNavigateToAiApp = {
-            onDismiss()
-            onNavigateToAiApp()
-        },
-        onNavigateToCreateAIAgent = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.CreateAIAgent())
-        },
-        onNavigateToHabitTracker = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.HabitTracker())
-        },
-        onNavigateToDocumentScanner = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.DocumentScanner)
-        },
-        onNavigateToOnDeviceOcr = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.OnDeviceOcr())
-        },
-        onNavigateToTranslator = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.Translator())
-        },
-        onNavigateToPdfTools = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.PdfTools())
-        },
-        onNavigateToBlessingWall = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.BlessingWall())
-        },
-        onNavigateToImageCreation = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.MarkupLayers())
-        },
-        onNavigateToCameraWatermark = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.CameraWatermark())
-        },
-        onNavigateToTextCard = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.TextCard())
-        },
-        onNavigateToHouseholdItems = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.HouseholdItems())
-        },
-        onNavigateToRecordCenter = {
-            onDismiss()
-            rootComponent.navigateToNew(Screen.RecordCenter())
+            action.execute(
+                onOpenAiChat = onNavigateToAiApp,
+                onNavigate = rootComponent::navigateToNew,
+            )
         },
     )
 }

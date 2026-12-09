@@ -61,8 +61,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
-import com.shifenmiao.common.robot.AssistantBubbleMessage
-import com.shifenmiao.common.robot.ClipboardAssistantInspector
 import com.shifenmiao.common.robot.FloatingPhysicsBounds
 import com.shifenmiao.common.robot.FloatingPhysicsConfig
 import com.shifenmiao.common.robot.FloatingRobot
@@ -70,17 +68,14 @@ import com.shifenmiao.common.robot.RobotMotion
 import com.shifenmiao.common.robot.rememberBubbleTipState
 import com.shifenmiao.common.robot.runFloatingFlingPhysics
 import com.shifenmiao.core.R as CoreR
-import com.shifenmiao.model.ai.AIConversationEntryType
-import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.state.RobotState
 import com.shifenmiao.storage.AppSharedStorage
 import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
 import com.wanbaohe.common.robot.AnchoredKiteQuickMenuOverlay
 import com.wanbaohe.common.robot.AnchoredSpeechBubbleOverlay
-import com.wanbaohe.common.robot.AssistantQuickActionType
+import com.wanbaohe.common.robot.AssistantKiteAction
 import com.wanbaohe.common.robot.resolveKitesOnLeft
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -105,13 +100,10 @@ fun FloatingRobotDragController(
     val bubbleTipState = rememberBubbleTipState()
     val streamingPlaceholder = stringResource(id = CoreR.string.robot_bubble_streaming)
     val hiddenToastMessage = stringResource(id = CoreR.string.robot_hidden_toast)
-    val clipboardEmptyToast = stringResource(id = CoreR.string.robot_clip_empty_toast)
 
     var showQuickMenu by remember { mutableStateOf(false) }
     var extraBurstMotion by remember { mutableStateOf<RobotMotion?>(null) }
     var extraBurstToken by remember { mutableIntStateOf(0) }
-    var pendingClipboardBubble by remember { mutableStateOf<AssistantBubbleMessage?>(null) }
-    var clipboardBubbleToken by remember { mutableIntStateOf(0) }
 
     val dragState = rememberRobotDragState(
         robotState = robotState,
@@ -149,28 +141,6 @@ fun FloatingRobotDragController(
     DisposableEffect(Unit) {
         onDispose {
             onQuickMenuOpenChange(false)
-        }
-    }
-
-    LaunchedEffect(clipboardBubbleToken) {
-        if (clipboardBubbleToken > 0) {
-            val msg = pendingClipboardBubble ?: return@LaunchedEffect
-            bubbleTipState.showCustomMessage(msg)
-        }
-    }
-
-    val openAiChatWithPrompt: (String) -> Unit = remember(appComponent) {
-        { prompt ->
-            appComponent.onNavigate(
-                Screen.AITabChatScreen(
-                    conversation = Conversation(
-                        title = prompt.lineSequence().firstOrNull().orEmpty().take(24),
-                        template = prompt,
-                        entryType = AIConversationEntryType.ASSISTANT,
-                    ),
-                ),
-            )
-            AppSharedStorage.saveRobotClick()
         }
     }
 
@@ -220,35 +190,22 @@ fun FloatingRobotDragController(
                     anchorTopLeft = animatedOffset,
                     anchorSize = dragState.robotSize,
                     onDismiss = { showQuickMenu = false },
-                    onAction = { actionType ->
+                    onAction = { kiteAction ->
                         showQuickMenu = false
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        when (actionType) {
-                            AssistantQuickActionType.NOTE -> appComponent.onNavigate(Screen.CreateNote())
-                            AssistantQuickActionType.TODO -> appComponent.onNavigate(Screen.MarkTodoRouter())
-                            AssistantQuickActionType.SCAN -> appComponent.onNavigate(Screen.ScanCode)
-                            AssistantQuickActionType.TRANSLATE -> appComponent.onNavigate(Screen.Translator())
-                            AssistantQuickActionType.DAILY_WHISPER -> appComponent.onNavigate(Screen.DailyWhisper)
-                            AssistantQuickActionType.CLIPBOARD -> {
-                                val clipMsg = ClipboardAssistantInspector.inspectOnDoubleTap(
+                        when (kiteAction) {
+                            is AssistantKiteAction.Launch -> {
+                                kiteAction.action.execute(
                                     onOpenAiChat = openAiChat,
-                                    onOpenAiChatWithPrompt = openAiChatWithPrompt,
+                                    onNavigate = appComponent.onNavigate,
                                 )
-                                if (clipMsg != null) {
-                                    extraBurstMotion = RobotMotion.HappyJump
-                                    extraBurstToken += 1
-                                    pendingClipboardBubble = clipMsg
-                                    clipboardBubbleToken += 1
-                                } else {
-                                    scope.launch { AppToastHost.showToast(clipboardEmptyToast) }
-                                }
                             }
-                            AssistantQuickActionType.SWITCH_SKIN -> {
+                            AssistantKiteAction.SwitchSkin -> {
                                 AssistantAvatarRegistry.cycleNext()
                                 extraBurstMotion = RobotMotion.HappyJump
                                 extraBurstToken += 1
                             }
-                            AssistantQuickActionType.HIDE -> {
+                            AssistantKiteAction.Hide -> {
                                 appComponent.dismissRobot()
                                 scope.launch { AppToastHost.showToast(hiddenToastMessage) }
                             }
@@ -270,17 +227,23 @@ fun FloatingRobotDragController(
                     isQuickMenuOpen = showQuickMenu,
                     kitesOnLeft = kitesOnLeft,
                     bubbleTipState = bubbleTipState,
-                    onLongPress = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        showQuickMenu = !showQuickMenu
-                    },
                     onRobotClick = {
-                        if (showQuickMenu) {
+                        if (isStreaming) {
                             showQuickMenu = false
-                        } else {
                             openAiChat()
+                        } else {
+                            showQuickMenu = !showQuickMenu
+                            if (showQuickMenu) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
                         }
                     },
+                    onLongPress = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showQuickMenu = false
+                        openAiChat()
+                    },
+                    onCompletedBubbleClick = openAiChat,
                     modifier = Modifier
                         .offset { animatedOffset }
                         .onSizeChanged { dragState.updateRobotSize(it) }

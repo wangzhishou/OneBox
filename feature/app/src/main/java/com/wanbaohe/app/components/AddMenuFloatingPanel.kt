@@ -48,7 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,98 +55,33 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shifenmiao.core.R as CoreR
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.base.ui.shapes.BubbleShape
-import com.t8rin.imagetoolbox.core.resources.icons.ChatPlus
-import com.t8rin.imagetoolbox.core.resources.icons.ImageToText
-import com.t8rin.imagetoolbox.core.resources.icons.Language
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineBlessingWall
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDocumentScanner
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdfTools
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraWatermark
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCodeEditor
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerCabinet
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
-import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import com.wanbaohe.common.robot.QuickLaunchAction
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
+import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.shifenmiao.core.R as CoreR
-import com.t8rin.imagetoolbox.core.resources.R as ToolboxR
 
-/**
- * 快捷操作浮动面板数据类
- */
-private data class AddMenuItem(
-    val icon: ImageVector,
-    val label: Int,
-    val onClick: () -> Unit
-)
+private val AddMenuActionRows: List<List<QuickLaunchAction>> = QuickLaunchAction.allEntries.chunked(4)
 
 /**
  * 底部导航栏 ADD 按钮的可展开浮动面板。
  *
  * 点击 ADD 按钮后，在底部导航栏上方弹出一个毛玻璃面板，
- * 以每行 4 个的网格展示快捷操作入口（扫一扫、记事本、待办事项、家庭物品、健康记录等），
+ * 直接渲染全局统一配置表 [QuickLaunchAction.allEntries]（每行 4 个，共 20 项 5×4 满格，含 AI 物语），
  * 中间有菱形指示器连接面板与 ADD 按钮。
  *
  * 背景遮罩跟随全局玻璃设置：
  * - **Liquid Glass 模式**：高斯模糊背景（backdrop-blur）
  * - **普通模式**：半透明深色遮罩
- *
- * @param expanded       是否展开
- * @param onDismiss      关闭面板回调
- * @param bottomBarHeight 底部导航栏高度，用于定位面板
- * @param onNavigateToQrCode    导航到二维码
- * @param onNavigateToNotebook  导航到记事本
- * @param onNavigateToMarkdown  导航到 Markdown 编辑器
- * @param onNavigateToTodoList  导航到待办事项
- * @param onNavigateToAiApp     导航到智能体
- * @param onNavigateToHabitTracker  导航到习惯打卡
- * @param onNavigateToDocumentScanner 导航到文档扫描
- * @param onNavigateToOnDeviceOcr 导航到 OCR 扫描
- * @param onNavigateToTranslator 导航到翻译
- * @param onNavigateToPdfTools 导航到 PDF 工具
- * @param onNavigateToBlessingWall  导航到祈福墙
- * @param onNavigateToImageCreation 导航到图片创作
- * @param onNavigateToCameraWatermark 导航到水印相机
- * @param onNavigateToTextCard 导航到文字卡片
- * @param onNavigateToHouseholdItems 导航到家庭物品
- * @param onNavigateToRecordCenter 导航到健康记录
  */
 @Composable
 fun AddMenuFloatingPanel(
     expanded: Boolean,
     onDismiss: () -> Unit,
     bottomBarHeight: Dp,
-    onNavigateToQrCode: () -> Unit,
-    onNavigateToNotebook: () -> Unit,
-    onNavigateToMarkdown: () -> Unit,
-    onNavigateToHtml: () -> Unit,
-    onNavigateToPrompt: () -> Unit,
-    onNavigateToTodoList: () -> Unit,
-    onNavigateToAiApp: () -> Unit,
-    onNavigateToCreateAIAgent: () -> Unit,
-    onNavigateToHabitTracker: () -> Unit,
-    onNavigateToDocumentScanner: () -> Unit,
-    onNavigateToOnDeviceOcr: () -> Unit,
-    onNavigateToTranslator: () -> Unit,
-    onNavigateToPdfTools: () -> Unit,
-    onNavigateToBlessingWall: () -> Unit,
-    onNavigateToImageCreation: () -> Unit,
-    onNavigateToCameraWatermark: () -> Unit,
-    onNavigateToTextCard: () -> Unit,
-    onNavigateToHouseholdItems: () -> Unit,
-    onNavigateToRecordCenter: () -> Unit,
+    onSelectAction: (QuickLaunchAction) -> Unit,
 ) {
     val visibleState = remember { MutableTransitionState(false) }
     visibleState.targetState = expanded
@@ -203,164 +137,6 @@ fun AddMenuFloatingPanel(
                 animationSpec = tween(250)
             ) + fadeOut(animationSpec = tween(150)),
         ) {
-            // 网格菜单项
-            // 记事本、待办事项是最高频入口，固定排在最前面；其后按「扫描 / PDF / AI / 记录类」
-            // 依次展开，祈福等低频入口放在最后。
-            val menuItems = listOf(
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNote,
-                    label = CoreR.string.nav_notebook,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToNotebook()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSchedule,
-                    label = CoreR.string.nav_todo_list,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToTodoList()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDocumentScanner,
-                    label = ToolboxR.string.document_scanner,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToDocumentScanner()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ImageToText,
-                    label = CoreR.string.on_device_ocr,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToOnDeviceOcr()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language,
-                    label = CoreR.string.translator,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToTranslator()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdfTools,
-                    label = ToolboxR.string.pdf_tools,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToPdfTools()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScanQrCode,
-                    label = CoreR.string.nav_new_qr_code,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToQrCode()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor,
-                    label = CoreR.string.html_create,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToHtml()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkdownEdit,
-                    label = CoreR.string.markdown,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToMarkdown()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePrompt,
-                    label = CoreR.string.prompt_create,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToPrompt()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
-                    label = CoreR.string.nav_ai_app,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToAiApp()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAgent,
-                    label = CoreR.string.create_ai_agent_title,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToCreateAIAgent()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckCircleOutline,
-                    label = CoreR.string.nav_check_in,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToHabitTracker()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkupLayers,
-                    label = CoreR.string.nav_image_creation,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToImageCreation()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCameraWatermark,
-                    label = CoreR.string.camera_watermark,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToCameraWatermark()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextCard,
-                    label = CoreR.string.nav_text_card,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToTextCard()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerCabinet,
-                    label = CoreR.string.household_items,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToHouseholdItems()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-                    label = CoreR.string.record_center,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToRecordCenter()
-                    }
-                ),
-                AddMenuItem(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall,
-                    label = CoreR.string.nav_blessing,
-                    onClick = {
-                        onDismiss()
-                        onNavigateToBlessingWall()
-                    }
-                ),
-            )
-
             Column(
                 modifier = Modifier
                     .padding(horizontal = 32.dp)
@@ -387,16 +163,20 @@ fun AddMenuFloatingPanel(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // 每行 4 个，格子等分撑满整行(随屏幕宽度自适应)
-                menuItems.chunked(4).forEachIndexed { index, rowItems ->
+                AddMenuActionRows.forEachIndexed { index, rowItems ->
                     if (index > 0) {
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        rowItems.forEachIndexed { itemIndex, item ->
+                        rowItems.forEachIndexed { itemIndex, action ->
                             val themeIndex = index * 4 + itemIndex
                             AddMenuGridItem(
-                                item = item,
+                                action = action,
                                 themeIndex = themeIndex,
+                                onClick = {
+                                    onDismiss()
+                                    onSelectAction(action)
+                                },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -416,8 +196,9 @@ fun AddMenuFloatingPanel(
  */
 @Composable
 private fun AddMenuGridItem(
-    item: AddMenuItem,
+    action: QuickLaunchAction,
     themeIndex: Int,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 和发现页「最近」大卡同一套四色轮换: 只留色相, 浓淡交给 GlassStyle
@@ -427,7 +208,7 @@ private fun AddMenuGridItem(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = item.onClick
+                onClick = onClick
             )
             .padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -445,7 +226,7 @@ private fun AddMenuGridItem(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = item.icon,
+                imageVector = action.icon,
                 contentDescription = null,
                 modifier = Modifier.size(26.dp),
                 tint = palette.iconContentColor
@@ -455,7 +236,7 @@ private fun AddMenuGridItem(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(item.label),
+            text = stringResource(action.labelRes),
             style = MaterialTheme.typography.labelMedium,
             color = palette.titleColor,
             // 葡语等长标签按可用宽度自动降字号,仍放不下时折成两行,最后才 Ellipsis(与底栏同一做法)

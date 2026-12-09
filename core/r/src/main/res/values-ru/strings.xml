@@ -2182,12 +2182,6 @@
     <string name="floating_robot_notification_title">ИИ-ассистент OneBox</string>
     <string name="floating_robot_notification_text">Плавающий ассистент активен. Нажмите, чтобы открыть OneBox.</string>
     <string name="floating_robot_notification_close">Закрыть</string>
-    <string name="robot_clip_hint_url">Ссылка в буфере обмена — нажмите для краткого содержания</string>
-    <string name="robot_clip_hint_foreign">Иностранный текст — нажмите для перевода</string>
-    <string name="robot_clip_hint_general">Буфер обмена готов — нажмите, чтобы спросить ИИ</string>
-    <string name="robot_clip_prompt_url">Пожалуйста, кратко изложи суть этой ссылки:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Пожалуйста, точно и естественно переведи следующий текст:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Помоги обработать этот текст из буфера обмена:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Плавающий ассистент поверх приложений</string>
     <string name="ai_assistant_system_robot_desc">Показывать поверх других приложений (скрывает встроенного ассистента).</string>
     <string name="ai_assistant_system_robot_need_permission">Требуется разрешение на отображение поверх окон.</string>
@@ -2283,9 +2277,7 @@
     <string name="clear_space_photo_slim_skipped">Выбранные фото уже достаточно компактны</string>
     <string name="clear_space_photo_trash_unsupported">Пакетная корзина требует Android 11+</string>
     <string name="clear_space_photo_trash_done">Перемещено в корзину</string>
-    <string name="robot_quick_clipboard">Буфер обмена</string>
     <string name="robot_hidden_toast">Ассистент скрыт. Включите снова в настройках ИИ-ассистента.</string>
-    <string name="robot_clip_empty_toast">В буфере обмена нет текста для анализа</string>
     <string name="ai_model_tag_local">Локальный</string>
     <string name="unified_crop_rotate_left">Повернуть влево</string>
     <string name="unified_crop_rotate_right">Повернуть вправо</string>

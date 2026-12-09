@@ -2148,12 +2148,6 @@
     <string name="floating_robot_notification_title">OneBox AI Assistant</string>
     <string name="floating_robot_notification_text">Aktibo ang floating assistant. I-tap upang buksan ang OneBox.</string>
     <string name="floating_robot_notification_close">Isara</string>
-    <string name="robot_clip_hint_url">May link sa clipboard, i-tap upang ibuod</string>
-    <string name="robot_clip_hint_foreign">May banyagang teksto, i-tap upang isalin</string>
-    <string name="robot_clip_hint_general">Handa na ang clipboard, i-tap para sa AI</string>
-    <string name="robot_clip_prompt_url">Pakibuod ang mahahalagang punto ng link na ito:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">Pakisalin ang sumusunod na teksto nang natural at tumpak:\n%1$s</string>
-    <string name="robot_clip_prompt_general">Pakitulungan akong iproseso ang nilalamang ito mula sa clipboard:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">Cross-App Floating Assistant</string>
     <string name="ai_assistant_system_robot_desc">Ipakita sa ibabaw ng ibang app (itatago ang in-app assistant).</string>
     <string name="ai_assistant_system_robot_need_permission">Kailangan ng overlay permission.</string>
@@ -2249,9 +2243,7 @@
     <string name="clear_space_photo_slim_skipped">Magaan na ang mga napiling larawan</string>
     <string name="clear_space_photo_trash_unsupported">Kailangan ng Android 11+ para sa batch Trash</string>
     <string name="clear_space_photo_trash_done">Nailipat sa Trash ng system</string>
-    <string name="robot_quick_clipboard">Clipboard</string>
     <string name="robot_hidden_toast">Nakatago ang assistant. I-enable muli sa mga setting ng AI Assistant.</string>
-    <string name="robot_clip_empty_toast">Walang mababasang teksto sa clipboard</string>
     <string name="ai_model_tag_local">Lokal</string>
     <string name="unified_crop_rotate_left">Ikutin pakaliwa</string>
     <string name="unified_crop_rotate_right">Ikutin pakanan</string>

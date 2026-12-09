@@ -2210,12 +2210,6 @@
     <string name="floating_robot_notification_title">مساعد OneBox AI</string>
     <string name="floating_robot_notification_text">المساعد العائم نشط. انقر لفتح OneBox.</string>
     <string name="floating_robot_notification_close">إغلاق</string>
-    <string name="robot_clip_hint_url">تم رصد رابط في الحافظة، انقر للتلخيص</string>
-    <string name="robot_clip_hint_foreign">تم رصد نص أجنبي، انقر للترجمة</string>
-    <string name="robot_clip_hint_general">محتوى الحافظة جاهز، انقر لسؤال AI</string>
-    <string name="robot_clip_prompt_url">يرجى تلخيص النقاط الرئيسية لهذا الرابط:\n%1$s</string>
-    <string name="robot_clip_prompt_foreign">يرجى ترجمة النص التالي بدقة وبشكل طبيعي:\n%1$s</string>
-    <string name="robot_clip_prompt_general">يرجى مساعدتي في معالجة محتوى الحافظة التالي:\n%1$s</string>
     <string name="ai_assistant_system_robot_title">المساعد العائم عبر التطبيقات</string>
     <string name="ai_assistant_system_robot_desc">عرض فوق التطبيقات الأخرى (يخفي المساعد داخل التطبيق).</string>
     <string name="ai_assistant_system_robot_need_permission">يتطلب إذن العرض فوق التطبيقات.</string>
@@ -2311,9 +2305,7 @@
     <string name="clear_space_photo_slim_skipped">الصور المحددة مضغوطة بالفعل</string>
     <string name="clear_space_photo_trash_unsupported">النقل الجماعي للمهملات يتطلب Android 11+</string>
     <string name="clear_space_photo_trash_done">تم النقل إلى سلة المهملات</string>
-    <string name="robot_quick_clipboard">الحافظة</string>
     <string name="robot_hidden_toast">تم إخفاء المساعد. يمكنك إعادة تفعيله من إعدادات مساعد الذكاء الاصطناعي.</string>
-    <string name="robot_clip_empty_toast">لا يوجد نص مقروء في الحافظة</string>
     <string name="ai_model_tag_local">محلي</string>
     <string name="unified_crop_rotate_left">تدوير لليسار</string>
     <string name="unified_crop_rotate_right">تدوير لليمين</string>
