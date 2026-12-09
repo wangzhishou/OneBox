@@ -1678,8 +1678,6 @@
     <string name="blessing_wall_sub">Her gün bir dokunuş · İyi şanslar seni bulur</string>
     <string name="habit_tracker">Alışkanlık Takibi</string>
     <string name="habit_tracker_description">Günlük alışkanlık işaretlemeleri ve istatistikler</string>
-    <string name="dsh_client">DSH İstemcisi</string>
-    <string name="dsh_client_description">Temsilci sohbetleri için bir DeepSeek Harness ana makinesine bağlanın.</string>
     <string name="nav_text_card">Metin Kartı</string>
     <string name="text_card">Metin Kartı</string>
     <string name="text_card_sub">Alıntıları paylaşılabilir güzel kartlara dönüştür</string>
@@ -2414,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">PDF dışa aktarılamadı</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nKaydedilen konum:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s PDF olarak dışa aktarıldı</string>
+    <string name="file_viewer_landing_pick_title">Yerel dosya aç</string>
+    <string name="file_viewer_landing_supported_formats">Belgeler, PDF, görseller, medya, kod ve arşivleri destekler</string>
+    <string name="file_viewer_recent_empty">Son açılan dosya yok</string>
+    <string name="file_viewer_clear_recent_title">Son dosyaları temizle</string>
+    <string name="file_viewer_clear_recent_message">Son açılan dosya geçmişi temizlensin mi? Orijinal dosyalar silinmez.</string>
+    <string name="file_viewer_recent_unreadable_title">Dosya açılamıyor</string>
+    <string name="file_viewer_recent_unreadable_message">Bu dosya taşınmış, silinmiş veya erişim izni sona ermiş olabilir. Listeden kaldırılsın mı?</string>
 </resources>

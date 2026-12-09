@@ -33,7 +33,6 @@ Stop hunting through menus. Say what you want and OneBox turns it into a working
 • Ad Watch: watch a rewarded ad to earn AI points — your call, never forced
 
 【Also inside】
-• DSH client: pair with DeepSeek Harness on your computer over an encrypted relay, drive it from your phone
 • OneBox even evolves on its own: your feedback is read by an AI product manager, then coded, tested and shipped
 
 【Why OneBox】

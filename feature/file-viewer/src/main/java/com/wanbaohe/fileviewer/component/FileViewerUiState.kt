@@ -22,9 +22,12 @@ package com.wanbaohe.fileviewer.component
 import com.wanbaohe.fileviewer.domain.ViewerFormat
 
 /**
- * 预览页的稳定状态：文件信息 + 阅读位置 + 查找框。
+ * 预览页的稳定状态：文件信息 + 阅读位置 + 查找框；无参进入时切换为文件打开落地页状态。
  */
 data class FileViewerUiState(
+    val isLandingMode: Boolean = false,
+    val recentFiles: List<RecentFileItem> = emptyList(),
+    val unreadableRecentItem: RecentFileItem? = null,
     val displayName: String = "",
     val extension: String = "",
     val format: ViewerFormat? = null,
@@ -38,16 +41,24 @@ data class FileViewerUiState(
     val isExportingPdf: Boolean = false,
     val search: SearchUiState = SearchUiState(),
 ) {
-    val canRender: Boolean get() = !isLoading && error == null && format != null
+    val canRender: Boolean get() = !isLandingMode && !isLoading && error == null && format != null
 
-    val canSearch: Boolean get() = format?.supportsFind == true
+    val canSearch: Boolean get() = !isLandingMode && format?.supportsFind == true
 
-    val canShowPages: Boolean get() = format?.supportsPages == true && pageCount > 0
+    val canShowPages: Boolean get() = !isLandingMode && format?.supportsPages == true && pageCount > 0
 
-    val canToggleNight: Boolean get() = format?.supportsNight == true
+    val canToggleNight: Boolean get() = !isLandingMode && format?.supportsNight == true
 
     val canExportPdf: Boolean get() = canRender && format?.supportsPdfExport == true
 }
+
+data class RecentFileItem(
+    val uri: String,
+    val displayName: String,
+    val extension: String,
+    val pathHint: String?,
+    val accessedAt: Long,
+)
 
 /**
  * 查找框的状态。

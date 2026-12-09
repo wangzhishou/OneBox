@@ -111,8 +111,6 @@ import com.wanbaohe.collagemaker.presentation.CollageMakerContent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.ColorToolsContent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
-import com.wanbaohe.apngtools.presentation.ApngToolsContent
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.AsciiArtContent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.AudioCoverExtractorContent
@@ -181,8 +179,6 @@ import com.wanbaohe.wallpapersexport.presentation.WallpapersExportContent
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.WatermarkingContent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.WebpToolsContent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.wanbaohe.weightresize.presentation.WeightResizeContent
 import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.ZipBrowserContent
@@ -285,8 +281,6 @@ import com.wanbaohe.profile.screen.VipLevelScreen
 import com.wanbaohe.profile.viewmodel.PayComponent
 import com.wanbaohe.schedule.component.ScheduleComponent
 import com.wanbaohe.schedule.screen.ScheduleScreen
-import com.wanbaohe.dsh.component.DshRootComponent
-import com.wanbaohe.dsh.screen.DshRootScreen
 import com.wanbaohe.speedtest.component.SpeedTestComponent
 import com.wanbaohe.speedtest.screen.SpeedTestScreen
 import com.wanbaohe.setting.router.SettingRouterScreen
@@ -304,11 +298,6 @@ sealed interface NavigationChild {
     @Composable
     fun Content()
 
-
-    class ApngTools(private val component: ApngToolsComponent) : NavigationChild {
-        @Composable
-        override fun Content() = ApngToolsContent(component)
-    }
 
     class Cipher(private val component: CipherComponent) : NavigationChild {
         @Composable
@@ -458,11 +447,6 @@ sealed interface NavigationChild {
     class Watermarking(private val component: WatermarkingComponent) : NavigationChild {
         @Composable
         override fun Content() = WatermarkingContent(component)
-    }
-
-    class WebpTools(private val component: WebpToolsComponent) : NavigationChild {
-        @Composable
-        override fun Content() = WebpToolsContent(component)
     }
 
     class WeightResize(private val component: WeightResizeComponent) : NavigationChild {
@@ -1350,15 +1334,6 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             SpeedTestScreen(component = speedTestComponent)
-        }
-    }
-
-    class DshClient(
-        val dshRootComponent: DshRootComponent
-    ) : NavigationChild {
-        @Composable
-        override fun Content() {
-            DshRootScreen(component = dshRootComponent)
         }
     }
 

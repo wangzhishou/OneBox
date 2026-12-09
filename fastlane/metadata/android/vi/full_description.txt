@@ -33,7 +33,6 @@ OneBox là bộ công cụ tất cả trong một miễn phí: mở trực tiế
 • Ad Watch: xem quảng cáo thưởng để nhận điểm AI — tùy bạn, không bao giờ bị ép
 
 【Còn có bên trong】
-• DSH client: ghép nối với DeepSeek Harness trên máy tính qua relay mã hóa, điều khiển từ điện thoại
 • OneBox còn tự tiến hóa: phản hồi của bạn được một quản lý sản phẩm AI đọc, rồi lập trình, kiểm thử và phát hành
 
 【Vì sao chọn OneBox】

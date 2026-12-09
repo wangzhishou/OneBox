@@ -132,28 +132,11 @@ internal fun List<Uri>.screenList(
                 Screen.PickColorFromImage(uris.firstOrNull()),
                 Screen.PaletteTools(uris.firstOrNull()),
                 Screen.AsciiArt(uris.firstOrNull()),
-                Screen.ApngTools(
-                    Screen.ApngTools.Type.ImageToApng(uris)
-                ),
                 Screen.SvgMaker(uris),
                 Screen.EditExif(uris.firstOrNull()),
                 Screen.DeleteExif(uris),
                 Screen.LimitResize(uris)
-            ).let { list ->
-                val mergedList = list + filesAvailableScreens
-
-                val uri = uris.firstOrNull()
-
-                if (uri.type("png")) {
-                    mergedList + Screen.ApngTools(
-                        Screen.ApngTools.Type.ApngToImage(uris.firstOrNull())
-                    )
-                } else if (uri.type("webp")) {
-                    mergedList + Screen.WebpTools(
-                        Screen.WebpTools.Type.WebpToImage(uris.firstOrNull())
-                    )
-                } else mergedList
-            }
+            ) + filesAvailableScreens
         }
     }
     val multipleImageScreens by remember(uris) {
@@ -183,16 +166,6 @@ internal fun List<Uri>.screenList(
                 addAll(filesAvailableScreens)
                 add(Screen.SvgMaker(uris))
 
-                add(
-                    Screen.ApngTools(
-                        Screen.ApngTools.Type.ImageToApng(uris)
-                    )
-                )
-                add(
-                    Screen.WebpTools(
-                        Screen.WebpTools.Type.ImageToWebp(uris)
-                    )
-                )
                 add(Screen.DeleteExif(uris))
             }
         }

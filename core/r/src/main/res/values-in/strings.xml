@@ -1677,8 +1677,6 @@
     <string name="blessing_wall_sub">Ketuk setiap hari · Keberuntungan mengikuti</string>
     <string name="habit_tracker">Pelacak Kebiasaan</string>
     <string name="habit_tracker_description">Check-in kebiasaan harian dan statistik</string>
-    <string name="dsh_client">Klien DSH</string>
-    <string name="dsh_client_description">Hubungkan ke host DeepSeek Harness untuk percakapan agen.</string>
     <string name="nav_text_card">Kartu Teks</string>
     <string name="text_card">Kartu Teks</string>
     <string name="text_card_sub">Ubah kutipan menjadi kartu indah yang siap dibagikan</string>
@@ -2403,4 +2401,11 @@
     <string name="file_viewer_export_pdf_failed">Gagal mengekspor PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nDisimpan di:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Mengekspor %1$s ke PDF</string>
+    <string name="file_viewer_landing_pick_title">Buka file lokal</string>
+    <string name="file_viewer_landing_supported_formats">Mendukung dokumen, PDF, gambar, media, kode, dan arsip</string>
+    <string name="file_viewer_recent_empty">Belum ada file yang baru dibuka</string>
+    <string name="file_viewer_clear_recent_title">Hapus riwayat terbaru</string>
+    <string name="file_viewer_clear_recent_message">Hapus riwayat file terbaru? File asli tidak akan dihapus.</string>
+    <string name="file_viewer_recent_unreadable_title">Tidak dapat membuka file</string>
+    <string name="file_viewer_recent_unreadable_message">File ini mungkin telah dipindahkan, dihapus, atau izin aksesnya kedaluwarsa. Hapus dari daftar terbaru?</string>
 </resources>

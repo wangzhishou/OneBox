@@ -1680,8 +1680,6 @@
     <string name="blessing_wall_sub">Одно касание в день · Удача рядом</string>
     <string name="habit_tracker">Трекер привычек</string>
     <string name="habit_tracker_description">Ежедневные отметки привычек и статистика</string>
-    <string name="dsh_client">Клиент DSH</string>
-    <string name="dsh_client_description">Подключайтесь к хосту DeepSeek Harness для диалогов с агентом.</string>
     <string name="nav_text_card">Текстовая карточка</string>
     <string name="text_card">Текстовая карточка</string>
     <string name="text_card_sub">Превращайте цитаты в красивые карточки для публикации</string>
@@ -2448,4 +2446,11 @@
     <string name="file_viewer_export_pdf_failed">Не удалось экспортировать PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nСохранено в:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Файл %1$s экспортирован в PDF</string>
+    <string name="file_viewer_landing_pick_title">Открыть локальный файл</string>
+    <string name="file_viewer_landing_supported_formats">Поддерживает документы, PDF, изображения, медиа, код и архивы</string>
+    <string name="file_viewer_recent_empty">Нет недавно открытых файлов</string>
+    <string name="file_viewer_clear_recent_title">Очистить недавние</string>
+    <string name="file_viewer_clear_recent_message">Очистить историю недавних файлов? Исходные файлы не будут удалены.</string>
+    <string name="file_viewer_recent_unreadable_title">Не удалось открыть файл</string>
+    <string name="file_viewer_recent_unreadable_message">Файл мог быть перемещён, удалён или срок доступа истёк. Удалить его из недавних?</string>
 </resources>

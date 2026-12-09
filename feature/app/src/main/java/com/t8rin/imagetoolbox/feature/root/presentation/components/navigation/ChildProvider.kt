@@ -66,7 +66,6 @@ import com.shifenmiao.webview.browser.BrowserComponent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.screenLogic.AudioCoverExtractorComponent
 import com.wanbaohe.base64tools.presentation.screenLogic.Base64ToolsComponent
@@ -93,7 +92,6 @@ import com.wanbaohe.palettetools.presentation.screenLogic.PaletteToolsComponent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.screenLogic.PdfRouterComponent
 import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
 import com.wanbaohe.resizeconvert.presentation.screenLogic.ResizeAndConvertComponent
-import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.ApngTools
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AsciiArt
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AudioCoverExtractor
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Base64Tools
@@ -135,7 +133,6 @@ import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.Na
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.UnitConverter
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.WallpapersExport
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Watermarking
-import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.WebpTools
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.WeightResize
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Zip
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.ZipBrowser
@@ -147,7 +144,6 @@ import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.wanbaohe.svgmaker.presentation.screenLogic.SvgMakerComponent
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipComponent
 import com.wanbaohe.imagecutting.presentation.screenLogic.ImageCutterComponent
@@ -327,15 +323,6 @@ class ChildProvider @Inject constructor(
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
                 appComponent = null,
-            )
-        )
-
-        is Screen.ApngTools -> ApngTools(
-            imageFactories.get().apngToolsComponentFactory(
-                componentContext = componentContext,
-                initialType = config.type,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo
             )
         )
 
@@ -592,15 +579,6 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 initialUris = config.uris,
                 presetId = config.presetId,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo
-            )
-        )
-
-        is Screen.WebpTools -> WebpTools(
-            imageFactories.get().webpToolsComponentFactory(
-                componentContext = componentContext,
-                initialType = config.type,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )
@@ -1318,13 +1296,6 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        is Screen.DshClient -> NavigationChild.DshClient(
-            dshRootComponent = lifeFactories.get().dshRootComponentFactory(
-                componentContext = componentContext,
-                onGoBack = ::navigateBack
-            )
-        )
-
         is Screen.UnitConverter -> UnitConverter(
             unitConverterComponent = lifeFactories.get().unitConverterComponentFactory(
                 componentContext = componentContext,
@@ -1472,7 +1443,8 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 uri = config.uri,
                 mimeType = config.mimeType,
-                onGoBack = ::navigateBack
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
             )
         )
 

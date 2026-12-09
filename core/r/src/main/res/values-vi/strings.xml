@@ -1226,8 +1226,6 @@
     <string name="altitude_detail_time">Thời gian ghi</string>
     <string name="speed_test">Đo tốc độ mạng</string>
     <string name="speed_test_description">Kiểm tra tốc độ tải xuống và độ trễ hiện tại, lưu lịch sử</string>
-    <string name="dsh_client">Ứng dụng DSH</string>
-    <string name="dsh_client_description">Kết nối máy chủ DeepSeek Harness để trò chuyện với Agent</string>
     <string name="unit_converter">Chuyển đổi đơn vị</string>
     <string name="unit_converter_description">Chuyển đổi 16 nhóm đơn vị như chiều dài, khối lượng, nhiệt độ, diện tích, thể tích</string>
     <string name="dead_pixel_test">Kiểm tra điểm chết màn hình</string>
@@ -2401,4 +2399,11 @@
     <string name="file_viewer_export_pdf_failed">Xuất PDF thất bại</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nĐã lưu tại:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Đã xuất %1$s sang PDF</string>
+    <string name="file_viewer_landing_pick_title">Mở tệp cục bộ</string>
+    <string name="file_viewer_landing_supported_formats">Hỗ trợ tài liệu, PDF, hình ảnh, đa phương tiện, mã nguồn và tệp nén</string>
+    <string name="file_viewer_recent_empty">Chưa có tệp nào được mở gần đây</string>
+    <string name="file_viewer_clear_recent_title">Xóa tệp gần đây</string>
+    <string name="file_viewer_clear_recent_message">Xóa lịch sử tệp mở gần đây? Các tệp gốc sẽ không bị xóa.</string>
+    <string name="file_viewer_recent_unreadable_title">Không thể mở tệp</string>
+    <string name="file_viewer_recent_unreadable_message">Tệp này có thể đã bị di chuyển, xóa hoặc hết quyền truy cập. Xóa khỏi danh sách gần đây?</string>
 </resources>

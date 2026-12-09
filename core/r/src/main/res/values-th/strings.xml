@@ -1336,8 +1336,6 @@
     <string name="altitude_aqi_value">คุณภาพอากาศ %1$s</string>
     <string name="speed_test">ทดสอบความเร็วเครือข่าย</string>
     <string name="speed_test_description">ตรวจสอบความเร็วในการดาวน์โหลดและความหน่วงของเครือข่ายปัจจุบัน บันทึกประวัติ</string>
-    <string name="dsh_client">ไคลเอนต์ DSH</string>
-    <string name="dsh_client_description">เชื่อมต่อโฮสต์ DeepSeek Harness เพื่อสนทนากับ Agent</string>
     <string name="unit_converter">แปลงหน่วย</string>
     <string name="unit_converter_description">แปลงหน่วย 16 ประเภท เช่น ความยาว มวล อุณหภูมิ พื้นที่ ปริมาตร</string>
     <string name="dead_pixel_test">ตรวจสอบจุดเสียของหน้าจอ</string>
@@ -2308,4 +2306,11 @@
     <string name="file_viewer_export_pdf_failed">ส่งออก PDF ไม่สำเร็จ</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nบันทึกไว้ที่:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">ส่งออก %1$s เป็น PDF แล้ว</string>
+    <string name="file_viewer_landing_pick_title">เปิดไฟล์ในเครื่อง</string>
+    <string name="file_viewer_landing_supported_formats">รองรับเอกสาร PDF รูปภาพ สื่อ โค้ด และไฟล์บีบอัด</string>
+    <string name="file_viewer_recent_empty">ยังไม่มีไฟล์ที่เปิดล่าสุด</string>
+    <string name="file_viewer_clear_recent_title">ล้างรายการล่าสุด</string>
+    <string name="file_viewer_clear_recent_message">ต้องการล้างประวัติไฟล์ที่เปิดล่าสุดหรือไม่? ไฟล์ต้นฉบับจะไม่ถูกลบ</string>
+    <string name="file_viewer_recent_unreadable_title">ไม่สามารถเปิดไฟล์ได้</string>
+    <string name="file_viewer_recent_unreadable_message">ไฟล์นี้อาจถูกย้าย ถูกลบ หรือสิทธิ์การเข้าถึงหมดอายุแล้ว ต้องการลบออกจากรายการล่าสุดหรือไม่?</string>
 </resources>

@@ -144,11 +144,6 @@ object BuiltinToolModule {
 
     @Provides
     @IntoMap
-    @StringKey("webp_tool")
-    fun provideWebpTool(tool: WebpTool): AgentTool = tool
-
-    @Provides
-    @IntoMap
     @StringKey("generate_image")
     fun provideGenerateImageTool(tool: GenerateImageTool): AgentTool = tool
 

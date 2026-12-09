@@ -62,7 +62,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineApngTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioCoverExtractor
@@ -96,6 +95,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEditExif
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileBrowser
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileTransfer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
@@ -152,7 +152,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnitConverter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWallpapersExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWatermarking
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWebpTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWeightResize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
@@ -172,7 +171,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen.AboutUs
 import com.wanbaohe.core.ui.utils.navigation.Screen.AgentDetail
 import com.wanbaohe.core.ui.utils.navigation.Screen.AgentScreen
 import com.wanbaohe.core.ui.utils.navigation.Screen.AiChatScreen
-import com.wanbaohe.core.ui.utils.navigation.Screen.ApngTools
 import com.wanbaohe.core.ui.utils.navigation.Screen.App
 import com.wanbaohe.core.ui.utils.navigation.Screen.AsciiArt
 import com.wanbaohe.core.ui.utils.navigation.Screen.AudioCoverExtractor
@@ -234,7 +232,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen.UserInfo
 import com.wanbaohe.core.ui.utils.navigation.Screen.WallpapersExport
 import com.wanbaohe.core.ui.utils.navigation.Screen.Watermarking
 import com.wanbaohe.core.ui.utils.navigation.Screen.WebView
-import com.wanbaohe.core.ui.utils.navigation.Screen.WebpTools
 import com.wanbaohe.core.ui.utils.navigation.Screen.WeightResize
 import com.wanbaohe.core.ui.utils.navigation.Screen.Zip
 import com.wanbaohe.core.ui.utils.navigation.Screen.ZipBrowser
@@ -265,7 +262,6 @@ internal fun Screen.isBetaFeature(): Boolean = when (this) {
 }
 
 internal fun Screen.simpleName(): String = when (this) {
-    is ApngTools -> "APNG_Tools"
     is Cipher -> "Cipher"
     is Compare -> "Compare"
     is Crop -> "Crop"
@@ -313,7 +309,6 @@ internal fun Screen.simpleName(): String = when (this) {
     is ImageStacking -> "Image_Stacking"
     is ImageSplitting -> "Image_Splitting"
     is ColorTools -> "Color_Tools"
-    is WebpTools -> "WEBP_Tools"
     is NoiseGeneration -> "Noise_Generation"
     is CollageMaker -> "Collage_Maker"
     is LibrariesInfo -> "Libraries_Info"
@@ -362,7 +357,6 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.Altitude -> "Altitude"
     is Screen.NoiseMeter -> "NoiseMeter"
     is Screen.SpeedTest -> "SpeedTest"
-    is Screen.DshClient -> "DshClient"
     is Screen.UnitConverter -> "UnitConverter"
     is Screen.Compass -> "Compass"
     is Screen.DeviceStatus -> "DeviceStatus"
@@ -378,6 +372,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.AiDetect -> "AiDetect"
     is Screen.RecordCenter -> "RecordCenter"
     is Screen.AdWatch -> "AdWatch"
+    is Screen.FileViewer -> "FileViewer"
     // 媒体播放模块：onebox://screen/VideoPlayer、/AudioPlayer 与 App Link /link/screen/<名字>
     is Screen.VideoPlayer -> "VideoPlayer"
     is Screen.AudioPlayer -> "AudioPlayer"
@@ -429,7 +424,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is LibraryDetails -> null
 
     is SingleEdit -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSingleEdit
-    is ApngTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApngTools
     is Cipher -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCipher
     is Compare -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompare
     is Crop -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCrop
@@ -458,7 +452,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is ImageStacking -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageStacking
     is ImageSplitting -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageSplitting
     is ColorTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
-    is WebpTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWebpTools
     is NoiseGeneration -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNoiseGeneration
     is CollageMaker -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCollageMaker
     is MarkupLayers -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMarkupLayers
@@ -530,7 +523,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Altitude -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAltitude
     is Screen.NoiseMeter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq
     is Screen.SpeedTest -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest
-    is Screen.DshClient -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRobot
     is Screen.UnitConverter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUnitConverter
     is Screen.LoanCalculator -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLoanCalculator
     is Screen.DiceRoller -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDiceRoller
@@ -569,6 +561,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.DailyWhisper -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     is Screen.ClearSpace -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
     is Screen.BackupCenter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload
+    is Screen.FileViewer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen
     is Screen.VideoPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
@@ -723,6 +716,10 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 "Crop" -> return Screen.Crop(
                     uri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                 )
+                // 文件预览/打开落地页：带 url/uri 直达离线预览，不带时打开文件选择与最近记录落地页
+                "FileViewer" -> return Screen.FileViewer(
+                    uri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
+                )
                 // 媒体播放页：通知栏/外部链接用 onebox://screen/VideoPlayer?url=<uri> 直接回到播放页；
                 // 不带 url 时打开库页（Screen.VideoPlayer 本身允许 uri 为空）
                 "VideoPlayer" -> return Screen.VideoPlayer(
@@ -777,14 +774,12 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     PdfTools(),
                     DocumentScanner,
                     GifTools(),
-                    ApngTools(),
                     Cipher(),
                     ChecksumTools(),
                     Zip(),
                     AsciiArt(),
                     Calendar(),
                     CalendarShare(),
-                    WebpTools(),
                     Screen.CreateNote(),
                     Screen.CreateHtml(),
                     AudioCoverExtractor()
@@ -861,7 +856,6 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.Altitude,
                     Screen.NoiseMeter,
                     Screen.SpeedTest,
-                    Screen.DshClient,
                     Screen.UnitConverter(),
                     Screen.LoanCalculator,
                     Screen.DiceRoller,
@@ -889,6 +883,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.DailyWhisper,
                     Screen.AdWatch,
                     Screen.ClearSpace,
+                    Screen.FileViewer(),
                     // 媒体播放：必须进 entries，否则 CMS 条目按 miniProgramId 反查 Screen 会落空
                     Screen.VideoPlayer(),
                     Screen.AudioPlayer(),

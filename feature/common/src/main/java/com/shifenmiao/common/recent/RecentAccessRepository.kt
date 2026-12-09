@@ -98,6 +98,13 @@ class RecentAccessRepository @Inject constructor(
     }
 
     /**
+     * 清空指定类型的记录（例如只清空最近文件，保留最近文件夹）。
+     */
+    suspend fun clearByType(type: String) {
+        dao.clearByType(type)
+    }
+
+    /**
      * 清空所有记录。
      */
     suspend fun clearAll() {

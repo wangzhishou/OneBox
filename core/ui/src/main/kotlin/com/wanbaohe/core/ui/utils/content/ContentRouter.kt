@@ -77,9 +77,13 @@ interface ContentRouter {
 
 /**
  * 默认实现 — 根据 [ContentType] 分发到对应的 Screen 或外部应用。
+ *
+ * @param onFileOpened 可选的文件打开成功回调（仅非目录文件路由成功时触发），
+ * 用于上层统一写入最近打开记录，避免 core/ui 直接依赖数据库模块。
  */
 class DefaultContentRouter(
-    private val contentTypeResolver: ContentTypeResolver
+    private val contentTypeResolver: ContentTypeResolver,
+    private val onFileOpened: ((Uri, Context) -> Unit)? = null,
 ) : ContentRouter {
 
     override fun route(
@@ -92,24 +96,29 @@ class DefaultContentRouter(
     ): Boolean {
         val contentType = contentTypeResolver.resolve(uri, context, mimeTypeHint)
 
-        return when (contentType) {
+        var shouldRecordFile = false
+        val handled = when (contentType) {
             is ContentType.Image -> {
                 openImageViewer(uri, allSiblings, onNavigate)
+                shouldRecordFile = true
                 true
             }
 
             is ContentType.Pdf -> {
                 onNavigate(Screen.PdfTools(Screen.PdfTools.Type.Preview(pdfUri = uri)))
+                shouldRecordFile = true
                 true
             }
 
             is ContentType.Text -> {
                 onNavigate(Screen.CodeEditor(initialUri = uri))
+                shouldRecordFile = true
                 true
             }
 
             is ContentType.Markdown -> {
                 onNavigate(Screen.MarkdownEditor(initialUri = uri))
+                shouldRecordFile = true
                 true
             }
 
@@ -120,6 +129,7 @@ class DefaultContentRouter(
                         localUri = uri
                     )
                 )
+                shouldRecordFile = true
                 true
             }
 
@@ -132,6 +142,7 @@ class DefaultContentRouter(
                         mimeType = contentType.mimeType
                     )
                 )
+                shouldRecordFile = true
                 true
             }
 
@@ -144,6 +155,7 @@ class DefaultContentRouter(
                         playlist = allSiblings.map { it.toString() },
                     )
                 )
+                shouldRecordFile = true
                 true
             }
 
@@ -155,6 +167,7 @@ class DefaultContentRouter(
                         playlist = allSiblings.map { it.toString() },
                     )
                 )
+                shouldRecordFile = true
                 true
             }
 
@@ -170,9 +183,12 @@ class DefaultContentRouter(
                     contentType.mimeType == "application/x-zip-compressed"
                 if (isZip) {
                     onNavigate(Screen.ZipBrowser(uri = uri))
+                    shouldRecordFile = true
                     true
                 } else if (fallbackToExternal) {
-                    openWithExternalApp(uri, context)
+                    openWithExternalApp(uri, context).also { opened ->
+                        if (opened) shouldRecordFile = true
+                    }
                 } else {
                     onNavigate(Screen.FileBrowser(initialUri = uri))
                     true
@@ -185,7 +201,9 @@ class DefaultContentRouter(
                 // 不能对外部入口抛 chooser —— 本 App 自己就在 chooser 候选里，
                 // 用户点回来会死循环，表现为"停在首页打不开"。
                 if (fallbackToExternal) {
-                    openWithExternalApp(uri, context)
+                    openWithExternalApp(uri, context).also { opened ->
+                        if (opened) shouldRecordFile = true
+                    }
                 } else {
                     onNavigate(Screen.FileBrowser(initialUri = uri))
                     true
@@ -195,13 +213,20 @@ class DefaultContentRouter(
             else -> {
                 // 兜底：外部入口回退文件浏览器，内部点击才外抛系统 chooser。
                 if (fallbackToExternal) {
-                    openWithExternalApp(uri, context)
+                    openWithExternalApp(uri, context).also { opened ->
+                        if (opened) shouldRecordFile = true
+                    }
                 } else {
                     onNavigate(Screen.FileBrowser(initialUri = uri))
                     true
                 }
             }
         }
+
+        if (handled && shouldRecordFile) {
+            onFileOpened?.invoke(uri, context)
+        }
+        return handled
     }
 
     private fun openImageViewer(

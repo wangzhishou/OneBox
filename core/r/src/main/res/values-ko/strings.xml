@@ -1677,8 +1677,6 @@
     <string name="blessing_wall_sub">매일 탭 · 행운이 따르네</string>
     <string name="habit_tracker">습관 트래커</string>
     <string name="habit_tracker_description">매일 습관 체크인 및 통계</string>
-    <string name="dsh_client">DSH 클라이언트</string>
-    <string name="dsh_client_description">DeepSeek Harness 호스트에 연결하여 에이전트와 대화합니다.</string>
     <string name="nav_text_card">텍스트 카드</string>
     <string name="text_card">텍스트 카드</string>
     <string name="text_card_sub">문구를 아름다운 공유 카드로 만들어 보세요</string>
@@ -2403,4 +2401,11 @@
     <string name="file_viewer_export_pdf_failed">PDF 내보내기에 실패했습니다</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\n저장 위치:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s을(를) PDF로 내보냈습니다</string>
+    <string name="file_viewer_landing_pick_title">로컬 파일 열기</string>
+    <string name="file_viewer_landing_supported_formats">문서, PDF, 이미지, 미디어, 코드 및 압축 파일 지원</string>
+    <string name="file_viewer_recent_empty">최근에 연 파일이 없습니다</string>
+    <string name="file_viewer_clear_recent_title">최근 기록 지우기</string>
+    <string name="file_viewer_clear_recent_message">최근에 연 파일 기록을 지우시겠습니까? 원본 파일은 삭제되지 않습니다.</string>
+    <string name="file_viewer_recent_unreadable_title">파일을 열 수 없음</string>
+    <string name="file_viewer_recent_unreadable_message">파일이 이동 또는 삭제되었거나 접근 권한이 만료되었습니다. 최근 목록에서 제거할까요?</string>
 </resources>

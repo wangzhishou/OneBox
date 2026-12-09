@@ -92,7 +92,6 @@ AI 理解、执行、反馈,一气呵成。
 | `feature/ai` | AI 聊天与智能体 | 多模型对话、双模型对决、Prompt 执行、Agent 工具调用、LiteRT-LM 端侧本地模型(离线可用,仅海外渠道)、Token 统计 |
 | `feature/ai-image` | AI 绘图 | 文字描述生成图片,支持分享 / 复制 / 编辑 |
 | `feature/ai-detect` | AI 检测 | 检测一段文本或一张图片是否由 AI 生成 |
-| `feature/dsh-client` | DSH 客户端 | 在手机上指挥电脑里的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Agent——扫码配对、端到端加密,支持局域网直连与云端中继(电脑端配合 [`onebox-dsh-bridge`](https://github.com/wangzhishou/onebox-dsh-bridge) 插件) |
 | `feature/visual-automation` | 视觉自动化 | 截屏传给 AI 多模态模型,实现基于截图的 UI 自动化操作 |
 
 ### 图像查看与编辑
@@ -136,8 +135,6 @@ AI 理解、执行、反馈,一气呵成。
 | `feature/weight-resize` | 按大小压缩 | 按目标文件大小压缩图片,实时显示压缩前后大小对比 |
 | `feature/limits-resize` | 限制尺寸缩放 | 在最大宽高限制内缩放,跳过/重编码/缩放三种模式 |
 | `feature/gif-tools` | GIF 工具 | 多图合成 GIF,可配置帧率、重复次数、尺寸,逐帧预览 |
-| `feature/apng-tools` | APNG 工具 | 多图合成 APNG,可配置帧延迟、重复次数 |
-| `feature/webp-tools` | WebP 工具 | 多图合成 WebP 动图,可配置帧延迟、重复次数 |
 | `feature/svg-maker` | SVG 生成器 | 将位图转换为 SVG 矢量格式 |
 | `feature/zip` | ZIP 压缩与解压 | 把图片打包为 ZIP;打开 ZIP 浏览包内目录,解压单个文件或全部 |
 

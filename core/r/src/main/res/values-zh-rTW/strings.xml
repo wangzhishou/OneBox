@@ -1212,8 +1212,6 @@
     <string name="altitude_detail_time">記錄時間</string>
     <string name="speed_test">網路測速</string>
     <string name="speed_test_description">檢測目前網路下載速度與延遲，儲存歷史記錄</string>
-    <string name="dsh_client">DSH 用戶端</string>
-    <string name="dsh_client_description">連接 DeepSeek Harness 主機，進行 Agent 對話</string>
     <string name="unit_converter">單位換算</string>
     <string name="unit_converter_description">長度、質量、溫度、面積、體積等16大類單位互換</string>
     <string name="dead_pixel_test">螢幕壞點檢測</string>
@@ -2406,4 +2404,11 @@
     <string name="file_viewer_export_pdf_failed">匯出 PDF 失敗</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\n儲存路徑：\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">已將 %1$s 匯出為 PDF</string>
+    <string name="file_viewer_landing_pick_title">開啟本機檔案</string>
+    <string name="file_viewer_landing_supported_formats">支援文件、PDF、圖片、影音、程式碼與壓縮檔</string>
+    <string name="file_viewer_recent_empty">尚無最近開啟的檔案</string>
+    <string name="file_viewer_clear_recent_title">清除最近記錄</string>
+    <string name="file_viewer_clear_recent_message">確定要清除最近開啟的檔案記錄嗎？不會刪除原始檔案。</string>
+    <string name="file_viewer_recent_unreadable_title">無法開啟此檔案</string>
+    <string name="file_viewer_recent_unreadable_message">此檔案可能已被移動、刪除，或存取權限已失效。是否從最近記錄中移除？</string>
 </resources>

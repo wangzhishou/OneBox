@@ -21,6 +21,8 @@ package com.wanbaohe.fileviewer.screen
 
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
@@ -102,6 +105,12 @@ fun FileViewerScreen(component: FileViewerComponent) {
     var goToPageDialogVisible by remember { mutableStateOf(false) }
     var exportedPdfResult by remember { mutableStateOf<DocToPdfResult?>(null) }
 
+    val openDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { pickedUri ->
+        pickedUri?.let(component::onFilePicked)
+    }
+
     LaunchedEffect(component) {
         component.events.collect { event ->
             when (event) {
@@ -131,7 +140,7 @@ fun FileViewerScreen(component: FileViewerComponent) {
      */
     val accessController = rememberFileAccessController(
         uriString = component.uriString.orEmpty(),
-        isLoadFailed = state.error == FileViewerError.CannotOpen,
+        isLoadFailed = !state.isLandingMode && state.error == FileViewerError.CannotOpen,
         mediaReadPermission = null,
     )
     LaunchedEffect(accessController.recoveredUriString) {
@@ -139,11 +148,25 @@ fun FileViewerScreen(component: FileViewerComponent) {
     }
 
     BaseScreen(
-        title = state.displayName.ifBlank { stringResource(R.string.file_viewer_title) },
+        title = if (state.isLandingMode) {
+            stringResource(R.string.file_viewer_title)
+        } else {
+            state.displayName.ifBlank { stringResource(R.string.file_viewer_title) }
+        },
         onGoBack = component.onGoBack,
         // 文档页不需要 BaseScreen 默认的 emoji 入口
         isShowDefaultActions = false,
         actions = {
+            if (state.isLandingMode) {
+                GlassIconButton(
+                    onClick = { openDocumentLauncher.launch(arrayOf("*/*")) },
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen,
+                        contentDescription = stringResource(R.string.open_file),
+                    )
+                }
+            }
             if (state.canExportPdf) {
                 GlassIconButton(
                     onClick = component::exportToPdf,
@@ -176,60 +199,73 @@ fun FileViewerScreen(component: FileViewerComponent) {
             }
         },
         content = {
-            Column(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    when {
-                        // 静默恢复检查期间也停在 loading：错误卡片闪一下再消失更像卡死
-                        state.isLoading || accessController.isCheckingPersistedGrants ->
-                            CircularProgressIndicator(
-                                modifier = Modifier.align(Alignment.Center),
+            if (state.isLandingMode) {
+                FileViewerLandingContent(
+                    state = state,
+                    onPickFile = { openDocumentLauncher.launch(arrayOf("*/*")) },
+                    onOpenFileBrowser = component::openFileBrowser,
+                    onOpenRecentFile = component::openRecentFile,
+                    onRemoveRecentFile = component::removeRecentFile,
+                    onClearRecentFiles = component::clearRecentFiles,
+                    onDismissUnreadableDialog = component::dismissUnreadableRecentDialog,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            } else {
+                Column(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        when {
+                            // 静默恢复检查期间也停在 loading：错误卡片闪一下再消失更像卡死
+                            state.isLoading || accessController.isCheckingPersistedGrants ->
+                                CircularProgressIndicator(
+                                    modifier = Modifier.align(Alignment.Center),
+                                )
+
+                            accessController.isGuidanceVisible ->
+                                // 引导面板是深色设计，本页底色可能很浅，垫一层深色容器
+                                Surface(
+                                    modifier = Modifier.fillMaxSize(),
+                                    color = GuidanceBackground,
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        FileAccessGuidance(accessController)
+                                    }
+                                }
+
+                            state.error != null -> ViewerErrorContent(
+                                state = state,
+                                onOpenWithOtherApp = component::openWithOtherApp,
                             )
 
-                        accessController.isGuidanceVisible ->
-                            // 引导面板是深色设计，本页底色可能很浅，垫一层深色容器
-                            Surface(
-                                modifier = Modifier.fillMaxSize(),
-                                color = GuidanceBackground,
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    FileAccessGuidance(accessController)
-                                }
+                            state.canRender -> key(state.displayName, state.sizeBytes) {
+                                DocumentWebView(component = component, nightMode = isNight)
                             }
-
-                        state.error != null -> ViewerErrorContent(
-                            state = state,
-                            onOpenWithOtherApp = component::openWithOtherApp,
-                        )
-
-                        state.canRender -> key(state.displayName, state.sizeBytes) {
-                            DocumentWebView(component = component, nightMode = isNight)
                         }
-                    }
 
-                    // 查找条浮在文档上方，不改变 WebView 的高度，
-                    // 否则键盘一弹页面重排，阅读位置会跳
-                    if (state.search.isOpen) {
-                        SearchBar(
-                            state = state.search,
-                            onQueryChange = component::updateSearchQuery,
-                            onPrevious = component::findPrevious,
-                            onNext = component::findNext,
-                            onClose = component::closeSearch,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth(),
-                        )
-                    }
+                        // 查找条浮在文档上方，不改变 WebView 的高度，
+                        // 否则键盘一弹页面重排，阅读位置会跳
+                        if (state.search.isOpen) {
+                            SearchBar(
+                                state = state.search,
+                                onQueryChange = component::updateSearchQuery,
+                                onPrevious = component::findPrevious,
+                                onNext = component::findNext,
+                                onClose = component::closeSearch,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth(),
+                            )
+                        }
 
-                    if (state.canShowPages) {
-                        PagePill(
-                            page = state.page,
-                            pageCount = state.pageCount,
-                            onClick = { goToPageDialogVisible = true },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 20.dp),
-                        )
+                        if (state.canShowPages) {
+                            PagePill(
+                                page = state.page,
+                                pageCount = state.pageCount,
+                                onClick = { goToPageDialogVisible = true },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 20.dp),
+                            )
+                        }
                     }
                 }
             }

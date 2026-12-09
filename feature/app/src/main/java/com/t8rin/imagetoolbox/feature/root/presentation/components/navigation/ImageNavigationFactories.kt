@@ -29,7 +29,6 @@ import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
 import com.shifenmiao.feature.document.component.OcrTaskListComponent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.screenLogic.AudioCoverExtractorComponent
 import com.wanbaohe.base64tools.presentation.screenLogic.Base64ToolsComponent
@@ -63,7 +62,6 @@ import com.wanbaohe.singleedit.presentation.screenLogic.SingleEditComponent
 import com.wanbaohe.svgmaker.presentation.screenLogic.SvgMakerComponent
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
 import com.shifenmiao.app.watermarking.presentation.screenLogic.WatermarkingComponent
-import com.t8rin.imagetoolbox.feature.webp_tools.presentation.screenLogic.WebpToolsComponent
 import com.wanbaohe.weightresize.presentation.screenLogic.WeightResizeComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipComponent
 import com.t8rin.imagetoolbox.feature.zip.presentation.screenLogic.ZipBrowserComponent
@@ -81,7 +79,6 @@ import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
  * 避免冷启时一次性解析全部 110 个 binding 节点。
  */
 class ImageNavigationFactories @Inject constructor(
-    val apngToolsComponentFactory: ApngToolsComponent.Factory,
     val asciiArtComponentFactory: AsciiArtComponent.Factory,
     val audioCoverExtractorComponentFactory: AudioCoverExtractorComponent.Factory,
     val base64ToolsComponentFactory: Base64ToolsComponent.Factory,
@@ -115,7 +112,6 @@ class ImageNavigationFactories @Inject constructor(
     val svgMakerComponentFactory: SvgMakerComponent.Factory,
     val wallpapersExportComponentFactory: WallpapersExportComponent.Factory,
     val watermarkingComponentFactory: WatermarkingComponent.Factory,
-    val webpToolsComponentFactory: WebpToolsComponent.Factory,
     val weightResizeComponentFactory: WeightResizeComponent.Factory,
     val zipComponentFactory: ZipComponent.Factory,
     val zipBrowserComponentFactory: ZipBrowserComponent.Factory,

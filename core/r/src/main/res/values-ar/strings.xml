@@ -1167,8 +1167,6 @@
     <string name="altitude_detail_time">وقت التسجيل</string>
     <string name="speed_test">اختبار السرعة</string>
     <string name="speed_test_description">اختبر سرعة تنزيل الشبكة وزمن الاستجابة، واحفظ السجل.</string>
-    <string name="dsh_client">عميل DSH</string>
-    <string name="dsh_client_description">اتصل بمضيف DeepSeek Harness لإجراء محادثات الوكيل.</string>
     <string name="unit_converter">محوّل الوحدات</string>
     <string name="unit_converter_description">حوّل بين 16 فئة: الطول والوزن والحرارة والمساحة والحجم وغيرها.</string>
     <string name="dead_pixel_test">اختبار البكسلات الميتة</string>
@@ -2476,4 +2474,11 @@
     <string name="file_viewer_export_pdf_failed">فشل تصدير PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nتم الحفظ في:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">تم تصدير %1$s إلى PDF</string>
+    <string name="file_viewer_landing_pick_title">فتح ملف محلي</string>
+    <string name="file_viewer_landing_supported_formats">يدعم المستندات وPDF والصور والوسائط والأكواد والملفات المضغوطة</string>
+    <string name="file_viewer_recent_empty">لا توجد ملفات مفتوحة مؤخرًا</string>
+    <string name="file_viewer_clear_recent_title">مسح الملفات الأخيرة</string>
+    <string name="file_viewer_clear_recent_message">هل تريد مسح سجل الملفات الأخيرة؟ لن يتم حذف الملفات الأصلية.</string>
+    <string name="file_viewer_recent_unreadable_title">تعذر فتح الملف</string>
+    <string name="file_viewer_recent_unreadable_message">ربما تم نقل هذا الملف أو حذفه أو انتهت صلاحية الوصول إليه. هل تريد إزالته من القائمة؟</string>
 </resources>

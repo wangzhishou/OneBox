@@ -1316,10 +1316,6 @@
     <string name="speed_test">Speed Test</string>
     <string name="speed_test_description">Test network download speed and latency, save history.</string>
 
-    <!-- DSH Client -->
-    <string name="dsh_client">DSH Client</string>
-    <string name="dsh_client_description">Connect to a DeepSeek Harness host for agent conversations.</string>
-
     <!-- Unit Converter -->
     <string name="unit_converter">Unit Converter</string>
     <string name="unit_converter_description">Convert between 16 categories: length, weight, temperature, area, volume, and more.</string>
@@ -2604,4 +2600,11 @@
     <string name="file_viewer_export_pdf_failed">Failed to export PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nSaved to:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Exported %1$s to PDF</string>
+    <string name="file_viewer_landing_pick_title">Open local file</string>
+    <string name="file_viewer_landing_supported_formats">Supports docs, PDF, images, media, code, and archives</string>
+    <string name="file_viewer_recent_empty">No recently opened files</string>
+    <string name="file_viewer_clear_recent_title">Clear recent files</string>
+    <string name="file_viewer_clear_recent_message">Clear your recent file history? Original files will not be deleted.</string>
+    <string name="file_viewer_recent_unreadable_title">Unable to open file</string>
+    <string name="file_viewer_recent_unreadable_message">This file may have been moved, deleted, or its access permission expired. Remove it from recent files?</string>
 </resources>

@@ -71,7 +71,6 @@ import com.wanbaohe.markdown.edit.component.MarkdownEditorComponent
 import com.wanbaohe.passwordvault.router.screenLogic.PasswordVaultRouterComponent
 import com.wanbaohe.schedule.component.ScheduleComponent
 import com.wanbaohe.setting.router.screenLogic.SettingRouterComponent
-import com.wanbaohe.dsh.component.DshRootComponent
 import com.wanbaohe.speedtest.component.SpeedTestComponent
 import com.wanbaohe.fileviewer.component.FileViewerComponent
 import com.wanbaohe.media.component.MediaPlayerComponent
@@ -127,7 +126,6 @@ class LifeNavigationFactories @Inject constructor(
     val compassComponentFactory: CompassComponent.Factory,
     val deviceStatusComponentFactory: DeviceStatusComponent.Factory,
     val speedTestComponentFactory: SpeedTestComponent.Factory,
-    val dshRootComponentFactory: DshRootComponent.Factory,
     val measurementComponentFactory: MeasurementComponent.Factory,
     val teleprompterComponentFactory: TeleprompterComponent.Factory,
     val aiDetectComponentFactory: AiDetectComponent.Factory,

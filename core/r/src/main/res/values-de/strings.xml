@@ -1678,8 +1678,6 @@
     <string name="blessing_wall_sub">Ein täglicher Tipp · Glück folgt</string>
     <string name="habit_tracker">Gewohnheiten-Tracker</string>
     <string name="habit_tracker_description">Tägliche Gewohnheiten einchecken und Statistiken</string>
-    <string name="dsh_client">DSH-Client</string>
-    <string name="dsh_client_description">Mit einem DeepSeek Harness-Host verbinden, um mit Agenten zu chatten.</string>
     <string name="nav_text_card">Textkarte</string>
     <string name="text_card">Textkarte</string>
     <string name="text_card_sub">Verwandle Zitate in wunderschöne, teilbare Karten</string>
@@ -2414,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">PDF-Export fehlgeschlagen</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nGespeichert unter:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s als PDF exportiert</string>
+    <string name="file_viewer_landing_pick_title">Lokale Datei öffnen</string>
+    <string name="file_viewer_landing_supported_formats">Unterstützt Dokumente, PDF, Bilder, Medien, Code und Archive</string>
+    <string name="file_viewer_recent_empty">Keine kürzlich geöffneten Dateien</string>
+    <string name="file_viewer_clear_recent_title">Verlauf löschen</string>
+    <string name="file_viewer_clear_recent_message">Verlauf der zuletzt geöffneten Dateien löschen? Originaldateien werden nicht gelöscht.</string>
+    <string name="file_viewer_recent_unreadable_title">Datei kann nicht geöffnet werden</string>
+    <string name="file_viewer_recent_unreadable_message">Diese Datei wurde möglicherweise verschoben, gelöscht oder die Berechtigung ist abgelaufen. Aus dem Verlauf entfernen?</string>
 </resources>

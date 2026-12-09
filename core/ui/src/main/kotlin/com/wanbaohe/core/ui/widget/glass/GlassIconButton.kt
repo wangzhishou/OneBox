@@ -63,7 +63,7 @@ fun GlassIconButton(
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     interactionSource: MutableInteractionSource? = null,
-    style: GlassStyle = GlassStyle.Thin,
+    style: GlassStyle = GlassStyle.Regular,
     showBackground: Boolean = true,
     glassBorderWidth: Dp = 0.9.dp,
     shape: Shape = ThemeCorners(50),
@@ -112,12 +112,13 @@ fun GlassIconButton(
         LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.glassSimpleStyle(
+                modifier = Modifier.glassControlStyle(
                     style = style,
+                    backgroundAlpha = style.backgroundAlpha,
                     shape = shape,
                     color = resolvedContainerColor,
                     borderWidth = glassBorderWidth,
-                    blurRadius = 16.dp,
+                    enabled = enabled,
                 ),
                 enabled = enabled,
                 colors = IconButtonDefaults.iconButtonColors(

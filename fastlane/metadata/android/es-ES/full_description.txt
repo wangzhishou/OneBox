@@ -33,7 +33,6 @@ Deja de buscar en menús. Di lo que quieres y OneBox lo vuelve una herramienta o
 • Ad Watch: mira un anuncio con recompensa y gana puntos de IA — tú decides, nunca obligatorio
 
 【También incluye】
-• Cliente DSH: vincula DeepSeek Harness (DSH) en tu ordenador por una retransmisión cifrada y contrólalo desde el móvil, con el plugin de código abierto onebox-dsh-bridge
 • OneBox incluso evoluciona solo: una IA product manager lee tus comentarios y los convierte en código probado y publicado
 
 【Por qué OneBox】

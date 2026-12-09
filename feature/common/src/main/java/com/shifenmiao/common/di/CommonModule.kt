@@ -19,10 +19,14 @@
 
 package com.shifenmiao.common.di
 
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import com.shifenmiao.common.ai.report.AiContentReportRepository
 import com.shifenmiao.common.ai.report.AiContentReportRepositoryImpl
 import com.shifenmiao.common.blog.BlogRepository
 import com.shifenmiao.common.blog.BlogRepositoryImpl
+import com.shifenmiao.common.recent.RecentAccessRepository
 import com.shifenmiao.common.sync.ItemSyncManager
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.model.datasource.DataItemRemoteDataSource
@@ -35,6 +39,10 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -48,8 +56,65 @@ internal object CommonModule {
     @Provides
     @Singleton
     fun provideContentRouter(
-        contentTypeResolver: ContentTypeResolver
-    ): ContentRouter = DefaultContentRouter(contentTypeResolver)
+        contentTypeResolver: ContentTypeResolver,
+        recentAccessRepository: RecentAccessRepository,
+        dispatchersHolder: DispatchersHolder,
+    ): ContentRouter {
+        val recordScope = CoroutineScope(SupervisorJob() + dispatchersHolder.ioDispatcher)
+        return DefaultContentRouter(
+            contentTypeResolver = contentTypeResolver,
+            onFileOpened = { uri, context ->
+                val appContext = context.applicationContext
+                recordScope.launch {
+                    runCatching {
+                        val displayName = resolveDisplayName(uri, appContext)
+                        val pathHint = resolvePathHint(uri)
+                        recentAccessRepository.recordAccess(
+                            uri = uri.toString(),
+                            displayName = displayName,
+                            accessType = RecentAccessRepository.TYPE_FILE,
+                            pathHint = pathHint,
+                        )
+                    }
+                }
+            },
+        )
+    }
+
+    private fun resolveDisplayName(uri: Uri, context: Context): String {
+        if (uri.scheme.equals("file", ignoreCase = true)) {
+            uri.path?.let { File(it).name }?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val name = cursor.getString(0)
+                    if (!name.isNullOrBlank()) return name
+                }
+            }
+        }
+        val decoded = Uri.decode(uri.lastPathSegment.orEmpty())
+        return decoded
+            .substringAfterLast('/')
+            .substringAfterLast(':')
+            .ifBlank { uri.toString() }
+    }
+
+    private fun resolvePathHint(uri: Uri): String? {
+        if (uri.scheme.equals("file", ignoreCase = true)) {
+            return uri.path?.let { File(it).parent }?.takeIf { it.isNotBlank() }
+        }
+        val decoded = Uri.decode(uri.lastPathSegment.orEmpty())
+        val afterColon = if (':' in decoded) decoded.substringAfter(':') else decoded
+        val parent = afterColon.substringBeforeLast('/', "")
+        return parent.takeIf { it.isNotBlank() }
+    }
 
     @Provides
     @Singleton

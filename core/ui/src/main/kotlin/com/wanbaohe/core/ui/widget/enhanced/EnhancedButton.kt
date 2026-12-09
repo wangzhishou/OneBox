@@ -26,6 +26,7 @@
 package com.wanbaohe.core.ui.widget.enhanced
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
@@ -56,7 +58,7 @@ import com.wanbaohe.core.ui.theme.outlineVariant
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.glass.glassControlStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -122,10 +124,24 @@ fun EnhancedButton(
                 interactionSource = interactionSource
             )
 
+            val disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
             val animatedContainerColor = animateColorAsState(
                 if (enabled) containerColor
-                else MaterialTheme.colorScheme.onSurface.copy(0.12f)
+                else MaterialTheme.colorScheme.surfaceContainer
             ).value
+            val surfaceModifier = if (!enabled && !settingsState.isGlassAlphaEnabled) {
+                Modifier
+                    .clip(animatedShape)
+                    .background(disabledContainerColor, animatedShape)
+            } else {
+                Modifier.glassControlStyle(
+                    style = glassStyle,
+                    shape = animatedShape,
+                    color = animatedContainerColor,
+                    borderWidth = settingsState.borderWidth,
+                    enabled = enabled,
+                )
+            }
 
             OutlinedButton(
                 onClick = {
@@ -135,13 +151,7 @@ fun EnhancedButton(
                         haptics.longPress()
                     }
                 },
-                modifier = modifier
-                    .glassBackground(
-                        style = glassStyle,
-                        shape = animatedShape,
-                        color = animatedContainerColor,
-                        borderWidth = settingsState.borderWidth
-                    ),
+                modifier = modifier.then(surfaceModifier),
                 shape = animatedShape,
                 colors = ButtonDefaults.buttonColors(
                     contentColor = animateColorAsState(

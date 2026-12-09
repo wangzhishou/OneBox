@@ -60,7 +60,6 @@ import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.t8rin.imagetoolbox.core.domain.model.plus
 import com.t8rin.imagetoolbox.core.resources.icons.BrokenImageAlt
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.DshWhale
 import com.t8rin.imagetoolbox.core.resources.icons.ImageToText
 import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountBalance
@@ -767,7 +766,6 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry("海拔仪", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAltitude) { Screen.Altitude },
     DemoNavigationEntry("网络测速", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSpeedTest) { Screen.SpeedTest },
     DemoNavigationEntry(getString(R.string.device_status), com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhone) { Screen.DeviceStatus },
-    DemoNavigationEntry("DSH 客户端", com.t8rin.imagetoolbox.core.resources.Icons.Rounded.DshWhale) { Screen.DshClient },
     DemoNavigationEntry("计算转换", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalculate) { Screen.UnitConverter() },
     DemoNavigationEntry("计算器 Demo", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCalculate) {
         Screen.UnitConverter(initialTab = "calculator")

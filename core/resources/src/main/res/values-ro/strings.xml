@@ -809,14 +809,7 @@
     <string name="star_blur">Ceață stelară</string>
     <string name="linear_tilt_shift">Înclinare liniară Tilt Shift</string>
     <string name="tags_to_remove">Etichete Pentru a elimina</string>
-    <string name="apng_tools">Instrumente APNG</string>
-    <string name="apng_tools_sub">Convertiți imaginile în imagine APNG sau extrageți cadre din imaginea APNG dată</string>
-    <string name="apng_type_to_image">APNG în imagini</string>
-    <string name="apng_type_to_image_sub">Convertiți fișierul APNG într-un lot de imagini</string>
-    <string name="apng_type_to_apng">Imagini în APNG</string>
-    <string name="select_apng_image_to_start">Alegeți imaginea APNG pentru a începe</string>
     <string name="motion_blur">Neclaritate de miscare</string>
-    <string name="apng_type_to_apng_sub">Convertiți un lot de imagini în fișier APNG</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Creați un fișier Zip din fișiere sau imagini date</string>
     <string name="drag_handle_width">Trageți Lățimea mânerului</string>
@@ -855,7 +848,6 @@
     <string name="pick_up_to_ten_images">Alegeți până la 10 imagini</string>
     <string name="skip_file_picking">Săriți peste selectarea fișierelor</string>
     <string name="skip_file_picking_sub">Selectorul de fișiere va fi afișat imediat dacă acest lucru este posibil pe ecranul ales</string>
-    <string name="select_webp_image_to_start">Alegeți imaginea WEBP pentru a începe</string>
     <string name="no_favorite_options_selected">Nu sunt selectate opțiuni favorite, adăugați-le în pagina de instrumente</string>
     <string name="add_favorites">Adăugați favorite</string>
     <string name="target_lut_image">Imagine LUT țintă</string>
@@ -928,8 +920,6 @@
     <string name="fit_to_bounds_sub">Combinați modul de redimensionare a decupării cu acest parametru pentru a obține comportamentul dorit (Decupare/Potrivire la raportul de aspect)</string>
     <string name="reset_properties_sub">Toate proprietățile vor fi setate la valorile implicite, rețineți că această acțiune nu poate fi anulată</string>
     <string name="color_tools">Instrumente de culoare</string>
-    <string name="webp_tools">Instrumente WEBP</string>
-    <string name="webp_type_to_webp_sub">Convertiți un lot de imagini într-un fișier WEBP</string>
     <string name="manage_storage_extra_types_sub">Permiteți accesul tuturor fișierelor pentru a vedea JXL, QOI și alte imagini care nu sunt recunoscute pe Android ca fișiere imagine, fără a acorda permisiunea nu veți putea vedea aceste imagini aici</string>
     <string name="noise_generation">Generarea zgomotului</string>
     <string name="noise_generation_sub">Generați diferite zgomote precum Perlin sau alte tipuri</string>
@@ -954,7 +944,6 @@
     <string name="default_values">Valorile implicite</string>
     <string name="tools_arrangement">Aranjamentul instrumentelor</string>
     <string name="group_tools_by_type_sub">Grupează instrumentele pe ecranul principal în funcție de tipul lor, în loc de un aranjament personalizat al listei</string>
-    <string name="webp_tools_sub">Convertiți imaginile în imagini animate WEBP sau extrageți cadre din animațiile WEBP date</string>
     <string name="settings_group_visibility_visible">Grupul de setări \"%s\" va fi extins în mod implicit</string>
     <string name="group">Grup</string>
     <string name="image_toolbox_in_telegram_sub">Alăturați-vă chat-ului nostru unde puteți discuta orice doriți și, de asemenea, uitați-vă la canalul CI unde postez versiuni beta și anunțuri</string>

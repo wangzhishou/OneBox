@@ -107,7 +107,7 @@ data class AuditedIcon(
 private const val RASTER_SCALE = 4f
 private const val RASTER_SIZE = (24 * RASTER_SCALE).toInt()
 private const val PATH_APPROX_ERROR_24 = 0.04f
-private val BRAND_ICON_NAMES = setOf("Qq", "DshWhale", "Github", "Box")
+private val BRAND_ICON_NAMES = setOf("Qq", "Github", "Box")
 
 /**
  * 复用光栅化缓冲，批量审查数百个图标时避免重复分配 Bitmap/ByteArray。

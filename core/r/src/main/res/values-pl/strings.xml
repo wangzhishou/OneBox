@@ -1336,8 +1336,6 @@
     <string name="altitude_aqi_value">Jakość powietrza %1$s</string>
     <string name="speed_test">Test prędkości sieci</string>
     <string name="speed_test_description">Sprawdź prędkość pobierania i opóźnienie sieci, zapisuj historię</string>
-    <string name="dsh_client">Klient DSH</string>
-    <string name="dsh_client_description">Połącz z hostem DeepSeek Harness, prowadź rozmowę z Agentem</string>
     <string name="unit_converter">Konwersja jednostek</string>
     <string name="unit_converter_description">16 kategorii jednostek: długość, masa, temperatura, powierzchnia, objętość itp.</string>
     <string name="dead_pixel_test">Test martwych pikseli</string>
@@ -2353,4 +2351,11 @@
     <string name="file_viewer_export_pdf_failed">Nie udało się wyeksportować PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nZapisano w:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Wyeksportowano %1$s do PDF</string>
+    <string name="file_viewer_landing_pick_title">Otwórz plik lokalny</string>
+    <string name="file_viewer_landing_supported_formats">Obsługuje dokumenty, PDF, obrazy, multimedia, kod i archiwa</string>
+    <string name="file_viewer_recent_empty">Brak ostatnio otwieranych plików</string>
+    <string name="file_viewer_clear_recent_title">Wyczyść ostatnie</string>
+    <string name="file_viewer_clear_recent_message">Wyczyścić historię ostatnich plików? Oryginalne pliki nie zostaną usunięte.</string>
+    <string name="file_viewer_recent_unreadable_title">Nie można otworzyć pliku</string>
+    <string name="file_viewer_recent_unreadable_message">Ten plik mógł zostać przeniesiony, usunięty lub dostęp wygasł. Usunąć z ostatnich?</string>
 </resources>

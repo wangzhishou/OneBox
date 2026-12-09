@@ -33,7 +33,6 @@ Tak perlu cari di menu. Katakan yang Anda mau dan OneBox mengubahnya jadi alat a
 • Ad Watch: tonton iklan berhadiah untuk mendapat poin AI — pilihan Anda, tidak pernah dipaksa
 
 【Juga di dalam】
-• Klien DSH: pasangkan dengan DeepSeek Harness di komputer Anda lewat relai terenkripsi, kendalikan dari ponsel
 • OneBox bahkan berevolusi sendiri: umpan balik Anda dibaca oleh product manager AI, lalu dikodekan, diuji, dan dirilis
 
 【Mengapa OneBox】
