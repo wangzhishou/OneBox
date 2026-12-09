@@ -820,27 +820,46 @@ private fun Modifier.modernGlassTextFieldContainer(
     )
 
     val neutralBase = if (color != Color.Unspecified) color else colorScheme.surfaceContainerLow
-    // 不往 scrim 压。压深再叠高覆盖率会变成一块实灰, 和页面上的透明玻璃脱开。
-    val restingHue = neutralBase
-    val focusedHue = restingHue.blend(colorScheme.primaryContainer, if (isLight) 0.08f else 0.12f)
+    val chroma = maxOf(neutralBase.red, neutralBase.green, neutralBase.blue) -
+        minOf(neutralBase.red, neutralBase.green, neutralBase.blue)
+    val isNeutralLightGlass = isLight && isGlassActive && chroma <= 0.08f
+    // 浅色中性玻璃态与 GlassMaterial 中性控件共用同一色相(onSurface+surfaceTint)与约 9% 浓淡，
+    // 保证输入框、顶栏按钮、分段轨道未选中态视觉统一；禁用态对齐 M3 onSurface @ 12%。
+    val restingHue = if (isNeutralLightGlass) {
+        neutralControlTint(colorScheme.onSurface, colorScheme.surfaceTint)
+    } else {
+        neutralBase
+    }
+    val focusedHue = restingHue.blend(colorScheme.primaryContainer, if (isLight) 0.14f else 0.12f)
     val errorHue = restingHue.blend(colorScheme.onErrorContainer, 0.10f)
     val presetScale = visualPreset.fillMultiplier.coerceIn(0.96f, 1.04f)
-    // 开着玻璃: Medium(0.15) 大约 0.20, 和卡片同一档。
-    // 关掉玻璃: 固定一层更浅的底, 不跟玻璃透明度走。
-    val restingFillAlpha = if (isGlassActive) {
-        ((style.backgroundAlpha * 0.55f) + 0.12f)
+    val restingFillAlpha = when {
+        isNeutralLightGlass -> (0.09f * presetScale * glassBaseAlpha).coerceIn(0.055f, 0.12f)
+        isGlassActive -> ((style.backgroundAlpha * 0.55f) + 0.12f)
             .coerceIn(0.14f, 0.28f) * presetScale * glassBaseAlpha
-    } else {
-        0.26f
+        else -> 0.26f
     }
     val fillAlpha = when {
-        !enabled -> if (isGlassActive) restingFillAlpha * 0.6f else 0.16f
-        isError -> if (isGlassActive) (restingFillAlpha + 0.04f).coerceAtMost(0.34f) else 0.30f
+        !enabled -> if (isNeutralLightGlass) {
+            (0.12f * glassBaseAlpha.coerceAtLeast(0.75f)).coerceIn(0.09f, 0.12f)
+        } else if (isGlassActive) {
+            restingFillAlpha * 0.6f
+        } else {
+            0.16f
+        }
+        isError -> if (isNeutralLightGlass) {
+            (restingFillAlpha + 0.03f).coerceAtMost(0.16f)
+        } else if (isGlassActive) {
+            (restingFillAlpha + 0.04f).coerceAtMost(0.34f)
+        } else {
+            0.30f
+        }
+        isNeutralLightGlass -> (restingFillAlpha + focusProgress * (focusedAlphaBoost * 0.5f)).coerceAtMost(0.15f)
         isGlassActive -> (restingFillAlpha + focusProgress * focusedAlphaBoost).coerceAtMost(0.36f)
         else -> restingFillAlpha + focusProgress * 0.04f
     }
     val fillHue = when {
-        !enabled -> restingHue.blend(colorScheme.outlineVariant, 0.25f)
+        !enabled -> if (isNeutralLightGlass) restingHue else restingHue.blend(colorScheme.outlineVariant, 0.25f)
         isError -> lerp(restingHue, errorHue, 0.85f)
         else -> lerp(restingHue, focusedHue, focusProgress)
     }
