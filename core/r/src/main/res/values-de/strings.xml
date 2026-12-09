@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">Flüssiges Snake mit Klassik- und Durchgangsmodus.</string>
     <string name="snake_earn_subtitle">Erreiche Länge 35 für Bonuspunkte</string>
     <string name="game_snake_revive_points">Wiederbeleben (Schild · -%1$d Pkt.)</string>
+    <string name="file_viewer_export_pdf">Als PDF exportieren</string>
+    <string name="file_viewer_export_pdf_success">Als PDF exportiert</string>
+    <string name="file_viewer_export_pdf_failed">PDF-Export fehlgeschlagen</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nGespeichert unter:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s als PDF exportiert</string>
 </resources>

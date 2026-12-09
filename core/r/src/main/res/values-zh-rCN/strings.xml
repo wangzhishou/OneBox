@@ -2565,4 +2565,9 @@
     <string name="snake_screen_description">丝滑滑控贪吃蛇，支持经典与穿墙模式，连吃冲击高分。</string>
     <string name="snake_earn_subtitle">单局蛇长达到 35 节即领积分奖励</string>
     <string name="game_snake_revive_points">原地复活（护盾保护 · -%1$d 积分）</string>
+    <string name="file_viewer_export_pdf">导出为 PDF</string>
+    <string name="file_viewer_export_pdf_success">已导出为 PDF</string>
+    <string name="file_viewer_export_pdf_failed">导出 PDF 失败</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\n保存路径：\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">已将 %1$s 导出为 PDF</string>
 </resources>

@@ -19,9 +19,8 @@
 
 package com.wanbaohe.fileviewer.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,17 +28,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
-import com.wanbaohe.core.ui.widget.glass.GlassButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,22 +66,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.web.PersistentWebView
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.web.PersistentWebView
 import com.wanbaohe.fileviewer.component.FileViewerComponent
 import com.wanbaohe.fileviewer.component.FileViewerError
+import com.wanbaohe.fileviewer.component.FileViewerEvent
 import com.wanbaohe.fileviewer.component.FileViewerUiState
 import com.wanbaohe.fileviewer.component.SearchUiState
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.wanbaohe.interfaces.document.DocToPdfResult
 
 /**
  * 文件预览页。
@@ -98,7 +98,20 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 @Composable
 fun FileViewerScreen(component: FileViewerComponent) {
     val state by component.uiState.collectAsState()
+    val context = LocalContext.current
     var goToPageDialogVisible by remember { mutableStateOf(false) }
+    var exportedPdfResult by remember { mutableStateOf<DocToPdfResult?>(null) }
+
+    LaunchedEffect(component) {
+        component.events.collect { event ->
+            when (event) {
+                is FileViewerEvent.PdfExported -> exportedPdfResult = event.result
+                is FileViewerEvent.PdfExportFailed -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     /*
      * 夜间 = 全局日夜模式的生效值；顶栏由 BaseScreen 跟着主题走，这里不另画一套颜色。
@@ -131,6 +144,24 @@ fun FileViewerScreen(component: FileViewerComponent) {
         // 文档页不需要 BaseScreen 默认的 emoji 入口
         isShowDefaultActions = false,
         actions = {
+            if (state.canExportPdf) {
+                GlassIconButton(
+                    onClick = component::exportToPdf,
+                    enabled = !state.isExportingPdf,
+                ) {
+                    if (state.isExportingPdf) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf,
+                            contentDescription = stringResource(R.string.file_viewer_export_pdf),
+                        )
+                    }
+                }
+            }
             if (state.canSearch) {
                 GlassIconButton(
                     onClick = {
@@ -213,6 +244,40 @@ fun FileViewerScreen(component: FileViewerComponent) {
             onConfirm = { page ->
                 component.goToPage(page)
                 goToPageDialogVisible = false
+            },
+        )
+    }
+
+    exportedPdfResult?.let { result ->
+        EnhancedAlertDialog(
+            visible = true,
+            onDismissRequest = { exportedPdfResult = null },
+            title = { Text(text = stringResource(R.string.file_viewer_export_pdf_success)) },
+            text = {
+                Text(
+                    text = stringResource(
+                        R.string.file_viewer_export_pdf_saved_to,
+                        result.fileName,
+                        result.outputFilePath,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val path = result.outputFilePath
+                        exportedPdfResult = null
+                        component.shareExportedPdf(path)
+                    },
+                ) {
+                    Text(text = stringResource(R.string.share_title))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { exportedPdfResult = null }) {
+                    Text(text = stringResource(R.string.close))
+                }
             },
         )
     }

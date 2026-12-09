@@ -2396,4 +2396,9 @@
     <string name="snake_screen_description">Rắn săn mồi vuốt mượt mà với chế độ Cổ điển và Xuyên tường.</string>
     <string name="snake_earn_subtitle">Đạt độ dài 35 trong một lượt để nhận điểm thưởng</string>
     <string name="game_snake_revive_points">Hồi sinh (Khiên · -%1$d điểm)</string>
+    <string name="file_viewer_export_pdf">Xuất sang PDF</string>
+    <string name="file_viewer_export_pdf_success">Đã xuất sang PDF</string>
+    <string name="file_viewer_export_pdf_failed">Xuất PDF thất bại</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nĐã lưu tại:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Đã xuất %1$s sang PDF</string>
 </resources>

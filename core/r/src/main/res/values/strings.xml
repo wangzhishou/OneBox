@@ -2599,4 +2599,9 @@
     <string name="snake_screen_description">Smooth 120fps swipe-controlled snake with Classic and Wrap modes.</string>
     <string name="snake_earn_subtitle">Reach length 35 in a run to earn bonus points</string>
     <string name="game_snake_revive_points">Revive (Shield · -%1$d pts)</string>
+    <string name="file_viewer_export_pdf">Export as PDF</string>
+    <string name="file_viewer_export_pdf_success">Exported to PDF</string>
+    <string name="file_viewer_export_pdf_failed">Failed to export PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nSaved to:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Exported %1$s to PDF</string>
 </resources>

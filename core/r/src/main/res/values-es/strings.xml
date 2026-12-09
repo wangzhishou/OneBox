@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">Snake fluido con gestos en modos Clásico y Sin bordes.</string>
     <string name="snake_earn_subtitle">Alcanza longitud 35 en una partida y gana puntos</string>
     <string name="game_snake_revive_points">Revivir (Escudo · -%1$d pts)</string>
+    <string name="file_viewer_export_pdf">Exportar como PDF</string>
+    <string name="file_viewer_export_pdf_success">Exportado a PDF</string>
+    <string name="file_viewer_export_pdf_failed">Error al exportar a PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nGuardado en:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s exportado a PDF</string>
 </resources>

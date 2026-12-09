@@ -21,6 +21,8 @@ package com.wanbaohe.fileviewer.di
 
 import com.wanbaohe.fileviewer.data.ContentResolverDocumentSource
 import com.wanbaohe.fileviewer.domain.DocumentSource
+import com.wanbaohe.fileviewer.service.WebViewLocalDocToPdfService
+import com.wanbaohe.interfaces.document.LocalDocToPdfService
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -34,4 +36,8 @@ internal abstract class FileViewerModule {
     @Binds
     @Singleton
     abstract fun bindDocumentSource(impl: ContentResolverDocumentSource): DocumentSource
+
+    @Binds
+    @Singleton
+    abstract fun bindLocalDocToPdfService(impl: WebViewLocalDocToPdfService): LocalDocToPdfService
 }

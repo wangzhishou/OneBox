@@ -29,6 +29,11 @@ android.namespace = "com.wanbaohe.fileviewer"
 dependencies {
     // 共用外壳（BaseScreen / 玻璃容器 / 统一顶栏）
     implementation(projects.feature.common)
+    implementation(projects.core.interfaces)
+    implementation(projects.core.domain)
+    implementation(projects.core.database)
+    implementation(projects.core.model)
+    implementation(projects.core.utils)
 
     // WebViewAssetLoader + WebMessagePortCompat 所在的兼容库
     implementation(libs.androidx.webkit)

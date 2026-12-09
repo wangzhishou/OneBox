@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">Snake fluide par glissement avec modes Classique et Sans murs.</string>
     <string name="snake_earn_subtitle">Atteignez la longueur 35 pour gagner des points</string>
     <string name="game_snake_revive_points">Revivre (Bouclier · -%1$d pts)</string>
+    <string name="file_viewer_export_pdf">Exporter en PDF</string>
+    <string name="file_viewer_export_pdf_success">Exporté en PDF</string>
+    <string name="file_viewer_export_pdf_failed">Échec de l\'exportation PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nEnregistré dans :\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s exporté en PDF</string>
 </resources>

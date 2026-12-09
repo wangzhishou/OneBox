@@ -2303,4 +2303,9 @@
     <string name="snake_screen_description">Плавна змійка зі свайпами: класичний та наскрізний режими.</string>
     <string name="snake_earn_subtitle">Досягніть довжини 35 за гру для бонусу</string>
     <string name="game_snake_revive_points">Продовжити (Щит · -%1$d бал.)</string>
+    <string name="file_viewer_export_pdf">Експортувати як PDF</string>
+    <string name="file_viewer_export_pdf_success">Експортовано в PDF</string>
+    <string name="file_viewer_export_pdf_failed">Не вдалося експортувати PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nЗбережено в:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Експортовано %1$s у PDF</string>
 </resources>

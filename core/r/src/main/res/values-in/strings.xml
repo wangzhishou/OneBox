@@ -2398,4 +2398,9 @@
     <string name="snake_screen_description">Permainan ular halus dengan mode Klasik dan Tembus dinding.</string>
     <string name="snake_earn_subtitle">Capai panjang 35 dalam satu sesi untuk poin bonus</string>
     <string name="game_snake_revive_points">Lanjutkan (Perisai · -%1$d poin)</string>
+    <string name="file_viewer_export_pdf">Ekspor ke PDF</string>
+    <string name="file_viewer_export_pdf_success">Diekspor ke PDF</string>
+    <string name="file_viewer_export_pdf_failed">Gagal mengekspor PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nDisimpan di:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Mengekspor %1$s ke PDF</string>
 </resources>

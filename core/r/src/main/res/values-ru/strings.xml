@@ -2443,4 +2443,9 @@
     <string name="snake_screen_description">Плавная змейка с управлением свайпами: классика и сквозные стены.</string>
     <string name="snake_earn_subtitle">Достигните длины 35 за игру для награды</string>
     <string name="game_snake_revive_points">Продолжить (Щит · -%1$d балл.)</string>
+    <string name="file_viewer_export_pdf">Экспорт в PDF</string>
+    <string name="file_viewer_export_pdf_success">Экспортировано в PDF</string>
+    <string name="file_viewer_export_pdf_failed">Не удалось экспортировать PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nСохранено в:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Файл %1$s экспортирован в PDF</string>
 </resources>

@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.core.base)
     implementation(projects.core.utils)
     implementation(projects.core.domain)
+    implementation(projects.core.interfaces)
     implementation(projects.feature.common)
     implementation(projects.feature.webview)
 

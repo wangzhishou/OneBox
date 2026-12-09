@@ -2303,4 +2303,9 @@
     <string name="snake_screen_description">เกมงูควบคุมลื่นไหล รองรับโหมดคลาสสิกและทะลุขอบ</string>
     <string name="snake_earn_subtitle">เล่นให้ยาวถึง 35 เพื่อรับคะแนนโบนัส</string>
     <string name="game_snake_revive_points">คืนชีพ (โล่ป้องกัน · -%1$d แต้ม)</string>
+    <string name="file_viewer_export_pdf">ส่งออกเป็น PDF</string>
+    <string name="file_viewer_export_pdf_success">ส่งออกเป็น PDF แล้ว</string>
+    <string name="file_viewer_export_pdf_failed">ส่งออก PDF ไม่สำเร็จ</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nบันทึกไว้ที่:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">ส่งออก %1$s เป็น PDF แล้ว</string>
 </resources>

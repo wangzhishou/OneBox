@@ -2398,4 +2398,9 @@
     <string name="snake_screen_description">클래식 및 벽 통과 모드를 지원하는 부드러운 스네이크 게임.</string>
     <string name="snake_earn_subtitle">한 판에 길이 35 달성 시 포인트 보상</string>
     <string name="game_snake_revive_points">부활 (보호막 · -%1$d pt)</string>
+    <string name="file_viewer_export_pdf">PDF로 내보내기</string>
+    <string name="file_viewer_export_pdf_success">PDF로 내보냈습니다</string>
+    <string name="file_viewer_export_pdf_failed">PDF 내보내기에 실패했습니다</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\n저장 위치:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s을(를) PDF로 내보냈습니다</string>
 </resources>

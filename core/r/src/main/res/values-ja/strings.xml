@@ -2401,4 +2401,9 @@
     <string name="snake_screen_description">クラシックとワープの2モードで遊べる滑らかなスネークゲーム。</string>
     <string name="snake_earn_subtitle">1プレイで長さ35を達成するとポイント獲得</string>
     <string name="game_snake_revive_points">復活（シールド · -%1$d pt）</string>
+    <string name="file_viewer_export_pdf">PDFとして書き出す</string>
+    <string name="file_viewer_export_pdf_success">PDFを書き出しました</string>
+    <string name="file_viewer_export_pdf_failed">PDFの書き出しに失敗しました</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\n保存先:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s をPDFに書き出しました</string>
 </resources>

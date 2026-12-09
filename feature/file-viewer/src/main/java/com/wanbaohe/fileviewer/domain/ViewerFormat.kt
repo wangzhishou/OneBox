@@ -40,6 +40,7 @@ enum class ViewerFormat(
     val supportsPages: Boolean = false,
     val supportsNight: Boolean = false,
     val followsTextSize: Boolean = false,
+    val supportsPdfExport: Boolean = false,
 ) {
     /** Word 2007+ 与模板/宏包，docx-preview 渲染 */
     DOCX(
@@ -48,13 +49,14 @@ enum class ViewerFormat(
         supportsFind = true,
         supportsPages = true,
         supportsNight = true,
+        supportsPdfExport = true,
     ),
 
     /** Word 97-2003、OpenDocument Text、Rich Text，gander 自研 reader */
-    PROSE("prose.html", 80, supportsFind = true),
+    PROSE("prose.html", 80, supportsFind = true, supportsPdfExport = true),
 
     /** Excel / ODS / CSV，SheetJS 渲染 */
-    XLSX("xlsx.html", 80, supportsFind = true),
+    XLSX("xlsx.html", 80, supportsFind = true, supportsPdfExport = true),
 
     /** PowerPoint 2007+，PPTXjs 渲染 */
     PPTX("pptx.html", 80, supportsFind = true),
@@ -69,10 +71,10 @@ enum class ViewerFormat(
     EPUB("epub.html", 80, supportsFind = true, followsTextSize = true),
 
     /** Markdown，marked + DOMPurify */
-    MARKDOWN("md.html", 92, supportsFind = true, followsTextSize = true),
+    MARKDOWN("md.html", 92, supportsFind = true, followsTextSize = true, supportsPdfExport = true),
 
     /** 纯文本 / 代码 / 日志，按 5MB 分页 */
-    TEXT("text.html", 0, supportsFind = true, followsTextSize = true),
+    TEXT("text.html", 0, supportsFind = true, followsTextSize = true, supportsPdfExport = true),
 
     /** GIF / SVG / AVIF / ICO，交给 WebView 原生解码 */
     IMAGE("imgweb.html", 0),

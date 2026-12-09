@@ -1292,7 +1292,8 @@ class ChildProvider @Inject constructor(
         is Screen.DocConvertDocument -> NavigationChild.DocConvertDocument(
             docConvertTaskListComponent = imageFactories.get().docConvertTaskListComponent(
                 componentContext = componentContext,
-                onGoBack = ::navigateBack
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
             )
         )
 

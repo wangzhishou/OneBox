@@ -2303,4 +2303,9 @@
     <string name="snake_screen_description">Snake fluido a gesti con modalità Classica e Senza muri.</string>
     <string name="snake_earn_subtitle">Raggiungi lunghezza 35 per ottenere punti</string>
     <string name="game_snake_revive_points">Continua (Scudo · -%1$d pt)</string>
+    <string name="file_viewer_export_pdf">Esporta come PDF</string>
+    <string name="file_viewer_export_pdf_success">Esportato in PDF</string>
+    <string name="file_viewer_export_pdf_failed">Esportazione PDF non riuscita</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nSalvato in:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s esportato in PDF</string>
 </resources>

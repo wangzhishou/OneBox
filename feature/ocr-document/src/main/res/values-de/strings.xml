@@ -71,4 +71,14 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Keine Anwendungen zum Öffnen der Datei gefunden</string>
     <string name="doc_convert_file_type">Dateityp:   %s </string>
+    <string name="doc_convert_tab_cloud_word">PDF/Bild zu Word</string>
+    <string name="doc_convert_tab_local_pdf">Word zu PDF (Offline)</string>
+    <string name="local_doc_to_pdf_title">Stapelkonvertierung Word zu PDF</string>
+    <string name="local_doc_to_pdf_subtitle">Offline auf dem Gerät für .doc, .docx, .odt, .rtf und .md</string>
+    <string name="local_doc_to_pdf_pick_files">Word-Dateien wählen (Mehrfachauswahl)</string>
+    <string name="local_doc_to_pdf_progress">Konvertiere %1$d / %2$d · %3$s</string>
+    <string name="local_doc_to_pdf_results_summary">Ergebnis: %1$d erfolgreich, %2$d fehlgeschlagen</string>
+    <string name="local_doc_to_pdf_clear_results">Leeren</string>
+    <string name="local_doc_to_pdf_open">PDF öffnen</string>
+    <string name="local_doc_to_pdf_batch_done">Fertig: %1$d erfolgreich, %2$d fehlgeschlagen</string>
 </resources>

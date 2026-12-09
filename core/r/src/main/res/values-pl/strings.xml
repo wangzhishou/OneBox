@@ -2348,4 +2348,9 @@
     <string name="snake_screen_description">Płynny wąż ze sterowaniem gestami w trybach Klasycznym i Bez ścian.</string>
     <string name="snake_earn_subtitle">Osiągnij długość 35 w grze, aby zdobyć punkty</string>
     <string name="game_snake_revive_points">Kontynuuj (Tarcza · -%1$d pkt)</string>
+    <string name="file_viewer_export_pdf">Eksportuj jako PDF</string>
+    <string name="file_viewer_export_pdf_success">Wyeksportowano do PDF</string>
+    <string name="file_viewer_export_pdf_failed">Nie udało się wyeksportować PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nZapisano w:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Wyeksportowano %1$s do PDF</string>
 </resources>

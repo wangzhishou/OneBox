@@ -24,12 +24,14 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.webkit.WebView
+import androidx.core.content.FileProvider
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsProvider
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
+import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentOwner
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentViewModel
@@ -39,15 +41,21 @@ import com.wanbaohe.fileviewer.data.ViewerRequest
 import com.wanbaohe.fileviewer.data.ViewerWebHost
 import com.wanbaohe.fileviewer.domain.DocumentSource
 import com.wanbaohe.fileviewer.domain.ViewerFormat
+import com.wanbaohe.fileviewer.service.WebViewLocalDocToPdfService
+import com.wanbaohe.interfaces.document.DocToPdfResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.roundToInt
 
 /**
@@ -61,6 +69,11 @@ import kotlin.math.roundToInt
  * 端口由 [ViewerWebHost] 在 `onPageFinished` 打开，命令发不出去时静默丢弃，
  * 所以老 WebView 或页面不支持时界面只是少几个控件，不会报错。
  */
+sealed interface FileViewerEvent {
+    data class PdfExported(val result: DocToPdfResult) : FileViewerEvent
+    data class PdfExportFailed(val message: String) : FileViewerEvent
+}
+
 class FileViewerComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted private val uri: Uri?,
@@ -69,6 +82,7 @@ class FileViewerComponent @AssistedInject internal constructor(
     @ApplicationContext private val context: Context,
     private val source: DocumentSource,
     private val preferences: ViewerPreferences,
+    private val docToPdfService: WebViewLocalDocToPdfService,
     settingsProvider: SettingsProvider,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext), ViewerPageListener {
@@ -79,6 +93,9 @@ class FileViewerComponent @AssistedInject internal constructor(
         )
     )
     val uiState = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<FileViewerEvent>(extraBufferCapacity = 4)
+    val events = _events.asSharedFlow()
 
     private val webHost = ViewerWebHost(source, this)
     private val webContentOwner = instanceKeeper.getOrCreate("PersistentWebContentOwner") { PersistentWebContentOwner() }
@@ -289,6 +306,61 @@ class FileViewerComponent @AssistedInject internal constructor(
         _uiState.value = _uiState.value.copy(page = target)
         documentKey?.let { preferences.savePosition(it, target.toString()) }
         webHost.goToPage(target)
+    }
+
+    /** 将当前已渲染文档静默导出为 PDF，直接复用页面内 WebView 无需重新解析。 */
+    fun exportToPdf() {
+        val state = _uiState.value
+        if (!state.canExportPdf || state.isExportingPdf) return
+        _uiState.value = state.copy(isExportingPdf = true)
+        componentScope.launch {
+            try {
+                val outputFile = withContext(ioDispatcher) {
+                    docToPdfService.resolveOutputFile(sourceDisplayName = state.displayName)
+                }
+                val pdfFile = webHost.exportPdf(
+                    outputFile = outputFile,
+                    jobName = outputFile.nameWithoutExtension,
+                ).getOrThrow()
+
+                val result = DocToPdfResult(
+                    sourceUri = activeUri?.toString().orEmpty(),
+                    outputFilePath = pdfFile.absolutePath,
+                    outputFileUri = Uri.fromFile(pdfFile).toString(),
+                    fileName = pdfFile.name,
+                    sizeBytes = pdfFile.length(),
+                )
+                docToPdfService.recordExportLog(result, actorType = "USER")
+                _events.tryEmit(FileViewerEvent.PdfExported(result))
+            } catch (error: Throwable) {
+                _events.tryEmit(
+                    FileViewerEvent.PdfExportFailed(
+                        error.message.orEmpty().ifBlank {
+                            context.getString(CoreR.string.file_viewer_export_pdf_failed)
+                        },
+                    ),
+                )
+            } finally {
+                _uiState.value = _uiState.value.copy(isExportingPdf = false)
+            }
+        }
+    }
+
+    /** 通过系统分享面板分享刚导出的 PDF 文件。 */
+    fun shareExportedPdf(filePath: String) {
+        val file = File(filePath)
+        if (!file.exists()) return
+        runCatching {
+            val contentUri = FileProvider.getUriForFile(context, context.fileProviderAuthority, file)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(
+                Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
     }
 
     /** 内部打不开时的出口：交给系统 chooser，和文件浏览器里点"打开方式"一致。 */

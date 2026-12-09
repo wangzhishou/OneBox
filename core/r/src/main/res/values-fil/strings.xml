@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">Makinis na larong ahas na may Classic at Wrap mode.</string>
     <string name="snake_earn_subtitle">Umabot sa habang 35 sa isang laro para sa bonus points</string>
     <string name="game_snake_revive_points">Magpatuloy (Shield · -%1$d pts)</string>
+    <string name="file_viewer_export_pdf">I-export bilang PDF</string>
+    <string name="file_viewer_export_pdf_success">Na-export sa PDF</string>
+    <string name="file_viewer_export_pdf_failed">Nabigo ang pag-export ng PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nNaka-save sa:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">Na-export ang %1$s sa PDF</string>
 </resources>

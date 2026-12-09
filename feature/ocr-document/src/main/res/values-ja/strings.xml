@@ -71,4 +71,14 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">ファイルを開くアプリが見つかりません</string>
     <string name="doc_convert_file_type">ファイルタイプ:   %s </string>
+    <string name="doc_convert_tab_cloud_word">PDF/画像 → Word</string>
+    <string name="doc_convert_tab_local_pdf">Word → PDF（オフライン）</string>
+    <string name="local_doc_to_pdf_title">Word を一括 PDF 変換</string>
+    <string name="local_doc_to_pdf_subtitle">完全オフライン処理（.doc / .docx / .odt / .rtf / .md 対応）</string>
+    <string name="local_doc_to_pdf_pick_files">Word ファイルを選択（複数可）</string>
+    <string name="local_doc_to_pdf_progress">変換中 %1$d / %2$d · %3$s</string>
+    <string name="local_doc_to_pdf_results_summary">結果：成功 %1$d 件、失敗 %2$d 件</string>
+    <string name="local_doc_to_pdf_clear_results">クリア</string>
+    <string name="local_doc_to_pdf_open">PDF を開く</string>
+    <string name="local_doc_to_pdf_batch_done">完了：成功 %1$d 件、失敗 %2$d 件</string>
 </resources>

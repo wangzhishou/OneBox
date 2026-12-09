@@ -47,9 +47,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -97,6 +94,7 @@ import com.wanbaohe.core.ui.utils.helper.isPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -120,6 +118,21 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDateRange
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 
+private enum class DocConvertMode {
+    CLOUD_TO_WORD,
+    LOCAL_WORD_TO_PDF,
+}
+
+private val LOCAL_DOC_TO_PDF_MIME_TYPES = arrayOf(
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/msword",
+    "application/vnd.oasis.opendocument.text",
+    "application/rtf",
+    "text/rtf",
+    "text/markdown",
+    "text/plain",
+)
+
 @Composable
 fun DocConvertTaskListScreen(
     component: DocConvertTaskListComponent,
@@ -128,8 +141,18 @@ fun DocConvertTaskListScreen(
     val tasks by component.tasks.collectAsState()
     val isSubmitting by component.isSubmitting.collectAsState()
     val downloadingTaskIds by component.downloadingTaskIds.collectAsState()
+    val localBatchState by component.localBatchState.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var selectedMode by remember { mutableStateOf(DocConvertMode.CLOUD_TO_WORD) }
+
+    val localWordPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            component.startLocalBatchConvert(context, uris)
+        }
+    }
 
 
     var selectedForSave by remember { mutableStateOf<Pair<DocConvertTaskEntity, Boolean>?>(null) }
@@ -311,42 +334,80 @@ fun DocConvertTaskListScreen(
         title = stringResource(com.shifenmiao.feature.ocr.document.R.string.doc_convert_task_list),
         onGoBack = onBack,
         actions = {
-            GlassIconButton(onClick = { isGridMode = !isGridMode }) {
-                Icon(
-                    imageVector = if (isGridMode) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
-                    contentDescription = stringResource(com.shifenmiao.feature.ocr.document.R.string.switch_layout)
-                )
+            if (selectedMode == DocConvertMode.CLOUD_TO_WORD) {
+                GlassIconButton(onClick = { isGridMode = !isGridMode }) {
+                    Icon(
+                        imageVector = if (isGridMode) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineViewList else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFeatures,
+                        contentDescription = stringResource(com.shifenmiao.feature.ocr.document.R.string.switch_layout)
+                    )
+                }
             }
         }
     ) {
-        DocConvertTaskListContent(
-            tasks = tasks,
-            isGridMode = isGridMode,
-            nowMillis = nowMillis,
-            downloadingTaskIds = downloadingTaskIds,
-            onAddTask = { ensureLoginAndPoints { addImageState.pickImage() } },
-            onAddImageOptions = { ensureLoginAndPoints { addImageState.onShowDialog() } },
-            onAddPdf = { ensureLoginAndPoints { selectionPdfPicker.pickFile() } },
-            onOpen = { task ->
-                val localPath = task.localWordPath ?: task.localExcelPath
-                if (!localPath.isNullOrBlank()) {
-                    openLocalFile(context, localPath)
-                } else {
-                    component.downloadDefaultResult(context, task)
+        Column(modifier = Modifier.fillMaxSize()) {
+            GlassSegmentedButtonRow(
+                options = DocConvertMode.entries,
+                selectedOption = selectedMode,
+                onOptionSelected = { selectedMode = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                label = { mode ->
+                    Text(
+                        text = when (mode) {
+                            DocConvertMode.CLOUD_TO_WORD -> stringResource(com.shifenmiao.feature.ocr.document.R.string.doc_convert_tab_cloud_word)
+                            DocConvertMode.LOCAL_WORD_TO_PDF -> stringResource(com.shifenmiao.feature.ocr.document.R.string.doc_convert_tab_local_pdf)
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
+
+            when (selectedMode) {
+                DocConvertMode.CLOUD_TO_WORD -> {
+                    DocConvertTaskListContent(
+                        tasks = tasks,
+                        isGridMode = isGridMode,
+                        nowMillis = nowMillis,
+                        downloadingTaskIds = downloadingTaskIds,
+                        onAddTask = { ensureLoginAndPoints { addImageState.pickImage() } },
+                        onAddImageOptions = { ensureLoginAndPoints { addImageState.onShowDialog() } },
+                        onAddPdf = { ensureLoginAndPoints { selectionPdfPicker.pickFile() } },
+                        onOpen = { task ->
+                            val localPath = task.localWordPath ?: task.localExcelPath
+                            if (!localPath.isNullOrBlank()) {
+                                openLocalFile(context, localPath)
+                            } else {
+                                component.downloadDefaultResult(context, task)
+                            }
+                        },
+                        onSaveAs = { task, preferWord ->
+                            selectedForSave = task to preferWord
+                            val ext = if (preferWord) "docx" else "xlsx"
+                            saveLauncher.launch("${task.fileName}.$ext")
+                        },
+                        onDeleteRequest = { taskToDelete = it },
+                        onHttpDownload = { task, preferWord -> component.onHttpDownload(context, task, preferWord) },
+                        onCopy = { task, preferWord -> component.copyRemoteUrl(context, task, preferWord) },
+                        onRetry = { task -> component.downloadDefaultResult(context, task) },
+                        onDownloadWord = { task -> component.downloadWord(context, task) },
+                        onDownloadExcel = { task -> component.downloadExcel(context, task) }
+                    )
                 }
-            },
-            onSaveAs = { task, preferWord ->
-                selectedForSave = task to preferWord
-                val ext = if (preferWord) "docx" else "xlsx"
-                saveLauncher.launch("${task.fileName}.$ext")
-            },
-            onDeleteRequest = { taskToDelete = it },
-            onHttpDownload = { task, preferWord -> component.onHttpDownload(context, task, preferWord) },
-            onCopy = { task, preferWord -> component.copyRemoteUrl(context, task, preferWord) },
-            onRetry = { task -> component.downloadDefaultResult(context, task) },
-            onDownloadWord = { task -> component.downloadWord(context, task) },
-            onDownloadExcel = { task -> component.downloadExcel(context, task) }
-        )
+
+                DocConvertMode.LOCAL_WORD_TO_PDF -> {
+                    LocalDocToPdfBatchPanel(
+                        state = localBatchState,
+                        onPickFiles = { localWordPicker.launch(LOCAL_DOC_TO_PDF_MIME_TYPES) },
+                        onCancel = { component.cancelLocalBatchConvert(context) },
+                        onClearResults = component::clearLocalBatchResults,
+                        onOpenPdf = { path -> component.openLocalPdf(context, path) },
+                        onSharePdf = { path -> component.shareLocalPdf(context, path) },
+                    )
+                }
+            }
+        }
     }
 
     DeleteConfirmationDialog(

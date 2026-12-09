@@ -35,6 +35,7 @@ data class FileViewerUiState(
     val pageCount: Int = 0,
     /** 全局日夜模式的当前生效值；页面与月亮按钮都只看它 */
     val isNight: Boolean = false,
+    val isExportingPdf: Boolean = false,
     val search: SearchUiState = SearchUiState(),
 ) {
     val canRender: Boolean get() = !isLoading && error == null && format != null
@@ -44,6 +45,8 @@ data class FileViewerUiState(
     val canShowPages: Boolean get() = format?.supportsPages == true && pageCount > 0
 
     val canToggleNight: Boolean get() = format?.supportsNight == true
+
+    val canExportPdf: Boolean get() = canRender && format?.supportsPdfExport == true
 }
 
 /**

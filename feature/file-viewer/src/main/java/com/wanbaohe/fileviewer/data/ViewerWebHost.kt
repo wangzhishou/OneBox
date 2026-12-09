@@ -24,7 +24,10 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.print.PrintAttributes
+import android.print.SilentPdfPrinter
 import android.util.Log
+import android.view.Choreographer
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -35,7 +38,13 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import androidx.webkit.WebViewCompat
 import com.wanbaohe.fileviewer.domain.DocumentSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import org.json.JSONTokener
 import java.io.ByteArrayInputStream
+import java.io.File
+import kotlin.coroutines.resume
 
 /**
  * 一次预览请求：打开哪个页面、叫什名、多大、要不要夜间、读到哪。
@@ -60,13 +69,19 @@ internal data class ViewerRequest(
 /** 页面通过 message port 回报的东西。全在主线程回调。 */
 internal interface ViewerPageListener {
     /** 当前页（从 1 开始）与总页数。 */
-    fun onPage(page: Int, total: Int)
+    fun onPage(page: Int, total: Int) {}
 
     /** 搜索计数；[done] 为 false 表示索引还在建。 */
-    fun onSearchCount(at: Int, total: Int, done: Boolean)
+    fun onSearchCount(at: Int, total: Int, done: Boolean) {}
 
     /** 电子书阅读位置，形如 `at 3 1200`，原样存取。 */
-    fun onBookPosition(value: String)
+    fun onBookPosition(value: String) {}
+
+    /** MessagePort 握手完成时回调。 */
+    fun onPortOpened() {}
+
+    /** 渲染进程异常退出时回调。 */
+    fun onRenderProcessGone(didCrash: Boolean) {}
 }
 
 /**
@@ -96,12 +111,18 @@ internal class ViewerWebHost(
     private var webView: WebView? = null
     private var port: WebMessagePortCompat? = null
     private var released = false
+    private var currentForceDark = false
 
     @SuppressLint("SetJavaScriptEnabled")
-    fun attach(web: WebView, request: ViewerRequest) {
+    fun attach(web: WebView, request: ViewerRequest, forceReload: Boolean = false) {
         // 重建（授权重试、配置变化）后命令通道要重新可用，release() 不是终态
         released = false
+        if (forceReload) {
+            runCatching { port?.close() }
+            port = null
+        }
         webView = web
+        currentForceDark = request.forceDark
         val context = web.context
         // 页面自己决定底色：表格的桌布、Word 的页间都透明，让 App 的玻璃背景透出来
         web.setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -181,11 +202,12 @@ internal class ViewerWebHost(
             ): Boolean {
                 // 返回 true 表示"我处理了"；返回 false 会让系统杀掉整个 App 进程
                 Log.w(TAG, "WebView renderer gone, didCrash=${detail.didCrash()}")
+                listener.onRenderProcessGone(detail.didCrash())
                 return true
             }
         }
 
-        if (web.url == null) {
+        if (forceReload || web.url == null) {
             web.loadUrl(buildPageUrl(request, context, web.settings.userAgentString, total))
         } else {
             applyForceDarkTo(web, request.forceDark)
@@ -231,7 +253,83 @@ internal class ViewerWebHost(
      * 由 CSS 滤镜确定性翻色；图片/画布再翻一次抵消。
      */
     fun applyForceDark(on: Boolean) {
+        currentForceDark = on
         applyForceDarkTo(webView ?: return, on = on)
+    }
+
+    /**
+     * 将当前已渲染好的 WebView 静默导出为矢量 PDF。
+     *
+     * `docx.html` 的夜间样式本身包在 `@media screen` 内，打印自动回浅色；
+     * 其余通过 `dark.css` 强制反色的页面在导出前会临时撤掉滤镜，完成后自动恢复。
+     */
+    suspend fun exportPdf(
+        outputFile: File,
+        jobName: String,
+        attributes: PrintAttributes = SilentPdfPrinter.defaultA4Attributes(),
+    ): Result<File> = withContext(Dispatchers.Main.immediate) {
+        val web = webView ?: return@withContext Result.failure(
+            IllegalStateException("WebView is not attached"),
+        )
+        val hadForceDark = currentForceDark
+        if (hadForceDark) {
+            applyForceDarkTo(web, on = false)
+            awaitNextFrame(web)
+        }
+        try {
+            val adapter = web.createPrintDocumentAdapter(jobName)
+            Result.success(SilentPdfPrinter.printToFile(adapter, outputFile, attributes))
+        } catch (t: Throwable) {
+            Result.failure(t)
+        } finally {
+            if (hadForceDark && !released && webView === web) {
+                applyForceDarkTo(web, on = true)
+            }
+        }
+    }
+
+    /**
+     * 一次性读取 `#vw-status` 是否进入错误态；返回 `null` 表示无错误，非空为页面错误文案。
+     */
+    suspend fun queryStatusError(): String? = withContext(Dispatchers.Main.immediate) {
+        val web = webView ?: return@withContext "WebView is not attached"
+        suspendCancellableCoroutine<String?> { cont ->
+            val script = "(function(){" +
+                "var el=document.getElementById('vw-status');" +
+                "if(!el||el.className.indexOf('vw-error')<0)return null;" +
+                "var t=el.querySelector('.vw-error-title');" +
+                "var d=el.querySelector('.vw-error-detail');" +
+                "return [t&&t.textContent||'',d&&d.textContent||''].filter(Boolean).join(': ')||'Render error';" +
+                "})();"
+            web.evaluateJavascript(script) { raw ->
+                if (!cont.isActive) return@evaluateJavascript
+                val parsed = raw?.takeIf { it.isNotBlank() }?.let {
+                    runCatching { JSONTokener(it).nextValue() }.getOrNull()
+                }
+                val text = parsed as? String
+                cont.resume(text?.takeIf { it.isNotBlank() && it != "null" })
+            }
+        }
+    }
+
+    internal suspend fun awaitNextFrame(web: WebView? = webView) {
+        val target = web ?: return
+        withContext(Dispatchers.Main.immediate) {
+            suspendCancellableCoroutine<Unit> { cont ->
+                if (target.isAttachedToWindow) {
+                    target.postOnAnimation {
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+                } else {
+                    val choreographer = Choreographer.getInstance()
+                    val callback = Choreographer.FrameCallback {
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+                    cont.invokeOnCancellation { choreographer.removeFrameCallback(callback) }
+                    choreographer.postFrameCallback(callback)
+                }
+            }
+        }
     }
 
     private fun applyForceDarkTo(web: WebView, on: Boolean) {
@@ -285,6 +383,7 @@ internal class ViewerWebHost(
                 WebMessageCompat("vw-port", arrayOf(remote)),
                 Uri.parse("https://$ASSET_HOST"),
             )
+            listener.onPortOpened()
         }.onFailure { Log.w(TAG, "cannot open message port", it) }
     }
 

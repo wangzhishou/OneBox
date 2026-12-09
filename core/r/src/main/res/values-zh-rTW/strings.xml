@@ -2401,4 +2401,9 @@
     <string name="snake_screen_description">絲滑滑控貪吃蛇，支援經典與穿牆模式，連吃衝擊高分。</string>
     <string name="snake_earn_subtitle">單局蛇長達 35 節即可領取積分獎勵</string>
     <string name="game_snake_revive_points">原地復活（護盾保護 · -%1$d 積分）</string>
+    <string name="file_viewer_export_pdf">匯出為 PDF</string>
+    <string name="file_viewer_export_pdf_success">已匯出為 PDF</string>
+    <string name="file_viewer_export_pdf_failed">匯出 PDF 失敗</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\n儲存路徑：\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">已將 %1$s 匯出為 PDF</string>
 </resources>

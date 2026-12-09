@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">क्लासिक और रैप मोड के साथ स्मूथ स्वाइप स्नेक गेम।</string>
     <string name="snake_earn_subtitle">एक राउंड में 35 लंबाई तक पहुँचें और अंक जीतें</string>
     <string name="game_snake_revive_points">फिर जारी रखें (शील्ड · -%1$d अंक)</string>
+    <string name="file_viewer_export_pdf">PDF के रूप में निर्यात करें</string>
+    <string name="file_viewer_export_pdf_success">PDF में निर्यात किया गया</string>
+    <string name="file_viewer_export_pdf_failed">PDF निर्यात विफल रहा</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nयहाँ सहेजा गया:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s को PDF में निर्यात किया गया</string>
 </resources>

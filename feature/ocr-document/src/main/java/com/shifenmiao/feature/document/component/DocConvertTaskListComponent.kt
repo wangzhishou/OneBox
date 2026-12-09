@@ -19,12 +19,15 @@
 
 package com.shifenmiao.feature.document.component
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.utils.BaseUtils
@@ -44,10 +47,18 @@ import com.shifenmiao.network.downloader.DownloadState
 import com.shifenmiao.network.downloader.ResumableFileDownloader
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
+import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.content.ContentRouter
+import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.interfaces.document.DocToPdfBatchProgress
+import com.wanbaohe.interfaces.document.DocToPdfFailure
+import com.wanbaohe.interfaces.document.DocToPdfResult
+import com.wanbaohe.interfaces.document.LocalDocToPdfService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -56,15 +67,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import java.io.File
+
+data class LocalDocToPdfBatchState(
+    val isConverting: Boolean = false,
+    val currentIndex: Int = 0,
+    val total: Int = 0,
+    val currentFileName: String = "",
+    val succeeded: List<DocToPdfResult> = emptyList(),
+    val failed: List<DocToPdfFailure> = emptyList(),
+) {
+    val completedCount: Int get() = succeeded.size + failed.size
+    val hasResults: Boolean get() = succeeded.isNotEmpty() || failed.isNotEmpty()
+}
 
 class DocConvertTaskListComponent @AssistedInject constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val onGoBack: () -> Unit,
+    @Assisted val onNavigate: (Screen) -> Unit,
     private val fileController: FileController,
     private val repository: DocConvertRepository,
+    private val localDocToPdfService: LocalDocToPdfService,
+    private val contentRouter: ContentRouter,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -77,6 +105,10 @@ class DocConvertTaskListComponent @AssistedInject constructor(
 
     private val _isSubmitting = MutableStateFlow(false)
     val isSubmitting: StateFlow<Boolean> = _isSubmitting
+
+    private val _localBatchState = MutableStateFlow(LocalDocToPdfBatchState())
+    val localBatchState: StateFlow<LocalDocToPdfBatchState> = _localBatchState.asStateFlow()
+    private var localBatchJob: Job? = null
 
     private val accessTokenState = MutableStateFlow("")
     private var pendingPollingJob: Job? = null
@@ -271,6 +303,128 @@ class DocConvertTaskListComponent @AssistedInject constructor(
                     _isSubmitting.value = false
                 }
             }
+        }
+    }
+
+    /** 启动本机离线批量 Word/文档 转 PDF（免登录、免积分、静默落盘）。 */
+    fun startLocalBatchConvert(context: Context, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        localBatchJob?.cancel()
+        _localBatchState.value = LocalDocToPdfBatchState(
+            isConverting = true,
+            currentIndex = 0,
+            total = uris.size,
+        )
+        localBatchJob = componentScope.launch {
+            try {
+                localDocToPdfService.convertBatchToPdf(
+                    sourceUris = uris.map { it.toString() },
+                    actorType = "USER",
+                ).collect { progress ->
+                    when (progress) {
+                        is DocToPdfBatchProgress.Converting -> {
+                            _localBatchState.update {
+                                it.copy(
+                                    isConverting = true,
+                                    currentIndex = progress.index + 1,
+                                    total = progress.total,
+                                    currentFileName = progress.fileName,
+                                )
+                            }
+                        }
+
+                        is DocToPdfBatchProgress.ItemCompleted -> {
+                            _localBatchState.update {
+                                it.copy(succeeded = it.succeeded + progress.result)
+                            }
+                        }
+
+                        is DocToPdfBatchProgress.ItemFailed -> {
+                            _localBatchState.update {
+                                it.copy(failed = it.failed + progress.failure)
+                            }
+                        }
+
+                        is DocToPdfBatchProgress.Completed -> {
+                            _localBatchState.update {
+                                it.copy(
+                                    isConverting = false,
+                                    succeeded = progress.succeeded,
+                                    failed = progress.failed,
+                                )
+                            }
+                            _uiEvents.tryEmit(
+                                DocConvertTaskListUiEvent.Toast(
+                                    context.getString(
+                                        com.shifenmiao.feature.ocr.document.R.string.local_doc_to_pdf_batch_done,
+                                        progress.succeeded.size,
+                                        progress.failed.size,
+                                    ),
+                                ),
+                            )
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                _localBatchState.update { it.copy(isConverting = false) }
+                throw cancelled
+            } catch (error: Throwable) {
+                _localBatchState.update { it.copy(isConverting = false) }
+                _uiEvents.tryEmit(
+                    DocConvertTaskListUiEvent.Toast(
+                        error.message.orEmpty().ifBlank {
+                            context.getString(com.shifenmiao.feature.ocr.document.R.string.ocr_submit_failed_unknown)
+                        },
+                    ),
+                )
+            }
+        }
+    }
+
+    fun cancelLocalBatchConvert(context: Context) {
+        localBatchJob?.cancel()
+        localBatchJob = null
+        _localBatchState.update { it.copy(isConverting = false) }
+        _uiEvents.tryEmit(
+            DocConvertTaskListUiEvent.Toast(
+                context.getString(com.shifenmiao.feature.ocr.document.R.string.ocr_cancelled),
+            ),
+        )
+    }
+
+    fun clearLocalBatchResults() {
+        if (_localBatchState.value.isConverting) return
+        _localBatchState.value = LocalDocToPdfBatchState()
+    }
+
+    fun openLocalPdf(context: Context, filePath: String) {
+        val file = File(filePath)
+        if (!file.exists()) return
+        val uri = runCatching {
+            FileProvider.getUriForFile(context, context.fileProviderAuthority, file)
+        }.getOrElse { Uri.fromFile(file) }
+        val handled = contentRouter.route(
+            uri = uri,
+            context = context,
+            onNavigate = onNavigate,
+            mimeTypeHint = "application/pdf",
+        )
+        if (!handled) {
+            ActionUtils.showError(context.getString(com.shifenmiao.feature.ocr.document.R.string.doc_convert_no_viewer))
+        }
+    }
+
+    fun shareLocalPdf(context: Context, filePath: String) {
+        val file = File(filePath)
+        if (!file.exists()) return
+        runCatching {
+            val uri = FileProvider.getUriForFile(context, context.fileProviderAuthority, file)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 
@@ -480,7 +634,8 @@ class DocConvertTaskListComponent @AssistedInject constructor(
     interface Factory {
         operator fun invoke(
             componentContext: ComponentContext,
-            onGoBack: () -> Unit
+            onGoBack: () -> Unit,
+            onNavigate: (Screen) -> Unit,
         ): DocConvertTaskListComponent
     }
 }

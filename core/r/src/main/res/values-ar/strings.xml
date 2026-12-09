@@ -2471,4 +2471,9 @@
     <string name="snake_screen_description">لعبة ثعبان سلسة بالمسح مع الوضع الكلاسيكي وتجاوز الجدران.</string>
     <string name="snake_earn_subtitle">صل إلى طول 35 في جولة واحدة لكسب النقاط</string>
     <string name="game_snake_revive_points">متابعة (درع · -%1$d نقطة)</string>
+    <string name="file_viewer_export_pdf">تصدير إلى PDF</string>
+    <string name="file_viewer_export_pdf_success">تم التصدير إلى PDF</string>
+    <string name="file_viewer_export_pdf_failed">فشل تصدير PDF</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nتم الحفظ في:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">تم تصدير %1$s إلى PDF</string>
 </resources>

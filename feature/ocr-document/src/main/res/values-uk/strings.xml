@@ -52,4 +52,14 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Не знайдено застосунку для відкриття цього файлу</string>
     <string name="doc_convert_file_type">Тип файлу: %s</string>
+    <string name="doc_convert_tab_cloud_word">PDF/Фото у Word</string>
+    <string name="doc_convert_tab_local_pdf">Word у PDF (Офлайн)</string>
+    <string name="local_doc_to_pdf_title">Пакетна конвертація Word у PDF</string>
+    <string name="local_doc_to_pdf_subtitle">Офлайн на пристрої для .doc, .docx, .odt, .rtf та .md</string>
+    <string name="local_doc_to_pdf_pick_files">Вибрати файли Word (кілька)</string>
+    <string name="local_doc_to_pdf_progress">Конвертація %1$d / %2$d · %3$s</string>
+    <string name="local_doc_to_pdf_results_summary">Результат: успішно %1$d, помилок %2$d</string>
+    <string name="local_doc_to_pdf_clear_results">Очистити</string>
+    <string name="local_doc_to_pdf_open">Відкрити PDF</string>
+    <string name="local_doc_to_pdf_batch_done">Готово: успішно %1$d, помилок %2$d</string>
 </resources>

@@ -2409,4 +2409,9 @@
     <string name="snake_screen_description">Klasik ve Duvar Geçişli modlarla akıcı yılan oyunu.</string>
     <string name="snake_earn_subtitle">Tek oyunda 35 uzunluğa ulaş, puan kazan</string>
     <string name="game_snake_revive_points">Devam et (Kalkan · -%1$d puan)</string>
+    <string name="file_viewer_export_pdf">PDF olarak dışa aktar</string>
+    <string name="file_viewer_export_pdf_success">PDF olarak dışa aktarıldı</string>
+    <string name="file_viewer_export_pdf_failed">PDF dışa aktarılamadı</string>
+    <string name="file_viewer_export_pdf_saved_to">%1$s\n\nKaydedilen konum:\n%2$s</string>
+    <string name="doc_to_pdf_activity_desc">%1$s PDF olarak dışa aktarıldı</string>
 </resources>

@@ -71,4 +71,14 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Aucune application trouvée pour ouvrir ce fichier</string>
     <string name="doc_convert_file_type">Type de fichier : %s</string>
+    <string name="doc_convert_tab_cloud_word">PDF/Image vers Word</string>
+    <string name="doc_convert_tab_local_pdf">Word vers PDF (Hors ligne)</string>
+    <string name="local_doc_to_pdf_title">Conversion par lots Word vers PDF</string>
+    <string name="local_doc_to_pdf_subtitle">Hors ligne sur l\'appareil pour .doc, .docx, .odt, .rtf et .md</string>
+    <string name="local_doc_to_pdf_pick_files">Choisir des fichiers Word (sélection multiple)</string>
+    <string name="local_doc_to_pdf_progress">Conversion %1$d / %2$d · %3$s</string>
+    <string name="local_doc_to_pdf_results_summary">Résultat : %1$d réussis, %2$d échoués</string>
+    <string name="local_doc_to_pdf_clear_results">Effacer</string>
+    <string name="local_doc_to_pdf_open">Ouvrir le PDF</string>
+    <string name="local_doc_to_pdf_batch_done">Terminé : %1$d réussis, %2$d échoués</string>
 </resources>
