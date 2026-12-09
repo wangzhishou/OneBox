@@ -103,6 +103,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineGomoku
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCheckout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSlideshow
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
@@ -139,6 +140,7 @@ fun BuyCoffeeScreen(
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
     onNavigateToPinball: () -> Unit = {},
+    onNavigateToSnake: () -> Unit = {},
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
@@ -152,6 +154,7 @@ fun BuyCoffeeScreen(
         onNavigateToAdWatch = onNavigateToAdWatch,
         onNavigateToPlayGame = onNavigateToPlayGame,
         onNavigateToPinball = onNavigateToPinball,
+        onNavigateToSnake = onNavigateToSnake,
         onNavigateToXiangqi = onNavigateToXiangqi,
         onNavigateToChess = onNavigateToChess,
         onNavigateToGomoku = onNavigateToGomoku,
@@ -171,6 +174,7 @@ fun BuyCoffeeContainer(
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
     onNavigateToPinball: () -> Unit = {},
+    onNavigateToSnake: () -> Unit = {},
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
@@ -189,6 +193,7 @@ fun BuyCoffeeContainer(
             onNavigateToAdWatch = onNavigateToAdWatch,
             onNavigateToPlayGame = onNavigateToPlayGame,
             onNavigateToPinball = onNavigateToPinball,
+            onNavigateToSnake = onNavigateToSnake,
             onNavigateToXiangqi = onNavigateToXiangqi,
             onNavigateToChess = onNavigateToChess,
             onNavigateToGomoku = onNavigateToGomoku,
@@ -217,6 +222,7 @@ fun ColumnScope.BuyCoffeeBody(
     onNavigateToAdWatch: () -> Unit = {},
     onNavigateToPlayGame: () -> Unit = {},
     onNavigateToPinball: () -> Unit = {},
+    onNavigateToSnake: () -> Unit = {},
     onNavigateToXiangqi: () -> Unit = {},
     onNavigateToChess: () -> Unit = {},
     onNavigateToGomoku: () -> Unit = {},
@@ -263,6 +269,7 @@ fun ColumnScope.BuyCoffeeBody(
         boardGameWinRewardPoints,
         onNavigateToPlayGame,
         onNavigateToPinball,
+        onNavigateToSnake,
         onNavigateToXiangqi,
         onNavigateToChess,
         onNavigateToGomoku,
@@ -330,6 +337,17 @@ fun ColumnScope.BuyCoffeeBody(
                         rewardTagRes = R.string.points_reward_game_tag,
                         rewardAmount = boardGameWinRewardPoints,
                         onClick = onNavigateToPinball,
+                    )
+                )
+                add(
+                    FreePathEntry(
+                        key = "play_snake",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSnakeGame,
+                        titleRes = R.string.snake_screen_title,
+                        subtitleRes = R.string.snake_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_game_tag,
+                        rewardAmount = boardGameWinRewardPoints,
+                        onClick = onNavigateToSnake,
                     )
                 )
                 add(

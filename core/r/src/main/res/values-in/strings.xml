@@ -2402,4 +2402,8 @@
     <string name="noise_meter_weighting_a">Bobot A (dBA)</string>
     <string name="noise_meter_weighting_title">Pembobotan Frekuensi</string>
     <string name="noise_meter_weighting_z">Tanpa bobot (dB)</string>
+    <string name="snake_screen_title">Ular</string>
+    <string name="snake_screen_description">Permainan ular halus dengan mode Klasik dan Tembus dinding.</string>
+    <string name="snake_earn_subtitle">Capai panjang 35 dalam satu sesi untuk poin bonus</string>
+    <string name="game_snake_revive_points">Lanjutkan (Perisai · -%1$d poin)</string>
 </resources>

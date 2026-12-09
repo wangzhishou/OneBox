@@ -2405,4 +2405,8 @@
     <string name="noise_meter_weighting_a">A特性 (dBA)</string>
     <string name="noise_meter_weighting_title">周波数重み付け特性</string>
     <string name="noise_meter_weighting_z">フラット (dB)</string>
+    <string name="snake_screen_title">スネーク</string>
+    <string name="snake_screen_description">クラシックとワープの2モードで遊べる滑らかなスネークゲーム。</string>
+    <string name="snake_earn_subtitle">1プレイで長さ35を達成するとポイント獲得</string>
+    <string name="game_snake_revive_points">復活（シールド · -%1$d pt）</string>
 </resources>

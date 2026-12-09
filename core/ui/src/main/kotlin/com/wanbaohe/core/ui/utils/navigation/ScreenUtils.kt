@@ -145,6 +145,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStorage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSurvive30s
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePinball
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSnakeGame
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSvgMaker
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTeleprompter
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
@@ -386,6 +387,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.Sudoku -> "Sudoku"
     is Screen.Survive30s -> "Survive30s"
     is Screen.Pinball -> "Pinball"
+    is Screen.Snake -> "Snake"
     is Screen.DisplaySettings -> "DisplaySettings"
     is Screen.FontSettings -> "FontSettings"
     is Screen.StartEntrySettings -> "StartEntrySettings"
@@ -540,6 +542,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.ChessRouter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChess
     is Screen.Survive30s -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSurvive30s
     is Screen.Pinball -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePinball
+    is Screen.Snake -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSnakeGame
     is Screen.WebBrowser -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language
     is Screen.CodeEditor -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor
     is Screen.AIFeatureSettings -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.RobotHappy
@@ -866,6 +869,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.Game2048,
                     Screen.Survive30s,
                     Screen.Pinball,
+                    Screen.Snake,
                     Screen.WebBrowser(),
                     Screen.CodeEditor(),
                     Screen.CloudStorage(),

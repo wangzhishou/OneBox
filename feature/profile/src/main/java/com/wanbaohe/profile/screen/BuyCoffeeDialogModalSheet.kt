@@ -70,6 +70,10 @@ fun BuyCoffeeDialogModalSheet(
                 appComponent.hideBuyCoffeeDialogModalSheet()
                 appComponent.onNavigate(Screen.Pinball)
             },
+            onNavigateToSnake = {
+                appComponent.hideBuyCoffeeDialogModalSheet()
+                appComponent.onNavigate(Screen.Snake)
+            },
             onNavigateToXiangqi = {
                 appComponent.hideBuyCoffeeDialogModalSheet()
                 appComponent.onNavigate(Screen.XiangqiRouter())

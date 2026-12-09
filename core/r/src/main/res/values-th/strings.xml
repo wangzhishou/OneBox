@@ -2307,4 +2307,8 @@
     <string name="noise_meter_weighting_a">ถ่วงน้ำหนัก A (dBA)</string>
     <string name="noise_meter_weighting_title">การถ่วงน้ำหนักความถี่</string>
     <string name="noise_meter_weighting_z">ไม่ถ่วงน้ำหนัก (dB)</string>
+    <string name="snake_screen_title">เกมงู</string>
+    <string name="snake_screen_description">เกมงูควบคุมลื่นไหล รองรับโหมดคลาสสิกและทะลุขอบ</string>
+    <string name="snake_earn_subtitle">เล่นให้ยาวถึง 35 เพื่อรับคะแนนโบนัส</string>
+    <string name="game_snake_revive_points">คืนชีพ (โล่ป้องกัน · -%1$d แต้ม)</string>
 </resources>

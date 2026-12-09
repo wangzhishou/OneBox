@@ -485,6 +485,7 @@ private fun LineIconsPreview() {
         "Sunny" to Icons.Outlined.LineSunny,
         "Survive30s" to Icons.Outlined.LineSurvive30s,
         "Pinball" to Icons.Outlined.LinePinball,
+        "SnakeGame" to Icons.Outlined.LineSnakeGame,
         "SvgMaker" to Icons.Outlined.LineSvgMaker,
         "SwapHoriz" to Icons.Outlined.LineSwapHoriz,
         "SwapVert" to Icons.Outlined.LineSwapVert,

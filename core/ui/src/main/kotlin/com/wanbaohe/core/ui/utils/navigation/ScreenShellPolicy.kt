@@ -47,6 +47,7 @@ val Screen.locksPortraitOnCompact: Boolean
         is Screen.GomokuRouter,
         is Screen.ChessRouter,
         Screen.Pinball,
+        Screen.Snake,
         Screen.Survive30s,
         Screen.Game2048,
         Screen.Sudoku,

@@ -2305,6 +2305,14 @@ sealed class Screen(
     )
 
     @Serializable
+    @SerialName("Snake")
+    data object Snake : Screen(
+        id = 1130,
+        title = com.shifenmiao.core.R.string.snake_screen_title,
+        subtitle = com.shifenmiao.core.R.string.snake_screen_description,
+    )
+
+    @Serializable
     @SerialName("WebBrowser")
     data class WebBrowser(
         val url: String = "",

@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">Ponderado A (dBA)</string>
     <string name="noise_meter_weighting_title">Ponderação de frequência</string>
     <string name="noise_meter_weighting_z">Sem ponderação (dB)</string>
+    <string name="snake_screen_title">Cobrinha</string>
+    <string name="snake_screen_description">Jogo da cobrinha fluido com modos Clássico e Sem paredes.</string>
+    <string name="snake_earn_subtitle">Alcance tamanho 35 na partida para ganhar pontos</string>
+    <string name="game_snake_revive_points">Reviver (Escudo · -%1$d pts)</string>
 </resources>

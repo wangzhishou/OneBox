@@ -2307,4 +2307,8 @@
     <string name="noise_meter_weighting_a">A-зважене (dBA)</string>
     <string name="noise_meter_weighting_title">Частотне зважування</string>
     <string name="noise_meter_weighting_z">Лінійне (dB)</string>
+    <string name="snake_screen_title">Змійка</string>
+    <string name="snake_screen_description">Плавна змійка зі свайпами: класичний та наскрізний режими.</string>
+    <string name="snake_earn_subtitle">Досягніть довжини 35 за гру для бонусу</string>
+    <string name="game_snake_revive_points">Продовжити (Щит · -%1$d бал.)</string>
 </resources>

@@ -2569,4 +2569,8 @@
     <string name="noise_meter_weighting_a">A 计权 (dBA)</string>
     <string name="noise_meter_weighting_title">频率计权</string>
     <string name="noise_meter_weighting_z">未计权 (dB)</string>
+    <string name="snake_screen_title">贪吃蛇</string>
+    <string name="snake_screen_description">丝滑滑控贪吃蛇，支持经典与穿墙模式，连吃冲击高分。</string>
+    <string name="snake_earn_subtitle">单局蛇长达到 35 节即领积分奖励</string>
+    <string name="game_snake_revive_points">原地复活（护盾保护 · -%1$d 积分）</string>
 </resources>

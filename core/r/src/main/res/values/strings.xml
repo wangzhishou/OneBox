@@ -2603,4 +2603,8 @@
     <string name="noise_meter_weighting_a">A-weighted (dBA)</string>
     <string name="noise_meter_weighting_title">Frequency Weighting</string>
     <string name="noise_meter_weighting_z">Unweighted (dB)</string>
+    <string name="snake_screen_title">Snake</string>
+    <string name="snake_screen_description">Smooth 120fps swipe-controlled snake with Classic and Wrap modes.</string>
+    <string name="snake_earn_subtitle">Reach length 35 in a run to earn bonus points</string>
+    <string name="game_snake_revive_points">Revive (Shield · -%1$d pts)</string>
 </resources>

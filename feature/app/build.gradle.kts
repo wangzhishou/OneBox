@@ -133,6 +133,7 @@ dependencies {
     implementation(projects.feature.ichingDivination)
     implementation(projects.feature.game2048)
     implementation(projects.feature.gamePinball)
+    implementation(projects.feature.gameSnake)
     implementation(projects.feature.xiangqi)
     implementation(projects.feature.gomoku)
     implementation(projects.feature.chess)

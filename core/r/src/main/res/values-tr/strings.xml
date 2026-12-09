@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">A Ağırlıklı (dBA)</string>
     <string name="noise_meter_weighting_title">Frekans Ağırlığı</string>
     <string name="noise_meter_weighting_z">Ağırlıksız (dB)</string>
+    <string name="snake_screen_title">Yılan</string>
+    <string name="snake_screen_description">Klasik ve Duvar Geçişli modlarla akıcı yılan oyunu.</string>
+    <string name="snake_earn_subtitle">Tek oyunda 35 uzunluğa ulaş, puan kazan</string>
+    <string name="game_snake_revive_points">Devam et (Kalkan · -%1$d puan)</string>
 </resources>

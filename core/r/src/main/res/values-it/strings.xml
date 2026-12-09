@@ -2307,4 +2307,8 @@
     <string name="noise_meter_weighting_a">Ponderata A (dBA)</string>
     <string name="noise_meter_weighting_title">Ponderazione in frequenza</string>
     <string name="noise_meter_weighting_z">Non ponderata (dB)</string>
+    <string name="snake_screen_title">Snake</string>
+    <string name="snake_screen_description">Snake fluido a gesti con modalità Classica e Senza muri.</string>
+    <string name="snake_earn_subtitle">Raggiungi lunghezza 35 per ottenere punti</string>
+    <string name="game_snake_revive_points">Continua (Scudo · -%1$d pt)</string>
 </resources>

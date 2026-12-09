@@ -2475,4 +2475,8 @@
     <string name="noise_meter_weighting_a">ترجيح A ‏(dBA)</string>
     <string name="noise_meter_weighting_title">ترجيح التردد</string>
     <string name="noise_meter_weighting_z">بدون ترجيح (dB)</string>
+    <string name="snake_screen_title">الثعبان</string>
+    <string name="snake_screen_description">لعبة ثعبان سلسة بالمسح مع الوضع الكلاسيكي وتجاوز الجدران.</string>
+    <string name="snake_earn_subtitle">صل إلى طول 35 في جولة واحدة لكسب النقاط</string>
+    <string name="game_snake_revive_points">متابعة (درع · -%1$d نقطة)</string>
 </resources>

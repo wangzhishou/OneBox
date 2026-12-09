@@ -264,6 +264,8 @@ import com.wanbaohe.survive30s.component.Survive30sComponent
 import com.wanbaohe.survive30s.screen.Survive30sScreen
 import com.wanbaohe.pinball.component.PinballComponent
 import com.wanbaohe.pinball.screen.PinballScreen
+import com.wanbaohe.snake.component.SnakeComponent
+import com.wanbaohe.snake.screen.SnakeScreen
 import com.wanbaohe.idphoto.presentation.screen.IdPhotoScreen
 import com.wanbaohe.idphoto.presentation.screenLogic.IdPhotoComponent
 import com.wanbaohe.imageviewer.components.ImageViewerScreen
@@ -827,6 +829,7 @@ sealed interface NavigationChild {
             onNavigateToAdWatch = { appComponent.onNavigate(Screen.AdWatch) },
             onNavigateToPlayGame = { appComponent.onNavigate(Screen.Survive30s) },
             onNavigateToPinball = { appComponent.onNavigate(Screen.Pinball) },
+            onNavigateToSnake = { appComponent.onNavigate(Screen.Snake) },
             onNavigateToXiangqi = { appComponent.onNavigate(Screen.XiangqiRouter()) },
             onNavigateToChess = { appComponent.onNavigate(Screen.ChessRouter()) },
             onNavigateToGomoku = { appComponent.onNavigate(Screen.GomokuRouter()) },
@@ -1567,6 +1570,15 @@ sealed interface NavigationChild {
         @Composable
         override fun Content() {
             PinballScreen(component = component)
+        }
+    }
+
+    class Snake(
+        val component: SnakeComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            SnakeScreen(component = component)
         }
     }
 

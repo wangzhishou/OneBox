@@ -2405,4 +2405,8 @@
     <string name="noise_meter_weighting_a">A 加權 (dBA)</string>
     <string name="noise_meter_weighting_title">頻率加權</string>
     <string name="noise_meter_weighting_z">未加權 (dB)</string>
+    <string name="snake_screen_title">貪吃蛇</string>
+    <string name="snake_screen_description">絲滑滑控貪吃蛇，支援經典與穿牆模式，連吃衝擊高分。</string>
+    <string name="snake_earn_subtitle">單局蛇長達 35 節即可領取積分獎勵</string>
+    <string name="game_snake_revive_points">原地復活（護盾保護 · -%1$d 積分）</string>
 </resources>

@@ -43,6 +43,7 @@ enum class GamePointsAction(
     CHESS_UNDO("game_chess_undo", "国际象棋悔棋"),
     GOMOKU_UNDO("game_gomoku_undo", "五子棋悔棋"),
     PINBALL_REVIVE("game_pinball_revive", "解压弹球原地续命"),
+    SNAKE_REVIVE("game_snake_revive", "贪吃蛇原地复活"),
     SURVIVE30S_REVIVE("game_survive30s_revive", "坚持30秒原地复活"),
 }
 
@@ -61,6 +62,8 @@ object GamePointsManager {
     const val DEFAULT_BOARD_GAME_UNDO_POINTS = 10
     const val DEFAULT_PINBALL_MAX_REVIVES = 2
     const val DEFAULT_PINBALL_REVIVE_POINTS = 15
+    const val DEFAULT_SNAKE_MAX_REVIVES = 2
+    const val DEFAULT_SNAKE_REVIVE_POINTS = 15
     const val DEFAULT_SURVIVE30S_MAX_REVIVES = 1
     const val DEFAULT_SURVIVE30S_REVIVE_POINTS = 20
     const val DEFAULT_SURVIVE30S_REVIVE_MIN_SECONDS = 10
@@ -78,6 +81,10 @@ object GamePointsManager {
     fun pinballMaxRevives(): Int =
         (RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.pinballMaxRevives
             ?: DEFAULT_PINBALL_MAX_REVIVES).coerceAtLeast(0)
+
+    fun snakeMaxRevives(): Int =
+        (RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.snakeMaxRevives
+            ?: DEFAULT_SNAKE_MAX_REVIVES).coerceAtLeast(0)
 
     fun survive30sMaxRevives(): Int =
         (RemoteConfigStorage.getRemoteConfig().gamePointsConfig?.survive30sMaxRevives
@@ -98,6 +105,9 @@ object GamePointsManager {
 
             GamePointsAction.PINBALL_REVIVE ->
                 cfg?.pinballRevivePoints ?: DEFAULT_PINBALL_REVIVE_POINTS
+
+            GamePointsAction.SNAKE_REVIVE ->
+                cfg?.snakeRevivePoints ?: DEFAULT_SNAKE_REVIVE_POINTS
 
             GamePointsAction.SURVIVE30S_REVIVE ->
                 cfg?.survive30sRevivePoints ?: DEFAULT_SURVIVE30S_REVIVE_POINTS

@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">A-वेटेड (dBA)</string>
     <string name="noise_meter_weighting_title">फ़्रीक्वेंसी वेटिंग</string>
     <string name="noise_meter_weighting_z">अनवेटेड (dB)</string>
+    <string name="snake_screen_title">स्नेक</string>
+    <string name="snake_screen_description">क्लासिक और रैप मोड के साथ स्मूथ स्वाइप स्नेक गेम।</string>
+    <string name="snake_earn_subtitle">एक राउंड में 35 लंबाई तक पहुँचें और अंक जीतें</string>
+    <string name="game_snake_revive_points">फिर जारी रखें (शील्ड · -%1$d अंक)</string>
 </resources>

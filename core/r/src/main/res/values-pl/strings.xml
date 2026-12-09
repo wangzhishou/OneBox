@@ -2352,4 +2352,8 @@
     <string name="noise_meter_weighting_a">Ważenie A (dBA)</string>
     <string name="noise_meter_weighting_title">Ważenie częstotliwości</string>
     <string name="noise_meter_weighting_z">Liniowe (dB)</string>
+    <string name="snake_screen_title">Wąż</string>
+    <string name="snake_screen_description">Płynny wąż ze sterowaniem gestami w trybach Klasycznym i Bez ścian.</string>
+    <string name="snake_earn_subtitle">Osiągnij długość 35 w grze, aby zdobyć punkty</string>
+    <string name="game_snake_revive_points">Kontynuuj (Tarcza · -%1$d pkt)</string>
 </resources>

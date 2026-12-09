@@ -191,6 +191,7 @@ import com.wanbaohe.setting.router.screenLogic.SettingRouterComponent
 import com.wanbaohe.speedtest.component.SpeedTestComponent
 import com.wanbaohe.survive30s.component.Survive30sComponent
 import com.wanbaohe.pinball.component.PinballComponent
+import com.wanbaohe.snake.component.SnakeComponent
 import com.wanbaohe.teleprompter.component.TeleprompterComponent
 import com.wanbaohe.unitconverter.component.UnitConverterComponent
 import javax.inject.Inject
@@ -1648,6 +1649,13 @@ class ChildProvider @Inject constructor(
 
         is Screen.Pinball -> NavigationChild.Pinball(
             lifeFactories.get().pinballComponentFactory(
+                componentContext = componentContext,
+                onGoBack = ::navigateBack,
+            )
+        )
+
+        is Screen.Snake -> NavigationChild.Snake(
+            lifeFactories.get().snakeComponentFactory(
                 componentContext = componentContext,
                 onGoBack = ::navigateBack,
             )

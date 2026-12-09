@@ -2447,4 +2447,8 @@
     <string name="noise_meter_weighting_a">A-взвеш. (dBA)</string>
     <string name="noise_meter_weighting_title">Частотная коррекция</string>
     <string name="noise_meter_weighting_z">Линейная (dB)</string>
+    <string name="snake_screen_title">Змейка</string>
+    <string name="snake_screen_description">Плавная змейка с управлением свайпами: классика и сквозные стены.</string>
+    <string name="snake_earn_subtitle">Достигните длины 35 за игру для награды</string>
+    <string name="game_snake_revive_points">Продолжить (Щит · -%1$d балл.)</string>
 </resources>

@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">Ponderación A (dBA)</string>
     <string name="noise_meter_weighting_title">Ponderación de frecuencia</string>
     <string name="noise_meter_weighting_z">Sin ponderar (dB)</string>
+    <string name="snake_screen_title">Serpiente</string>
+    <string name="snake_screen_description">Snake fluido con gestos en modos Clásico y Sin bordes.</string>
+    <string name="snake_earn_subtitle">Alcanza longitud 35 en una partida y gana puntos</string>
+    <string name="game_snake_revive_points">Revivir (Escudo · -%1$d pts)</string>
 </resources>

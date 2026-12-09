@@ -2400,4 +2400,8 @@
     <string name="noise_meter_weighting_a">Trọng số A (dBA)</string>
     <string name="noise_meter_weighting_title">Trọng số tần số</string>
     <string name="noise_meter_weighting_z">Không trọng số (dB)</string>
+    <string name="snake_screen_title">Rắn săn mồi</string>
+    <string name="snake_screen_description">Rắn săn mồi vuốt mượt mà với chế độ Cổ điển và Xuyên tường.</string>
+    <string name="snake_earn_subtitle">Đạt độ dài 35 trong một lượt để nhận điểm thưởng</string>
+    <string name="game_snake_revive_points">Hồi sinh (Khiên · -%1$d điểm)</string>
 </resources>

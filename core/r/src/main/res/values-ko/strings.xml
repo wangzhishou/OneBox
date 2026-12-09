@@ -2402,4 +2402,8 @@
     <string name="noise_meter_weighting_a">A-가중 (dBA)</string>
     <string name="noise_meter_weighting_title">주파수 가중치</string>
     <string name="noise_meter_weighting_z">비가중 (dB)</string>
+    <string name="snake_screen_title">스네이크</string>
+    <string name="snake_screen_description">클래식 및 벽 통과 모드를 지원하는 부드러운 스네이크 게임.</string>
+    <string name="snake_earn_subtitle">한 판에 길이 35 달성 시 포인트 보상</string>
+    <string name="game_snake_revive_points">부활 (보호막 · -%1$d pt)</string>
 </resources>

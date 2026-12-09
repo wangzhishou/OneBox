@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">A-bewertet (dBA)</string>
     <string name="noise_meter_weighting_title">Frequenzbewertung</string>
     <string name="noise_meter_weighting_z">Unbewertet (dB)</string>
+    <string name="snake_screen_title">Snake</string>
+    <string name="snake_screen_description">Flüssiges Snake mit Klassik- und Durchgangsmodus.</string>
+    <string name="snake_earn_subtitle">Erreiche Länge 35 für Bonuspunkte</string>
+    <string name="game_snake_revive_points">Wiederbeleben (Schild · -%1$d Pkt.)</string>
 </resources>

@@ -2413,4 +2413,8 @@
     <string name="noise_meter_weighting_a">Pondéré A (dBA)</string>
     <string name="noise_meter_weighting_title">Pondération fréquentielle</string>
     <string name="noise_meter_weighting_z">Non pondéré (dB)</string>
+    <string name="snake_screen_title">Snake</string>
+    <string name="snake_screen_description">Snake fluide par glissement avec modes Classique et Sans murs.</string>
+    <string name="snake_earn_subtitle">Atteignez la longueur 35 pour gagner des points</string>
+    <string name="game_snake_revive_points">Revivre (Bouclier · -%1$d pts)</string>
 </resources>

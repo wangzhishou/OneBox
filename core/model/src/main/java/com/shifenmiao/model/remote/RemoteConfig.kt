@@ -682,6 +682,10 @@ data class GamePointsConfig(
     val pinballMaxRevives: Int? = null,
     /** 解压弹球原地续命单次消耗积分（默认 15；<= 0 关闭扣分）。 */
     val pinballRevivePoints: Int? = null,
+    /** 贪吃蛇单局最多原地复活次数（默认 2）。 */
+    val snakeMaxRevives: Int? = null,
+    /** 贪吃蛇原地复活单次消耗积分（默认 15；<= 0 关闭扣分）。 */
+    val snakeRevivePoints: Int? = null,
     /** 坚持30秒单局最多原地复活次数（默认 1）。 */
     val survive30sMaxRevives: Int? = null,
     /** 坚持30秒原地复活单次消耗积分（默认 20；<= 0 关闭扣分）。 */

@@ -169,6 +169,10 @@ object AppNavigationRegistry {
                 aliases = listOf("pinball", "aurora_pinball", "弹球", "极光弹球"),
             ),
             staticScreen(
+                screen = Screen.Snake,
+                aliases = listOf("snake", "snake_game", "贪吃蛇", "极光贪吃蛇"),
+            ),
+            staticScreen(
                 screen = Screen.TextCard(),
                 aliases = listOf(
                     "textcard", "text_card", "text card", "stationery card", "quote card",
