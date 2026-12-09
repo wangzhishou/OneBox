@@ -32,6 +32,7 @@ import com.wanbaohe.textcard.domain.model.withAnnotations
 import com.wanbaohe.textcard.domain.render.TextCardLayout
 import com.wanbaohe.textcard.domain.render.TextCardLayoutEngine
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -142,8 +143,12 @@ internal class TextCardLayoutCoordinator(
             if (!immediate) delay(120)
             _layoutError.value = null
             _isLayoutComputing.value = true
-            val result = runCatching {
-                withContext(defaultDispatcher) { layoutEngine.layout(snapshot) }
+            val result = try {
+                Result.success(withContext(defaultDispatcher) { layoutEngine.layout(snapshot) })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                Result.failure(error)
             }
             if (revision == documentRevision() && !isCanvasTextEditing()) {
                 result.onSuccess { newLayout ->

@@ -271,8 +271,21 @@ class TextCardComponent @AssistedInject internal constructor(
             projectCoordinator.setLoading(true)
             runCatching { importService.readText(uri) }
                 .onSuccess { text ->
+                    val detectedMarkdown = looksLikeMarkdown(text)
                     mutateDocument { current ->
-                        current.updateBlock(TextCardRole.Body) { it.copy(content = text) }
+                        val updatedMode = if (detectedMarkdown) {
+                            com.wanbaohe.textcard.domain.model.TextCardContentMode.Markdown
+                        } else {
+                            current.contentMode
+                        }
+                        current.copy(contentMode = updatedMode)
+                            .updateBlock(TextCardRole.Body) {
+                                it.copy(
+                                    content = text,
+                                    styleSpans = emptyList(),
+                                    fontSpans = emptyList(),
+                                )
+                            }
                     }
                     onImported()
                 }

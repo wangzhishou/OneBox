@@ -46,6 +46,9 @@ internal class AndroidTextCardImportService @Inject constructor(
                 }
                 result.append(buffer, 0, count)
             }
+            if (result.isNotEmpty() && result[0] == '\uFEFF') {
+                result.deleteCharAt(0)
+            }
             result.toString()
         }
     }

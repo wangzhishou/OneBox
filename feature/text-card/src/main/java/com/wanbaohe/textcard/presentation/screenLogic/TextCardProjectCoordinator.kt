@@ -147,8 +147,7 @@ internal class TextCardProjectCoordinator(
                     newId = UUID.randomUUID().toString(),
                     newName = appContext.getString(R.string.textcard_project_name_copy, source.name),
                 )
-            }.onSuccess { projectStore.refresh() }
-                .onFailure(AppToastHost::showFailureToast)
+            }.onFailure(AppToastHost::showFailureToast)
         }
     }
 

@@ -145,8 +145,19 @@ fun TextCardExportSheet(
         },
         saveEnabled = canExport && !component.isSaving,
         shareEnabled = canExport && !component.isSaving,
-        blockingMessage = component.layoutError?.let {
-            stringResource(R.string.textcard_layout_failed_short)
+        blockingMessage = when {
+            component.layoutError != null -> stringResource(R.string.textcard_layout_failed_short)
+            component.document.outputMode == TextCardOutputMode.LongImage &&
+                !layoutPending &&
+                (
+                    (stitchedLongImage && (!stitchedWithinBudget || pages.isEmpty())) ||
+                        (!stitchedLongImage && component.layout?.longImage == null)
+                    ) -> if (stitchedHeight > 0) {
+                stringResource(R.string.textcard_long_image_too_large, stitchedHeight)
+            } else {
+                stringResource(R.string.textcard_layout_failed_short)
+            }
+            else -> null
         },
         content = {
             if (layoutPending) {

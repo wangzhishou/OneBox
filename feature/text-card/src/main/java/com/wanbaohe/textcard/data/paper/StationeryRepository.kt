@@ -87,6 +87,7 @@ internal class StationeryRepository @Inject constructor(
                 .onFailure { it.makeLog("TextCardStationery") }
                 .getOrNull() ?: return@withContext cached
             writeManifest(fresh)
+            pruneOrphanOriginals(fresh)
             fresh
         }
 
@@ -179,6 +180,20 @@ internal class StationeryRepository @Inject constructor(
         } catch (failure: Throwable) {
             atomic.failWrite(output)
             throw failure
+        }
+    }
+
+    private fun pruneOrphanOriginals(papers: List<StationeryPaper>) {
+        if (papers.isEmpty()) return
+        val activeNames = papers.mapTo(HashSet(papers.size)) { paper ->
+            originalFile(paper.toBackground()).name
+        }
+        papersDir.listFiles()?.forEach { file ->
+            if (!file.isFile) return@forEach
+            val name = file.name
+            if (name.endsWith(".img") && name !in activeNames && !downloads.containsKey(name)) {
+                file.delete()
+            }
         }
     }
 

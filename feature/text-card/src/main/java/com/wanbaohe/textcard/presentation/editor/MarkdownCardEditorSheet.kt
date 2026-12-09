@@ -35,8 +35,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -72,16 +75,27 @@ internal fun MarkdownCardEditorSheet(
         modifier = Modifier.fillMaxSize(),
     ) {
         val editorState = rememberNativeMarkdownEditorState(initialMarkdown)
-        LaunchedEffect(initialMarkdown) {
-            editorState.load(initialMarkdown)
+        var isCommitting by remember { mutableStateOf(false) }
+        LaunchedEffect(visible, initialMarkdown) {
+            if (visible) {
+                isCommitting = false
+                editorState.load(initialMarkdown)
+            }
         }
 
         val pageBreakLabel = stringResource(R.string.textcard_insert_page_break)
         val scope = rememberCoroutineScope()
         fun commitAndDismiss() {
+            if (isCommitting) return
+            isCommitting = true
             scope.launch {
-                onSave(editorState.exportMarkdown())
-                onDismiss()
+                try {
+                    onSave(editorState.exportMarkdown())
+                    onDismiss()
+                } catch (t: Throwable) {
+                    isCommitting = false
+                    throw t
+                }
             }
         }
 

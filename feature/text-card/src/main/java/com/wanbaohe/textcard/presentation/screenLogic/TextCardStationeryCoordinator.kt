@@ -121,7 +121,7 @@ internal class TextCardStationeryCoordinator(
 
     fun refreshStationeryPapers() {
         if (papersJob?.isActive == true) return
-        papersJob = scope.launch { refreshStationeryPapersInternal() }
+        papersJob = scope.launch { refreshStationeryPapersInternal(userInitiated = true) }
     }
 
     fun ensureCurrentStationeryOriginal() {
@@ -139,10 +139,13 @@ internal class TextCardStationeryCoordinator(
         return snapshot.copy(background = stationery.copy(localPath = path))
     }
 
-    private suspend fun refreshStationeryPapersInternal() {
+    private suspend fun refreshStationeryPapersInternal(userInitiated: Boolean = false) {
         _stationeryRefreshing.value = true
         val refreshed = runCatching { paperRepository.refreshPapers() }
-            .onFailure { it.makeLog("TextCardStationeryRefresh") }
+            .onFailure {
+                it.makeLog("TextCardStationeryRefresh")
+                if (userInitiated) AppToastHost.showFailureToast(it)
+            }
             .getOrDefault(_stationeryPapers.value)
         _stationeryPapers.value = refreshed
         selectDefaultStationery()

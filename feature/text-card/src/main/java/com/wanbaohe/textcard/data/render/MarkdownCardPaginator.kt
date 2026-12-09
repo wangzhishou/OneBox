@@ -145,7 +145,23 @@ internal object MarkdownCardPaginator {
                 }
 
                 if (pageBlocks.isNotEmpty() && usedHeight + addition > currentLimit) {
+                    // 避免孤立标题停留在页尾：若页尾是标题且该页不止一个块，将标题顺延至下一页与正文同行
+                    val willSplitOversized = !block.isAtomic && block.estimatedHeightPx > fullPageAvailablePx
+                    val trailingHeading = if (!willSplitOversized &&
+                        pageBlocks.size >= 2 &&
+                        HeadingRegex.containsMatchIn(pageBlocks.last().raw)
+                    ) {
+                        pageBlocks.removeAt(pageBlocks.lastIndex)
+                    } else null
+                    if (trailingHeading != null) {
+                        usedHeight = (usedHeight - blockSpacing - trailingHeading.estimatedHeightPx)
+                            .coerceAtLeast(0f)
+                    }
                     flushPage()
+                    if (trailingHeading != null) {
+                        pageBlocks += trailingHeading
+                        usedHeight = trailingHeading.estimatedHeightPx
+                    }
                 }
 
                 // 单个非原子纯文段落如果超过整页高度，按句子/换行柔和切分，避免内容裁切
@@ -283,9 +299,9 @@ internal object MarkdownCardPaginator {
             val codeLines = raw.lines().drop(1).dropLastWhile { it.trim().startsWith("```") || it.trim().startsWith("~~~") }
             val lineCount = codeLines.size.coerceAtLeast(1)
             val codeLinePx = baseLinePx * 0.92f
+            val approxCharsPerLine = (contentWidth / (baseFontPx * 0.56f)).toInt().coerceAtLeast(18)
             val wrappedExtra = codeLines.sumOf { line ->
-                val approxCharsPerLine = (contentWidth / (baseFontPx * 0.56f)).toInt().coerceAtLeast(18)
-                (line.length / approxCharsPerLine)
+                ((line.length - 1).coerceAtLeast(0) / approxCharsPerLine)
             }
             return (lineCount + wrappedExtra) * codeLinePx + canvasWidth * 0.045f
         }
