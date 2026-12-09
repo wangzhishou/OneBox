@@ -27,6 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.ink.strokes.Stroke
 import com.shifenmiao.model.editor.DrawStroke
 
+internal data class RecordedInkStroke(
+    val stroke: Stroke,
+    val canvasWidth: Float,
+    val canvasHeight: Float,
+)
+
 @Composable
 fun EditorStrokeCanvas(
     strokes: List<DrawStroke>,
@@ -36,10 +42,13 @@ fun EditorStrokeCanvas(
     val inkStrokes = remember(strokes) { strokes.map { it.toInkStrokeOrNull() } }
     val transform = remember { Matrix() }
     Canvas(modifier = modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         strokes.forEachIndexed { index, stroke ->
             val inkStroke = inkStrokes[index]
             val snapshot = stroke.ink
-            if (inkStroke == null || snapshot == null) {
+            if (inkStroke == null || snapshot == null ||
+                snapshot.canvasWidth <= 0f || snapshot.canvasHeight <= 0f
+            ) {
                 drawLegacyEditorStroke(stroke, size.width, size.height)
             } else {
                 transform.setScale(
@@ -54,12 +63,23 @@ fun EditorStrokeCanvas(
 
 @Composable
 internal fun EditorInkStrokeCanvas(
-    strokes: List<Stroke>,
+    strokes: List<RecordedInkStroke>,
     modifier: Modifier = Modifier,
 ) {
     val renderer = remember { EditorInkStrokeRenderer() }
     val transform = remember { Matrix() }
     Canvas(modifier = modifier) {
-        strokes.forEach { stroke -> renderer.draw(this, stroke, transform) }
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
+        strokes.forEach { recorded ->
+            if (recorded.canvasWidth > 0f && recorded.canvasHeight > 0f) {
+                transform.setScale(
+                    size.width / recorded.canvasWidth,
+                    size.height / recorded.canvasHeight,
+                )
+            } else {
+                transform.reset()
+            }
+            renderer.draw(this, recorded.stroke, transform)
+        }
     }
 }

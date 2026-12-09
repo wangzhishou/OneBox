@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
  * 共享 androidx.ink 笔迹离屏绘制器（缓存已解码的 Ink Stroke，避免增量渲染与重放时重复 Base64 解码）。
  */
 class EditorInkCanvasDrawer {
-    private val renderer = EditorInkStrokeRenderer()
+    // CanvasStrokeRenderer 内部持有非线程安全的 scratch 对象与 WeakHashMap，按线程隔离避免预览与导出并发竞态
+    private val threadLocalRenderer = ThreadLocal.withInitial { EditorInkStrokeRenderer() }
     private val threadLocalTransform = ThreadLocal.withInitial { Matrix() }
     private val decodeCache = Collections.synchronizedMap(
         WeakHashMap<DrawStroke, androidx.ink.strokes.Stroke>()
@@ -71,6 +72,7 @@ class EditorInkCanvasDrawer {
                 targetWidth / snapshot.canvasWidth,
                 targetHeight / snapshot.canvasHeight,
             )
+            val renderer = threadLocalRenderer.get() ?: EditorInkStrokeRenderer()
             renderer.draw(
                 canvas = canvas,
                 stroke = inkStroke,

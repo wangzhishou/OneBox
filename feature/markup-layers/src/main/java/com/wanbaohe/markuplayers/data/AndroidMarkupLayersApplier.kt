@@ -29,6 +29,7 @@ import com.wanbaohe.markuplayers.data.render.LayerExportDispatcher
 import com.wanbaohe.markuplayers.data.render.blendBitmapOnto
 import com.wanbaohe.markuplayers.domain.MarkupLayersApplier
 import com.wanbaohe.markuplayers.domain.model.LayerBlendMode
+import com.wanbaohe.markuplayers.domain.model.LayerType
 import com.wanbaohe.markuplayers.domain.model.MarkupLayer
 import com.wanbaohe.markuplayers.domain.model.isBitmapFilterable
 import kotlinx.coroutines.currentCoroutineContext
@@ -103,9 +104,13 @@ internal class AndroidMarkupLayersApplier @Inject constructor(
                         )
                     }
                 } finally {
-                    // Caller-supplied content and decoder/image-loader caches remain caller-owned.
+                    // Caller-supplied content and decoder/image-loader caches remain caller-owned,
+                    // while Draw strokes are freshly rasterized per export and must be recycled here.
                     if (provided == null && processed != null && processed !== content) {
                         processed.recycle()
+                    }
+                    if (provided == null && content != null && layer.type is LayerType.Draw) {
+                        content.recycle()
                     }
                 }
             }

@@ -44,13 +44,20 @@ class DrawLayerExportRenderer @Inject constructor() : LayerExportRenderer {
     ) {
         val type = layer.type as? LayerType.Draw ?: return
         if ((type.strokes.isEmpty() && filtered == null) || imageWidth <= 0 || imageHeight <= 0) return
-        val layerBitmap = filtered ?: renderStrokesBitmap(type.strokes, imageWidth, imageHeight)
-        canvas.drawBitmap(
-            layerBitmap,
-            null,
-            RectF(-imageWidth / 2f, -imageHeight / 2f, imageWidth / 2f, imageHeight / 2f),
-            Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        )
+        val ownedBitmap = if (filtered == null) {
+            renderStrokesBitmap(type.strokes, imageWidth, imageHeight)
+        } else null
+        val layerBitmap = filtered ?: ownedBitmap ?: return
+        try {
+            canvas.drawBitmap(
+                layerBitmap,
+                null,
+                RectF(-imageWidth / 2f, -imageHeight / 2f, imageWidth / 2f, imageHeight / 2f),
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            )
+        } finally {
+            ownedBitmap?.recycle()
+        }
     }
 
     fun renderStrokesBitmap(

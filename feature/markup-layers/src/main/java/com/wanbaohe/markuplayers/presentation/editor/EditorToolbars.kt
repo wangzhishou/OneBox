@@ -165,6 +165,7 @@ internal fun EditorTopBarActions(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.markup_menu_immersive_preview)) },
                 leadingIcon = { Icon(Icons.Outlined.Fullscreen, contentDescription = null) },
+                enabled = component.activeToolId != EditorTools.ID_DRAW,
                 onClick = {
                     menuExpanded = false
                     immersiveModeState.enterImmersive()
@@ -203,6 +204,7 @@ internal fun EditorTopBarActions(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.markup_menu_clear_layers)) },
                 leadingIcon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
+                enabled = component.activeToolId != EditorTools.ID_DRAW,
                 onClick = {
                     menuExpanded = false
                     showClearLayersDialog = true

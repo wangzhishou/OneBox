@@ -33,7 +33,7 @@ import com.shifenmiao.model.editor.DrawStroke
 class EditorDrawSessionState {
     var strokes by mutableStateOf<List<DrawStroke>>(emptyList())
         private set
-    internal var inkStrokes by mutableStateOf<List<Stroke>>(emptyList())
+    internal var inkStrokes by mutableStateOf<List<RecordedInkStroke>>(emptyList())
         private set
 
     var brush by mutableStateOf(BrushType.Pencil)
@@ -96,7 +96,9 @@ class EditorDrawSessionState {
         canvasHeightPx: Float,
     ) {
         val added = finishedStrokes.mapNotNull { stroke ->
-            stroke.toEditorDrawStroke(brush, canvasWidthPx, canvasHeightPx)?.let { stroke to it }
+            stroke.toEditorDrawStroke(brush, canvasWidthPx, canvasHeightPx)?.let { model ->
+                RecordedInkStroke(stroke, canvasWidthPx, canvasHeightPx) to model
+            }
         }
         if (added.isEmpty()) return
         commit(
@@ -110,26 +112,34 @@ class EditorDrawSessionState {
         eraseChanged = false
     }
 
-    internal fun erase(x: Float, y: Float) {
+    internal fun erase(
+        x: Float,
+        y: Float,
+        canvasWidthPx: Float,
+        canvasHeightPx: Float,
+    ) {
         if (inkStrokes.isEmpty()) return
         val currentPoint = MutableVec(x, y)
         val previousPoint = previousErasePoint
         val padding = (widthPx / 2f).coerceAtLeast(12f)
-        val eraser = if (previousPoint == null) {
-            MutableParallelogram().populateFromCenterAndDimensions(
-                currentPoint,
-                padding * 2f,
-                padding * 2f,
-            )
-        } else {
-            MutableParallelogram().populateFromSegmentAndPadding(
-                MutableSegment(previousPoint, currentPoint),
-                padding,
-            )
-        }
+        val defaultEraser = buildEraserParallelogram(previousPoint, currentPoint, padding)
         previousErasePoint = currentPoint
         val retainedIndices = inkStrokes.indices.filterNot { index ->
-            inkStrokes[index].shape.computeCoverageIsGreaterThan(
+            val recorded = inkStrokes[index]
+            val eraser = if (
+                canvasWidthPx > 0f && canvasHeightPx > 0f &&
+                recorded.canvasWidth > 0f && recorded.canvasHeight > 0f &&
+                (recorded.canvasWidth != canvasWidthPx || recorded.canvasHeight != canvasHeightPx)
+            ) {
+                val sx = recorded.canvasWidth / canvasWidthPx
+                val sy = recorded.canvasHeight / canvasHeightPx
+                val scaledCurrent = MutableVec(x * sx, y * sy)
+                val scaledPrev = previousPoint?.let { MutableVec(it.x * sx, it.y * sy) }
+                buildEraserParallelogram(scaledPrev, scaledCurrent, padding * maxOf(sx, sy))
+            } else {
+                defaultEraser
+            }
+            recorded.stroke.shape.computeCoverageIsGreaterThan(
                 eraser,
                 0f,
                 AffineTransform.IDENTITY,
@@ -149,6 +159,31 @@ class EditorDrawSessionState {
         }
     }
 
+    internal fun cancelErase() {
+        previousErasePoint = null
+        if (eraseChanged) {
+            eraseChanged = false
+            applyHistory()
+        }
+    }
+
+    private fun buildEraserParallelogram(
+        previous: MutableVec?,
+        current: MutableVec,
+        padding: Float,
+    ): MutableParallelogram = if (previous == null) {
+        MutableParallelogram().populateFromCenterAndDimensions(
+            current,
+            padding * 2f,
+            padding * 2f,
+        )
+    } else {
+        MutableParallelogram().populateFromSegmentAndPadding(
+            MutableSegment(previous, current),
+            padding,
+        )
+    }
+
     fun undo() {
         if (!canUndo) return
         historyIndex--
@@ -161,7 +196,7 @@ class EditorDrawSessionState {
         applyHistory()
     }
 
-    private fun commit(models: List<DrawStroke>, ink: List<Stroke>) {
+    private fun commit(models: List<DrawStroke>, ink: List<RecordedInkStroke>) {
         history = history.take(historyIndex + 1) + EditorDrawSnapshot(models, ink)
         if (history.size > MAX_HISTORY_SIZE) {
             history = history.drop(1)
@@ -182,7 +217,7 @@ class EditorDrawSessionState {
 
     private data class EditorDrawSnapshot(
         val models: List<DrawStroke> = emptyList(),
-        val ink: List<Stroke> = emptyList(),
+        val ink: List<RecordedInkStroke> = emptyList(),
     )
 
     private companion object {

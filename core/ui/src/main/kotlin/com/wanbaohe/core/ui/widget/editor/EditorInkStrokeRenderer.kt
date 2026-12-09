@@ -34,7 +34,6 @@ import com.shifenmiao.model.editor.BrushType
 
 internal class EditorInkStrokeRenderer {
     private val renderer = CanvasStrokeRenderer.create()
-    private val srcOverPaint = Paint().apply { blendMode = BlendMode.SrcOver }
     private val multiplyPaint = Paint().apply { blendMode = BlendMode.Multiply }
     // 注意：PorterDuff.Mode.MULTIPLY 是 [Sa*Da, Sc*Dc]，在透明离屏层上会把整层清成透明；
     // 必须使用 W3C 语义的 android.graphics.BlendMode.MULTIPLY（API 29+），低版本退回 SrcOver。
@@ -49,10 +48,21 @@ internal class EditorInkStrokeRenderer {
         stroke: Stroke,
         transform: android.graphics.Matrix,
     ) {
-        val paint = if (stroke.isHighlighter()) multiplyPaint else srcOverPaint
         val nativeCanvas = scope.drawContext.canvas.nativeCanvas
-        scope.drawContext.canvas.withSaveLayer(scope.drawContext.size.toRect(), paint) {
+        if (stroke.isHighlighter()) {
+            scope.drawContext.canvas.withSaveLayer(scope.drawContext.size.toRect(), multiplyPaint) {
+                nativeCanvas.withSave {
+                    concat(transform)
+                    renderer.draw(
+                        canvas = this,
+                        stroke = stroke,
+                        strokeToScreenTransform = transform,
+                    )
+                }
+            }
+        } else {
             nativeCanvas.withSave {
+                concat(transform)
                 renderer.draw(
                     canvas = this,
                     stroke = stroke,
@@ -71,10 +81,15 @@ internal class EditorInkStrokeRenderer {
     ) {
         if (stroke.isHighlighter()) {
             val saveCount = canvas.saveLayer(0f, 0f, width, height, nativeHighlighterPaint)
-            renderer.draw(canvas, stroke, transform)
-            canvas.restoreToCount(saveCount)
+            try {
+                canvas.concat(transform)
+                renderer.draw(canvas, stroke, transform)
+            } finally {
+                canvas.restoreToCount(saveCount)
+            }
         } else {
             canvas.withSave {
+                concat(transform)
                 renderer.draw(this, stroke, transform)
             }
         }

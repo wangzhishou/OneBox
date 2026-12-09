@@ -19,7 +19,8 @@
 
 package com.wanbaohe.core.ui.widget.editor
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -34,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.ink.authoring.compose.InProgressStrokes
-import androidx.ink.strokes.Stroke
 import com.shifenmiao.model.editor.BrushType
 import com.shifenmiao.model.editor.DrawStroke
 import java.util.concurrent.atomic.AtomicLong
@@ -43,7 +43,7 @@ private val inkBatchCounter = AtomicLong(1L)
 
 private data class PendingInkBatch(
     val batchId: Long,
-    val strokes: List<Stroke>,
+    val strokes: List<RecordedInkStroke>,
 )
 
 /**
@@ -104,16 +104,19 @@ fun EditorInkInputLayer(
             defaultBrush = latestBrush,
             nextBrush = { latestBrush },
             onStrokesFinished = { finished ->
+                val captureWidth = latestCanvasWidthPx
+                val captureHeight = latestCanvasHeightPx
                 val models = finished.mapNotNull { stroke ->
                     stroke.toEditorDrawStroke(
                         type = latestBrushType,
-                        canvasWidthPx = latestCanvasWidthPx,
-                        canvasHeightPx = latestCanvasHeightPx,
+                        canvasWidthPx = captureWidth,
+                        canvasHeightPx = captureHeight,
                     )
                 }
                 if (models.isNotEmpty()) {
                     val batchId = inkBatchCounter.getAndIncrement()
-                    pendingBatches = pendingBatches + PendingInkBatch(batchId, finished)
+                    val recorded = finished.map { RecordedInkStroke(it, captureWidth, captureHeight) }
+                    pendingBatches = pendingBatches + PendingInkBatch(batchId, recorded)
                     latestOnStrokesFinished(batchId, models)
                 }
             },
@@ -129,23 +132,24 @@ fun EditorDrawOverlay(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val latestSession by rememberUpdatedState(session)
     val latestCanvasWidthPx by rememberUpdatedState(canvasWidthPx)
     val latestCanvasHeightPx by rememberUpdatedState(canvasHeightPx)
-    var pendingStrokes by remember(session) { mutableStateOf<List<Stroke>>(emptyList()) }
+    var pendingStrokes by remember(session) { mutableStateOf<List<RecordedInkStroke>>(emptyList()) }
     SideEffect {
         if (pendingStrokes.isNotEmpty()) {
             pendingStrokes = if (session.inkStrokes.isEmpty()) {
                 emptyList()
             } else {
                 pendingStrokes.filter { pending ->
-                    session.inkStrokes.none { it === pending }
+                    session.inkStrokes.none { it.stroke === pending.stroke }
                 }
             }
         }
     }
     val strokesToDraw = remember(session.inkStrokes, pendingStrokes) {
         session.inkStrokes + pendingStrokes.filter { pending ->
-            session.inkStrokes.none { it === pending }
+            session.inkStrokes.none { it.stroke === pending.stroke }
         }
     }
     Box(
@@ -163,29 +167,54 @@ fun EditorDrawOverlay(
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(session) {
-                        detectDragGestures(
-                            onDragStart = { offset ->
-                                session.startErase()
-                                session.erase(offset.x, offset.y)
-                            },
-                            onDragEnd = session::endErase,
-                            onDragCancel = session::endErase,
-                            onDrag = { change, _ ->
-                                session.erase(change.position.x, change.position.y)
-                                change.consume()
-                            },
-                        )
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (down.isConsumed) return@awaitEachGesture
+                            var canceled = false
+                            latestSession.startErase()
+                            try {
+                                latestSession.erase(
+                                    x = down.position.x,
+                                    y = down.position.y,
+                                    canvasWidthPx = latestCanvasWidthPx,
+                                    canvasHeightPx = latestCanvasHeightPx,
+                                )
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    if (event.changes.size > 1 || event.changes.any { it.isConsumed }) {
+                                        canceled = true
+                                        break
+                                    }
+                                    val change = event.changes.first()
+                                    latestSession.erase(
+                                        x = change.position.x,
+                                        y = change.position.y,
+                                        canvasWidthPx = latestCanvasWidthPx,
+                                        canvasHeightPx = latestCanvasHeightPx,
+                                    )
+                                    change.consume()
+                                    if (!change.pressed) break
+                                }
+                            } finally {
+                                if (canceled) latestSession.cancelErase()
+                                else latestSession.endErase()
+                            }
+                        }
                     }
             )
 
             session.isPanMode -> Unit
 
             else -> InProgressStrokes(
-                defaultBrush = session.currentInkBrush(),
-                nextBrush = { session.currentInkBrush() },
+                defaultBrush = latestSession.currentInkBrush(),
+                nextBrush = { latestSession.currentInkBrush() },
                 onStrokesFinished = { finished ->
-                    pendingStrokes = pendingStrokes + finished
-                    session.addStrokes(finished, latestCanvasWidthPx, latestCanvasHeightPx)
+                    val captureWidth = latestCanvasWidthPx
+                    val captureHeight = latestCanvasHeightPx
+                    pendingStrokes = pendingStrokes + finished.map {
+                        RecordedInkStroke(it, captureWidth, captureHeight)
+                    }
+                    latestSession.addStrokes(finished, captureWidth, captureHeight)
                 },
             )
         }
