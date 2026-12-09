@@ -890,13 +890,6 @@
     <string name="ring_blur">Flou annulaire</string>
     <string name="linear_tilt_shift">Décalage linéaire</string>
     <string name="tags_to_remove">Étiquettes à supprimer</string>
-    <string name="select_apng_image_to_start">Sélectionnez une image APNG pour commencer</string>
-    <string name="apng_tools">Outils APNG</string>
-    <string name="apng_tools_sub">Convertir une image en APNG, ou extraire les frames d\'une image APNG donnée</string>
-    <string name="apng_type_to_image_sub">Convertir des fichiers APNG en images par lots</string>
-    <string name="apng_type_to_apng_sub">Convertir une série d\'images en fichier APNG</string>
-    <string name="apng_type_to_apng">Convertir une image en APNG</string>
-    <string name="apng_type_to_image">Conversion APNG en images</string>
     <string name="motion_blur">Flou de mouvement</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Créer une archive Zip à partir des fichiers ou images donnés</string>

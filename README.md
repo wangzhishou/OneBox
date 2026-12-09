@@ -137,7 +137,6 @@ OneBox ships **107 feature modules**. Local tools run entirely on-device; only t
 | `feature/weight-resize` | Compress by Size | Compress to a target file size, with before/after size comparison |
 | `feature/limits-resize` | Limit Resize | Scale within max width / height; skip / re-encode / scale modes |
 | `feature/gif-tools` | GIF Tools | Multi-image GIFs with frame rate, repeat count, size and per-frame preview |
-| `feature/apng-tools` | APNG Tools | Multi-image APNGs with frame delay and repeat count |
 | `feature/svg-maker` | SVG Maker | Convert bitmaps into SVG vector graphics |
 | `feature/zip` | ZIP Archive | Pack images into a ZIP; open a ZIP to browse its tree and extract one file or all |
 

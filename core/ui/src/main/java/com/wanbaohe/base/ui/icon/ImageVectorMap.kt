@@ -48,7 +48,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiDuelChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineApngTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioCoverExtractor
@@ -630,7 +629,7 @@ object IconRegistry {
         "QQ" to { QQ },
         "Box" to { Box },
         "SingleEdit" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSingleEdit },
-        "ApngTools" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApngTools },
+        "FileViewer" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen },
         "Cipher" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCipher },
         "Compare" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompare },
         "Crop" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCrop },

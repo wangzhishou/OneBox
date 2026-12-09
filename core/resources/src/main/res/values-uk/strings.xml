@@ -891,13 +891,6 @@
     <string name="ring_blur">Кільцеве розмиття</string>
     <string name="linear_tilt_shift">Лінійний зсув нахилу</string>
     <string name="tags_to_remove">Теги для видалення</string>
-    <string name="select_apng_image_to_start">Виберіть зображення APNG, щоб почати</string>
-    <string name="apng_tools">Інструмент APNG</string>
-    <string name="apng_tools_sub">Перетворіть зображення на APNG або видобудьте кадри з наданого зображення APNG</string>
-    <string name="apng_type_to_image_sub">Пакетне перетворення файлів APNG на зображення</string>
-    <string name="apng_type_to_apng_sub">Перетворіть послідовність зображень на файл APNG</string>
-    <string name="apng_type_to_apng">Зображення в APNG</string>
-    <string name="apng_type_to_image">APNG в зображення</string>
     <string name="motion_blur">Розмиття руху</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Створити Zip-архів із заданих файлів або зображень</string>

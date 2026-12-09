@@ -874,13 +874,6 @@
     <string name="ring_blur">रिंग ब्लर</string>
     <string name="linear_tilt_shift">लीनियर टिल्ट शिफ्ट</string>
     <string name="tags_to_remove">हटाने के लिए टैग</string>
-    <string name="select_apng_image_to_start">शुरू करने के लिए एक APNG चुनें</string>
-    <string name="apng_tools">APNG उपकरण</string>
-    <string name="apng_tools_sub">छवियों को APNG में बदलें, या दिए गए APNG से फ्रेम निकालें</string>
-    <string name="apng_type_to_image_sub">APNG फ़ाइलों को छवियों में बैच रूपांतरित करें</string>
-    <string name="apng_type_to_apng_sub">छवियों की एक श्रृंखला को APNG फ़ाइल में बदलें</string>
-    <string name="apng_type_to_apng">छवियों से APNG</string>
-    <string name="apng_type_to_image">APNG से छवियाँ</string>
     <string name="motion_blur">मोशन ब्लर</string>
     <string name="zip">ज़िप</string>
     <string name="zip_sub">दिए गए फ़ाइलों या छवियों से ज़िप संग्रह बनाएं</string>

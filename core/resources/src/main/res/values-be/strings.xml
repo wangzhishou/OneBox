@@ -815,16 +815,9 @@
     <string name="star_blur">Размыццё зоркамі</string>
     <string name="linear_tilt_shift">Лінейны зрух нахілу</string>
     <string name="tags_to_remove">Тэгі для выдалення</string>
-    <string name="apng_tools">Інструменты APNG</string>
-    <string name="apng_tools_sub">Пераўтварайце выявы ў малюнак APNG або выцягвайце кадры з дадзенага малюнка APNG</string>
-    <string name="apng_type_to_apng">Выявы ў APNG</string>
-    <string name="select_apng_image_to_start">Каб пачаць, абярыце выяву APNG</string>
     <string name="motion_blur">Размыццё ў руху</string>
-    <string name="apng_type_to_image">APNG да малюнкаў</string>
-    <string name="apng_type_to_image_sub">Пераўтварыце файл APNG у пакет малюнкаў</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Стварыце файл Zip з дадзеных файлаў або малюнкаў</string>
-    <string name="apng_type_to_apng_sub">Пераўтварыце пакет малюнкаў у файл APNG</string>
     <string name="drag_handle_width">Шырыня маркера перацягвання</string>
     <string name="confetti_type">Тып канфеці</string>
     <string name="auto_paste_sub">Разрашыць праграме аўтаматычна ўставіць дадзеныя з буфера абмену, каб яны з\'явіліся на галоўным экране, і вы змаглі іх апрацаваць</string>

@@ -67,7 +67,7 @@ object ItemKeywordDefaults {
         "ht5heayvynbsa6efevz1ygq6" to "image resizing and conversion resize convert scale format compress change size tasveer photo",
         "hz4srg2s02ctx6fbnf0y83ej" to "domestic travel plan explore trip itinerary route",
         "idb54yioeurk4yfd9r1nh2pj" to "image stitching join merge panorama long screenshot scrolling",
-        "iqqxf4im1fpyfl2rfj92tcbd" to "apng tools animation",
+        "iqqxf4im1fpyfl2rfj92tcbd" to "file viewer open document offline preview",
         "ir0wa6insrs71jj01nzuwy6z" to "baby naming assistant name boy girl newborn",
         "ivzgtvsscwf2m8o5j6cj9qib" to "image compression single edit shrink reduce size optimize quality tasveer",
         "iwp7pynkcpjqjy2i4q4nc9l1" to "first principles reasoning logic thinking first principle",

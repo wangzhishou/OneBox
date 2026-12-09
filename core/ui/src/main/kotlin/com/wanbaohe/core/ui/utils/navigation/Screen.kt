@@ -689,56 +689,6 @@ sealed class Screen(
     }
 
     @Serializable
-    @SerialName("ApngTools")
-    data class ApngTools(
-        val type: Type? = null
-    ) : Screen(
-        id = 21,
-        title = R.string.apng_tools,
-        subtitle = R.string.apng_tools_sub
-    ) {
-        @Serializable
-        sealed class Type(
-            @StringRes val title: Int,
-            @StringRes val subtitle: Int
-        ) {
-
-            val icon: ImageVector
-                get() = when (this) {
-                    is ApngToImage -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImagePreview
-                    is ImageToApng -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Apng
-                }
-
-            @Serializable
-            @SerialName("ApngToImage")
-            data class ApngToImage(
-                val apngUri: Uri? = null
-            ) : Type(
-                title = R.string.apng_type_to_image,
-                subtitle = R.string.apng_type_to_image_sub
-            )
-
-            @Serializable
-            @SerialName("ImageToApng")
-            data class ImageToApng(
-                val imageUris: List<Uri>? = null
-            ) : Type(
-                title = R.string.apng_type_to_apng,
-                subtitle = R.string.apng_type_to_apng_sub
-            )
-
-            companion object {
-                val entries by lazy {
-                    listOf(
-                        ImageToApng(),
-                        ApngToImage()
-                    )
-                }
-            }
-        }
-    }
-
-    @Serializable
     @SerialName("Zip")
     data class Zip(
         val uris: List<Uri>? = null

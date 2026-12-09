@@ -815,13 +815,6 @@
     <string name="star_blur">محو ستاره‌ای</string>
     <string name="linear_tilt_shift">تغییر شیب خطی</string>
     <string name="tags_to_remove">برچسب‌های برای حذف</string>
-    <string name="apng_tools_sub">تصاویر را به تصویر APNG تبدیل کنید یا فریم هایی را از تصویر APNG داده شده استخراج کنید</string>
-    <string name="apng_tools">ابزارهای APNG</string>
-    <string name="apng_type_to_image">APNG به تصاویر</string>
-    <string name="apng_type_to_image_sub">تبدیل فایل APNG به دسته ای از تصاویر</string>
-    <string name="apng_type_to_apng_sub">تبدیل دسته ای از تصاویر به APNG</string>
-    <string name="apng_type_to_apng">تصاویر به APNG</string>
-    <string name="select_apng_image_to_start">برای شروع تصاویر APNG را انتخاب کنید</string>
     <string name="motion_blur">محو حرکتی</string>
     <string name="zip">زیپ</string>
     <string name="zip_sub">ساخت فایل Zip از تصاویر یا فایل داده شده</string>

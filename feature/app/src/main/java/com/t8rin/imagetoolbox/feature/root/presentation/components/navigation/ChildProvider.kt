@@ -66,7 +66,6 @@ import com.shifenmiao.webview.browser.BrowserComponent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.screenLogic.AudioCoverExtractorComponent
 import com.wanbaohe.base64tools.presentation.screenLogic.Base64ToolsComponent
@@ -93,7 +92,6 @@ import com.wanbaohe.palettetools.presentation.screenLogic.PaletteToolsComponent
 import com.t8rin.imagetoolbox.feature.pdf_tools.presentation.router.screenLogic.PdfRouterComponent
 import com.t8rin.imagetoolbox.feature.pick_color.presentation.screenLogic.PickColorFromImageComponent
 import com.wanbaohe.resizeconvert.presentation.screenLogic.ResizeAndConvertComponent
-import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.ApngTools
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AsciiArt
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.AudioCoverExtractor
 import com.t8rin.imagetoolbox.feature.root.presentation.components.navigation.NavigationChild.Base64Tools
@@ -325,15 +323,6 @@ class ChildProvider @Inject constructor(
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo,
                 appComponent = null,
-            )
-        )
-
-        is Screen.ApngTools -> ApngTools(
-            imageFactories.get().apngToolsComponentFactory(
-                componentContext = componentContext,
-                initialType = config.type,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo
             )
         )
 

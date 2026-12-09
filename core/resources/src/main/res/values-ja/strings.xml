@@ -873,13 +873,6 @@
     <string name="ring_blur">リングぼかし</string>
     <string name="linear_tilt_shift">リニアティルトシフト</string>
     <string name="tags_to_remove">削除するタグ</string>
-    <string name="select_apng_image_to_start">開始するAPNGを選択</string>
-    <string name="apng_tools">APNGツール</string>
-    <string name="apng_tools_sub">画像をAPNGに変換、または指定されたAPNGからフレームを抽出</string>
-    <string name="apng_type_to_image_sub">APNGファイルを画像に一括変換</string>
-    <string name="apng_type_to_apng_sub">一連の画像をAPNGファイルに変換</string>
-    <string name="apng_type_to_apng">画像からAPNGへ</string>
-    <string name="apng_type_to_image">APNGから画像へ</string>
     <string name="motion_blur">モーションブラー</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">指定されたファイルまたは画像からZipアーカイブを作成</string>

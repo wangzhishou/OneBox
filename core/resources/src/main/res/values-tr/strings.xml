@@ -873,13 +873,6 @@
     <string name="ring_blur">Halka bulanıklığı</string>
     <string name="linear_tilt_shift">Doğrusal eğim kaydırma</string>
     <string name="tags_to_remove">Kaldırılacak etiketler</string>
-    <string name="select_apng_image_to_start">Başlamak için bir APNG seçin</string>
-    <string name="apng_tools">APNG araçları</string>
-    <string name="apng_tools_sub">Görüntüleri APNG\'ye dönüştürün veya belirli bir APNG\'den kareler çıkarın</string>
-    <string name="apng_type_to_image_sub">APNG dosyalarını toplu olarak görüntülere dönüştürün</string>
-    <string name="apng_type_to_apng_sub">Bir dizi görüntüyü APNG dosyasına dönüştürün</string>
-    <string name="apng_type_to_apng">Görüntülerden APNG\'ye</string>
-    <string name="apng_type_to_image">APNG\'den görüntülere</string>
     <string name="motion_blur">Hareket bulanıklığı</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Verilen dosyalardan veya görüntülerden bir Zip arşivi oluşturun</string>

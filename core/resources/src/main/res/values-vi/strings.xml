@@ -890,13 +890,6 @@
     <string name="ring_blur">Làm mờ hình vành khuyên</string>
     <string name="linear_tilt_shift">Dịch chuyển độ nghiêng tuyến tính</string>
     <string name="tags_to_remove">Thẻ cần xóa</string>
-    <string name="select_apng_image_to_start">Chọn hình ảnh APNG để bắt đầu</string>
-    <string name="apng_tools">Công cụ APNG</string>
-    <string name="apng_tools_sub">Chuyển đổi hình ảnh thành hình ảnh APNG hoặc trích xuất khung hình từ hình ảnh APNG đã cho</string>
-    <string name="apng_type_to_image_sub">Chuyển đổi hàng loạt tệp APNG thành hình ảnh</string>
-    <string name="apng_type_to_apng_sub">Chuyển đổi một loạt hình ảnh thành tệp APNG</string>
-    <string name="apng_type_to_apng">Chuyển đổi hình ảnh thành APNG</string>
-    <string name="apng_type_to_image">Chuyển APNG thành ảnh</string>
     <string name="motion_blur">Làm mờ chuyển động</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Tạo tệp Zip từ tệp hoặc ảnh đã cho</string>

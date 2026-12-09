@@ -891,13 +891,6 @@
     <string name="ring_blur">Sfocatura ad anello</string>
     <string name="linear_tilt_shift">Spostamento inclinazione lineare</string>
     <string name="tags_to_remove">Tag da rimuovere</string>
-    <string name="select_apng_image_to_start">Seleziona un\'immagine APNG per iniziare</string>
-    <string name="apng_tools">Strumenti APNG</string>
-    <string name="apng_tools_sub">Converti un\'immagine in APNG o estrai i fotogrammi da un\'immagine APNG</string>
-    <string name="apng_type_to_image_sub">Converti in blocco i file APNG in immagini</string>
-    <string name="apng_type_to_apng_sub">Converti una serie di immagini in un file APNG</string>
-    <string name="apng_type_to_apng">Immagine in APNG</string>
-    <string name="apng_type_to_image">APNG in immagini</string>
     <string name="motion_blur">Sfocatura dinamica</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Crea un file Zip da file o immagini specificati</string>

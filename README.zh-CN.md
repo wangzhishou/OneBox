@@ -135,7 +135,6 @@ AI 理解、执行、反馈,一气呵成。
 | `feature/weight-resize` | 按大小压缩 | 按目标文件大小压缩图片,实时显示压缩前后大小对比 |
 | `feature/limits-resize` | 限制尺寸缩放 | 在最大宽高限制内缩放,跳过/重编码/缩放三种模式 |
 | `feature/gif-tools` | GIF 工具 | 多图合成 GIF,可配置帧率、重复次数、尺寸,逐帧预览 |
-| `feature/apng-tools` | APNG 工具 | 多图合成 APNG,可配置帧延迟、重复次数 |
 | `feature/svg-maker` | SVG 生成器 | 将位图转换为 SVG 矢量格式 |
 | `feature/zip` | ZIP 压缩与解压 | 把图片打包为 ZIP;打开 ZIP 浏览包内目录,解压单个文件或全部 |
 

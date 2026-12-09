@@ -891,13 +891,6 @@
     <string name="ring_blur">Rozmycie pierścienia</string>
     <string name="linear_tilt_shift">Liniowe przesunięcie nachylenia</string>
     <string name="tags_to_remove">Tagi do usunięcia</string>
-    <string name="select_apng_image_to_start">Wybierz obraz APNG, aby rozpocząć</string>
-    <string name="apng_tools">Narzędzia APNG</string>
-    <string name="apng_tools_sub">Konwertuj obrazy na APNG lub wyodrębnij klatki z danego obrazu APNG</string>
-    <string name="apng_type_to_image_sub">Konwertuj pliki APNG na obrazy wsadowo</string>
-    <string name="apng_type_to_apng_sub">Konwertuj serię obrazów na plik APNG</string>
-    <string name="apng_type_to_apng">Obraz na APNG</string>
-    <string name="apng_type_to_image">APNG na obrazy</string>
     <string name="motion_blur">Rozmycie ruchu</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Utwórz plik archiwum Zip z podanych plików lub obrazów</string>

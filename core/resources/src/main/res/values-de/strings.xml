@@ -874,13 +874,6 @@
     <string name="ring_blur">Ringunschärfe</string>
     <string name="linear_tilt_shift">Linearer Tilt-Shift</string>
     <string name="tags_to_remove">Zu entfernende Tags</string>
-    <string name="select_apng_image_to_start">Wähle ein APNG zum Starten</string>
-    <string name="apng_tools">APNG-Werkzeuge</string>
-    <string name="apng_tools_sub">Konvertiere Bilder in APNGs oder extrahiere Frames aus einem APNG</string>
-    <string name="apng_type_to_image_sub">Batch-Konvertierung von APNG-Dateien in Bilder</string>
-    <string name="apng_type_to_apng_sub">Konvertiere eine Reihe von Bildern in eine APNG-Datei</string>
-    <string name="apng_type_to_apng">Bilder zu APNG</string>
-    <string name="apng_type_to_image">APNG zu Bildern</string>
     <string name="motion_blur">Bewegungsunschärfe</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Erstelle ein Zip-Archiv aus den angegebenen Dateien oder Bildern</string>

@@ -874,13 +874,6 @@
     <string name="ring_blur">Ring blur</string>
     <string name="linear_tilt_shift">Linear tilt shift</string>
     <string name="tags_to_remove">Mga tag na aalisin</string>
-    <string name="select_apng_image_to_start">Pumili ng APNG para magsimula</string>
-    <string name="apng_tools">Mga tool sa APNG</string>
-    <string name="apng_tools_sub">I-convert ang mga imahe sa APNG, o kunin ang mga frame mula sa isang APNG</string>
-    <string name="apng_type_to_image_sub">Batch convert ang mga APNG file sa mga imahe</string>
-    <string name="apng_type_to_apng_sub">I-convert ang serye ng mga imahe sa isang APNG file</string>
-    <string name="apng_type_to_apng">Mga imahe sa APNG</string>
-    <string name="apng_type_to_image">APNG sa mga imahe</string>
     <string name="motion_blur">Motion blur</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Gumawa ng Zip archive mula sa mga ibinigay na file o imahe</string>

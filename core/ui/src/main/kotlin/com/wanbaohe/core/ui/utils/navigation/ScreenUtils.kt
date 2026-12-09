@@ -62,7 +62,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAltitude
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGraphicEq
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineApngTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAsciiArt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioCoverExtractor
@@ -96,6 +95,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineEditExif
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileBrowser
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileTransfer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilters
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
@@ -171,7 +171,6 @@ import com.wanbaohe.core.ui.utils.navigation.Screen.AboutUs
 import com.wanbaohe.core.ui.utils.navigation.Screen.AgentDetail
 import com.wanbaohe.core.ui.utils.navigation.Screen.AgentScreen
 import com.wanbaohe.core.ui.utils.navigation.Screen.AiChatScreen
-import com.wanbaohe.core.ui.utils.navigation.Screen.ApngTools
 import com.wanbaohe.core.ui.utils.navigation.Screen.App
 import com.wanbaohe.core.ui.utils.navigation.Screen.AsciiArt
 import com.wanbaohe.core.ui.utils.navigation.Screen.AudioCoverExtractor
@@ -263,7 +262,6 @@ internal fun Screen.isBetaFeature(): Boolean = when (this) {
 }
 
 internal fun Screen.simpleName(): String = when (this) {
-    is ApngTools -> "APNG_Tools"
     is Cipher -> "Cipher"
     is Compare -> "Compare"
     is Crop -> "Crop"
@@ -374,6 +372,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.AiDetect -> "AiDetect"
     is Screen.RecordCenter -> "RecordCenter"
     is Screen.AdWatch -> "AdWatch"
+    is Screen.FileViewer -> "FileViewer"
     // 媒体播放模块：onebox://screen/VideoPlayer、/AudioPlayer 与 App Link /link/screen/<名字>
     is Screen.VideoPlayer -> "VideoPlayer"
     is Screen.AudioPlayer -> "AudioPlayer"
@@ -425,7 +424,6 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is LibraryDetails -> null
 
     is SingleEdit -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSingleEdit
-    is ApngTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineApngTools
     is Cipher -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCipher
     is Compare -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCompare
     is Crop -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCrop
@@ -563,6 +561,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.DailyWhisper -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     is Screen.ClearSpace -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStorage
     is Screen.BackupCenter -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCloudUpload
+    is Screen.FileViewer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen
     is Screen.VideoPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
@@ -717,6 +716,10 @@ internal object ScreenConstantsImpl : ScreenConstants {
                 "Crop" -> return Screen.Crop(
                     uri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                 )
+                // 文件预览/打开落地页：带 url/uri 直达离线预览，不带时打开文件选择与最近记录落地页
+                "FileViewer" -> return Screen.FileViewer(
+                    uri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
+                )
                 // 媒体播放页：通知栏/外部链接用 onebox://screen/VideoPlayer?url=<uri> 直接回到播放页；
                 // 不带 url 时打开库页（Screen.VideoPlayer 本身允许 uri 为空）
                 "VideoPlayer" -> return Screen.VideoPlayer(
@@ -771,7 +774,6 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     PdfTools(),
                     DocumentScanner,
                     GifTools(),
-                    ApngTools(),
                     Cipher(),
                     ChecksumTools(),
                     Zip(),
@@ -881,6 +883,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.DailyWhisper,
                     Screen.AdWatch,
                     Screen.ClearSpace,
+                    Screen.FileViewer(),
                     // 媒体播放：必须进 entries，否则 CMS 条目按 miniProgramId 反查 Screen 会落空
                     Screen.VideoPlayer(),
                     Screen.AudioPlayer(),

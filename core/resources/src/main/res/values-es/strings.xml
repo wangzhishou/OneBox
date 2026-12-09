@@ -874,13 +874,6 @@
     <string name="ring_blur">Desenfoque de anillo</string>
     <string name="linear_tilt_shift">Inclinación lineal</string>
     <string name="tags_to_remove">Etiquetas a eliminar</string>
-    <string name="select_apng_image_to_start">Selecciona un APNG para comenzar</string>
-    <string name="apng_tools">Herramientas APNG</string>
-    <string name="apng_tools_sub">Convierte imágenes en APNG, o extrae fotogramas de un APNG dado</string>
-    <string name="apng_type_to_image_sub">Convierte archivos APNG en imágenes por lotes</string>
-    <string name="apng_type_to_apng_sub">Convierte una serie de imágenes en un archivo APNG</string>
-    <string name="apng_type_to_apng">Imágenes a APNG</string>
-    <string name="apng_type_to_image">APNG a imágenes</string>
     <string name="motion_blur">Desenfoque de movimiento</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Crea un archivo Zip a partir de los archivos o imágenes dados</string>

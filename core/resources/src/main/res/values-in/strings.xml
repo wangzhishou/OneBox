@@ -874,13 +874,6 @@
     <string name="ring_blur">Blur cincin</string>
     <string name="linear_tilt_shift">Pergeseran kemiringan linier</string>
     <string name="tags_to_remove">Tag yang akan dihapus</string>
-    <string name="select_apng_image_to_start">Pilih APNG untuk memulai</string>
-    <string name="apng_tools">Alat APNG</string>
-    <string name="apng_tools_sub">Ubah gambar menjadi APNG, atau ekstrak bingkai dari APNG tertentu</string>
-    <string name="apng_type_to_image_sub">Konversi batch file APNG menjadi gambar</string>
-    <string name="apng_type_to_apng_sub">Ubah serangkaian gambar menjadi file APNG</string>
-    <string name="apng_type_to_apng">Gambar ke APNG</string>
-    <string name="apng_type_to_image">APNG ke gambar</string>
     <string name="motion_blur">Blur gerak</string>
     <string name="zip">Zip</string>
     <string name="zip_sub">Buat arsip Zip dari file atau gambar yang diberikan</string>

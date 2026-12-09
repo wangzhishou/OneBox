@@ -66,7 +66,6 @@ private fun LineIconsPreview() {
         "Album" to Icons.Outlined.LineAlbum,
         "Altitude" to Icons.Outlined.LineAltitude,
         "Analytics" to Icons.Outlined.LineAnalytics,
-        "ApngTools" to Icons.Outlined.LineApngTools,
         "App" to Icons.Outlined.LineApp,
         "AppShortcut" to Icons.Outlined.LineAppShortcut,
         "Aquarius" to Icons.Outlined.LineAquarius,

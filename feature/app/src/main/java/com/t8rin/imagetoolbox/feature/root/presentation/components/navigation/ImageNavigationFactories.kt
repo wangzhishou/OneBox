@@ -29,7 +29,6 @@ import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
 import com.shifenmiao.feature.document.component.OcrTaskListComponent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.screenLogic.AudioCoverExtractorComponent
 import com.wanbaohe.base64tools.presentation.screenLogic.Base64ToolsComponent
@@ -80,7 +79,6 @@ import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
  * 避免冷启时一次性解析全部 110 个 binding 节点。
  */
 class ImageNavigationFactories @Inject constructor(
-    val apngToolsComponentFactory: ApngToolsComponent.Factory,
     val asciiArtComponentFactory: AsciiArtComponent.Factory,
     val audioCoverExtractorComponentFactory: AudioCoverExtractorComponent.Factory,
     val base64ToolsComponentFactory: Base64ToolsComponent.Factory,

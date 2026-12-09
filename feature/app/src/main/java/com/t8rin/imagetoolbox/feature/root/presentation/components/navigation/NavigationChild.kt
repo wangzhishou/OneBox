@@ -111,8 +111,6 @@ import com.wanbaohe.collagemaker.presentation.CollageMakerContent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.ColorToolsContent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
-import com.wanbaohe.apngtools.presentation.ApngToolsContent
-import com.wanbaohe.apngtools.presentation.screenLogic.ApngToolsComponent
 import com.wanbaohe.asciiart.presentation.AsciiArtContent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
 import com.wanbaohe.audiocoverextractor.ui.AudioCoverExtractorContent
@@ -300,11 +298,6 @@ sealed interface NavigationChild {
     @Composable
     fun Content()
 
-
-    class ApngTools(private val component: ApngToolsComponent) : NavigationChild {
-        @Composable
-        override fun Content() = ApngToolsContent(component)
-    }
 
     class Cipher(private val component: CipherComponent) : NavigationChild {
         @Composable
