@@ -2474,4 +2474,11 @@
     <string name="file_viewer_export_pdf_failed">فشل تصدير PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nتم الحفظ في:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">تم تصدير %1$s إلى PDF</string>
+    <string name="file_viewer_landing_pick_title">فتح ملف محلي</string>
+    <string name="file_viewer_landing_supported_formats">يدعم المستندات وPDF والصور والوسائط والأكواد والملفات المضغوطة</string>
+    <string name="file_viewer_recent_empty">لا توجد ملفات مفتوحة مؤخرًا</string>
+    <string name="file_viewer_clear_recent_title">مسح الملفات الأخيرة</string>
+    <string name="file_viewer_clear_recent_message">هل تريد مسح سجل الملفات الأخيرة؟ لن يتم حذف الملفات الأصلية.</string>
+    <string name="file_viewer_recent_unreadable_title">تعذر فتح الملف</string>
+    <string name="file_viewer_recent_unreadable_message">ربما تم نقل هذا الملف أو حذفه أو انتهت صلاحية الوصول إليه. هل تريد إزالته من القائمة؟</string>
 </resources>

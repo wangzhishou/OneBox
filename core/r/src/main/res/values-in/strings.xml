@@ -2401,4 +2401,11 @@
     <string name="file_viewer_export_pdf_failed">Gagal mengekspor PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nDisimpan di:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Mengekspor %1$s ke PDF</string>
+    <string name="file_viewer_landing_pick_title">Buka file lokal</string>
+    <string name="file_viewer_landing_supported_formats">Mendukung dokumen, PDF, gambar, media, kode, dan arsip</string>
+    <string name="file_viewer_recent_empty">Belum ada file yang baru dibuka</string>
+    <string name="file_viewer_clear_recent_title">Hapus riwayat terbaru</string>
+    <string name="file_viewer_clear_recent_message">Hapus riwayat file terbaru? File asli tidak akan dihapus.</string>
+    <string name="file_viewer_recent_unreadable_title">Tidak dapat membuka file</string>
+    <string name="file_viewer_recent_unreadable_message">File ini mungkin telah dipindahkan, dihapus, atau izin aksesnya kedaluwarsa. Hapus dari daftar terbaru?</string>
 </resources>

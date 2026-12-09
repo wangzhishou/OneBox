@@ -2412,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">Error al exportar a PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nGuardado en:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s exportado a PDF</string>
+    <string name="file_viewer_landing_pick_title">Abrir archivo local</string>
+    <string name="file_viewer_landing_supported_formats">Compatible con documentos, PDF, imágenes, multimedia, código y archivos comprimidos</string>
+    <string name="file_viewer_recent_empty">No hay archivos abiertos recientemente</string>
+    <string name="file_viewer_clear_recent_title">Borrar recientes</string>
+    <string name="file_viewer_clear_recent_message">¿Borrar el historial de archivos recientes? Los archivos originales no se eliminarán.</string>
+    <string name="file_viewer_recent_unreadable_title">No se puede abrir el archivo</string>
+    <string name="file_viewer_recent_unreadable_message">Es posible que este archivo se haya movido, eliminado o que su permiso haya caducado. ¿Quitarlo de recientes?</string>
 </resources>

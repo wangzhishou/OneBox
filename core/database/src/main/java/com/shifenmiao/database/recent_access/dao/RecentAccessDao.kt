@@ -47,6 +47,9 @@ interface RecentAccessDao {
     @Query("DELETE FROM recent_access WHERE accessed_at < :cutoffTime")
     suspend fun deleteOlderThan(cutoffTime: Long)
 
+    @Query("DELETE FROM recent_access WHERE access_type = :type")
+    suspend fun clearByType(type: String)
+
     @Query("DELETE FROM recent_access")
     suspend fun clearAll()
 }

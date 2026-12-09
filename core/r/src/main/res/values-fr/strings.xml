@@ -2412,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">Échec de l\'exportation PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nEnregistré dans :\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s exporté en PDF</string>
+    <string name="file_viewer_landing_pick_title">Ouvrir un fichier local</string>
+    <string name="file_viewer_landing_supported_formats">Prend en charge documents, PDF, images, médias, code et archives</string>
+    <string name="file_viewer_recent_empty">Aucun fichier ouvert récemment</string>
+    <string name="file_viewer_clear_recent_title">Effacer les récents</string>
+    <string name="file_viewer_clear_recent_message">Effacer l\'historique des fichiers récents ? Les fichiers originaux ne seront pas supprimés.</string>
+    <string name="file_viewer_recent_unreadable_title">Impossible d\'ouvrir le fichier</string>
+    <string name="file_viewer_recent_unreadable_message">Ce fichier a peut-être été déplacé, supprimé ou son autorisation a expiré. Le retirer des récents ?</string>
 </resources>

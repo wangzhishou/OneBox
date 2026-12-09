@@ -2404,4 +2404,11 @@
     <string name="file_viewer_export_pdf_failed">匯出 PDF 失敗</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\n儲存路徑：\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">已將 %1$s 匯出為 PDF</string>
+    <string name="file_viewer_landing_pick_title">開啟本機檔案</string>
+    <string name="file_viewer_landing_supported_formats">支援文件、PDF、圖片、影音、程式碼與壓縮檔</string>
+    <string name="file_viewer_recent_empty">尚無最近開啟的檔案</string>
+    <string name="file_viewer_clear_recent_title">清除最近記錄</string>
+    <string name="file_viewer_clear_recent_message">確定要清除最近開啟的檔案記錄嗎？不會刪除原始檔案。</string>
+    <string name="file_viewer_recent_unreadable_title">無法開啟此檔案</string>
+    <string name="file_viewer_recent_unreadable_message">此檔案可能已被移動、刪除，或存取權限已失效。是否從最近記錄中移除？</string>
 </resources>

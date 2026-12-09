@@ -2399,4 +2399,11 @@
     <string name="file_viewer_export_pdf_failed">Xuất PDF thất bại</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nĐã lưu tại:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Đã xuất %1$s sang PDF</string>
+    <string name="file_viewer_landing_pick_title">Mở tệp cục bộ</string>
+    <string name="file_viewer_landing_supported_formats">Hỗ trợ tài liệu, PDF, hình ảnh, đa phương tiện, mã nguồn và tệp nén</string>
+    <string name="file_viewer_recent_empty">Chưa có tệp nào được mở gần đây</string>
+    <string name="file_viewer_clear_recent_title">Xóa tệp gần đây</string>
+    <string name="file_viewer_clear_recent_message">Xóa lịch sử tệp mở gần đây? Các tệp gốc sẽ không bị xóa.</string>
+    <string name="file_viewer_recent_unreadable_title">Không thể mở tệp</string>
+    <string name="file_viewer_recent_unreadable_message">Tệp này có thể đã bị di chuyển, xóa hoặc hết quyền truy cập. Xóa khỏi danh sách gần đây?</string>
 </resources>

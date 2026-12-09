@@ -2412,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">PDF-Export fehlgeschlagen</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nGespeichert unter:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s als PDF exportiert</string>
+    <string name="file_viewer_landing_pick_title">Lokale Datei öffnen</string>
+    <string name="file_viewer_landing_supported_formats">Unterstützt Dokumente, PDF, Bilder, Medien, Code und Archive</string>
+    <string name="file_viewer_recent_empty">Keine kürzlich geöffneten Dateien</string>
+    <string name="file_viewer_clear_recent_title">Verlauf löschen</string>
+    <string name="file_viewer_clear_recent_message">Verlauf der zuletzt geöffneten Dateien löschen? Originaldateien werden nicht gelöscht.</string>
+    <string name="file_viewer_recent_unreadable_title">Datei kann nicht geöffnet werden</string>
+    <string name="file_viewer_recent_unreadable_message">Diese Datei wurde möglicherweise verschoben, gelöscht oder die Berechtigung ist abgelaufen. Aus dem Verlauf entfernen?</string>
 </resources>

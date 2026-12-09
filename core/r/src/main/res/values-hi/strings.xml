@@ -2412,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">PDF निर्यात विफल रहा</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nयहाँ सहेजा गया:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s को PDF में निर्यात किया गया</string>
+    <string name="file_viewer_landing_pick_title">लोकल फ़ाइल खोलें</string>
+    <string name="file_viewer_landing_supported_formats">दस्तावेज़, PDF, चित्र, मीडिया, कोड और आर्काइव समर्थित हैं</string>
+    <string name="file_viewer_recent_empty">हाल ही में खोली गई कोई फ़ाइल नहीं है</string>
+    <string name="file_viewer_clear_recent_title">हाल की सूची साफ़ करें</string>
+    <string name="file_viewer_clear_recent_message">क्या हाल ही में खोली गई फ़ाइलों का इतिहास साफ़ करें? मूल फ़ाइलें नहीं हटाई जाएँगी।</string>
+    <string name="file_viewer_recent_unreadable_title">फ़ाइल नहीं खोली जा सकी</string>
+    <string name="file_viewer_recent_unreadable_message">यह फ़ाइल स्थानांतरित, हटाई गई या इसकी अनुमति समाप्त हो सकती है। क्या इसे सूची से हटाएँ?</string>
 </resources>

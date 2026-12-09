@@ -2412,4 +2412,11 @@
     <string name="file_viewer_export_pdf_failed">Nabigo ang pag-export ng PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nNaka-save sa:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Na-export ang %1$s sa PDF</string>
+    <string name="file_viewer_landing_pick_title">Buksan ang lokal na file</string>
+    <string name="file_viewer_landing_supported_formats">Sumusuporta sa mga dokumento, PDF, larawan, media, code, at archive</string>
+    <string name="file_viewer_recent_empty">Walang kamakailang binuksang file</string>
+    <string name="file_viewer_clear_recent_title">I-clear ang mga kamakailan</string>
+    <string name="file_viewer_clear_recent_message">I-clear ang history ng mga kamakailang file? Hindi mabubura ang mga orihinal na file.</string>
+    <string name="file_viewer_recent_unreadable_title">Hindi mabuksan ang file</string>
+    <string name="file_viewer_recent_unreadable_message">Maaaring nailipat, nabura, o nag-expire na ang pahintulot ng file na ito. Alisin sa mga kamakailan?</string>
 </resources>

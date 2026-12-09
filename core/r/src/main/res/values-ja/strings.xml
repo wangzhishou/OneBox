@@ -2404,4 +2404,11 @@
     <string name="file_viewer_export_pdf_failed">PDFの書き出しに失敗しました</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\n保存先:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s をPDFに書き出しました</string>
+    <string name="file_viewer_landing_pick_title">ローカルファイルを開く</string>
+    <string name="file_viewer_landing_supported_formats">ドキュメント、PDF、画像、メディア、コード、アーカイブに対応</string>
+    <string name="file_viewer_recent_empty">最近開いたファイルはありません</string>
+    <string name="file_viewer_clear_recent_title">履歴をクリア</string>
+    <string name="file_viewer_clear_recent_message">最近開いたファイルの履歴をクリアしますか？元のファイルは削除されません。</string>
+    <string name="file_viewer_recent_unreadable_title">ファイルを開けません</string>
+    <string name="file_viewer_recent_unreadable_message">ファイルが移動・削除されたか、アクセス権限が失効しています。履歴から削除しますか？</string>
 </resources>

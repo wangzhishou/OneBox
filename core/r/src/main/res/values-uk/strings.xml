@@ -2306,4 +2306,11 @@
     <string name="file_viewer_export_pdf_failed">Не вдалося експортувати PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nЗбережено в:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Експортовано %1$s у PDF</string>
+    <string name="file_viewer_landing_pick_title">Відкрити локальний файл</string>
+    <string name="file_viewer_landing_supported_formats">Підтримує документи, PDF, зображення, медіа, код та архіви</string>
+    <string name="file_viewer_recent_empty">Немає нещодавно відкритих файлів</string>
+    <string name="file_viewer_clear_recent_title">Очистити нещодавні</string>
+    <string name="file_viewer_clear_recent_message">Очистити історію нещодавніх файлів? Оригінальні файли не буде видалено.</string>
+    <string name="file_viewer_recent_unreadable_title">Не вдалося відкрити файл</string>
+    <string name="file_viewer_recent_unreadable_message">Файл міг бути переміщений, видалений або доступ застарів. Видалити його зі списку?</string>
 </resources>

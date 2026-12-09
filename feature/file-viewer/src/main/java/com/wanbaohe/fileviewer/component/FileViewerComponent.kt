@@ -27,12 +27,15 @@ import android.webkit.WebView
 import androidx.core.content.FileProvider
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.getOrCreate
+import com.shifenmiao.common.recent.RecentAccessRepository
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsProvider
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
 import com.t8rin.imagetoolbox.core.utils.fileProviderAuthority
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.content.ContentRouter
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentOwner
 import com.wanbaohe.core.ui.widget.web.PersistentWebContentViewModel
 import com.wanbaohe.fileviewer.data.ViewerPageListener
@@ -79,16 +82,21 @@ class FileViewerComponent @AssistedInject internal constructor(
     @Assisted private val uri: Uri?,
     @Assisted private val mimeType: String?,
     @Assisted val onGoBack: () -> Unit,
+    @Assisted val onNavigate: (Screen) -> Unit,
     @ApplicationContext private val context: Context,
     private val source: DocumentSource,
     private val preferences: ViewerPreferences,
     private val docToPdfService: WebViewLocalDocToPdfService,
+    private val contentRouter: ContentRouter,
+    private val recentAccessRepository: RecentAccessRepository,
     settingsProvider: SettingsProvider,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext), ViewerPageListener {
 
     private val _uiState = MutableStateFlow(
         FileViewerUiState(
+            isLandingMode = uri == null,
+            isLoading = uri != null,
             isNight = settingsProvider.settingsState.value.nightMode.resolveNight(),
         )
     )
@@ -127,7 +135,91 @@ class FileViewerComponent @AssistedInject internal constructor(
             }
             .launchIn(componentScope)
 
-        componentScope.launch { load(uri) }
+        if (uri == null) {
+            recentAccessRepository.observeByType(RecentAccessRepository.TYPE_FILE)
+                .onEach { entities ->
+                    val items = entities.map { entity ->
+                        RecentFileItem(
+                            uri = entity.uri,
+                            displayName = entity.displayName,
+                            extension = entity.displayName.substringAfterLast('.', "").lowercase(),
+                            pathHint = entity.pathHint,
+                            accessedAt = entity.accessedAt,
+                        )
+                    }
+                    _uiState.value = _uiState.value.copy(recentFiles = items)
+                }
+                .launchIn(componentScope)
+        } else {
+            componentScope.launch { load(uri) }
+        }
+    }
+
+    // ── 落地页操作（uri == null） ─────────────────────────────────────────
+
+    fun onFilePicked(pickedUri: Uri) {
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                pickedUri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
+        contentRouter.route(
+            uri = pickedUri,
+            context = context,
+            onNavigate = onNavigate,
+            fallbackToExternal = true,
+        )
+    }
+
+    fun openRecentFile(item: RecentFileItem) {
+        val targetUri = runCatching { Uri.parse(item.uri) }.getOrNull() ?: run {
+            _uiState.value = _uiState.value.copy(unreadableRecentItem = item)
+            return
+        }
+        componentScope.launch {
+            val canOpen = withContext(ioDispatcher) {
+                if (targetUri.scheme.equals("file", ignoreCase = true)) {
+                    val path = targetUri.path
+                    path != null && File(path).exists()
+                } else {
+                    source.open(targetUri)?.use { true } ?: false
+                }
+            }
+            if (canOpen) {
+                contentRouter.route(
+                    uri = targetUri,
+                    context = context,
+                    onNavigate = onNavigate,
+                    fallbackToExternal = true,
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(unreadableRecentItem = item)
+            }
+        }
+    }
+
+    fun dismissUnreadableRecentDialog() {
+        _uiState.value = _uiState.value.copy(unreadableRecentItem = null)
+    }
+
+    fun removeRecentFile(uri: String) {
+        if (_uiState.value.unreadableRecentItem?.uri == uri) {
+            _uiState.value = _uiState.value.copy(unreadableRecentItem = null)
+        }
+        componentScope.launch(ioDispatcher) {
+            recentAccessRepository.remove(uri)
+        }
+    }
+
+    fun clearRecentFiles() {
+        componentScope.launch(ioDispatcher) {
+            recentAccessRepository.clearByType(RecentAccessRepository.TYPE_FILE)
+        }
+    }
+
+    fun openFileBrowser() {
+        onNavigate(Screen.FileBrowser())
     }
 
     /**
@@ -556,6 +648,7 @@ class FileViewerComponent @AssistedInject internal constructor(
             uri: Uri?,
             mimeType: String?,
             onGoBack: () -> Unit,
+            onNavigate: (Screen) -> Unit,
         ): FileViewerComponent
     }
 

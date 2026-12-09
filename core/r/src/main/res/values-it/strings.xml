@@ -2306,4 +2306,11 @@
     <string name="file_viewer_export_pdf_failed">Esportazione PDF non riuscita</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nSalvato in:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">%1$s esportato in PDF</string>
+    <string name="file_viewer_landing_pick_title">Apri file locale</string>
+    <string name="file_viewer_landing_supported_formats">Supporta documenti, PDF, immagini, media, codice e archivi</string>
+    <string name="file_viewer_recent_empty">Nessun file aperto di recente</string>
+    <string name="file_viewer_clear_recent_title">Cancella recenti</string>
+    <string name="file_viewer_clear_recent_message">Cancellare la cronologia dei file recenti? I file originali non verranno eliminati.</string>
+    <string name="file_viewer_recent_unreadable_title">Impossibile aprire il file</string>
+    <string name="file_viewer_recent_unreadable_message">Questo file potrebbe essere stato spostato, eliminato o il permesso è scaduto. Rimuoverlo dai recenti?</string>
 </resources>

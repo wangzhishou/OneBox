@@ -2351,4 +2351,11 @@
     <string name="file_viewer_export_pdf_failed">Nie udało się wyeksportować PDF</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\nZapisano w:\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">Wyeksportowano %1$s do PDF</string>
+    <string name="file_viewer_landing_pick_title">Otwórz plik lokalny</string>
+    <string name="file_viewer_landing_supported_formats">Obsługuje dokumenty, PDF, obrazy, multimedia, kod i archiwa</string>
+    <string name="file_viewer_recent_empty">Brak ostatnio otwieranych plików</string>
+    <string name="file_viewer_clear_recent_title">Wyczyść ostatnie</string>
+    <string name="file_viewer_clear_recent_message">Wyczyścić historię ostatnich plików? Oryginalne pliki nie zostaną usunięte.</string>
+    <string name="file_viewer_recent_unreadable_title">Nie można otworzyć pliku</string>
+    <string name="file_viewer_recent_unreadable_message">Ten plik mógł zostać przeniesiony, usunięty lub dostęp wygasł. Usunąć z ostatnich?</string>
 </resources>

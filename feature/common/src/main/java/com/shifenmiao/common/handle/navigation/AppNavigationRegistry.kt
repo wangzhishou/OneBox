@@ -1246,6 +1246,28 @@ object AppNavigationRegistry {
                     )
                 }
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.FileViewer().routeKey,
+                canonicalName = "screen.${Screen.FileViewer().routeKey}",
+                title = resolveText(com.shifenmiao.core.R.string.file_viewer_title, "文件预览"),
+                description = resolveText(com.shifenmiao.core.R.string.file_viewer_description, ""),
+                aliases = listOf(
+                    "file_viewer", "fileviewer", "open_file", "file_opener", "document_viewer",
+                    "打开文件", "文件预览", "文件打开", "文档预览", "最近文件"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    Screen.FileViewer().routeKey,
+                ),
+                screenBuilder = { params ->
+                    Screen.FileViewer(
+                        uri = params.mediaUri(),
+                        mimeType = (params["mime_type"] ?: params["mimeType"])
+                            ?.takeIf { it.isNotBlank() },
+                    )
+                }
+            ),
             // 媒体播放：通知栏用 onebox://screen/VideoPlayer?url=<uri>&play=0 回到播放页,
             // 必须在这里解析参数,否则命中注册表后会丢掉 url/play 只打开库页。
             AppNavigationTarget(

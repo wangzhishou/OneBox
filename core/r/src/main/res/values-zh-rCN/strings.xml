@@ -2566,4 +2566,11 @@
     <string name="file_viewer_export_pdf_failed">导出 PDF 失败</string>
     <string name="file_viewer_export_pdf_saved_to">%1$s\n\n保存路径：\n%2$s</string>
     <string name="doc_to_pdf_activity_desc">已将 %1$s 导出为 PDF</string>
+    <string name="file_viewer_landing_pick_title">打开本地文件</string>
+    <string name="file_viewer_landing_supported_formats">支持文档、PDF、图片、音视频、代码与压缩包</string>
+    <string name="file_viewer_recent_empty">暂无最近打开的文件</string>
+    <string name="file_viewer_clear_recent_title">清空最近记录</string>
+    <string name="file_viewer_clear_recent_message">确定要清空最近打开的文件记录吗？不会删除原始文件。</string>
+    <string name="file_viewer_recent_unreadable_title">无法打开此文件</string>
+    <string name="file_viewer_recent_unreadable_message">该文件可能已被移动、删除，或访问权限已失效。是否从最近记录中移除？</string>
 </resources>
