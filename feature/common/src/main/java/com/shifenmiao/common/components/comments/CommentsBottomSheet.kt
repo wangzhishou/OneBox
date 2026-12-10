@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -269,22 +271,31 @@ private fun CommentsSheetHeader(
     total: Int,
     onClose: () -> Unit,
 ) {
-    // 统一头部: DragHandle + 居中标题 + 有留言时右侧条数 + 右上角关闭
+    // 标题是主视觉;条数只在右上角留一个数字,完整说法交给无障碍朗读。
+    // 整句「共 N 条留言」在乌克兰语等语言里很长,会盖住居中标题。
+    val countLabel = if (total > 0) {
+        pluralStringResource(
+            com.shifenmiao.core.R.plurals.comments_count_format,
+            total,
+            total,
+        )
+    } else {
+        null
+    }
     EnhancedSheetHeader(
         title = title,
         onClose = onClose,
+        titleStyle = MaterialTheme.typography.titleLargeEmphasized,
         endContent = {
-            if (total > 0) {
+            if (countLabel != null) {
                 Text(
-                    text = pluralStringResource(
-                        com.shifenmiao.core.R.plurals.comments_count_format,
-                        total,
-                        total,
-                    ),
+                    text = if (total > 99) "99+" else total.toString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    modifier = Modifier.padding(end = 4.dp),
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .clearAndSetSemantics { contentDescription = countLabel },
                 )
             }
         },
