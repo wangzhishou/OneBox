@@ -5,9 +5,9 @@
     <string name="action_back">Wstecz</string>
     <string name="action_sort">Sortuj</string>
     <string name="action_refresh">Odśwież</string>
-    <string name="nav_home">Katalog główny</string>
-    <string name="nav_recents">Ostatnio odwiedzone</string>
-    <string name="nav_workspace">Katalog roboczy</string>
+    <string name="nav_home">Główny</string>
+    <string name="nav_recents">Ostatnie</string>
+    <string name="nav_workspace">Roboczy</string>
     <string name="cd_nav_home">Przełącz na katalog główny</string>
     <string name="cd_nav_recents">Przełącz na ostatnio odwiedzone</string>
     <string name="cd_nav_workspace">Przełącz na katalog roboczy</string>

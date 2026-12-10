@@ -5,9 +5,9 @@
     <string name="action_back">Назад</string>
     <string name="action_sort">Сортування</string>
     <string name="action_refresh">Оновити</string>
-    <string name="nav_home">Кореневий каталог</string>
+    <string name="nav_home">Корінь</string>
     <string name="nav_recents">Нещодавні</string>
-    <string name="nav_workspace">Робочий каталог</string>
+    <string name="nav_workspace">Робота</string>
     <string name="cd_nav_home">Перейти до кореневого каталогу</string>
     <string name="cd_nav_recents">Перейти до нещодавніх</string>
     <string name="cd_nav_workspace">Перейти до робочого каталогу</string>

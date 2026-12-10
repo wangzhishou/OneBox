@@ -5,9 +5,9 @@
     <string name="action_back">Indietro</string>
     <string name="action_sort">Ordina</string>
     <string name="action_refresh">Aggiorna</string>
-    <string name="nav_home">Directory principale</string>
-    <string name="nav_recents">Accessi recenti</string>
-    <string name="nav_workspace">Directory di lavoro</string>
+    <string name="nav_home">Principale</string>
+    <string name="nav_recents">Recenti</string>
+    <string name="nav_workspace">Lavoro</string>
     <string name="cd_nav_home">Passa alla directory principale</string>
     <string name="cd_nav_recents">Passa agli accessi recenti</string>
     <string name="cd_nav_workspace">Passa alla directory di lavoro</string>

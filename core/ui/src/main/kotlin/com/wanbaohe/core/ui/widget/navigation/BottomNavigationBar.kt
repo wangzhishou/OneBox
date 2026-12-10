@@ -139,9 +139,11 @@ data class BottomNavigationBarStyle(
     val selectedItemGlassStyle: GlassStyle = SelectedChromeStyle,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
     val tabItemShape: Shape = ThemeCorners(16.dp),
-    /** 选中胶囊的最大宽度:文字短时胶囊贴合文字,超长不突破该上限,自动缩字显示 */
-    val tabMaxWidth: Dp = 112.dp,
-    val tabHorizontalPadding: Dp = 16.dp,
+    /** 选中胶囊的最小宽度:极短标签(如 1~2 字)仍保持匀称胶囊视觉 */
+    val tabMinWidth: Dp = 60.dp,
+    /** 选中胶囊的最大宽度:短词贴合文字,长词按槽位宽度自适应展开,上限兜底平板不至于过宽 */
+    val tabMaxWidth: Dp = 180.dp,
+    val tabHorizontalPadding: Dp = 12.dp,
     val tabVerticalPadding: Dp = 5.dp,
     val tabIconSize: Dp = 22.dp,
     val centerButtonOffsetY: Dp = (-2).dp,
@@ -478,7 +480,7 @@ private fun BottomNavigationTabItem(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = style.tabMaxWidth)
+                .widthIn(min = style.tabMinWidth, max = style.tabMaxWidth)
                 .onGloballyPositioned(onPillPositioned)
                 .clip(style.tabItemShape)
                 .indication(interactionSource, ripple(bounded = true))

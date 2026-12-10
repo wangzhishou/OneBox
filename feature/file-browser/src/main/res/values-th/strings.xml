@@ -5,9 +5,9 @@
     <string name="action_back">ย้อนกลับ</string>
     <string name="action_sort">เรียงลำดับ</string>
     <string name="action_refresh">รีเฟรช</string>
-    <string name="nav_home">ไดเรกทอรีราก</string>
-    <string name="nav_recents">เข้าถึงล่าสุด</string>
-    <string name="nav_workspace">ไดเรกทอรีทำงาน</string>
+    <string name="nav_home">ราก</string>
+    <string name="nav_recents">ล่าสุด</string>
+    <string name="nav_workspace">ทำงาน</string>
     <string name="cd_nav_home">สลับไปยังไดเรกทอรีราก</string>
     <string name="cd_nav_recents">สลับไปยังเข้าถึงล่าสุด</string>
     <string name="cd_nav_workspace">สลับไปยังไดเรกทอรีทำงาน</string>

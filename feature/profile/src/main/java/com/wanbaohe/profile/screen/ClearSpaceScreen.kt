@@ -51,7 +51,6 @@ import com.wanbaohe.core.storage.StorageTier
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
-import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
 import com.wanbaohe.core.ui.widget.other.ToastDuration
 import com.wanbaohe.profile.clearspace.component.ClearSpaceComponent
 import com.wanbaohe.profile.clearspace.model.ClearSpaceTab
@@ -320,7 +319,6 @@ fun ClearSpaceScreen(
                     }
                 },
                 navigationBarsPadding = true,
-                style = BottomNavigationBarStyle(tabMaxWidth = 168.dp),
             )
         }
     }
