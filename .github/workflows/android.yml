@@ -195,6 +195,9 @@ jobs:
       # 生成 keystore.properties / keystore-google.properties:
       # 1) Gradle 构建期签名需要真实 storeFile; 2) 后端域名/游客 token/和风凭据
       #    经 keystore.properties 注入 BuildConfig, 缺失时构建产物为"断网版"
+      # 注意: foss 渠道不注入 APP_KEYS_PROPERTIES —— foss 源码(UrlConstantsFlavor)硬编码
+      #    海外公开域名/低权限 token, 不读 BuildConfig; F-Droid 构建环境没有 keystore.properties,
+      #    注入真实值会导致可复现构建(RB)比对失败, 且把和风私钥等秘密带进公开发布的 foss APK
       - name: Prepare signing keys and injected config
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -234,7 +237,7 @@ jobs:
               -storepass "$KEY_STORE_PASS" -alias "$ALIAS" >/dev/null \
               && echo "release keystore verified"
           fi
-          if [[ -n "$APP_KEYS_PROPERTIES" ]]; then
+          if [[ -n "$APP_KEYS_PROPERTIES" && "$APP_FLAVOR" != "foss" ]]; then
             cat >> keystore.properties <<EOF
           $APP_KEYS_PROPERTIES
           EOF
