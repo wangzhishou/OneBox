@@ -71,8 +71,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">파일을 열 수 있는 앱을 찾을 수 없음</string>
     <string name="doc_convert_file_type">파일 형식:   %s </string>
-    <string name="doc_convert_tab_cloud_word">PDF/이미지 → Word</string>
-    <string name="doc_convert_tab_local_pdf">Word → PDF(오프라인)</string>
     <string name="local_doc_to_pdf_title">Word 일괄 PDF 변환</string>
     <string name="local_doc_to_pdf_subtitle">오프라인 기기 내 변환 (.doc / .docx / .odt / .rtf / .md)</string>
     <string name="local_doc_to_pdf_pick_files">Word 파일 선택(다중 선택)</string>
@@ -81,4 +79,7 @@
     <string name="local_doc_to_pdf_clear_results">지우기</string>
     <string name="local_doc_to_pdf_open">PDF 열기</string>
     <string name="local_doc_to_pdf_batch_done">완료: 성공 %1$d개, 실패 %2$d개</string>
+    <string name="doc_hub_tab_to_text">텍스트 변환</string>
+    <string name="doc_hub_tab_to_word">Word 변환</string>
+    <string name="doc_hub_tab_to_pdf">PDF 변환</string>
 </resources>

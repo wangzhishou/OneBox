@@ -38,8 +38,7 @@ import com.shifenmiao.ai.component.TokenUsageComponent
 import com.shifenmiao.ai.image.controllers.AIImageComponent
 import com.shifenmiao.common.components.category.ReorderableComponent
 import com.shifenmiao.common.logic.AppComponent
-import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
-import com.shifenmiao.feature.document.component.OcrTaskListComponent
+import com.wanbaohe.document.component.DocumentConvertTab
 import com.shifenmiao.lifetime.component.LifeTimeAddCountdownComponent
 import com.shifenmiao.lifetime.component.LifeTimeAddEventComponent
 import com.shifenmiao.lifetime.component.LifeTimeAddMilestoneComponent
@@ -221,6 +220,11 @@ class ChildProvider @Inject constructor(
         // 深链（onebox://screen/...）与旧内容卡 miniProgramId 都可能命中这些屏幕。
         val effectiveConfig: Screen = when (config) {
             is Screen.RecognizeText -> Screen.OcrDocument()
+
+            // DocConvertDocument：已整合进文档转换聚合页，直达「转 Word」Tab
+            is Screen.DocConvertDocument -> Screen.OcrDocument(
+                initialTab = Screen.OcrDocument.TAB_TO_WORD
+            )
 
             is Screen.FileExplorer -> Screen.FileBrowser(
                 initialUri = config.screenParams?.url
@@ -1239,10 +1243,12 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        is Screen.OcrDocument -> NavigationChild.OcrDocument(
-            ocrTaskListComponent = imageFactories.get().ocrTaskListComponent(
+        is Screen.OcrDocument -> NavigationChild.DocumentConvert(
+            component = imageFactories.get().documentConvertComponentFactory(
                 componentContext = componentContext,
-                onGoBack = ::navigateBack
+                initialTab = DocumentConvertTab.fromIndex(config.initialTab),
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
             )
         )
 
@@ -1267,13 +1273,6 @@ class ChildProvider @Inject constructor(
             )
         )
 
-        is Screen.DocConvertDocument -> NavigationChild.DocConvertDocument(
-            docConvertTaskListComponent = imageFactories.get().docConvertTaskListComponent(
-                componentContext = componentContext,
-                onGoBack = ::navigateBack,
-                onNavigate = ::navigateTo,
-            )
-        )
 
         is Screen.Altitude -> NavigationChild.Altitude(
             altitudeComponent = lifeFactories.get().altitudeComponentFactory(

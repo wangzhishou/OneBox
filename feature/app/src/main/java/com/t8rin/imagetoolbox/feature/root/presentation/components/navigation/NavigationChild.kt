@@ -48,10 +48,8 @@ import com.shifenmiao.ai.screen.TokenUsageScreen
 import com.shifenmiao.common.components.category.ReorderableComponent
 import com.shifenmiao.common.components.category.ReorderableScreen
 import com.shifenmiao.common.logic.AppComponent
-import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
-import com.shifenmiao.feature.document.component.OcrTaskListComponent
-import com.shifenmiao.feature.document.screen.DocConvertTaskListScreen
-import com.shifenmiao.feature.document.screen.OcrTaskListScreen
+import com.wanbaohe.document.component.DocumentConvertComponent
+import com.wanbaohe.document.screen.DocumentConvertScreen
 import com.shifenmiao.lifetime.component.LifeTimeAddCountdownComponent
 import com.shifenmiao.lifetime.component.LifeTimeAddEventComponent
 import com.shifenmiao.lifetime.component.LifeTimeAddMilestoneComponent
@@ -1264,15 +1262,12 @@ sealed interface NavigationChild {
         }
     }
 
-    class OcrDocument(
-        val ocrTaskListComponent: OcrTaskListComponent
+    class DocumentConvert(
+        val component: DocumentConvertComponent
     ) : NavigationChild {
         @Composable
         override fun Content() {
-            OcrTaskListScreen(
-                component = ocrTaskListComponent,
-                onBack = ocrTaskListComponent.onGoBack
-            )
+            DocumentConvertScreen(component = component)
         }
     }
 
@@ -1298,17 +1293,6 @@ sealed interface NavigationChild {
         }
     }
 
-    class DocConvertDocument(
-        val docConvertTaskListComponent: DocConvertTaskListComponent
-    ) : NavigationChild {
-        @Composable
-        override fun Content() {
-            DocConvertTaskListScreen(
-                component = docConvertTaskListComponent,
-                onBack = docConvertTaskListComponent.onGoBack
-            )
-        }
-    }
 
     class Altitude(
         val altitudeComponent: AltitudeComponent

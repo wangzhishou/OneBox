@@ -30,6 +30,8 @@ import com.shifenmiao.model.ocr.PaddleOcrQueryResponse
 import com.shifenmiao.model.ocr.PaddleOcrQueryResult
 import com.shifenmiao.model.ocr.PaddleOcrSubmitResponse
 import com.shifenmiao.network.api.DocConvertApiService
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -125,7 +127,7 @@ class PaddleOcrRepository @Inject constructor(
             if (response.isSuccessful) {
                 response.body() ?: throw Exception("响应体为空")
             } else {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
         }
     }
@@ -166,7 +168,7 @@ class PaddleOcrRepository @Inject constructor(
             if (response.isSuccessful) {
                 response.body() ?: throw Exception("响应体为空")
             } else {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
         }
     }
@@ -197,7 +199,7 @@ class PaddleOcrRepository @Inject constructor(
             if (response.isSuccessful) {
                 response.body() ?: throw Exception("响应体为空")
             } else {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
         }
     }
@@ -222,7 +224,7 @@ class PaddleOcrRepository @Inject constructor(
             if (response.isSuccessful) {
                 response.body() ?: throw Exception("响应体为空")
             } else {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
         }
     }

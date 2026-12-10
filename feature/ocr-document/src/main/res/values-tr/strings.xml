@@ -71,8 +71,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Dosyayı açacak uygulama bulunamadı</string>
     <string name="doc_convert_file_type">Dosya türü:   %s </string>
-    <string name="doc_convert_tab_cloud_word">PDF/Görsel → Word</string>
-    <string name="doc_convert_tab_local_pdf">Word → PDF (Çevrimdışı)</string>
     <string name="local_doc_to_pdf_title">Toplu Word → PDF</string>
     <string name="local_doc_to_pdf_subtitle">.doc, .docx, .odt, .rtf ve .md için cihazda çevrimdışı dönüştürme</string>
     <string name="local_doc_to_pdf_pick_files">Word dosyaları seç (çoklu)</string>
@@ -81,4 +79,7 @@
     <string name="local_doc_to_pdf_clear_results">Temizle</string>
     <string name="local_doc_to_pdf_open">PDF Aç</string>
     <string name="local_doc_to_pdf_batch_done">Tamamlandı: %1$d başarılı, %2$d başarısız</string>
+    <string name="doc_hub_tab_to_text">Metne</string>
+    <string name="doc_hub_tab_to_word">Word\'e</string>
+    <string name="doc_hub_tab_to_pdf">PDF\'ye</string>
 </resources>

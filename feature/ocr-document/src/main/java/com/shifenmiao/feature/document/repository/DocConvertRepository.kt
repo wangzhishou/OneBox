@@ -25,6 +25,8 @@ import com.shifenmiao.database.docconvert.entity.DocConvertTaskEntity
 import com.shifenmiao.model.ocr.DocConvertQueryResult
 import com.shifenmiao.model.ocr.OcrTaskStatus
 import com.shifenmiao.network.api.DocConvertApiService
+import com.wanbaohe.network.GatewayHttpException
+import com.wanbaohe.network.HttpErrorBodyParser
 import kotlinx.coroutines.flow.Flow
 import java.io.InputStream
 import javax.inject.Inject
@@ -77,7 +79,7 @@ class DocConvertRepository @Inject constructor(
             }
 
             if (!response.isSuccessful) {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
 
             val body = response.body() ?: throw Exception("响应体为空")
@@ -100,7 +102,7 @@ class DocConvertRepository @Inject constructor(
                 taskId = taskId
             )
             if (!response.isSuccessful) {
-                throw Exception("请求失败: ${response.code()} ${response.message()}")
+                throw GatewayHttpException(HttpErrorBodyParser.parse(response))
             }
 
             val body = response.body() ?: throw Exception("响应体为空")

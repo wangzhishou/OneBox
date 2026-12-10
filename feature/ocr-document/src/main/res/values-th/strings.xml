@@ -52,8 +52,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">ไม่พบแอปที่สามารถเปิดไฟล์นี้ได้</string>
     <string name="doc_convert_file_type">ประเภทไฟล์: %s</string>
-    <string name="doc_convert_tab_cloud_word">PDF/รูป เป็น Word</string>
-    <string name="doc_convert_tab_local_pdf">Word เป็น PDF (ออฟไลน์)</string>
     <string name="local_doc_to_pdf_title">แปลง Word เป็น PDF แบบกลุ่ม</string>
     <string name="local_doc_to_pdf_subtitle">แปลงออฟไลน์บนเครื่อง รองรับ .doc, .docx, .odt, .rtf และ .md</string>
     <string name="local_doc_to_pdf_pick_files">เลือกไฟล์ Word (เลือกหลายไฟล์ได้)</string>
@@ -62,4 +60,7 @@
     <string name="local_doc_to_pdf_clear_results">ล้าง</string>
     <string name="local_doc_to_pdf_open">เปิด PDF</string>
     <string name="local_doc_to_pdf_batch_done">เสร็จสิ้น: สำเร็จ %1$d, ล้มเหลว %2$d</string>
+    <string name="doc_hub_tab_to_text">เป็นข้อความ</string>
+    <string name="doc_hub_tab_to_word">เป็น Word</string>
+    <string name="doc_hub_tab_to_pdf">เป็น PDF</string>
 </resources>

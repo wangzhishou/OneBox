@@ -71,8 +71,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Không tìm thấy ứng dụng có thể mở tệp này</string>
     <string name="doc_convert_file_type">Loại tệp: %s</string>
-    <string name="doc_convert_tab_cloud_word">PDF/Ảnh sang Word</string>
-    <string name="doc_convert_tab_local_pdf">Word sang PDF (Ngoại tuyến)</string>
     <string name="local_doc_to_pdf_title">Chuyển hàng loạt Word sang PDF</string>
     <string name="local_doc_to_pdf_subtitle">Chuyển ngoại tuyến trên máy cho .doc, .docx, .odt, .rtf và .md</string>
     <string name="local_doc_to_pdf_pick_files">Chọn tệp Word (chọn nhiều)</string>
@@ -81,4 +79,7 @@
     <string name="local_doc_to_pdf_clear_results">Xóa</string>
     <string name="local_doc_to_pdf_open">Mở PDF</string>
     <string name="local_doc_to_pdf_batch_done">Hoàn tất: %1$d thành công, %2$d thất bại</string>
+    <string name="doc_hub_tab_to_text">Sang văn bản</string>
+    <string name="doc_hub_tab_to_word">Sang Word</string>
+    <string name="doc_hub_tab_to_pdf">Sang PDF</string>
 </resources>

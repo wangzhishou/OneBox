@@ -71,8 +71,6 @@
     <string name="doc_convert_excel">एक्सेल</string>
     <string name="doc_convert_no_viewer">फ़ाइल खोलने के लिए कोई ऐप नहीं मिला</string>
     <string name="doc_convert_file_type">फ़ाइल प्रकार:   %s </string>
-    <string name="doc_convert_tab_cloud_word">PDF/छवि से Word</string>
-    <string name="doc_convert_tab_local_pdf">Word से PDF (ऑफ़लाइन)</string>
     <string name="local_doc_to_pdf_title">बैच Word से PDF</string>
     <string name="local_doc_to_pdf_subtitle">.doc, .docx, .odt, .rtf और .md के लिए ऑफ़लाइन रूपांतरण</string>
     <string name="local_doc_to_pdf_pick_files">Word फ़ाइलें चुनें (एकाधिक)</string>
@@ -81,4 +79,7 @@
     <string name="local_doc_to_pdf_clear_results">साफ़ करें</string>
     <string name="local_doc_to_pdf_open">PDF खोलें</string>
     <string name="local_doc_to_pdf_batch_done">पूर्ण: %1$d सफल, %2$d विफल</string>
+    <string name="doc_hub_tab_to_text">टेक्स्ट में</string>
+    <string name="doc_hub_tab_to_word">Word में</string>
+    <string name="doc_hub_tab_to_pdf">PDF में</string>
 </resources>

@@ -6,18 +6,12 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  */
 
-package com.shifenmiao.feature.document.screen
+package com.wanbaohe.document.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,9 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.feature.document.component.LocalDocToPdfBatchState
 import com.shifenmiao.feature.document.ui.bytesToDisplay
 import com.shifenmiao.feature.ocr.document.R
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
@@ -58,11 +52,12 @@ import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.document.component.LocalDocToPdfBatchState
 import com.wanbaohe.interfaces.document.DocToPdfFailure
 import com.wanbaohe.interfaces.document.DocToPdfResult
 
 /**
- * 本机离线批量 Word（`.doc` / `.docx` / `.rtf` / `.odt`）转 PDF 面板。
+ * 本机离线批量 Word（`.doc` / `.docx` / `.rtf` / `.odt` / `.md`）转 PDF 面板。
  */
 @Composable
 internal fun LocalDocToPdfBatchPanel(
@@ -158,7 +153,7 @@ private fun LocalDocToPdfActionCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf,
+                    imageVector = Icons.Outlined.LinePdf,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(24.dp),
@@ -214,7 +209,7 @@ private fun LocalDocToPdfActionCard(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf,
+                        imageVector = Icons.Outlined.LinePdf,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -249,7 +244,7 @@ private fun LocalPdfResultCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
+                imageVector = Icons.Outlined.CheckCircle,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
             )
@@ -265,18 +260,18 @@ private fun LocalPdfResultCard(
                 Text(
                     text = bytesToDisplay(result.sizeBytes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = onOpen) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility,
+                    imageVector = Icons.Outlined.LineVisibility,
                     contentDescription = stringResource(R.string.local_doc_to_pdf_open),
                 )
             }
             IconButton(onClick = onShare) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
+                    imageVector = Icons.Outlined.LineShare,
                     contentDescription = stringResource(R.string.share),
                 )
             }
@@ -302,7 +297,7 @@ private fun LocalPdfFailureCard(failure: DocToPdfFailure) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWarning,
+                imageVector = Icons.Outlined.LineWarning,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
             )

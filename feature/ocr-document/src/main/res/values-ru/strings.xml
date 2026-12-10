@@ -71,8 +71,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Не найдено приложений для открытия файла</string>
     <string name="doc_convert_file_type">Тип файла:   %s </string>
-    <string name="doc_convert_tab_cloud_word">PDF/Фото в Word</string>
-    <string name="doc_convert_tab_local_pdf">Word в PDF (Офлайн)</string>
     <string name="local_doc_to_pdf_title">Пакетная конвертация Word в PDF</string>
     <string name="local_doc_to_pdf_subtitle">Офлайн на устройстве для .doc, .docx, .odt, .rtf и .md</string>
     <string name="local_doc_to_pdf_pick_files">Выбрать файлы Word (несколько)</string>
@@ -81,4 +79,7 @@
     <string name="local_doc_to_pdf_clear_results">Очистить</string>
     <string name="local_doc_to_pdf_open">Открыть PDF</string>
     <string name="local_doc_to_pdf_batch_done">Готово: успешно %1$d, ошибок %2$d</string>
+    <string name="doc_hub_tab_to_text">В текст</string>
+    <string name="doc_hub_tab_to_word">В Word</string>
+    <string name="doc_hub_tab_to_pdf">В PDF</string>
 </resources>

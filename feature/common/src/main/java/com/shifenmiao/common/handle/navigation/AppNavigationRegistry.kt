@@ -854,13 +854,24 @@ object AppNavigationRegistry {
                     )
                 }
             ),
-            staticScreen(
-                screen = Screen.OcrDocument(),
-                // 本地文本识别（RecognizeText）已下线，旧入口统一落到服务端 OCR 页
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = "ocr_document",
+                canonicalName = "OcrDocument",
+                title = resolveText(com.shifenmiao.core.R.string.ocr_document, "PDF & Image to Text"),
+                description = resolveText(com.shifenmiao.core.R.string.ocr_document_description, ""),
+                // 本地文本识别（RecognizeText）已下线，文档转换聚合页支持 tab=text|word|pdf
                 aliases = listOf(
                     "recognize_text", "recognizetext", "text_recognition", "ocr",
-                    "文本识别", "文字识别"
-                )
+                    "doc_convert", "document_convert",
+                    "文本识别", "文字识别", "文档转换"
+                ),
+                deeplink = "onebox://screen/ocr_document",
+                screenBuilder = { params ->
+                    Screen.OcrDocument(
+                        initialTab = Screen.OcrDocument.tabFromKey(params["tab"])
+                    )
+                },
             ),
             staticScreen(
                 screen = Screen.OnDeviceOcr(),

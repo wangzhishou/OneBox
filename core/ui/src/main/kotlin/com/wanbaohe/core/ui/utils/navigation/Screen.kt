@@ -1527,12 +1527,27 @@ sealed class Screen(
 
     @Serializable
     @SerialName("OcrDocument")
-    class OcrDocument : Screen(
+    data class OcrDocument(
+        /** 打开时落在哪个 tab，见 TAB_*（默认落在云端转文本） */
+        val initialTab: Int = TAB_TO_TEXT
+    ) : Screen(
         id = 1043,
         title = com.shifenmiao.core.R.string.ocr_document,
         subtitle = com.shifenmiao.core.R.string.ocr_document_description,
         description = ""
-    )
+    ) {
+        companion object {
+            const val TAB_TO_TEXT = 0
+            const val TAB_TO_WORD = 1
+            const val TAB_TO_PDF = 2
+
+            fun tabFromKey(key: String?): Int = when (key?.trim()?.lowercase(java.util.Locale.ROOT)) {
+                "word", "docx", "doc", "excel", "to_word" -> TAB_TO_WORD
+                "pdf", "local_pdf", "word_to_pdf", "to_pdf" -> TAB_TO_PDF
+                else -> TAB_TO_TEXT
+            }
+        }
+    }
 
     @Serializable
     @SerialName("OnDeviceOcr")

@@ -52,8 +52,6 @@
     <string name="doc_convert_excel">Excel</string>
     <string name="doc_convert_no_viewer">Nessuna app trovata per aprire questo file</string>
     <string name="doc_convert_file_type">Tipo di file: %s</string>
-    <string name="doc_convert_tab_cloud_word">PDF/Immagine in Word</string>
-    <string name="doc_convert_tab_local_pdf">Word in PDF (Offline)</string>
     <string name="local_doc_to_pdf_title">Word in PDF in blocco</string>
     <string name="local_doc_to_pdf_subtitle">Conversione offline sul dispositivo per .doc, .docx, .odt, .rtf e .md</string>
     <string name="local_doc_to_pdf_pick_files">Seleziona file Word (multipli)</string>
@@ -62,4 +60,7 @@
     <string name="local_doc_to_pdf_clear_results">Pulisci</string>
     <string name="local_doc_to_pdf_open">Apri PDF</string>
     <string name="local_doc_to_pdf_batch_done">Fatto: %1$d riusciti, %2$d falliti</string>
+    <string name="doc_hub_tab_to_text">In testo</string>
+    <string name="doc_hub_tab_to_word">In Word</string>
+    <string name="doc_hub_tab_to_pdf">In PDF</string>
 </resources>

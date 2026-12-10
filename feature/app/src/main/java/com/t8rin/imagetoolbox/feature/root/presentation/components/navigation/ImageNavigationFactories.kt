@@ -25,8 +25,7 @@ package com.t8rin.imagetoolbox.feature.root.presentation.components.navigation
 
 import javax.inject.Inject
 
-import com.shifenmiao.feature.document.component.DocConvertTaskListComponent
-import com.shifenmiao.feature.document.component.OcrTaskListComponent
+import com.wanbaohe.document.component.DocumentConvertComponent
 import com.wanbaohe.collagemaker.presentation.screenLogic.CollageMakerComponent
 import com.wanbaohe.colortools.presentation.screenLogic.ColorToolsComponent
 import com.wanbaohe.asciiart.presentation.screenLogic.AsciiArtComponent
@@ -122,6 +121,5 @@ class ImageNavigationFactories @Inject constructor(
     val libraryDetailsComponentFactory: LibraryDetailsComponent.Factory,
     val colorToolsComponentFactory: ColorToolsComponent.Factory,
     val imageViewerComponent: ImageViewerComponent.Factory,
-    val ocrTaskListComponent: OcrTaskListComponent.Factory,
-    val docConvertTaskListComponent: DocConvertTaskListComponent.Factory,
+    val documentConvertComponentFactory: DocumentConvertComponent.Factory,
 )
