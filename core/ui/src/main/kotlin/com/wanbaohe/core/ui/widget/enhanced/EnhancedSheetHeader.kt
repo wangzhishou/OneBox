@@ -53,6 +53,7 @@ import kotlin.math.max
  * 关闭按钮对「拖动条 + 标题」整个头部区域垂直居中。
  *
  * 标题按两侧插槽中较宽的一侧对称留白,长标题省略,不会再被右上角文案盖住。
+ * [titleTrailing] 跟在标题文字后面,和标题一起居中,不占右侧关闭按钮的位置。
  * 作为 sheetContent 第一个子项使用时保持固定不随内容滚动;此时宿主 Sheet 应传
  * `dragHandle = {}` 抑制默认拖动条([showDragHandle]=true 已内嵌紧凑条)。
  */
@@ -65,6 +66,7 @@ fun EnhancedSheetHeader(
     showDragHandle: Boolean = true,
     showCloseButton: Boolean = true,
     titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    titleTrailing: @Composable (() -> Unit)? = null,
     startContent: @Composable RowScope.() -> Unit = {},
     endContent: @Composable RowScope.() -> Unit = {},
 ) {
@@ -107,17 +109,24 @@ fun EnhancedSheetHeader(
                     .heightIn(min = 48.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = title,
-                    style = titleStyle,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = titleInset),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = title,
+                        style = titleStyle,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    titleTrailing?.invoke()
+                }
             }
         }.map { it.measure(constraints.copy(minHeight = 0)) }
 

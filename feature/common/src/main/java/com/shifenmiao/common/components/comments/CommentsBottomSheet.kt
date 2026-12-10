@@ -271,8 +271,7 @@ private fun CommentsSheetHeader(
     total: Int,
     onClose: () -> Unit,
 ) {
-    // 标题是主视觉;条数只在右上角留一个数字,完整说法交给无障碍朗读。
-    // 整句「共 N 条留言」在乌克兰语等语言里很长,会盖住居中标题。
+    // 条数贴在标题后面,灰色小底,不再单独挂在关闭按钮左边。
     val countLabel = if (total > 0) {
         pluralStringResource(
             com.shifenmiao.core.R.plurals.comments_count_format,
@@ -286,19 +285,30 @@ private fun CommentsSheetHeader(
         title = title,
         onClose = onClose,
         titleStyle = MaterialTheme.typography.titleLargeEmphasized,
-        endContent = {
-            if (countLabel != null) {
-                Text(
-                    text = if (total > 99) "99+" else total.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .clearAndSetSemantics { contentDescription = countLabel },
-                )
+        titleTrailing = countLabel?.let { label ->
+            {
+                CommentCountMark(count = total, label = label)
             }
         },
+    )
+}
+
+@Composable
+private fun CommentCountMark(
+    count: Int,
+    label: String,
+) {
+    Text(
+        text = if (count > 99) "99+" else count.toString(),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(start = 6.dp)
+            .clip(ThemeCorners(50))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 6.dp, vertical = 1.dp)
+            .clearAndSetSemantics { contentDescription = label },
     )
 }
 
