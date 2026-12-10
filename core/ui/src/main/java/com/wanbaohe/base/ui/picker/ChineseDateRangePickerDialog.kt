@@ -41,11 +41,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import java.time.LocalDate
 import java.time.YearMonth
@@ -75,6 +74,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowLeft
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 
 /**
@@ -181,23 +182,19 @@ fun ChineseDateRangePickerDialog(
         enableGlass = true,
         placeAboveAll = placeAboveAll,
         confirmButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSecondaryContainerButtonColors(),
+            OnePrimaryButton(
+                text = stringResource(R.string.date_picker_confirm),
                 enabled = isValidRange,
                 onClick = {
                     endDate?.let { onDateRangeSelected(startDate, it) }
                 }
-            ) {
-                Text(stringResource(R.string.date_picker_confirm))
-            }
+            )
         },
         dismissButton = {
-            FilledTonalButton(
-                colors = AppTheme.colors.getSurfaceContainerButtonColors(),
+            OneSecondaryButton(
+                text = stringResource(R.string.date_picker_cancel),
                 onClick = onDismiss
-            ) {
-                Text(stringResource(R.string.date_picker_cancel))
-            }
+            )
         },
         title = null,
         text = {
@@ -520,8 +517,10 @@ private fun RangeDayCell(
     isDisabled: Boolean,
     onClick: () -> Unit
 ) {
+    // 选中端点随主题形状滑杆变化：圆角态为圆形，直角态退化为矩形
+    val selectedDayShape = AutoCornersShape(percent = 50)
     val backgroundModifier = when {
-        isStart || isEnd -> Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+        isStart || isEnd -> Modifier.background(MaterialTheme.colorScheme.primaryContainer, selectedDayShape)
         isInRange -> Modifier.background(MaterialTheme.colorScheme.primaryContainer)
         else -> Modifier
     }
@@ -531,7 +530,7 @@ private fun RangeDayCell(
             .aspectRatio(1f)
             .padding(horizontal = if (isInRange) 0.dp else 2.dp, vertical = 2.dp)
             .then(backgroundModifier)
-            .clip(if (isStart || isEnd) CircleShape else ThemeCorners(4.dp))
+            .clip(if (isStart || isEnd) selectedDayShape else ThemeCorners(4.dp))
             .clickable(enabled = date != null && !isDisabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
