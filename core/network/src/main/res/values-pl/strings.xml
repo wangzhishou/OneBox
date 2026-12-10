@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <!-- Błędy połączenia sieciowego -->
+    <string name="error_network_connection_failed">Nie udało się połączyć z siecią, sprawdź ustawienia sieci</string>
+    <string name="error_request_timeout">Przekroczenie czasu oczekiwania, spróbuj ponownie później</string>
+    <string name="error_cannot_connect_server">Nie można połączyć się z serwerem, sprawdź sieć</string>
+    <string name="error_ssl_failed">Nie udało się nawiązać bezpiecznego połączenia, sprawdź ustawienia sieci</string>
+    <string name="error_network_exception">Błąd sieci, sprawdź połączenie internetowe</string>
+    <string name="error_request_cancelled">Żądanie anulowane</string>
+    <string name="error_data_parse_failed">Nie udało się przetworzyć danych, spróbuj ponownie później</string>
+
+    <!-- Błędy HTTP -->
+    <string name="error_bad_request">Nieprawidłowe parametry żądania</string>
+    <string name="error_unauthorized">Brak autoryzacji, zaloguj się ponownie</string>
+    <string name="error_forbidden">Brak dostępu</string>
+    <string name="error_not_found">Nie znaleziono żądanego zasobu</string>
+    <string name="error_server_internal">Wewnętrzny błąd serwera</string>
+    <string name="error_server_maintenance">Serwer w trakcie konserwacji, spróbuj ponownie później</string>
+    <string name="error_server_code">Błąd serwera (%d)</string>
+    <string name="error_client_error">Błąd żądania, sprawdź parametry</string>
+    <string name="error_server_error">Błąd serwera, spróbuj ponownie później</string>
+    <string name="error_request_failed">Żądanie nie powiodło się, spróbuj ponownie później</string>
+    <string name="error_request_failed_with_message">Żądanie nie powiodło się: %s</string>
+    <string name="error_unknown">Nieznany błąd</string>
+
+    <!-- Inne -->
+    <string name="no_error_body">Brak treści błędu</string>
+    <string name="bearer_masked">Bearer ********</string>
+</resources>
