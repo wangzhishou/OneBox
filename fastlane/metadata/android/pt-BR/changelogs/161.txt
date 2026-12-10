@@ -1,0 +1,3 @@
+• Adicionamos suporte a italiano, polonês, ucraniano e tailandês.
+• Novo medidor de ruído e jogo Snake, além de conversão offline de Word para PDF em lote.
+• Melhorias na visualização de arquivos, acessibilidade e estabilidade geral.

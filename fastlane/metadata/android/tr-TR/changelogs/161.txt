@@ -1,0 +1,3 @@
+• İtalyanca, Lehçe, Ukraynaca ve Tay dili desteği eklendi.
+• Gürültü ölçer ve Snake oyunu ile çevrimdışı toplu Word-PDF dönüştürme eklendi.
+• Dosya görüntüleme, erişilebilirlik ve genel kararlılık iyileştirildi.

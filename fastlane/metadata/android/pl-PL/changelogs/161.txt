@@ -1,0 +1,3 @@
+• Dodano obsługę włoskiego, polskiego, ukraińskiego i tajskiego.
+• Nowy miernik hałasu i gra Snake, a także wsadowa konwersja Word do PDF offline.
+• Ulepszono podgląd plików, dostępność i ogólną stabilność.

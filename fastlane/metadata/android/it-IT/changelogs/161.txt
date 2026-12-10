@@ -1,0 +1,3 @@
+• Aggiunto il supporto per italiano, polacco, ucraino e tailandese.
+• Nuovo fonometro e gioco Snake, oltre alla conversione offline in blocco da Word a PDF.
+• Migliorati visualizzazione dei file, accessibilità e stabilità generale.

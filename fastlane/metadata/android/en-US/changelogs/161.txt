@@ -1,0 +1,3 @@
+• Added Italian, Polish, Ukrainian and Thai.
+• Added a noise meter and Snake game, plus offline Word-to-PDF batch conversion.
+• Improved file viewing, accessibility and overall stability.

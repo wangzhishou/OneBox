@@ -1,0 +1,3 @@
+• Menambahkan dukungan bahasa Italia, Polandia, Ukraina, dan Thailand.
+• Menambahkan pengukur kebisingan dan game Snake, serta konversi batch Word ke PDF secara offline.
+• Meningkatkan tampilan file, aksesibilitas, dan stabilitas secara keseluruhan.

@@ -1,0 +1,3 @@
+• Se añadió compatibilidad con italiano, polaco, ucraniano y tailandés.
+• Nuevo medidor de ruido y juego Snake, además de conversión por lotes de Word a PDF sin conexión.
+• Mejoras en la visualización de archivos, la accesibilidad y la estabilidad general.

@@ -1,0 +1,3 @@
+• Thêm hỗ trợ tiếng Ý, Ba Lan, Ukraina và Thái.
+• Thêm máy đo tiếng ồn và trò chơi Snake, cùng tính năng chuyển đổi hàng loạt Word sang PDF ngoại tuyến.
+• Cải thiện trình xem tệp, khả năng tiếp cận và độ ổn định tổng thể.

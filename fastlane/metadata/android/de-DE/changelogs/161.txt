@@ -1,0 +1,3 @@
+• Unterstützung für Italienisch, Polnisch, Ukrainisch und Thai hinzugefügt.
+• Schallpegelmesser und Snake-Spiel sowie Offline-Stapelkonvertierung von Word in PDF hinzugefügt.
+• Dateianzeige, Barrierefreiheit und allgemeine Stabilität verbessert.

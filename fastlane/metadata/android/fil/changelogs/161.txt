@@ -1,0 +1,3 @@
+• Nagdagdag ng suporta sa Italian, Polish, Ukrainian, at Thai.
+• Nagdagdag ng noise meter at Snake game, pati offline na batch conversion ng Word sa PDF.
+• Pinahusay ang file viewing, accessibility, at pangkalahatang katatagan.

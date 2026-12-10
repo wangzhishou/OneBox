@@ -1,0 +1,3 @@
+• Prise en charge de l’italien, du polonais, de l’ukrainien et du thaï.
+• Ajout d’un sonomètre et d’un jeu Snake, avec conversion hors ligne de Word en PDF par lot.
+• Affichage des fichiers, accessibilité et stabilité générale améliorés.
