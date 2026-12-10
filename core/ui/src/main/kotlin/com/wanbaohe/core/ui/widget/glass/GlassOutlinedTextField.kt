@@ -31,8 +31,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -338,7 +341,7 @@ fun GlassOutlinedTextField(
     )
 }
 
-/** [TextFieldState] 版本，使用 Compose 新的状态驱动输入 API。 */
+/** [TextFieldState] 版本，使用 Compose 1.13 状态驱动输入 API（支持完整槽位与 OutputTransformation）。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassOutlinedTextField(
@@ -349,12 +352,18 @@ fun GlassOutlinedTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     label: @Composable (() -> Unit)? = null,
     placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    prefix: @Composable (() -> Unit)? = null,
+    suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+    scrollState: ScrollState = rememberScrollState(),
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = GlassTextFieldShape,
     colors: TextFieldColors = AppTheme.colors.getOutlinedTextFieldColors(),
@@ -397,8 +406,10 @@ fun GlassOutlinedTextField(
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
         inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
         interactionSource = interactionSource,
         lineLimits = lineLimits,
+        scrollState = scrollState,
         decorator = { innerTextField ->
             OutlinedTextFieldDefaults.DecorationBox(
                 value = state.text.toString(),
@@ -410,6 +421,10 @@ fun GlassOutlinedTextField(
                 isError = isError,
                 label = label,
                 placeholder = placeholder,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                prefix = prefix,
+                suffix = suffix,
                 supportingText = supportingText,
                 colors = resolvedColors,
                 contentPadding = resolvedContentPadding,
@@ -815,7 +830,7 @@ private fun Modifier.modernGlassTextFieldContainer(
     val visualFocused = isFocused && enabled && !readOnly
     val focusProgress by animateFloatAsState(
         targetValue = if (visualFocused) 1f else 0f,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "GlassTextFieldFocus",
     )
 

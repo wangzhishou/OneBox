@@ -29,15 +29,12 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,17 +47,18 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.unit.Dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.mixedContainer
 import com.wanbaohe.core.ui.theme.onMixedContainer
 import com.wanbaohe.core.ui.theme.outlineVariant
-import com.wanbaohe.core.ui.utils.helper.ProvidesValue
-import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassControlStyle
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun EnhancedButton(
@@ -71,8 +69,8 @@ fun EnhancedButton(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = contentColor(containerColor),
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant(onTopOf = containerColor),
-    shape: Shape = ButtonDefaults.outlinedShape,
-    pressedShape: Shape = ButtonDefaults.pressedShape,
+    shape: Shape = AutoCornersShape(50),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     glassStyle: GlassStyle = GlassStyle.Regular,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -81,97 +79,95 @@ fun EnhancedButton(
     val settingsState = LocalSettingsState.current
     val haptics = LocalHapticFeedback.current
     val focus = LocalFocusManager.current
+    val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        Box {
-            if (onLongClick != null) {
-                val viewConfiguration = LocalViewConfiguration.current
+    if (onLongClick != null && enabled) {
+        val viewConfiguration = LocalViewConfiguration.current
 
+        LaunchedEffect(interactionSource) {
+            var isLongClick = false
 
-                LaunchedEffect(interactionSource) {
-                    var isLongClick = false
-
-                    interactionSource.interactions.collectLatest { interaction ->
-                        when (interaction) {
-                            is PressInteraction.Press -> {
-                                isLongClick = false
-                                delay(viewConfiguration.longPressTimeoutMillis)
-                                isLongClick = true
-                                onLongClick()
-                                focus.clearFocus()
-                                haptics.longPress()
-                            }
-
-                            is PressInteraction.Release -> {
-                                if (!isLongClick) {
-                                    onClick()
-                                    focus.clearFocus()
-                                    haptics.press()
-                                }
-                            }
-
-                            is PressInteraction.Cancel -> {
-                                isLongClick = false
-                            }
-                        }
-                    }
-                }
-            }
-
-            val animatedShape = shapeByInteraction(
-                shape = shape,
-                pressedShape = pressedShape,
-                interactionSource = interactionSource
-            )
-
-            val disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            val animatedContainerColor = animateColorAsState(
-                if (enabled) containerColor
-                else MaterialTheme.colorScheme.surfaceContainer
-            ).value
-            val surfaceModifier = if (!enabled && !settingsState.isGlassAlphaEnabled) {
-                Modifier
-                    .clip(animatedShape)
-                    .background(disabledContainerColor, animatedShape)
-            } else {
-                Modifier.glassControlStyle(
-                    style = glassStyle,
-                    shape = animatedShape,
-                    color = animatedContainerColor,
-                    borderWidth = settingsState.borderWidth,
-                    enabled = enabled,
-                )
-            }
-
-            OutlinedButton(
-                onClick = {
-                    if (onLongClick == null) {
-                        onClick()
+            interactionSource.interactions.collectLatest { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> {
+                        isLongClick = false
+                        delay(viewConfiguration.longPressTimeoutMillis.milliseconds)
+                        isLongClick = true
+                        onLongClick()
                         focus.clearFocus()
                         haptics.longPress()
                     }
-                },
-                modifier = modifier.then(surfaceModifier),
-                shape = animatedShape,
-                colors = ButtonDefaults.buttonColors(
-                    contentColor = animateColorAsState(
-                        if (enabled) contentColor
-                        else MaterialTheme.colorScheme.onSurface.copy(0.38f)
-                    ).value,
-                    containerColor = Color.Transparent
-                ),
-                enabled = true,
-                border = null,
-                contentPadding = contentPadding,
-                interactionSource = interactionSource,
-                content = content
-            )
 
-            if (!enabled) {
-                Surface(color = Color.Transparent, modifier = Modifier.matchParentSize()) {}
+                    is PressInteraction.Release -> {
+                        if (!isLongClick) {
+                            onClick()
+                            focus.clearFocus()
+                            haptics.press()
+                        }
+                    }
+
+                    is PressInteraction.Cancel -> {
+                        isLongClick = false
+                    }
+                }
             }
         }
     }
+
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
+
+    val disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val animatedContainerColor = animateColorAsState(
+        targetValue = if (enabled) containerColor
+        else MaterialTheme.colorScheme.surfaceContainer,
+        animationSpec = colorSpec,
+    ).value
+    val animatedContentColor = animateColorAsState(
+        targetValue = if (enabled) contentColor
+        else MaterialTheme.colorScheme.onSurface.copy(0.38f),
+        animationSpec = colorSpec,
+    ).value
+    val surfaceModifier = if (!enabled && !settingsState.isGlassAlphaEnabled) {
+        Modifier
+            .clip(animatedShape)
+            .background(disabledContainerColor, animatedShape)
+    } else {
+        Modifier.glassControlStyle(
+            style = glassStyle,
+            shape = animatedShape,
+            color = animatedContainerColor,
+            borderWidth = settingsState.borderWidth,
+            enabled = enabled,
+        )
+    }
+
+    OutlinedButton(
+        onClick = {
+            if (onLongClick == null) {
+                onClick()
+                focus.clearFocus()
+                haptics.longPress()
+            }
+        },
+        modifier = modifier.then(surfaceModifier),
+        shape = animatedShape,
+        colors = ButtonDefaults.buttonColors(
+            contentColor = animatedContentColor,
+            containerColor = Color.Transparent,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = animatedContentColor,
+        ),
+        enabled = enabled,
+        border = null,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content
+    )
 }
 
 @Composable

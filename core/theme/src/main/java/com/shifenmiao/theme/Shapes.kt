@@ -26,15 +26,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Shape
 import com.shifenmiao.theme.shapes.TopArrowBubbleShape
 
+@Deprecated(
+    message = "请直接使用 MaterialTheme.shapes 或 OneBoxDesignSystem 的可缩放圆角定义",
+)
 class AppShapes {
     @Composable
     fun getSuggestionChipShape(): CornerBasedShape {
-        return MaterialTheme.shapes.large
+        return MaterialTheme.shapes.small
     }
 
     @Composable
     fun getSmallShape(): CornerBasedShape {
-        return MaterialTheme.shapes.medium
+        return MaterialTheme.shapes.small
     }
 
     @Composable
@@ -44,12 +47,12 @@ class AppShapes {
 
     @Composable
     fun getLargeShape(): CornerBasedShape {
-        return MaterialTheme.shapes.medium
+        return MaterialTheme.shapes.large
     }
 
     @Composable
     fun getTextFieldShape(): Shape {
-        return MaterialTheme.shapes.medium
+        return MaterialTheme.shapes.large
     }
 
     @Composable

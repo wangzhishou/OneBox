@@ -202,23 +202,28 @@ fun GlassSwitch(
 
     Box(
         modifier
+            .minimumInteractiveComponentSize()
             .then(toggleModifier)
-            .then(if (glassEnabled) Modifier else Modifier.minimumInteractiveComponentSize())
-            .wrapContentSize(Alignment.Center)
-            .size(SwitchTrackWidth, SwitchTrackHeight)
-            .then(trackModifier),
+            .wrapContentSize(Alignment.Center),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .offset(x = thumbOffset)
-                .size(thumbSize)
-                .clip(thumbShape)
-                .background(thumbColor),
-            contentAlignment = Alignment.Center,
+                .size(SwitchTrackWidth, SwitchTrackHeight)
+                .then(trackModifier),
         ) {
-            CompositionLocalProvider(LocalContentColor provides iconColor) {
-                resolvedThumb()
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = thumbOffset)
+                    .size(thumbSize)
+                    .clip(thumbShape)
+                    .background(thumbColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(LocalContentColor provides iconColor) {
+                    resolvedThumb()
+                }
             }
         }
     }

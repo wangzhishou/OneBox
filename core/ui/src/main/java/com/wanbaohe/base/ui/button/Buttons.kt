@@ -104,6 +104,9 @@ fun ConfirmButton(
     )
 }
 
+@Deprecated(
+    message = "请统一使用 OneBoxDesignSystem 的 OneSecondaryButton 或 OneBoxPillButton",
+)
 @Composable
 fun SecondaryButton(
     text: String = "",
@@ -125,6 +128,9 @@ fun SecondaryButton(
     )
 }
 
+@Deprecated(
+    message = "请统一使用 OneBoxDesignSystem 的 OnePrimaryButton 或 OneBoxPillButton",
+)
 @Composable
 fun PrimaryButton(
     modifier: Modifier = Modifier,
@@ -209,6 +215,9 @@ fun SmallClickableWithIconAndText(
  * 小尺寸固定高度按钮（24dp）
  * 文字大小会根据按钮高度自动调整，不受系统字体缩放影响
  */
+@Deprecated(
+    message = "固定 24dp 高度且禁用字体缩放不符合无障碍规范，请改用 OneBoxPillButton 或 GlassButton",
+)
 @Composable
 fun SmallFixedHeightButton(
     text: String,
@@ -250,6 +259,9 @@ fun SmallFixedHeightButton(
  * @param iconHeightRatio 图标高度占按钮高度的比例
  * @param horizontalPadding 水平内边距
  */
+@Deprecated(
+    message = "请改用 OneBoxPillButton 或 GlassButton 以保持 Glass 与字体缩放一致",
+)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FixedHeightButton(

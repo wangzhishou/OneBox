@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.settings.presentation.model.UiFontFamily
 
@@ -85,11 +86,17 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
 }
 
 private fun TextStyle.withDenseScriptLineHeight(): TextStyle = copy(
-    lineHeight = (lineHeight.value + fontSize.value * DenseScriptLineHeightRatio).sp
+    lineHeight = (lineHeight.value + fontSize.value * DenseScriptLineHeightRatio).sp,
+    lineHeightStyle = DenseScriptLineHeightStyle,
 )
 
 private val DenseScriptLanguages = setOf("zh", "ja", "ko")
 private const val DenseScriptLineHeightRatio = 0.1f
+private val DenseScriptLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Proportional,
+    trim = LineHeightStyle.Trim.None,
+    mode = LineHeightStyle.Mode.PerLine,
+)
 
 @Composable
 fun ProvideTypography(

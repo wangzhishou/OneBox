@@ -19,9 +19,11 @@
 
 package com.wanbaohe.core.ui.widget.glass
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
@@ -29,14 +31,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+
+private fun Color.glassIndicatorColor(): Color = copy(alpha = alpha.coerceAtLeast(0.86f))
+
+private fun Color.glassTrackColor(style: GlassStyle): Color =
+    copy(alpha = maxOf(alpha, style.backgroundAlpha.coerceIn(0.24f, 0.52f)))
 
 /**
  * 毛玻璃风格 CircularProgressIndicator —— 参数与 M3 [CircularProgressIndicator] 对齐。
  *
- * - **Glassmorphism 开启** → 进度色由 [color] 控制，背景轨道由 [trackColor] 控制；
- *   二者均加玻璃色调(高 6% 透明度)以与玻璃面板协调
+ * - **Glassmorphism 开启** → 进度色由 [color] 控制，背景轨道由 [trackColor] 与 [style] 浓度控制
  * - **Glassmorphism 关闭** → 退化为标准 M3 [CircularProgressIndicator]
  */
 @Composable
@@ -63,13 +68,11 @@ fun GlassCircularProgressIndicator(
         return
     }
 
-    val glassColor = color.copy(alpha = color.alpha.coerceAtLeast(0.86f))
-    val glassTrack = trackColor.copy(alpha = trackColor.alpha.coerceAtLeast(0.32f))
     CircularProgressIndicator(
         progress = progress,
         modifier = modifier,
-        color = glassColor,
-        trackColor = glassTrack,
+        color = color.glassIndicatorColor(),
+        trackColor = trackColor.glassTrackColor(style),
         strokeWidth = strokeWidth,
         gapSize = gapSize,
     )
@@ -100,12 +103,10 @@ fun GlassCircularProgressIndicator(
         return
     }
 
-    val glassColor = color.copy(alpha = color.alpha.coerceAtLeast(0.86f))
-    val glassTrack = trackColor.copy(alpha = trackColor.alpha.coerceAtLeast(0.32f))
     CircularProgressIndicator(
         modifier = modifier,
-        color = glassColor,
-        trackColor = glassTrack,
+        color = color.glassIndicatorColor(),
+        trackColor = trackColor.glassTrackColor(style),
         strokeWidth = strokeWidth,
         gapSize = gapSize,
     )
@@ -113,9 +114,6 @@ fun GlassCircularProgressIndicator(
 
 /**
  * 毛玻璃风格 LinearProgressIndicator —— 参数与 M3 [LinearProgressIndicator] 对齐。
- *
- * - **Glassmorphism 开启** → 进度/轨道色按 [color]/[trackColor] 调整透明度与玻璃面板协调
- * - **Glassmorphism 关闭** → 退化为标准 M3 [LinearProgressIndicator]
  */
 @Composable
 fun GlassLinearProgressIndicator(
@@ -126,6 +124,7 @@ fun GlassLinearProgressIndicator(
     strokeCap: androidx.compose.ui.graphics.StrokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
     gapSize: Dp = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
     drawStopIndicator: DrawScope.() -> Unit = {},
+    style: GlassStyle = GlassStyle.Regular,
 ) {
     val settingsState = LocalSettingsState.current
 
@@ -142,13 +141,11 @@ fun GlassLinearProgressIndicator(
         return
     }
 
-    val glassColor = color.copy(alpha = color.alpha.coerceAtLeast(0.86f))
-    val glassTrack = trackColor.copy(alpha = trackColor.alpha.coerceAtLeast(0.32f))
     LinearProgressIndicator(
         progress = progress,
         modifier = modifier,
-        color = glassColor,
-        trackColor = glassTrack,
+        color = color.glassIndicatorColor(),
+        trackColor = trackColor.glassTrackColor(style),
         strokeCap = strokeCap,
         gapSize = gapSize,
         drawStopIndicator = drawStopIndicator,
@@ -165,6 +162,7 @@ fun GlassLinearProgressIndicator(
     trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
     strokeCap: androidx.compose.ui.graphics.StrokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
     gapSize: Dp = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
+    style: GlassStyle = GlassStyle.Regular,
 ) {
     val settingsState = LocalSettingsState.current
 
@@ -179,13 +177,92 @@ fun GlassLinearProgressIndicator(
         return
     }
 
-    val glassColor = color.copy(alpha = color.alpha.coerceAtLeast(0.86f))
-    val glassTrack = trackColor.copy(alpha = trackColor.alpha.coerceAtLeast(0.32f))
     LinearProgressIndicator(
         modifier = modifier,
-        color = glassColor,
-        trackColor = glassTrack,
+        color = color.glassIndicatorColor(),
+        trackColor = trackColor.glassTrackColor(style),
         strokeCap = strokeCap,
         gapSize = gapSize,
+    )
+}
+
+/** M3 1.5 Expressive 波浪环形进度条（Glass 配色适配）。 */
+@Composable
+fun GlassWavyCircularProgressIndicator(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    trackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    style: GlassStyle = GlassStyle.Regular,
+) {
+    val isGlass = LocalSettingsState.current.isGlassAlphaEnabled
+    CircularWavyProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        color = if (isGlass) color.glassIndicatorColor() else color,
+        trackColor = if (isGlass) trackColor.glassTrackColor(style) else trackColor,
+    )
+}
+
+/** M3 1.5 Expressive 波浪环形不确定进度条（Glass 配色适配）。 */
+@Composable
+fun GlassWavyCircularProgressIndicator(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    trackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
+    style: GlassStyle = GlassStyle.Regular,
+) {
+    val isGlass = LocalSettingsState.current.isGlassAlphaEnabled
+    CircularWavyProgressIndicator(
+        modifier = modifier,
+        color = if (isGlass) color.glassIndicatorColor() else color,
+        trackColor = if (isGlass) trackColor.glassTrackColor(style) else trackColor,
+    )
+}
+
+/** M3 1.5 Expressive 波浪线性进度条（Glass 配色适配）。 */
+@Composable
+fun GlassWavyLinearProgressIndicator(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
+    style: GlassStyle = GlassStyle.Regular,
+) {
+    val isGlass = LocalSettingsState.current.isGlassAlphaEnabled
+    LinearWavyProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        color = if (isGlass) color.glassIndicatorColor() else color,
+        trackColor = if (isGlass) trackColor.glassTrackColor(style) else trackColor,
+    )
+}
+
+/** M3 1.5 Expressive 波浪线性不确定进度条（Glass 配色适配）。 */
+@Composable
+fun GlassWavyLinearProgressIndicator(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
+    style: GlassStyle = GlassStyle.Regular,
+) {
+    val isGlass = LocalSettingsState.current.isGlassAlphaEnabled
+    LinearWavyProgressIndicator(
+        modifier = modifier,
+        color = if (isGlass) color.glassIndicatorColor() else color,
+        trackColor = if (isGlass) trackColor.glassTrackColor(style) else trackColor,
+    )
+}
+
+/** M3 1.5 Expressive 形变加载指示器（Glass 配色适配）。 */
+@Composable
+fun GlassLoadingIndicator(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+) {
+    val isGlass = LocalSettingsState.current.isGlassAlphaEnabled
+    LoadingIndicator(
+        modifier = modifier,
+        color = if (isGlass) color.glassIndicatorColor() else color,
     )
 }

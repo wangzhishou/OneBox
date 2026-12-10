@@ -27,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -39,7 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
-import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
@@ -52,11 +51,12 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  * @param onClick        点击回调
  * @param modifier       可选修饰符
  * @param enabled        是否可用
- * @param shape          按钮形状，默认 24 dp 圆角（胶囊感）
- * @param color           玻璃色调
+ * @param shape          按钮形状，默认随主题圆角缩放
+ * @param pressedShape   按压态形变目标形状，同样随主题圆角缩放到 0dp 矩形
+ * @param color          玻璃色调
  * @param contentColor   内容（文字/图标）颜色
- * @param containerAlpha Glassmorphism 模式下容器透明度，默认 0.35f
- * @param borderWidth    描边宽度，默认 0.75 dp
+ * @param containerAlpha Glassmorphism 模式下容器透明度，默认 0.34f
+ * @param borderWidth    描边宽度，默认 0 dp
  * @param colors         完全自定义 [ButtonColors]；传入后 [color]/[contentColor]/[containerAlpha] 将被忽略
  * @param border         完全自定义 [BorderStroke]
  * @param elevation      按钮阴影
@@ -79,9 +79,16 @@ fun GlassButton(
     elevation: ButtonElevation? = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     content: @Composable RowScope.() -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
 
     // ── 毛玻璃关闭 → 标准 M3 Button ──
     if (!settingsState.isGlassAlphaEnabled) {
@@ -89,7 +96,7 @@ fun GlassButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = colors ?: ButtonDefaults.buttonColors(
                 // 关闭玻璃只是不画模糊/高光/描边,底色浓淡与玻璃态一致
                 containerColor = flatGlassContainerColor(color = color),
@@ -111,32 +118,30 @@ fun GlassButton(
         contentColor.copy(alpha = 0.38f),
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        Button(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = GlassStyle.Regular,
-                backgroundAlpha = containerAlpha,
-                shape = shape,
-                borderWidth = borderWidth,
-                color = resolvedContainerColor,
-                enabled = enabled,
-            ),
+    Button(
+        onClick = onClick,
+        modifier = modifier.glassControlStyle(
+            style = GlassStyle.Regular,
+            backgroundAlpha = containerAlpha,
+            shape = animatedShape,
+            borderWidth = borderWidth,
+            color = resolvedContainerColor,
             enabled = enabled,
-            shape = shape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = disabledContentColor,
-            ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-            border = null,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content,
-        )
-    }
+        ),
+        enabled = enabled,
+        shape = animatedShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = resolvedContentColor,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = disabledContentColor,
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+        border = null,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
 }
 
 @Stable

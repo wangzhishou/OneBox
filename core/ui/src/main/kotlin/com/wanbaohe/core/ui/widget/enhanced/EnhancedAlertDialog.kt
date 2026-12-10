@@ -28,7 +28,6 @@ package com.wanbaohe.core.ui.widget.enhanced
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -244,7 +243,12 @@ private fun EnhancedDialogHost(
     transition.targetState = visible
     if (visible || transition.currentState || !transition.isIdle) {
         var scale by remember(visible) { mutableFloatStateOf(1f) }
-        val animatedScale by animateFloatAsState(scale)
+        val animatedScale by animateFloatAsState(
+            targetValue = scale,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        )
+        val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
         HoldOverlayBlur(backdrop)
         FullscreenPopup(placeAboveAll = placeAboveAll) {
             Box(
@@ -253,8 +257,8 @@ private fun EnhancedDialogHost(
             ) {
                 AnimatedVisibility(
                     visible = visible,
-                    enter = fadeIn(tween(180)),
-                    exit = fadeOut(tween(140)),
+                    enter = fadeIn(effectsSpec),
+                    exit = fadeOut(effectsSpec),
                 ) {
                     val alpha = (if (backdrop != null) OverlayScrimAlpha else 0.5f) * animatedScale
                     val baseScrim = MaterialTheme.colorScheme.scrim
@@ -272,8 +276,8 @@ private fun EnhancedDialogHost(
                 }
                 AnimatedVisibility(
                     visibleState = transition,
-                    enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = .96f),
-                    exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = .98f),
+                    enter = fadeIn(effectsSpec) + scaleIn(spatialSpec, initialScale = .96f),
+                    exit = fadeOut(effectsSpec) + scaleOut(effectsSpec, targetScale = .98f),
                     modifier = Modifier.scale(animatedScale)
                 ) {
                     Box(

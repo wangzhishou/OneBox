@@ -36,7 +36,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
@@ -51,9 +57,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -70,6 +78,7 @@ import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 
 @Immutable
 object OneBoxDesignSystem {
@@ -91,9 +100,10 @@ object OneBoxDesignSystem {
     val listItemHorizontalPadding: Dp = 12.dp
     val listItemVerticalPadding: Dp = 16.dp
 
-    /** 全项目组件圆角。卡片、列表、按钮、输入框、chip、色块和滑块拇指都用这一档。 */
+    /** 卡片、列表、输入框等标准圆角；实际渲染经 AutoCornersShape 随主题滑杆缩放到 0dp 矩形。 */
     val mediumRadius: Dp = 16.dp
-    val smallRadius: Dp = mediumRadius
+    /** 次一级圆角，用于按压形变目标态与紧凑容器，同样随主题滑杆缩放到 0dp 矩形。 */
+    val smallRadius: Dp = 12.dp
     /**
      * 比统一圆角再大一档。弹窗走 Material extraLarge，底部浮层走 ShapeDefaults.extremeLarge，
      * 不跟 [mediumRadius]。
@@ -299,11 +309,11 @@ fun OneBoxListItem(
         Row(
             modifier = modifier
                 .fillMaxWidth()
+                .clip(shape)
                 .then(
                     if (onClick != null) {
                         Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
+                            role = Role.Button,
                             onClick = onClick,
                         )
                     } else {
@@ -336,6 +346,54 @@ fun OneBoxGroupDivider(
     )
 }
 
+/** [TextFieldState] 版本的标准输入框，遵循 Compose 1.13 状态驱动输入规范。 */
+@Composable
+fun OneBoxOutlinedTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    prefix: @Composable (() -> Unit)? = null,
+    suffix: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+    textStyle: TextStyle = androidx.compose.material3.LocalTextStyle.current,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+) {
+    GlassOutlinedTextField(
+        state = state,
+        modifier = modifier,
+        enabled = enabled,
+        readOnly = readOnly,
+        label = label,
+        placeholder = placeholder,
+        supportingText = supportingText,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        prefix = prefix,
+        suffix = suffix,
+        isError = isError,
+        lineLimits = lineLimits,
+        textStyle = textStyle,
+        shape = OneBoxDesignSystem.listRowShape,
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
+    )
+}
+
+@Deprecated(
+    message = "请优先迁移到基于 TextFieldState 的 OneBoxOutlinedTextField 重载",
+)
 @Composable
 fun OneBoxOutlinedTextField(
     value: String,
@@ -411,18 +469,34 @@ fun OneBoxPillButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     glassStyle: GlassStyle = LocalPillButtonGlassStyle.current,
 ) {
-    val shape = OneBoxDesignSystem.pillShape
+    val interactionSource = remember { MutableInteractionSource() }
+    val baseShape = OneBoxDesignSystem.pillShape
+    val pressedShape = AutoCornersShape(OneBoxDesignSystem.smallRadius)
+    val animatedShape = shapeByInteraction(
+        shape = baseShape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
     Row(
         modifier = modifier
+            .defaultMinSize(minHeight = 40.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .glassBackground(
                 style = glassStyle,
                 color = containerColor,
-                shape = shape,
+                shape = animatedShape,
                 borderWidth = 0.95.dp,
                 blurRadius = 28.dp,
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clip(animatedShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

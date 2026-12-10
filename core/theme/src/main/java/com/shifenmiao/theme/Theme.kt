@@ -55,11 +55,20 @@ object AppTheme {
         get() = LocalAppShapes.current
 
 
+    @Deprecated(
+        message = "非响应式全局可变字段，请改用 MaterialTheme.colorScheme",
+    )
     var colorScheme: ColorScheme = lightColorScheme()
 
+    @Deprecated(
+        message = "非响应式全局可变字段，请改用 LocalSettingsState.current.isNightMode",
+    )
     var isDarkTheme: Boolean = false
 
-    var fontScale:Float = 1f
+    @Deprecated(
+        message = "非响应式全局可变字段，请改用 LocalDensity.current.fontScale",
+    )
+    var fontScale: Float = 1f
 }
 
 

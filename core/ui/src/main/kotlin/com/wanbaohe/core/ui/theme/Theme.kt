@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import com.t8rin.dynamic.theme.DynamicTheme
 import com.t8rin.dynamic.theme.rememberDynamicThemeState
@@ -76,10 +77,12 @@ fun ImageToolboxTheme(
                 val colorScheme = modifiedColorScheme()
                 if (settingsState.isExpressiveTheme) {
                     // Material 3 Expressive: 2025 色彩规范 + 表达性(弹簧)动效 + 表达性形状
+                    // 显式透传外层 DynamicTheme 的 typography，避免自定义字体与 CJK 行高被默认 Expressive 排版覆盖
                     MaterialExpressiveTheme(
                         colorScheme = colorScheme,
                         motionScheme = MotionScheme.expressive(),
                         shapes = modifiedShapes(),
+                        typography = MaterialTheme.typography,
                         content = content
                     )
                 } else {
@@ -87,6 +90,7 @@ fun ImageToolboxTheme(
                         motionScheme = CustomMotionScheme,
                         colorScheme = colorScheme,
                         shapes = modifiedShapes(),
+                        typography = MaterialTheme.typography,
                         content = content
                     )
                 }
@@ -112,14 +116,15 @@ internal fun modifiedShapes(): Shapes {
     val shapes = MaterialTheme.shapes
     val shapesType = LocalSettingsState.current.shapesType
 
-    val componentRadius = OneBoxDesignSystem.mediumRadius
+    // 保留 M3 1.5 / Expressive 的圆角阶梯（4/8/12/16/20/24/28/32dp），
+    // 全部经 AutoCornersShape 包装，保证主题圆角滑杆可平滑缩放到 0dp 矩形。
     return remember(shapes, shapesType) {
         derivedStateOf {
             shapes.copy(
-                extraSmall = AutoCornersShape(componentRadius, shapesType),
-                small = AutoCornersShape(componentRadius, shapesType),
-                medium = AutoCornersShape(componentRadius, shapesType),
-                large = AutoCornersShape(componentRadius, shapesType),
+                extraSmall = AutoCornersShape(4.dp, shapesType),
+                small = AutoCornersShape(8.dp, shapesType),
+                medium = AutoCornersShape(OneBoxDesignSystem.smallRadius, shapesType),
+                large = AutoCornersShape(OneBoxDesignSystem.mediumRadius, shapesType),
                 extraLarge = AutoCornersShape(
                     topStart = shapes.extraLarge.topStart,
                     topEnd = shapes.extraLarge.topEnd,
@@ -127,7 +132,7 @@ internal fun modifiedShapes(): Shapes {
                     bottomStart = shapes.extraLarge.bottomStart,
                     shapesType = shapesType
                 ),
-                largeIncreased = AutoCornersShape(componentRadius, shapesType),
+                largeIncreased = AutoCornersShape(OneBoxDesignSystem.largeRadius, shapesType),
                 extraLargeIncreased = AutoCornersShape(
                     topStart = shapes.extraLargeIncreased.topStart,
                     topEnd = shapes.extraLargeIncreased.topEnd,

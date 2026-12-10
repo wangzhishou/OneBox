@@ -187,15 +187,15 @@ object ShapeDefaults {
 
     val pressed @Composable get() = AutoCornersShape(6.dp)
 
-    val mini @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
+    val mini @Composable get() = AutoCornersShape(8.dp)
 
-    val smallMini @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
+    val smallMini @Composable get() = AutoCornersShape(10.dp)
 
-    val small @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
+    val small @Composable get() = AutoCornersShape(OneBoxDesignSystem.smallRadius)
 
     val default @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
 
-    val large @Composable get() = AutoCornersShape(OneBoxDesignSystem.mediumRadius)
+    val large @Composable get() = AutoCornersShape(OneBoxDesignSystem.largeRadius)
 
     val extraLarge @Composable get() = AutoCornersShape(24.dp)
 
@@ -383,7 +383,7 @@ fun shapeByInteraction(
     shape: Shape,
     pressedShape: Shape,
     interactionSource: InteractionSource?,
-    animationSpec: FiniteAnimationSpec<Float> = lessSpringySpec(),
+    animationSpec: FiniteAnimationSpec<Float> = androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec(),
     enabled: Boolean = true
 ): Shape {
     if (!enabled || interactionSource == null) return shape

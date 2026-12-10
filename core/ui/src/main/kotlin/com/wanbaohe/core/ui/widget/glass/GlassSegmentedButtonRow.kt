@@ -37,17 +37,13 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -57,19 +53,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
@@ -305,6 +305,33 @@ private fun <T> GlassSegmentedButtonRowImpl(
 
     val rowWidthModifier = if (hugContent) Modifier.wrapContentWidth() else Modifier.fillMaxWidth()
 
+    val selectedIndex = selectedIndices.minOrNull()
+        ?.coerceIn(0, options.lastIndex) ?: 0
+    val currentSelectedOption = options[selectedIndex]
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val effectsColorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+
+    val animatedSelectedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = spatialSpec,
+        label = "glassSegmentedButtonRowIndicatorIndex",
+    )
+    val indicatorColor by animateColorAsState(
+        targetValue = if (isMultiSelect) selectedColor
+        else selectedColorForOption?.invoke(currentSelectedOption) ?: selectedColor,
+        animationSpec = effectsColorSpec,
+        label = "glassSegmentedButtonRowIndicatorColor",
+    )
+    val indicatorScale = remember { Animatable(1f) }
+
+    LaunchedEffect(selectedIndices) {
+        indicatorScale.snapTo(0.965f)
+        indicatorScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spatialSpec,
+        )
+    }
+
     Box(
         modifier = modifier
             .glassSelectionBackground(
@@ -316,77 +343,16 @@ private fun <T> GlassSegmentedButtonRowImpl(
             )
             .then(rowWidthModifier),
     ) {
-        BoxWithConstraints(
+        // 单次自定义 Layout 测量所有按钮与滑动指示器，消除 IntrinsicSize.Min 二次测量与 onGloballyPositioned 状态回写。
+        Layout(
             modifier = Modifier
                 .padding(contentPadding)
-                .then(rowWidthModifier)
-        ) {
-            val selectedIndex = selectedIndices.minOrNull()
-                ?.coerceIn(0, options.lastIndex) ?: 0
-            val currentSelectedOption = options[selectedIndex]
-            val buttonCount = options.size
-            val density = LocalDensity.current
-
-            // hugContent 模式下按钮宽度不等,需按各按钮实测宽度定位指示器
-            val buttonWidthsPx = remember(options) { mutableStateMapOf<Int, Int>() }
-            val indicatorWidth: Dp
-            val indicatorTargetOffset: Dp
-            if (hugContent) {
-                val spacingPx = with(density) { spacing.roundToPx() }
-                var offsetPx = 0
-                for (index in 0 until selectedIndex) {
-                    offsetPx += (buttonWidthsPx[index] ?: 0) + spacingPx
-                }
-                indicatorWidth = with(density) { (buttonWidthsPx[selectedIndex] ?: 0).toDp() }
-                indicatorTargetOffset = with(density) { offsetPx.toDp() }
-            } else {
-                indicatorWidth = (maxWidth - spacing * (buttonCount - 1)) / buttonCount
-                indicatorTargetOffset = (indicatorWidth + spacing) * selectedIndex
-            }
-            val indicatorOffset by animateDpAsState(
-                targetValue = indicatorTargetOffset,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-                label = "glassSegmentedButtonRowIndicatorOffset",
-            )
-            val indicatorColor by animateColorAsState(
-                targetValue = if (isMultiSelect) selectedColor
-                else selectedColorForOption?.invoke(currentSelectedOption) ?: selectedColor,
-                animationSpec = tween(durationMillis = 260),
-                label = "glassSegmentedButtonRowIndicatorColor",
-            )
-            val indicatorScale = remember { Animatable(1f) }
-
-            LaunchedEffect(selectedIndices) {
-                indicatorScale.snapTo(0.965f)
-                indicatorScale.animateTo(
-                    targetValue = 1f,
-                    animationSpec = spring(
-                        dampingRatio = 0.62f,
-                        stiffness = Spring.StiffnessMedium,
-                    ),
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .then(rowWidthModifier)
-                    .height(IntrinsicSize.Min)
-            ) {
-                // 单选：一个会滑动的指示器；多选时由每个按钮各自的滑块代替
-                if (!isMultiSelect && indicatorWidth > 0.dp) {
+                .then(rowWidthModifier),
+            content = {
+                if (!isMultiSelect) {
                     Box(
                         modifier = Modifier
-                            .offset {
-                                IntOffset(
-                                    x = with(density) { indicatorOffset.roundToPx() },
-                                    y = 0,
-                                )
-                            }
-                            .width(indicatorWidth)
-                            .fillMaxHeight()
+                            .layoutId(SEGMENT_INDICATOR_ID)
                             .graphicsLayer {
                                 scaleX = indicatorScale.value
                                 scaleY = 0.985f + (indicatorScale.value - 0.965f) / 0.035f * 0.015f
@@ -401,51 +367,107 @@ private fun <T> GlassSegmentedButtonRowImpl(
                     )
                 }
 
-                Row(
-                    modifier = if (hugContent) Modifier else Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing),
-                ) {
-                    options.forEachIndexed { index, option ->
-                        val isSelected = if (isMultiSelect) {
-                            index in selectedIndices
-                        } else {
-                            option == options[selectedIndex]
-                        }
-                        GlassSegmentedButton(
-                            selected = isSelected,
-                            onClick = { onOptionSelected(index, !isSelected) },
-                            modifier = Modifier
-                                .then(if (hugContent) Modifier else Modifier.weight(1f))
-                                .onGloballyPositioned { coordinates ->
-                                    if (hugContent) {
-                                        buttonWidthsPx[index] = coordinates.size.width
-                                    }
-                                }
-                                .then(
-                                    if (buttonHeight != null) Modifier.height(buttonHeight)
-                                    else Modifier
-                                ),
-                            shape = buttonShape,
-                            contentHorizontalPadding = if (hugContent) 12.dp else 0.dp,
-                            selectedContentColor = selectedContentColor,
-                            unselectedContentColor = unselectedContentColor,
-                            unselectedColor = unselectedColor,
-                            selectedIcon = selectedIcon,
-                            selectionLayer = if (isMultiSelect) {
-                                {
-                                    MultiSelectIndicator(
-                                        visible = isSelected,
-                                        shape = buttonShape,
-                                        style = selectedStyle,
-                                        color = selectedColorForOption?.invoke(option)
-                                            ?: selectedColor,
-                                        borderWidth = buttonBorderWidth,
-                                    )
-                                }
-                            } else null,
-                            label = { label(option) },
-                        )
+                options.forEachIndexed { index, option ->
+                    val isSelected = if (isMultiSelect) {
+                        index in selectedIndices
+                    } else {
+                        index == selectedIndex
                     }
+                    GlassSegmentedButton(
+                        selected = isSelected,
+                        isMultiSelect = isMultiSelect,
+                        onClick = { onOptionSelected(index, !isSelected) },
+                        modifier = if (buttonHeight != null) Modifier.height(buttonHeight) else Modifier,
+                        shape = buttonShape,
+                        contentHorizontalPadding = if (hugContent) 12.dp else 0.dp,
+                        selectedContentColor = selectedContentColor,
+                        unselectedContentColor = unselectedContentColor,
+                        unselectedColor = unselectedColor,
+                        selectedIcon = selectedIcon,
+                        selectionLayer = if (isMultiSelect) {
+                            {
+                                MultiSelectIndicator(
+                                    visible = isSelected,
+                                    shape = buttonShape,
+                                    style = selectedStyle,
+                                    color = selectedColorForOption?.invoke(option)
+                                        ?: selectedColor,
+                                    borderWidth = buttonBorderWidth,
+                                )
+                            }
+                        } else null,
+                        label = { label(option) },
+                    )
+                }
+            },
+        ) { measurables, constraints ->
+            val spacingPx = spacing.roundToPx()
+            val indicatorMeasurable = measurables.firstOrNull { it.layoutId == SEGMENT_INDICATOR_ID }
+            val buttonMeasurables = measurables.filter { it.layoutId != SEGMENT_INDICATOR_ID }
+            val count = buttonMeasurables.size
+            if (count == 0) return@Layout layout(0, 0) {}
+
+            val totalSpacing = spacingPx * (count - 1).coerceAtLeast(0)
+            val buttonPlaceables = if (hugContent || !constraints.hasBoundedWidth) {
+                val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+                buttonMeasurables.map { it.measure(looseConstraints) }
+            } else {
+                val available = (constraints.maxWidth - totalSpacing).coerceAtLeast(0)
+                val baseWidth = available / count
+                val remainder = available % count
+                buttonMeasurables.mapIndexed { idx, measurable ->
+                    val itemWidth = baseWidth + if (idx < remainder) 1 else 0
+                    measurable.measure(
+                        constraints.copy(
+                            minWidth = itemWidth,
+                            maxWidth = itemWidth,
+                            minHeight = 0,
+                        )
+                    )
+                }
+            }
+
+            val rowHeight = buttonPlaceables.maxOf { it.height }
+            val totalButtonsWidth = buttonPlaceables.sumOf { it.width } + totalSpacing
+            val layoutWidth = if (hugContent) {
+                totalButtonsWidth.coerceIn(constraints.minWidth, constraints.maxWidth)
+            } else {
+                constraints.maxWidth.takeIf { constraints.hasBoundedWidth } ?: totalButtonsWidth
+            }
+
+            val buttonX = IntArray(count)
+            var currentX = 0
+            for (i in 0 until count) {
+                buttonX[i] = currentX
+                currentX += buttonPlaceables[i].width + spacingPx
+            }
+
+            val indicatorPlaceable = indicatorMeasurable?.let { measurable ->
+                val clamped = animatedSelectedIndex.coerceIn(0f, (count - 1).toFloat())
+                val fromIdx = clamped.toInt().coerceIn(0, count - 1)
+                val toIdx = (fromIdx + 1).coerceIn(0, count - 1)
+                val fraction = clamped - fromIdx
+                val indWidth = (
+                    buttonPlaceables[fromIdx].width +
+                        (buttonPlaceables[toIdx].width - buttonPlaceables[fromIdx].width) * fraction
+                    ).roundToInt().coerceAtLeast(0)
+                measurable.measure(Constraints.fixed(indWidth, rowHeight))
+            }
+
+            layout(layoutWidth, rowHeight) {
+                if (indicatorPlaceable != null) {
+                    val clamped = animatedSelectedIndex.coerceIn(0f, (count - 1).toFloat())
+                    val fromIdx = clamped.toInt().coerceIn(0, count - 1)
+                    val toIdx = (fromIdx + 1).coerceIn(0, count - 1)
+                    val fraction = clamped - fromIdx
+                    val indX = (
+                        buttonX[fromIdx] + (buttonX[toIdx] - buttonX[fromIdx]) * fraction
+                        ).roundToInt()
+                    indicatorPlaceable.placeRelative(indX, 0)
+                }
+                buttonPlaceables.forEachIndexed { idx, placeable ->
+                    val y = (rowHeight - placeable.height) / 2
+                    placeable.placeRelative(buttonX[idx], y)
                 }
             }
         }
@@ -570,9 +592,12 @@ private fun MultiSelectIndicator(
  * - 选中图标带缩放 + 淡入淡出动画
  * - [selectionLayer] 仅多选模式使用：每个选中按钮各自的玻璃滑块
  */
+private const val SEGMENT_INDICATOR_ID = "glass_segment_indicator"
+
 @Composable
 private fun GlassSegmentedButton(
     selected: Boolean,
+    isMultiSelect: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
@@ -588,18 +613,15 @@ private fun GlassSegmentedButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressedScale by animateFloatAsState(
         targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "glassSegmentedButtonPressedScale",
     )
-    // 内容颜色平滑过渡
     val contentColor by animateColorAsState(
         targetValue = if (selected) selectedContentColor else unselectedContentColor,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "glassSegmentedButtonContentColor",
     )
+    val semanticRole = if (isMultiSelect) Role.Checkbox else Role.RadioButton
 
     if (selectionLayer == null) {
         Row(
@@ -610,7 +632,6 @@ private fun GlassSegmentedButton(
                         scaleX = pressedScale
                         scaleY = pressedScale
                     }
-                    // 关闭玻璃只是不画模糊/高光/描边,底色浓淡与玻璃态一致
                     .glassSelectionBackground(
                         selected = false,
                         style = GlassStyle.Regular,
@@ -618,11 +639,15 @@ private fun GlassSegmentedButton(
                         shape = shape,
                         borderWidth = 0.dp,
                     )
-                    .clipToBounds()
+                    .clip(shape)
+                    .semantics {
+                        this.selected = selected
+                        this.role = semanticRole
+                    }
                     .clickable(
                         onClick = onClick,
-                        indication = null, // 取消默认点击效果，使用玻璃样式自带的高亮
                         interactionSource = interactionSource,
+                        indication = androidx.compose.foundation.LocalIndication.current,
                     )
                     .padding(horizontal = contentHorizontalPadding),
             horizontalArrangement = Arrangement.Center,
@@ -653,11 +678,15 @@ private fun GlassSegmentedButton(
                 shape = shape,
                 borderWidth = 0.dp,
             )
-            .clipToBounds()
+            .clip(shape)
+            .semantics {
+                this.selected = selected
+                this.role = semanticRole
+            }
             .clickable(
                 onClick = onClick,
-                indication = null,
                 interactionSource = interactionSource,
+                indication = androidx.compose.foundation.LocalIndication.current,
             )
     ) {
         selectionLayer(this)

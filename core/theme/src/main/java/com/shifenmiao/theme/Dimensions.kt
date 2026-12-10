@@ -77,7 +77,7 @@ val normalDimensions: Dimensions = object : Dimensions {
     override val contentGap: Dp
         get() = 12.dp
     override val cardContentPadding: Dp
-        get() = 14.dp
+        get() = 16.dp
     override val contentMaxWidth: Dp
         get() = 840.dp
 
@@ -88,13 +88,13 @@ val normalDimensions: Dimensions = object : Dimensions {
     override val cardHeight: Dp
         get() = 130.dp
 
-    // Corner Radius：和 OneBoxDesignSystem.mediumRadius 对齐。
+    // Corner Radius：对齐 M3 阶梯（8/12/16dp）；实际渲染圆角经 AutoCornersShape / ThemeCorners 随主题滑杆缩放到矩形。
     override val cornerRadiusSmall: Dp
-        get() = 16.dp
+        get() = 8.dp
     override val cornerRadiusLarge: Dp
         get() = 16.dp
     override val cornerRadiusNormal: Dp
-        get() = 16.dp
+        get() = 12.dp
     override val defaultCornerRadius: Dp
         get() = 16.dp
 
@@ -104,15 +104,15 @@ val normalDimensions: Dimensions = object : Dimensions {
     override val iconSize: Dp
         get() = 24.dp
 
-    // Spacing
+    // Spacing：对齐 M3 4dp/8dp 基准网格
     override val spaceLarge: Dp
         get() = 16.dp
     override val spaceSmall: Dp
-        get() = 7.dp
+        get() = 8.dp
     override val spaceExtraSmall: Dp
         get() = 4.dp
     override val spaceNormal: Dp
-        get() = 11.dp
+        get() = 12.dp
 
     // Padding
     override val paddingTooSmall: Dp
