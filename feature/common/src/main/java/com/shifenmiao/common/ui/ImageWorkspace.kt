@@ -85,7 +85,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.roundToInt
-import com.wanbaohe.base.ui.button.FixedHeightButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.shifenmiao.common.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
@@ -649,13 +649,25 @@ fun ImageWorkspace(
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
 
-                                            FixedHeightButton(
-                                                text = stringResource(R.string.common_save),
+                                            EnhancedButton(
                                                 onClick = { onSave(null) },
-                                                enabled = hasSelectedImages && !isSaving,
-                                                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                                                 onLongClick = { showFolderSelectionDialog = true },
-                                            )
+                                                enabled = hasSelectedImages && !isSaving,
+                                                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                                Spacer(modifier = Modifier.width(4.dp))
+                                                Text(
+                                                    text = stringResource(R.string.common_save),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    maxLines = 1,
+                                                )
+                                            }
 
                                             if (saveBarTrailingContent != null) {
                                                 Spacer(modifier = Modifier.width(8.dp))

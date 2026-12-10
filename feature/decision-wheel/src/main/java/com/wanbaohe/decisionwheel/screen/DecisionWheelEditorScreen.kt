@@ -110,7 +110,7 @@ fun DecisionWheelEditorScreen(
     val removedTip = stringResource(R.string.option_removed)
 
     val baseColor = uiState.options.firstOrNull { it.color != Color.Unspecified }?.color
-        ?: AppTheme.colorScheme.primaryContainer
+        ?: MaterialTheme.colorScheme.primaryContainer
 
     BaseScreen(
         title = stringResource(R.string.edit_wheel),
@@ -141,7 +141,7 @@ fun DecisionWheelEditorScreen(
                 label = { Text(stringResource(R.string.wheel_title)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = AppTheme.shapes.getMediumShape(),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 colors = AppTheme.colors.getOutlinedTextFieldColors()
             )
 
@@ -352,7 +352,7 @@ private fun OptionEditRow(
                         .weight(1f)
                         .height(52.dp),
                     singleLine = true,
-                    shape = AppTheme.shapes.getMediumShape(),
+                    shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                     colors = AppTheme.colors.getOutlinedTextFieldColors(),
                     textStyle = MaterialTheme.typography.bodyMedium
                 )
@@ -549,7 +549,7 @@ private fun AddOptionDialog(
                 placeholder = { Text(stringResource(R.string.option_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = AppTheme.shapes.getMediumShape(),
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                 colors = AppTheme.colors.getOutlinedTextFieldColors()
             )
         },

@@ -44,7 +44,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -87,7 +87,7 @@ import com.shifenmiao.base.provider.LocalDataDraftHelper
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
-import com.wanbaohe.base.ui.button.SmallFixedHeightButton
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.base.ui.icon.BuildCustomIcon
 import com.shifenmiao.common.components.ClickInfoType
 import com.shifenmiao.common.components.FeaturedCardLayout
@@ -382,17 +382,24 @@ private fun ContentListSection(
                 stringResource(id = R.string.ai_history)
             ) {
                 if (activityLogItems.itemCount > 0) {
-                    SmallFixedHeightButton(
-                        text = stringResource(id = R.string.clear_history),
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
+                    GlassTextButton(
                         onClick = {
                             showClearHistoryDialog.value = true
                         },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Icon(
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
                         )
-                    )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(id = R.string.clear_history),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }

@@ -25,7 +25,6 @@
 
 package com.wanbaohe.core.ui.widget.enhanced
 
-import androidx.compose.foundation.background
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
@@ -51,7 +50,7 @@ fun EnhancedCircularProgressIndicator(
     when (type) {
         EnhancedCircularProgressIndicatorType.Normal -> {
             CircularProgressIndicator(
-                modifier = modifier.background(Color.Red),
+                modifier = modifier,
                 color = color,
                 strokeWidth = strokeWidth,
                 trackColor = trackColor,

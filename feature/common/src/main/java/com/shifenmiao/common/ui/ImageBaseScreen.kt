@@ -75,7 +75,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.button.FixedHeightButton
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.shifenmiao.common.R
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
@@ -526,13 +528,25 @@ fun ImageSaveBar(
             // 自定义操作位(如美化「应用/重置」),替换默认保存按钮
             saveContent.invoke(this)
         } else {
-            FixedHeightButton(
-                text = stringResource(R.string.common_save),
+            EnhancedButton(
                 onClick = onSave,
+                onLongClick = onSaveLongClick,
                 enabled = hasSelectedImages && !isSaving,
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
-                onLongClick = onSaveLongClick
-            )
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.common_save),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
+            }
         }
         if (trailingContent != null) {
             Spacer(modifier = Modifier.width(8.dp))
@@ -618,13 +632,25 @@ fun BatchSaveButton(
     modifier: Modifier = Modifier
 ) {
     if (count > 1) {
-        FixedHeightButton(
-            text = stringResource(R.string.common_save_all, count),
+        EnhancedButton(
             onClick = onClick,
             enabled = !isSaving,
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload,
-            modifier = modifier
-        )
+            modifier = modifier,
+            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        ) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = stringResource(R.string.common_save_all, count),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+            )
+        }
     }
 }
 

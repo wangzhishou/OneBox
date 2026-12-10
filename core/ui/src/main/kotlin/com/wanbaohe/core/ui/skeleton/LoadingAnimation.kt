@@ -32,9 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.shifenmiao.theme.AppTheme
 
 @Composable
 fun Modifier.shimmerLoading(
@@ -47,7 +48,10 @@ fun Modifier.shimmerLoading(
         return this
     } else {
         return composed {
-            val shimmerColors = remember { getColors(isLightMode) }
+            val colorScheme = MaterialTheme.colorScheme
+            val shimmerColors = remember(isLightMode, colorScheme) {
+                getColors(isLightMode, colorScheme)
+            }
             val transition = rememberInfiniteTransition(label = "")
             val offsetX by transition.animateFloat(
                 initialValue = 0f,
@@ -70,16 +74,16 @@ fun Modifier.shimmerLoading(
     }
 }
 
-private fun getColors(isLightMode: Boolean): List<Color> {
+private fun getColors(isLightMode: Boolean, colorScheme: ColorScheme): List<Color> {
     return if (isLightMode) {
-        val color = AppTheme.colorScheme.surfaceContainerLow
+        val color = colorScheme.surfaceContainerLow
         listOf(
             color.copy(0.4f),
             color.copy(1f),
             color.copy(0.4f)
         )
     } else {
-        val color = AppTheme.colorScheme.surfaceContainer
+        val color = colorScheme.surfaceContainer
         listOf(
             color.copy(0.0f),
             color.copy(0.3f),
