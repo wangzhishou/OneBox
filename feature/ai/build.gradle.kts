@@ -114,5 +114,9 @@ dependencies {
      * 端侧 LLM 推理(LiteRT-LM),仅海外渠道携带
      */
     "googleImplementation"(libs.litertlm.android)
-    "fossImplementation"(libs.litertlm.android)
+    "fossImplementation"(libs.litertlm.android) {
+        // litert-api 传递依赖 Play AI Delivery(Play 分发模型的通道),会把 GMS/Play 专有类
+        // 带进 foss APK,触发 F-Droid 非自由扫描拒绝;App 只用本地模型文件,排除即可
+        exclude(group = "com.google.android.play", module = "ai-delivery")
+    }
 }

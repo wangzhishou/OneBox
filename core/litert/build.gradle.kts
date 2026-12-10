@@ -41,7 +41,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     litertFlavors.forEach { flavor ->
-        "${flavor}Api"(libs.litert.runtime)
+        if (flavor == "foss") {
+            // litert-api 传递依赖 Play AI Delivery(Play 分发模型的通道),会把 GMS/Play 专有类
+            // 带进 foss APK,触发 F-Droid 非自由扫描拒绝;App 只用本地模型文件,排除即可
+            "${flavor}Api"(libs.litert.runtime) {
+                exclude(group = "com.google.android.play", module = "ai-delivery")
+            }
+        } else {
+            "${flavor}Api"(libs.litert.runtime)
+        }
         "${flavor}Implementation"(libs.litert.gpu)
     }
 }
