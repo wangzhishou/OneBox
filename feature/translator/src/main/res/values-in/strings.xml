@@ -38,7 +38,7 @@
     <string name="translation_success">Terjemahan selesai</string>
     <string name="translation_failed">Terjemahan gagal. Coba lagi.</string>
     <string name="translation_input_required">Masukkan teks terlebih dahulu</string>
-    <string name="translation_local_model_missing">Unduh Hy-MT3 1.8B sebelum menggunakan terjemahan di perangkat.</string>
+    <string name="translation_local_model_missing">Unduh model terjemahan di perangkat sebelum menggunakan terjemahan di perangkat.</string>
     <string name="translation_download_local_model">Kelola model di perangkat</string>
     <string name="translation_ocr_download_failed">Unduhan model OCR gagal. Coba lagi.</string>
     <string name="translation_ocr_failed">Tidak ada teks yang dikenali dari gambar ini.</string>

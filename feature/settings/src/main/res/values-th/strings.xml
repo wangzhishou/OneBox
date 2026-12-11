@@ -446,6 +446,8 @@
     <string name="local_model_gemma3_desc">โมเดลโอเพนซอร์สน้ำหนักเบาจาก Google ถนัดการสนทนาและสรุปภาษาอังกฤษ</string>
     <string name="local_model_hy_mt3_name">Tencent Hunyuan Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">โมเดลแปลภาษา 102 ภาษาจาก Tencent โอเพนซอร์ส หลังดาวน์โหลดสามารถใช้แปลแบบออฟไลน์ได้เต็มรูปแบบ</string>
+    <string name="local_model_hy_mt2_name">Tencent Hunyuan Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">โมเดลแปลภาษาจาก Tencent โอเพนซอร์ส หลังดาวน์โหลดสามารถใช้แปลแบบออฟไลน์ได้เต็มรูปแบบ</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">โมเดลตัดแยกวัตถุหลักบนอุปกรณ์สำหรับการสร้างภาพ หลังดาวน์โหลดสามารถใช้แบบออฟไลน์ได้</string>
     <string name="local_models_download">ดาวน์โหลด</string>

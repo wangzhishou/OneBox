@@ -446,6 +446,8 @@
     <string name="local_model_gemma3_desc">Lekki model open source od Google, dobry w rozmowach i podsumowaniach po angielsku.</string>
     <string name="local_model_hy_mt3_name">Tencent Hunyuan Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Model tłumaczeniowy Tencent obsługujący 102 języki — po pobraniu działa w pełni offline w funkcji tłumaczenia.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hunyuan Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Model tłumaczeniowy Tencent — po pobraniu działa w pełni offline w funkcji tłumaczenia.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Model do precyzyjnego wyodrębniania obiektów na urządzeniu, używany do tworzenia obrazów — działa offline po pobraniu.</string>
     <string name="local_models_download">Pobierz</string>

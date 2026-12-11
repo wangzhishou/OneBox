@@ -38,7 +38,7 @@
     <string name="translation_success">翻訳が完了しました</string>
     <string name="translation_failed">翻訳に失敗しました。もう一度お試しください。</string>
     <string name="translation_input_required">まずテキストを入力してください</string>
-    <string name="translation_local_model_missing">オンデバイス翻訳を使うには、先に Hy-MT3 1.8B をダウンロードしてください。</string>
+    <string name="translation_local_model_missing">オンデバイス翻訳を使うには、先に翻訳モデルをダウンロードしてください。</string>
     <string name="translation_download_local_model">オンデバイスモデルを管理</string>
     <string name="translation_ocr_download_failed">OCR モデルのダウンロードに失敗しました。もう一度お試しください。</string>
     <string name="translation_ocr_failed">この画像からテキストを認識できませんでした。</string>

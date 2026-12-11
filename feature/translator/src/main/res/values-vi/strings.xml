@@ -38,7 +38,7 @@
     <string name="translation_success">Đã dịch xong</string>
     <string name="translation_failed">Dịch thất bại. Vui lòng thử lại.</string>
     <string name="translation_input_required">Hãy nhập văn bản trước</string>
-    <string name="translation_local_model_missing">Hãy tải Hy-MT3 1.8B trước khi dùng dịch trên thiết bị.</string>
+    <string name="translation_local_model_missing">Hãy tải mô hình dịch trên thiết bị trước khi dùng dịch trên thiết bị.</string>
     <string name="translation_download_local_model">Quản lý mô hình trên thiết bị</string>
     <string name="translation_ocr_download_failed">Tải mô hình OCR thất bại. Vui lòng thử lại.</string>
     <string name="translation_ocr_failed">Không nhận ra văn bản trong hình này.</string>

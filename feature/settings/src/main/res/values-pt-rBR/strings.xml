@@ -483,6 +483,8 @@
     <string name="ai_engine_import_success_renamed">O identificador de serviço já está em uso e foi alterado automaticamente para \"%1$s\". Verifique e salve.</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Modelo de tradução aberto da Tencent para 102 idiomas. Funciona offline no tradutor após o download.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Modelo de tradução aberto da Tencent. Funciona offline no tradutor após o download.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Modelo no dispositivo para recortar o elemento principal com precisão na criação de imagens. Funciona offline após a transferência.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>

@@ -38,7 +38,7 @@
     <string name="translation_success">Tapos na ang pagsasalin</string>
     <string name="translation_failed">Nabigo ang pagsasalin. Subukan muli.</string>
     <string name="translation_input_required">Maglagay muna ng teksto</string>
-    <string name="translation_local_model_missing">I-download muna ang Hy-MT3 1.8B bago gumamit ng on-device translation.</string>
+    <string name="translation_local_model_missing">I-download muna ang on-device translation model bago gumamit ng on-device translation.</string>
     <string name="translation_download_local_model">Pamahalaan ang mga modelo sa device</string>
     <string name="translation_ocr_download_failed">Nabigo ang download ng OCR model. Subukan muli.</string>
     <string name="translation_ocr_failed">Walang tekstong nakilala sa larawang ito.</string>

@@ -38,7 +38,7 @@
     <string name="translation_success">اكتملت الترجمة</string>
     <string name="translation_failed">فشلت الترجمة. حاول مرة أخرى.</string>
     <string name="translation_input_required">أدخل بعض النص أولاً</string>
-    <string name="translation_local_model_missing">نزّل Hy-MT3 1.8B قبل استخدام الترجمة على الجهاز.</string>
+    <string name="translation_local_model_missing">نزّل نموذج الترجمة على الجهاز قبل استخدام الترجمة على الجهاز.</string>
     <string name="translation_download_local_model">إدارة النماذج على الجهاز</string>
     <string name="translation_ocr_download_failed">فشل تنزيل نموذج التعرف الضوئي. حاول مرة أخرى.</string>
     <string name="translation_ocr_failed">تعذر التعرف على أي نص في هذه الصورة.</string>

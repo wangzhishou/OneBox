@@ -19,7 +19,7 @@
     <string name="translation_success">Переклад завершено</string>
     <string name="translation_failed">Не вдалося перекласти, спробуйте ще раз</string>
     <string name="translation_input_required">Спочатку введіть текст для перекладу</string>
-    <string name="translation_local_model_missing">Щоб використовувати локальний переклад, спершу завантажте модель Hy-MT3 1.8B.</string>
+    <string name="translation_local_model_missing">Перед використанням локального перекладу завантажте локальну модель перекладу.</string>
     <string name="translation_local_model_unsupported">Поточна версія не підтримує локальний переклад.</string>
     <string name="translation_download_local_model">Керування локальними моделями</string>
     <string name="translation_ocr_download_failed">Не вдалося завантажити модель OCR, спробуйте ще раз</string>

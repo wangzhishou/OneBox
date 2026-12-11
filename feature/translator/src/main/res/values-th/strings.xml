@@ -19,7 +19,7 @@
     <string name="translation_success">แปลเสร็จสิ้น</string>
     <string name="translation_failed">แปลไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="translation_input_required">โปรดป้อนข้อความที่ต้องการแปลก่อน</string>
-    <string name="translation_local_model_missing">ก่อนใช้การแปลในเครื่อง โปรดดาวน์โหลดโมเดล Hy-MT3 1.8B ก่อน</string>
+    <string name="translation_local_model_missing">ก่อนใช้การแปลในเครื่อง โปรดดาวน์โหลดโมเดลแปลในเครื่องก่อน</string>
     <string name="translation_local_model_unsupported">เวอร์ชันปัจจุบันไม่รองรับการแปลในเครื่อง</string>
     <string name="translation_download_local_model">จัดการโมเดลในเครื่อง</string>
     <string name="translation_ocr_download_failed">ดาวน์โหลดโมเดล OCR ไม่สำเร็จ โปรดลองอีกครั้ง</string>

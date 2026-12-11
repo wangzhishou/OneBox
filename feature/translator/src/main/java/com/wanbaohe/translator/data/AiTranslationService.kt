@@ -67,7 +67,7 @@ internal class AiTranslationService @Inject constructor(
     override fun modelName(mode: TranslationModelMode): String = when (mode) {
         TranslationModelMode.FAST -> aiExecutor.modelName(AIPromptExecutor.EngineMode.FAST)
         TranslationModelMode.DEFAULT -> aiExecutor.modelName(AIPromptExecutor.EngineMode.DEFAULT)
-        TranslationModelMode.LOCAL -> installedLocalModel()?.displayName ?: LocalTranslationModel.DISPLAY_NAME
+        TranslationModelMode.LOCAL -> installedLocalModel()?.displayName ?: LocalTranslationModel.activeDisplayName
     }
 
     private fun installedLocalModel(): InstalledLocalModel? = when {

@@ -483,6 +483,8 @@
     <string name="ai_engine_import_success_renamed">Hizmet kimliği zaten kullanımda, otomatik olarak \"%1$s\" olarak değiştirildi, lütfen kontrol edip kaydedin</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Tencent\'in 102 dilli açık çeviri modeli. İndirildikten sonra çevirmende çevrimdışı çalışır.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Tencent\'in açık çeviri modeli. İndirildikten sonra çevirmende çevrimdışı çalışır.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Görsel oluştururken ana nesneyi hassas şekilde kırpmak için cihaz üzerinde çalışan model. İndirildikten sonra çevrimdışı kullanılır.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>

@@ -19,7 +19,7 @@
     <string name="translation_success">Tłumaczenie ukończone</string>
     <string name="translation_failed">Tłumaczenie nie powiodło się, spróbuj ponownie</string>
     <string name="translation_input_required">Najpierw wprowadź tekst do przetłumaczenia</string>
-    <string name="translation_local_model_missing">Przed użyciem tłumaczenia lokalnego pobierz model Hy-MT3 1.8B.</string>
+    <string name="translation_local_model_missing">Przed użyciem tłumaczenia lokalnego pobierz lokalny model tłumaczenia.</string>
     <string name="translation_local_model_unsupported">Bieżąca wersja nie obsługuje tłumaczenia lokalnego.</string>
     <string name="translation_download_local_model">Zarządzaj modelami lokalnymi</string>
     <string name="translation_ocr_download_failed">Pobieranie modelu OCR nie powiodło się, spróbuj ponownie</string>

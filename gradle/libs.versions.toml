@@ -123,6 +123,7 @@ flinger = "2.1.1"
 opencv = "5.1.0"
 coilResvg = "1.2.0"
 litertlm = "0.20.1"
+litertlmFoss = "0.19.1"
 litert = "2.4.1"
 litertClassic = "1.4.2"
 hrmDiagram = "1.1.0"
@@ -142,6 +143,9 @@ hrm-codehigh-parser = { module = "io.github.huarangmeng:codehighlight-parser", v
 hrm-latex-renderer = { module = "io.github.huarangmeng:latex-renderer", version.ref = "hrmLatex" }
 hrm-latex-fonts-katex = { module = "io.github.huarangmeng:latex-fonts-katex", version.ref = "hrmLatex" }
 litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
+# foss 专用 LiteRT-LM 线(F-Droid 合规: 0.19.x 不依赖 litert-api, 1.5.9 已过扫描实证;
+# 0.20+ 起经 litert-api:2.x 传递集成 Play 分发被 SUSS 标记, foss 不得携带)
+litertlm-android-foss = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlmFoss" }
 litert-runtime = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litert" }
 # foss 专用 LiteRT 经典解释器线(F-Droid 合规: SUSS 判定 litert(-api):1.x 无 Play 引用;

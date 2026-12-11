@@ -34,6 +34,7 @@ import com.shifenmiao.model.ai.AiProvider
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AiWorkingModelSlot
 import com.shifenmiao.model.ai.AuthType
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
@@ -124,13 +125,24 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             url = "https://images.oneboxable.com/models/Qwen3-0.6B.litertlm",
             sizeLabel = "~615MB",
         ),
-        RecommendedLocalModel(
-            displayNameRes = R.string.local_model_hy_mt3_name,
-            descriptionRes = R.string.local_model_hy_mt3_desc,
-            fileName = LocalTranslationModel.FILE_NAME,
-            url = LocalTranslationModel.DEFAULT_DOWNLOAD_URL,
-            sizeLabel = "~1.83GB",
-        ),
+        // foss 钉 litertlm 0.19.1 跑不动 Hy-MT3, 推荐项回退 Hy-MT2(见 LocalTranslationModel.activeFileName)
+        if (FlavorType.fromName() == FlavorType.FOSS) {
+            RecommendedLocalModel(
+                displayNameRes = R.string.local_model_hy_mt2_name,
+                descriptionRes = R.string.local_model_hy_mt2_desc,
+                fileName = LocalTranslationModel.activeFileName,
+                url = LocalTranslationModel.activeDefaultDownloadUrl,
+                sizeLabel = "~1.83GB",
+            )
+        } else {
+            RecommendedLocalModel(
+                displayNameRes = R.string.local_model_hy_mt3_name,
+                descriptionRes = R.string.local_model_hy_mt3_desc,
+                fileName = LocalTranslationModel.activeFileName,
+                url = LocalTranslationModel.activeDefaultDownloadUrl,
+                sizeLabel = "~1.83GB",
+            )
+        },
         RecommendedLocalModel(
             displayNameRes = R.string.local_model_cutout_name,
             descriptionRes = R.string.local_model_cutout_desc,

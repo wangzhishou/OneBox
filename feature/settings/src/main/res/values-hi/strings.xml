@@ -483,6 +483,8 @@
     <string name="ai_engine_import_success_renamed">सेवा पहचानकर्ता पहले से उपयोग में है, इसे स्वचालित रूप से 「%1$s」 में बदल दिया गया है, कृपया जाँच कर सहेजें</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">102 भाषाओं के लिए Tencent का ओपन अनुवाद मॉडल। डाउनलोड के बाद अनुवादक में ऑफ़लाइन काम करता है।</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Tencent का ओपन अनुवाद मॉडल। डाउनलोड के बाद अनुवादक में ऑफ़लाइन काम करता है।</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">इमेज बनाने में विषय को सटीक रूप से कटआउट करने वाला ऑन-डिवाइस मॉडल। डाउनलोड के बाद ऑफ़लाइन काम करता है।</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>

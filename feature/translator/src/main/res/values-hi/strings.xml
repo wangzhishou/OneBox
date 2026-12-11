@@ -38,7 +38,7 @@
     <string name="translation_success">अनुवाद पूरा हुआ</string>
     <string name="translation_failed">अनुवाद विफल रहा। फिर कोशिश करें।</string>
     <string name="translation_input_required">पहले कुछ टेक्स्ट दर्ज करें</string>
-    <string name="translation_local_model_missing">ऑन-डिवाइस अनुवाद से पहले Hy-MT3 1.8B डाउनलोड करें।</string>
+    <string name="translation_local_model_missing">ऑन-डिवाइस अनुवाद का उपयोग करने से पहले ऑन-डिवाइस अनुवाद मॉडल डाउनलोड करें।</string>
     <string name="translation_download_local_model">ऑन-डिवाइस मॉडल प्रबंधित करें</string>
     <string name="translation_ocr_download_failed">OCR मॉडल डाउनलोड विफल। फिर कोशिश करें।</string>
     <string name="translation_ocr_failed">इस छवि से कोई टेक्स्ट नहीं मिला।</string>

@@ -38,7 +38,7 @@
     <string name="translation_success">번역 완료</string>
     <string name="translation_failed">번역에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="translation_input_required">먼저 텍스트를 입력하세요</string>
-    <string name="translation_local_model_missing">온디바이스 번역을 사용하려면 먼저 Hy-MT3 1.8B를 다운로드하세요.</string>
+    <string name="translation_local_model_missing">온디바이스 번역을 사용하려면 먼저 번역 모델을 다운로드하세요.</string>
     <string name="translation_download_local_model">온디바이스 모델 관리</string>
     <string name="translation_ocr_download_failed">OCR 모델 다운로드에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="translation_ocr_failed">이미지에서 텍스트를 인식하지 못했습니다.</string>

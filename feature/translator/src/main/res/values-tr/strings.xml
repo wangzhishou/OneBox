@@ -38,7 +38,7 @@
     <string name="translation_success">Çeviri tamamlandı</string>
     <string name="translation_failed">Çeviri başarısız. Tekrar deneyin.</string>
     <string name="translation_input_required">Önce bir metin girin</string>
-    <string name="translation_local_model_missing">Cihaz üzerinde çeviri kullanmadan önce Hy-MT3 1.8B modelini indirin.</string>
+    <string name="translation_local_model_missing">Cihaz üzerinde çeviri kullanmadan önce yerel çeviri modelini indirin.</string>
     <string name="translation_download_local_model">Cihaz üzerindeki modelleri yönet</string>
     <string name="translation_ocr_download_failed">OCR modeli indirilemedi. Tekrar deneyin.</string>
     <string name="translation_ocr_failed">Bu görselde metin algılanamadı.</string>

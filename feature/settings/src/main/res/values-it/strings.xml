@@ -446,6 +446,8 @@
     <string name="local_model_gemma3_desc">Modello open source leggero di Google, ideale per conversazioni e riassunti in inglese.</string>
     <string name="local_model_hy_mt3_name">Tencent Hunyuan Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Modello di traduzione open source di Tencent con 102 lingue; dopo il download è completamente offline nella funzione di traduzione.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hunyuan Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Modello di traduzione open source di Tencent; dopo il download è completamente offline nella funzione di traduzione.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Modello on-device per il ritaglio preciso del soggetto nella creazione di immagini; utilizzabile offline dopo il download.</string>
     <string name="local_models_download">Scarica</string>

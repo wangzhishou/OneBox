@@ -483,6 +483,8 @@
     <string name="ai_engine_import_success_renamed">Die Service-Kennung ist bereits belegt und wurde automatisch in „%1$s“ geändert. Bitte prüfen und speichern.</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Tencents offenes Übersetzungsmodell für 102 Sprachen. Nach dem Download offline im Übersetzer nutzbar.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Tencents offenes Übersetzungsmodell. Nach dem Download offline im Übersetzer nutzbar.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">On-Device-Modell für präzise Motivfreistellung bei der Bilderstellung. Nach dem Download offline nutzbar.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>

@@ -483,6 +483,8 @@
     <string name="ai_engine_import_success_renamed">Ginagamit na ang service identifier, awtomatikong pinalitan ng 「%1$s」, paki-check bago i-save</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Open translation model ng Tencent para sa 102 wika. Gumagana offline sa translator pagkatapos i-download.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Open translation model ng Tencent. Gumagana offline sa translator pagkatapos i-download.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Model sa device para sa tumpak na pag-cutout ng subject sa image creation. Gumagana offline pagkatapos i-download.</string>
     <string name="tts_voice_preset_format">%1$s · %2$s</string>

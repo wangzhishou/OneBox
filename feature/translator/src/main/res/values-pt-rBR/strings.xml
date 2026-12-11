@@ -38,7 +38,7 @@
     <string name="translation_success">Tradução concluída</string>
     <string name="translation_failed">Falha na tradução. Tente novamente.</string>
     <string name="translation_input_required">Digite algum texto primeiro</string>
-    <string name="translation_local_model_missing">Baixe o Hy-MT3 1.8B antes de usar a tradução local.</string>
+    <string name="translation_local_model_missing">Baixe o modelo de tradução local antes de usar a tradução local.</string>
     <string name="translation_download_local_model">Gerenciar modelos locais</string>
     <string name="translation_ocr_download_failed">Falha ao baixar o modelo de OCR. Tente novamente.</string>
     <string name="translation_ocr_failed">Nenhum texto foi reconhecido nesta imagem.</string>

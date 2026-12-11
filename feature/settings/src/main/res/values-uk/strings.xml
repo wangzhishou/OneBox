@@ -446,6 +446,8 @@
     <string name="local_model_gemma3_desc">Легка відкрита модель від Google, добре підходить для англомовних розмов і підсумків.</string>
     <string name="local_model_hy_mt3_name">Tencent Hunyuan Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Відкрита модель перекладу Tencent для 102 мов; після завантаження працює повністю офлайн у функції перекладу.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hunyuan Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Відкрита модель перекладу Tencent; після завантаження працює повністю офлайн у функції перекладу.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">Модель точного виділення об\'єктів на пристрої для створення зображень; після завантаження працює офлайн.</string>
     <string name="local_models_download">Завантажити</string>

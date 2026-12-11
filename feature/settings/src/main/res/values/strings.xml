@@ -505,6 +505,8 @@
     <string name="local_model_gemma3_desc">Google\'s lightweight open model, good at English chat and summaries.</string>
     <string name="local_model_hy_mt3_name">Tencent Hy-MT3 1.8B</string>
     <string name="local_model_hy_mt3_desc">Tencent\'s open translation model for 102 languages. Works offline in the translator.</string>
+    <string name="local_model_hy_mt2_name">Tencent Hy-MT2 1.8B</string>
+    <string name="local_model_hy_mt2_desc">Tencent\'s open translation model. Works offline in the translator.</string>
     <string name="local_model_cutout_name">U²-Net FP16</string>
     <string name="local_model_cutout_desc">On-device subject cutout for image creation. Works offline after download.</string>
     <string name="local_models_download">Download</string>

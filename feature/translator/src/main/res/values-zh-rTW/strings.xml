@@ -38,7 +38,7 @@
     <string name="translation_success">翻譯完成</string>
     <string name="translation_failed">翻譯失敗，請重試</string>
     <string name="translation_input_required">請先輸入要翻譯的內容</string>
-    <string name="translation_local_model_missing">使用本機翻譯前，請先下載 Hy-MT3 1.8B 模型。</string>
+    <string name="translation_local_model_missing">使用本機翻譯前，請先下載本機翻譯模型。</string>
     <string name="translation_download_local_model">管理本機模型</string>
     <string name="translation_ocr_download_failed">OCR 模型下載失敗，請重試</string>
     <string name="translation_ocr_failed">沒有從圖片中辨識到文字</string>
