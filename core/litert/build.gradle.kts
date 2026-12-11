@@ -24,10 +24,12 @@ plugins {
 
 android.namespace = "com.wanbaohe.litert"
 
-// LiteRT CompiledModel 全渠道统一使用随包独立运行时：端侧聊天依赖的 litertlm-android
+// LiteRT CompiledModel 除 foss 外全渠道统一使用随包独立运行时：端侧聊天依赖的 litertlm-android
 // 已传递依赖同版本 litert 2.4.0 + litert-gpu，Google 渠道无需再走 play-services-litert
 // 向 GMS 申请共享环境——旧版 GMS 下 LiteRt.initialize().await() 会永久挂起（抠图一直 loading）。
-val litertFlavors = listOf("google", "foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei")
+// foss 不在列表：litert-api:2.x 集成 Play 分发被 F-Droid 判为非自由(fdroid-suss!63),
+// foss 端侧视觉推理回退 ONNX 引擎(feature 侧 src/foss 源码集)。
+val litertFlavors = listOf("google", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei")
 
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
@@ -41,15 +43,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     litertFlavors.forEach { flavor ->
-        if (flavor == "foss") {
-            // litert-api 传递依赖 Play AI Delivery(Play 分发模型的通道),会把 GMS/Play 专有类
-            // 带进 foss APK,触发 F-Droid 非自由扫描拒绝;App 只用本地模型文件,排除即可
-            "${flavor}Api"(libs.litert.runtime) {
-                exclude(group = "com.google.android.play", module = "ai-delivery")
-            }
-        } else {
-            "${flavor}Api"(libs.litert.runtime)
-        }
+        "${flavor}Api"(libs.litert.runtime)
         "${flavor}Implementation"(libs.litert.gpu)
     }
 }

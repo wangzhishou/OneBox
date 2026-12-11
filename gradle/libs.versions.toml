@@ -124,6 +124,7 @@ opencv = "5.1.0"
 coilResvg = "1.2.0"
 litertlm = "0.20.1"
 litert = "2.4.1"
+litertClassic = "1.4.2"
 hrmDiagram = "1.1.0"
 hrmLatex = "1.8.1"
 hrmMarkdown = "1.8.1"
@@ -143,6 +144,10 @@ hrm-latex-fonts-katex = { module = "io.github.huarangmeng:latex-fonts-katex", ve
 litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
 litert-runtime = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litert" }
+# foss 专用 LiteRT 经典解释器线(F-Droid 合规: SUSS 判定 litert(-api):1.x 无 Play 引用;
+# 2.x 的 litert-api 集成 Play 分发被标记, foss 不得携带)
+litert-classic = { module = "com.google.ai.edge.litert:litert", version.ref = "litertClassic" }
+litert-gpu-classic = { module = "com.google.ai.edge.litert:litert-gpu", version.ref = "litertClassic" }
 coil-resvg = { module = "com.hashsequence:coil-resvg", version.ref = "coilResvg" }
 flinger = { module = "com.github.iamjosephmj:flinger", version.ref = "flinger" }
 pdfbox = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox" }

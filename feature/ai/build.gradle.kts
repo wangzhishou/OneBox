@@ -26,16 +26,17 @@ plugins {
 
 android.namespace = "com.shifenmiao.ai"
 
-// LiteRT-LM 端侧推理仅海外渠道 (同 core/pay、feature/ad-watch 的 flavor 隔离范式):
-//   - google/foss:    src/main + src/litertlm (LiteRtLmRuntime + InMemoryLocalLlmModelRegistry)
-//   - 国内 6 渠道:    src/main + src/domestic (UnsupportedLocalLlmRuntime + EmptyLocalLlmModelRegistry)
-// 模型文件从 HuggingFace 分发, 国内用户拿不到, 且 ~21MB native .so 不进国内包
+// LiteRT-LM 端侧推理仅 Google 渠道 (同 core/pay、feature/ad-watch 的 flavor 隔离范式):
+//   - google:         src/main + src/litertlm (LiteRtLmRuntime + InMemoryLocalLlmModelRegistry)
+//   - foss/国内 6 渠道: src/main + src/domestic (UnsupportedLocalLlmRuntime + EmptyLocalLlmModelRegistry)
+// 模型文件从 HuggingFace 分发, 国内用户拿不到, 且 ~21MB native .so 不进国内包;
+// foss 不带是因 litert-api:2.x 集成 Play 分发被 F-Droid 判为非自由(fdroid-suss!63), 无合规路径
 androidComponents.finalizeDsl { android ->
     android.sourceSets {
-        listOf("google", "foss").forEach { flavor ->
+        listOf("google").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/litertlm/java")
         }
-        listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
+        listOf("foss", "onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/domestic/java")
         }
     }
@@ -111,12 +112,7 @@ dependencies {
     implementation(projects.libs.markdown)
 
     /**
-     * 端侧 LLM 推理(LiteRT-LM),仅海外渠道携带
+     * 端侧 LLM 推理(LiteRT-LM),仅 Google 渠道携带
      */
     "googleImplementation"(libs.litertlm.android)
-    "fossImplementation"(libs.litertlm.android) {
-        // litert-api 传递依赖 Play AI Delivery(Play 分发模型的通道),会把 GMS/Play 专有类
-        // 带进 foss APK,触发 F-Droid 非自由扫描拒绝;App 只用本地模型文件,排除即可
-        exclude(group = "com.google.android.play", module = "ai-delivery")
-    }
 }

@@ -546,13 +546,6 @@ baselineProfile {
     dexLayoutOptimization = true
 }
 
-// litert / litertlm 传递依赖 Play AI Delivery(Play 分发模型的通道),会把 GMS/Play 专有类
-// 带进 foss APK,触发 F-Droid 非自由扫描拒绝(check apk 报 com.google.android.gms/play 类)。
-// App 只用本地模型文件,不经过 Play 分发;注意依赖排除不会跨 project 传播,必须在 app 层排除。
-configurations.matching { it.name.startsWith("foss") }.configureEach {
-    exclude(group = "com.google.android.play", module = "ai-delivery")
-}
-
 dependencies {
     baselineProfile(project(":benchmark"))
     implementation(libs.compose.runtime)
