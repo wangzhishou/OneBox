@@ -40,6 +40,8 @@ import org.opencv.imgproc.Imgproc
 import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.gpu.GpuDelegate
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -309,11 +311,22 @@ class PpOcrV6Engine @Inject constructor(
         private val model: Interpreter,
         private val gpuDelegate: GpuDelegate?,
     ) {
-        private val outputData: FloatArray = FloatArray(model.getOutputTensor(0).numElements())
+        // 用 direct ByteBuffer 做 I/O: run(FloatArray) 会按数组 rank 触发 resizeInput
+        // reshape(模型 rank 4 vs 数组 rank 1), XNNPack 无法 reshape 直接分配失败;
+        // ByteBuffer 不参与形状推断, 与 litert2 变体的 TensorBuffer 语义一致。
+        private val inputBuffer: ByteBuffer =
+            ByteBuffer.allocateDirect(model.getInputTensor(0).numBytes()).order(ByteOrder.nativeOrder())
+        private val outputBuffer: ByteBuffer =
+            ByteBuffer.allocateDirect(model.getOutputTensor(0).numBytes()).order(ByteOrder.nativeOrder())
+        private val outputSize: Int = model.getOutputTensor(0).numElements()
 
         fun run(input: FloatArray): FloatArray {
-            model.run(input, outputData)
-            return outputData
+            inputBuffer.clear()
+            inputBuffer.asFloatBuffer().put(input)
+            outputBuffer.clear()
+            model.run(inputBuffer, outputBuffer)
+            outputBuffer.rewind()
+            return FloatArray(outputSize).also { outputBuffer.asFloatBuffer().get(it) }
         }
 
         fun close() {
