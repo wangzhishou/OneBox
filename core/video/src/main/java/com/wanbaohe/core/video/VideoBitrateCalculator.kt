@@ -64,8 +64,9 @@ object VideoBitrateCalculator {
         val sourceShortEdge = min(metadata.displayWidth, metadata.displayHeight).coerceAtLeast(240)
         val requestedCap = capNotUpscaling(spec.resolutionCap, sourceShortEdge)
 
-        if (spec.preset == VideoCompressPreset.TARGET_SIZE && spec.targetSizeMb != null && spec.targetSizeMb > 0.0) {
-            val targetBytes = (spec.targetSizeMb * 1024.0 * 1024.0).roundToLong()
+        val targetSizeMb = spec.targetSizeMb
+        if (spec.preset == VideoCompressPreset.TARGET_SIZE && targetSizeMb != null && targetSizeMb > 0.0) {
+            val targetBytes = (targetSizeMb * 1024.0 * 1024.0).roundToLong()
             val alreadyUnder = !spec.hasTransformOrTrim &&
                 metadata.sizeBytes in 1L..targetBytes
 

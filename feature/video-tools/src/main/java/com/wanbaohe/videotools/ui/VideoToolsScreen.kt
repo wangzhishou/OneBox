@@ -91,6 +91,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.videotools.component.VideoToolsComponent
 import com.wanbaohe.videotools.component.VideoToolsTab
@@ -522,7 +523,7 @@ private fun EmptyVideoPickerStage(
     ) {
         GlassCard(
             style = GlassStyle.Regular,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            colors = tintedGlassCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(

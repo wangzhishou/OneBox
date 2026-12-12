@@ -50,6 +50,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassWavyLinearProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 
 @Composable
 internal fun VideoExportResultSheet(
@@ -169,7 +170,7 @@ internal fun VideoExportResultSheet(
                 is VideoTaskState.Failed -> {
                     GlassCard(
                         style = GlassStyle.Regular,
-                        color = MaterialTheme.colorScheme.errorContainer,
+                        colors = tintedGlassCardColors(MaterialTheme.colorScheme.errorContainer),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
@@ -216,7 +217,7 @@ private fun ExportResultContent(
 ) {
     GlassCard(
         style = GlassStyle.Regular,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        colors = tintedGlassCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
