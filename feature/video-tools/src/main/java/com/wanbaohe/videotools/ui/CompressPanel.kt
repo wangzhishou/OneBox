@@ -46,9 +46,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.interfaces.video.VideoCodecOption
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.interfaces.video.VideoCompressPreset
 import com.wanbaohe.core.interfaces.video.VideoEstimateResult
 import com.wanbaohe.core.interfaces.video.VideoExportSpec
@@ -97,8 +100,21 @@ internal fun CompressPanel(
             }
     }
 
+    val headerTabs = listOf(
+        EditorPanelTab(
+            id = "compress",
+            label = stringResource(R.string.video_tools_tab_compress),
+            icon = Icons.Outlined.LineCompress,
+        )
+    )
+
+    EditorPagedPanel(
+        tabs = headerTabs,
+        userScrollEnabled = false,
+        modifier = modifier.fillMaxWidth(),
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -267,6 +283,7 @@ internal fun CompressPanel(
                 }
             }
         }
+    }
     }
 }
 

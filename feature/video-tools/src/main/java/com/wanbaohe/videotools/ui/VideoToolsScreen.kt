@@ -408,7 +408,7 @@ fun VideoToolsScreen(
                     activeTabId = state.activeTab.key,
                     onTabClick = { id -> component.selectTab(VideoToolsTab.fromKey(id)) },
                     panelVisible = state.panelExpanded,
-                    maxPanelHeight = 260.dp,
+                    maxPanelHeight = 288.dp,
                     trailingAction = {
                         GlassButton(
                             onClick = component::startExport,

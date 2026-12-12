@@ -36,10 +36,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlip
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRotateRight
 import com.wanbaohe.core.interfaces.video.VideoExportSpec
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedButton
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
@@ -57,8 +60,21 @@ internal fun TrimPanel(
 ) {
     val endMs = spec.trimEndMs ?: durationMs
 
+    val headerTabs = listOf(
+        EditorPanelTab(
+            id = "trim",
+            label = stringResource(R.string.video_tools_tab_trim),
+            icon = Icons.Outlined.LineContentCut,
+        )
+    )
+
+    EditorPagedPanel(
+        tabs = headerTabs,
+        userScrollEnabled = false,
+        modifier = modifier.fillMaxWidth(),
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -151,6 +167,7 @@ internal fun TrimPanel(
                 onCheckedChange = onMuteAudioChange,
             )
         }
+    }
     }
 }
 

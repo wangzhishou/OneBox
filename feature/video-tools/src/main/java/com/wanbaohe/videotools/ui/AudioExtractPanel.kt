@@ -33,8 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioFile
 import com.wanbaohe.core.interfaces.video.AudioExtractSpec
 import com.wanbaohe.core.interfaces.video.AudioOutputFormat
+import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
+import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 
 @Composable
@@ -47,8 +51,21 @@ internal fun AudioExtractPanel(
     onSelectFadeMs: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val headerTabs = listOf(
+        EditorPanelTab(
+            id = "audio",
+            label = stringResource(R.string.video_tools_tab_audio),
+            icon = Icons.Outlined.LineAudioFile,
+        )
+    )
+
+    EditorPagedPanel(
+        tabs = headerTabs,
+        userScrollEnabled = false,
+        modifier = modifier.fillMaxWidth(),
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -150,5 +167,6 @@ internal fun AudioExtractPanel(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
     }
 }
