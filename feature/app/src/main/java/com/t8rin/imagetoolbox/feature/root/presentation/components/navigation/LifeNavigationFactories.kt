@@ -74,6 +74,7 @@ import com.wanbaohe.setting.router.screenLogic.SettingRouterComponent
 import com.wanbaohe.speedtest.component.SpeedTestComponent
 import com.wanbaohe.fileviewer.component.FileViewerComponent
 import com.wanbaohe.media.component.MediaPlayerComponent
+import com.wanbaohe.videotools.component.VideoToolsComponent
 import com.wanbaohe.survive30s.component.Survive30sComponent
 import com.wanbaohe.pinball.component.PinballComponent
 import com.wanbaohe.snake.component.SnakeComponent
@@ -136,6 +137,7 @@ class LifeNavigationFactories @Inject constructor(
     val plainTextCodeEditorComponentFactory: com.wanbaohe.code.editor.component.CodeEditorComponent.Factory,
     val fileViewerComponentFactory: FileViewerComponent.Factory,
     val mediaPlayerComponentFactory: MediaPlayerComponent.Factory,
+    val videoToolsComponentFactory: VideoToolsComponent.Factory,
     val survive30sComponentFactory: Survive30sComponent.Factory,
     val pinballComponentFactory: PinballComponent.Factory,
     val snakeComponentFactory: SnakeComponent.Factory,

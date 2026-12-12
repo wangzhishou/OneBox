@@ -1492,6 +1492,15 @@ sealed interface NavigationChild {
         }
     }
 
+    class VideoTools(
+        val videoToolsComponent: com.wanbaohe.videotools.component.VideoToolsComponent
+    ) : NavigationChild {
+        @Composable
+        override fun Content() {
+            com.wanbaohe.videotools.ui.VideoToolsScreen(component = videoToolsComponent)
+        }
+    }
+
     class EditPromptItem(
         val editPromptComponent: EditPromptComponent,
         val appComponent: AppComponent

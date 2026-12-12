@@ -141,6 +141,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOcrDocument
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineResizeConvert
@@ -1106,6 +1107,7 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
     ActivityCategory.COLOR_PALETTE -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineColorTools
     ActivityCategory.BLESSING_WALL -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
     ActivityCategory.ICHING -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
+    ActivityCategory.VIDEO_TOOLS -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     ActivityCategory.OTHER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
 }
 

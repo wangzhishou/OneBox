@@ -27,6 +27,7 @@ plugins {
 android.namespace = "com.wanbaohe.media"
 
 dependencies {
+    implementation(projects.core.r)
     // 共用外壳（BaseScreen / 玻璃容器 / 底栏）
     implementation(projects.feature.common)
     implementation(projects.libs.markdown)

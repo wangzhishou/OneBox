@@ -376,6 +376,7 @@ internal fun Screen.simpleName(): String = when (this) {
     // 媒体播放模块：onebox://screen/VideoPlayer、/AudioPlayer 与 App Link /link/screen/<名字>
     is Screen.VideoPlayer -> "VideoPlayer"
     is Screen.AudioPlayer -> "AudioPlayer"
+    is Screen.VideoTools -> "VideoTools"
     is Screen.CreateAIAgent -> "CreateAIAgent"
     is Screen.CreateAIChatPrompt -> "CreateAIChatPrompt"
     is Screen.Minesweeper -> "Minesweeper"
@@ -564,6 +565,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.FileViewer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileOpen
     is Screen.VideoPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     is Screen.AudioPlayer -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMusicNote
+    is Screen.VideoTools -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
     else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGpsNotFixed
 }
 
@@ -730,6 +732,11 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     uri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse),
                     autoPlay = queryParams["play"] != "0",
                 )
+                // 视频轻处理工作台：onebox://screen/VideoTools?uri=<uri>&tab=compress|trim|audio
+                "VideoTools", "video_tools", "video-tools" -> return Screen.VideoTools(
+                    uri = (screenParams.url ?: queryParams["uri"])?.takeIf { it.isNotBlank() }?.let(Uri::parse),
+                    initialTab = queryParams["tab"]?.trim()?.takeIf { it.isNotEmpty() },
+                )
                 // 压缩包浏览需要具体文件：onebox://screen/ZipBrowser?url=<zip uri>
                 "ZipBrowser" -> {
                     val zipUri = screenParams.url?.takeIf { it.isNotBlank() }?.let(Uri::parse)
@@ -887,6 +894,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     // 媒体播放：必须进 entries，否则 CMS 条目按 miniProgramId 反查 Screen 会落空
                     Screen.VideoPlayer(),
                     Screen.AudioPlayer(),
+                    Screen.VideoTools(),
                 ),
                 title = R.string.tools,
                 selectedIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Toolbox,
@@ -899,5 +907,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
         typedEntries.flatMap { it.entries }.sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 84
+    override val FEATURES_COUNT = 85
 }

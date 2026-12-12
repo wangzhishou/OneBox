@@ -1323,6 +1323,31 @@ object AppNavigationRegistry {
                     )
                 }
             ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = Screen.VideoTools().routeKey,
+                canonicalName = "screen.${Screen.VideoTools().routeKey}",
+                title = resolveText(com.shifenmiao.core.R.string.video_tools_title, "视频处理"),
+                description = resolveText(
+                    com.shifenmiao.core.R.string.video_tools_subtitle,
+                    "视频压缩、裁剪旋转与音频提取，支持按目标大小压缩"
+                ),
+                aliases = listOf(
+                    "video_tools", "video-tools", "videotools",
+                    "video_compress", "video_trim", "extract_audio",
+                    "视频处理", "视频压缩", "视频裁剪", "提取音频", "视频轻处理"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    Screen.VideoTools().routeKey,
+                ),
+                screenBuilder = { params ->
+                    Screen.VideoTools(
+                        uri = params.mediaUri(),
+                        initialTab = params["tab"]?.trim()?.takeIf { it.isNotEmpty() },
+                    )
+                }
+            ),
             // 色彩工具：调色板排第一，深链可带 tab 参数直达
             // onebox://screen/ColorTools?tab=palette|info|mixing|shading|histogram
             // onebox://screen/ColorTools?palette_id=<ColorPalette.id> 直达并选中某组调色板

@@ -197,6 +197,14 @@ enum class StorageDirectory(
         tier = StorageTier.CACHE,
         relativePath = "tmp",
     ),
+    VIDEO_TOOLS_TEMP(
+        tier = StorageTier.CACHE,
+        relativePath = "video_tools_temp",
+    ),
+    VIDEO_THUMBNAILS(
+        tier = StorageTier.CACHE,
+        relativePath = "video_thumbnails",
+    ),
 
     // ── Tier 4: App 私有外部工作区 (getExternalFilesDir(null)/workspace) ───
     WORKSPACE_ROOT(

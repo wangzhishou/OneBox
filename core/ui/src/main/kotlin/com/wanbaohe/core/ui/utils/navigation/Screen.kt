@@ -1660,6 +1660,19 @@ sealed class Screen(
         subtitle = com.shifenmiao.core.R.string.media_audio_description,
     )
 
+    /** 视频轻处理工作台：压缩 / 裁剪旋转 / 提取音频 */
+    @Serializable
+    @SerialName("VideoTools")
+    data class VideoTools(
+        val uri: Uri? = null,
+        /** 初始 Tab：compress / trim / audio */
+        val initialTab: String? = null,
+    ) : Screen(
+        id = 1131,
+        title = com.shifenmiao.core.R.string.video_tools_title,
+        subtitle = com.shifenmiao.core.R.string.video_tools_subtitle,
+    )
+
     @Serializable
     @SerialName("Altitude")
     data object Altitude : Screen(

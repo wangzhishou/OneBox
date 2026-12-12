@@ -78,6 +78,7 @@ object ActivityLogNavigator {
             ActivityCategory.COLOR_PALETTE -> resolveColorPalette(payload)
             ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
             ActivityCategory.ICHING -> resolveIChing(payload)
+            ActivityCategory.VIDEO_TOOLS -> resolveVideoTools(payload)
             else -> resolveByScreenRoute(entry)
         }
     }
@@ -288,6 +289,24 @@ object ActivityLogNavigator {
     private fun resolveIChing(payload: JSONObject?): Screen {
         val recordId = payload?.optString("recordId")?.takeIf { it.isNotBlank() }
         return Screen.IChingDivination(recordId = recordId)
+    }
+
+    // ── 视频处理 ──────────────────────────────────────
+
+    private fun resolveVideoTools(payload: JSONObject?): Screen {
+        val outputUri = payload?.optString("outputUri")?.takeIf { it.isNotBlank() }
+        val isAudio = payload?.optBoolean("isAudio", false) == true
+        if (outputUri != null) {
+            val uri = runCatching { Uri.parse(outputUri) }.getOrNull()
+            if (uri != null) {
+                return if (isAudio) {
+                    Screen.AudioPlayer(uri = uri)
+                } else {
+                    Screen.VideoPlayer(uri = uri)
+                }
+            }
+        }
+        return Screen.VideoTools()
     }
 
     // ── 通用回退：根据 screenRoute 查 Screen 枚举 ──

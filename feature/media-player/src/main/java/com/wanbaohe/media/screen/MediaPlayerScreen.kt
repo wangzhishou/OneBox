@@ -97,6 +97,11 @@ import com.wanbaohe.media.ui.VideoPlayerContent
 import com.wanbaohe.media.ui.VideoStage
 import com.wanbaohe.media.ui.videoHasLandscapeDimensions
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCompress
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContentCut
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
+import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
+import com.wanbaohe.core.ui.utils.navigation.Screen
 
 /**
  * 视频/音乐页面外壳。
@@ -115,6 +120,7 @@ fun MediaPlayerScreen(component: MediaPlayerComponent) {
     val isInPip by component.inPictureInPicture.collectAsState()
     val context = LocalContext.current
     val activity = LocalActivity.current
+    val onNavigate = LocalOnNavigate.current
 
     val pickMedia = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments()
@@ -254,6 +260,11 @@ fun MediaPlayerScreen(component: MediaPlayerComponent) {
                 onOpenWith = component::openWithOtherApp,
                 onClearRecent = { component.showClearRecentDialog(true) },
                 onStopPlayback = component::stopPlayback,
+                onOpenVideoTools = { tab ->
+                    val rawUri = state.current?.uri ?: return@TopBarActions
+                    val parsed = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return@TopBarActions
+                    onNavigate(Screen.VideoTools(uri = parsed, initialTab = tab))
+                },
             )
         },
         content = {
@@ -453,6 +464,7 @@ private fun TopBarActions(
     onOpenWith: () -> Unit,
     onClearRecent: () -> Unit,
     onStopPlayback: () -> Unit,
+    onOpenVideoTools: (String) -> Unit,
 ) {
     if (state.tab == MediaTab.LIBRARY) {
         GlassIconButton(onClick = onAddFile) {
@@ -485,6 +497,38 @@ private fun TopBarActions(
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             if (state.tab == MediaTab.PLAYER) {
+                if (state.kind == MediaKind.VIDEO && state.current != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(com.shifenmiao.core.R.string.video_tools_action_compress)) },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.LineCompress, contentDescription = null)
+                        },
+                        onClick = {
+                            expanded = false
+                            onOpenVideoTools("compress")
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(com.shifenmiao.core.R.string.video_tools_action_trim)) },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.LineContentCut, contentDescription = null)
+                        },
+                        onClick = {
+                            expanded = false
+                            onOpenVideoTools("trim")
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(com.shifenmiao.core.R.string.video_tools_action_extract_audio)) },
+                        leadingIcon = {
+                            Icon(Icons.Outlined.LineMusicNote, contentDescription = null)
+                        },
+                        onClick = {
+                            expanded = false
+                            onOpenVideoTools("audio")
+                        },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.media_file_info)) },
                     leadingIcon = {

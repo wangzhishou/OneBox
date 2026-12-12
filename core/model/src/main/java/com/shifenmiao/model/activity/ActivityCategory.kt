@@ -100,6 +100,9 @@ enum class ActivityCategory {
     /** 易经六爻（起卦、AI 解读） */
     ICHING,
 
+    /** 视频轻处理（压缩、裁剪、旋转、提取音频） */
+    VIDEO_TOOLS,
+
     /** 其他 / 通用 */
     OTHER;
 

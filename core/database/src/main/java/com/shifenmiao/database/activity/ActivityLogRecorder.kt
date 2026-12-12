@@ -989,6 +989,53 @@ class ActivityLogRecorder @Inject constructor(
         }
     }
 
+    // ── 视频轻处理 ───────────────────────────────────
+
+    /**
+     * 记录视频轻处理导出产物（压缩、裁剪、旋转、提取音频）。
+     * 每次导出独立留痕，点击日志可直接通过播放器打开成品。
+     */
+    suspend fun recordVideoTools(
+        actionType: String,
+        outputUri: String,
+        fileName: String,
+        isAudio: Boolean,
+        title: String,
+        description: String,
+        appTitle: String,
+        actorType: String = "USER",
+        screenRoute: String = "1131",
+        timestamp: Date = Date(),
+    ) {
+        val payload = JSONObject().apply {
+            put("actionType", actionType)
+            put("outputUri", outputUri)
+            put("fileName", fileName)
+            put("isAudio", isAudio)
+            put("actorType", actorType)
+        }.toString()
+
+        try {
+            repository.record(
+                ActivityLogEntry(
+                    category = ActivityCategory.VIDEO_TOOLS,
+                    title = title,
+                    appTitle = appTitle,
+                    description = description.ifEmpty { title },
+                    screenRoute = screenRoute,
+                    payload = payload,
+                    thumbnailUri = if (isAudio) null else outputUri.ifBlank { null },
+                    dedupKey = "video_tools_${timestamp.time}_${java.util.UUID.randomUUID()}",
+                    createdAt = timestamp,
+                )
+            )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ActivityLogRecorder", "Could not record video tools log", error)
+        }
+    }
+
     // ── 通用记录 ────────────────────────────────────
     /**
      * 通用记录方法 — 当上面没有覆盖到的类型时使用。

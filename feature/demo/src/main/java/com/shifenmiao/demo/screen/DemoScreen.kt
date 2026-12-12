@@ -81,6 +81,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineImportExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMovie
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
@@ -749,6 +750,10 @@ private data class DemoNavigationEntry(
 )
 
 private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
+    DemoNavigationEntry(
+        getString(R.string.video_tools_title),
+        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie,
+    ) { Screen.VideoTools() },
     DemoNavigationEntry(
         getString(R.string.noise_meter),
         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineGraphicEq,

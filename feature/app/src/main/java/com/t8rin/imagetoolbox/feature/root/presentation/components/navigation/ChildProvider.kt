@@ -1469,6 +1469,16 @@ class ChildProvider @Inject constructor(
             )
         )
 
+        is Screen.VideoTools -> NavigationChild.VideoTools(
+            videoToolsComponent = lifeFactories.get().videoToolsComponentFactory(
+                componentContext = componentContext,
+                initialUri = config.uri,
+                initialTab = config.initialTab,
+                onGoBack = ::navigateBack,
+                onNavigate = ::navigateTo,
+            )
+        )
+
         Screen.ThemeSettings -> NavigationChild.SettingsRouter(
             lifeFactories.get().settingRouterComponentFactory(
                 componentContext = componentContext,
