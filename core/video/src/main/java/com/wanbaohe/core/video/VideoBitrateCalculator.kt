@@ -64,10 +64,11 @@ object VideoBitrateCalculator {
         val sourceShortEdge = min(metadata.displayWidth, metadata.displayHeight).coerceAtLeast(240)
         val requestedCap = capNotUpscaling(spec.resolutionCap, sourceShortEdge)
 
+        val hasTransformOrTrim = spec.hasTransformOrTrim(metadata.durationMs)
         val targetSizeMb = spec.targetSizeMb
         if (spec.preset == VideoCompressPreset.TARGET_SIZE && targetSizeMb != null && targetSizeMb > 0.0) {
             val targetBytes = (targetSizeMb * 1024.0 * 1024.0).roundToLong()
-            val alreadyUnder = !spec.hasTransformOrTrim &&
+            val alreadyUnder = !hasTransformOrTrim &&
                 metadata.sizeBytes in 1L..targetBytes
 
             val totalTargetBps = ((targetBytes * 8.0 * (1.0 - CONTAINER_AND_VBR_OVERHEAD)) / durationSec)
@@ -124,6 +125,9 @@ object VideoBitrateCalculator {
             (1.0 - CONTAINER_AND_VBR_OVERHEAD))
             .roundToLong()
             .coerceAtLeast(64 * 1024L)
+        val alreadyCompact = !hasTransformOrTrim &&
+            metadata.sizeBytes > 0L &&
+            estimatedBytes >= (metadata.sizeBytes * 0.95).roundToLong()
 
         return VideoEstimateResult(
             estimatedBytes = estimatedBytes,
@@ -131,7 +135,23 @@ object VideoBitrateCalculator {
             effectiveResolutionCap = requestedCap,
             autoDowngradedResolution = false,
             alreadyUnderTarget = false,
+            alreadyCompact = alreadyCompact,
         )
+    }
+
+    fun shouldUseFastAudioTransmux(
+        metadata: VideoMetadata,
+        spec: AudioExtractSpec,
+    ): Boolean {
+        if (spec.format != AudioOutputFormat.M4A) return false
+        val hasFade = spec.fadeInMs > 0L || spec.fadeOutMs > 0L
+        if (hasFade) return false
+        val isAacInput = metadata.audioCodec.equals("audio/mp4a-latm", ignoreCase = true)
+        if (!isAacInput) return false
+        val requestedBps = spec.bitrateKbps.coerceIn(64, 320) * 1000
+        val sourceBps = metadata.audioBitrateBps
+        // 仅当目标码率不低于源 AAC 码率时走无损直封装；显式选更低码率时走重编码生效
+        return sourceBps <= 0 || requestedBps >= sourceBps - 16_000
     }
 
     fun estimateAudioBytes(
@@ -141,8 +161,13 @@ object VideoBitrateCalculator {
         val durationSec = effectiveDurationMs(metadata, spec.trimStartMs, spec.trimEndMs) / 1000.0
         return when (spec.format) {
             AudioOutputFormat.M4A -> {
-                val bps = (spec.bitrateKbps.coerceIn(64, 320) * 1000).toDouble()
-                ((bps * durationSec / 8.0) * 1.03).roundToLong().coerceAtLeast(16 * 1024L)
+                val requestedBps = spec.bitrateKbps.coerceIn(64, 320) * 1000
+                val effectiveBps = if (shouldUseFastAudioTransmux(metadata, spec) && metadata.audioBitrateBps > 0) {
+                    min(requestedBps, metadata.audioBitrateBps)
+                } else {
+                    requestedBps
+                }.toDouble()
+                ((effectiveBps * durationSec / 8.0) * 1.03).roundToLong().coerceAtLeast(8 * 1024L)
             }
 
             AudioOutputFormat.WAV -> {

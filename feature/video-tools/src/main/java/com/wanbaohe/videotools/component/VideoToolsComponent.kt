@@ -108,9 +108,8 @@ class VideoToolsComponent @AssistedInject constructor(
             val result = videoProcessingService.inspect(uri)
             result.onSuccess { meta ->
                 _uiState.update { state ->
-                    val clampedEnd = meta.durationMs.takeIf { it > 0L }
-                    val updatedExport = state.exportSpec.copy(trimStartMs = 0L, trimEndMs = clampedEnd)
-                    val updatedAudio = state.audioSpec.copy(trimStartMs = 0L, trimEndMs = clampedEnd)
+                    val updatedExport = state.exportSpec.copy(trimStartMs = 0L, trimEndMs = null)
+                    val updatedAudio = state.audioSpec.copy(trimStartMs = 0L, trimEndMs = null)
                     state.copy(
                         metadata = meta,
                         isInspecting = false,
@@ -306,9 +305,10 @@ class VideoToolsComponent @AssistedInject constructor(
         val duration = _uiState.value.metadata?.durationMs ?: return
         val safeStart = startMs.coerceIn(0L, (duration - 200L).coerceAtLeast(0L))
         val safeEnd = endMs.coerceIn(safeStart + 200L, duration.coerceAtLeast(200L))
+        val normalizedEnd = safeEnd.takeIf { duration <= 0L || it < duration - 100L }
         _uiState.update { state ->
-            val nextExport = state.exportSpec.copy(trimStartMs = safeStart, trimEndMs = safeEnd)
-            val nextAudio = state.audioSpec.copy(trimStartMs = safeStart, trimEndMs = safeEnd)
+            val nextExport = state.exportSpec.copy(trimStartMs = safeStart, trimEndMs = normalizedEnd)
+            val nextAudio = state.audioSpec.copy(trimStartMs = safeStart, trimEndMs = normalizedEnd)
             val meta = state.metadata
             state.copy(
                 exportSpec = nextExport,
@@ -358,8 +358,8 @@ class VideoToolsComponent @AssistedInject constructor(
     fun resetParams() {
         val meta = _uiState.value.metadata ?: return
         _uiState.update { state ->
-            val defaultExport = VideoExportSpec(trimStartMs = 0L, trimEndMs = meta.durationMs)
-            val defaultAudio = AudioExtractSpec(trimStartMs = 0L, trimEndMs = meta.durationMs)
+            val defaultExport = VideoExportSpec(trimStartMs = 0L, trimEndMs = null)
+            val defaultAudio = AudioExtractSpec(trimStartMs = 0L, trimEndMs = null)
             state.copy(
                 exportSpec = defaultExport,
                 audioSpec = defaultAudio,

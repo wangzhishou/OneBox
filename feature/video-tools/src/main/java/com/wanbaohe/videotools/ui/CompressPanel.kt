@@ -189,6 +189,14 @@ internal fun CompressPanel(
                             color = MaterialTheme.colorScheme.secondary,
                         )
                     }
+
+                    estimate.alreadyCompact -> {
+                        Text(
+                            text = stringResource(R.string.video_tools_already_compact_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                 }
             }
         }

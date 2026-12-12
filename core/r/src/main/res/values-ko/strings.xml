@@ -2200,7 +2200,7 @@
     <string name="clear_space_dir_downloaded_fonts">다운로드된 글꼴</string>
     <string name="clear_space_dir_text_card_papers">텍스트 카드 배경지</string>
     <string name="clear_space_dir_remote_resources">원격 리소스 팩</string>
-    <string name="clear_space_dir_llm_models">로컬 LLM·번역 모델</string>
+    <string name="clear_space_dir_llm_models">로컬 LLM·번역·음성 모델</string>
     <string name="clear_space_dir_llm_inference_cache">LLM 추론 캐시</string>
     <string name="clear_space_dir_ocr_models">온디바이스 OCR 모델</string>
     <string name="clear_space_dir_cutout_models">온디바이스 누끼 모델</string>
@@ -2473,4 +2473,6 @@
     <string name="video_tools_delete_original_confirm">기기에서 원본 동영상을 삭제할까요? 내보낸 파일은 유지됩니다.</string>
     <string name="video_tools_original_deleted">원본 동영상이 삭제되었습니다</string>
     <string name="video_tools_delete_failed">원본 동영상 삭제 실패</string>
+    <string name="video_tools_already_compact_hint">이미 용량이 작아 압축 효과가 제한적입니다</string>
+    <string name="video_tools_size_increased_warning">내보낸 파일이 원본보다 %1$d%% 더 큽니다(원본이 이미 고압축되었거나 인코더 최소 비트레이트 제한). 원본을 유지하는 것을 권장합니다.</string>
 </resources>

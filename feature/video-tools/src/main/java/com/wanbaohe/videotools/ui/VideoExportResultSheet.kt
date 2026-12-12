@@ -57,6 +57,7 @@ internal fun VideoExportResultSheet(
     visible: Boolean,
     taskState: VideoTaskState?,
     deletedOriginal: Boolean,
+    canDeleteOriginal: Boolean,
     onDismiss: () -> Unit,
     onCancelExport: () -> Unit,
     onRetryExport: () -> Unit,
@@ -160,6 +161,7 @@ internal fun VideoExportResultSheet(
                     ExportResultContent(
                         result = taskState.result,
                         deletedOriginal = deletedOriginal,
+                        canDeleteOriginal = canDeleteOriginal,
                         onShare = { onShare(taskState.result) },
                         onOpenPlayer = { onOpenPlayer(taskState.result) },
                         onOpenFolder = { onOpenFolder(taskState.result) },
@@ -210,6 +212,7 @@ internal fun VideoExportResultSheet(
 private fun ExportResultContent(
     result: VideoProcessingResult,
     deletedOriginal: Boolean,
+    canDeleteOriginal: Boolean,
     onShare: () -> Unit,
     onOpenPlayer: () -> Unit,
     onOpenFolder: () -> Unit,
@@ -243,13 +246,24 @@ private fun ExportResultContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                if (result.savedRatioPercent > 0) {
-                    Text(
-                        text = "-${result.savedRatioPercent}%",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                when {
+                    result.savedRatioPercent > 0 -> {
+                        Text(
+                            text = "-${result.savedRatioPercent}%",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    result.isLargerThanOriginal && result.grewRatioPercent > 0 -> {
+                        Text(
+                            text = "+${result.grewRatioPercent}%",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
 
@@ -292,6 +306,21 @@ private fun ExportResultContent(
         }
     }
 
+    if (result.isLargerThanOriginal && result.grewRatioPercent > 0) {
+        GlassCard(
+            style = GlassStyle.Regular,
+            colors = tintedGlassCardColors(MaterialTheme.colorScheme.errorContainer),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(R.string.video_tools_size_increased_warning, result.grewRatioPercent),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.padding(12.dp),
+            )
+        }
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -326,7 +355,7 @@ private fun ExportResultContent(
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.video_tools_open_folder))
         }
-        if (!deletedOriginal) {
+        if (!deletedOriginal && canDeleteOriginal && !result.isLargerThanOriginal) {
             GlassOutlinedButton(
                 onClick = onRequestDeleteOriginal,
                 contentColor = MaterialTheme.colorScheme.error,

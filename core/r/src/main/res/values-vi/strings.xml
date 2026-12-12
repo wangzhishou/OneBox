@@ -2198,7 +2198,7 @@
     <string name="clear_space_dir_downloaded_fonts">Phông chữ đã tải</string>
     <string name="clear_space_dir_text_card_papers">Giấy nền thẻ chữ</string>
     <string name="clear_space_dir_remote_resources">Gói tài nguyên từ xa</string>
-    <string name="clear_space_dir_llm_models">Mô hình LLM &amp; dịch cục bộ</string>
+    <string name="clear_space_dir_llm_models">Mô hình LLM, dịch &amp; giọng nói cục bộ</string>
     <string name="clear_space_dir_llm_inference_cache">Đệm suy luận LLM</string>
     <string name="clear_space_dir_ocr_models">Mô hình OCR cục bộ</string>
     <string name="clear_space_dir_cutout_models">Mô hình tách nền</string>
@@ -2471,4 +2471,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Video đã gọn; khả năng nén thêm hạn chế</string>
+    <string name="video_tools_size_increased_warning">Tệp xuất lớn hơn bản gốc %1$d%% (video gốc đã nén cao hoặc bị giới hạn mức bitrate tối thiểu của bộ mã hóa). Nên giữ lại bản gốc.</string>
 </resources>

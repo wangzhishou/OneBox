@@ -2204,7 +2204,7 @@
     <string name="clear_space_dir_downloaded_fonts">ダウンロード済みフォント</string>
     <string name="clear_space_dir_text_card_papers">テキストカード背景</string>
     <string name="clear_space_dir_remote_resources">リモート素材パック</string>
-    <string name="clear_space_dir_llm_models">ローカルLLM・翻訳モデル</string>
+    <string name="clear_space_dir_llm_models">ローカルLLM・翻訳・音声モデル</string>
     <string name="clear_space_dir_llm_inference_cache">LLM推論キャッシュ</string>
     <string name="clear_space_dir_ocr_models">オンデバイスOCRモデル</string>
     <string name="clear_space_dir_cutout_models">オンデバイス切り抜きモデル</string>
@@ -2476,4 +2476,6 @@
     <string name="video_tools_delete_original_confirm">元の動画をデバイスから削除しますか？書き出したファイルは残ります。</string>
     <string name="video_tools_original_deleted">元の動画を削除しました</string>
     <string name="video_tools_delete_failed">元の動画の削除に失敗しました</string>
+    <string name="video_tools_already_compact_hint">すでに高圧縮のため削減余地がわずかです</string>
+    <string name="video_tools_size_increased_warning">出力ファイルが元の動画より %1$d%% 大きくなりました（元動画が高圧縮済み、またはエンコーダーの下限ビットレートによるもの）。元の動画を残すことをおすすめします。</string>
 </resources>

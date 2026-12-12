@@ -2368,7 +2368,7 @@
     <string name="clear_space_dir_downloaded_fonts">已下载字体</string>
     <string name="clear_space_dir_text_card_papers">图文卡片信纸</string>
     <string name="clear_space_dir_remote_resources">远端素材包</string>
-    <string name="clear_space_dir_llm_models">本地对话/翻译模型</string>
+    <string name="clear_space_dir_llm_models">本地对话/翻译/语音模型</string>
     <string name="clear_space_dir_llm_inference_cache">模型推理编译缓存</string>
     <string name="clear_space_dir_ocr_models">端侧 OCR 模型</string>
     <string name="clear_space_dir_cutout_models">端侧抠图模型</string>
@@ -2638,4 +2638,6 @@
     <string name="video_tools_delete_original_confirm">确定从设备删除原视频吗？导出后的新文件将会保留。</string>
     <string name="video_tools_original_deleted">已删除原视频</string>
     <string name="video_tools_delete_failed">删除原视频失败</string>
+    <string name="video_tools_already_compact_hint">原片已较紧凑，压缩空间有限</string>
+    <string name="video_tools_size_increased_warning">导出文件比原视频大了 %1$d%%（原片已高度压缩或受设备编码器码率下限限制），建议保留原视频。</string>
 </resources>

@@ -16,11 +16,13 @@
 
 package com.wanbaohe.core.video
 
+import android.content.ContentUris
 import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import com.wanbaohe.core.interfaces.video.VideoMetadata
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -170,7 +172,46 @@ class VideoMetadataExtractor @Inject constructor(
                 }
             }
         }
+        if (isNumericPickerDisplayName(name)) {
+            resolveMediaStoreDisplayNameForPickerUri(uri)?.let { realName ->
+                if (!isNumericPickerDisplayName(realName)) {
+                    name = realName
+                }
+            }
+        }
         return name to size
+    }
+
+    private fun resolveMediaStoreDisplayNameForPickerUri(uri: Uri): String? {
+        if (uri.authority != MediaStore.AUTHORITY) return null
+        val segments = uri.pathSegments
+        val first = segments.firstOrNull() ?: return null
+        if (first != "picker" && first != "picker_get_content") return null
+        val isLocalPicker = segments.contains("com.android.providers.media.photopicker") ||
+            (segments.size == 3 && segments.last().all { it.isDigit() })
+        if (!isLocalPicker) return null
+        val mediaId = uri.lastPathSegment?.toLongOrNull() ?: return null
+        val mediaUri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, mediaId)
+        return runCatching {
+            context.contentResolver.query(
+                mediaUri,
+                arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    cursor.getString(0)?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+            }
+        }.getOrNull()
+    }
+
+    private fun isNumericPickerDisplayName(name: String): Boolean {
+        val base = name.substringBeforeLast('.')
+        return base.length >= 6 && base.all { it.isDigit() }
     }
 
     private fun resolveFileSizeFallback(uri: Uri): Long {

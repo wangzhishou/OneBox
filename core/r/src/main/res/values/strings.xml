@@ -2402,7 +2402,7 @@
     <string name="clear_space_dir_downloaded_fonts">Downloaded Fonts</string>
     <string name="clear_space_dir_text_card_papers">Text Card Papers</string>
     <string name="clear_space_dir_remote_resources">Remote Resource Packs</string>
-    <string name="clear_space_dir_llm_models">Local LLM &amp; Translation Models</string>
+    <string name="clear_space_dir_llm_models">Local LLM, Translation &amp; Speech Models</string>
     <string name="clear_space_dir_llm_inference_cache">LLM Inference Cache</string>
     <string name="clear_space_dir_ocr_models">On-Device OCR Models</string>
     <string name="clear_space_dir_cutout_models">On-Device Cutout Models</string>
@@ -2672,4 +2672,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Already compact; limited savings</string>
+    <string name="video_tools_size_increased_warning">Output is %1$d%% larger than the original (source is already tightly compressed or constrained by encoder bitrate floor). Consider keeping the original.</string>
 </resources>

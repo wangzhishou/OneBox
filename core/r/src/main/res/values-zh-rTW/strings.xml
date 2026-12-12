@@ -2203,7 +2203,7 @@
     <string name="clear_space_dir_downloaded_fonts">已下載字體</string>
     <string name="clear_space_dir_text_card_papers">圖文卡片信紙</string>
     <string name="clear_space_dir_remote_resources">遠端素材包</string>
-    <string name="clear_space_dir_llm_models">本機對話/翻譯模型</string>
+    <string name="clear_space_dir_llm_models">本機對話/翻譯/語音模型</string>
     <string name="clear_space_dir_llm_inference_cache">模型推論編譯快取</string>
     <string name="clear_space_dir_ocr_models">端側 OCR 模型</string>
     <string name="clear_space_dir_cutout_models">端側去背模型</string>
@@ -2476,4 +2476,6 @@
     <string name="video_tools_delete_original_confirm">確定從裝置刪除原影片嗎？匯出後的新檔案將會保留。</string>
     <string name="video_tools_original_deleted">已刪除原影片</string>
     <string name="video_tools_delete_failed">刪除原影片失敗</string>
+    <string name="video_tools_already_compact_hint">原片已較緊湊，壓縮空間有限</string>
+    <string name="video_tools_size_increased_warning">匯出檔案比原影片大了 %1$d%%（原片已高度壓縮或受裝置編碼器位元率下限限制），建議保留原影片。</string>
 </resources>

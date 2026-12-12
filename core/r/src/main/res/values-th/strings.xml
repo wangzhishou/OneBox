@@ -2108,7 +2108,7 @@
     <string name="clear_space_dir_downloaded_fonts">ฟอนต์ที่ดาวน์โหลดแล้ว</string>
     <string name="clear_space_dir_text_card_papers">กระดาษการ์ดข้อความรูปภาพ</string>
     <string name="clear_space_dir_remote_resources">ชุดสื่อระยะไกล</string>
-    <string name="clear_space_dir_llm_models">โมเดลสนทนา/แปลภายในเครื่อง</string>
+    <string name="clear_space_dir_llm_models">โมเดลสนทนา แปล และเสียงในเครื่อง</string>
     <string name="clear_space_dir_llm_inference_cache">แคชการคอมไพล์การอนุมานโมเดล</string>
     <string name="clear_space_dir_ocr_models">โมเดล OCR บนอุปกรณ์</string>
     <string name="clear_space_dir_cutout_models">โมเดลตัดพื้นหลังบนอุปกรณ์</string>
@@ -2378,4 +2378,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">ไฟล์มีขนาดเล็กอยู่แล้ว ลดขนาดได้จำกัด</string>
+    <string name="video_tools_size_increased_warning">ไฟล์ที่ส่งออกใหญ่กว่าต้นฉบับ %1$d%% (ต้นฉบับถูกบีบอัดไว้สูงแล้ว หรือติดขีดจำกัดบิตเรตต่ำสุดของตัวเข้ารหัส) แนะนำให้เก็บไฟล์ต้นฉบับไว้</string>
 </resources>

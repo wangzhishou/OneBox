@@ -87,7 +87,20 @@ data class VideoExportSpec(
         get() = ((rotationDegrees % 360) + 360) % 360
 
     val hasTransformOrTrim: Boolean
-        get() = trimStartMs > 0L || trimEndMs != null || normalizedRotationDegrees != 0 || flipHorizontal || muteAudio
+        get() = hasTransformOrTrim(sourceDurationMs = 0L)
+
+    fun hasEffectiveTrim(sourceDurationMs: Long): Boolean {
+        if (trimStartMs > 0L) return true
+        val end = trimEndMs ?: return false
+        return sourceDurationMs <= 0L || end < sourceDurationMs - 100L
+    }
+
+    fun hasTransformOrTrim(sourceDurationMs: Long): Boolean {
+        return hasEffectiveTrim(sourceDurationMs) ||
+            normalizedRotationDegrees != 0 ||
+            flipHorizontal ||
+            muteAudio
+    }
 }
 
 enum class AudioOutputFormat(
@@ -116,6 +129,7 @@ data class VideoEstimateResult(
     val effectiveResolutionCap: VideoResolutionCap,
     val autoDowngradedResolution: Boolean,
     val alreadyUnderTarget: Boolean,
+    val alreadyCompact: Boolean = false,
 )
 
 enum class VideoProcessingErrorCode {
@@ -144,6 +158,7 @@ data class VideoProcessingResult(
     val fallbackToH264: Boolean = false,
     val usedFastTransmux: Boolean = false,
     val elapsedMs: Long = 0L,
+    val isPureCompression: Boolean = false,
 ) {
     val savedRatioPercent: Int
         get() = if (originalSizeBytes > 0L && outputSizeBytes < originalSizeBytes) {
@@ -151,6 +166,16 @@ data class VideoProcessingResult(
         } else {
             0
         }
+
+    val grewRatioPercent: Int
+        get() = if (originalSizeBytes > 0L && outputSizeBytes > originalSizeBytes) {
+            (((outputSizeBytes - originalSizeBytes) * 100L) / originalSizeBytes).toInt().coerceAtLeast(1)
+        } else {
+            0
+        }
+
+    val isLargerThanOriginal: Boolean
+        get() = !isAudio && originalSizeBytes > 0L && outputSizeBytes >= originalSizeBytes
 }
 
 sealed interface VideoTaskState {

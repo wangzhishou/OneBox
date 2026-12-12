@@ -18,6 +18,7 @@ package com.wanbaohe.core.video
 
 import android.content.Context
 import android.media.MediaCodecList
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
@@ -31,12 +32,14 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.FrameDropEffect
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.ScaleAndRotateTransformation
+import androidx.media3.transformer.AudioEncoderSettings
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.InAppMp4Muxer
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
@@ -141,8 +144,9 @@ class Media3VideoProcessingService @Inject constructor(
                 }
 
                 val trimStart = spec.trimStartMs.coerceAtLeast(0L)
-                val trimEnd = spec.trimEndMs?.coerceAtMost(metadata.durationMs.coerceAtLeast(1L))
-                if (trimEnd != null && trimEnd <= trimStart + 100L) {
+                val rawTrimEnd = spec.trimEndMs?.coerceAtMost(metadata.durationMs.coerceAtLeast(1L))
+                val trimEnd = rawTrimEnd?.takeIf { metadata.durationMs <= 0L || it < metadata.durationMs - 100L }
+                if (rawTrimEnd != null && rawTrimEnd <= trimStart + 100L) {
                     trySend(
                         VideoTaskState.Failed(
                             code = VideoProcessingErrorCode.INVALID_TRIM_RANGE,
@@ -181,6 +185,7 @@ class Media3VideoProcessingService @Inject constructor(
                         videoMimeType = chosenMime,
                         audioMimeType = null,
                         targetVideoBitrateBps = estimate.targetVideoBitrateBps,
+                        targetAudioBitrateBps = null,
                         shortEdgeCapPx = estimate.effectiveResolutionCap.shortEdgePx,
                         frameRateCap = spec.frameRateCap.fps,
                         rotationDegrees = spec.normalizedRotationDegrees,
@@ -238,6 +243,16 @@ class Media3VideoProcessingService @Inject constructor(
                 }
 
                 trySend(VideoTaskState.Saving)
+                // 从输出文件读取包含 rotation 矩阵的真实展示宽高，避免横屏帧+旋转标记被误报为未旋转宽高
+                val (measuredWidth, measuredHeight) = readDisplayDimensions(tempFile!!)
+                val fallbackSwap = spec.normalizedRotationDegrees % 180 != 0
+                val fallbackWidth = exportResult.width.takeIf { it > 0 } ?: metadata.displayWidth
+                val fallbackHeight = exportResult.height.takeIf { it > 0 } ?: metadata.displayHeight
+                val outWidth = measuredWidth.takeIf { it > 0 }
+                    ?: if (fallbackSwap) fallbackHeight else fallbackWidth
+                val outHeight = measuredHeight.takeIf { it > 0 }
+                    ?: if (fallbackSwap) fallbackWidth else fallbackHeight
+
                 val saved = mediaStoreSaver.saveVideo(
                     tempFile = tempFile!!,
                     displayName = outFileName,
@@ -246,8 +261,6 @@ class Media3VideoProcessingService @Inject constructor(
                 val elapsedMs = SystemClock.elapsedRealtime() - startElapsed
                 val outDuration = exportResult.approximateDurationMs.takeIf { it > 0L }
                     ?: VideoBitrateCalculator.effectiveDurationMs(metadata, trimStart, trimEnd)
-                val outWidth = exportResult.width.takeIf { it > 0 } ?: metadata.displayWidth
-                val outHeight = exportResult.height.takeIf { it > 0 } ?: metadata.displayHeight
 
                 val result = VideoProcessingResult(
                     outputUri = saved.uri.toString(),
@@ -264,6 +277,7 @@ class Media3VideoProcessingService @Inject constructor(
                     fallbackToH264 = fallbackToH264,
                     usedFastTransmux = false,
                     elapsedMs = elapsedMs,
+                    isPureCompression = !spec.hasTransformOrTrim(metadata.durationMs),
                 )
 
                 recordLogSafely(
@@ -356,8 +370,9 @@ class Media3VideoProcessingService @Inject constructor(
                 }
 
                 val trimStart = spec.trimStartMs.coerceAtLeast(0L)
-                val trimEnd = spec.trimEndMs?.coerceAtMost(metadata.durationMs.coerceAtLeast(1L))
-                if (trimEnd != null && trimEnd <= trimStart + 100L) {
+                val rawTrimEnd = spec.trimEndMs?.coerceAtMost(metadata.durationMs.coerceAtLeast(1L))
+                val trimEnd = rawTrimEnd?.takeIf { metadata.durationMs <= 0L || it < metadata.durationMs - 100L }
+                if (rawTrimEnd != null && rawTrimEnd <= trimStart + 100L) {
                     trySend(
                         VideoTaskState.Failed(
                             code = VideoProcessingErrorCode.INVALID_TRIM_RANGE,
@@ -408,8 +423,12 @@ class Media3VideoProcessingService @Inject constructor(
 
                     AudioOutputFormat.M4A -> {
                         val hasFade = spec.fadeInMs > 0L || spec.fadeOutMs > 0L
-                        val isAacInput = metadata.audioCodec.equals(MimeTypes.AUDIO_AAC, ignoreCase = true)
-                        usedFastTransmux = isAacInput && !hasFade
+                        usedFastTransmux = VideoBitrateCalculator.shouldUseFastAudioTransmux(metadata, spec)
+                        val targetAudioBitrateBps = if (usedFastTransmux) {
+                            null
+                        } else {
+                            spec.bitrateKbps.coerceIn(64, 320) * 1000
+                        }
                         val audioProcessors: List<AudioProcessor> = if (hasFade) {
                             listOf(
                                 FadeAudioProcessor(
@@ -430,6 +449,7 @@ class Media3VideoProcessingService @Inject constructor(
                             videoMimeType = null,
                             audioMimeType = if (usedFastTransmux) null else MimeTypes.AUDIO_AAC,
                             targetVideoBitrateBps = null,
+                            targetAudioBitrateBps = targetAudioBitrateBps,
                             shortEdgeCapPx = null,
                             frameRateCap = null,
                             rotationDegrees = 0,
@@ -539,6 +559,7 @@ class Media3VideoProcessingService @Inject constructor(
         videoMimeType: String?,
         audioMimeType: String?,
         targetVideoBitrateBps: Int?,
+        targetAudioBitrateBps: Int? = null,
         shortEdgeCapPx: Int?,
         frameRateCap: Int?,
         rotationDegrees: Int,
@@ -622,21 +643,39 @@ class Media3VideoProcessingService @Inject constructor(
                     val transformerBuilder = Transformer.Builder(context)
                         .setLooper(workerThread.looper)
 
+                    if (removeVideo) {
+                        // 纯音频 M4A 离线导出关闭 400 KB fast-start 预留缓冲，避免短音频残留近 400 KB 的 free 空块
+                        transformerBuilder.setMuxerFactory(
+                            InAppMp4Muxer.Factory()
+                                .setAttemptStreamableOutputEnabled(false)
+                        )
+                    }
+
                     if (videoMimeType != null) {
                         transformerBuilder.setVideoMimeType(videoMimeType)
                     }
                     if (audioMimeType != null) {
                         transformerBuilder.setAudioMimeType(audioMimeType)
                     }
-                    if (targetVideoBitrateBps != null && !removeVideo) {
-                        val encoderFactory = DefaultEncoderFactory.Builder(context)
-                            .setRequestedVideoEncoderSettings(
+                    val needCustomVideoBitrate = targetVideoBitrateBps != null && !removeVideo
+                    val needCustomAudioBitrate = targetAudioBitrateBps != null && !removeAudio
+                    if (needCustomVideoBitrate || needCustomAudioBitrate) {
+                        val encoderFactoryBuilder = DefaultEncoderFactory.Builder(context)
+                        if (needCustomVideoBitrate) {
+                            encoderFactoryBuilder.setRequestedVideoEncoderSettings(
                                 VideoEncoderSettings.Builder()
-                                    .setBitrate(targetVideoBitrateBps)
+                                    .setBitrate(targetVideoBitrateBps!!)
                                     .build()
                             )
-                            .build()
-                        transformerBuilder.setEncoderFactory(encoderFactory)
+                        }
+                        if (needCustomAudioBitrate) {
+                            encoderFactoryBuilder.setRequestedAudioEncoderSettings(
+                                AudioEncoderSettings.Builder()
+                                    .setBitrate(targetAudioBitrateBps!!)
+                                    .build()
+                            )
+                        }
+                        transformerBuilder.setEncoderFactory(encoderFactoryBuilder.build())
                     }
 
                     transformerBuilder.addListener(
@@ -738,8 +777,30 @@ class Media3VideoProcessingService @Inject constructor(
         }
     }
 
+    private fun readDisplayDimensions(file: File): Pair<Int, Int> {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.absolutePath)
+            val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                ?.toIntOrNull() ?: 0
+            val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                ?.toIntOrNull() ?: 0
+            val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+                ?.toIntOrNull() ?: 0
+            if (rotation % 180 != 0) h to w else w to h
+        } catch (_: Exception) {
+            0 to 0
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
     private fun buildBaseName(rawName: String): String {
         val noExt = rawName.substringBeforeLast('.').ifBlank { "video" }
+        // Android 13+ Photo Picker 会返回纯数字 MediaStore ID 作为文件名，导出名改用更友好的默认前缀
+        if (noExt.length >= 6 && noExt.all { it.isDigit() }) {
+            return "video"
+        }
         return noExt.replace(Regex("[^A-Za-z0-9_\\-\\u4e00-\\u9fa5]"), "_")
             .take(40)
             .ifBlank { "video" }

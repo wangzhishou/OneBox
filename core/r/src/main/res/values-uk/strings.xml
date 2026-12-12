@@ -2108,7 +2108,7 @@
     <string name="clear_space_dir_downloaded_fonts">Завантажені шрифти</string>
     <string name="clear_space_dir_text_card_papers">Папір для карток зображень і тексту</string>
     <string name="clear_space_dir_remote_resources">Віддалені пакети ресурсів</string>
-    <string name="clear_space_dir_llm_models">Локальні моделі діалогу/перекладу</string>
+    <string name="clear_space_dir_llm_models">Локальні моделі діалогу, перекладу й мовлення</string>
     <string name="clear_space_dir_llm_inference_cache">Кеш компіляції моделей</string>
     <string name="clear_space_dir_ocr_models">Локальна модель OCR</string>
     <string name="clear_space_dir_cutout_models">Локальна модель вирізання</string>
@@ -2378,4 +2378,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Відео вже стиснене; економія обмежена</string>
+    <string name="video_tools_size_increased_warning">Вихідний файл на %1$d%% більший за оригінал (джерело вже сильно стиснене або діє нижня межа бітрейту кодера). Краще зберегти оригінал.</string>
 </resources>

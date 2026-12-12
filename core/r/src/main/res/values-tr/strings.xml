@@ -2211,7 +2211,7 @@
     <string name="clear_space_dir_downloaded_fonts">İndirilen Yazı Tipleri</string>
     <string name="clear_space_dir_text_card_papers">Metin Kartı Kağıtları</string>
     <string name="clear_space_dir_remote_resources">Uzak Kaynak Paketleri</string>
-    <string name="clear_space_dir_llm_models">Yerel LLM ve Çeviri Modelleri</string>
+    <string name="clear_space_dir_llm_models">Yerel LLM, Çeviri ve Ses Modelleri</string>
     <string name="clear_space_dir_llm_inference_cache">LLM Çıkarım Önbelleği</string>
     <string name="clear_space_dir_ocr_models">Yerel OCR Modelleri</string>
     <string name="clear_space_dir_cutout_models">Yerel Kesme Modelleri</string>
@@ -2484,4 +2484,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Zaten sıkıştırılmış; tasarruf sınırlı</string>
+    <string name="video_tools_size_increased_warning">Çıktı dosyası orijinalden %%%1$d daha büyük (kaynak zaten yüksek sıkıştırmalı veya kodlayıcı minimum bit hızı sınırı var). Orijinali saklamanız önerilir.</string>
 </resources>

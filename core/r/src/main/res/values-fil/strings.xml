@@ -2211,7 +2211,7 @@
     <string name="clear_space_dir_downloaded_fonts">Na-download na Font</string>
     <string name="clear_space_dir_text_card_papers">Papel ng Text Card</string>
     <string name="clear_space_dir_remote_resources">Remote Resource Pack</string>
-    <string name="clear_space_dir_llm_models">Lokal na LLM at Translation</string>
+    <string name="clear_space_dir_llm_models">Lokal na LLM, Translation at Speech</string>
     <string name="clear_space_dir_llm_inference_cache">LLM Inference Cache</string>
     <string name="clear_space_dir_ocr_models">Lokal na OCR Model</string>
     <string name="clear_space_dir_cutout_models">Lokal na Cutout Model</string>
@@ -2484,4 +2484,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Compact na; limitado ang matitipid</string>
+    <string name="video_tools_size_increased_warning">Mas malaki ng %1$d%% ang output kaysa sa orihinal (masyadong naka-compress na ang source o limitado ng minimum bitrate ng encoder). Mas mabuting itago ang orihinal.</string>
 </resources>

@@ -2200,7 +2200,7 @@
     <string name="clear_space_dir_downloaded_fonts">Font Terunduh</string>
     <string name="clear_space_dir_text_card_papers">Kertas Kartu Teks</string>
     <string name="clear_space_dir_remote_resources">Paket Sumber Jarak Jauh</string>
-    <string name="clear_space_dir_llm_models">Model LLM &amp; Terjemahan Lokal</string>
+    <string name="clear_space_dir_llm_models">Model LLM, Terjemahan &amp; Suara Lokal</string>
     <string name="clear_space_dir_llm_inference_cache">Cache Inferensi LLM</string>
     <string name="clear_space_dir_ocr_models">Model OCR Lokal</string>
     <string name="clear_space_dir_cutout_models">Model Potong Lokal</string>
@@ -2473,4 +2473,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Sudah ringkas; penghematan terbatas</string>
+    <string name="video_tools_size_increased_warning">File hasil %1$d%% lebih besar dari aslinya (sumber sudah sangat terkompresi atau dibatasi bitrate minimum encoder). Sebaiknya simpan video asli.</string>
 </resources>

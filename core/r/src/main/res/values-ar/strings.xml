@@ -2273,7 +2273,7 @@
     <string name="clear_space_dir_downloaded_fonts">الخطوط المنزّلة</string>
     <string name="clear_space_dir_text_card_papers">خلفيات البطاقات</string>
     <string name="clear_space_dir_remote_resources">حزم الموارد البعيدة</string>
-    <string name="clear_space_dir_llm_models">نماذج الدردشة والترجمة المحلية</string>
+    <string name="clear_space_dir_llm_models">نماذج الدردشة والترجمة والصوت المحلية</string>
     <string name="clear_space_dir_llm_inference_cache">ذاكرة استدلال LLM</string>
     <string name="clear_space_dir_ocr_models">نماذج OCR المحلية</string>
     <string name="clear_space_dir_cutout_models">نماذج القص المحلية</string>
@@ -2546,4 +2546,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">الفيديو مضغوط بالفعل؛ توفير المساحة محدود</string>
+    <string name="video_tools_size_increased_warning">الملف الناتج أكبر بنسبة %1$d%% من الأصلي (المصدر مضغوط بشدة أو مقيد بالحد الأدنى لمعدل البت في المُرمِّز). يُنصح بالاحتفاظ بالأصلي.</string>
 </resources>

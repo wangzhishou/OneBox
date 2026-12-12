@@ -141,31 +141,41 @@ fun VideoToolsScreen(
         }
     }
 
+    val deletePlan = remember(state.inputUri) {
+        VideoOriginalDeleteHelper.resolvePlan(context, state.inputUri?.toUri())
+    }
+
     val executeDeleteOriginal: () -> Unit = {
-        val rawUri = state.inputUri?.toUri()
-        if (rawUri != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && rawUri.scheme == "content") {
-                runCatching {
-                    val pi = MediaStore.createDeleteRequest(context.contentResolver, listOf(rawUri))
-                    deleteRequestLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
-                }.onFailure {
-                    // 非 MediaStore URI 时尝试直接删除
-                    val deleted = runCatching { context.contentResolver.delete(rawUri, null, null) > 0 }.getOrDefault(false)
-                    if (deleted) {
-                        component.markOriginalDeleted()
-                        Toast.makeText(context, R.string.video_tools_original_deleted, Toast.LENGTH_SHORT).show()
-                    } else {
+        when (deletePlan) {
+            is OriginalDeletePlan.SystemMediaStoreDelete -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    runCatching {
+                        val pi = MediaStore.createDeleteRequest(
+                            context.contentResolver,
+                            listOf(deletePlan.mediaStoreUri),
+                        )
+                        deleteRequestLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    }.onFailure {
                         Toast.makeText(context, R.string.video_tools_delete_failed, Toast.LENGTH_SHORT).show()
                     }
+                } else {
+                    Toast.makeText(context, R.string.video_tools_delete_failed, Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                val deleted = runCatching { context.contentResolver.delete(rawUri, null, null) > 0 }.getOrDefault(false)
+            }
+
+            is OriginalDeletePlan.SafDocumentDelete,
+            is OriginalDeletePlan.DirectDelete -> {
+                val deleted = VideoOriginalDeleteHelper.executeDirectOrSafDelete(context, deletePlan)
                 if (deleted) {
                     component.markOriginalDeleted()
                     Toast.makeText(context, R.string.video_tools_original_deleted, Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(context, R.string.video_tools_delete_failed, Toast.LENGTH_SHORT).show()
                 }
+            }
+
+            OriginalDeletePlan.Unsupported -> {
+                Toast.makeText(context, R.string.video_tools_delete_failed, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -194,8 +204,16 @@ fun VideoToolsScreen(
         ),
     )
 
+    val screenTitle = state.metadata?.displayName
+        ?.takeIf { name ->
+            if (name.isBlank()) return@takeIf false
+            val base = name.substringBeforeLast('.')
+            !(base.length >= 6 && base.all { it.isDigit() })
+        }
+        ?: stringResource(R.string.video_tools_title)
+
     BaseScreen(
-        title = state.metadata?.displayName?.ifBlank { null } ?: stringResource(R.string.video_tools_title),
+        title = screenTitle,
         onGoBack = component.onGoBack,
         showNavigationBarsPadding = false,
         immersiveModeState = immersiveModeState,
@@ -454,6 +472,7 @@ fun VideoToolsScreen(
         visible = state.showExportSheet,
         taskState = state.taskState,
         deletedOriginal = state.deletedOriginal,
+        canDeleteOriginal = deletePlan !is OriginalDeletePlan.Unsupported,
         onDismiss = component::dismissExportSheet,
         onCancelExport = component::cancelExport,
         onRetryExport = component::retryLastExport,
@@ -461,7 +480,7 @@ fun VideoToolsScreen(
         onOpenPlayer = component::openResultInPlayer,
         onOpenFolder = component::openFolder,
         onRequestDeleteOriginal = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (deletePlan is OriginalDeletePlan.SystemMediaStoreDelete) {
                 executeDeleteOriginal()
             } else {
                 component.showDeleteOriginalConfirm(true)

@@ -2153,7 +2153,7 @@
     <string name="clear_space_dir_downloaded_fonts">Pobrane czcionki</string>
     <string name="clear_space_dir_text_card_papers">Papeteria kart graficzno-tekstowych</string>
     <string name="clear_space_dir_remote_resources">Zdalne pakiety zasobów</string>
-    <string name="clear_space_dir_llm_models">Lokalne modele rozmów/tłumaczenia</string>
+    <string name="clear_space_dir_llm_models">Lokalne modele rozmów, tłumaczenia i mowy</string>
     <string name="clear_space_dir_llm_inference_cache">Pamięć podręczna kompilacji wnioskowania modeli</string>
     <string name="clear_space_dir_ocr_models">Model OCR na urządzeniu</string>
     <string name="clear_space_dir_cutout_models">Model wycinania na urządzeniu</string>
@@ -2423,4 +2423,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Plik jest już zwarty; niewielka oszczędność</string>
+    <string name="video_tools_size_increased_warning">Plik wynikowy jest o %1$d%% większy od oryginału (źródło jest już silnie skompresowane lub ograniczone minimalnym bitrate kodera). Warto zachować oryginał.</string>
 </resources>

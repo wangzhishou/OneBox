@@ -2108,7 +2108,7 @@
     <string name="clear_space_dir_downloaded_fonts">Font scaricati</string>
     <string name="clear_space_dir_text_card_papers">Carta da lettere per schede grafiche</string>
     <string name="clear_space_dir_remote_resources">Pacchetti di risorse remoti</string>
-    <string name="clear_space_dir_llm_models">Modelli locali di conversazione/traduzione</string>
+    <string name="clear_space_dir_llm_models">Modelli locali di chat, traduzione e voce</string>
     <string name="clear_space_dir_llm_inference_cache">Cache di compilazione dell\'inferenza dei modelli</string>
     <string name="clear_space_dir_ocr_models">Modello OCR sul dispositivo</string>
     <string name="clear_space_dir_cutout_models">Modello di rimozione sfondo sul dispositivo</string>
@@ -2378,4 +2378,6 @@
     <string name="video_tools_delete_original_confirm">Delete the original video from your device? The exported file will be kept.</string>
     <string name="video_tools_original_deleted">Original video deleted</string>
     <string name="video_tools_delete_failed">Failed to delete original video</string>
+    <string name="video_tools_already_compact_hint">Già compatto; risparmio limitato</string>
+    <string name="video_tools_size_increased_warning">Il file esportato è più grande del %1$d%% rispetto all\'originale (sorgente già molto compressa o limitata dal bitrate minimo del codificatore). Conserva l\'originale.</string>
 </resources>
