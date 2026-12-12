@@ -32,12 +32,11 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.ai.AiProvider
 import com.shifenmiao.model.ai.AiRequestProtocol
-import com.shifenmiao.model.ai.AiWorkingModelSlot
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.channel.FlavorType
-import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
+import com.wanbaohe.common.localmodel.LocalModelDeletionCoordinator
 import com.wanbaohe.model.remote.LocalAsrModel
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -108,6 +107,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     private val aiEngineCatalogManager: AIEngineCatalogManager,
     private val aiEngineManager: AIEngineManager,
     private val localModelRepository: LocalModelRepository,
+    private val localModelDeletionCoordinator: LocalModelDeletionCoordinator,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -273,25 +273,11 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
     /** onComplete(success, revertedAnySlot)。 */
     fun deleteModel(model: LocalModelFile, onComplete: (Boolean, Boolean) -> Unit) {
         componentScope.launch(ioDispatcher) {
-            if (!localModelRepository.deleteModel(model.fileName)) {
-                withContext(uiDispatcher) { onComplete(false, false) }
-                return@launch
+            val result = localModelDeletionCoordinator.deleteModel(model.fileName)
+            if (result.deleted) {
+                updateDownloadedModels()
             }
-            if (model.supportsChat) removeLocalModelRecord(model)
-            val defaultFallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.DEFAULT).engineName
-            val fastFallbackName = AiEngineConfig.getDefaultSlotConfig(AiWorkingModelSlot.FAST).engineName
-            val defaultFallback = aiEngineCatalogManager.getEngineByName(defaultFallbackName) ?: AiEngine.defaultEngine()
-            val fastFallback = aiEngineCatalogManager.getEngineByName(fastFallbackName) ?: AiEngine.fastEngine()
-            val reverted = model.supportsChat && aiEngineManager.onLocalModelDeleted(
-                modelName = model.modelName,
-                defaultFallback = defaultFallback,
-                fastFallback = fastFallback,
-            )
-            updateDownloadedModels()
-            if (model.supportsChat && _downloadedModels.value.none { it.supportsChat }) {
-                removeEmptyLocalEngine()
-            }
-            withContext(uiDispatcher) { onComplete(true, reverted) }
+            withContext(uiDispatcher) { onComplete(result.deleted, result.revertedAnySlot) }
         }
     }
 
@@ -357,30 +343,6 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
             )
         }
 
-    private suspend fun removeLocalModelRecord(model: LocalModelFile) {
-        suspendCancellableCoroutine { continuation ->
-            aiEngineCatalogManager.deleteLocalModel(
-                model = aiEngineCatalogManager.createLocalModelDraft(LOCAL_ENGINE_NAME).copy(
-                    name = model.modelName,
-                    title = model.modelName,
-                ),
-                engineRequestProtocol = AiRequestProtocol.LOCAL_ON_DEVICE,
-                onComplete = { _, _ -> continuation.resume(Unit) },
-            )
-        }
-    }
-
-    private suspend fun removeEmptyLocalEngine() {
-        val engine = aiEngineCatalogManager.getEngineByNameAndProtocol(
-            name = LOCAL_ENGINE_NAME,
-            requestProtocol = AiRequestProtocol.LOCAL_ON_DEVICE.name,
-        ) ?: return
-        suspendCancellableCoroutine { continuation ->
-            aiEngineCatalogManager.deleteLocalEngine(engine) {
-                continuation.resume(Unit)
-            }
-        }
-    }
 
     @AssistedFactory
     fun interface Factory {

@@ -22,6 +22,7 @@ package com.wanbaohe.profile.clearspace.component
 import android.content.IntentSender
 import android.net.Uri
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.common.localmodel.LocalModelRepository
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.storage.StorageTier
@@ -36,6 +37,8 @@ import com.wanbaohe.profile.clearspace.service.PhotoCleanerService
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +53,7 @@ class ClearSpaceComponent @AssistedInject internal constructor(
     @Assisted val onNavigate: (Screen) -> Unit,
     private val appSpaceCleanerService: AppSpaceCleanerService,
     private val photoCleanerService: PhotoCleanerService,
+    private val localModelRepository: LocalModelRepository,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -63,11 +67,21 @@ class ClearSpaceComponent @AssistedInject internal constructor(
     val requiredImagePermission: String
         get() = photoCleanerService.requiredImagePermission()
 
+    private val appStorageRefreshGeneration = AtomicLong(0L)
+    private var appStorageRefreshJob: Job? = null
     private var scanJob: Job? = null
     private var slimJob: Job? = null
 
     init {
         refreshAppStorage()
+        componentScope.launch {
+            localModelRepository.installedModelsChanged.collect {
+                // 清理流程结束后会统一做最终扫描，清理期间忽略中间变更事件避免并发扫描与快照回写
+                if (_uiState.value.clearingKey == null) {
+                    refreshAppStorage()
+                }
+            }
+        }
     }
 
     fun selectTab(tab: ClearSpaceTab) {
@@ -79,9 +93,18 @@ class ClearSpaceComponent @AssistedInject internal constructor(
     }
 
     fun refreshAppStorage() {
-        componentScope.launch(ioDispatcher) {
+        val generation = appStorageRefreshGeneration.incrementAndGet()
+        appStorageRefreshJob?.cancel()
+        appStorageRefreshJob = componentScope.launch(ioDispatcher) {
             _uiState.update { it.copy(isLoadingAppStorage = true) }
-            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
+            val snapshot = try {
+                appSpaceCleanerService.measureSnapshot()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                null
+            }
+            if (appStorageRefreshGeneration.get() != generation) return@launch
             _uiState.update {
                 it.copy(
                     isLoadingAppStorage = false,
@@ -126,18 +149,8 @@ class ClearSpaceComponent @AssistedInject internal constructor(
         onCompleted: (freedBytes: Long) -> Unit,
     ) {
         dismissConfirmDialog()
-        if (_uiState.value.clearingKey != null) return
-        componentScope.launch(ioDispatcher) {
-            _uiState.update { it.copy(clearingKey = KEY_ALL_CACHES) }
-            val freed = runCatching { appSpaceCleanerService.clearAllCaches() }.getOrDefault(0L)
-            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
-            _uiState.update {
-                it.copy(
-                    clearingKey = null,
-                    appSnapshot = snapshot ?: it.appSnapshot,
-                )
-            }
-            withContext(uiDispatcher) { onCompleted(freed) }
+        runClearOperation(KEY_ALL_CACHES, onCompleted) {
+            appSpaceCleanerService.clearAllCaches()
         }
     }
 
@@ -146,18 +159,8 @@ class ClearSpaceComponent @AssistedInject internal constructor(
         onCompleted: (freedBytes: Long) -> Unit,
     ) {
         dismissConfirmDialog()
-        if (_uiState.value.clearingKey != null) return
-        componentScope.launch(ioDispatcher) {
-            _uiState.update { it.copy(clearingKey = directory.name) }
-            val freed = runCatching { appSpaceCleanerService.clearDirectory(directory) }.getOrDefault(0L)
-            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
-            _uiState.update {
-                it.copy(
-                    clearingKey = null,
-                    appSnapshot = snapshot ?: it.appSnapshot,
-                )
-            }
-            withContext(uiDispatcher) { onCompleted(freed) }
+        runClearOperation(directory.name, onCompleted) {
+            appSpaceCleanerService.clearDirectory(directory)
         }
     }
 
@@ -166,18 +169,8 @@ class ClearSpaceComponent @AssistedInject internal constructor(
         onCompleted: (freedBytes: Long) -> Unit,
     ) {
         dismissConfirmDialog()
-        if (_uiState.value.clearingKey != null) return
-        componentScope.launch(ioDispatcher) {
-            _uiState.update { it.copy(clearingKey = tier.name) }
-            val freed = runCatching { appSpaceCleanerService.clearTier(tier) }.getOrDefault(0L)
-            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
-            _uiState.update {
-                it.copy(
-                    clearingKey = null,
-                    appSnapshot = snapshot ?: it.appSnapshot,
-                )
-            }
-            withContext(uiDispatcher) { onCompleted(freed) }
+        runClearOperation(tier.name, onCompleted) {
+            appSpaceCleanerService.clearTier(tier)
         }
     }
 
@@ -200,15 +193,47 @@ class ClearSpaceComponent @AssistedInject internal constructor(
         val bucketId = _uiState.value.pendingConfirmBucketId ?: return
         val bucket = _uiState.value.appSnapshot?.cacheBuckets?.find { it.id == bucketId } ?: return
         dismissConfirmDialog()
+        runClearOperation(bucket.id, onCompleted) {
+            appSpaceCleanerService.clearCacheBucket(bucket)
+        }
+    }
+
+    private fun runClearOperation(
+        key: String,
+        onCompleted: (freedBytes: Long) -> Unit,
+        action: suspend () -> Long,
+    ) {
         if (_uiState.value.clearingKey != null) return
+        // 启动协程前同步标记 clearingKey 并推进代次，封堵窗口期内的新扫描或旧扫描回写
+        val generation = appStorageRefreshGeneration.incrementAndGet()
+        appStorageRefreshJob?.cancel()
+        _uiState.update { it.copy(clearingKey = key) }
         componentScope.launch(ioDispatcher) {
-            _uiState.update { it.copy(clearingKey = bucket.id) }
-            val freed = runCatching { appSpaceCleanerService.clearCacheBucket(bucket) }.getOrDefault(0L)
-            val snapshot = runCatching { appSpaceCleanerService.measureSnapshot() }.getOrNull()
+            val freed = try {
+                action()
+            } catch (cancelled: CancellationException) {
+                _uiState.update { it.copy(clearingKey = null, isLoadingAppStorage = false) }
+                throw cancelled
+            } catch (_: Throwable) {
+                0L
+            }
+            val snapshot = try {
+                appSpaceCleanerService.measureSnapshot()
+            } catch (cancelled: CancellationException) {
+                _uiState.update { it.copy(clearingKey = null, isLoadingAppStorage = false) }
+                throw cancelled
+            } catch (_: Throwable) {
+                null
+            }
             _uiState.update {
                 it.copy(
                     clearingKey = null,
-                    appSnapshot = snapshot ?: it.appSnapshot,
+                    isLoadingAppStorage = false,
+                    appSnapshot = if (appStorageRefreshGeneration.get() == generation) {
+                        snapshot ?: it.appSnapshot
+                    } else {
+                        it.appSnapshot
+                    },
                 )
             }
             withContext(uiDispatcher) { onCompleted(freed) }

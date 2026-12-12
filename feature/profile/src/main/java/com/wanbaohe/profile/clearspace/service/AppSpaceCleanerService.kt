@@ -24,6 +24,7 @@ import android.os.Environment
 import android.os.StatFs
 import com.shifenmiao.webview.di.WebViewEntryPoint
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.common.localmodel.LocalModelDeletionCoordinator
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.storage.StorageTier
@@ -48,6 +49,7 @@ import javax.inject.Singleton
 class AppSpaceCleanerService @Inject constructor(
     @ApplicationContext private val context: Context,
     private val storageRegistry: AppStorageRegistry,
+    private val localModelDeletionCoordinator: LocalModelDeletionCoordinator,
     private val dispatchersHolder: DispatchersHolder,
 ) {
 
@@ -78,11 +80,30 @@ class AppSpaceCleanerService @Inject constructor(
         return target.takeIf { it.isDirectory && isUnderCacheRoots(it) }
     }
 
-    suspend fun clearDirectory(directory: StorageDirectory): Long =
+    suspend fun clearDirectory(directory: StorageDirectory): Long = withContext(dispatchersHolder.ioDispatcher) {
+        if (directory != StorageDirectory.LLM_MODELS && directory != StorageDirectory.CUTOUT_MODELS) {
+            return@withContext storageRegistry.clear(directory)
+        }
+        val target = storageRegistry.prepare(directory, createIfMissing = false)
+        val beforeBytes = measureDir(target)
+        // 先走共享 LocalModelDeletionCoordinator：取消并等待在途下载退出、删除模型与推理缓存、
+        // 清理 Room 聊天模型记录并回退默认/快速/互聊槽位，最后扫尾残留临时文件
+        runCatching { localModelDeletionCoordinator.deleteModelsInDirectory(directory) }
         storageRegistry.clear(directory)
+        val afterBytes = measureDir(target)
+        (beforeBytes - afterBytes).coerceAtLeast(0L)
+    }
 
-    suspend fun clearTier(tier: StorageTier): Long =
-        storageRegistry.clearTier(tier)
+    suspend fun clearTier(tier: StorageTier): Long = withContext(dispatchersHolder.ioDispatcher) {
+        if (tier != StorageTier.MODELS) {
+            return@withContext storageRegistry.clearTier(tier)
+        }
+        var freed = 0L
+        StorageDirectory.entries
+            .filter { it.tier == tier }
+            .forEach { directory -> freed += clearDirectory(directory) }
+        freed
+    }
 
     /**
      * 只清一块未登记缓存。路径必须落在本应用缓存根下，且不能碰到已登记目录。

@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,6 +92,7 @@ class BackgroundDownloadService @Inject constructor(
             .build()
     )
     private val activeJobs = ConcurrentHashMap<String, Job>()
+    private val pausedDirectories = mutableMapOf<String, Int>()
     private val startLock = Any()
     private val _downloads = MutableStateFlow<Map<String, BackgroundDownloadState>>(emptyMap())
 
@@ -101,15 +103,16 @@ class BackgroundDownloadService @Inject constructor(
 
     fun start(request: BackgroundDownloadRequest) {
         synchronized(startLock) {
+            if (isDirectoryPausedLocked(request.destination)) return
             if (activeJobs[request.id]?.isActive == true) return
 
-            _downloads.update { it + (request.id to BackgroundDownloadState.Running(request)) }
-            updateNotification(force = true)
             lateinit var job: Job
             job = scope.launch(start = CoroutineStart.LAZY) {
                 execute(request, job)
             }
             activeJobs[request.id] = job
+            _downloads.update { it + (request.id to BackgroundDownloadState.Running(request)) }
+            updateNotification(force = true)
             job.start()
         }
     }
@@ -133,15 +136,78 @@ class BackgroundDownloadService @Inject constructor(
     }
 
     fun cancel(id: String) {
-        activeJobs.remove(id)?.cancel()
-        _downloads.update { it - id }
-        updateNotification(force = true)
+        val job = synchronized(startLock) {
+            val removed = activeJobs.remove(id)
+            _downloads.update { it - id }
+            updateNotification(force = true)
+            removed
+        }
+        job?.cancel()
+    }
+
+    suspend fun cancelAndJoin(id: String) {
+        val job = synchronized(startLock) {
+            val removed = activeJobs.remove(id)
+            _downloads.update { it - id }
+            updateNotification(force = true)
+            removed
+        }
+        job?.cancelAndJoin()
+    }
+
+    /**
+     * 在同一同步边界内暂停目标目录的新下载注册，取消并等待该目录下所有在途下载协程退出，
+     * 再执行 [block]（如批量删除模型与临时文件），结束后恢复该目录的下载注册。
+     */
+    suspend fun <T> withDirectoryDownloadsPaused(directory: File, block: suspend () -> T): T {
+        val dirCanonical = canonicalPath(directory)
+        val jobsToCancel = synchronized(startLock) {
+            pausedDirectories[dirCanonical] = (pausedDirectories[dirCanonical] ?: 0) + 1
+            val matchingIds = _downloads.value.entries
+                .filter { (_, state) -> isUnderDirectory(state.request.destination, dirCanonical) }
+                .map { it.key }
+            val jobs = matchingIds.mapNotNull { id -> activeJobs.remove(id) }
+            if (matchingIds.isNotEmpty()) {
+                _downloads.update { current -> current - matchingIds.toSet() }
+                updateNotification(force = true)
+            }
+            jobs
+        }
+        return try {
+            jobsToCancel.forEach { job -> job.cancelAndJoin() }
+            block()
+        } finally {
+            synchronized(startLock) {
+                val remaining = (pausedDirectories[dirCanonical] ?: 1) - 1
+                if (remaining <= 0) {
+                    pausedDirectories.remove(dirCanonical)
+                } else {
+                    pausedDirectories[dirCanonical] = remaining
+                }
+            }
+        }
     }
 
     fun clear(id: String) {
-        if (activeJobs[id]?.isActive == true) return
-        _downloads.update { it - id }
+        synchronized(startLock) {
+            if (activeJobs[id]?.isActive == true) return
+            _downloads.update { it - id }
+        }
     }
+
+    private fun isDirectoryPausedLocked(destination: File): Boolean {
+        if (pausedDirectories.isEmpty()) return false
+        return pausedDirectories.keys.any { dirCanonical -> isUnderDirectory(destination, dirCanonical) }
+    }
+
+    private fun isUnderDirectory(destination: File, dirCanonical: String): Boolean {
+        val parent = destination.parentFile ?: return false
+        val parentPath = canonicalPath(parent)
+        return parentPath == dirCanonical || parentPath.startsWith("$dirCanonical/")
+    }
+
+    private fun canonicalPath(file: File): String =
+        runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
 
     fun reportFailure(id: String, cause: Throwable) {
         _downloads.update { states ->

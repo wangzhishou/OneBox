@@ -20,6 +20,7 @@
 package com.shifenmiao.common.localmodel
 
 import android.net.Uri
+import com.wanbaohe.core.storage.StorageDirectory
 import kotlinx.coroutines.flow.Flow
 
 data class LocalModelFileInfo(
@@ -48,7 +49,7 @@ interface LocalModelRepository {
     /** 删除模型文件成功后发出被删除的 modelName（去扩展名），供运行时即时释放内存权重。 */
     val deletedModelEvents: Flow<String>
 
-    /** 已安装模型列表发生变化（导入或删除）时发出信号，供所有页面实例同步刷新。 */
+    /** 已安装模型列表发生变化（下载完成、导入或删除）时发出信号，供所有页面实例同步刷新。 */
     val installedModelsChanged: Flow<Unit>
 
     suspend fun listInstalledModels(): List<LocalModelFileInfo>
@@ -62,4 +63,10 @@ interface LocalModelRepository {
     suspend fun importModel(uri: Uri, overwrite: Boolean): LocalModelImportResult
 
     suspend fun deleteModel(fileName: String): Boolean
+
+    /**
+     * 取消并等待 [directory] 下所有进行中的模型下载退出，再批量删除该目录下的模型文件与推理缓存，
+     * 返回被删除的模型文件名列表，并仅合并发出一次 [installedModelsChanged]。
+     */
+    suspend fun deleteModelsInDirectory(directory: StorageDirectory): List<String>
 }

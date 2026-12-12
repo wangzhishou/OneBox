@@ -40,10 +40,13 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Singleton
@@ -54,10 +57,30 @@ class DefaultLocalModelRepository @Inject constructor(
     private val storageRegistry: AppStorageRegistry,
 ) : LocalModelRepository {
     private val capabilities = OnDeviceAiCapabilities.fromFlavor()
+    private val scope = CoroutineScope(SupervisorJob() + dispatchersHolder.ioDispatcher)
     private val _deletedModelEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
     override val deletedModelEvents: Flow<String> = _deletedModelEvents.asSharedFlow()
     private val _installedModelsChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
     override val installedModelsChanged: Flow<Unit> = _installedModelsChanged.asSharedFlow()
+
+    init {
+        if (capabilities.isLocalModelManagementSupported) {
+            scope.launch {
+                var previousModelStates: Map<String, BackgroundDownloadState> = emptyMap()
+                backgroundDownloadService.downloads.collect { states ->
+                    val currentModelStates = states.filterKeys { it.startsWith(MODEL_DOWNLOAD_PREFIX) }
+                    val hasNewSuccess = currentModelStates.any { (id, state) ->
+                        state is BackgroundDownloadState.Success &&
+                            previousModelStates[id] !is BackgroundDownloadState.Success
+                    }
+                    previousModelStates = currentModelStates
+                    if (hasNewSuccess) {
+                        _installedModelsChanged.tryEmit(Unit)
+                    }
+                }
+            }
+        }
+    }
 
     override val downloads: Flow<Map<String, LocalModelDownloadState>> =
         backgroundDownloadService.downloads.map { states ->
@@ -214,24 +237,63 @@ class DefaultLocalModelRepository @Inject constructor(
     override suspend fun deleteModel(fileName: String): Boolean =
         withContext(dispatchersHolder.ioDispatcher) {
             if (!capabilities.isLocalModelManagementSupported) return@withContext false
-            val dir = storageRegistry.prepare(storageDirectory(fileName))
-            val deleted = File(dir, fileName).delete()
-            File(dir, "$fileName.part").delete()
-            File(dir, "$fileName.importing.tmp").delete()
-            File(dir, "$fileName.backup.tmp").delete()
-            File(dir, "$fileName.sha256").delete()
-            File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX").delete()
-            File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX.tmp").delete()
-            backgroundDownloadService.clear(modelDownloadId(fileName))
+            // 先取消并等待同模型的在途下载退出，避免删完后后台协程继续写入或把 .part 转正
+            backgroundDownloadService.cancelAndJoin(modelDownloadId(fileName))
+            val deleted = deleteModelFilesInternal(fileName)
             if (deleted) {
-                if (fileName.endsWith(".$MODEL_EXTENSION", ignoreCase = true)) {
-                    clearInferenceCaches(fileName)
-                    _deletedModelEvents.tryEmit(fileName.substringBeforeLast('.'))
-                }
                 _installedModelsChanged.tryEmit(Unit)
             }
             deleted
         }
+
+    override suspend fun deleteModelsInDirectory(directory: StorageDirectory): List<String> =
+        withContext(dispatchersHolder.ioDispatcher) {
+            if (directory != StorageDirectory.LLM_MODELS && directory != StorageDirectory.CUTOUT_MODELS) {
+                return@withContext emptyList()
+            }
+            val dir = storageRegistry.prepare(directory, createIfMissing = false)
+            // 删除期间暂停该目录的新下载注册，并取消等待所有在途下载退出，防止删除竞态或 .part 转正
+            val deletedFileNames = backgroundDownloadService.withDirectoryDownloadsPaused(dir) {
+                if (!dir.isDirectory) return@withDirectoryDownloadsPaused emptyList()
+                val targetExt = if (directory == StorageDirectory.CUTOUT_MODELS) {
+                    CUTOUT_MODEL_EXTENSION
+                } else {
+                    MODEL_EXTENSION
+                }
+                val deleted = mutableListOf<String>()
+                dir.listFiles()
+                    ?.filter { it.isFile && it.extension.equals(targetExt, ignoreCase = true) }
+                    ?.forEach { file ->
+                        if (deleteModelFilesInternal(file.name)) {
+                            deleted += file.name
+                        }
+                    }
+                // 在同一目录暂停窗口内顺带清掉残留 .part / 临时文件，避免解锁后与新下载产生竞态
+                storageRegistry.clear(directory)
+                deleted
+            }
+            if (deletedFileNames.isNotEmpty()) {
+                _installedModelsChanged.tryEmit(Unit)
+            }
+            deletedFileNames
+        }
+
+    private suspend fun deleteModelFilesInternal(fileName: String): Boolean {
+        val dir = storageRegistry.prepare(storageDirectory(fileName))
+        val deleted = File(dir, fileName).delete()
+        File(dir, "$fileName.part").delete()
+        File(dir, "$fileName.importing.tmp").delete()
+        File(dir, "$fileName.backup.tmp").delete()
+        File(dir, "$fileName.sha256").delete()
+        File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX").delete()
+        File(dir, "$fileName$DOWNLOAD_METADATA_SUFFIX.tmp").delete()
+        backgroundDownloadService.clear(modelDownloadId(fileName))
+        if (deleted && fileName.endsWith(".$MODEL_EXTENSION", ignoreCase = true)) {
+            clearInferenceCaches(fileName)
+            _deletedModelEvents.tryEmit(fileName.substringBeforeLast('.'))
+        }
+        return deleted
+    }
 
     private fun resolveDownloadUrl(fileName: String, defaultUrl: String): String {
         val config = RemoteConfigStorage.getRemoteConfig()
