@@ -41,6 +41,12 @@ interface LocalLlmRuntime {
     val loadedModelId: StateFlow<String?>
 
     /**
+     * 当前内存中的引擎是否已满足目标模型及能力配置（例如 supportsAudio 启用状态）。
+     * 默认仅比较 modelId，真实运行时须覆盖校验音频/视觉等影响 EngineConfig 的能力。
+     */
+    fun isPreparedFor(model: LocalLlmModelSpec): Boolean = loadedModelId.value == model.id
+
+    /**
      * 准备 / 加载模型。
      * - 同一时间只允许加载一个本地模型，调用方需保证串行；
      * - 内部应使用单线程 dispatcher，避免与 generate 抢资源。
@@ -88,6 +94,7 @@ data class LocalLlmModelSpec(
     val estimatedMemoryMb: Int = 0,
     val supportsToolCalls: Boolean = false,
     val supportsVision: Boolean = false,
+    val supportsAudio: Boolean = false,
 )
 
 /**
@@ -171,7 +178,38 @@ data class LocalLlmGenerateRequest(
     val topK: Int = 40,
     val maxTokens: Int = 1024,
     val stop: List<String> = emptyList(),
-)
+    val audioFilePath: String? = null,
+    val audioBytes: ByteArray? = null,
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is LocalLlmGenerateRequest) return false
+        return sessionId == other.sessionId &&
+            model == other.model &&
+            messages == other.messages &&
+            temperature == other.temperature &&
+            topP == other.topP &&
+            topK == other.topK &&
+            maxTokens == other.maxTokens &&
+            stop == other.stop &&
+            audioFilePath == other.audioFilePath &&
+            audioBytes.contentEquals(other.audioBytes)
+    }
+
+    override fun hashCode(): Int {
+        var result = sessionId.hashCode()
+        result = 31 * result + model.hashCode()
+        result = 31 * result + messages.hashCode()
+        result = 31 * result + temperature.hashCode()
+        result = 31 * result + topP.hashCode()
+        result = 31 * result + topK
+        result = 31 * result + maxTokens
+        result = 31 * result + stop.hashCode()
+        result = 31 * result + (audioFilePath?.hashCode() ?: 0)
+        result = 31 * result + (audioBytes?.contentHashCode() ?: 0)
+        return result
+    }
+}
 
 sealed interface LocalLlmGenerateEvent {
     data class Token(val text: String) : LocalLlmGenerateEvent

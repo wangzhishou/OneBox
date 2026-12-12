@@ -500,6 +500,7 @@
     <string name="local_models_import_activate_message">「%1$s」已匯入並登記至本機模型，是否立即設為預設對話模型？</string>
     <string name="local_models_role_chat">對話</string>
     <string name="local_models_role_translation">翻譯</string>
+    <string name="local_models_role_asr">語音</string>
     <string name="local_models_role_cutout">去背</string>
     <string name="ai_service_hub_byok_free_hint">自帶 API Key 免費使用</string>
     <string name="ai_service_hub_local_free_hint">本地模型下載後免費使用</string>

@@ -23,6 +23,8 @@ import com.shifenmiao.ai.request.LiteRtLmRuntime
 import com.shifenmiao.ai.request.LocalLlmModelRegistry
 import com.shifenmiao.ai.request.LocalLlmRuntime
 import com.shifenmiao.ai.request.LocalModelDirectoryRegistry
+import com.wanbaohe.ai.asr.LiteRtLocalAsrService
+import com.wanbaohe.interfaces.ai.LocalAsrService
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -43,4 +45,8 @@ abstract class LocalLlmFlavorModule {
     @Binds
     @Singleton
     abstract fun bindLocalLlmModelRegistry(impl: LocalModelDirectoryRegistry): LocalLlmModelRegistry
+
+    @Binds
+    @Singleton
+    abstract fun bindLocalAsrService(impl: LiteRtLocalAsrService): LocalAsrService
 }

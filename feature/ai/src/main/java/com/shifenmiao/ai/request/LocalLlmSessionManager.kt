@@ -88,11 +88,11 @@ class LocalLlmSessionManager @Inject constructor(
         }
     }
 
-    /** prepare 唯一入口:直接以 runtime.loadedModelId 为单一真值来源，避免双份缓存漂移。 */
+    /** prepare 唯一入口:直接以 runtime.isPreparedFor 为单一真值来源，避免双份缓存漂移与能力失配。 */
     suspend fun prepare(spec: LocalLlmModelSpec): LocalLlmPrepareResult {
         releaseJob?.cancel()
         releaseJob = null
-        if (runtime.loadedModelId.value == spec.id) return LocalLlmPrepareResult.Success(spec.id)
+        if (runtime.isPreparedFor(spec)) return LocalLlmPrepareResult.Success(spec.id)
         val normalizedId = spec.id.lowercase()
         deletedWhileLoading.remove(normalizedId)
         loadingModelId = spec.id

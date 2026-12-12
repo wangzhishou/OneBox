@@ -412,6 +412,7 @@ private fun ModelRoleBadge(role: LocalModelRole) {
     val labelRes = when (role) {
         LocalModelRole.CHAT -> R.string.local_models_role_chat
         LocalModelRole.TRANSLATION -> R.string.local_models_role_translation
+        LocalModelRole.ASR -> R.string.local_models_role_asr
         LocalModelRole.CUTOUT -> R.string.local_models_role_cutout
     }
     Box(

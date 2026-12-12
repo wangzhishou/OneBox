@@ -501,6 +501,7 @@
     <string name="local_models_import_activate_message">「%1$s」をインポートしました。今すぐデフォルトのチャットモデルに設定しますか？</string>
     <string name="local_models_role_chat">チャット</string>
     <string name="local_models_role_translation">翻訳</string>
+    <string name="local_models_role_asr">音声</string>
     <string name="local_models_role_cutout">切り抜き</string>
     <string name="ai_service_hub_byok_free_hint">自分の API キーで無料利用</string>
     <string name="ai_service_hub_local_free_hint">ローカルモデルはダウンロード後無料</string>

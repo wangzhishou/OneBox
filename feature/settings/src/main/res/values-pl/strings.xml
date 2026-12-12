@@ -486,6 +486,7 @@
     <string name="local_models_import_activate_message">„%1$s” został zaimportowany i zarejestrowany jako model lokalny. Czy ustawić go teraz jako domyślny model rozmowy?</string>
     <string name="local_models_role_chat">Czat</string>
     <string name="local_models_role_translation">Tłumaczenie</string>
+    <string name="local_models_role_asr">Mowa</string>
     <string name="local_models_role_cutout">Wycinanie tła</string>
     <string name="ai_service_hub_byok_free_hint">Własny klucz API — darmowe użytkowanie</string>
     <string name="ai_service_hub_local_free_hint">Model lokalny — darmowe użytkowanie po pobraniu</string>

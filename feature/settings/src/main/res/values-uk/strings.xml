@@ -486,6 +486,7 @@
     <string name="local_models_import_activate_message">«%1$s» імпортовано та додано до локальних моделей. Зробити її стандартною моделлю чату зараз?</string>
     <string name="local_models_role_chat">Чат</string>
     <string name="local_models_role_translation">Переклад</string>
+    <string name="local_models_role_asr">Мовлення</string>
     <string name="local_models_role_cutout">Видалення фону</string>
     <string name="ai_service_hub_byok_free_hint">Безкоштовно з власним API-ключем</string>
     <string name="ai_service_hub_local_free_hint">Безкоштовно після завантаження локальної моделі</string>

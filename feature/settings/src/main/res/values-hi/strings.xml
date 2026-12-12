@@ -500,6 +500,7 @@
     <string name="local_models_import_activate_message">\"%1$s\" आयात हो गया है। क्या इसे अभी डिफ़ॉल्ट चैट मॉडल के रूप में सेट करें?</string>
     <string name="local_models_role_chat">चैट</string>
     <string name="local_models_role_translation">अनुवाद</string>
+    <string name="local_models_role_asr">आवाज़</string>
     <string name="local_models_role_cutout">कटआउट</string>
     <string name="ai_service_hub_byok_free_hint">अपनी API कुंजी के साथ मुफ़्त</string>
     <string name="ai_service_hub_local_free_hint">डाउनलोड किए गए लोकल मॉडल मुफ़्त हैं</string>

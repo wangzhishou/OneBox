@@ -545,6 +545,7 @@
     <string name="local_models_import_activate_message">\"%1$s\" has been imported. Set it as the default chat model now?</string>
     <string name="local_models_role_chat">Chat</string>
     <string name="local_models_role_translation">Translation</string>
+    <string name="local_models_role_asr">Speech</string>
     <string name="local_models_role_cutout">Cutout</string>
     <string name="ai_service_hub_byok_free_hint">Free with your own API key</string>
     <string name="ai_service_hub_local_free_hint">Downloaded local models are free</string>

@@ -439,7 +439,19 @@ data class RemoteConfig(
      * 未下发时使用客户端内置默认值；单项单价 <= 0 表示该项全免费。
      * 必须追加在 Parcelable 末尾。
      */
-    val gamePointsConfig: GamePointsConfig? = null
+    val gamePointsConfig: GamePointsConfig? = null,
+
+    /**
+     * 端侧语音转录主力模型下载地址（google 渠道 litertlm 0.20.x，默认 Parakeet-TDT 0.6B v3）。
+     * 未下发或为空时回退 LocalAsrModel.defaultDownloadUrl。必须追加在 Parcelable 末尾。
+     */
+    val localAsrModelUrl: String? = null,
+
+    /**
+     * 端侧语音转录兼容模型下载地址（foss 渠道 litertlm 0.19.1，默认 Whisper Tiny）。
+     * 未下发或为空时回退 LocalAsrModel.legacyDefaultDownloadUrl。必须追加在 Parcelable 末尾。
+     */
+    val localAsrLegacyModelUrl: String? = null
 ) : Parcelable {
 
     /**
@@ -525,7 +537,9 @@ data class RemoteConfig(
         localTranslationModelV3Url = mergeField(net.localTranslationModelV3Url, localTranslationModelV3Url) { !it.isNullOrBlank() },
         fossDonateChannels = mergeField(net.fossDonateChannels, fossDonateChannels) { !it.isNullOrEmpty() },
         boardGameWinRewardPoints = mergeField(net.boardGameWinRewardPoints, boardGameWinRewardPoints),
-        gamePointsConfig = mergeField(net.gamePointsConfig, gamePointsConfig)
+        gamePointsConfig = mergeField(net.gamePointsConfig, gamePointsConfig),
+        localAsrModelUrl = mergeField(net.localAsrModelUrl, localAsrModelUrl) { !it.isNullOrBlank() },
+        localAsrLegacyModelUrl = mergeField(net.localAsrLegacyModelUrl, localAsrLegacyModelUrl) { !it.isNullOrBlank() }
     )
 
     /**
@@ -601,7 +615,9 @@ data class RemoteConfig(
                 localTranslationModelV3Url == other.localTranslationModelV3Url &&
                 fossDonateChannels == other.fossDonateChannels &&
                 boardGameWinRewardPoints == other.boardGameWinRewardPoints &&
-                gamePointsConfig == other.gamePointsConfig
+                gamePointsConfig == other.gamePointsConfig &&
+                localAsrModelUrl == other.localAsrModelUrl &&
+                localAsrLegacyModelUrl == other.localAsrLegacyModelUrl
     }
 
     override fun hashCode(): Int {
@@ -663,7 +679,9 @@ data class RemoteConfig(
             localTranslationModelV3Url,
             fossDonateChannels,
             boardGameWinRewardPoints,
-            gamePointsConfig
+            gamePointsConfig,
+            localAsrModelUrl,
+            localAsrLegacyModelUrl
         )
     }
 }

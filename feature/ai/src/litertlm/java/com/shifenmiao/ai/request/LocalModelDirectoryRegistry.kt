@@ -20,6 +20,7 @@
 package com.shifenmiao.ai.request
 
 import com.shifenmiao.common.localmodel.LocalModelRepository
+import com.wanbaohe.model.remote.LocalAsrModel
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,6 +40,7 @@ class LocalModelDirectoryRegistry @Inject constructor(
             maxOutputTokens = 1024,
             quantization = "unknown",
             estimatedMemoryMb = (model.sizeBytes / (1024 * 1024)).toInt(),
+            supportsAudio = LocalAsrModel.isAsrModelName(modelName),
         )
     }
 

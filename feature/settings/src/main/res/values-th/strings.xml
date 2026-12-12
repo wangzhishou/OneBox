@@ -486,6 +486,7 @@
     <string name="local_models_import_activate_message">「%1$s」ถูกนำเข้าและลงทะเบียนเป็นโมเดลในเครื่องแล้ว ต้องการตั้งเป็นโมเดลสนทนาเริ่มต้นทันทีหรือไม่?</string>
     <string name="local_models_role_chat">แชท</string>
     <string name="local_models_role_translation">แปลภาษา</string>
+    <string name="local_models_role_asr">เสียงพูด</string>
     <string name="local_models_role_cutout">ตัดพื้นหลัง</string>
     <string name="ai_service_hub_byok_free_hint">ใช้ API Key ของคุณเองฟรี</string>
     <string name="ai_service_hub_local_free_hint">ใช้โมเดลในเครื่องฟรีหลังดาวน์โหลด</string>

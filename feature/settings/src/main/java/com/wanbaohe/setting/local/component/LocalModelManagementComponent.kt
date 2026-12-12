@@ -38,6 +38,7 @@ import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.remote.AiEngineConfig
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
+import com.wanbaohe.model.remote.LocalAsrModel
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
@@ -57,6 +58,7 @@ import kotlinx.coroutines.withContext
 enum class LocalModelRole {
     CHAT,
     TRANSLATION,
+    ASR,
     CUTOUT,
 }
 
@@ -65,6 +67,10 @@ internal fun resolveLocalModelRole(fileName: String): LocalModelRole = when {
     fileName.equals(LocalTranslationModel.FILE_NAME, ignoreCase = true) ||
         fileName.equals(LocalTranslationModel.LEGACY_FILE_NAME, ignoreCase = true) ->
         LocalModelRole.TRANSLATION
+
+    fileName.endsWith(".litertlm", ignoreCase = true) &&
+        LocalAsrModel.isAsrModelName(fileName.substringBeforeLast('.')) ->
+        LocalModelRole.ASR
 
     else -> LocalModelRole.CHAT
 }

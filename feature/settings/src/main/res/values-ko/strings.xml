@@ -500,6 +500,7 @@
     <string name="local_models_import_activate_message">「%1$s」을(를) 가져왔습니다. 지금 기본 채팅 모델로 설정할까요?</string>
     <string name="local_models_role_chat">채팅</string>
     <string name="local_models_role_translation">번역</string>
+    <string name="local_models_role_asr">음성</string>
     <string name="local_models_role_cutout">누끼</string>
     <string name="ai_service_hub_byok_free_hint">내 API 키로 무료 사용</string>
     <string name="ai_service_hub_local_free_hint">로컬 모델 다운로드 후 무료 사용</string>

@@ -26,6 +26,7 @@ import android.provider.OpenableColumns
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
+import com.wanbaohe.model.remote.LocalAsrModel
 import com.shifenmiao.network.downloader.BackgroundDownloadRequest
 import com.shifenmiao.network.downloader.BackgroundDownloadService
 import com.shifenmiao.network.downloader.BackgroundDownloadState
@@ -239,6 +240,8 @@ class DefaultLocalModelRepository @Inject constructor(
             "Qwen3-0.6B.litertlm" -> config.localChatQwen3ModelUrl
             LocalTranslationModel.FILE_NAME -> config.localTranslationModelV3Url
             LocalTranslationModel.LEGACY_FILE_NAME -> config.localTranslationModelUrl
+            LocalAsrModel.FILE_NAME -> config.localAsrModelUrl
+            LocalAsrModel.LEGACY_FILE_NAME -> config.localAsrLegacyModelUrl
             else -> if (fileName.endsWith(".$CUTOUT_MODEL_EXTENSION")) {
                 LocalCutoutModel.resolve(config.litertCutoutModel).downloadUrl
             } else {

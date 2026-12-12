@@ -22,9 +22,10 @@ package com.shifenmiao.model.channel
 data class OnDeviceAiCapabilities(
     val isLocalChatSupported: Boolean,
     val isLocalTranslationSupported: Boolean,
+    val isLocalAsrSupported: Boolean = false,
 ) {
     val isLocalModelManagementSupported: Boolean
-        get() = isLocalChatSupported || isLocalTranslationSupported
+        get() = isLocalChatSupported || isLocalTranslationSupported || isLocalAsrSupported
 
     companion object {
         fun fromFlavor(
@@ -33,11 +34,13 @@ data class OnDeviceAiCapabilities(
             FlavorType.GOOGLE, FlavorType.FOSS -> OnDeviceAiCapabilities(
                 isLocalChatSupported = true,
                 isLocalTranslationSupported = true,
+                isLocalAsrSupported = true,
             )
 
             else -> OnDeviceAiCapabilities(
                 isLocalChatSupported = false,
                 isLocalTranslationSupported = false,
+                isLocalAsrSupported = false,
             )
         }
     }
