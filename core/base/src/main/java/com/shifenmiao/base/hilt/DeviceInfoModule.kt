@@ -47,6 +47,7 @@ import javax.inject.Singleton
 @Singleton
 class DeviceInfoModule @Inject constructor(@ApplicationContext private val context: Context) {
 
+    @Volatile
     private var info: DeviceInfo = DeviceInfo()
     private val moduleScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var cleanupJob: Job? = null // To hold reference for cleanup
@@ -88,7 +89,7 @@ class DeviceInfoModule @Inject constructor(@ApplicationContext private val conte
 
 
     fun getQueryParameter(): DeviceInfo {
-        if (info.deviceId?.isEmpty() == true) {
+        if (info.deviceId.isNullOrEmpty()) {
             return getDeviceInfoFun()
         }
         return info
@@ -99,11 +100,15 @@ class DeviceInfoModule @Inject constructor(@ApplicationContext private val conte
         return BuildConfig.FLAVOR
     }
 
+    @Synchronized
     @SuppressLint("HardwareIds")
     private fun getDeviceInfoFun(): DeviceInfo {
+        if (!info.deviceId.isNullOrEmpty()) {
+            return info
+        }
         try {
             val deviceInfo = DeviceInfoStorage.getDeviceInfoFromLocalStorage()
-            if (deviceInfo != null && (deviceInfo.deviceId?.isNotEmpty() == true)) {
+            if (deviceInfo != null && !deviceInfo.deviceId.isNullOrEmpty()) {
                 info = deviceInfo
                 return deviceInfo
             } else {
