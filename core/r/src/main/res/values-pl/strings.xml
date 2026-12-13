@@ -2425,4 +2425,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">Plik jest już zwarty; niewielka oszczędność</string>
     <string name="video_tools_size_increased_warning">Plik wynikowy jest o %1$d%% większy od oryginału (źródło jest już silnie skompresowane lub ograniczone minimalnym bitrate kodera). Warto zachować oryginał.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Tapety Bing</string>
+    <string name="device_wallpapers_export">Eksport z urządzenia</string>
+    <string name="wallpaper_orientation_portrait">Pionowe</string>
+    <string name="wallpaper_orientation_landscape">Poziome</string>
+    <string name="bing_wallpapers_load_failed">Nie udało się załadować tapet</string>
+    <string name="bing_wallpapers_retry">Ponów</string>
 </resources>

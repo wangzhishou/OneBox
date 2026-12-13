@@ -73,8 +73,7 @@ class ImageViewerComponent @AssistedInject internal constructor(
             val fileName: String
             val downloadId: Long
             try {
-                fileName = imageUrl.toUri().lastPathSegment
-                    ?: "image_${System.currentTimeMillis()}.jpg"
+                fileName = resolveDownloadFileName(imageUrl)
 
                 val request = DownloadManager.Request(imageUrl.toUri())
                     .setTitle(fileName)
@@ -95,6 +94,19 @@ class ImageViewerComponent @AssistedInject internal constructor(
 
             watchDownload(downloadManager, downloadId, fileName)
         }
+    }
+
+    private fun resolveDownloadFileName(imageUrl: String): String {
+        val uri = imageUrl.toUri()
+        val queryId = uri.getQueryParameter("id")?.substringAfterLast('/')?.trim()
+        val candidate = when {
+            !queryId.isNullOrBlank() && queryId.contains('.') -> queryId
+            else -> uri.lastPathSegment?.trim()
+        }
+        val sanitized = candidate
+            ?.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            ?.takeIf { it.isNotBlank() && it.contains('.') }
+        return sanitized ?: "image_${System.currentTimeMillis()}.jpg"
     }
 
     /**

@@ -1,6 +1,14 @@
 /*
- * ImageToolbox is an image editor for android
+ * OneBox is a free AI agent and toolbox for Android
+ * This file is part of OneBox, a derivative work based on
+ * ImageToolbox (https://github.com/T8RIN/ImageToolbox) by T8RIN.
+ *
  * Copyright (c) 2025 T8RIN (Malik Mukhametzyanov)
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * This file has been modified from the original ImageToolbox source.
+ *
+ * Origin: ImageToolbox derivative, modified
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +26,8 @@
 package com.wanbaohe.wallpapersexport.di
 
 import com.wanbaohe.wallpapersexport.data.AndroidWallpapersProvider
+import com.wanbaohe.wallpapersexport.data.DefaultBingWallpaperService
+import com.wanbaohe.wallpapersexport.domain.BingWallpaperService
 import com.wanbaohe.wallpapersexport.domain.WallpapersProvider
 import dagger.Binds
 import dagger.Module
@@ -34,5 +44,11 @@ internal interface WallpapersExportModule {
     fun provider(
         impl: AndroidWallpapersProvider
     ): WallpapersProvider
+
+    @Binds
+    @Singleton
+    fun bingWallpaperService(
+        impl: DefaultBingWallpaperService
+    ): BingWallpaperService
 
 }

@@ -2478,4 +2478,12 @@
     <string name="video_tools_delete_failed">元の動画の削除に失敗しました</string>
     <string name="video_tools_already_compact_hint">すでに高圧縮のため削減余地がわずかです</string>
     <string name="video_tools_size_increased_warning">出力ファイルが元の動画より %1$d%% 大きくなりました（元動画が高圧縮済み、またはエンコーダーの下限ビットレートによるもの）。元の動画を残すことをおすすめします。</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Bing 壁紙</string>
+    <string name="device_wallpapers_export">端末から書出し</string>
+    <string name="wallpaper_orientation_portrait">縦向き</string>
+    <string name="wallpaper_orientation_landscape">横向き</string>
+    <string name="bing_wallpapers_load_failed">壁紙を読み込めませんでした</string>
+    <string name="bing_wallpapers_retry">再試行</string>
 </resources>

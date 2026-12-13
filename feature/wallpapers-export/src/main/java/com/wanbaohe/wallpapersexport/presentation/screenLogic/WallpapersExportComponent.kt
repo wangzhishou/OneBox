@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
+import com.shifenmiao.model.image.ImageViewerInfo
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
@@ -49,12 +50,16 @@ import com.t8rin.imagetoolbox.core.domain.utils.smartJob
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
+import com.wanbaohe.wallpapersexport.domain.BingWallpaperService
 import com.wanbaohe.wallpapersexport.domain.WallpapersProvider
+import com.wanbaohe.wallpapersexport.domain.model.BingWallpaperOrientation
+import com.wanbaohe.wallpapersexport.domain.model.BingWallpapersState
 import com.wanbaohe.wallpapersexport.domain.model.WallpapersResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Job
+import java.util.Locale
 
 class WallpapersExportComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -65,6 +70,7 @@ class WallpapersExportComponent @AssistedInject internal constructor(
     private val shareProvider: ImageShareProvider<Bitmap>,
     private val imageCompressor: ImageCompressor<Bitmap>,
     private val wallpapersProvider: WallpapersProvider,
+    private val bingWallpaperService: BingWallpaperService,
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -77,6 +83,16 @@ class WallpapersExportComponent @AssistedInject internal constructor(
     private val _wallpapersState: MutableState<WallpapersResult> =
         mutableStateOf(WallpapersResult.Loading)
     val wallpapersState: WallpapersResult by _wallpapersState
+
+    private val _bingWallpapersState: MutableState<BingWallpapersState> =
+        mutableStateOf(BingWallpapersState.Loading)
+    val bingWallpapersState: BingWallpapersState by _bingWallpapersState
+
+    private val _bingOrientation: MutableState<BingWallpaperOrientation> =
+        mutableStateOf(BingWallpaperOrientation.PORTRAIT)
+    val bingOrientation: BingWallpaperOrientation by _bingOrientation
+
+    private val failedPortraitIds = mutableSetOf<String>()
 
     private var switchToLoading = true
 
@@ -99,6 +115,54 @@ class WallpapersExportComponent @AssistedInject internal constructor(
     }
 
     private var wallpapersJob: Job? by smartJob()
+    private var bingWallpapersJob: Job? by smartJob()
+
+    fun loadBingWallpapers(
+        locale: Locale,
+        forceRefresh: Boolean = false,
+    ) {
+        bingWallpapersJob = componentScope.launch {
+            if (forceRefresh || _bingWallpapersState.value !is BingWallpapersState.Success) {
+                _bingWallpapersState.value = BingWallpapersState.Loading
+            }
+            bingWallpaperService.fetchRecentWallpapers(
+                locale = locale,
+                forceRefresh = forceRefresh,
+            ).onSuccess { items ->
+                failedPortraitIds.clear()
+                _bingWallpapersState.value = BingWallpapersState.Success(items)
+            }.onFailure { error ->
+                _bingWallpapersState.value = BingWallpapersState.Error(error.message)
+            }
+        }
+    }
+
+    fun setBingOrientation(orientation: BingWallpaperOrientation) {
+        _bingOrientation.update { orientation }
+    }
+
+    fun markPortraitVariantFailed(wallpaperId: String) {
+        failedPortraitIds.add(wallpaperId)
+    }
+
+    fun openBingWallpaperInViewer(index: Int) {
+        val items = (bingWallpapersState as? BingWallpapersState.Success)?.wallpapers.orEmpty()
+        if (items.isEmpty() || index !in items.indices) return
+        val urls = items.map { wallpaper ->
+            wallpaper.fullUrl(
+                orientation = bingOrientation,
+                portraitFallback = wallpaper.id in failedPortraitIds,
+            )
+        }
+        onNavigate(
+            Screen.ImageViewer(
+                imageViewerInfo = ImageViewerInfo(
+                    images = urls,
+                    initialIndex = index,
+                )
+            )
+        )
+    }
 
     fun loadWallpapers() {
         wallpapersJob = componentScope.launch {

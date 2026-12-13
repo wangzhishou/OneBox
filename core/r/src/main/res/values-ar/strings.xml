@@ -2548,4 +2548,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">الفيديو مضغوط بالفعل؛ توفير المساحة محدود</string>
     <string name="video_tools_size_increased_warning">الملف الناتج أكبر بنسبة %1$d%% من الأصلي (المصدر مضغوط بشدة أو مقيد بالحد الأدنى لمعدل البت في المُرمِّز). يُنصح بالاحتفاظ بالأصلي.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">خلفيات Bing</string>
+    <string name="device_wallpapers_export">تصدير من الجهاز</string>
+    <string name="wallpaper_orientation_portrait">عمودي</string>
+    <string name="wallpaper_orientation_landscape">أفقي</string>
+    <string name="bing_wallpapers_load_failed">فشل تحميل الخلفيات</string>
+    <string name="bing_wallpapers_retry">إعادة المحاولة</string>
 </resources>

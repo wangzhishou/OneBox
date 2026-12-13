@@ -53,12 +53,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.core.R as OneBoxRes
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
@@ -72,9 +74,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlbum
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWallpapersExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.wanbaohe.base.ui.button.PrimaryButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -93,42 +97,54 @@ import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.export.rememberExportSaveLocationState
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
+import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.other.FeatureNotAvailableContent
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.wanbaohe.core.ui.widget.utils.AutoContentBasedColors
 import com.wanbaohe.wallpapersexport.domain.model.WallpapersResult
+import com.wanbaohe.wallpapersexport.presentation.components.BingWallpapersPane
 import com.wanbaohe.wallpapersexport.presentation.components.WallpapersControls
 import com.wanbaohe.wallpapersexport.presentation.components.WallpapersPreview
 import com.wanbaohe.wallpapersexport.presentation.screenLogic.WallpapersExportComponent
+import java.util.Locale
 
 private const val TAB_SELECT = "select"
+
+private enum class WallpapersMainTab {
+    BING,
+    DEVICE_EXPORT,
+}
 
 @Composable
 fun WallpapersExportContent(
     component: WallpapersExportComponent,
 ) {
     val context = LocalContext.current
-    if (context.isInstalledFromPlayStore()) {
-        FeatureNotAvailableContent(
-            title = {
-                Text(
-                    text = stringResource(CoreRes.string.wallpapers_export),
-                    modifier = Modifier.marquee(),
-                )
-            },
-            onGoBack = component.onGoBack,
-        )
-        return
+    val configuration = LocalConfiguration.current
+    val currentLocale = remember(configuration) {
+        configuration.locales.get(0) ?: Locale.getDefault()
+    }
+    val isPlayStoreBuild = remember(context) { context.isInstalledFromPlayStore() }
+
+    var activeMainTab by rememberSaveable { mutableStateOf(WallpapersMainTab.BING) }
+
+    LaunchedEffect(currentLocale.toLanguageTag()) {
+        component.loadBingWallpapers(locale = currentLocale)
     }
 
     val lifecycleEvent = rememberCurrentLifecycleEvent()
-    LaunchedEffect(lifecycleEvent) {
-        component.loadWallpapers()
+    LaunchedEffect(lifecycleEvent, activeMainTab, isPlayStoreBuild) {
+        if (activeMainTab == WallpapersMainTab.DEVICE_EXPORT && !isPlayStoreBuild) {
+            component.loadWallpapers()
+        }
     }
 
-    AutoContentBasedColors(component.wallpapers.firstOrNull()?.imageUri)
+    if (activeMainTab == WallpapersMainTab.DEVICE_EXPORT) {
+        AutoContentBasedColors(component.wallpapers.firstOrNull()?.imageUri)
+    }
 
     val immersiveModeState = rememberImmersiveModeState()
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(null) }
@@ -147,10 +163,16 @@ fun WallpapersExportContent(
     } ?: component.wallpapers.firstOrNull { !it.imageUri.isNullOrBlank() }?.imageUri
 
     val onBack: () -> Unit = {
-        if (activeBottomTab != null) {
-            activeBottomTab = null
-        } else {
-            component.onGoBack()
+        when {
+            activeMainTab == WallpapersMainTab.DEVICE_EXPORT && activeBottomTab != null -> {
+                activeBottomTab = null
+            }
+
+            activeMainTab == WallpapersMainTab.DEVICE_EXPORT && immersiveModeState.isImmersive -> {
+                immersiveModeState.exitImmersive()
+            }
+
+            else -> component.onGoBack()
         }
     }
 
@@ -166,17 +188,58 @@ fun WallpapersExportContent(
         ),
     )
 
+    val bingTabLabel = stringResource(OneBoxRes.string.bing_wallpapers)
+    val deviceExportTabLabel = stringResource(OneBoxRes.string.device_wallpapers_export)
+    val mainNavItems = remember(bingTabLabel, deviceExportTabLabel) {
+        listOf(
+            BottomNavItem(
+                id = WallpapersMainTab.BING.name,
+                label = bingTabLabel,
+                icon = CoreIcons.Outlined.LinePhotoLibrary,
+            ),
+            BottomNavItem(
+                id = WallpapersMainTab.DEVICE_EXPORT.name,
+                label = deviceExportTabLabel,
+                icon = CoreIcons.Outlined.LineWallpapersExport,
+            ),
+        )
+    }
+
     BaseScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(bottom = keyboardBottomPadding),
-        title = stringResource(CoreRes.string.wallpapers_export),
+        title = stringResource(
+            if (activeMainTab == WallpapersMainTab.BING) {
+                OneBoxRes.string.bing_wallpapers
+            } else {
+                CoreRes.string.wallpapers_export
+            }
+        ),
         onGoBack = onBack,
         showNavigationBarsPadding = false,
         isShowDefaultActions = false,
-        immersiveModeState = immersiveModeState,
+        immersiveModeState = if (activeMainTab == WallpapersMainTab.DEVICE_EXPORT) {
+            immersiveModeState
+        } else {
+            null
+        },
         actions = {
-            if (hasWallpapers) {
+            if (activeMainTab == WallpapersMainTab.BING) {
+                GlassIconButton(
+                    onClick = {
+                        component.loadBingWallpapers(
+                            locale = currentLocale,
+                            forceRefresh = true,
+                        )
+                    },
+                ) {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.Refresh,
+                        contentDescription = stringResource(CoreRes.string.refresh),
+                    )
+                }
+            } else if (!isPlayStoreBuild && hasWallpapers) {
                 Box {
                     GlassIconButton(onClick = { showMoreMenu = true }) {
                         Icon(
@@ -238,148 +301,205 @@ fun WallpapersExportContent(
             }
         },
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {
-                        if (activeBottomTab != null) {
-                            activeBottomTab = null
-                        } else if (hasWallpapers) {
-                            immersiveModeState.toggle()
-                        }
+        when (activeMainTab) {
+            WallpapersMainTab.BING -> {
+                BingWallpapersPane(
+                    state = component.bingWallpapersState,
+                    orientation = component.bingOrientation,
+                    onOrientationChange = component::setBingOrientation,
+                    onWallpaperClick = component::openBingWallpaperInViewer,
+                    onPortraitVariantFailed = component::markPortraitVariantFailed,
+                    onRetry = {
+                        component.loadBingWallpapers(
+                            locale = currentLocale,
+                            forceRefresh = true,
+                        )
                     },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (hasWallpapers) {
-                WallpapersPreview(
-                    component = component,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 56.dp),
+                        .weight(1f)
+                        .fillMaxWidth(),
                 )
-
-                if (immersiveModeState.isUiVisible) {
-                    CollapsibleFloatingBar(
-                        expanded = floatingBarExpanded,
-                        onExpandedChange = { floatingBarExpanded = it },
-                        expandContentDescription = stringResource(CoreRes.string.edit),
-                        collapseContentDescription = stringResource(CoreRes.string.close),
-                        collapsedIcon = CoreIcons.Outlined.LineTune,
-                        collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 8.dp),
-                    ) {
-                        if (!zoomUri.isNullOrBlank()) {
-                            EnhancedIconButton(
-                                onClick = { showZoomSheet = true },
-                                modifier = Modifier.size(38.dp),
-                            ) {
-                                Icon(
-                                    imageVector = CoreIcons.Outlined.LineZoomIn,
-                                    contentDescription = stringResource(CoreRes.string.zoom),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-
-                        EnhancedIconButton(
-                            onClick = component::loadWallpapers,
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.Refresh,
-                                contentDescription = stringResource(CoreRes.string.refresh),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    WallpapersControls(component = component)
-                    if (component.wallpapersState is WallpapersResult.Failed.NoPermissions) {
-                        PrimaryButton(
-                            text = stringResource(CoreRes.string.refresh),
-                            onClick = component::loadWallpapers,
-                            icon = {
-                                Icon(
-                                    imageVector = CoreIcons.Outlined.Refresh,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.width(16.dp),
-                                )
-                            },
-                        )
-                    }
-                }
             }
-        }
 
-        if (hasWallpapers) {
-            AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
-                GlassEditorBottomChrome(
-                    tabs = bottomTabs,
-                    activeTabId = activeBottomTab,
-                    onTabClick = { tabId ->
-                        activeBottomTab = if (activeBottomTab == tabId) null else tabId
-                    },
-                    maxPanelHeight = 200.dp,
-                    trailingAction = {
-                        PrimaryButton(
-                            text = stringResource(CoreRes.string.save),
-                            enable = isExportEnabled,
-                            onClick = { showExportSheet = true },
-                            icon = {
-                                Icon(
-                                    imageVector = CoreIcons.Outlined.LineSave,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.width(16.dp),
+            WallpapersMainTab.DEVICE_EXPORT -> {
+                if (isPlayStoreBuild) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                    ) {
+                        FeatureNotAvailableContent(
+                            title = {
+                                Text(
+                                    text = stringResource(CoreRes.string.wallpapers_export),
+                                    modifier = Modifier.marquee(),
                                 )
                             },
+                            onGoBack = { activeMainTab = WallpapersMainTab.BING },
                         )
-                    },
-                    panelContent = {
-                        val tabLabel = stringResource(CoreRes.string.wallpapers_export)
-                        EditorPagedPanel(
-                            tabs = remember(tabLabel) {
-                                listOf(EditorPanelTab(id = TAB_SELECT, label = tabLabel))
-                            },
-                            userScrollEnabled = false,
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {
+                                    if (activeBottomTab != null) {
+                                        activeBottomTab = null
+                                    } else if (hasWallpapers) {
+                                        immersiveModeState.toggle()
+                                    }
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (hasWallpapers) {
+                            WallpapersPreview(
+                                component = component,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp, vertical = 56.dp),
+                            )
+
+                            if (immersiveModeState.isUiVisible) {
+                                CollapsibleFloatingBar(
+                                    expanded = floatingBarExpanded,
+                                    onExpandedChange = { floatingBarExpanded = it },
+                                    expandContentDescription = stringResource(CoreRes.string.edit),
+                                    collapseContentDescription = stringResource(CoreRes.string.close),
+                                    collapsedIcon = CoreIcons.Outlined.LineTune,
+                                    collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = 8.dp),
+                                ) {
+                                    if (!zoomUri.isNullOrBlank()) {
+                                        EnhancedIconButton(
+                                            onClick = { showZoomSheet = true },
+                                            modifier = Modifier.size(38.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.LineZoomIn,
+                                                contentDescription = stringResource(CoreRes.string.zoom),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                    }
+
+                                    EnhancedIconButton(
+                                        onClick = component::loadWallpapers,
+                                        modifier = Modifier.size(38.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = CoreIcons.Outlined.Refresh,
+                                            contentDescription = stringResource(CoreRes.string.refresh),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
-                                component.wallpapers.forEachIndexed { index, wallpaper ->
-                                    val selected = index in component.selectedImages
-                                    GlassFilterChip(
-                                        selected = selected,
-                                        onClick = { component.toggleSelection(index) },
-                                        enabled = !wallpaper.imageUri.isNullOrBlank(),
-                                        label = { Text(stringResource(wallpaper.nameRes)) },
+                                WallpapersControls(component = component)
+                                if (component.wallpapersState is WallpapersResult.Failed.NoPermissions) {
+                                    PrimaryButton(
+                                        text = stringResource(CoreRes.string.refresh),
+                                        onClick = component::loadWallpapers,
+                                        icon = {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.Refresh,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.width(16.dp),
+                                            )
+                                        },
                                     )
                                 }
                             }
                         }
-                    },
-                )
+                    }
+
+                    if (hasWallpapers) {
+                        AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+                            GlassEditorBottomChrome(
+                                tabs = bottomTabs,
+                                activeTabId = activeBottomTab,
+                                onTabClick = { tabId ->
+                                    activeBottomTab = if (activeBottomTab == tabId) null else tabId
+                                },
+                                maxPanelHeight = 200.dp,
+                                navigationBarsPadding = false,
+                                trailingAction = {
+                                    PrimaryButton(
+                                        text = stringResource(CoreRes.string.save),
+                                        enable = isExportEnabled,
+                                        onClick = { showExportSheet = true },
+                                        icon = {
+                                            Icon(
+                                                imageVector = CoreIcons.Outlined.LineSave,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.width(16.dp),
+                                            )
+                                        },
+                                    )
+                                },
+                                panelContent = {
+                                    val tabLabel = stringResource(CoreRes.string.wallpapers_export)
+                                    EditorPagedPanel(
+                                        tabs = remember(tabLabel) {
+                                            listOf(EditorPanelTab(id = TAB_SELECT, label = tabLabel))
+                                        },
+                                        userScrollEnabled = false,
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            component.wallpapers.forEachIndexed { index, wallpaper ->
+                                                val selected = index in component.selectedImages
+                                                GlassFilterChip(
+                                                    selected = selected,
+                                                    onClick = { component.toggleSelection(index) },
+                                                    enabled = !wallpaper.imageUri.isNullOrBlank(),
+                                                    label = { Text(stringResource(wallpaper.nameRes)) },
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
+
+        BottomNavigationBar(
+            items = mainNavItems,
+            selectedItemId = activeMainTab.name,
+            onItemClick = { item ->
+                val nextTab = WallpapersMainTab.valueOf(item.id)
+                if (nextTab != activeMainTab) {
+                    activeMainTab = nextTab
+                    activeBottomTab = null
+                    immersiveModeState.exitImmersive()
+                }
+            },
+            showBar = activeMainTab == WallpapersMainTab.BING || immersiveModeState.isUiVisible,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 
     ImageExportSheet(
@@ -436,7 +556,9 @@ fun WallpapersExportContent(
     )
 
     LoadingDialog(
-        visible = component.isSaving || component.wallpapersState is WallpapersResult.Loading,
+        visible = activeMainTab == WallpapersMainTab.DEVICE_EXPORT &&
+            !isPlayStoreBuild &&
+            (component.isSaving || component.wallpapersState is WallpapersResult.Loading),
         done = component.done,
         left = component.left,
         onCancelLoading = component::cancelSaving,

@@ -2674,4 +2674,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">Already compact; limited savings</string>
     <string name="video_tools_size_increased_warning">Output is %1$d%% larger than the original (source is already tightly compressed or constrained by encoder bitrate floor). Consider keeping the original.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Bing Wallpapers</string>
+    <string name="device_wallpapers_export">Device Export</string>
+    <string name="wallpaper_orientation_portrait">Portrait</string>
+    <string name="wallpaper_orientation_landscape">Landscape</string>
+    <string name="bing_wallpapers_load_failed">Failed to load wallpapers</string>
+    <string name="bing_wallpapers_retry">Retry</string>
 </resources>

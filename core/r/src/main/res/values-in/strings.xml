@@ -2475,4 +2475,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">Sudah ringkas; penghematan terbatas</string>
     <string name="video_tools_size_increased_warning">File hasil %1$d%% lebih besar dari aslinya (sumber sudah sangat terkompresi atau dibatasi bitrate minimum encoder). Sebaiknya simpan video asli.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Wallpaper Bing</string>
+    <string name="device_wallpapers_export">Ekspor Perangkat</string>
+    <string name="wallpaper_orientation_portrait">Potret</string>
+    <string name="wallpaper_orientation_landscape">Lanskap</string>
+    <string name="bing_wallpapers_load_failed">Gagal memuat wallpaper</string>
+    <string name="bing_wallpapers_retry">Coba lagi</string>
 </resources>

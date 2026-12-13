@@ -2520,4 +2520,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">Видео уже сжато; экономия невелика</string>
     <string name="video_tools_size_increased_warning">Итоговый файл на %1$d%% больше оригинала (исходник уже сильно сжат или действует нижний порог битрейта кодера). Лучше сохранить оригинал.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Обои Bing</string>
+    <string name="device_wallpapers_export">Экспорт с устройства</string>
+    <string name="wallpaper_orientation_portrait">Вертикальные</string>
+    <string name="wallpaper_orientation_landscape">Горизонтальные</string>
+    <string name="bing_wallpapers_load_failed">Не удалось загрузить обои</string>
+    <string name="bing_wallpapers_retry">Повторить</string>
 </resources>

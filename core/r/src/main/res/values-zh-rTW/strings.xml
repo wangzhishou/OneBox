@@ -2478,4 +2478,12 @@
     <string name="video_tools_delete_failed">刪除原影片失敗</string>
     <string name="video_tools_already_compact_hint">原片已較緊湊，壓縮空間有限</string>
     <string name="video_tools_size_increased_warning">匯出檔案比原影片大了 %1$d%%（原片已高度壓縮或受裝置編碼器位元率下限限制），建議保留原影片。</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Bing 桌布</string>
+    <string name="device_wallpapers_export">本機匯出</string>
+    <string name="wallpaper_orientation_portrait">直式</string>
+    <string name="wallpaper_orientation_landscape">橫式</string>
+    <string name="bing_wallpapers_load_failed">桌布載入失敗</string>
+    <string name="bing_wallpapers_retry">重試</string>
 </resources>

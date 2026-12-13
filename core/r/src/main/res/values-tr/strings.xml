@@ -2486,4 +2486,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">Zaten sıkıştırılmış; tasarruf sınırlı</string>
     <string name="video_tools_size_increased_warning">Çıktı dosyası orijinalden %%%1$d daha büyük (kaynak zaten yüksek sıkıştırmalı veya kodlayıcı minimum bit hızı sınırı var). Orijinali saklamanız önerilir.</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">Bing Duvar Kağıtları</string>
+    <string name="device_wallpapers_export">Cihazdan Dışa Aktar</string>
+    <string name="wallpaper_orientation_portrait">Dikey</string>
+    <string name="wallpaper_orientation_landscape">Yatay</string>
+    <string name="bing_wallpapers_load_failed">Duvar kağıtları yüklenemedi</string>
+    <string name="bing_wallpapers_retry">Tekrar dene</string>
 </resources>

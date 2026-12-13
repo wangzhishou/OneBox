@@ -2380,4 +2380,12 @@
     <string name="video_tools_delete_failed">Failed to delete original video</string>
     <string name="video_tools_already_compact_hint">ไฟล์มีขนาดเล็กอยู่แล้ว ลดขนาดได้จำกัด</string>
     <string name="video_tools_size_increased_warning">ไฟล์ที่ส่งออกใหญ่กว่าต้นฉบับ %1$d%% (ต้นฉบับถูกบีบอัดไว้สูงแล้ว หรือติดขีดจำกัดบิตเรตต่ำสุดของตัวเข้ารหัส) แนะนำให้เก็บไฟล์ต้นฉบับไว้</string>
+
+    <!-- Bing Wallpapers -->
+    <string name="bing_wallpapers">วอลเปเปอร์ Bing</string>
+    <string name="device_wallpapers_export">ส่งออกจากเครื่อง</string>
+    <string name="wallpaper_orientation_portrait">แนวตั้ง</string>
+    <string name="wallpaper_orientation_landscape">แนวนอน</string>
+    <string name="bing_wallpapers_load_failed">โหลดวอลเปเปอร์ไม่สำเร็จ</string>
+    <string name="bing_wallpapers_retry">ลองอีกครั้ง</string>
 </resources>

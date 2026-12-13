@@ -102,6 +102,7 @@ fun GlassEditorBottomChrome(
     modifier: Modifier = Modifier,
     maxPanelHeight: Dp = 240.dp,
     panelVisible: Boolean = activeTabId != null,
+    navigationBarsPadding: Boolean = true,
     panelContent: (@Composable (tabId: String) -> Unit)? = null,
 ) {
     val showPanel = panelVisible && activeTabId != null && panelContent != null
@@ -115,7 +116,7 @@ fun GlassEditorBottomChrome(
                 indication = null,
                 onClick = { /* 消费点击，防止穿透到画布 */ },
             )
-            .navigationBarsPadding(),
+            .then(if (navigationBarsPadding) Modifier.navigationBarsPadding() else Modifier),
     ) {
         if (panelContent != null) {
             AnimatedVisibility(
