@@ -36,7 +36,7 @@ on:
           - debug
           - release
       publish_release:
-        description: Auto publish GitHub Release (manual release only)
+        description: Auto publish FOSS APK to GitHub Release (manual release only)
         type: boolean
         required: true
         default: false
@@ -61,12 +61,13 @@ jobs:
       should_publish_release: ${{ steps.compute.outputs.should_publish_release }}
       release_tag: ${{ steps.compute.outputs.release_tag }}
 
-    # tag 推送: 海外(google/foss)各出 arm64, 国内 6 渠道各出 arm64(给 GitCode 当国内更新源);
+    # tag 推送: foss 出 arm64, 国内 6 渠道各出 arm64(给 GitCode 当国内更新源);
+    # GitHub 的 google APK 不再自行编译签名, 等 Play 审核后下载同签名通用 APK 补传;
     # 手动触发: 单个所选变体(include 为空, 行为与以前完全一致)
     strategy:
       fail-fast: false
       matrix:
-        app_flavor: ${{ github.event_name == 'push' && fromJSON('["google","foss"]') || fromJSON(format('["{0}"]', inputs.app_flavor || 'google')) }}
+        app_flavor: ${{ github.event_name == 'push' && fromJSON('["foss"]') || fromJSON(format('["{0}"]', inputs.app_flavor || 'google')) }}
         abi_flavor: ${{ github.event_name == 'push' && fromJSON('["arm64"]') || fromJSON(format('["{0}"]', inputs.abi_flavor || 'arm64')) }}
         # 国内渠道用 include 追加(不覆盖上面的组合): arm64 一个架构足够 ——
         # 手机端全是 arm64, 且 abi 维度只有 arm64 这一个 flavor。
@@ -455,10 +456,11 @@ jobs:
           fi
 
           shopt -s nullglob
-          # GitHub Release 只放海外包(google/foss); 国内 6 渠道包只进 GitCode
-          apks=(release-assets/*-google-*.apk release-assets/*-foss-*.apk)
+          # GitHub 自动发布只挂 foss; google APK 必须在 Play 审核后下载同签名通用包再补传。
+          # 国内 6 渠道包只进 GitCode。
+          apks=(release-assets/*-foss-*.apk)
           if (( ${#apks[@]} == 0 )); then
-            echo "No APK files downloaded"
+            echo "No FOSS APK files downloaded; do not self-sign Google APKs for GitHub"
             exit 1
           fi
 
