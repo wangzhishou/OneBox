@@ -13,7 +13,6 @@ they apply, together with the original copyright years. Files derived from
 upstream and modified carry an "Origin: ImageToolbox derivative, modified"
 marker; files written for this project carry an "Origin: OneBox original
 work" marker. Unmodified upstream copies keep their original headers.
-See scripts/license_header_origin.py for the classification rules.
 
 OneBox is not affiliated with, endorsed by, or sponsored by T8RIN or the
 ImageToolbox project. The names ImageToolbox and T8RIN are used solely to

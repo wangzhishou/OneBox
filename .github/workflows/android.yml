@@ -485,10 +485,10 @@ jobs:
         shell: bash
         run: |
           if [[ -z "${GITCODE_TOKEN}" ]]; then
-            echo "GITCODE_TOKEN 未配置,跳过 GitCode 发布(国内渠道仍可本地跑 scripts/publish_gitcode_release.py)"
+            echo "GITCODE_TOKEN 未配置,跳过 GitCode 发布(国内渠道仍可本地跑 .github/scripts/publish_gitcode_release.py)"
             exit 0
           fi
-          python3 scripts/publish_gitcode_release.py \
+          python3 .github/scripts/publish_gitcode_release.py \
             --tag "$RELEASE_TAG" \
             --dir release-assets \
             --channels xiaomi yyb oppo vivo huawei onebox

@@ -297,7 +297,7 @@ OneBox ships **107 feature modules**. Local tools run entirely on-device; only t
 
 ## Architecture Entry Points
 
-Package paths beginning with `com.t8rin.*` are kept for compatibility with the upstream ImageToolbox module layout; the package name alone does **not** indicate provenance. Some files in that namespace were newly written for OneBox, and some inherited files have since been moved or renamed upstream. The header templates in `scripts/license_header_origin.py` record provenance explicitly with an `Origin:` marker — unmodified upstream copy, modified derivative, or OneBox original work — and the script classifies files by git blob SHA rather than by package name.
+Package paths beginning with `com.t8rin.*` are kept for compatibility with the upstream ImageToolbox module layout; the package name alone does **not** indicate provenance. Some files in that namespace were newly written for OneBox, and some inherited files have since been moved or renamed upstream. Provenance is recorded explicitly in each file's header via an `Origin:` marker — unmodified upstream copy, modified derivative, or OneBox original work (see `NOTICE`).
 
 - **App entry**: `app/src/main/java/com/shifenmiao/app/AppActivity.kt`
 - **Runtime navigation root**: `feature/app/src/main/java/com/t8rin/imagetoolbox/feature/root/presentation/screenLogic/RootComponent.kt`
@@ -398,7 +398,7 @@ releases — so domestic builds need an extra publish step:
 ```bash
 export GITCODE_TOKEN=xxx          # https://gitcode.com/setting/token-classic
 git push gitcode --tags           # the tag must exist: it is used as target_commitish
-./scripts/publish_gitcode_release.py --tag 1.4.0 --dir release --abi arm64
+python3 .github/scripts/publish_gitcode_release.py --tag 1.4.0 --dir release --abi arm64
 ```
 
 Tag pushes do this automatically: CI additionally builds the six domestic channels (arm64, appended via
