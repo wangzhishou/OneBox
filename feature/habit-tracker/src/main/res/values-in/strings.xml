@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Masukkan nama kebiasaan</string>
     <string name="habit_edit_icon_label">Pilih ikon</string>
     <string name="habit_edit_color_label">Pilih warna</string>
-    <string name="habit_edit_color_auto_hint">Warna tema otomatis saat tidak dipilih</string>
+    <string name="habit_edit_color_auto">Otomatis</string>
     <string name="habit_edit_repeat_label">Ulangi</string>
     <string name="habit_repeat_daily">Setiap hari</string>
     <string name="habit_repeat_weekly">Mingguan</string>
     <string name="habit_repeat_monthly">Bulanan</string>
     <string name="habit_repeat_custom">Kustom</string>
-    <string name="habit_repeat_daily_desc">Berulang setiap hari</string>
     <string name="habit_repeat_times_week_label">Kali per minggu</string>
     <string name="habit_repeat_times_month_label">Kali per bulan</string>
     <string name="habit_edit_reminder_label">Pengingat</string>

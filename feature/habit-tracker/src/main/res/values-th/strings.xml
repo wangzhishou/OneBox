@@ -35,13 +35,12 @@
     <string name="habit_edit_name_hint">ป้อนชื่อนิสัย</string>
     <string name="habit_edit_icon_label">เลือกไอคอน</string>
     <string name="habit_edit_color_label">เลือกสี</string>
-    <string name="habit_edit_color_auto_hint">ใช้สีธีมอัตโนมัติเมื่อไม่ได้เลือก</string>
+    <string name="habit_edit_color_auto">อัตโนมัติ</string>
     <string name="habit_edit_repeat_label">ความถี่ในการทำซ้ำ</string>
     <string name="habit_repeat_daily">ทุกวัน</string>
     <string name="habit_repeat_weekly">ทุกสัปดาห์</string>
     <string name="habit_repeat_monthly">ทุกเดือน</string>
     <string name="habit_repeat_custom">กำหนดเอง</string>
-    <string name="habit_repeat_daily_desc">ทำซ้ำทุกวัน</string>
     <string name="habit_repeat_times_week_label">จำนวนครั้งต่อสัปดาห์</string>
     <string name="habit_repeat_times_month_label">จำนวนครั้งต่อเดือน</string>
     <string name="habit_edit_reminder_label">เวลาแจ้งเตือน</string>

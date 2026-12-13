@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">आदत का नाम दर्ज करें</string>
     <string name="habit_edit_icon_label">आइकन चुनें</string>
     <string name="habit_edit_color_label">रंग चुनें</string>
-    <string name="habit_edit_color_auto_hint">चयन न होने पर स्वतः थीम रंग</string>
+    <string name="habit_edit_color_auto">स्वतः</string>
     <string name="habit_edit_repeat_label">दोहराएँ</string>
     <string name="habit_repeat_daily">हर दिन</string>
     <string name="habit_repeat_weekly">साप्ताहिक</string>
     <string name="habit_repeat_monthly">मासिक</string>
     <string name="habit_repeat_custom">कस्टम</string>
-    <string name="habit_repeat_daily_desc">हर दिन दोहराता है</string>
     <string name="habit_repeat_times_week_label">प्रति सप्ताह बार</string>
     <string name="habit_repeat_times_month_label">प्रति माह बार</string>
     <string name="habit_edit_reminder_label">अनुस्मारक</string>

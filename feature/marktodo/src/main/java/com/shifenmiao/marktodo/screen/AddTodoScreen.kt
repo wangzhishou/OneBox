@@ -441,7 +441,7 @@ private fun TodoFormSection(
  * 新建自定义标签对话框：名称 + 色板选色（与主题页统一走 ColorSelectionRow，含自定义取色）
  */
 @Composable
-private fun AddTagDialog(
+internal fun AddTagDialog(
     onDismiss: () -> Unit,
     onConfirm: (name: String, colorArgb: Int?) -> Unit
 ) {

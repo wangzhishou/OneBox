@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Nhập tên thói quen</string>
     <string name="habit_edit_icon_label">Chọn biểu tượng</string>
     <string name="habit_edit_color_label">Chọn màu</string>
-    <string name="habit_edit_color_auto_hint">Tự động dùng màu chủ đề nếu không chọn</string>
+    <string name="habit_edit_color_auto">Tự động</string>
     <string name="habit_edit_repeat_label">Tần suất lặp lại</string>
     <string name="habit_repeat_daily">Hàng ngày</string>
     <string name="habit_repeat_weekly">Hàng tuần</string>
     <string name="habit_repeat_monthly">Hàng tháng</string>
     <string name="habit_repeat_custom">Tùy chỉnh</string>
-    <string name="habit_repeat_daily_desc">Lặp lại hàng ngày</string>
     <string name="habit_repeat_times_week_label">Số lần mỗi tuần</string>
     <string name="habit_repeat_times_month_label">Số lần mỗi tháng</string>
     <string name="habit_edit_reminder_label">Thời gian nhắc nhở</string>

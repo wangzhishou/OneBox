@@ -35,13 +35,12 @@
     <string name="habit_edit_name_hint">Wpisz nazwę nawyku</string>
     <string name="habit_edit_icon_label">Wybierz ikonę</string>
     <string name="habit_edit_color_label">Wybierz kolor</string>
-    <string name="habit_edit_color_auto_hint">Jeśli nie wybrano, automatycznie użyty zostanie kolor motywu</string>
+    <string name="habit_edit_color_auto">Automatyczny</string>
     <string name="habit_edit_repeat_label">Częstotliwość powtarzania</string>
     <string name="habit_repeat_daily">Codziennie</string>
     <string name="habit_repeat_weekly">Co tydzień</string>
     <string name="habit_repeat_monthly">Co miesiąc</string>
     <string name="habit_repeat_custom">Niestandardowo</string>
-    <string name="habit_repeat_daily_desc">Powtarzaj codziennie</string>
     <string name="habit_repeat_times_week_label">Razy w tygodniu</string>
     <string name="habit_repeat_times_month_label">Razy w miesiącu</string>
     <string name="habit_edit_reminder_label">Czas przypomnienia</string>

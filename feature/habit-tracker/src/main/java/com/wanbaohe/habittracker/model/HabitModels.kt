@@ -78,5 +78,6 @@ data class HabitEditUiState(
     val note: String = "",
     val statsEnabled: Boolean = true,
     val isEditing: Boolean = false,
+    val isLoaded: Boolean = habitId == null,
     val isSaving: Boolean = false,
 )

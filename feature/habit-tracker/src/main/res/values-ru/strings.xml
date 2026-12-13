@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Введите название привычки</string>
     <string name="habit_edit_icon_label">Выберите иконку</string>
     <string name="habit_edit_color_label">Выберите цвет</string>
-    <string name="habit_edit_color_auto_hint">Автоматический цвет темы, если не выбран</string>
+    <string name="habit_edit_color_auto">Авто</string>
     <string name="habit_edit_repeat_label">Повтор</string>
     <string name="habit_repeat_daily">Каждый день</string>
     <string name="habit_repeat_weekly">Еженедельно</string>
     <string name="habit_repeat_monthly">Ежемесячно</string>
     <string name="habit_repeat_custom">Свой вариант</string>
-    <string name="habit_repeat_daily_desc">Повторяется каждый день</string>
     <string name="habit_repeat_times_week_label">Раз в неделю</string>
     <string name="habit_repeat_times_month_label">Раз в месяц</string>
     <string name="habit_edit_reminder_label">Напоминание</string>

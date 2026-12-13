@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Alışkanlık adını girin</string>
     <string name="habit_edit_icon_label">Simge seçin</string>
     <string name="habit_edit_color_label">Renk seçin</string>
-    <string name="habit_edit_color_auto_hint">Seçilmediğinde otomatik tema rengi</string>
+    <string name="habit_edit_color_auto">Otomatik</string>
     <string name="habit_edit_repeat_label">Tekrarla</string>
     <string name="habit_repeat_daily">Her gün</string>
     <string name="habit_repeat_weekly">Haftalık</string>
     <string name="habit_repeat_monthly">Aylık</string>
     <string name="habit_repeat_custom">Özel</string>
-    <string name="habit_repeat_daily_desc">Her gün tekrarlanır</string>
     <string name="habit_repeat_times_week_label">Haftada kaç kez</string>
     <string name="habit_repeat_times_month_label">Ayda kaç kez</string>
     <string name="habit_edit_reminder_label">Hatırlatıcı</string>

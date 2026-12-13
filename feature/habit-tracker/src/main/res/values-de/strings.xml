@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Gewohnheitsnamen eingeben</string>
     <string name="habit_edit_icon_label">Symbol auswählen</string>
     <string name="habit_edit_color_label">Farbe auswählen</string>
-    <string name="habit_edit_color_auto_hint">Automatische Themenfarbe, wenn nicht ausgewählt</string>
+    <string name="habit_edit_color_auto">Automatisch</string>
     <string name="habit_edit_repeat_label">Wiederholen</string>
     <string name="habit_repeat_daily">Jeden Tag</string>
     <string name="habit_repeat_weekly">Wöchentlich</string>
     <string name="habit_repeat_monthly">Monatlich</string>
     <string name="habit_repeat_custom">Benutzerdefiniert</string>
-    <string name="habit_repeat_daily_desc">Wiederholt sich jeden Tag</string>
     <string name="habit_repeat_times_week_label">Mal pro Woche</string>
     <string name="habit_repeat_times_month_label">Mal pro Monat</string>
     <string name="habit_edit_reminder_label">Erinnerung</string>

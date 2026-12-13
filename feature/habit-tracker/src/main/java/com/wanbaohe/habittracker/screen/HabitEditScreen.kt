@@ -12,23 +12,16 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * You should have received a copy of the Apache License
- * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
 package com.wanbaohe.habittracker.screen
-
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,51 +29,75 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.icon.IconPickerSheet
-import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAlarm
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.wanbaohe.base.ui.icon.IconPickerSheet
+import com.wanbaohe.base.ui.picker.ChineseTimePickerDialog
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStepper
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.preferences.PreferenceItem
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.preferences.PreferenceRow
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
-import com.t8rin.imagetoolbox.core.utils.getString
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.habittracker.R
 import com.wanbaohe.habittracker.component.HabitEditComponent
+import com.wanbaohe.habittracker.model.HabitColorPair
 import com.wanbaohe.habittracker.model.HabitIcons
 import com.wanbaohe.habittracker.model.HabitRepeat
 import com.wanbaohe.habittracker.model.habitContainerColor
 import com.wanbaohe.habittracker.model.habitPalette
+import com.wanbaohe.habittracker.model.resolveHabitColor
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 新增/编辑习惯页
 // ─────────────────────────────────────────────────────────────────────────────
+
+private const val MAX_HABIT_NAME_LENGTH = 30
+private const val MAX_HABIT_NOTE_LENGTH = 200
 
 @Composable
 fun HabitEditScreen(component: HabitEditComponent) {
@@ -88,8 +105,37 @@ fun HabitEditScreen(component: HabitEditComponent) {
     var showTimePicker by remember { mutableStateOf(false) }
     var showIconPicker by remember { mutableStateOf(false) }
 
-    val nameRequiredMessage = getString(R.string.habit_name_required)
-    val savedMessage = getString(R.string.habit_saved)
+    val nameState = rememberTextFieldState(initialText = uiState.name)
+    val noteState = rememberTextFieldState(initialText = uiState.note)
+    var hasSeededLoadedFields by remember(uiState.habitId) { mutableStateOf(uiState.habitId == null) }
+
+    LaunchedEffect(uiState.isLoaded) {
+        if (uiState.isLoaded && !hasSeededLoadedFields) {
+            nameState.setTextAndPlaceCursorAtEnd(uiState.name)
+            noteState.setTextAndPlaceCursorAtEnd(uiState.note)
+            hasSeededLoadedFields = true
+        }
+    }
+
+    LaunchedEffect(nameState) {
+        snapshotFlow { nameState.text.toString() }.collect { text ->
+            if (hasSeededLoadedFields && text != component.uiState.value.name) {
+                component.onNameChange(text)
+            }
+        }
+    }
+
+    LaunchedEffect(noteState) {
+        snapshotFlow { noteState.text.toString() }.collect { text ->
+            if (hasSeededLoadedFields && text != component.uiState.value.note) {
+                component.onNoteChange(text)
+            }
+        }
+    }
+
+    val nameRequiredMessage = stringResource(R.string.habit_name_required)
+    val savedMessage = stringResource(R.string.habit_saved)
+    val previewColor = resolveHabitColor(uiState.colorArgb, uiState.habitId.orEmpty())
 
     val submit: () -> Unit = {
         val accepted = component.save {
@@ -113,7 +159,6 @@ fun HabitEditScreen(component: HabitEditComponent) {
         },
         onGoBack = component.onGoBack,
         actions = {
-            // 右上角对勾保存,名称为空时禁用
             GlassIconButton(
                 onClick = submit,
                 enabled = uiState.name.isNotBlank() && !uiState.isSaving,
@@ -129,38 +174,40 @@ fun HabitEditScreen(component: HabitEditComponent) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    // 键盘弹起时缩小滚动视口,名称/备注输入框不被遮挡
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal)
                     .padding(top = 8.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                // ── 习惯名称(右侧圆形图标钮 + 下方"选择图标"小字) ──
+                // ── 习惯名称（左侧内嵌带下拉箭头的联动色图标选择器） ──
                 FormSection(title = stringResource(R.string.habit_edit_name_label)) {
-                    Row(
+                    GlassOutlinedTextField(
+                        state = nameState,
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        GlassOutlinedTextField(
-                            value = uiState.name,
-                            onValueChange = { if (it.length <= 30) component.onNameChange(it) },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text(stringResource(R.string.habit_edit_name_hint)) },
-                            singleLine = true,
-                        )
-                        IconPickButton(
-                            iconKey = uiState.iconKey,
-                            onClick = { showIconPicker = true },
-                        )
-                    }
+                        placeholder = { Text(stringResource(R.string.habit_edit_name_hint)) },
+                        leadingIcon = {
+                            HabitIconLeadingPicker(
+                                iconKey = uiState.iconKey,
+                                colorPair = previewColor,
+                                onClick = { showIconPicker = true },
+                            )
+                        },
+                        inputTransformation = InputTransformation.maxLengthTrim(MAX_HABIT_NAME_LENGTH),
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    )
                 }
 
-                // ── 选择颜色(不选 = 自动主题色) ──────────────
+                // ── 选择颜色（不选 = 自动主题色，点击已选色或右上角「自动」可恢复） ──
                 FormSection(
                     title = stringResource(R.string.habit_edit_color_label),
-                    subtitle = stringResource(R.string.habit_edit_color_auto_hint),
+                    trailing = {
+                        ColorAutoStatusChip(
+                            isAuto = uiState.colorArgb == null,
+                            onResetToAuto = { component.onColorSelect(null) },
+                        )
+                    },
                 ) {
                     ColorSection(
                         selectedArgb = uiState.colorArgb,
@@ -175,52 +222,93 @@ fun HabitEditScreen(component: HabitEditComponent) {
                         repeatTarget = uiState.repeatTarget,
                         weekdaysMask = uiState.weekdaysMask,
                         onRepeatTypeChange = component::onRepeatTypeChange,
-                        onRepeatTargetChange = component::onRepeatTargetChange,
+                        onRepeatTargetSet = component::onRepeatTargetSet,
                         onWeekdayToggle = component::onWeekdayToggle,
                     )
                 }
 
-                // ── 提醒时间(可选) ─────────────────────────
+                // ── 提醒时间（可选） ─────────────────────────
                 FormSection(title = stringResource(R.string.habit_edit_reminder_label)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PreferenceItem(
-                            title = formatRemindMinutes(uiState.remindMinutes)
-                                ?: getString(R.string.habit_edit_reminder_none),
-                            subtitle = stringResource(R.string.habit_edit_reminder_subtitle),
-                            startIcon = Icons.Outlined.LineAlarm,
-                            onClick = { showTimePicker = true },
-                        )
-                        if (uiState.remindMinutes != null) {
-                            EnhancedChip(
-                                selected = false,
-                                onClick = component::onRemindClear,
-                                selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                                defaultMinSize = 48.dp,
-                            ) {
-                                Text(stringResource(R.string.habit_edit_reminder_clear))
+                    val remindText = formatRemindMinutes(uiState.remindMinutes)
+                    PreferenceRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = remindText ?: stringResource(R.string.habit_edit_reminder_none),
+                        subtitle = stringResource(R.string.habit_edit_reminder_subtitle),
+                        applyHorizontalPadding = false,
+                        drawStartIconContainer = false,
+                        resultModifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        startContent = {
+                            Icon(
+                                imageVector = Icons.Outlined.LineAlarm,
+                                contentDescription = null,
+                                tint = if (remindText != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier
+                                    .padding(end = 12.dp)
+                                    .size(22.dp),
+                            )
+                        },
+                        endContent = {
+                            if (remindText != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
+                                        .clickable(onClick = component::onRemindClear)
+                                        .padding(6.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineClose,
+                                        contentDescription = stringResource(R.string.habit_edit_reminder_clear),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineChevronRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
-                        }
-                    }
+                        },
+                        onClick = { showTimePicker = true },
+                    )
                 }
 
-                // ── 备注(可选) ────────────────────────────
+                // ── 备注（可选） ────────────────────────────
                 FormSection(title = stringResource(R.string.habit_edit_note_label)) {
                     GlassOutlinedTextField(
-                        value = uiState.note,
-                        onValueChange = { if (it.length <= 200) component.onNoteChange(it) },
+                        state = noteState,
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(stringResource(R.string.habit_edit_note_hint)) },
-                        singleLine = false,
-                        minLines = 2,
-                        maxLines = 4,
+                        inputTransformation = InputTransformation.maxLengthTrim(MAX_HABIT_NOTE_LENGTH),
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 4),
                     )
                 }
 
                 // ── 统计打卡数据开关 ────────────────────────
                 PreferenceRowSwitch(
+                    modifier = Modifier.fillMaxWidth(),
                     title = stringResource(R.string.habit_edit_stats_label),
                     subtitle = stringResource(R.string.habit_edit_stats_subtitle),
-                    startIcon = Icons.Outlined.LineBarChart,
+                    applyHorizontalPadding = false,
+                    drawStartIconContainer = false,
+                    resultModifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    startContent = {
+                        Icon(
+                            imageVector = Icons.Outlined.LineBarChart,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .size(22.dp),
+                        )
+                    },
                     checked = uiState.statsEnabled,
                     onClick = component::onStatsEnabledChange,
                 )
@@ -242,7 +330,6 @@ fun HabitEditScreen(component: HabitEditComponent) {
         )
     }
 
-    // 完整图标库浮动层(底部弹层,应用/通用/全部 tab + 搜索)
     IconPickerSheet(
         visible = showIconPicker,
         onDismiss = { showIconPicker = false },
@@ -258,7 +345,6 @@ fun HabitEditScreen(component: HabitEditComponent) {
 @Composable
 private fun FormSection(
     title: String,
-    subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -276,80 +362,118 @@ private fun FormSection(
             )
             trailing?.invoke()
         }
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         content()
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 圆形图标选择钮(未选显示 "+",已选显示所选图标)+ 下方"选择图标"小字
+// 名称输入框左侧内嵌图标选择器（随所选颜色联动 + 右侧小下拉箭头提示可切换）
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun IconPickButton(
+private fun HabitIconLeadingPicker(
     iconKey: String,
+    colorPair: HabitColorPair,
     onClick: () -> Unit,
 ) {
-    val hasIcon = iconKey.isNotBlank()
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .glassBackground(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                )
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (hasIcon) HabitIcons.iconFor(iconKey) else Icons.Outlined.Add,
-                contentDescription = stringResource(R.string.habit_edit_icon_label),
-                tint = if (hasIcon) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier.size(24.dp),
+    val badgeShape = ThemeCorners(OneBoxDesignSystem.smallRadius)
+    Row(
+        modifier = Modifier
+            .padding(start = 8.dp, end = 4.dp)
+            .height(40.dp)
+            .clip(badgeShape)
+            .glassBackground(
+                style = GlassStyle.Regular,
+                shape = badgeShape,
+                color = colorPair.container,
+                borderWidth = 0.dp,
             )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.habit_edit_icon_label),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            .clickable(onClick = onClick)
+            .padding(start = 10.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(
+            imageVector = HabitIcons.iconFor(iconKey),
+            contentDescription = stringResource(R.string.habit_edit_icon_label),
+            tint = colorPair.content,
+            modifier = Modifier.size(20.dp),
+        )
+        Icon(
+            imageVector = Icons.Outlined.LineExpandMore,
+            contentDescription = null,
+            tint = colorPair.content.copy(alpha = 0.72f),
+            modifier = Modifier.size(14.dp),
         )
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 颜色区(ColorSelectionRow 主题派生色板;不选任何颜色 = 自动主题色)
+// 颜色区（自动主题色状态/复位 + ColorSelectionRow 主题派生色板）
 // ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun ColorAutoStatusChip(
+    isAuto: Boolean,
+    onResetToAuto: () -> Unit,
+) {
+    val chipShape = ThemeCorners(OneBoxDesignSystem.smallRadius)
+    Text(
+        text = stringResource(R.string.habit_edit_color_auto),
+        style = MaterialTheme.typography.labelMedium,
+        color = if (isAuto) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier
+            .clip(chipShape)
+            .glassBackground(
+                style = if (isAuto) GlassStyle.Regular else GlassStyle.Thin,
+                shape = chipShape,
+                color = if (isAuto) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
+                borderWidth = 0.dp,
+            )
+            .clickable(enabled = !isAuto, onClick = onResetToAuto)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
 
 @Composable
 private fun ColorSection(
     selectedArgb: Long?,
     onSelect: (Long?) -> Unit,
 ) {
-    // 未选颜色时传 Color.Unspecified:不在色板中 → 无选中勾,正好表达"自动"。
-    // 存的值先归一到容器色再比对, 老数据(裸 primary 等)才不会掉进"自定义色"那一格。
+    val selectedColor = selectedArgb?.let { habitContainerColor(it) }
     ColorSelectionRow(
         defaultColors = habitPalette(),
-        value = selectedArgb?.let { habitContainerColor(it) } ?: Color.Unspecified,
-        onValueChange = { color -> onSelect(color.toArgb().toLong()) },
+        value = selectedColor ?: Color.Unspecified,
+        onValueChange = { color ->
+            if (color == selectedColor) {
+                onSelect(null)
+            } else {
+                onSelect(color.toArgb().toLong())
+            }
+        },
     )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 重复频率区(chip 行 + 次数步进 / 星期多选)
+// 重复频率区（GlassSegmentedButtonRow 单选 + GlassStepper 次数 + 多选星期条）
 // ─────────────────────────────────────────────────────────────────────────────
+
+private val REPEAT_TYPE_OPTIONS: List<Pair<String, Int>> = listOf(
+    HabitRepeat.DAILY to R.string.habit_repeat_daily,
+    HabitRepeat.WEEKLY_TIMES to R.string.habit_repeat_weekly,
+    HabitRepeat.MONTHLY_TIMES to R.string.habit_repeat_monthly,
+    HabitRepeat.CUSTOM_WEEKDAYS to R.string.habit_repeat_custom,
+)
+
+private val WEEKDAY_NUMBERS: List<Int> = (1..7).toList()
 
 @Composable
 private fun RepeatSection(
@@ -357,120 +481,89 @@ private fun RepeatSection(
     repeatTarget: Int,
     weekdaysMask: Int,
     onRepeatTypeChange: (String) -> Unit,
-    onRepeatTargetChange: (Int) -> Unit,
+    onRepeatTargetSet: (Int) -> Unit,
     onWeekdayToggle: (Int) -> Unit,
 ) {
+    val rowShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
+    val buttonShape = ThemeCorners(OneBoxDesignSystem.smallRadius)
+    val selectedOption = remember(repeatType) {
+        REPEAT_TYPE_OPTIONS.firstOrNull { it.first == repeatType } ?: REPEAT_TYPE_OPTIONS.first()
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlexBox(
-            config = {
-                wrap(FlexWrap.Wrap)
-                columnGap(8.dp)
-                rowGap(8.dp)
-            },
-        ) {
-            listOf(
-                HabitRepeat.DAILY to R.string.habit_repeat_daily,
-                HabitRepeat.WEEKLY_TIMES to R.string.habit_repeat_weekly,
-                HabitRepeat.MONTHLY_TIMES to R.string.habit_repeat_monthly,
-                HabitRepeat.CUSTOM_WEEKDAYS to R.string.habit_repeat_custom,
-            ).forEach { (type, labelRes) ->
-                EnhancedChip(
-                    selected = repeatType == type,
-                    onClick = { onRepeatTypeChange(type) },
-                    selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                    defaultMinSize = 48.dp,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 14.dp,
-                        vertical = 8.dp,
+        GlassSegmentedButtonRow(
+            options = REPEAT_TYPE_OPTIONS,
+            selectedOption = selectedOption,
+            onOptionSelected = { (type, _) -> onRepeatTypeChange(type) },
+            modifier = Modifier.fillMaxWidth(),
+            rowShape = rowShape,
+            buttonShape = buttonShape,
+            label = { (_, labelRes) ->
+                Text(
+                    text = stringResource(labelRes),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = 14.sp,
                     ),
-                ) {
-                    Text(stringResource(labelRes))
-                }
-            }
-        }
+                )
+            },
+        )
 
         when (repeatType) {
-            HabitRepeat.DAILY -> Text(
-                text = stringResource(R.string.habit_repeat_daily_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
             HabitRepeat.WEEKLY_TIMES, HabitRepeat.MONTHLY_TIMES -> {
-                // 次数步进(- N +,1..30)
                 val labelRes = if (repeatType == HabitRepeat.WEEKLY_TIMES) {
                     R.string.habit_repeat_times_week_label
                 } else {
                     R.string.habit_repeat_times_month_label
                 }
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    StepperButton(text = "−", onClick = { onRepeatTargetChange(-1) })
-                    Text(
-                        text = repeatTarget.toString(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    StepperButton(text = "+", onClick = { onRepeatTargetChange(1) })
                     Text(
                         text = stringResource(labelRes),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
+                    )
+                    GlassStepper(
+                        value = repeatTarget,
+                        onValueChange = onRepeatTargetSet,
+                        valueRange = 1..30,
+                        buttonShape = buttonShape,
                     )
                 }
             }
 
             HabitRepeat.CUSTOM_WEEKDAYS -> {
-                // 7 个星期 chip 多选
                 val labels = stringArrayResource(R.array.habit_weekdays_short)
-                FlexBox(
-                    config = {
-                        wrap(FlexWrap.Wrap)
-                        columnGap(6.dp)
-                        rowGap(8.dp)
-                    },
-                ) {
-                    (1..7).forEach { dayOfWeek ->
-                        EnhancedChip(
-                            selected = HabitRepeat.isWeekdaySet(weekdaysMask, dayOfWeek),
-                            onClick = { onWeekdayToggle(dayOfWeek) },
-                            selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                            defaultMinSize = 48.dp,
-                        ) {
-                            Text(labels[dayOfWeek - 1])
-                        }
-                    }
+                val selectedDays = remember(weekdaysMask) {
+                    WEEKDAY_NUMBERS.filter { HabitRepeat.isWeekdaySet(weekdaysMask, it) }.toSet()
                 }
+                GlassSegmentedButtonRow(
+                    options = WEEKDAY_NUMBERS,
+                    selectedOptions = selectedDays,
+                    onOptionSelected = { dayOfWeek, _ -> onWeekdayToggle(dayOfWeek) },
+                    modifier = Modifier.fillMaxWidth(),
+                    rowShape = rowShape,
+                    buttonShape = buttonShape,
+                    spacing = 2.dp,
+                    contentPadding = PaddingValues(3.dp),
+                    label = { dayOfWeek ->
+                        Text(
+                            text = labels[dayOfWeek - 1],
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 9.sp,
+                                maxFontSize = 13.sp,
+                            ),
+                        )
+                    },
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun StepperButton(
-    text: String,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            // 小控件同样走玻璃管线, 跟旁边的图标钮保持一致
-            .glassBackground(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }
 

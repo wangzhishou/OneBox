@@ -52,8 +52,9 @@ class HabitEditComponent @AssistedInject internal constructor(
     init {
         if (habitId != null) {
             componentScope.launch {
-                repository.getHabit(habitId)?.let { habit ->
-                    _uiState.value = _uiState.value.copy(
+                val habit = repository.getHabit(habitId)
+                _uiState.value = if (habit != null) {
+                    _uiState.value.copy(
                         name = habit.name,
                         iconKey = habit.iconKey,
                         colorArgb = habit.colorArgb,
@@ -63,7 +64,10 @@ class HabitEditComponent @AssistedInject internal constructor(
                         remindMinutes = habit.remindMinutes,
                         note = habit.note.orEmpty(),
                         statsEnabled = habit.statsEnabled,
+                        isLoaded = true,
                     )
+                } else {
+                    _uiState.value.copy(isLoaded = true)
                 }
             }
         }
@@ -87,8 +91,8 @@ class HabitEditComponent @AssistedInject internal constructor(
         _uiState.value = _uiState.value.copy(repeatType = repeatType)
     }
 
-    fun onRepeatTargetChange(delta: Int) {
-        val next = (_uiState.value.repeatTarget + delta).coerceIn(1, 30)
+    fun onRepeatTargetSet(target: Int) {
+        val next = target.coerceIn(1, 30)
         _uiState.value = _uiState.value.copy(repeatTarget = next)
     }
 

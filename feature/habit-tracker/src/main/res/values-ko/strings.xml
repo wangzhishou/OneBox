@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">습관 이름 입력</string>
     <string name="habit_edit_icon_label">아이콘 선택</string>
     <string name="habit_edit_color_label">색상 선택</string>
-    <string name="habit_edit_color_auto_hint">선택하지 않으면 자동 테마 색상</string>
+    <string name="habit_edit_color_auto">자동</string>
     <string name="habit_edit_repeat_label">반복</string>
     <string name="habit_repeat_daily">매일</string>
     <string name="habit_repeat_weekly">매주</string>
     <string name="habit_repeat_monthly">매월</string>
     <string name="habit_repeat_custom">사용자 지정</string>
-    <string name="habit_repeat_daily_desc">매일 반복</string>
     <string name="habit_repeat_times_week_label">주당 횟수</string>
     <string name="habit_repeat_times_month_label">월당 횟수</string>
     <string name="habit_edit_reminder_label">알림</string>

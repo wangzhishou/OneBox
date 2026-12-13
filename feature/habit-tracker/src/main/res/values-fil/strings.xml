@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Ilagay ang pangalan ng ugali</string>
     <string name="habit_edit_icon_label">Pumili ng icon</string>
     <string name="habit_edit_color_label">Pumili ng kulay</string>
-    <string name="habit_edit_color_auto_hint">Awtomatikong kulay ng tema kapag hindi napili</string>
+    <string name="habit_edit_color_auto">Awtomatiko</string>
     <string name="habit_edit_repeat_label">Ulitin</string>
     <string name="habit_repeat_daily">Araw-araw</string>
     <string name="habit_repeat_weekly">Lingguhan</string>
     <string name="habit_repeat_monthly">Buwanan</string>
     <string name="habit_repeat_custom">Pasadya</string>
-    <string name="habit_repeat_daily_desc">Umuulit araw-araw</string>
     <string name="habit_repeat_times_week_label">Beses bawat linggo</string>
     <string name="habit_repeat_times_month_label">Beses bawat buwan</string>
     <string name="habit_edit_reminder_label">Paalala</string>

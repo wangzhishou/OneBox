@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">أدخل اسم العادة</string>
     <string name="habit_edit_icon_label">اختر الأيقونة</string>
     <string name="habit_edit_color_label">اختر اللون</string>
-    <string name="habit_edit_color_auto_hint">يُستخدم لون المظهر تلقائيًا عند عدم الاختيار</string>
+    <string name="habit_edit_color_auto">تلقائي</string>
     <string name="habit_edit_repeat_label">التكرار</string>
     <string name="habit_repeat_daily">كل يوم</string>
     <string name="habit_repeat_weekly">أسبوعيًا</string>
     <string name="habit_repeat_monthly">شهريًا</string>
     <string name="habit_repeat_custom">مخصّص</string>
-    <string name="habit_repeat_daily_desc">يتكرر كل يوم</string>
     <string name="habit_repeat_times_week_label">عدد المرات في الأسبوع</string>
     <string name="habit_repeat_times_month_label">عدد المرات في الشهر</string>
     <string name="habit_edit_reminder_label">التذكير</string>

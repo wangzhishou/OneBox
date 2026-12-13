@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">輸入習慣名稱</string>
     <string name="habit_edit_icon_label">選擇圖示</string>
     <string name="habit_edit_color_label">選擇顏色</string>
-    <string name="habit_edit_color_auto_hint">未選擇時自動使用主題色</string>
+    <string name="habit_edit_color_auto">自動</string>
     <string name="habit_edit_repeat_label">重複頻率</string>
     <string name="habit_repeat_daily">每天</string>
     <string name="habit_repeat_weekly">每週</string>
     <string name="habit_repeat_monthly">每月</string>
     <string name="habit_repeat_custom">自訂</string>
-    <string name="habit_repeat_daily_desc">每日重複執行</string>
     <string name="habit_repeat_times_week_label">每週次數</string>
     <string name="habit_repeat_times_month_label">每月次數</string>
     <string name="habit_edit_reminder_label">提醒時間</string>

@@ -35,13 +35,12 @@
     <string name="habit_edit_name_hint">Введіть назву звички</string>
     <string name="habit_edit_icon_label">Виберіть іконку</string>
     <string name="habit_edit_color_label">Виберіть колір</string>
-    <string name="habit_edit_color_auto_hint">Якщо не вибрано, автоматично використовується колір теми</string>
+    <string name="habit_edit_color_auto">Авто</string>
     <string name="habit_edit_repeat_label">Частота повторення</string>
     <string name="habit_repeat_daily">Щодня</string>
     <string name="habit_repeat_weekly">Щотижня</string>
     <string name="habit_repeat_monthly">Щомісяця</string>
     <string name="habit_repeat_custom">Власна</string>
-    <string name="habit_repeat_daily_desc">Повторювати щодня</string>
     <string name="habit_repeat_times_week_label">Разів на тиждень</string>
     <string name="habit_repeat_times_month_label">Разів на місяць</string>
     <string name="habit_edit_reminder_label">Час нагадування</string>

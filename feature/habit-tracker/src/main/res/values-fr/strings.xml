@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">Nom de l\'habitude</string>
     <string name="habit_edit_icon_label">Choisir une icône</string>
     <string name="habit_edit_color_label">Choisir une couleur</string>
-    <string name="habit_edit_color_auto_hint">Utilise automatiquement la couleur du thème si aucune sélection</string>
+    <string name="habit_edit_color_auto">Auto</string>
     <string name="habit_edit_repeat_label">Fréquence de répétition</string>
     <string name="habit_repeat_daily">Tous les jours</string>
     <string name="habit_repeat_weekly">Chaque semaine</string>
     <string name="habit_repeat_monthly">Chaque mois</string>
     <string name="habit_repeat_custom">Personnalisé</string>
-    <string name="habit_repeat_daily_desc">Répétition quotidienne</string>
     <string name="habit_repeat_times_week_label">Fois par semaine</string>
     <string name="habit_repeat_times_month_label">Fois par mois</string>
     <string name="habit_edit_reminder_label">Heure de rappel</string>

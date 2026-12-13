@@ -60,13 +60,12 @@
     <string name="habit_edit_name_hint">Enter habit name</string>
     <string name="habit_edit_icon_label">Choose icon</string>
     <string name="habit_edit_color_label">Choose color</string>
-    <string name="habit_edit_color_auto_hint">Auto theme color when unselected</string>
+    <string name="habit_edit_color_auto">Auto</string>
     <string name="habit_edit_repeat_label">Repeat</string>
     <string name="habit_repeat_daily">Every day</string>
     <string name="habit_repeat_weekly">Weekly</string>
     <string name="habit_repeat_monthly">Monthly</string>
     <string name="habit_repeat_custom">Custom</string>
-    <string name="habit_repeat_daily_desc">Repeats every day</string>
     <string name="habit_repeat_times_week_label">Times per week</string>
     <string name="habit_repeat_times_month_label">Times per month</string>
     <string name="habit_edit_reminder_label">Reminder</string>

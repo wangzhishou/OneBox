@@ -35,13 +35,12 @@
     <string name="habit_edit_name_hint">Inserisci il nome dell\'abitudine</string>
     <string name="habit_edit_icon_label">Seleziona icona</string>
     <string name="habit_edit_color_label">Seleziona colore</string>
-    <string name="habit_edit_color_auto_hint">Se non selezionato, viene usato il colore del tema</string>
+    <string name="habit_edit_color_auto">Automatico</string>
     <string name="habit_edit_repeat_label">Frequenza di ripetizione</string>
     <string name="habit_repeat_daily">Ogni giorno</string>
     <string name="habit_repeat_weekly">Ogni settimana</string>
     <string name="habit_repeat_monthly">Ogni mese</string>
     <string name="habit_repeat_custom">Personalizzato</string>
-    <string name="habit_repeat_daily_desc">Ripetizione giornaliera</string>
     <string name="habit_repeat_times_week_label">Volte a settimana</string>
     <string name="habit_repeat_times_month_label">Volte al mese</string>
     <string name="habit_edit_reminder_label">Orario di promemoria</string>

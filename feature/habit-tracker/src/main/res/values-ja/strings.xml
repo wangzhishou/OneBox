@@ -54,13 +54,12 @@
     <string name="habit_edit_name_hint">習慣名を入力</string>
     <string name="habit_edit_icon_label">アイコンを選択</string>
     <string name="habit_edit_color_label">色を選択</string>
-    <string name="habit_edit_color_auto_hint">未選択時は自動テーマカラー</string>
+    <string name="habit_edit_color_auto">自動</string>
     <string name="habit_edit_repeat_label">繰り返し</string>
     <string name="habit_repeat_daily">毎日</string>
     <string name="habit_repeat_weekly">毎週</string>
     <string name="habit_repeat_monthly">毎月</string>
     <string name="habit_repeat_custom">カスタム</string>
-    <string name="habit_repeat_daily_desc">毎日繰り返す</string>
     <string name="habit_repeat_times_week_label">週あたりの回数</string>
     <string name="habit_repeat_times_month_label">月あたりの回数</string>
     <string name="habit_edit_reminder_label">リマインダー</string>

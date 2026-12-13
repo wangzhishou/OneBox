@@ -114,7 +114,7 @@ fun ColorSelectionRow(
     var scrollReady by remember { mutableStateOf(false) }
 
     LaunchedEffect(value, shownColors) {
-        customColor = value.takeIf { it !in shownColors }
+        customColor = value.takeIf { it != Color.Unspecified && it !in shownColors }
         if (!scrollReady) {
             scrollReady = true
             return@LaunchedEffect
@@ -190,7 +190,10 @@ fun ColorSelectionRow(
                             },
                             onClick = {
                                 if (onOpenPicker != null) {
-                                    onOpenPicker(customColor ?: value)
+                                    val pickerInitial = customColor
+                                        ?: value.takeUnless { it == Color.Unspecified }
+                                        ?: background
+                                    onOpenPicker(pickerInitial)
                                 } else {
                                     showColorPicker = true
                                 }
