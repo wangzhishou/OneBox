@@ -21,19 +21,17 @@ package com.wanbaohe.app.app_screen
 
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.timeline.TimelineRail
+import com.wanbaohe.core.ui.widget.timeline.TimelineRowLayout
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,7 +41,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -65,7 +62,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -788,15 +784,9 @@ private fun MineListItemCard(
 
 private val recordTimeFormat by lazy { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
-/** 时间线左轨宽度、圆点中心坐标（相对左轨左上） */
-private val railWidth = 52.dp
-private val railDotSize = 8.dp
-private val railLineX = 42.dp
-private val railDotCenterY = 25.dp
-
 /**
  * 时间线条目之间的间隔 —— 由上方 LazyColumn 的 Arrangement 统一留出。
- * 左轨连线只能画在自己条目内，间隔处会断开，所以同一天内要按这个值把线往下补一个间隔（见 [TimelineRail]）。
+ * 传给共享 [TimelineRail] 补齐同日连线空档。
  */
 private val timelineItemGap = 6.dp
 
@@ -822,14 +812,13 @@ private fun ActivityLogTimelineItem(
                 modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
             )
         }
-        // 自定义单次测量布局替代 Row(height(IntrinsicSize.Max))：先测右侧卡片，
-        // 再以卡片精确高度测量左侧 TimelineRail，彻底消除每条记录的二次测量开销。
         TimelineRowLayout(
             rail = {
                 TimelineRail(
                     timeText = timeText,
                     isFirstInDay = isFirstInDay,
-                    isLastInDay = isLastInDay
+                    isLastInDay = isLastInDay,
+                    itemGap = timelineItemGap,
                 )
             },
             card = {
@@ -842,88 +831,6 @@ private fun ActivityLogTimelineItem(
                         .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
                 )
             }
-        )
-    }
-}
-
-@Composable
-private fun TimelineRowLayout(
-    rail: @Composable () -> Unit,
-    card: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Layout(
-        content = {
-            rail()
-            card()
-        },
-        modifier = modifier.fillMaxWidth(),
-    ) { measurables, constraints ->
-        val railWidthPx = railWidth.roundToPx().coerceAtMost(constraints.maxWidth)
-        val cardMaxWidth = (constraints.maxWidth - railWidthPx).coerceAtLeast(0)
-        val cardPlaceable = measurables[1].measure(
-            constraints.copy(minWidth = cardMaxWidth, maxWidth = cardMaxWidth, minHeight = 0)
-        )
-        val rowHeight = cardPlaceable.height
-        val railPlaceable = measurables[0].measure(
-            Constraints.fixed(railWidthPx, rowHeight)
-        )
-        layout(constraints.maxWidth, rowHeight) {
-            railPlaceable.placeRelative(0, 0)
-            cardPlaceable.placeRelative(railWidthPx, 0)
-        }
-    }
-}
-
-/** 左轨：时间文本 + 圆点 + 连接线（组内首/尾截断），整条轴用 outlineVariant 加一点透明度，不带记录色调 */
-@Composable
-private fun TimelineRail(
-    timeText: String,
-    isFirstInDay: Boolean,
-    isLastInDay: Boolean
-) {
-    // 时间文本单独留 onSurfaceVariant：outlineVariant 那种明度压在 11sp 上会读不出来
-    val railColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-    val dotColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f)
-    Box(
-        modifier = Modifier
-            .width(railWidth)
-            .fillMaxHeight()
-            .drawBehind {
-                val x = railLineX.toPx()
-                val dotY = railDotCenterY.toPx()
-                val stroke = 1.dp.toPx()
-                // 条目之间的 timelineItemGap 是列表留的空档, 只画自己的高度会在空档里断成两截。
-                // 用和列表同一个 roundToPx 把线段往下多画一个空档, 正好接上下一段; 只往一边补,
-                // 两段既不重叠(重叠处半透明线会叠深一道), 也不留缝。
-                val bridge = timelineItemGap.roundToPx().toFloat()
-                if (!isFirstInDay) {
-                    drawLine(lineColor, Offset(x, 0f), Offset(x, dotY), strokeWidth = stroke)
-                }
-                if (!isLastInDay) {
-                    drawLine(lineColor, Offset(x, dotY), Offset(x, size.height + bridge), strokeWidth = stroke)
-                }
-            }
-    ) {
-        Text(
-            text = timeText,
-            style = MaterialTheme.typography.labelSmall,
-            color = railColor,
-            maxLines = 1,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(end = railWidth - railLineX + railDotSize / 2 + 4.dp, top = 16.dp)
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(
-                    end = railWidth - railLineX - railDotSize / 2,
-                    top = railDotCenterY - railDotSize / 2
-                )
-                .size(railDotSize)
-                .background(dotColor, CircleShape)
         )
     }
 }

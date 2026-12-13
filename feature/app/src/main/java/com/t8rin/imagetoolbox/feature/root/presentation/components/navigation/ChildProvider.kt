@@ -733,6 +733,9 @@ class ChildProvider @Inject constructor(
                 playgroundComponent = homeFactories.playgroundComponentFactory(
                     componentContext = componentContext,
                 ),
+                dailyHubComponentProvider = {
+                    homeFactories.dailyHubFactoryHolder.get().factory(componentContext)
+                },
                 initialTab = config.initialTab,
             )
         }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.shifenmiao.common.logic.AppComponent
@@ -34,12 +35,15 @@ import com.shifenmiao.online.component.PlaygroundComponent
 import com.shifenmiao.online.screen.HomeContent
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.wanbaohe.app.components.MainLayout
+import com.wanbaohe.app.daily.component.DailyHubComponent
+import com.wanbaohe.app.daily.ui.DailyTabScreen
 
 @Composable
 fun NewAppScreen(
     appComponent: AppComponent,
     itemListComponent: ItemListComponent,
     playgroundComponent: PlaygroundComponent,
+    dailyHubComponentProvider: () -> DailyHubComponent,
     initialTab: HomeTabKey? = null,
 ) {
     val topAppBarState = rememberTopAppBarState()
@@ -67,6 +71,12 @@ fun NewAppScreen(
             playgroundComponent = playgroundComponent,
             onAiCreate = appComponent::showAIChat,
             initialTab = initialTab,
+            dailyTabContent = {
+                val dailyComponent = remember(dailyHubComponentProvider) {
+                    dailyHubComponentProvider()
+                }
+                DailyTabScreen(component = dailyComponent)
+            },
         )
     }
 }

@@ -44,6 +44,7 @@ fun HomeContent(
     playgroundComponent: PlaygroundComponent,
     onAiCreate: () -> Unit = {},
     initialTab: HomeTabKey? = null,
+    dailyTabContent: (@Composable () -> Unit)? = null,
 ) {
     val pagerState = rememberPagerState(
         initialPage = homeTabs.indexOfFirst { it.key == (initialTab ?: HomeTabKey.APP) }
@@ -88,14 +89,20 @@ fun HomeContent(
         beyondViewportPageCount = 0,
     ) { index ->
         when (val kind = homeTabs[index].kind) {
-            HomeTabKind.Text -> PagingDataItemScreen(
-                modifier = Modifier.fillMaxSize(),
-                itemListComponent = itemListComponent,
-                listType = ListItemType.NOTE,
-                onAiCreate = onAiCreate,
-                chipsExpanded = index in expandedFilterTabs,
-                onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
-            )
+            HomeTabKind.Text -> {
+                if (dailyTabContent != null) {
+                    dailyTabContent()
+                } else {
+                    PagingDataItemScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        itemListComponent = itemListComponent,
+                        listType = ListItemType.NOTE,
+                        onAiCreate = onAiCreate,
+                        chipsExpanded = index in expandedFilterTabs,
+                        onChipsExpandedChange = { expanded -> setFilterExpanded(index, expanded) },
+                    )
+                }
+            }
             is HomeTabKind.ListByType -> PagingDataItemScreen(
                 modifier = Modifier.fillMaxSize(),
                 itemListComponent = itemListComponent,

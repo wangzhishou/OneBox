@@ -43,6 +43,10 @@ interface HabitCheckInDao {
     @Query("SELECT * FROM habit_check_in WHERE date_epoch_day BETWEEN :startDay AND :endDay ORDER BY date_epoch_day ASC, checked_at ASC")
     suspend fun getBetween(startDay: Long, endDay: Long): List<HabitCheckInEntity>
 
+    /** 响应式监听日期范围 [startDay, endDay] 内的全部打卡(日常页周历/时间轴用)。 */
+    @Query("SELECT * FROM habit_check_in WHERE date_epoch_day BETWEEN :startDay AND :endDay ORDER BY date_epoch_day DESC, checked_at DESC")
+    fun observeBetween(startDay: Long, endDay: Long): Flow<List<HabitCheckInEntity>>
+
     @Query("DELETE FROM habit_check_in WHERE habit_id = :habitId AND date_epoch_day = :epochDay")
     suspend fun deleteByHabitAndDate(habitId: String, epochDay: Long)
 

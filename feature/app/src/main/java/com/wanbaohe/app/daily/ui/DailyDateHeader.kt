@@ -1,0 +1,706 @@
+/*
+ * OneBox is a free AI agent and toolbox for Android
+ * Copyright (c) 2026 zhishouwang(网址兽)
+ *
+ * Origin: OneBox original work, not derived from ImageToolbox
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.wanbaohe.app.daily.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDashboard
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDateRange
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.wanbaohe.app.daily.model.DailyCalendarInfo
+import com.wanbaohe.app.daily.model.DailyTimeScope
+import com.wanbaohe.app.daily.model.DailyViewMode
+import com.wanbaohe.calendar.data.LunarCalendarCalculator
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
+
+@Composable
+internal fun DailyDateHeader(
+    selectedDate: LocalDate,
+    today: LocalDate,
+    timeScope: DailyTimeScope,
+    viewMode: DailyViewMode,
+    calendarInfo: DailyCalendarInfo?,
+    activeEpochDays: Set<Long>,
+    onSelectDate: (LocalDate) -> Unit,
+    onSelectToday: () -> Unit,
+    onSelectAllRecent: () -> Unit,
+    onToggleViewMode: () -> Unit,
+    onOpenCalendar: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showMonthPicker by remember { mutableStateOf(false) }
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = AppTheme.dimens.pageHorizontal),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // 第一行：日期标题（点开月历） + 回今天胶囊 + 分组/时间轴切换
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .clip(ThemeCorners(12.dp))
+                    .clickable { showMonthPicker = true }
+                    .padding(vertical = 4.dp, horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                val titleText = if (timeScope == DailyTimeScope.ALL_RECENT) {
+                    stringResource(CoreR.string.daily_timeline_range_hint)
+                } else {
+                    formatDateHeaderTitle(selectedDate, appLocale)
+                }
+                Text(
+                    text = titleText,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    imageVector = Icons.Outlined.LineExpandMore,
+                    contentDescription = stringResource(CoreR.string.daily_calendar_picker_title),
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (selectedDate != today || timeScope == DailyTimeScope.ALL_RECENT) {
+                Box(
+                    modifier = Modifier
+                        .clip(ThemeCorners(50))
+                        .glassBackground(
+                            style = GlassStyle.Thick,
+                            shape = ThemeCorners(50),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            borderWidth = 0.dp,
+                        )
+                        .clickable(onClick = onSelectToday)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(CoreR.string.daily_back_to_today),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // 视图一键切换：混合分组 ⇄ 时间轴
+            ViewModeTogglePill(
+                viewMode = viewMode,
+                onToggle = onToggleViewMode,
+            )
+        }
+
+        // 第二行：万年历一行摘要（农历 + 节气/节日 + 宜忌预览），点击直达完整万年历
+        if (timeScope == DailyTimeScope.SINGLE_DAY && calendarInfo != null) {
+            LunarAlmanacStrip(
+                info = calendarInfo,
+                onClick = { onOpenCalendar(selectedDate) },
+            )
+        }
+
+        // 第三行：紧凑周历条（左侧「全部」时间流胶囊 + 上一周/7日/下一周）
+        CompactWeekStrip(
+            selectedDate = selectedDate,
+            today = today,
+            isAllRecent = timeScope == DailyTimeScope.ALL_RECENT,
+            activeEpochDays = activeEpochDays,
+            onSelectDate = onSelectDate,
+            onSelectAllRecent = onSelectAllRecent,
+        )
+    }
+
+    if (showMonthPicker) {
+        DailyMonthCalendarSheet(
+            selectedDate = selectedDate,
+            today = today,
+            activeEpochDays = activeEpochDays,
+            onSelectDate = { picked ->
+                showMonthPicker = false
+                onSelectDate(picked)
+            },
+            onSelectToday = {
+                showMonthPicker = false
+                onSelectToday()
+            },
+            onDismiss = { showMonthPicker = false },
+        )
+    }
+}
+
+@Composable
+private fun ViewModeTogglePill(
+    viewMode: DailyViewMode,
+    onToggle: () -> Unit,
+) {
+    val isTimeline = viewMode == DailyViewMode.TIMELINE
+    val containerColor = if (isTimeline) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val contentColor = if (isTimeline) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val shape = ThemeCorners(50)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .glassBackground(
+                style = if (isTimeline) GlassStyle.Thick else GlassStyle.Regular,
+                shape = shape,
+                color = containerColor,
+                borderWidth = 0.dp,
+            )
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = if (isTimeline) Icons.Outlined.LineDashboard else Icons.Outlined.LineHistory,
+            contentDescription = null,
+            modifier = Modifier.size(15.dp),
+            tint = contentColor,
+        )
+        Text(
+            text = stringResource(
+                if (isTimeline) CoreR.string.daily_view_grouped else CoreR.string.daily_view_timeline
+            ),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            color = contentColor,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun LunarAlmanacStrip(
+    info: DailyCalendarInfo,
+    onClick: () -> Unit,
+) {
+    val shape = ThemeCorners(12.dp)
+    val yiText = info.yiPreview.takeIf { it.isNotBlank() }?.let {
+        stringResource(CoreR.string.daily_almanac_yi_prefix, it)
+    }
+    val jiText = info.jiPreview.takeIf { it.isNotBlank() }?.let {
+        stringResource(CoreR.string.daily_almanac_ji_prefix, it)
+    }
+    val lunarLabel = "${stringResource(CoreR.string.daily_lunar_prefix)}${info.lunarMonthDay}"
+    val summary = listOfNotNull(lunarLabel, yiText, jiText).joinToString(" · ")
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .glassBackground(
+                style = GlassStyle.Thin,
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.LineCalendar,
+            contentDescription = null,
+            modifier = Modifier.size(15.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        if (!info.festivalOrTerm.isNullOrBlank()) {
+            Box(
+                modifier = Modifier
+                    .glassBackground(
+                        style = GlassStyle.Thick,
+                        shape = ThemeCorners(6.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        borderWidth = 0.dp,
+                    )
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = info.festivalOrTerm,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
+                )
+            }
+        }
+        Text(
+            text = summary,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Outlined.LineChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun CompactWeekStrip(
+    selectedDate: LocalDate,
+    today: LocalDate,
+    isAllRecent: Boolean,
+    activeEpochDays: Set<Long>,
+    onSelectDate: (LocalDate) -> Unit,
+    onSelectAllRecent: () -> Unit,
+) {
+    val weekStart = remember(selectedDate) {
+        selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    }
+    val weekDays = remember(weekStart) {
+        (0L..6L).map { weekStart.plusDays(it) }
+    }
+    val weekdayLabels = listOf(
+        stringResource(CoreR.string.daily_weekday_mon),
+        stringResource(CoreR.string.daily_weekday_tue),
+        stringResource(CoreR.string.daily_weekday_wed),
+        stringResource(CoreR.string.daily_weekday_thu),
+        stringResource(CoreR.string.daily_weekday_fri),
+        stringResource(CoreR.string.daily_weekday_sat),
+        stringResource(CoreR.string.daily_weekday_sun),
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        // 左侧「全部」胶囊：进入近 30 天跨天时间轴
+        val allShape = ThemeCorners(12.dp)
+        Column(
+            modifier = Modifier
+                .width(40.dp)
+                .clip(allShape)
+                .glassBackground(
+                    style = if (isAllRecent) GlassStyle.Thick else GlassStyle.Thin,
+                    shape = allShape,
+                    color = if (isAllRecent) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    borderWidth = 0.dp,
+                )
+                .clickable(onClick = onSelectAllRecent)
+                .padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineDateRange,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = if (isAllRecent) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = stringResource(CoreR.string.daily_scope_all),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    fontWeight = if (isAllRecent) FontWeight.SemiBold else FontWeight.Normal,
+                ),
+                color = if (isAllRecent) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        // 上一周
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .clickable { onSelectDate(selectedDate.minusWeeks(1)) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineChevronLeft,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        // 7 天日历格
+        weekDays.forEachIndexed { index, date ->
+            val isSelected = !isAllRecent && date == selectedDate
+            val isToday = date == today
+            val hasActivity = date.toEpochDay() in activeEpochDays
+            val cellShape = ThemeCorners(12.dp)
+            val bgColor = when {
+                isSelected -> MaterialTheme.colorScheme.primaryContainer
+                isToday -> MaterialTheme.colorScheme.secondaryContainer
+                else -> Color.Transparent
+            }
+            val textColor = when {
+                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                isToday -> MaterialTheme.colorScheme.onSecondaryContainer
+                else -> MaterialTheme.colorScheme.onSurface
+            }
+            val subColor = when {
+                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                isToday -> MaterialTheme.colorScheme.onSecondaryContainer
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(cellShape)
+                    .then(
+                        if (isSelected || isToday) {
+                            Modifier.glassBackground(
+                                style = if (isSelected) GlassStyle.Thick else GlassStyle.Thin,
+                                shape = cellShape,
+                                color = bgColor,
+                                borderWidth = 0.dp,
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable { onSelectDate(date) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = weekdayLabels[index],
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = subColor,
+                    maxLines = 1,
+                )
+                Text(
+                    text = date.dayOfMonth.toString(),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
+                    ),
+                    color = textColor,
+                    maxLines = 1,
+                )
+                Box(
+                    modifier = Modifier
+                        .size(4.dp)
+                        .background(
+                            color = if (hasActivity) {
+                                if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.primary
+                            } else {
+                                Color.Transparent
+                            },
+                            shape = CircleShape,
+                        ),
+                )
+            }
+        }
+
+        // 下一周
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .clickable { onSelectDate(selectedDate.plusWeeks(1)) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DailyMonthCalendarSheet(
+    selectedDate: LocalDate,
+    today: LocalDate,
+    activeEpochDays: Set<Long>,
+    onSelectDate: (LocalDate) -> Unit,
+    onSelectToday: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var displayedMonth by remember(selectedDate) {
+        mutableStateOf(YearMonth.from(selectedDate))
+    }
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val monthDays = remember(displayedMonth) {
+        LunarCalendarCalculator.getMonthCalendarDays(displayedMonth.year, displayedMonth.monthValue)
+    }
+    val weeks = remember(monthDays) { monthDays.chunked(7) }
+    val weekdayHeaders = listOf(
+        stringResource(CoreR.string.daily_weekday_sun),
+        stringResource(CoreR.string.daily_weekday_mon),
+        stringResource(CoreR.string.daily_weekday_tue),
+        stringResource(CoreR.string.daily_weekday_wed),
+        stringResource(CoreR.string.daily_weekday_thu),
+        stringResource(CoreR.string.daily_weekday_fri),
+        stringResource(CoreR.string.daily_weekday_sat),
+    )
+
+    EnhancedModalBottomSheet(
+        visible = true,
+        onDismiss = { if (!it) onDismiss() },
+        title = stringResource(CoreR.string.daily_calendar_picker_title),
+        startContent = {
+            GlassTextButton(onClick = onSelectToday) {
+                Text(
+                    text = stringResource(CoreR.string.daily_back_to_today),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            // 月份切换栏
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                GlassIconButton(
+                    onClick = { displayedMonth = displayedMonth.minusMonths(1) },
+                    style = GlassStyle.Thin,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineChevronLeft,
+                        contentDescription = stringResource(CoreR.string.daily_calendar_prev_month),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Text(
+                    text = formatYearMonthTitle(displayedMonth, appLocale),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                GlassIconButton(
+                    onClick = { displayedMonth = displayedMonth.plusMonths(1) },
+                    style = GlassStyle.Thin,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineChevronRight,
+                        contentDescription = stringResource(CoreR.string.daily_calendar_next_month),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+
+            // 星期标题行
+            Row(modifier = Modifier.fillMaxWidth()) {
+                weekdayHeaders.forEach { label ->
+                    Text(
+                        text = label,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            // 月历网格
+            weeks.forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    week.forEach { dayInfo ->
+                        val cellDate = LocalDate.of(dayInfo.solarYear, dayInfo.solarMonth, dayInfo.solarDay)
+                        val isSelected = cellDate == selectedDate
+                        val isToday = cellDate == today
+                        val hasActivity = cellDate.toEpochDay() in activeEpochDays
+                        val cellShape = ThemeCorners(12.dp)
+                        val contentAlpha = if (dayInfo.isCurrentMonth) 1f else 0.38f
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(cellShape)
+                                .then(
+                                    when {
+                                        isSelected -> Modifier.glassBackground(
+                                            style = GlassStyle.Thick,
+                                            shape = cellShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            borderWidth = 0.dp,
+                                        )
+                                        isToday -> Modifier.glassBackground(
+                                            style = GlassStyle.Thin,
+                                            shape = cellShape,
+                                            color = MaterialTheme.colorScheme.secondaryContainer,
+                                            borderWidth = 0.dp,
+                                        )
+                                        else -> Modifier
+                                    }
+                                )
+                                .clickable { onSelectDate(cellDate) }
+                                .padding(vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(1.dp),
+                        ) {
+                            Text(
+                                text = dayInfo.solarDay.toString(),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
+                                ),
+                                color = when {
+                                    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    isToday -> MaterialTheme.colorScheme.onSecondaryContainer
+                                    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
+                                },
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = dayInfo.lunarDayName,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                color = when {
+                                    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    dayInfo.solarTerm != null || dayInfo.lunarFestival != null || dayInfo.solarFestival != null ->
+                                        MaterialTheme.colorScheme.primary.copy(alpha = contentAlpha)
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .background(
+                                        color = if (hasActivity) {
+                                            if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+                                            else MaterialTheme.colorScheme.primary
+                                        } else {
+                                            Color.Transparent
+                                        },
+                                        shape = CircleShape,
+                                    ),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+    }
+}
+
+private fun formatDateHeaderTitle(date: LocalDate, locale: Locale): String {
+    val pattern = if (locale.language == Locale.CHINESE.language) {
+        if (date.year == LocalDate.now().year) "M月d日 E" else "yyyy年M月d日 E"
+    } else {
+        if (date.year == LocalDate.now().year) "MMM d, EEE" else "yyyy MMM d"
+    }
+    return date.format(DateTimeFormatter.ofPattern(pattern, locale))
+}
+
+private fun formatYearMonthTitle(ym: YearMonth, locale: Locale): String {
+    val pattern = if (locale.language == Locale.CHINESE.language) "yyyy年M月" else "MMMM yyyy"
+    return ym.format(DateTimeFormatter.ofPattern(pattern, locale))
+}

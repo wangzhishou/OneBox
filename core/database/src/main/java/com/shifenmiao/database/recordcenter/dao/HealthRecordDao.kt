@@ -59,6 +59,10 @@ interface HealthRecordDao {
     @Query("SELECT * FROM health_record WHERE happened_at >= :from ORDER BY happened_at ASC")
     fun observeSinceAllTypes(from: Long): Flow<List<HealthRecordEntity>>
 
+    // 全部类型在 [from, to] 区间内的记录(日常页按日/近30天聚合用),时间倒序
+    @Query("SELECT * FROM health_record WHERE happened_at BETWEEN :from AND :to ORDER BY happened_at DESC")
+    fun observeBetweenAllTypes(from: Long, to: Long): Flow<List<HealthRecordEntity>>
+
     @Query("SELECT * FROM health_record WHERE id = :id")
     suspend fun getById(id: String): HealthRecordEntity?
 

@@ -112,9 +112,12 @@ object AppNavigationRegistry {
         val extraAliases: List<String>
         when (tab) {
             HomeTabKey.TEXT -> {
-                titleRes = com.shifenmiao.core.R.string.home_tab_text_title
-                descriptionRes = com.shifenmiao.core.R.string.home_tab_text_description
-                extraAliases = listOf("note", "notes", "record", "记录", "笔记", "本地创作")
+                titleRes = com.shifenmiao.core.R.string.daily_tab_title
+                descriptionRes = com.shifenmiao.core.R.string.daily_tab_description
+                extraAliases = listOf(
+                    "daily", "today", "日常", "今日",
+                    "note", "notes", "record", "记录", "笔记", "本地创作",
+                )
             }
             HomeTabKey.APP -> {
                 titleRes = com.shifenmiao.core.R.string.home_tab_app_title

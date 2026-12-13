@@ -1012,6 +1012,32 @@ interface ItemEntityDao {
     @Query("SELECT * FROM item WHERE list_type = :listType AND source = :source ORDER BY created_at DESC, id ASC")
     fun observeItemsByListTypeAndSource(listType: Int, source: Source): Flow<List<ItemWithCategories>>
 
+    /**
+     * 按 list_type 与时间窗口响应式获取正式条目（日常页聚合笔记用）：
+     * - 与 [pagingSourceByListTypeAndOptionalCategory] 口径一致，INNER JOIN item_category 并排除 [Source.PREVIEW]；
+     * - 按 [startMillis, endMillis] 窗口查询，无固定条数截断。
+     */
+    @Transaction
+    @Query(
+        """
+        SELECT DISTINCT item.* FROM item
+        INNER JOIN item_category ON item.id = item_category.item_id
+        WHERE item.list_type = :listType
+          AND item.source != :excludedSource
+          AND (
+              (item.updated_at BETWEEN :startMillis AND :endMillis)
+              OR (item.created_at BETWEEN :startMillis AND :endMillis)
+          )
+        ORDER BY item.updated_at DESC, item.id DESC
+        """
+    )
+    fun observeItemsByListTypeInRange(
+        listType: Int,
+        startMillis: Long,
+        endMillis: Long,
+        excludedSource: Source = Source.PREVIEW,
+    ): Flow<List<ItemWithCategories>>
+
     @Transaction
     @Query("SELECT * FROM item WHERE list_type = :listType AND source = :source ORDER BY created_at DESC, id ASC")
     suspend fun getItemsByListTypeAndSource(listType: Int, source: Source): List<ItemWithCategories>

@@ -31,6 +31,7 @@ enum class HomeTabKey(val slug: String) {
         fun fromSlug(slug: String?): HomeTabKey? {
             if (slug.isNullOrBlank()) return null
             val normalized = slug.trim().lowercase()
+            if (normalized == "daily" || normalized == "today") return TEXT
             return entries.firstOrNull { it.slug == normalized }
         }
     }

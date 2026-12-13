@@ -70,6 +70,11 @@ class HabitRepository @Inject constructor(
         return checkInDao.getBetween(startDay, endDay)
     }
 
+    /** 响应式监听日期范围 [startDay, endDay] 内的全部打卡。 */
+    fun observeCheckInsBetween(startDay: Long, endDay: Long): Flow<List<HabitCheckInEntity>> {
+        return checkInDao.observeBetween(startDay, endDay)
+    }
+
     /** 打卡。同一天重复打卡会被忽略,返回是否真正写入。 */
     suspend fun checkIn(
         habitId: String,

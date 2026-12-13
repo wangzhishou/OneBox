@@ -54,6 +54,10 @@ class HealthRecordRepository @Inject constructor(
         return database.healthRecordDao().observeSinceAllTypes(from)
     }
 
+    fun observeBetweenAllTypes(from: Long, to: Long): Flow<List<HealthRecordEntity>> {
+        return database.healthRecordDao().observeBetweenAllTypes(from, to)
+    }
+
     suspend fun getById(id: String): HealthRecordEntity? {
         return database.healthRecordDao().getById(id)
     }

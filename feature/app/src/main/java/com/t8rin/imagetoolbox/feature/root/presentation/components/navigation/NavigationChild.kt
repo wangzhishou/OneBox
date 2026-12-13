@@ -203,6 +203,7 @@ import com.wanbaohe.app.app_screen.FavoriteScreen
 import com.wanbaohe.app.app_screen.NewAppScreen
 import com.wanbaohe.app.component.ActivityLogComponent
 import com.wanbaohe.app.component.FavoriteComponent
+import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.blog.logic.BlogComponent
 import com.wanbaohe.blog.logic.CreateFeedbackComponent
 import com.wanbaohe.blog.screen.BlogDetailScreen
@@ -539,13 +540,19 @@ sealed interface NavigationChild {
         private val appComponent: AppComponent,
         private val itemListComponent: ItemListComponent,
         private val playgroundComponent: PlaygroundComponent,
+        private val dailyHubComponentProvider: () -> DailyHubComponent,
         private val initialTab: HomeTabKey? = null,
     ) : NavigationChild {
+        private val dailyHubComponent: DailyHubComponent by lazy(LazyThreadSafetyMode.NONE) {
+            dailyHubComponentProvider()
+        }
+
         @Composable
         override fun Content() = NewAppScreen(
             appComponent = appComponent,
             itemListComponent = itemListComponent,
             playgroundComponent = playgroundComponent,
+            dailyHubComponentProvider = { dailyHubComponent },
             initialTab = initialTab,
         )
     }

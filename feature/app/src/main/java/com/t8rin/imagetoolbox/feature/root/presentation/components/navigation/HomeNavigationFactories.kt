@@ -41,6 +41,7 @@ import com.shifenmiao.webview.WebViewComponent
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.app.component.ActivityLogComponent
 import com.wanbaohe.app.component.FavoriteComponent
+import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.blog.logic.BlogComponent
 import com.wanbaohe.blog.logic.CreateFeedbackComponent
 import com.wanbaohe.decisionwheel.component.DecisionWheelRouterComponent
@@ -59,6 +60,7 @@ import com.wanbaohe.profile.viewmodel.PayComponent
 class HomeNavigationFactories @Inject constructor(
     val itemListComponentFactory: ItemListComponent.Factory,
     val playgroundComponentFactory: PlaygroundComponent.Factory,
+    val dailyHubFactoryHolder: dagger.Lazy<DailyHubComponent.FactoryHolder>,
     val activityLogComponentFactory: ActivityLogComponent.Factory,
     val favoriteComponentFactory: FavoriteComponent.Factory,
     val settingsComponentFactory: SettingsComponent.Factory,

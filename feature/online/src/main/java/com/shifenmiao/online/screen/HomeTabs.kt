@@ -60,8 +60,9 @@ data class ChipFilter(
 internal val homeTabs: List<HomeTab> = listOf(
     HomeTab(
         key = HomeTabKey.TEXT,
-        titleRes = CoreR.string.record_tab_title,
+        titleRes = CoreR.string.daily_tab_title,
         kind = HomeTabKind.Text,
+        hasCategoryFilter = false,
     ),
     HomeTab(
         key = HomeTabKey.APP,
