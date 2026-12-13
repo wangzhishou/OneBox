@@ -2293,4 +2293,10 @@
     <string name="image_export_save">Save</string>
     <string name="image_export_save_count">Save %1$d images</string>
     <string name="image_export_use_png">Use lossless PNG</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA Authenticator</string>
+    <string name="scan_content_type_otp_auth">2FA Authenticator key</string>
+    <string name="scan_action_import_to_2fa">Import to 2FA Vault</string>
+    <string name="scan_otp_secret_masked">2FA secret detected (hidden for security). Tap below to import into Password Vault.</string>
 </resources>

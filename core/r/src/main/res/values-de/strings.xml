@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">Mittel</string>
     <string name="daily_quick_todo_priority_high">Hoch</string>
     <string name="daily_quick_todo_saved">Aufgabe hinzugefügt</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA-Authentifikator</string>
+    <string name="authenticator_2fa_description">Offline-TOTP- und HOTP-Einmalcodes, verschlüsselt in deinem Tresor.</string>
 </resources>

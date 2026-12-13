@@ -23,10 +23,12 @@ import com.shifenmiao.base.authcode.AuthCodeAuthCodeVerifier
 import com.shifenmiao.base.authcode.AuthCodeService
 import com.shifenmiao.base.authcode.AuthCodeServiceImpl
 import com.shifenmiao.model.auth.AuthCodeVerifier
+import com.wanbaohe.interfaces.vault.VaultKeyRotationHook
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.Multibinds
 import javax.inject.Singleton
 
 @Module
@@ -40,4 +42,7 @@ abstract class AuthCodeModule {
     @Binds
     @Singleton
     abstract fun bindAuthCodeVerifier(impl: AuthCodeAuthCodeVerifier): AuthCodeVerifier
+
+    @Multibinds
+    abstract fun bindVaultKeyRotationHooks(): Set<VaultKeyRotationHook>
 }

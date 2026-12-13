@@ -2266,4 +2266,10 @@
     <string name="watermark_my_templates">マイテンプレート</string>
     <string name="watermark_start_pick_photo">写真を選ぶ</string>
     <string name="watermark_start_selected">選択済み</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA 認証コード</string>
+    <string name="scan_content_type_otp_auth">2FA 認証キー</string>
+    <string name="scan_action_import_to_2fa">パスワード管理庫の 2FA へインポート</string>
+    <string name="scan_otp_secret_masked">2FA シークレットキーを検出しました（保護のため非表示・履歴には保存されません）。下からインポートしてください。</string>
 </resources>

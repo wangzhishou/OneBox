@@ -103,6 +103,9 @@ enum class ActivityCategory {
     /** 视频轻处理（压缩、裁剪、旋转、提取音频） */
     VIDEO_TOOLS,
 
+    /** 密码本与 2FA 验证码（仅记操作与条目标题/数量，严禁记录明文密码或密钥） */
+    PASSWORD_VAULT,
+
     /** 其他 / 通用 */
     OTHER;
 

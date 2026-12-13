@@ -2261,4 +2261,10 @@
     <string name="image_export_save">Salva</string>
     <string name="image_export_save_count">Salva %1$d immagini</string>
     <string name="image_export_use_png">Usa PNG senza perdita</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">Autenticatore 2FA</string>
+    <string name="scan_content_type_otp_auth">Chiave 2FA</string>
+    <string name="scan_action_import_to_2fa">Importa nella cassaforte 2FA</string>
+    <string name="scan_otp_secret_masked">Chiave 2FA rilevata (nascosta per sicurezza). Tocca sotto per importare nella cassaforte.</string>
 </resources>

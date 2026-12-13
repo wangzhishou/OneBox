@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">Média</string>
     <string name="daily_quick_todo_priority_high">Alta</string>
     <string name="daily_quick_todo_saved">Tarefa adicionada</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">Autenticador 2FA</string>
+    <string name="authenticator_2fa_description">Códigos dinâmicos TOTP e HOTP offline, criptografados no seu cofre.</string>
 </resources>

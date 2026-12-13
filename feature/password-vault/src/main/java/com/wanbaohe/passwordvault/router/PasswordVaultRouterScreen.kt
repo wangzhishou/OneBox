@@ -6,6 +6,9 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -34,17 +37,21 @@ import com.wanbaohe.passwordvault.detail.PasswordVaultDetailScreen
 import com.wanbaohe.passwordvault.edit.PasswordVaultEditScreen
 import com.wanbaohe.passwordvault.list.PasswordVaultListScreen
 import com.wanbaohe.passwordvault.router.screenLogic.PasswordVaultRouterComponent
+import com.wanbaohe.passwordvault.security.VaultScreenSecureEffect
 
 @Composable
 fun PasswordVaultRouterScreen(
     component: PasswordVaultRouterComponent,
 ) {
+    // 进入密码本自动启用页面级 FLAG_SECURE，退出后恢复全局设置
+    VaultScreenSecureEffect()
+
     val currentType by component.currentType.collectAsState()
 
     AnimatedContent(
         targetState = currentType,
         transitionSpec = {
-            val direction = if (targetState isForwardFrom(initialState)) 1 else -1
+            val direction = if (targetState isForwardFrom initialState) 1 else -1
             (fadeIn(animationSpec = tween(250)) +
                 slideInHorizontally(animationSpec = tween(300)) { it / 5 * direction })
                 .togetherWith(
@@ -52,7 +59,7 @@ fun PasswordVaultRouterScreen(
                         slideOutHorizontally(animationSpec = tween(300)) { -it / 5 * direction }
                 )
         },
-        label = "password_vault_router"
+        label = "password_vault_router",
     ) { type ->
         when (type) {
             is Screen.PasswordVault.Type.List -> PasswordVaultListScreen(

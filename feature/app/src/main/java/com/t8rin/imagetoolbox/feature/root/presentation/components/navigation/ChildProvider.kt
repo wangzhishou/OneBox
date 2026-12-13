@@ -1083,7 +1083,19 @@ class ChildProvider @Inject constructor(
             passwordVaultRouterComponent = lifeFactories.get().passwordVaultRouterComponentFactory(
                 componentContext = componentContext,
                 initialType = config.type,
-                onGoBack = ::navigateBack
+                initialTab = config.initialTab,
+                pendingOtpUri = config.pendingOtpUri,
+                onGoBack = ::navigateBack,
+            )
+        )
+
+        is Screen.Authenticator2FA -> NavigationChild.PasswordVault(
+            passwordVaultRouterComponent = lifeFactories.get().passwordVaultRouterComponentFactory(
+                componentContext = componentContext,
+                initialType = Screen.PasswordVault.Type.List,
+                initialTab = Screen.PasswordVault.TAB_TOTP,
+                pendingOtpUri = null,
+                onGoBack = ::navigateBack,
             )
         )
 

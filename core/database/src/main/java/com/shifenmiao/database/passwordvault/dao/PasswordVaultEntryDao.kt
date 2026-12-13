@@ -32,11 +32,20 @@ interface PasswordVaultEntryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: PasswordVaultEntryEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(entities: List<PasswordVaultEntryEntity>)
+
     @Query("SELECT * FROM password_vault_entry ORDER BY updated_at DESC")
     fun observeAll(): Flow<List<PasswordVaultEntryEntity>>
 
+    @Query("SELECT * FROM password_vault_entry WHERE has_totp = 1 ORDER BY updated_at DESC")
+    fun observeTotpEntries(): Flow<List<PasswordVaultEntryEntity>>
+
     @Query("SELECT * FROM password_vault_entry ORDER BY updated_at DESC")
     suspend fun getAll(): List<PasswordVaultEntryEntity>
+
+    @Query("SELECT * FROM password_vault_entry WHERE payload_version = 1")
+    suspend fun getLegacyEntries(): List<PasswordVaultEntryEntity>
 
     @Query("SELECT * FROM password_vault_entry WHERE id = :entryId LIMIT 1")
     suspend fun getById(entryId: String): PasswordVaultEntryEntity?

@@ -2562,4 +2562,8 @@
     <string name="daily_quick_todo_priority_medium">Trung bình</string>
     <string name="daily_quick_todo_priority_high">Cao</string>
     <string name="daily_quick_todo_saved">Đã thêm việc cần làm</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">Trình xác thực 2FA</string>
+    <string name="authenticator_2fa_description">Mã xác minh động TOTP &amp; HOTP ngoại tuyến, mã hóa trong két mật khẩu.</string>
 </resources>

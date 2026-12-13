@@ -2261,4 +2261,10 @@
     <string name="image_export_save">บันทึก</string>
     <string name="image_export_save_count">บันทึก %1$d รูป</string>
     <string name="image_export_use_png">เปลี่ยนเป็น PNG แบบไม่สูญเสีย</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">รหัสยืนยัน 2FA</string>
+    <string name="scan_content_type_otp_auth">คีย์ยืนยันตัวตน 2FA</string>
+    <string name="scan_action_import_to_2fa">นำเข้าสู่ตู้นิรภัย 2FA</string>
+    <string name="scan_otp_secret_masked">ตรวจพบคีย์ลับ 2FA (ซ่อนไว้เพื่อความปลอดภัย) แตะด้านล่างเพื่อนำเข้าสู่ตู้นิรภัยรหัสผ่าน</string>
 </resources>

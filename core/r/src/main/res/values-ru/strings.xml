@@ -2609,4 +2609,8 @@
     <string name="daily_quick_todo_priority_medium">Средний</string>
     <string name="daily_quick_todo_priority_high">Высокий</string>
     <string name="daily_quick_todo_saved">Задача добавлена</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA-аутентификатор</string>
+    <string name="authenticator_2fa_description">Офлайн-коды TOTP и HOTP, зашифрованные в вашем хранилище паролей.</string>
 </resources>

@@ -2266,4 +2266,10 @@
     <string name="watermark_my_templates">Şablonlarım</string>
     <string name="watermark_start_pick_photo">Fotoğraf seç</string>
     <string name="watermark_start_selected">Seçili</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA Doğrulayıcı</string>
+    <string name="scan_content_type_otp_auth">2FA Anahtarı</string>
+    <string name="scan_action_import_to_2fa">2FA Kasasına Aktar</string>
+    <string name="scan_otp_secret_masked">2FA gizli anahtarı algılandı (güvenlik için gizlendi). Kasaya aktarmak için aşağıya dokunun.</string>
 </resources>

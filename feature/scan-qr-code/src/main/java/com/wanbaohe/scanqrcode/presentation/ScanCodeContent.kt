@@ -67,6 +67,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenWith
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrCode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.wanbaohe.scanqrcode.domain.ScanCodeContentType
@@ -270,14 +271,23 @@ private fun ScanHistoryItemCard(
                 onDelete = { onDelete(item) },
             )
 
-            SelectionContainer {
+            val isOtp = item.type == ScanCodeContentType.OTP_AUTH
+            if (isOtp) {
                 Text(
-                    text = item.entry.raw,
+                    text = stringResource(R.string.scan_otp_secret_masked),
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                SelectionContainer {
+                    Text(
+                        text = item.entry.raw,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
 
             FlexBox(
@@ -291,8 +301,14 @@ private fun ScanHistoryItemCard(
                 var paletteIndex = 0
                 if (canOpen) {
                     ScanGlassActionButton(
-                        text = stringResource(R.string.open),
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenWith,
+                        text = stringResource(
+                            if (isOtp) R.string.scan_action_import_to_2fa else R.string.open
+                        ),
+                        icon = if (isOtp) {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey
+                        } else {
+                            com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenWith
+                        },
                         paletteIndex = paletteIndex++,
                         onClick = { onOpen(item) },
                     )
@@ -305,12 +321,14 @@ private fun ScanHistoryItemCard(
                         onClick = onOpenInBrowser,
                     )
                 }
-                ScanGlassActionButton(
-                    text = stringResource(R.string.copy),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
-                    paletteIndex = paletteIndex,
-                    onClick = onCopy,
-                )
+                if (!isOtp) {
+                    ScanGlassActionButton(
+                        text = stringResource(R.string.copy),
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
+                        paletteIndex = paletteIndex,
+                        onClick = onCopy,
+                    )
+                }
             }
         }
     }
@@ -413,6 +431,7 @@ private fun ScanGlassActionButton(
 
 private fun ScanCodeContentType.icon(): ImageVector = when (this) {
     ScanCodeContentType.INTERNAL_DEEPLINK -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTouchApp
+    ScanCodeContentType.OTP_AUTH -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey
     ScanCodeContentType.IMAGE -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
     ScanCodeContentType.WEB -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink
     ScanCodeContentType.TEXT -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText
@@ -420,6 +439,7 @@ private fun ScanCodeContentType.icon(): ImageVector = when (this) {
 
 private fun ScanCodeContentType.labelRes(): Int = when (this) {
     ScanCodeContentType.INTERNAL_DEEPLINK -> R.string.scan_content_type_internal_deeplink
+    ScanCodeContentType.OTP_AUTH -> R.string.scan_content_type_otp_auth
     ScanCodeContentType.IMAGE -> R.string.scan_content_type_image
     ScanCodeContentType.WEB -> R.string.scan_content_type_web
     ScanCodeContentType.TEXT -> R.string.scan_content_type_text

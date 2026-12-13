@@ -103,9 +103,9 @@ private const val PIN_LENGTH = 6
  */
 private sealed interface Step {
     data object AwaitingOld : Step
-    data object AwaitingFirstCode : Step
+    data class AwaitingFirstCode(val verifiedOldCode: String? = null) : Step
     data class AwaitingConfirmFirst(val first: String) : Step
-    data class AwaitingConfirmNew(val first: String) : Step
+    data class AwaitingConfirmNew(val verifiedOldCode: String, val first: String) : Step
 }
 
 private sealed interface AuthCodeFlow {
@@ -546,13 +546,13 @@ private fun AuthCodeFlowDialog(
     val title = when (type) {
         is AuthCodeFlow.VerifyOnly -> type.title
         AuthCodeFlow.Set -> when (step) {
-            Step.AwaitingFirstCode -> stringResource(SettingsR.string.auth_code_settings_step_enter_first)
+            is Step.AwaitingFirstCode -> stringResource(SettingsR.string.auth_code_settings_step_enter_first)
             is Step.AwaitingConfirmFirst -> stringResource(SettingsR.string.auth_code_settings_step_confirm_first)
             else -> stringResource(SettingsR.string.auth_code_settings_step_enter_first)
         }
         AuthCodeFlow.Change -> when (step) {
             Step.AwaitingOld -> stringResource(SettingsR.string.auth_code_settings_step_verify_current)
-            Step.AwaitingFirstCode -> stringResource(SettingsR.string.auth_code_settings_step_enter_new)
+            is Step.AwaitingFirstCode -> stringResource(SettingsR.string.auth_code_settings_step_enter_new)
             is Step.AwaitingConfirmNew -> stringResource(SettingsR.string.auth_code_settings_step_confirm_new)
             else -> stringResource(SettingsR.string.auth_code_settings_step_verify_current)
         }
@@ -588,7 +588,7 @@ private fun AuthCodeFlowDialog(
                     statusText = null
                 } else if (current is Step.AwaitingConfirmFirst) {
                     if (current.first != input) {
-                        step = Step.AwaitingFirstCode
+                        step = Step.AwaitingFirstCode()
                         status = LockScreenStatus.Error
                         statusText = strings.mismatchError
                         resetInput()
@@ -602,7 +602,7 @@ private fun AuthCodeFlowDialog(
                                     isSaving = false
                                     status = LockScreenStatus.Error
                                     statusText = strings.saveFailed
-                                    step = Step.AwaitingFirstCode
+                                    step = Step.AwaitingFirstCode()
                                     resetInput()
                                 }
                         }
@@ -617,7 +617,7 @@ private fun AuthCodeFlowDialog(
                         scope.launch {
                             val ok = runCatching { component.verifyCode(candidate) }.getOrDefault(false)
                             if (ok) {
-                                step = Step.AwaitingFirstCode
+                                step = Step.AwaitingFirstCode(verifiedOldCode = candidate)
                                 status = LockScreenStatus.Awaiting
                                 statusText = null
                             } else {
@@ -626,30 +626,32 @@ private fun AuthCodeFlowDialog(
                             }
                         }
                     }
-                    Step.AwaitingFirstCode -> {
+                    is Step.AwaitingFirstCode -> {
                         val first = input
-                        step = Step.AwaitingConfirmNew(first)
+                        val oldCode = current.verifiedOldCode.orEmpty()
+                        step = Step.AwaitingConfirmNew(verifiedOldCode = oldCode, first = first)
                         resetInput()
                         status = LockScreenStatus.Awaiting
                         statusText = null
                     }
                     is Step.AwaitingConfirmNew -> {
                         if (current.first != input) {
-                            step = Step.AwaitingFirstCode
+                            step = Step.AwaitingFirstCode(verifiedOldCode = current.verifiedOldCode)
                             status = LockScreenStatus.Error
                             statusText = strings.mismatchError
                             resetInput()
                         } else {
                             val second = input
+                            val oldCode = current.verifiedOldCode
                             isSaving = true
                             scope.launch {
-                                runCatching { component.setCode(second) }
+                                runCatching { component.changeCode(oldCode = oldCode, newCode = second) }
                                     .onSuccess { onSuccess() }
                                     .onFailure {
                                         isSaving = false
                                         status = LockScreenStatus.Error
                                         statusText = strings.saveFailed
-                                        step = Step.AwaitingFirstCode
+                                        step = Step.AwaitingFirstCode(verifiedOldCode = oldCode)
                                         resetInput()
                                     }
                             }
@@ -748,6 +750,6 @@ private fun AuthCodeFlowDialog(
 }
 
 private fun initialStep(type: AuthCodeFlow): Step = when (type) {
-    AuthCodeFlow.Set -> Step.AwaitingFirstCode
+    AuthCodeFlow.Set -> Step.AwaitingFirstCode()
     AuthCodeFlow.Change, is AuthCodeFlow.VerifyOnly -> Step.AwaitingOld
 }

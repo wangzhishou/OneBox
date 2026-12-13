@@ -19,6 +19,7 @@
 
 package com.shifenmiao.base.auth
 
+import android.os.SystemClock
 import com.shifenmiao.base.authcode.AuthCodeService
 import com.shifenmiao.model.auth.AuthCodeError
 import com.shifenmiao.model.auth.AuthCodeMode
@@ -27,6 +28,7 @@ import com.shifenmiao.model.auth.AuthCodeVerifier
 import com.shifenmiao.model.auth.AuthorizationCodeState
 import com.shifenmiao.model.auth.RequestAuthorizationCodeEvent
 import com.shifenmiao.model.event.AppEventBus
+import com.wanbaohe.interfaces.vault.VaultKeyRotationHook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,6 +60,7 @@ import javax.inject.Singleton
 class AuthorizationCodeStateHolder @Inject constructor(
     private val verifierProvider: Provider<AuthCodeVerifier>,
     private val authCodeService: AuthCodeService,
+    private val rotationHooksProvider: Provider<Set<VaultKeyRotationHook>>,
 ) {
 
     private val _authCode = MutableStateFlow<String?>(null)
@@ -77,6 +80,74 @@ class AuthorizationCodeStateHolder @Inject constructor(
 
     @Volatile
     private var pendingFirstCode: String? = null
+
+    @Volatile
+    private var backgroundedAtElapsedRealtime: Long = 0L
+
+    @Volatile
+    private var suppressNextAutoLock: Boolean = false
+
+    /**
+     * 一键锁定：清空内存中的授权码并通知密码本立即清零 DEK。
+     */
+    fun lock() {
+        _authCode.value = null
+        backgroundedAtElapsedRealtime = 0L
+        val hooks = runCatching { rotationHooksProvider.get() }.getOrDefault(emptySet())
+        hooks.forEach { runCatching { it.onVaultSessionLocked() } }
+    }
+
+    /**
+     * 授权码修改成功后同步刷新已解锁会话中的内存授权码。
+     */
+    fun updateActiveCodeIfUnlocked(newCode: String) {
+        if (!_authCode.value.isNullOrEmpty()) {
+            _authCode.value = newCode
+        }
+    }
+
+    /**
+     * 在拉起扫码器、系统相册或外部浏览器前调用，避免短暂跳转触发“立即锁定”。
+     */
+    fun suppressNextAutoLockOnce() {
+        suppressNextAutoLock = true
+    }
+
+    /**
+     * 主 Activity 退后台时记录时间戳。
+     */
+    fun onAppBackgrounded() {
+        if (suppressNextAutoLock) return
+        val hooks = runCatching { rotationHooksProvider.get() }.getOrDefault(emptySet())
+        val anyUnlocked = isAuthorized || hooks.any { it.isVaultUnlocked() }
+        if (anyUnlocked) {
+            backgroundedAtElapsedRealtime = SystemClock.elapsedRealtime()
+        }
+    }
+
+    /**
+     * 主 Activity 回到前台时检查后台停留时长，超过设定阈值自动锁定。
+     */
+    fun onAppForegrounded() {
+        if (suppressNextAutoLock) {
+            suppressNextAutoLock = false
+            backgroundedAtElapsedRealtime = 0L
+            return
+        }
+        val bgAt = backgroundedAtElapsedRealtime
+        backgroundedAtElapsedRealtime = 0L
+        if (bgAt <= 0L) return
+
+        val hooks = runCatching { rotationHooksProvider.get() }.getOrDefault(emptySet())
+        val timeoutMillis = hooks.firstOrNull()?.getAutoLockTimeoutMillis()
+            ?: VaultKeyRotationHook.DEFAULT_AUTO_LOCK_TIMEOUT_MILLIS
+        if (timeoutMillis < 0L) return
+
+        val elapsed = SystemClock.elapsedRealtime() - bgAt
+        if (elapsed >= timeoutMillis) {
+            lock()
+        }
+    }
 
     /**
      * 首次 [submit] / [cancel] / 事件订阅前调用,启动事件订阅。

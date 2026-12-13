@@ -19,12 +19,15 @@
 
 package com.wanbaohe.passwordvault.di
 
+import com.wanbaohe.interfaces.vault.VaultKeyRotationHook
+import com.wanbaohe.passwordvault.crypto.VaultSessionManager
 import com.wanbaohe.passwordvault.service.PasswordVaultService
 import com.wanbaohe.passwordvault.service.PasswordVaultServiceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
@@ -36,4 +39,10 @@ abstract class PasswordVaultModule {
     abstract fun bindPasswordVaultService(
         impl: PasswordVaultServiceImpl
     ): PasswordVaultService
+
+    @Binds
+    @IntoSet
+    abstract fun bindVaultKeyRotationHook(
+        impl: VaultSessionManager
+    ): VaultKeyRotationHook
 }

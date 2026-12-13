@@ -19,14 +19,17 @@
 
 package com.shifenmiao.base.authcode
 
+import com.shifenmiao.base.auth.AuthorizationCodeStateHolder
 import com.shifenmiao.database.authcode.entity.AuthCodeEntity
 import com.shifenmiao.database.authcode.repo.AuthCodeRepository
 import com.shifenmiao.database.item.dao.ItemEntityDao
 import com.shifenmiao.database.item.entity.ItemWithCategories
+import com.wanbaohe.interfaces.vault.VaultKeyRotationHook
 import kotlinx.coroutines.flow.Flow
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /**
@@ -43,8 +46,14 @@ interface AuthCodeService {
     /** 校验 [code] 是否与已设置的授权码一致。 */
     suspend fun verify(code: String): Boolean
 
-    /** 设置或覆盖授权码(首次设置 / 修改都用这个入口)。 */
+    /** 设置或覆盖授权码(首次设置用这个入口)。 */
     suspend fun setCode(code: String)
+
+    /**
+     * 修改授权码：在单个数据库事务内校验旧授权码、回调 [VaultKeyRotationHook] 重包密码本密钥，
+     * 全部成功后才覆盖新授权码哈希，杜绝改码后历史加密数据无法解密。
+     */
+    suspend fun changeCode(oldCode: String, newCode: String)
 
     /** 清除授权码,回到未设置状态。 */
     suspend fun clear()
@@ -63,6 +72,8 @@ interface AuthCodeService {
 class AuthCodeServiceImpl @Inject constructor(
     private val repository: AuthCodeRepository,
     private val itemEntityDao: ItemEntityDao,
+    private val rotationHooksProvider: Provider<Set<VaultKeyRotationHook>>,
+    private val authCodeStateHolderProvider: Provider<AuthorizationCodeStateHolder>,
 ) : AuthCodeService {
 
     override suspend fun hasCode(): Boolean = repository.hasCode()
@@ -75,6 +86,24 @@ class AuthCodeServiceImpl @Inject constructor(
     }
 
     override suspend fun setCode(code: String) {
+        saveCodeEntity(code)
+    }
+
+    override suspend fun changeCode(oldCode: String, newCode: String) {
+        require(verify(oldCode)) { "wrong_old_auth_code" }
+        val hooks = runCatching { rotationHooksProvider.get() }.getOrDefault(emptySet())
+        repository.runInTransaction {
+            for (hook in hooks) {
+                hook.onAuthCodeChanged(oldCode = oldCode, newCode = newCode).getOrThrow()
+            }
+            saveCodeEntity(newCode)
+        }
+        runCatching { authCodeStateHolderProvider.get() }
+            .getOrNull()
+            ?.updateActiveCodeIfUnlocked(newCode)
+    }
+
+    private suspend fun saveCodeEntity(code: String) {
         val salt = generateSalt()
         val now = System.currentTimeMillis()
         val existing = repository.get()

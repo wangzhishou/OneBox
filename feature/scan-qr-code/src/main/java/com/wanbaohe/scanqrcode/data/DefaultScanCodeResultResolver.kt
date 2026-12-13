@@ -50,6 +50,7 @@ internal class DefaultScanCodeResultResolver @Inject constructor(
     override fun classify(raw: String): ScanCodeContentType {
         val normalized = raw.trim()
         if (normalized.isBlank()) return ScanCodeContentType.TEXT
+        if (containsSensitiveOtpPayload(normalized)) return ScanCodeContentType.OTP_AUTH
         if (looksLikeInternalDeeplink(normalized)) return ScanCodeContentType.INTERNAL_DEEPLINK
         if (isImageUri(normalized)) return ScanCodeContentType.IMAGE
         if (isWebUrl(normalized)) return ScanCodeContentType.WEB
@@ -59,6 +60,13 @@ internal class DefaultScanCodeResultResolver @Inject constructor(
     override fun resolveScreen(raw: String): Screen? {
         val normalized = raw.trim()
         if (normalized.isBlank()) return null
+
+        if (isOtpAuthUri(normalized)) {
+            return Screen.PasswordVault(
+                initialTab = Screen.PasswordVault.TAB_TOTP,
+                pendingOtpUri = normalized,
+            )
+        }
 
         resolveInternalScreen(normalized)?.let { return it }
 
@@ -107,6 +115,28 @@ internal class DefaultScanCodeResultResolver @Inject constructor(
         if (shouldTreatAsUnknown) return null
         DeeplinkRecentRecorder.recordScreen(legacyScreen.id)
         return legacyScreen
+    }
+
+    private fun isOtpAuthUri(raw: String): Boolean {
+        return raw.startsWith("otpauth://", ignoreCase = true) ||
+            raw.startsWith("otpauth-migration://", ignoreCase = true)
+    }
+
+    private fun containsSensitiveOtpPayload(raw: String): Boolean {
+        if (isOtpAuthUri(raw)) return true
+        if (!looksLikeInternalDeeplink(raw)) return false
+        val uri = runCatching { raw.toUri() }.getOrNull()
+        if (uri != null && !uri.getQueryParameter("otp_uri").isNullOrBlank()) {
+            return true
+        }
+        val lower = raw.lowercase(Locale.ROOT)
+        if (lower.contains("otp_uri=") || lower.contains("otpauth://") || lower.contains("otpauth-migration://")) {
+            return true
+        }
+        val decoded = runCatching { Uri.decode(raw) }.getOrDefault(raw).lowercase(Locale.ROOT)
+        return decoded.contains("otp_uri=") ||
+            decoded.contains("otpauth://") ||
+            decoded.contains("otpauth-migration://")
     }
 
     private fun looksLikeInternalDeeplink(raw: String): Boolean {

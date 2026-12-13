@@ -70,6 +70,7 @@ import com.shifenmiao.database.marktodo.dao.MarkTodoTaskDao
 import com.shifenmiao.database.marktodo.repo.MarkTodoRepository
 import com.shifenmiao.database.passwordvault.dao.PasswordVaultCategoryDao
 import com.shifenmiao.database.passwordvault.dao.PasswordVaultEntryDao
+import com.shifenmiao.database.passwordvault.dao.PasswordVaultMetaDao
 import com.shifenmiao.database.passwordvault.repo.PasswordVaultRepository
 import com.shifenmiao.database.recent_access.dao.RecentAccessDao
 import com.shifenmiao.database.docconvert.dao.DocConvertTaskDao
@@ -553,13 +554,22 @@ object DatabaseModule {
     }
 
     @Provides
+    fun providePasswordVaultMetaDao(database: AppDatabase): PasswordVaultMetaDao {
+        return database.passwordVaultMetaDao()
+    }
+
+    @Provides
     @Singleton
     fun providePasswordVaultRepository(
         entryDao: PasswordVaultEntryDao,
         categoryDao: PasswordVaultCategoryDao,
+        metaDao: PasswordVaultMetaDao,
+        database: AppDatabase,
     ): PasswordVaultRepository = PasswordVaultRepository(
         entryDao = entryDao,
         categoryDao = categoryDao,
+        metaDao = metaDao,
+        database = database,
     )
 
     @Provides
@@ -568,8 +578,10 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideAuthCodeRepository(dao: AuthCodeDao): AuthCodeRepository =
-        AuthCodeRepository(dao)
+    fun provideAuthCodeRepository(
+        dao: AuthCodeDao,
+        database: AppDatabase,
+    ): AuthCodeRepository = AuthCodeRepository(dao, database)
 
     @Provides
     fun provideBlessingRecordDao(database: FeatureDatabase): BlessingRecordDao {

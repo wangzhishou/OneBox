@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Mga template ko</string>
     <string name="watermark_start_pick_photo">Pumili ng mga larawan</string>
     <string name="watermark_start_selected">Napili</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA Authenticator</string>
+    <string name="scan_content_type_otp_auth">Susi ng 2FA Authenticator</string>
+    <string name="scan_action_import_to_2fa">I-import sa 2FA Vault</string>
+    <string name="scan_otp_secret_masked">Nakita ang 2FA secret (nakatago para sa seguridad). I-tap sa ibaba upang i-import.</string>
 </resources>

@@ -2291,4 +2291,10 @@
     <string name="image_export_save">保存</string>
     <string name="image_export_save_count">保存 %1$d 张图片</string>
     <string name="image_export_use_png">改用 PNG 无损</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA 验证码</string>
+    <string name="scan_content_type_otp_auth">2FA 两步验证密钥</string>
+    <string name="scan_action_import_to_2fa">导入到密码本 2FA</string>
+    <string name="scan_otp_secret_masked">已识别 2FA 密钥（为安全起见已隐藏原文，且不保存至扫码历史）。点击下方导入密码本。</string>
 </resources>

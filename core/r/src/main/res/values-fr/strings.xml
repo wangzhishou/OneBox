@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">Moyenne</string>
     <string name="daily_quick_todo_priority_high">Haute</string>
     <string name="daily_quick_todo_saved">Tâche ajoutée</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">Authentificateur 2FA</string>
+    <string name="authenticator_2fa_description">Codes dynamiques TOTP et HOTP hors ligne, chiffrés dans votre coffre.</string>
 </resources>

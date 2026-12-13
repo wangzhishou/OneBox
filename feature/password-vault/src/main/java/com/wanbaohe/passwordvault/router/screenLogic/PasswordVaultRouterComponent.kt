@@ -6,6 +6,9 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -24,9 +27,11 @@ import com.arkivanov.decompose.childContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.passwordvault.crypto.VaultSessionManager
 import com.wanbaohe.passwordvault.detail.screenLogic.PasswordVaultDetailComponent
 import com.wanbaohe.passwordvault.edit.screenLogic.PasswordVaultEditComponent
 import com.wanbaohe.passwordvault.list.screenLogic.PasswordVaultListComponent
+import com.wanbaohe.passwordvault.model.VaultListTab
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -35,18 +40,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 密码保险箱路由组件
- *
- * 通过内部 [currentType] 状态在 List / Detail / Add / Edit 子页面之间切换，
- * 参考 [com.wanbaohe.calendar.router.screenLogic.CalendarRouterComponent] 实现。
+ * 密码保险箱路由组件：在 List / Detail / Add / Edit 之间切换，透传初始 Tab（全部 / 2FA）与外部扫码待导入的 OTP URI。
  */
 class PasswordVaultRouterComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted initialType: Screen.PasswordVault.Type?,
+    @Assisted private val initialTab: Int,
+    @Assisted private val pendingOtpUri: String?,
     @Assisted val onGoBack: () -> Unit,
     private val listFactory: PasswordVaultListComponent.Factory,
     private val detailFactory: PasswordVaultDetailComponent.Factory,
     private val editFactory: PasswordVaultEditComponent.Factory,
+    private val sessionManager: VaultSessionManager,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -54,13 +59,12 @@ class PasswordVaultRouterComponent @AssistedInject internal constructor(
     val currentType: StateFlow<Screen.PasswordVault.Type> = _currentType.asStateFlow()
 
     init {
-        // 支持外部深链直接打开 Detail / Add / Edit 等子页面
+        sessionManager.lockOnVaultEntryIfRequired()
         initialType?.let { _currentType.value = it }
     }
 
     fun navigateTo(type: Screen.PasswordVault.Type) {
         if (type is Screen.PasswordVault.Type.Add || type is Screen.PasswordVault.Type.Edit) {
-            // 每次进入新建/编辑都重建表单组件,避免残留上一次的表单数据
             cachedEditComponent = null
         }
         _currentType.value = type
@@ -74,7 +78,6 @@ class PasswordVaultRouterComponent @AssistedInject internal constructor(
                 cachedEditComponent = null
                 navigateTo(Screen.PasswordVault.Type.List)
             }
-            // 编辑页返回回到对应详情页,而不是直接回列表
             is Screen.PasswordVault.Type.Edit -> {
                 cachedEditComponent = null
                 navigateTo(Screen.PasswordVault.Type.Detail(type.entryId))
@@ -89,6 +92,12 @@ class PasswordVaultRouterComponent @AssistedInject internal constructor(
     val listComponent: PasswordVaultListComponent by lazy {
         listFactory(
             componentContext = listCtx,
+            initialTab = if (initialTab == Screen.PasswordVault.TAB_TOTP) {
+                VaultListTab.TOTP
+            } else {
+                VaultListTab.ALL
+            },
+            pendingOtpUri = pendingOtpUri,
             onGoBack = onGoBack,
             onNavigateToType = ::navigateTo,
         )
@@ -122,6 +131,8 @@ class PasswordVaultRouterComponent @AssistedInject internal constructor(
         operator fun invoke(
             componentContext: ComponentContext,
             initialType: Screen.PasswordVault.Type?,
+            initialTab: Int = Screen.PasswordVault.TAB_ALL,
+            pendingOtpUri: String? = null,
             onGoBack: () -> Unit,
         ): PasswordVaultRouterComponent
     }

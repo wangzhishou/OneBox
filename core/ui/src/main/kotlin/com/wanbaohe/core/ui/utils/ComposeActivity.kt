@@ -421,8 +421,24 @@ abstract class ComposeActivity : AppCompatActivity() {
         }
     }
 
+    private var pageSecureCount: Int = 0
+
+    /**
+     * 页面级防截屏引用计数：用于密码本/2FA 等敏感页面，在离开页面时按计数恢复全局设置，
+     * 同时防止 [onWindowFocusChanged] 触发 [handleSecureMode] 时把页面级 FLAG_SECURE 误清掉。
+     */
+    fun acquirePageSecureMode() = runOnUiThread {
+        pageSecureCount++
+        handleSecureMode()
+    }
+
+    fun releasePageSecureMode() = runOnUiThread {
+        pageSecureCount = (pageSecureCount - 1).coerceAtLeast(0)
+        handleSecureMode()
+    }
+
     private fun handleSecureMode() = runOnUiThread {
-        if (settingsState.isSecureMode) {
+        if (settingsState.isSecureMode || pageSecureCount > 0) {
             window?.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE

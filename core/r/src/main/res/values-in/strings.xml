@@ -2564,4 +2564,8 @@
     <string name="daily_quick_todo_priority_medium">Sedang</string>
     <string name="daily_quick_todo_priority_high">Tinggi</string>
     <string name="daily_quick_todo_saved">Tugas ditambahkan</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">Autentikator 2FA</string>
+    <string name="authenticator_2fa_description">Kode dinamis TOTP &amp; HOTP luring yang terenkripsi di brankas Anda.</string>
 </resources>

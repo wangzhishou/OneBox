@@ -2514,4 +2514,8 @@
     <string name="daily_quick_todo_priority_medium">Średni</string>
     <string name="daily_quick_todo_priority_high">Wysoki</string>
     <string name="daily_quick_todo_saved">Dodano zadanie</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">Uwierzytelniacz 2FA</string>
+    <string name="authenticator_2fa_description">Kody jednorazowe TOTP i HOTP offline, szyfrowane w Twoim sejfie.</string>
 </resources>

@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Мои шаблоны</string>
     <string name="watermark_start_pick_photo">Выбрать фотографии</string>
     <string name="watermark_start_selected">Выбрано</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA-аутентификатор</string>
+    <string name="scan_content_type_otp_auth">Ключ 2FA</string>
+    <string name="scan_action_import_to_2fa">Импортировать в 2FA</string>
+    <string name="scan_otp_secret_masked">Обнаружен ключ 2FA (скрыт ради безопасности и не сохраняется в истории). Нажмите ниже для импорта.</string>
 </resources>

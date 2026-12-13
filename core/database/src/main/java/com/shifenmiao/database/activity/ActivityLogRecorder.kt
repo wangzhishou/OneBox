@@ -1066,6 +1066,41 @@ class ActivityLogRecorder @Inject constructor(
         )
     }
 
+    // ── 密码保险箱 / 2FA ────────────────────────────
+
+    /**
+     * 记录密码保险箱 / 2FA 的安全审计日志。
+     * 严禁写入任何明文密码、2FA Secret、动态验证码或私密字段内容。
+     */
+    suspend fun recordPasswordVault(
+        entryId: String,
+        actionType: String,
+        title: String,
+        description: String,
+        appTitle: String,
+        tab: String = "all",
+        timestamp: Date = Date(),
+    ) {
+        val payload = JSONObject().apply {
+            put("entryId", entryId)
+            put("actionType", actionType)
+            put("tab", tab)
+        }.toString()
+
+        repository.record(
+            ActivityLogEntry(
+                category = ActivityCategory.PASSWORD_VAULT,
+                title = title,
+                appTitle = appTitle,
+                description = description.ifBlank { title },
+                screenRoute = "",
+                payload = payload,
+                dedupKey = "password_vault_${timestamp.time}_${java.util.UUID.randomUUID()}",
+                createdAt = timestamp,
+            )
+        )
+    }
+
     // ── 按 conversationId 删除（AI 场景） ────────────
 
     suspend fun deleteAiChatLog(conversationId: String) {

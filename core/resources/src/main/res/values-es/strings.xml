@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Mis plantillas</string>
     <string name="watermark_start_pick_photo">Elegir fotos</string>
     <string name="watermark_start_selected">Seleccionado</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">Autenticador 2FA</string>
+    <string name="scan_content_type_otp_auth">Clave 2FA</string>
+    <string name="scan_action_import_to_2fa">Importar a bóveda 2FA</string>
+    <string name="scan_otp_secret_masked">Clave 2FA detectada (oculta por seguridad). Toca abajo para importar a la bóveda.</string>
 </resources>

@@ -57,6 +57,7 @@ enum class PasswordStrength(val score: Int) {
 data class PasswordStrengthResult(
     val level: PasswordStrength,
     val suggestions: List<Int>,
+    val entropyBits: Double = 0.0,
 )
 
 object PasswordStrengthEvaluator {
@@ -69,8 +70,9 @@ object PasswordStrengthEvaluator {
 
     fun evaluate(password: String): PasswordStrengthResult {
         if (password.isEmpty()) {
-            return PasswordStrengthResult(PasswordStrength.EMPTY, emptyList())
+            return PasswordStrengthResult(PasswordStrength.EMPTY, emptyList(), 0.0)
         }
+        val entropyBits = PasswordGenerator.estimatePasswordEntropyBits(password)
 
         var score = 0
 
@@ -100,7 +102,11 @@ object PasswordStrengthEvaluator {
             else -> PasswordStrength.STRONG
         }
 
-        return PasswordStrengthResult(level, buildSuggestions(password, hasLower, hasUpper))
+        return PasswordStrengthResult(
+            level = level,
+            suggestions = buildSuggestions(password, hasLower, hasUpper),
+            entropyBits = entropyBits,
+        )
     }
 
     private fun buildSuggestions(

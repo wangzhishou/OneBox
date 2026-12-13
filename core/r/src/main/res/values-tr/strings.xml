@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">Orta</string>
     <string name="daily_quick_todo_priority_high">Yüksek</string>
     <string name="daily_quick_todo_saved">Görev eklendi</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA Doğrulayıcı</string>
+    <string name="authenticator_2fa_description">Kasanızda şifrelenmiş çevrimdışı TOTP ve HOTP doğrulama kodları.</string>
 </resources>

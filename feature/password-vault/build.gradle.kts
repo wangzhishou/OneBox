@@ -31,4 +31,9 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.theme)
     implementation(projects.core.base)
+    implementation(projects.core.interfaces)
+    implementation(projects.core.model)
+    implementation(projects.core.r)
+    implementation(projects.core.utils)
+    implementation(libs.bouncycastle.provider)
 }

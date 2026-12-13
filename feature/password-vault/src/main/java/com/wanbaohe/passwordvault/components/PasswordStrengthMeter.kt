@@ -38,9 +38,10 @@ import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.util.PasswordStrength
 import com.wanbaohe.passwordvault.util.PasswordStrengthEvaluator
 import com.wanbaohe.passwordvault.util.PasswordStrengthResult
+import kotlin.math.roundToInt
 
 /**
- * 密码强度条 + 文字提示 + 改进建议。
+ * 密码强度条 + 熵值 bit + 文字提示 + 改进建议。
  * 设计为纯展示组件，强度判定交给 [PasswordStrengthEvaluator]。
  */
 @Composable
@@ -51,6 +52,7 @@ fun PasswordStrengthMeter(
     val result: PasswordStrengthResult = PasswordStrengthEvaluator.evaluate(password)
     val color = PasswordStrength.colorFor(result.level)
     val progress = result.level.score.toFloat() / PasswordStrength.STRONG.score.toFloat()
+    val entropyBits = result.entropyBits.roundToInt()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -62,7 +64,13 @@ fun PasswordStrengthMeter(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.password_vault_strength_title),
+                text = if (entropyBits > 0) {
+                    "${stringResource(R.string.password_vault_strength_title)} · ${
+                        stringResource(R.string.password_vault_generator_entropy_bits, entropyBits)
+                    }"
+                } else {
+                    stringResource(R.string.password_vault_strength_title)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

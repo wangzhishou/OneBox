@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">मध्यम</string>
     <string name="daily_quick_todo_priority_high">उच्च</string>
     <string name="daily_quick_todo_saved">कार्य जोड़ा गया</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA प्रमाणक</string>
+    <string name="authenticator_2fa_description">ऑफ़लाइन TOTP और HOTP डायनेमिक कोड, आपके वॉल्ट में एन्क्रिप्टेड।</string>
 </resources>

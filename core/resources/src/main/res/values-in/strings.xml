@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Template saya</string>
     <string name="watermark_start_pick_photo">Pilih foto</string>
     <string name="watermark_start_selected">Dipilih</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">Autentikator 2FA</string>
+    <string name="scan_content_type_otp_auth">Kunci Autentikator 2FA</string>
+    <string name="scan_action_import_to_2fa">Impor ke Brankas 2FA</string>
+    <string name="scan_otp_secret_masked">Kunci rahasia 2FA terdeteksi (disembunyikan demi keamanan). Ketuk di bawah untuk mengimpor.</string>
 </resources>

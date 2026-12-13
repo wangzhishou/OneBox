@@ -79,6 +79,7 @@ object ActivityLogNavigator {
             ActivityCategory.BLESSING_WALL -> resolveBlessingWall(payload)
             ActivityCategory.ICHING -> resolveIChing(payload)
             ActivityCategory.VIDEO_TOOLS -> resolveVideoTools(payload)
+            ActivityCategory.PASSWORD_VAULT -> resolvePasswordVault(payload)
             else -> resolveByScreenRoute(entry)
         }
     }
@@ -307,6 +308,27 @@ object ActivityLogNavigator {
             }
         }
         return Screen.VideoTools()
+    }
+
+    // ── 密码保险箱 / 2FA ────────────────────────────
+
+    private fun resolvePasswordVault(payload: JSONObject?): Screen {
+        val entryId = payload?.optString("entryId")?.takeIf { it.isNotBlank() }
+        val actionType = payload?.optString("actionType").orEmpty()
+        val tab = payload?.optString("tab").orEmpty()
+        return when {
+            actionType.equals("DELETE", ignoreCase = true) ||
+                actionType.equals("IMPORT_OTP", ignoreCase = true) ||
+                entryId == null ||
+                entryId == "*" -> Screen.PasswordVault(
+                initialTab = if (tab.equals("totp", ignoreCase = true)) {
+                    Screen.PasswordVault.TAB_TOTP
+                } else {
+                    Screen.PasswordVault.TAB_ALL
+                }
+            )
+            else -> Screen.PasswordVault(type = Screen.PasswordVault.Type.Detail(entryId))
+        }
     }
 
     // ── 通用回退：根据 screenRoute 查 Screen 枚举 ──

@@ -2567,4 +2567,8 @@
     <string name="daily_quick_todo_priority_medium">中</string>
     <string name="daily_quick_todo_priority_high">高</string>
     <string name="daily_quick_todo_saved">已新增待辦</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA 驗證碼</string>
+    <string name="authenticator_2fa_description">離線 TOTP / HOTP 動態兩步驗證碼，與密碼保險箱同源強加密儲存</string>
 </resources>

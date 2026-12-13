@@ -815,6 +815,7 @@ private fun demoNavigationEntries(): List<DemoNavigationEntry> = listOf(
     DemoNavigationEntry("浏览器", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTravelExplore) { Screen.WebBrowser() },
     DemoNavigationEntry("测量工具", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSquareFoot) { Screen.MeasurementTools },
     DemoNavigationEntry("密码保险箱", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShield) { Screen.PasswordVault() },
+    DemoNavigationEntry("2FA 验证码", com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShield) { Screen.Authenticator2FA },
 )
 
 private fun LazyGridScope.demoNavigationItems(

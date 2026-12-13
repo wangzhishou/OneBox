@@ -52,7 +52,11 @@ class ScanCodeComponent @AssistedInject internal constructor(
     private val _state = mutableStateOf(ScanCodeUiState())
     val state by _state
 
+    // 2FA 密钥二维码仅暂存内存供本次点击导入，绝不写入明文扫码历史
+    private var ephemeralOtpEntry: ScanHistoryEntry? = null
+
     init {
+        purgeSensitiveHistoryEntries()
         refreshState()
     }
 
@@ -60,10 +64,21 @@ class ScanCodeComponent @AssistedInject internal constructor(
         val raw = qrType.raw.trim()
         if (raw.isBlank()) return
 
+        val type = scanCodeResultResolver.classify(raw)
+        if (type == ScanCodeContentType.OTP_AUTH) {
+            ephemeralOtpEntry = ScanHistoryEntry(
+                raw = raw,
+                scannedAtMillis = System.currentTimeMillis(),
+            )
+            refreshState()
+            return
+        }
+
+        ephemeralOtpEntry = null
         scanHistoryRepository.save(raw)
         refreshState()
 
-        if (scanCodeResultResolver.classify(raw) == ScanCodeContentType.INTERNAL_DEEPLINK) {
+        if (type == ScanCodeContentType.INTERNAL_DEEPLINK) {
             scanCodeResultResolver.resolveScreen(raw)?.let(onNavigate)
         }
     }
@@ -77,11 +92,16 @@ class ScanCodeComponent @AssistedInject internal constructor(
     }
 
     fun removeHistoryItem(item: ScanCodeHistoryItem) {
-        scanHistoryRepository.remove(item.entry.raw)
+        if (ephemeralOtpEntry?.isSameContent(item.entry) == true) {
+            ephemeralOtpEntry = null
+        } else {
+            scanHistoryRepository.remove(item.entry.raw)
+        }
         refreshState()
     }
 
     fun clearHistory() {
+        ephemeralOtpEntry = null
         scanHistoryRepository.clear()
         refreshState()
     }
@@ -91,9 +111,25 @@ class ScanCodeComponent @AssistedInject internal constructor(
         scanCodeResultResolver.resolveScreen(raw)?.let(onNavigate)
     }
 
+    private fun purgeSensitiveHistoryEntries() {
+        val persisted = scanHistoryRepository.loadHistory()
+        val sensitiveRaws = persisted
+            .map { it.raw }
+            .filter { scanCodeResultResolver.classify(it) == ScanCodeContentType.OTP_AUTH }
+            .toMutableSet()
+        scanHistoryRepository.loadLast()?.raw?.let { lastRaw ->
+            if (scanCodeResultResolver.classify(lastRaw) == ScanCodeContentType.OTP_AUTH) {
+                sensitiveRaws += lastRaw
+            }
+        }
+        sensitiveRaws.forEach { raw ->
+            scanHistoryRepository.remove(raw)
+        }
+    }
+
     private fun refreshState() {
         val history = scanHistoryRepository.loadHistory()
-        val latest = scanHistoryRepository.loadLast()
+        val latest = ephemeralOtpEntry ?: scanHistoryRepository.loadLast()
 
         _state.value = ScanCodeUiState(
             latest = latest?.toUiItem(),

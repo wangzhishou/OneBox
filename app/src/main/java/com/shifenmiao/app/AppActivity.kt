@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.core.app.ActivityCompat
 import com.arkivanov.decompose.retainedComponent
+import com.shifenmiao.base.auth.AuthorizationCodeStateHolder
 import com.shifenmiao.base.pip.VideoPipSpec
 import com.shifenmiao.base.pip.VideoPipState
 import com.wanbaohe.media.R as MediaR
@@ -84,6 +85,9 @@ class AppActivity : ComposeActivity() {
 
     @Inject
     lateinit var autoBackupRunner: AutoBackupRunner
+
+    @Inject
+    lateinit var authorizationCodeStateHolder: AuthorizationCodeStateHolder
 
     /** 当前这轮画中画是不是视频页拉起的（AI 聊天小窗关闭时不能误停音乐）。 */
     private var videoPipActive = false
@@ -331,6 +335,9 @@ class AppActivity : ComposeActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) {
+            authorizationCodeStateHolder.onAppBackgrounded()
+        }
         // 在视频画中画里被 stop 且没有先 resume，说明用户把小窗关掉了。
         // 视频页已经不可见，播放内核和前台服务都要收掉，否则后台只剩声音。
         if (videoPipActive && !isChangingConfigurations) {
@@ -350,6 +357,7 @@ class AppActivity : ComposeActivity() {
 
     public override fun onStart() {
         super.onStart()
+        authorizationCodeStateHolder.onAppForegrounded()
     }
 
     override fun onRequestPermissionsResult(

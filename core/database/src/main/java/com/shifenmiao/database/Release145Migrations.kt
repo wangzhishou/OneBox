@@ -38,6 +38,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 internal object Release145Migrations {
     const val VERSION = 145
 
+    val app: Array<Migration> = arrayOf(
+        migration(144, ::migrateApp144To145),
+    )
+
     val feature: Array<Migration> = arrayOf(
         migration(141, ::migrateFeature141To145),
     )
@@ -47,6 +51,55 @@ internal object Release145Migrations {
         migrate: (SupportSQLiteDatabase) -> Unit,
     ): Migration = object : Migration(fromVersion, VERSION) {
         override fun migrate(db: SupportSQLiteDatabase) = migrate.invoke(db)
+    }
+
+    private fun migrateApp144To145(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `password_vault_meta` (
+                `id` INTEGER NOT NULL,
+                `kdf_algorithm` TEXT NOT NULL,
+                `kdf_salt` BLOB NOT NULL,
+                `kdf_memory_kb` INTEGER NOT NULL,
+                `kdf_iterations` INTEGER NOT NULL,
+                `kdf_parallelism` INTEGER NOT NULL,
+                `wrapped_dek_slot_password` BLOB NOT NULL,
+                `wrapped_dek_slot_biometric` BLOB,
+                `biometric_key_alias` TEXT,
+                `uses_independent_master_password` INTEGER NOT NULL DEFAULT 0,
+                `updated_at` INTEGER NOT NULL,
+                PRIMARY KEY(`id`)
+            )
+            """.trimIndent()
+        )
+        addColumnIfMissing(db, "password_vault_entry", "has_totp", "INTEGER NOT NULL DEFAULT 0")
+        addColumnIfMissing(db, "password_vault_entry", "totp_issuer", "TEXT")
+        addColumnIfMissing(db, "password_vault_entry", "url_host", "TEXT")
+        addColumnIfMissing(db, "password_vault_entry", "icon_key", "TEXT")
+        addColumnIfMissing(db, "password_vault_entry", "expires_at", "INTEGER")
+        addColumnIfMissing(db, "password_vault_entry", "payload_version", "INTEGER NOT NULL DEFAULT 1")
+    }
+
+    private fun addColumnIfMissing(
+        db: SupportSQLiteDatabase,
+        table: String,
+        column: String,
+        definition: String,
+    ) {
+        val exists = db.query("PRAGMA table_info(`$table`)").use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            var found = false
+            while (cursor.moveToNext()) {
+                if (cursor.getString(nameIndex) == column) {
+                    found = true
+                    break
+                }
+            }
+            found
+        }
+        if (!exists) {
+            db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $definition")
+        }
     }
 
     private fun migrateFeature141To145(db: SupportSQLiteDatabase) {

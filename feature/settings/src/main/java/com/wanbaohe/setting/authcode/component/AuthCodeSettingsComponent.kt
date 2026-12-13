@@ -59,6 +59,10 @@ class AuthCodeSettingsComponent @AssistedInject internal constructor(
         authCodeService.setCode(code)
     }
 
+    suspend fun changeCode(oldCode: String, newCode: String) = withContext(ioDispatcher) {
+        authCodeService.changeCode(oldCode = oldCode, newCode = newCode)
+    }
+
     suspend fun clearCode() = withContext(ioDispatcher) {
         authCodeService.clear()
     }

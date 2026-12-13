@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Mes modèles</string>
     <string name="watermark_start_pick_photo">Choisir des photos</string>
     <string name="watermark_start_selected">Sélectionné</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">Authentificateur 2FA</string>
+    <string name="scan_content_type_otp_auth">Clé 2FA</string>
+    <string name="scan_action_import_to_2fa">Importer dans le coffre 2FA</string>
+    <string name="scan_otp_secret_masked">Clé 2FA détectée (masquée par sécurité). Appuyez ci-dessous pour importer dans le coffre.</string>
 </resources>

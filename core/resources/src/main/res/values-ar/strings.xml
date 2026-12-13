@@ -2278,4 +2278,10 @@
     <string name="watermark_time_fallback_text">النص عند عدم توفر وقت الالتقاط</string>
     <!-- Watermark start templates -->
     <string name="watermark_my_templates">قوالبي</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">مصادقة 2FA</string>
+    <string name="scan_content_type_otp_auth">مفتاح مصادقة 2FA</string>
+    <string name="scan_action_import_to_2fa">استيراد إلى خزنة 2FA</string>
+    <string name="scan_otp_secret_masked">تم اكتشاف مفتاح 2FA (مخفي لحمايتك). اضغط أدناه للاستيراد إلى خزنة كلمات المرور.</string>
 </resources>

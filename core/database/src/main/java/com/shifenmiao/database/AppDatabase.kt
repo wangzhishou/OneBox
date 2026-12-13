@@ -81,8 +81,10 @@ import com.shifenmiao.database.item.entity.ItemPromptLink
 import com.shifenmiao.database.item.entity.ItemUserState
 import com.shifenmiao.database.passwordvault.dao.PasswordVaultCategoryDao
 import com.shifenmiao.database.passwordvault.dao.PasswordVaultEntryDao
+import com.shifenmiao.database.passwordvault.dao.PasswordVaultMetaDao
 import com.shifenmiao.database.passwordvault.entity.PasswordVaultCategoryEntity
 import com.shifenmiao.database.passwordvault.entity.PasswordVaultEntryEntity
+import com.shifenmiao.database.passwordvault.entity.PasswordVaultMetaEntity
 import com.shifenmiao.database.search.dao.SearchResultDao
 import com.shifenmiao.database.search.entity.SearchResultEntity
 import com.shifenmiao.database.theme.dao.ThemePresetDao
@@ -127,6 +129,7 @@ import java.io.InputStreamReader
         TTSAudioEntryEntity::class,
         PasswordVaultEntryEntity::class,
         PasswordVaultCategoryEntity::class,
+        PasswordVaultMetaEntity::class,
         AuthCodeEntity::class,
         BlogArticleEntity::class,
         MemoryEntryEntity::class,
@@ -134,7 +137,7 @@ import java.io.InputStreamReader
         ConversationMemoryPolicyEntity::class,
         EditorAiUsage::class,
     ],
-    version = 144
+    version = 145
 )
 @TypeConverters(Converters::class, SourceTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -182,6 +185,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun passwordVaultEntryDao(): PasswordVaultEntryDao
 
     abstract fun passwordVaultCategoryDao(): PasswordVaultCategoryDao
+
+    abstract fun passwordVaultMetaDao(): PasswordVaultMetaDao
 
     abstract fun authCodeDao(): AuthCodeDao
 
@@ -340,6 +345,7 @@ abstract class AppDatabase : RoomDatabase() {
                         *Release142Migrations.app,
                         *Release143Migrations.app,
                         *Release144Migrations.app,
+                        *Release145Migrations.app,
                     )
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {

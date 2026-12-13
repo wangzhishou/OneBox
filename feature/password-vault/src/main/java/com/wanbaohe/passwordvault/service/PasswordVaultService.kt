@@ -6,6 +6,9 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,18 +22,29 @@
 
 package com.wanbaohe.passwordvault.service
 
+import android.content.Context
+import android.net.Uri
+import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.database.passwordvault.entity.PasswordVaultCategoryEntity
 import com.shifenmiao.database.passwordvault.entity.PasswordVaultEntryEntity
 import com.shifenmiao.database.passwordvault.repo.PasswordVaultRepository
+import com.wanbaohe.passwordvault.R
 import com.wanbaohe.passwordvault.crypto.VaultCrypto
-import com.wanbaohe.passwordvault.crypto.VaultWrongKeyException
+import com.wanbaohe.passwordvault.crypto.VaultSessionManager
 import com.wanbaohe.passwordvault.model.PasswordVaultCategoryUi
 import com.wanbaohe.passwordvault.model.SecretField
 import com.wanbaohe.passwordvault.model.VaultEntry
+import com.wanbaohe.passwordvault.otp.OtpImportCandidate
+import com.wanbaohe.passwordvault.otp.OtpImportResult
+import com.wanbaohe.passwordvault.otp.VaultOtpConfig
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -41,12 +55,14 @@ import javax.inject.Singleton
 interface PasswordVaultService {
     suspend fun hasEntries(): Boolean
     fun observeEntrySummaries(): Flow<List<VaultEntry>>
-    fun observeEntries(masterPassword: String): Flow<List<VaultEntry>>
+    fun observeUnlockedTotpEntries(): Flow<List<VaultEntry>>
     suspend fun getEntrySummary(entryId: String): VaultEntry?
-    suspend fun getEntry(entryId: String, masterPassword: String): VaultEntry?
-    suspend fun saveEntry(masterPassword: String, entry: VaultEntry)
-    suspend fun deleteEntry(entryId: String)
-    suspend fun verifyMasterPassword(masterPassword: String): Boolean
+    suspend fun getEntry(entryId: String): VaultEntry?
+    suspend fun saveEntry(entry: VaultEntry): String
+    suspend fun deleteEntry(entryId: String): Boolean
+    suspend fun incrementHotpCounter(entryId: String): VaultEntry?
+    suspend fun prepareOtpImportCandidates(configs: List<VaultOtpConfig>): List<OtpImportCandidate>
+    suspend fun importOtpConfigs(configs: List<VaultOtpConfig>, categoryId: String? = null): OtpImportResult
 
     fun observeCategories(): Flow<List<PasswordVaultCategoryUi>>
     suspend fun getAllCategories(): List<PasswordVaultCategoryUi>
@@ -59,16 +75,23 @@ interface PasswordVaultService {
 
 @Singleton
 class PasswordVaultServiceImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val repository: PasswordVaultRepository,
+    private val sessionManager: VaultSessionManager,
+    private val activityLogRecorder: ActivityLogRecorder,
 ) : PasswordVaultService {
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    // 串行化 HOTP 计数器自增，避免快速连点或列表/详情并发触发丢失递增
+    private val hotpCounterMutex = Mutex()
 
     // ── Entry ────────────────────────────────────────────
 
-    override suspend fun hasEntries(): Boolean {
-        return repository.hasEntries()
-    }
+    override suspend fun hasEntries(): Boolean = repository.hasEntries()
 
     override fun observeEntrySummaries(): Flow<List<VaultEntry>> {
         return combine(
@@ -80,45 +103,91 @@ class PasswordVaultServiceImpl @Inject constructor(
         }
     }
 
-    override fun observeEntries(masterPassword: String): Flow<List<VaultEntry>> = flow {
-        combine(
-            repository.observeAll(),
+    override fun observeUnlockedTotpEntries(): Flow<List<VaultEntry>> {
+        return combine(
+            repository.observeTotpEntries(),
             repository.observeCategories(),
-        ) { entries, categories -> entries to categories.associateBy { it.id } }
-            .collect { (entries, byId) ->
-                emit(
-                    entries.mapNotNull { entity ->
-                        decryptEntity(masterPassword, entity, byId[entity.categoryId])
-                    }
-                )
+            sessionManager.isUnlocked,
+        ) { entities, categories, unlocked ->
+            if (!unlocked || entities.isEmpty()) {
+                emptyList()
+            } else {
+                val byId = categories.associateBy { it.id }
+                withContext(Dispatchers.Default) {
+                    sessionManager.withDek { dek ->
+                        entities.mapNotNull { entity ->
+                            decryptEntityWithDek(dek, entity, byId[entity.categoryId])
+                                ?.takeIf { it.otp != null }
+                        }
+                    } ?: emptyList()
+                }
             }
+        }
     }
 
-    override suspend fun saveEntry(masterPassword: String, entry: VaultEntry) {
+    override suspend fun saveEntry(entry: VaultEntry): String {
         val resolvedCategoryId = entry.categoryId.takeIf { it.isNotBlank() }
             ?: repository.getAllCategories().firstOrNull()?.id
-            ?: error("no_category_available")
+            ?: run {
+                ensureDefaultCategories()
+                DEFAULT_CATEGORY_LOGIN
+            }
 
+        val entryId = entry.id.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+        val isUpdate = entry.id.isNotBlank() && repository.getById(entryId) != null
+        val normalizedUrl = entry.url.trim()
+        val normalizedOtp = entry.otp?.let {
+            it.copy(
+                secretBase32 = it.normalizedSecret,
+                issuer = it.issuer.trim(),
+                label = it.label.trim(),
+            )
+        }
         val payload = VaultPayload(
             password = entry.password,
+            url = normalizedUrl,
             secretFields = entry.secretFields,
             note = entry.note,
+            otp = normalizedOtp,
         )
         val jsonString = json.encodeToString(payload)
-        val key = VaultCrypto.deriveKey(masterPassword)
-        val encryptedBundle = VaultCrypto.encrypt(jsonString, key)
+        val encryptedBundle = withContext(Dispatchers.Default) {
+            sessionManager.withDek { dek ->
+                VaultCrypto.encryptPayloadV2(
+                    plaintext = jsonString,
+                    dek = dek,
+                    entryId = entryId,
+                )
+            } ?: error("vault_not_unlocked")
+        }
 
+        val now = System.currentTimeMillis()
+        val title = entry.title.trim()
         val entity = PasswordVaultEntryEntity(
-            id = entry.id.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString(),
-            title = entry.title.trim(),
+            id = entryId,
+            title = title,
             categoryId = resolvedCategoryId,
-            account = entry.account?.trim(),
+            account = entry.account?.trim()?.takeIf { it.isNotBlank() },
             encryptedPayload = encryptedBundle,
-            salt = key.salt,
-            createdAt = entry.createdAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis(),
+            salt = ByteArray(0),
+            createdAt = entry.createdAt.takeIf { it > 0 } ?: now,
+            updatedAt = now,
+            hasTotp = normalizedOtp != null,
+            totpIssuer = normalizedOtp?.issuer?.takeIf { it.isNotBlank() },
+            urlHost = extractHost(normalizedUrl),
+            iconKey = entry.iconKey,
+            expiresAt = entry.expiresAt,
+            payloadVersion = PasswordVaultEntryEntity.PAYLOAD_VERSION_V2,
         )
         repository.save(entity)
+
+        recordSafeAuditLog(
+            entryId = entryId,
+            actionType = if (isUpdate) "UPDATE" else "CREATE",
+            title = title,
+            tab = if (normalizedOtp != null && entry.password.isBlank()) "totp" else "all",
+        )
+        return entryId
     }
 
     override suspend fun getEntrySummary(entryId: String): VaultEntry? {
@@ -127,25 +196,143 @@ class PasswordVaultServiceImpl @Inject constructor(
         return entity.toSummary(category)
     }
 
-    override suspend fun getEntry(entryId: String, masterPassword: String): VaultEntry? {
+    override suspend fun getEntry(entryId: String): VaultEntry? {
         val entity = repository.getById(entryId) ?: return null
         val category = repository.getCategoryById(entity.categoryId)
-        return decryptEntity(masterPassword, entity, category)
-    }
-
-    override suspend fun deleteEntry(entryId: String) {
-        repository.delete(entryId)
-    }
-
-    override suspend fun verifyMasterPassword(masterPassword: String): Boolean {
-        if (!repository.hasEntries()) return masterPassword.isNotBlank()
-        val first = repository.getAll().firstOrNull() ?: return masterPassword.isNotBlank()
-        return try {
-            VaultCrypto.decrypt(masterPassword, first.encryptedPayload)
-            true
-        } catch (_: VaultWrongKeyException) {
-            false
+        return withContext(Dispatchers.Default) {
+            sessionManager.withDek { dek ->
+                decryptEntityWithDek(dek, entity, category)
+            }
         }
+    }
+
+    override suspend fun deleteEntry(entryId: String): Boolean {
+        if (!sessionManager.isUnlocked.value) return false
+        val existing = repository.getById(entryId) ?: return false
+        repository.delete(entryId)
+        recordSafeAuditLog(
+            entryId = entryId,
+            actionType = "DELETE",
+            title = existing.title,
+            tab = if (existing.hasTotp) "totp" else "all",
+        )
+        return true
+    }
+
+    override suspend fun incrementHotpCounter(entryId: String): VaultEntry? =
+        hotpCounterMutex.withLock {
+            if (!sessionManager.isUnlocked.value) return@withLock null
+            repository.runInTransaction {
+                val current = getEntry(entryId) ?: return@runInTransaction null
+                val otp = current.otp ?: return@runInTransaction current
+                val updated = current.copy(
+                    otp = otp.copy(counter = otp.counter + 1L),
+                    updatedAt = System.currentTimeMillis(),
+                )
+                saveEntry(updated)
+                updated
+            }
+        }
+
+    override suspend fun prepareOtpImportCandidates(
+        configs: List<VaultOtpConfig>,
+    ): List<OtpImportCandidate> {
+        val existingSecrets = withContext(Dispatchers.Default) {
+            val existingEntities = repository.getAll().filter { it.hasTotp }
+            sessionManager.withDek { dek ->
+                existingEntities.mapNotNull { entity ->
+                    decryptEntityWithDek(dek, entity, null)?.otp?.normalizedSecret
+                }.toSet()
+            } ?: emptySet()
+        }
+        val seenInBatch = mutableSetOf<String>()
+        return configs.map { config ->
+            val normalized = config.normalizedSecret
+            val duplicate = normalized in existingSecrets || !seenInBatch.add(normalized)
+            OtpImportCandidate(
+                config = config.copy(secretBase32 = normalized),
+                isDuplicate = duplicate,
+                selected = !duplicate,
+            )
+        }
+    }
+
+    override suspend fun importOtpConfigs(
+        configs: List<VaultOtpConfig>,
+        categoryId: String?,
+    ): OtpImportResult {
+        if (configs.isEmpty()) return OtpImportResult(0, 0)
+        ensureDefaultCategories()
+        val resolvedCategoryId = categoryId?.takeIf { it.isNotBlank() }
+            ?: repository.getAllCategories().firstOrNull()?.id
+            ?: DEFAULT_CATEGORY_LOGIN
+
+        val existingSecrets = withContext(Dispatchers.Default) {
+            val existingEntities = repository.getAll().filter { it.hasTotp }
+            sessionManager.withDek { dek ->
+                existingEntities.mapNotNull { entity ->
+                    decryptEntityWithDek(dek, entity, null)?.otp?.normalizedSecret
+                }.toMutableSet()
+            } ?: error("vault_not_unlocked")
+        }
+
+        val now = System.currentTimeMillis()
+        var skipped = 0
+        val newEntities = withContext(Dispatchers.Default) {
+            sessionManager.withDek { dek ->
+                configs.mapIndexedNotNull { index, rawConfig ->
+                    val normalizedSecret = rawConfig.normalizedSecret
+                    if (!existingSecrets.add(normalizedSecret)) {
+                        skipped++
+                        return@mapIndexedNotNull null
+                    }
+                    val otpConfig = rawConfig.copy(
+                        secretBase32 = normalizedSecret,
+                        issuer = rawConfig.issuer.trim(),
+                        label = rawConfig.label.trim(),
+                    )
+                    val entryId = UUID.randomUUID().toString()
+                    val title = otpConfig.issuer.ifBlank { otpConfig.label.ifBlank { "2FA" } }
+                    val account = otpConfig.label.takeIf { it.isNotBlank() && it != title }
+                    val payload = VaultPayload(otp = otpConfig)
+                    val encrypted = VaultCrypto.encryptPayloadV2(
+                        plaintext = json.encodeToString(payload),
+                        dek = dek,
+                        entryId = entryId,
+                    )
+                    PasswordVaultEntryEntity(
+                        id = entryId,
+                        title = title,
+                        categoryId = resolvedCategoryId,
+                        account = account,
+                        encryptedPayload = encrypted,
+                        salt = ByteArray(0),
+                        createdAt = now + index,
+                        updatedAt = now + index,
+                        hasTotp = true,
+                        totpIssuer = otpConfig.issuer.takeIf { it.isNotBlank() },
+                        urlHost = null,
+                        iconKey = null,
+                        expiresAt = null,
+                        payloadVersion = PasswordVaultEntryEntity.PAYLOAD_VERSION_V2,
+                    )
+                }
+            } ?: error("vault_not_unlocked")
+        }
+
+        if (newEntities.isNotEmpty()) {
+            repository.saveAll(newEntities)
+            recordSafeAuditLog(
+                entryId = "*",
+                actionType = "IMPORT_OTP",
+                title = context.getString(R.string.password_vault_audit_import_otp, newEntities.size),
+                tab = "totp",
+            )
+        }
+        return OtpImportResult(
+            importedCount = newEntities.size,
+            skippedDuplicateCount = skipped,
+        )
     }
 
     // ── Category ─────────────────────────────────────────
@@ -242,14 +429,21 @@ class PasswordVaultServiceImpl @Inject constructor(
 
     // ── Helpers ──────────────────────────────────────────
 
-    private suspend fun decryptEntity(
-        masterPassword: String,
+    private fun decryptEntityWithDek(
+        dek: ByteArray,
         entity: PasswordVaultEntryEntity,
         category: PasswordVaultCategoryEntity?,
     ): VaultEntry? {
+        if (entity.payloadVersion != PasswordVaultEntryEntity.PAYLOAD_VERSION_V2) {
+            return null
+        }
         return try {
-            val result = VaultCrypto.decrypt(masterPassword, entity.encryptedPayload)
-            val payload = json.decodeFromString<VaultPayload>(result.plaintext)
+            val plaintext = VaultCrypto.decryptPayloadV2(
+                encryptedBundle = entity.encryptedPayload,
+                dek = dek,
+                entryId = entity.id,
+            )
+            val payload = json.decodeFromString<VaultPayload>(plaintext)
             VaultEntry(
                 id = entity.id,
                 title = entity.title,
@@ -257,6 +451,13 @@ class PasswordVaultServiceImpl @Inject constructor(
                 categoryName = category?.name.orEmpty(),
                 account = entity.account,
                 password = payload.password,
+                url = payload.url,
+                urlHost = entity.urlHost,
+                iconKey = entity.iconKey,
+                expiresAt = entity.expiresAt,
+                hasTotp = entity.hasTotp || payload.otp != null,
+                totpIssuer = entity.totpIssuer ?: payload.otp?.issuer?.takeIf { it.isNotBlank() },
+                otp = payload.otp,
                 secretFields = payload.secretFields,
                 note = payload.note,
                 createdAt = entity.createdAt,
@@ -276,6 +477,13 @@ class PasswordVaultServiceImpl @Inject constructor(
         categoryName = category?.name.orEmpty(),
         account = account,
         password = "",
+        url = "",
+        urlHost = urlHost,
+        iconKey = iconKey,
+        expiresAt = expiresAt,
+        hasTotp = hasTotp,
+        totpIssuer = totpIssuer,
+        otp = null,
         secretFields = emptyList(),
         note = "",
         createdAt = createdAt,
@@ -290,11 +498,38 @@ class PasswordVaultServiceImpl @Inject constructor(
             isDefault = isDefault,
         )
 
+    private suspend fun recordSafeAuditLog(
+        entryId: String,
+        actionType: String,
+        title: String,
+        tab: String,
+    ) {
+        runCatching {
+            val appTitle = context.getString(R.string.password_vault_title)
+            val desc = when (actionType) {
+                "CREATE" -> context.getString(R.string.password_vault_audit_created, title)
+                "UPDATE" -> context.getString(R.string.password_vault_audit_updated, title)
+                "DELETE" -> context.getString(R.string.password_vault_audit_deleted, title)
+                else -> title
+            }
+            activityLogRecorder.recordPasswordVault(
+                entryId = entryId,
+                actionType = actionType,
+                title = title,
+                description = desc,
+                appTitle = appTitle,
+                tab = tab,
+            )
+        }
+    }
+
     @Serializable
     private data class VaultPayload(
         val password: String = "",
+        val url: String = "",
         val secretFields: List<SecretField> = emptyList(),
         val note: String = "",
+        val otp: VaultOtpConfig? = null,
     )
 
     companion object {
@@ -303,5 +538,14 @@ class PasswordVaultServiceImpl @Inject constructor(
         const val DEFAULT_CATEGORY_EMAIL = "default-email"
         const val DEFAULT_CATEGORY_WIFI = "default-wifi"
         const val DEFAULT_CATEGORY_OTHER = "default-other"
+
+        fun extractHost(rawUrl: String): String? {
+            val trimmed = rawUrl.trim()
+            if (trimmed.isEmpty()) return null
+            val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
+            return runCatching {
+                Uri.parse(withScheme).host?.trim()?.takeIf { it.isNotBlank() }
+            }.getOrNull()
+        }
     }
 }

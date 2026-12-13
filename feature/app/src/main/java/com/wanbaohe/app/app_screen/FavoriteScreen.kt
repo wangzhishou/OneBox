@@ -81,6 +81,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.base.manager.DeleteConfirmationManager
 import com.shifenmiao.base.provider.LocalDataDraftHelper
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
 import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
@@ -1015,6 +1016,7 @@ private fun recordCategoryIcon(category: ActivityCategory): ImageVector = when (
     ActivityCategory.BLESSING_WALL -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
     ActivityCategory.ICHING -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.TaijiBagua
     ActivityCategory.VIDEO_TOOLS -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMovie
+    ActivityCategory.PASSWORD_VAULT -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePasswordVault
     ActivityCategory.OTHER -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
 }
 

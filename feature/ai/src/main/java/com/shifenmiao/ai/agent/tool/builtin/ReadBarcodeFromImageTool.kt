@@ -19,6 +19,7 @@
 
 package com.shifenmiao.ai.agent.tool.builtin
 
+import android.net.Uri
 import com.shifenmiao.ai.R
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
@@ -88,12 +89,19 @@ class ReadBarcodeFromImageTool @Inject constructor(
 
             imageBarcodeReader.readBarcode(resolvedUri).fold(
                 onSuccess = { qrType ->
+                    val isSensitiveOtp = qrType is QrType.Otp || containsSensitiveOtpPayload(qrType.raw)
+                    val safeRaw = if (isSensitiveOtp) REDACTED_OTP_RAW else qrType.raw
+                    val safeStructured = if (isSensitiveOtp && qrType !is QrType.Otp) {
+                        mapOf("redacted" to true, "reason" to "otp_secret")
+                    } else {
+                        qrType.toStructuredData()
+                    }
                     AgentToolResult(
                         content = AppJson.encodeToString(
                             BarcodeReadResult(
                                 type = toTypeName(qrType),
-                                raw = qrType.raw,
-                                structured = qrType.toStructuredData().toJsonElement()
+                                raw = safeRaw,
+                                structured = safeStructured.toJsonElement()
                             )
                         )
                     )
@@ -126,6 +134,7 @@ class ReadBarcodeFromImageTool @Inject constructor(
     private fun toTypeName(qrType: QrType): String = when (qrType) {
         is QrType.Plain -> "plain"
         is QrType.Url -> "url"
+        is QrType.Otp -> if (qrType.isMigration) "otp_migration" else "otp"
         is QrType.Wifi -> "wifi"
         is QrType.Sms -> "sms"
         is QrType.Geo -> "geo"
@@ -138,6 +147,11 @@ class ReadBarcodeFromImageTool @Inject constructor(
     private fun QrType.toStructuredData(): Map<String, Any?> = when (this) {
         is QrType.Plain -> mapOf("text" to raw)
         is QrType.Url -> mapOf("title" to title, "url" to url)
+        is QrType.Otp -> mapOf(
+            "isMigration" to isMigration,
+            "issuer" to issuer,
+            "label" to label,
+        )
         is QrType.Wifi -> mapOf(
             "ssid" to ssid,
             "password" to password,
@@ -186,9 +200,25 @@ class ReadBarcodeFromImageTool @Inject constructor(
         )
     }
 
+    private fun containsSensitiveOtpPayload(raw: String): Boolean {
+        val lower = raw.lowercase()
+        if (lower.startsWith("otpauth://") || lower.startsWith("otpauth-migration://")) return true
+        if (lower.contains("otp_uri=") || lower.contains("otpauth://") || lower.contains("otpauth-migration://")) {
+            return true
+        }
+        val decoded = runCatching { Uri.decode(raw) }.getOrDefault(raw).lowercase()
+        return decoded.contains("otp_uri=") ||
+            decoded.contains("otpauth://") ||
+            decoded.contains("otpauth-migration://")
+    }
+
     private fun Date?.toIso(): String? {
         if (this == null) return null
         return SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.getDefault()).format(this)
+    }
+
+    private companion object {
+        const val REDACTED_OTP_RAW = "[REDACTED_OTP_SECRET]"
     }
 }
 

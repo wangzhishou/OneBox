@@ -129,6 +129,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineOcrDocument
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOnline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdfTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePickColor
@@ -400,6 +401,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.TokenUsage -> "TokenUsage"
     is Screen.VipLevel -> "VipLevel"
     is Screen.PasswordVault -> "PasswordVault"
+    is Screen.Authenticator2FA -> "Authenticator2FA"
     is Screen.A2UI -> "A2UI"
     is Screen.BlessingWall -> "BlessingWall"
     is Screen.BlessingWallRecord -> "BlessingWallRecord"
@@ -554,6 +556,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is Screen.Prompt -> com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Lightbulb
     is Screen.DataSync -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFileTransfer
     is Screen.PasswordVault -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePasswordVault
+    is Screen.Authenticator2FA -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey
     is Screen.A2UI -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     is Screen.BlessingWall -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
     is Screen.BlessingWallRecord -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineBlessingWall
@@ -885,6 +888,7 @@ internal object ScreenConstantsImpl : ScreenConstants {
                     Screen.GomokuRouter(),
                     Screen.ChessRouter(),
                     Screen.PasswordVault(),
+                    Screen.Authenticator2FA,
                     Screen.BlessingWall(),
                     Screen.Poem(),
                     Screen.DailyWhisper,
@@ -907,5 +911,5 @@ internal object ScreenConstantsImpl : ScreenConstants {
         typedEntries.flatMap { it.entries }.sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 85
+    override val FEATURES_COUNT = 86
 }

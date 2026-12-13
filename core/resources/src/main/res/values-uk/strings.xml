@@ -2261,4 +2261,10 @@
     <string name="image_export_save">Зберегти</string>
     <string name="image_export_save_count">Зберегти %1$d зображень</string>
     <string name="image_export_use_png">Використати PNG без втрат</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA-автентифікатор</string>
+    <string name="scan_content_type_otp_auth">Ключ 2FA</string>
+    <string name="scan_action_import_to_2fa">Імпортувати до 2FA</string>
+    <string name="scan_otp_secret_masked">Виявлено ключ 2FA (приховано для безпеки й не збережено в історії). Натисніть нижче для імпорту.</string>
 </resources>

@@ -2469,4 +2469,8 @@
     <string name="daily_quick_todo_priority_medium">กลาง</string>
     <string name="daily_quick_todo_priority_high">สูง</string>
     <string name="daily_quick_todo_saved">เพิ่มงานแล้ว</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">รหัสยืนยัน 2FA</string>
+    <string name="authenticator_2fa_description">รหัสผ่านครั้งเดียวแบบออฟไลน์ TOTP และ HOTP เข้ารหัสเก็บไว้ในตู้นิรภัยของคุณ</string>
 </resources>

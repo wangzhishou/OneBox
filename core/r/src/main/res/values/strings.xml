@@ -2763,4 +2763,8 @@
     <string name="daily_quick_todo_priority_medium">Medium</string>
     <string name="daily_quick_todo_priority_high">High</string>
     <string name="daily_quick_todo_saved">Task added</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA Authenticator</string>
+    <string name="authenticator_2fa_description">Offline TOTP &amp; HOTP dynamic verification codes encrypted in your vault.</string>
 </resources>

@@ -60,6 +60,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifi
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSms
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineContacts
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 
 internal val QrType.name: Int
     get() = when (this) {
@@ -71,6 +72,7 @@ internal val QrType.name: Int
         is QrType.Plain -> R.string.qr_type_plain
         is QrType.Sms -> R.string.qr_type_sms
         is QrType.Url -> R.string.qr_type_url
+        is QrType.Otp -> R.string.qr_type_otp_auth
         is QrType.Wifi -> R.string.qr_type_wifi
     }
 
@@ -85,6 +87,7 @@ internal val QrType.icon: ImageVector
         is QrType.Wifi -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWifi
         is QrType.Plain -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineText
         is QrType.Url -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink
+        is QrType.Otp -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShieldKey
     }
 
 internal fun QrType.toIntent(): Intent? = ifNotEmpty {
@@ -93,6 +96,8 @@ internal fun QrType.toIntent(): Intent? = ifNotEmpty {
             .putExtra(Intent.EXTRA_TEXT, raw)
 
         is QrType.Url -> Intent(Intent.ACTION_VIEW, url.toUri())
+
+        is QrType.Otp -> null
 
         is QrType.Email -> Intent(Intent.ACTION_SENDTO, raw.toUri())
         is QrType.Phone -> Intent(Intent.ACTION_DIAL, raw.toUri())

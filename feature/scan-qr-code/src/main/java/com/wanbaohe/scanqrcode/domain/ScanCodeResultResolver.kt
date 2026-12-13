@@ -27,6 +27,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 
 enum class ScanCodeContentType {
     INTERNAL_DEEPLINK,
+    OTP_AUTH,
     IMAGE,
     WEB,
     TEXT

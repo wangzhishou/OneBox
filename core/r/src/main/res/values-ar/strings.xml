@@ -2637,4 +2637,8 @@
     <string name="daily_quick_todo_priority_medium">متوسطة</string>
     <string name="daily_quick_todo_priority_high">عالية</string>
     <string name="daily_quick_todo_saved">تمت إضافة المهمة</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">مصادقة 2FA</string>
+    <string name="authenticator_2fa_description">رموز تحقق ديناميكية TOTP وHOTP دون اتصال، مشفرة داخل خزنتك.</string>
 </resources>

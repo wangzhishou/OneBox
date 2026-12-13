@@ -2378,11 +2378,23 @@ sealed class Screen(
     @SerialName("PasswordVault")
     data class PasswordVault(
         val type: Type? = null,
+        val initialTab: Int = TAB_ALL,
+        val pendingOtpUri: String? = null,
     ) : Screen(
         id = 1087,
         title = com.shifenmiao.core.R.string.password_vault,
         subtitle = com.shifenmiao.core.R.string.password_vault_description,
     ) {
+        companion object {
+            const val TAB_ALL = 0
+            const val TAB_TOTP = 1
+
+            fun tabFromKey(key: String?): Int = when (key?.trim()?.lowercase(java.util.Locale.ROOT)) {
+                "totp", "2fa", "otp", "authenticator" -> TAB_TOTP
+                else -> TAB_ALL
+            }
+        }
+
         @Serializable
         sealed class Type {
             @Serializable
@@ -2406,6 +2418,18 @@ sealed class Screen(
             ) : Type()
         }
     }
+
+    /**
+     * 独立 2FA 验证码入口：复用 [PasswordVault] 同一套底层存储与加密引擎，直达 2FA 验证码 Tab，
+     * 并支持独立桌面快捷方式与深链 `onebox://screen/authenticator_2fa`。
+     */
+    @Serializable
+    @SerialName("Authenticator2FA")
+    data object Authenticator2FA : Screen(
+        id = 1132,
+        title = com.shifenmiao.core.R.string.authenticator_2fa,
+        subtitle = com.shifenmiao.core.R.string.authenticator_2fa_description,
+    )
 
     @Serializable
     @SerialName("A2UI")

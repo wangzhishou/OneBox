@@ -2564,4 +2564,8 @@
     <string name="daily_quick_todo_priority_medium">보통</string>
     <string name="daily_quick_todo_priority_high">높음</string>
     <string name="daily_quick_todo_saved">할 일이 추가되었습니다</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA 인증 코드</string>
+    <string name="authenticator_2fa_description">금고에 암호화되어 저장되는 오프라인 TOTP/HOTP 동적 인증 코드.</string>
 </resources>

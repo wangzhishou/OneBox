@@ -17,6 +17,7 @@
 
 package com.t8rin.imagetoolbox.core.utils
 
+import android.net.Uri
 import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.t8rin.imagetoolbox.core.domain.model.QrType.Wifi.EncryptionType
 import io.github.g00fy2.quickie.content.QRContent
@@ -30,6 +31,23 @@ import java.util.Date
 
 fun QRContent.toQrType(): QrType {
     val raw = rawValue ?: rawBytes?.toString(Charsets.UTF_8).orEmpty()
+
+    if (raw.startsWith("otpauth://", ignoreCase = true) ||
+        raw.startsWith("otpauth-migration://", ignoreCase = true)
+    ) {
+        val isMigration = raw.startsWith("otpauth-migration://", ignoreCase = true)
+        val parsedUri = runCatching { Uri.parse(raw) }.getOrNull()
+        val rawLabel = parsedUri?.path.orEmpty().removePrefix("/").trim()
+        val issuer = parsedUri?.getQueryParameter("issuer")?.trim().orEmpty()
+            .ifBlank { rawLabel.substringBefore(':', "").takeIf { ':' in rawLabel }.orEmpty() }
+        val account = rawLabel.substringAfter(':', rawLabel).trim()
+        return QrType.Otp(
+            raw = raw,
+            isMigration = isMigration,
+            issuer = issuer,
+            label = account,
+        )
+    }
 
     if (raw.startsWith("geo:", true)) {
         val data = raw.drop(4).split(";")

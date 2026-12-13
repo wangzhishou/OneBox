@@ -2266,4 +2266,10 @@
     <string name="watermark_my_templates">我的範本</string>
     <string name="watermark_start_pick_photo">選擇照片</string>
     <string name="watermark_start_selected">已選取</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA 驗證碼</string>
+    <string name="scan_content_type_otp_auth">2FA 兩步驗證金鑰</string>
+    <string name="scan_action_import_to_2fa">匯入至密碼本 2FA</string>
+    <string name="scan_otp_secret_masked">已識別 2FA 金鑰（為安全起見已隱藏原文，且不存入掃碼紀錄）。請點擊下方匯入密碼保險箱。</string>
 </resources>

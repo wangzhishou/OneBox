@@ -2575,4 +2575,8 @@
     <string name="daily_quick_todo_priority_medium">Katamtaman</string>
     <string name="daily_quick_todo_priority_high">Mataas</string>
     <string name="daily_quick_todo_saved">Naidagdag ang gawain</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA Authenticator</string>
+    <string name="authenticator_2fa_description">Offline na mga code na TOTP at HOTP na naka-encrypt sa iyong vault.</string>
 </resources>

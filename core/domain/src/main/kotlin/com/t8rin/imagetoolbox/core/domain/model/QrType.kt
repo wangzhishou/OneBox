@@ -49,6 +49,16 @@ sealed interface QrType {
         override fun isEmpty(): Boolean = title.isBlank() && url.isBlank()
     }
 
+    /** 2FA 一次性验证码（`otpauth://`）或 Google Authenticator 迁移码（`otpauth-migration://`） */
+    data class Otp(
+        override val raw: String,
+        val isMigration: Boolean = false,
+        val issuer: String = "",
+        val label: String = "",
+    ) : QrType {
+        override fun isEmpty(): Boolean = raw.isBlank()
+    }
+
     sealed interface Complex : QrType
 
     data class Wifi(
@@ -240,6 +250,7 @@ inline fun <reified T : QrType> T.copy(raw: String): T = when (this) {
     is QrType.Plain -> this.copy(raw = raw)
     is QrType.Wifi -> this.copy(raw = raw)
     is QrType.Url -> this.copy(raw = raw)
+    is QrType.Otp -> this.copy(raw = raw)
     is QrType.Sms -> this.copy(raw = raw)
     is QrType.Geo -> this.copy(raw = raw)
     is QrType.Email -> this.copy(raw = raw)

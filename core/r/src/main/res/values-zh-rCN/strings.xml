@@ -2729,4 +2729,8 @@
     <string name="daily_quick_todo_priority_medium">中</string>
     <string name="daily_quick_todo_priority_high">高</string>
     <string name="daily_quick_todo_saved">已添加待办</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA 验证码</string>
+    <string name="authenticator_2fa_description">离线 TOTP / HOTP 动态两步验证码，与密码本同源强加密存储</string>
 </resources>

@@ -1894,4 +1894,10 @@
     <string name="watermark_my_templates">என் வார்ப்புருக்கள்</string>
     <string name="watermark_start_pick_photo">படங்களைத் தேர்ந்தெடுக்கவும்</string>
     <string name="watermark_start_selected">தேர்ந்தெடுக்கப்பட்டது</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA அங்கீகரிப்பான்</string>
+    <string name="scan_content_type_otp_auth">2FA பாதுகாப்பு விசை</string>
+    <string name="scan_action_import_to_2fa">2FA பெட்டகத்தில் இறக்குமதி செய்</string>
+    <string name="scan_otp_secret_masked">2FA ரகசிய விசை கண்டறியப்பட்டது (பாதுகாப்புக்காக மறைக்கப்பட்டுள்ளது). இறக்குமதி செய்ய கீழே தட்டவும்.</string>
 </resources>

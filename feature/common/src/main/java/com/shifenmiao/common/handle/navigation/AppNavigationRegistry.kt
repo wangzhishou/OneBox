@@ -1194,10 +1194,10 @@ object AppNavigationRegistry {
                 routeKey = "password_vault",
                 canonicalName = "screen.password_vault",
                 title = "密码保险箱",
-                description = "打开密码保险箱，支持查看列表、详情、添加或编辑记录",
+                description = "打开密码保险箱，支持查看列表、2FA 验证码、详情、添加或编辑记录",
                 aliases = listOf(
                     "password_vault", "vault", "password",
-                    "密码保险箱", "保险箱", "密码"
+                    "密码保险箱", "保险箱", "密码", "密码本"
                 ),
                 deeplink = buildStructuredDeeplink(
                     AppNavigationTargetType.SCREEN,
@@ -1219,7 +1219,39 @@ object AppNavigationRegistry {
                         }
                         else -> null
                     }
-                    Screen.PasswordVault(type = vaultType)
+                    val tab = Screen.PasswordVault.tabFromKey(params["tab"])
+                    val otpUri = (params["otp_uri"] ?: params["otpUri"])?.takeIf { it.isNotBlank() }
+                    Screen.PasswordVault(
+                        type = vaultType,
+                        initialTab = if (otpUri != null) Screen.PasswordVault.TAB_TOTP else tab,
+                        pendingOtpUri = otpUri,
+                    )
+                }
+            ),
+            AppNavigationTarget(
+                targetType = AppNavigationTargetType.SCREEN,
+                routeKey = "authenticator_2fa",
+                canonicalName = "screen.authenticator_2fa",
+                title = "2FA 验证码",
+                description = "直达密码保险箱的离线 2FA 动态验证码（TOTP/HOTP）视图",
+                aliases = listOf(
+                    "authenticator_2fa", "authenticator", "2fa", "totp", "hotp", "otp",
+                    "2FA验证码", "2FA", "两步验证", "身份验证器", "动态口令", "动态验证码", "谷歌验证器"
+                ),
+                deeplink = buildStructuredDeeplink(
+                    AppNavigationTargetType.SCREEN,
+                    "authenticator_2fa"
+                ),
+                screenBuilder = { params ->
+                    val otpUri = (params["otp_uri"] ?: params["otpUri"])?.takeIf { it.isNotBlank() }
+                    if (otpUri != null) {
+                        Screen.PasswordVault(
+                            initialTab = Screen.PasswordVault.TAB_TOTP,
+                            pendingOtpUri = otpUri,
+                        )
+                    } else {
+                        Screen.Authenticator2FA
+                    }
                 }
             ),
             AppNavigationTarget(
@@ -1550,16 +1582,27 @@ object AppNavigationRegistry {
     }
 
     fun resolveDeeplink(url: String): AppNavigationResolvedTarget? {
-        val decodedUrl = Uri.decode(url)
-        val uri = runCatching { decodedUrl.toUri() }.getOrNull() ?: return null
+        val trimmed = url.trim()
+        if (trimmed.isBlank()) return null
+        // 优先直接解析原始 URL，避免提前 Uri.decode 破坏嵌套编码参数（如 otp_uri 里的 %26algorithm%3DSHA256）；
+        // 仅当整个 scheme 都被百分号编码（如 onebox%3A%2F%2F...）时才退回整串解码。
+        val rawUri = runCatching { trimmed.toUri() }.getOrNull()
+        val (effectiveUrl, uri) = if (rawUri != null && !rawUri.scheme.isNullOrBlank()) {
+            trimmed to rawUri
+        } else {
+            val decoded = Uri.decode(trimmed)
+            val decodedUri = runCatching { decoded.toUri() }.getOrNull() ?: return null
+            decoded to decodedUri
+        }
         val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return null
         if (scheme != "onebox" && scheme != "app") return null
 
+        // Uri.getQueryParameter 会对外层每个 value 精确解码一次，完整保留嵌套 URI 内部参数
         val params = uri.queryParameterNames.associateWith { name ->
             uri.getQueryParameter(name).orEmpty()
         }
 
-        val host = uri.host.orEmpty()
+        val host = Uri.decode(uri.host.orEmpty())
         val firstPath = uri.pathSegments.firstOrNull().orEmpty()
 
         val target = when (host.lowercase(Locale.ROOT)) {
@@ -1573,7 +1616,7 @@ object AppNavigationRegistry {
         return AppNavigationResolvedTarget(
             target = target,
             params = params,
-            rawUrl = decodedUrl
+            rawUrl = effectiveUrl
         )
     }
 

@@ -2267,4 +2267,10 @@
     <string name="watermark_my_templates">Meine Vorlagen</string>
     <string name="watermark_start_pick_photo">Fotos auswählen</string>
     <string name="watermark_start_selected">Ausgewählt</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA-Authentifikator</string>
+    <string name="scan_content_type_otp_auth">2FA-Schlüssel</string>
+    <string name="scan_action_import_to_2fa">In 2FA-Tresor importieren</string>
+    <string name="scan_otp_secret_masked">2FA-Schlüssel erkannt (aus Sicherheitsgründen verborgen). Unten tippen zum Importieren.</string>
 </resources>

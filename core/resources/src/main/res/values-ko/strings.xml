@@ -2265,4 +2265,10 @@
     <string name="watermark_my_templates">내 템플릿</string>
     <string name="watermark_start_pick_photo">사진 선택</string>
     <string name="watermark_start_selected">선택됨</string>
+
+    <!-- 2FA QR scanner -->
+    <string name="qr_type_otp_auth">2FA 인증 코드</string>
+    <string name="scan_content_type_otp_auth">2FA 인증 키</string>
+    <string name="scan_action_import_to_2fa">비밀번호 금고 2FA로 가져오기</string>
+    <string name="scan_otp_secret_masked">2FA 비밀 키가 감지되었습니다(보안을 위해 숨김 처리되며 기록에 저장되지 않습니다). 아래를 눌러 가져오세요.</string>
 </resources>

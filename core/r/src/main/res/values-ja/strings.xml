@@ -2567,4 +2567,8 @@
     <string name="daily_quick_todo_priority_medium">中</string>
     <string name="daily_quick_todo_priority_high">高</string>
     <string name="daily_quick_todo_saved">タスクを追加しました</string>
+
+    <!-- 2FA Authenticator -->
+    <string name="authenticator_2fa">2FA 認証コード</string>
+    <string name="authenticator_2fa_description">オフラインで使える TOTP / HOTP 動的認証コード。パスワード管理庫で暗号化保存。</string>
 </resources>
