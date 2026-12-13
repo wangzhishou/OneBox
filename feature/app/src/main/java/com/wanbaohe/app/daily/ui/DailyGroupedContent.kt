@@ -249,11 +249,10 @@ private fun DailyHabitsCard(
     val targetProgress = if (totalCount > 0) doneCount.toFloat() / totalCount.toFloat() else 0f
     val animatedProgress by animateFloatAsState(targetValue = targetProgress, label = "habit_progress")
 
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineDoneAll,
-            iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconTint = MaterialTheme.colorScheme.primary,
             title = stringResource(CoreR.string.daily_section_habits),
             badgeText = if (totalCount > 0) {
                 stringResource(CoreR.string.daily_habits_progress, doneCount, totalCount)
@@ -291,7 +290,7 @@ private fun DailyHabitsCard(
                     val containerColor = if (habit.isChecked) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
+                        MaterialTheme.colorScheme.surfaceContainer
                     }
                     val contentColor = if (habit.isChecked) {
                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -303,7 +302,7 @@ private fun DailyHabitsCard(
                         modifier = Modifier
                             .clip(pillShape)
                             .glassBackground(
-                                style = if (habit.isChecked) GlassStyle.Thick else GlassStyle.Thin,
+                                style = if (habit.isChecked) GlassStyle.Thick else GlassStyle.Regular,
                                 shape = pillShape,
                                 color = containerColor,
                                 borderWidth = 0.dp,
@@ -364,11 +363,10 @@ private fun DailyTodoScheduleCard(
         else -> stringResource(CoreR.string.daily_todos_remaining, pendingCount)
     }
 
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineCheckCircleOutline,
-            iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            iconTint = MaterialTheme.colorScheme.secondary,
             title = stringResource(CoreR.string.daily_section_todo_schedule),
             badgeText = badgeText,
             onHeaderClick = onOpenTodos,
@@ -383,13 +381,13 @@ private fun DailyTodoScheduleCard(
             } else {
                 formatMillisToTime(event.startMillis)
             }
-            val rowShape = ThemeCorners(12.dp)
+            val rowShape = ThemeCorners(14.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(rowShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
+                        style = GlassStyle.Regular,
                         shape = rowShape,
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         borderWidth = 0.dp,
@@ -433,19 +431,19 @@ private fun DailyTodoScheduleCard(
         }
 
         todos.forEach { todo ->
-            val rowShape = ThemeCorners(12.dp)
+            val rowShape = ThemeCorners(14.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(rowShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
+                        style = GlassStyle.Regular,
                         shape = rowShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenTodoDetail(todo) }
-                    .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -554,11 +552,10 @@ private fun DailyWeightHealthCard(
     onOpenHealthType: (String) -> Unit,
     onOpenHealthHome: () -> Unit,
 ) {
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineHealing,
-            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+            iconTint = MaterialTheme.colorScheme.tertiary,
             title = stringResource(CoreR.string.daily_section_weight_health),
             onHeaderClick = onOpenHealthHome,
             trailingAction = {
@@ -591,7 +588,7 @@ private fun DailyWeightHealthCard(
                 .fillMaxWidth()
                 .clip(weightRowShape)
                 .glassBackground(
-                    style = GlassStyle.Thin,
+                    style = GlassStyle.Regular,
                     shape = weightRowShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
                     borderWidth = 0.dp,
@@ -712,9 +709,9 @@ private fun DailyWeightHealthCard(
                         modifier = Modifier
                             .clip(pillShape)
                             .glassBackground(
-                                style = GlassStyle.Thin,
+                                style = GlassStyle.Regular,
                                 shape = pillShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
                                 borderWidth = 0.dp,
                             )
                             .clickable { onOpenHealthType(rec.typeKey) }
@@ -752,11 +749,10 @@ private fun DailyBookkeepingCard(
     onOpenBookkeeping: () -> Unit,
     onAddBookkeeping: () -> Unit,
 ) {
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineBookkeeping,
-            iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            iconTint = MaterialTheme.colorScheme.secondary,
             title = stringResource(CoreR.string.daily_section_bookkeeping),
             onHeaderClick = onOpenBookkeeping,
             trailingAction = {
@@ -773,7 +769,7 @@ private fun DailyBookkeepingCard(
                     Box(
                         modifier = Modifier
                             .glassBackground(
-                                style = GlassStyle.Thin,
+                                style = GlassStyle.Regular,
                                 shape = ThemeCorners(10.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 borderWidth = 0.dp,
@@ -795,7 +791,7 @@ private fun DailyBookkeepingCard(
                     Box(
                         modifier = Modifier
                             .glassBackground(
-                                style = GlassStyle.Thin,
+                                style = GlassStyle.Regular,
                                 shape = ThemeCorners(10.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 borderWidth = 0.dp,
@@ -828,19 +824,19 @@ private fun DailyBookkeepingCard(
                 BookkeepingRecordType.EXPENSE -> MaterialTheme.colorScheme.onSurface
                 BookkeepingRecordType.EXCLUDED -> MaterialTheme.colorScheme.onSurfaceVariant
             }
-            val rowShape = ThemeCorners(12.dp)
+            val rowShape = ThemeCorners(14.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(rowShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
+                        style = GlassStyle.Regular,
                         shape = rowShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         borderWidth = 0.dp,
                     )
                     .clickable(onClick = onOpenBookkeeping)
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -906,11 +902,10 @@ private fun DailyNotesCard(
     onOpenNote: (DailyNoteItem) -> Unit,
     onCreateNote: () -> Unit,
 ) {
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineNote,
-            iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconTint = MaterialTheme.colorScheme.primary,
             title = stringResource(CoreR.string.daily_section_notes),
             badgeText = notes.size.toString(),
             onHeaderClick = onCreateNote,
@@ -920,19 +915,19 @@ private fun DailyNotesCard(
         )
 
         notes.forEach { note ->
-            val rowShape = ThemeCorners(12.dp)
+            val rowShape = ThemeCorners(14.dp)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(rowShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
+                        style = GlassStyle.Regular,
                         shape = rowShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenNote(note) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
@@ -987,17 +982,16 @@ private fun DailyLifetimeCard(
     onOpenLifetime: () -> Unit,
     onOpenCountdown: (Long) -> Unit,
 ) {
-    DailySectionCard {
+    DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineLifetime,
-            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+            iconTint = MaterialTheme.colorScheme.tertiary,
             title = stringResource(CoreR.string.daily_section_lifetime),
             onHeaderClick = onOpenLifetime,
         )
 
         countdowns.forEach { cd ->
-            val rowShape = ThemeCorners(12.dp)
+            val rowShape = ThemeCorners(14.dp)
             val badgeBg = if (cd.isToday) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
@@ -1019,13 +1013,13 @@ private fun DailyLifetimeCard(
                     .fillMaxWidth()
                     .clip(rowShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
+                        style = GlassStyle.Regular,
                         shape = rowShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenCountdown(cd.id) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -1076,11 +1070,21 @@ private fun DailyQuietDayCard(
     onQuickAddWeight: () -> Unit,
     onAddBookkeeping: () -> Unit,
 ) {
-    DailySectionCard {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AppTheme.dimens.pageHorizontal),
+        shape = ThemeCorners(18.dp),
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1178,40 +1182,28 @@ private fun QuickStartActionChip(
 }
 
 // ══════════════════════════════════════════════════════════════
-//  共享卡片容器与标题头
+//  共享分组容器与标题头（极简扁平：无外层卡片框与图标底框）
 // ══════════════════════════════════════════════════════════════
 
 @Composable
-private fun DailySectionCard(
+private fun DailySectionContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    GlassCard(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AppTheme.dimens.pageHorizontal),
-        shape = ThemeCorners(18.dp),
-        style = GlassStyle.Regular,
-        borderWidth = 0.dp,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal)
+            .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            content()
-        }
+        content()
     }
 }
 
 @Composable
 private fun DailySectionHeader(
     icon: ImageVector,
-    iconContainerColor: Color,
     iconTint: Color,
     title: String,
     badgeText: String? = null,
@@ -1230,26 +1222,14 @@ private fun DailySectionHeader(
                 .clickable(onClick = onHeaderClick)
                 .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .glassBackground(
-                        style = GlassStyle.Medium,
-                        shape = ThemeCorners(8.dp),
-                        color = iconContainerColor,
-                        borderWidth = 0.dp,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = iconTint,
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = iconTint,
+            )
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),

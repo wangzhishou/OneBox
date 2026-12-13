@@ -124,7 +124,7 @@ internal fun DailyDateHeader(
                 }
                 Text(
                     text = titleText,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -132,7 +132,7 @@ internal fun DailyDateHeader(
                 Icon(
                     imageVector = Icons.Outlined.LineExpandMore,
                     contentDescription = stringResource(CoreR.string.daily_calendar_picker_title),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -576,7 +576,7 @@ private fun DailyMonthCalendarSheet(
                 }
                 Text(
                     text = formatYearMonthTitle(displayedMonth, appLocale),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 GlassIconButton(

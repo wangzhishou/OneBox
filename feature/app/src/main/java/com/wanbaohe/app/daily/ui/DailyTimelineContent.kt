@@ -280,7 +280,7 @@ private fun DailyTimelineItemRow(
         if (showDateHeader) {
             Text(
                 text = formatDayGroupHeader(LocalDate.ofEpochDay(entry.epochDay), today),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
             )
