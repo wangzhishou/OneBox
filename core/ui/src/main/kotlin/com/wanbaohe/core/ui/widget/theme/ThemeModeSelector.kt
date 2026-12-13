@@ -103,7 +103,7 @@ fun ThemeModeSelector(
             Text(
                 text = stringResource(R.string.profile_item_day_night_mode),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         GlassSegmentedButtonRow(

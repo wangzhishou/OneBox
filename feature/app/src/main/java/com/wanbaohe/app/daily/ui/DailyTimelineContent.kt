@@ -176,7 +176,7 @@ private fun DailyTimelinePendingBar(
         ) {
             Text(
                 text = stringResource(CoreR.string.daily_timeline_pending_title),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlexBox(
@@ -280,9 +280,9 @@ private fun DailyTimelineItemRow(
         if (showDateHeader) {
             Text(
                 text = formatDayGroupHeader(LocalDate.ofEpochDay(entry.epochDay), today),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
             )
         }
 
@@ -386,10 +386,12 @@ private fun DailyTimelineCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
+                    val isDoneTodo = entry.kind == DailyTimelineKind.TODO && entry.isCompleted
                     Text(
                         text = entry.title,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            textDecoration = if (entry.kind == DailyTimelineKind.TODO && entry.isCompleted) {
+                            fontWeight = if (isDoneTodo) FontWeight.Normal else FontWeight.Medium,
+                            textDecoration = if (isDoneTodo) {
                                 TextDecoration.LineThrough
                             } else {
                                 TextDecoration.None
@@ -413,7 +415,7 @@ private fun DailyTimelineCard(
                 if (!entry.highlightText.isNullOrBlank()) {
                     Text(
                         text = entry.highlightText,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = when {
                             entry.isPositiveHighlight -> MaterialTheme.colorScheme.primary
                             entry.isNegativeHighlight -> contentColor
@@ -479,7 +481,7 @@ private fun DailyTimelineEmptyCard(
                     if (isAllRecent) CoreR.string.daily_empty_timeline_title
                     else CoreR.string.daily_empty_title
                 ),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(

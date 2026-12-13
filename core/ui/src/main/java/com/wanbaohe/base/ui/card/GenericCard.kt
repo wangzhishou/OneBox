@@ -442,9 +442,7 @@ fun GenericTonalCard(
                                         // 图标用的, 深色主题下它和卡片底色几乎同色, 半透明后直接看不见。
                                         // 跟下面的评论气泡一样用 supportingContentColor(onSurfaceVariant),
                                         // 深浅色主题都能保证卡片底色上的对比度。
-                                        tint = resolvedPalette.supportingContentColor.copy(
-                                            alpha = CARD_CHROME_ICON_ALPHA
-                                        )
+                                        tint = resolvedPalette.supportingContentColor
                                     )
                                 }
                             }
@@ -456,8 +454,7 @@ fun GenericTonalCard(
 
                 val titleText = highlightedTitle ?: AnnotatedString(title)
                 if (maxTitleLines == 1) {
-                    val titleStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
+                    val titleStyle = MaterialTheme.typography.titleMediumEmphasized.copy(
                         lineHeight = 22.sp,
                     )
                     Text(
@@ -481,10 +478,8 @@ fun GenericTonalCard(
                         text = titleText,
                         minLines = maxTitleLines,
                         maxLines = maxTitleLines,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 20.sp,
+                        style = MaterialTheme.typography.titleMediumEmphasized.copy(
+                            lineHeight = 22.sp,
                         ),
                         overflow = TextOverflow.Ellipsis,
                         color = resolvedPalette.titleColor,
@@ -493,7 +488,7 @@ fun GenericTonalCard(
                 Spacer(modifier = Modifier.height(spec.titleDescriptionGap))
                 CardDescription(
                     text = highlightedDescription ?: AnnotatedString(description),
-                    color = resolvedPalette.descriptionColor.copy(alpha = 0.78f),
+                    color = resolvedPalette.descriptionColor,
                     maxLines = spec.descriptionLines,
                     fadeOverflow = !spec.isHeightAdaptive,
                 )

@@ -67,7 +67,7 @@ fun BaseScreen(
     colors: TopAppBarColors = topAppBarColors().copy(
         containerColor = MaterialTheme.colorScheme.surface,
         scrolledContainerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
@@ -105,7 +105,7 @@ fun BaseScreen(
                     repeatDelayMillis = 1000
                 ),
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 textAlign = TextAlign.Center,
             )
         },
@@ -146,7 +146,7 @@ fun BaseScreen(
     colors: TopAppBarColors = topAppBarColors().copy(
         containerColor = MaterialTheme.colorScheme.surface,
         scrolledContainerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),

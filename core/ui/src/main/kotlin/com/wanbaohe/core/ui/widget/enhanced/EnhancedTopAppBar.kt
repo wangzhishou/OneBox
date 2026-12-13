@@ -152,7 +152,7 @@ fun EnhancedTopAppBar(
 
 @Composable
 private fun TopAppBarTitle(title: @Composable () -> Unit) {
-    ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+    ProvideTextStyle(MaterialTheme.typography.titleLargeEmphasized) {
         title()
     }
 }
@@ -173,7 +173,7 @@ object EnhancedTopAppBarDefaults {
         containerColor: Color = MaterialTheme.colorScheme.surface,
         scrolledContainerColor: Color = MaterialTheme.colorScheme.surface,
         navigationIconContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-        titleContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor: Color = MaterialTheme.colorScheme.onSurface,
         actionIconContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     ): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
         containerColor = containerColor,

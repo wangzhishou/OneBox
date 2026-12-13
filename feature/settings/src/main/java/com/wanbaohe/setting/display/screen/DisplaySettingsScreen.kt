@@ -126,10 +126,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
 
     BaseScreen(
         title = {
-            Text(
-                text = stringResource(R.string.profile_item_dispaly),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Text(text = stringResource(R.string.profile_item_dispaly))
         },
         onGoBack = component.onGoBack,
         isShowDefaultActions = true,
@@ -218,7 +215,7 @@ fun StartEntrySettingItem(onBeforeNavigate: (() -> Unit)? = null) {
             Text(
                 text = stringResource(R.string.profile_start_entry),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         GlassSegmentedButtonRow(
@@ -529,7 +526,7 @@ fun PointsSettingItem() {
         Text(
             text = stringResource(R.string.profile_item_show_points_tip),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         GlassSwitch(
@@ -568,7 +565,7 @@ fun QuickSettingItem(appComponent: AppComponent, isMe: Boolean = false) {
         Text(
             text = stringResource(R.string.profile_item_quick_setting),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         GlassSwitch(
@@ -659,7 +656,7 @@ fun DebugEnvironmentSettingItem(appComponent: AppComponent) {
         Text(
             text = stringResource(R.string.profile_item_debug_environment),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         GlassSwitch(
@@ -706,7 +703,7 @@ fun DisableRobotSettingItem(appComponent: AppComponent) {
             Text(
                 text = stringResource(R.string.profile_item_disable_robot),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         val options = listOf(
@@ -723,7 +720,7 @@ fun DisableRobotSettingItem(appComponent: AppComponent) {
                     appComponent.setDisableRobot(label == options[1])
                 }
             },
-            modifier = Modifier.fillMaxWidth(0.6f),
+            modifier = Modifier.fillMaxWidth(),
             label = { label ->
                 Text(
                     softWrap = false,
@@ -921,7 +918,7 @@ fun FontSizeQuickSettingItem() {
         Text(
             text = stringResource(R.string.profile_item_font_size),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         AnimatedContent(

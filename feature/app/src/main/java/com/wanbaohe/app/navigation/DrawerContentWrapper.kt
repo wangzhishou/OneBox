@@ -131,7 +131,7 @@ fun DrawerMenu(
         state = listState,
         modifier = modifier.padding(OneBoxDesignSystem.screenPadding),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             ProfileLogin(
@@ -155,9 +155,10 @@ fun DrawerMenu(
         }
         item {
             Text(
-                text = stringResource(id = R.string.settings),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(id = R.string.settings).uppercase(java.util.Locale.getDefault()),
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp)
             )
         }
         item {
@@ -190,14 +191,14 @@ fun DrawerMenu(
             ThemeSettingItem()
         }
         item {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
             FontSizeQuickSettingItem()
         }
         item {
             Text(
-                text = stringResource(id = R.string.data_database),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(id = R.string.data_database).uppercase(java.util.Locale.getDefault()),
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp)
             )
         }
         item {

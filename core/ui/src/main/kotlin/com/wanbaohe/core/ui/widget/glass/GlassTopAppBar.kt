@@ -76,7 +76,7 @@ fun GlassTopAppBar(
 
     if (!settingsState.isGlassAlphaEnabled) {
         TopAppBar(
-            title = { ProvideTextStyle(MaterialTheme.typography.titleMedium) { title() } },
+            title = { ProvideTextStyle(MaterialTheme.typography.titleLargeEmphasized) { title() } },
             modifier = modifier,
             navigationIcon = navigationIcon,
             actions = actions,
@@ -109,7 +109,7 @@ fun GlassTopAppBar(
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             TopAppBar(
-                title = { ProvideTextStyle(MaterialTheme.typography.titleMedium) { title() } },
+                title = { ProvideTextStyle(MaterialTheme.typography.titleLargeEmphasized) { title() } },
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = navigationIcon,
                 actions = actions,

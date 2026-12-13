@@ -361,7 +361,7 @@ private fun EnhancedAlertDialogContent(
                     if (title != null) {
                         ProvideContentColorTextStyle(
                             contentColor = titleContentColor,
-                            textStyle = MaterialTheme.typography.titleMedium
+                            textStyle = MaterialTheme.typography.titleLargeEmphasized
                         ) {
                             Box(modifier = Modifier.weight(weight = 1f, fill = false)) {
                                 title()

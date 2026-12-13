@@ -124,7 +124,7 @@ internal fun DailyDateHeader(
                 }
                 Text(
                     text = titleText,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -153,7 +153,7 @@ internal fun DailyDateHeader(
                 ) {
                     Text(
                         text = stringResource(CoreR.string.daily_back_to_today),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         maxLines = 1,
                     )
@@ -247,7 +247,11 @@ private fun ViewModeTogglePill(
             text = stringResource(
                 if (isTimeline) CoreR.string.daily_view_grouped else CoreR.string.daily_view_timeline
             ),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            style = if (isTimeline) {
+                MaterialTheme.typography.labelMediumEmphasized
+            } else {
+                MaterialTheme.typography.bodySmall
+            },
             color = contentColor,
             maxLines = 1,
         )
@@ -303,7 +307,7 @@ private fun LunarAlmanacStrip(
             ) {
                 Text(
                     text = info.festivalOrTerm,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelSmallEmphasized,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     maxLines = 1,
                 )
@@ -311,7 +315,7 @@ private fun LunarAlmanacStrip(
         }
         Text(
             text = summary,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -471,9 +475,11 @@ private fun CompactWeekStrip(
                 )
                 Text(
                     text = date.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
-                    ),
+                    style = if (isSelected || isToday) {
+                        MaterialTheme.typography.labelLargeEmphasized
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
                     color = textColor,
                     maxLines = 1,
                 )
@@ -576,7 +582,7 @@ private fun DailyMonthCalendarSheet(
                 }
                 Text(
                     text = formatYearMonthTitle(displayedMonth, appLocale),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 GlassIconButton(
@@ -646,9 +652,11 @@ private fun DailyMonthCalendarSheet(
                         ) {
                             Text(
                                 text = dayInfo.solarDay.toString(),
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
-                                ),
+                                style = if (isSelected || isToday) {
+                                    MaterialTheme.typography.labelLargeEmphasized
+                                } else {
+                                    MaterialTheme.typography.bodyMedium
+                                },
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                                     isToday -> MaterialTheme.colorScheme.onSecondaryContainer

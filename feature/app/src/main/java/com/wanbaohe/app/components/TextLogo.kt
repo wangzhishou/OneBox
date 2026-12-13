@@ -86,8 +86,11 @@ fun TextLogo(
                             .asPaddingValues()
                             .calculateStartPadding(layoutDirection)
                     ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    // 页标题是顶栏最高一级（24sp Emphasized），压过 20sp 的分组标题
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Box(
                     modifier = Modifier

@@ -49,10 +49,10 @@ fun ProfileGroup(
             .fillMaxWidth()
             .wrapContentHeight()
             .glassMedium(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = shape,
             )
-            .padding(PaddingValues(horizontal = 0.dp, vertical = 16.dp))
+            .padding(PaddingValues(horizontal = 0.dp, vertical = 8.dp))
     ) {
         content()
     }

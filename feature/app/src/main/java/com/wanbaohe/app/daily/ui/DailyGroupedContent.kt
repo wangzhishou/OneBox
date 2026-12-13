@@ -327,9 +327,11 @@ private fun DailyHabitsCard(
                         )
                         Text(
                             text = habit.name,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = if (habit.isChecked) FontWeight.SemiBold else FontWeight.Medium,
-                            ),
+                            style = if (habit.isChecked) {
+                                MaterialTheme.typography.labelLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.bodyMedium
+                            },
                             color = contentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -406,7 +408,7 @@ private fun DailyTodoScheduleCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = event.title,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -414,8 +416,8 @@ private fun DailyTodoScheduleCard(
                     if (!event.location.isNullOrBlank()) {
                         Text(
                             text = event.location,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -423,8 +425,8 @@ private fun DailyTodoScheduleCard(
                 }
                 Text(
                     text = timeLabel,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                     maxLines = 1,
                 )
             }
@@ -476,7 +478,8 @@ private fun DailyTodoScheduleCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = todo.title,
-                        style = MaterialTheme.typography.bodyMedium.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = if (todo.isCompleted) FontWeight.Normal else FontWeight.Medium,
                             textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                         ),
                         color = if (todo.isCompleted) {
@@ -490,7 +493,7 @@ private fun DailyTodoScheduleCard(
                     if (!todo.note.isNullOrBlank()) {
                         Text(
                             text = todo.note,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -606,7 +609,7 @@ private fun DailyWeightHealthCard(
                     Text(
                         text = stringResource(CoreR.string.daily_weight_label),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
                     if (!weightOverview.hasRecordOnSelectedDay && weightOverview.latestText != null) {
                         Box(
@@ -636,14 +639,14 @@ private fun DailyWeightHealthCard(
                     ) {
                         Text(
                             text = displayWeight,
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                         Text(
                             text = weightUnit,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(bottom = 2.dp),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(bottom = 3.dp),
                         )
                     }
                 } else {
@@ -682,7 +685,7 @@ private fun DailyWeightHealthCard(
                 ) {
                     Text(
                         text = "$sign$absFormatted $weightUnit",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                         color = deltaFg,
                         maxLines = 1,
                     )
@@ -721,13 +724,13 @@ private fun DailyWeightHealthCard(
                     ) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
                         Text(
                             text = valDisplay,
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.titleSmallEmphasized,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                         )
@@ -781,7 +784,7 @@ private fun DailyBookkeepingCard(
                                 CoreR.string.daily_bookkeeping_expense,
                                 MoneyFormat.amount(summary.expenseCents, currency),
                             ),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             maxLines = 1,
                         )
@@ -803,7 +806,7 @@ private fun DailyBookkeepingCard(
                                 CoreR.string.daily_bookkeeping_income,
                                 MoneyFormat.amount(summary.incomeCents, currency),
                             ),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
                         )
@@ -843,7 +846,7 @@ private fun DailyBookkeepingCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = rec.categoryName,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -851,7 +854,7 @@ private fun DailyBookkeepingCard(
                     if (!rec.note.isNullOrBlank()) {
                         Text(
                             text = rec.note,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -861,7 +864,7 @@ private fun DailyBookkeepingCard(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = sign + MoneyFormat.amount(rec.amountCents, currency),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = amountColor,
                         maxLines = 1,
                     )
@@ -937,7 +940,7 @@ private fun DailyNotesCard(
                 ) {
                     Text(
                         text = note.title,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -1031,7 +1034,7 @@ private fun DailyLifetimeCard(
                 )
                 Text(
                     text = cd.name,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1049,7 +1052,7 @@ private fun DailyLifetimeCard(
                 ) {
                     Text(
                         text = statusText,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelSmallEmphasized,
                         color = badgeFg,
                         maxLines = 1,
                     )
@@ -1108,7 +1111,7 @@ private fun DailyQuietDayCard(
             }
             Text(
                 text = stringResource(CoreR.string.daily_empty_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
@@ -1194,8 +1197,9 @@ private fun DailySectionContainer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            // 分组之间靠顶距拉开：与组内 10dp 形成清晰归属感
+            .padding(top = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         content()
     }
@@ -1227,12 +1231,13 @@ private fun DailySectionHeader(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(22.dp),
                 tint = iconTint,
             )
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                // 分组标题使用 M3 titleLargeEmphasized（中文光学 20sp），与 16sp 卡片主标题拉开 1.25× 清晰阶梯
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1240,7 +1245,7 @@ private fun DailySectionHeader(
             if (!badgeText.isNullOrBlank()) {
                 Text(
                     text = badgeText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )

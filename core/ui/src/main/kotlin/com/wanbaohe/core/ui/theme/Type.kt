@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.settings.presentation.model.UiFontFamily
@@ -58,7 +59,7 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
         headlineLarge = headlineLarge.withDenseScriptLineHeight(),
         headlineMedium = headlineMedium.withDenseScriptLineHeight(),
         headlineSmall = headlineSmall.withDenseScriptLineHeight(),
-        titleLarge = titleLarge.withDenseScriptLineHeight(),
+        titleLarge = titleLarge.withDenseScriptTitleScale().withDenseScriptLineHeight(),
         titleMedium = titleMedium.withDenseScriptLineHeight(),
         titleSmall = titleSmall.withDenseScriptLineHeight(),
         bodyLarge = bodyLarge.withDenseScriptLineHeight(),
@@ -73,8 +74,8 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
         headlineLargeEmphasized = headlineLargeEmphasized.withDenseScriptLineHeight(),
         headlineMediumEmphasized = headlineMediumEmphasized.withDenseScriptLineHeight(),
         headlineSmallEmphasized = headlineSmallEmphasized.withDenseScriptLineHeight(),
-        titleLargeEmphasized = titleLargeEmphasized.withDenseScriptLineHeight(),
-        titleMediumEmphasized = titleMediumEmphasized.withDenseScriptLineHeight(),
+        titleLargeEmphasized = titleLargeEmphasized.withDenseScriptTitleScale().withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        titleMediumEmphasized = titleMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         titleSmallEmphasized = titleSmallEmphasized.withDenseScriptLineHeight(),
         bodyLargeEmphasized = bodyLargeEmphasized.withDenseScriptLineHeight(),
         bodyMediumEmphasized = bodyMediumEmphasized.withDenseScriptLineHeight(),
@@ -85,12 +86,31 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
     )
 }
 
+/**
+ * M3 默认 titleLarge 为 22sp（面向拉丁字母 x-height）；中文等方块字满框率更高，
+ * 校准至 20sp/26sp 行高后既能与 16sp 正文拉开 1.25× 清晰阶梯，又不会在分组标题或顶栏显得臃肿。
+ */
+private fun TextStyle.withDenseScriptTitleScale(): TextStyle = copy(
+    fontSize = DenseScriptTitleLargeSize,
+    lineHeight = DenseScriptTitleLargeLineHeight,
+)
+
+/**
+ * Android 系统默认中文字体（Noto Sans CJK）下 Medium(500) 易回落成 Regular(400)；
+ * 为强调档位标题显式锚定 SemiBold(600)，确保顶栏、弹窗与分组标题稳稳压住正文。
+ */
+private fun TextStyle.withDenseScriptEmphasizedWeight(): TextStyle = copy(
+    fontWeight = FontWeight.SemiBold,
+)
+
 private fun TextStyle.withDenseScriptLineHeight(): TextStyle = copy(
     lineHeight = (lineHeight.value + fontSize.value * DenseScriptLineHeightRatio).sp,
     lineHeightStyle = DenseScriptLineHeightStyle,
 )
 
 private val DenseScriptLanguages = setOf("zh", "ja", "ko")
+private val DenseScriptTitleLargeSize = 20.sp
+private val DenseScriptTitleLargeLineHeight = 26.sp
 private const val DenseScriptLineHeightRatio = 0.1f
 private val DenseScriptLineHeightStyle = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Proportional,

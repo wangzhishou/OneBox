@@ -73,8 +73,8 @@ fun ProfileLogin(
         ) {
             Text(
                 text = BaseUtils.getDisplayName(loginState.nickname, loginState.username),
-                color = AppTheme.colors.getOnPrimaryColor(),
-                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -82,11 +82,9 @@ fun ProfileLogin(
                 modifier = Modifier.padding(top = 2.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.profile_user_info_points) + ":" + StringUtils.formatNumber(
-                        loginState.points
-                    ),
-                    color = AppTheme.colors.getOnPrimaryColor().copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.labelSmall,
+                    text = "${stringResource(R.string.profile_user_info_points)}: ${StringUtils.formatNumber(loginState.points)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }

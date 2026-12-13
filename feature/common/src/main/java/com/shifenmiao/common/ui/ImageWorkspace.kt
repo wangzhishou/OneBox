@@ -348,7 +348,7 @@ fun ImageWorkspace(
     picker: Picker = Picker.Multiple,
     topBarColors: TopAppBarColors = topAppBarColors().copy(
         containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),

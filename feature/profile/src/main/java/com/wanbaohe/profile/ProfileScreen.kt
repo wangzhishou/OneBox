@@ -233,8 +233,7 @@ fun ProfileContent(
                     Text(
                         text = stringResource(groupTitleRes)
                             .uppercase(java.util.Locale.getDefault()),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelMediumEmphasized.copy(
                             letterSpacing = 1.sp
                         ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -341,9 +340,7 @@ private fun ProfileUserSection(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = BaseUtils.getDisplayName(loginState.nickname, loginState.username),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             if (loginState.isLogin && loginState.vipLevel > 0) {
@@ -426,7 +423,7 @@ private fun MessageCenterAction(compact: Boolean = false) {
             bellWithBadge()
             Text(
                 text = stringResource(R.string.notification_center),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
         }
@@ -543,7 +540,7 @@ private fun ProfileStatSummary(
         Spacer(Modifier.height(8.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Row(

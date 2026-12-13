@@ -264,10 +264,11 @@ object TonalCardPaletteDefaults {
                 actionContainerColor = actionContainerColor,
                 actionContentColor = contentColor,
                 tagBackgroundColor = containerColor,
-                tagTextColor = contentColor,
+                // 卡内文字/元信息严格分三阶：标题 100%、简介 72%、底部标签与辅文图标 68%，避免抢标题焦点
+                tagTextColor = contentColor.copy(alpha = 0.68f),
                 titleColor = contentColor,
-                descriptionColor = contentColor,
-                supportingContentColor = contentColor,
+                descriptionColor = contentColor.copy(alpha = 0.72f),
+                supportingContentColor = contentColor.copy(alpha = 0.68f),
                 accentColor = contentColor,
             )
         }

@@ -76,7 +76,11 @@ internal fun DailyTypeFilterBar(
                 label = {
                     Text(
                         text = stringResource(chip.labelRes),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = if (selected) {
+                            MaterialTheme.typography.labelMediumEmphasized
+                        } else {
+                            MaterialTheme.typography.bodySmall
+                        },
                         maxLines = 1,
                     )
                 },

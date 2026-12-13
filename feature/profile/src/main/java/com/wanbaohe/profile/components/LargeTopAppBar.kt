@@ -95,7 +95,7 @@ fun InvitationCodeAction(
             )
             Text(
                 text = stringResource(R.string.profile_user_info_invitation_code),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
         }

@@ -209,7 +209,7 @@ fun ThemePresetSelector(
                 Text(
                     text = stringResource(R.string.theme_preset_section),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             if (onNavigateToThemeSettings != null) {
@@ -325,7 +325,7 @@ fun ThemePresetCard(
     onCopy: (() -> Unit)? = null,
 ) {
     val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-    else MaterialTheme.colorScheme.surfaceContainerLow
+    else MaterialTheme.colorScheme.surfaceContainer
 
     val label = preset.displayName()
     val cardWidth = rememberCardWidth(label)
@@ -339,11 +339,12 @@ fun ThemePresetCard(
         modifier = modifier
             .width(cardWidth)
             .height(cardHeight)
-            .glassSelectionBackground(
-                selected = isSelected,
-                style = GlassStyle.Regular,
+            .clip(shape)
+            .glassBackground(
+                style = if (isSelected) GlassStyle.Thick else GlassStyle.Regular,
                 color = containerColor,
                 shape = shape,
+                borderWidth = 0.dp,
             )
             .clickable { onClick() }
             .padding(vertical = 8.dp, horizontal = CARD_HORIZONTAL_PADDING_DP.dp)
@@ -658,11 +659,12 @@ fun CreateThemeCard(onClick: () -> Unit) {
         modifier = Modifier
             .width(cardWidth)
             .height(cardHeight)
-            .glassSelectionBackground(
-                selected = false,
+            .clip(shape)
+            .glassBackground(
                 style = GlassStyle.Regular,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = shape,
+                borderWidth = 0.dp,
             )
             .clickable { onClick() }
             .padding(vertical = 8.dp, horizontal = CARD_HORIZONTAL_PADDING_DP.dp)
@@ -672,15 +674,17 @@ fun CreateThemeCard(onClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(PREVIEW_HEIGHT)
                 .glassBackground(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    style = GlassStyle.Thin,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(8.dp),
+                    borderWidth = 0.dp,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -688,7 +692,7 @@ fun CreateThemeCard(onClick: () -> Unit) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
