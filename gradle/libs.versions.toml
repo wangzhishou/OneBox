@@ -37,15 +37,15 @@ materialIconsExtended = "1.7.8"
 shadowGadgets = "2.5.1"
 fadingEdges = "1.0.4"
 firebaseCrashlyticsKtx = "19.4.4"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 konfettiCompose = "2.2.0"
 reimagined = "1.5.0"
 shadowsPlus = "1.0.4"
 exifinterface = "1.4.2"
 # 与 detektCompose 0.6.10 依赖的 Detekt API 版本对齐（compose-rules 0.6.10 → detekt 2.0.0-alpha.7）。
 detekt = "2.0.0-alpha.7"
-detektCompose = "0.6.10"
-decompose = "3.6.2"
+detektCompose = "0.7.0"
+decompose = "3.7.0"
 essenty = "2.7.1"
 
 kotlin = "2.5.0"
@@ -53,7 +53,7 @@ agp = "9.5.2"
 hilt = "2.61"
 
 ktor = "3.6.2"
-coil = "3.6.3"
+coil = "3.7.0"
 appCompat = "1.8.0"
 androidxCore = "1.19.1"
 camerax = "1.7.0"
@@ -85,7 +85,7 @@ mlkitDocumentScanner = "16.0.0"
 groMoreMediationSdk = "7.8.1.4"
 playReview = "2.0.2"
 places = "6.1.0"
-squircle-shape = "5.4.0"
+squircle-shape = "5.5.0"
 #人肉添加开始
 coroutines = "1.11.0"
 retrofit = "3.0.0"
@@ -123,7 +123,7 @@ flinger = "2.1.1"
 opencv = "5.1.0"
 coilResvg = "1.2.0"
 litertlm = "0.20.1"
-litertlmFoss = "0.19.1"
+litertlmFoss = "0.20.1"
 litert = "2.4.1"
 litertClassic = "1.4.2"
 hrmDiagram = "1.1.0"
@@ -163,7 +163,7 @@ nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanohttpd" }
 nanohttpd-websocket = { module = "org.nanohttpd:nanohttpd-websocket", version.ref = "nanohttpd" }
 
 alipaysdk-android = { module = "com.alipay.sdk:alipaysdk-android", version.ref = "alipaysdkAndroid" }
-com-android-billingclient-billing-ktx = "com.android.billingclient:billing-ktx:9.1.0"
+com-android-billingclient-billing-ktx = "com.android.billingclient:billing-ktx:9.2.1"
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 androidliquidglass = { module = "io.github.kyant0:backdrop-android", version.ref = "androidliquidglass" }
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
