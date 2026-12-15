@@ -161,7 +161,7 @@ fun TodoDetailScreen(
         title = {
             Text(
                 text = uiState.categoryTitle.ifEmpty { stringResource(R.string.marktodo) },
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },
         actions = {

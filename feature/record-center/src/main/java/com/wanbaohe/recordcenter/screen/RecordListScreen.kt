@@ -129,7 +129,7 @@ fun RecordListScreen(component: RecordListComponent) {
             Text(
                 text = definition?.let { stringResource(it.titleRes) }
                     ?: stringResource(R.string.record_center_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },
         onGoBack = component.onGoBack,

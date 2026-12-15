@@ -70,8 +70,8 @@ fun TextLogo(
         ) {
             Text(
                 text = stringResource(R.string.app_name),
-                // 页标题是顶栏最高一级（24sp Emphasized），压过 20sp 的分组标题
-                style = MaterialTheme.typography.headlineSmallEmphasized,
+                // 页标题统一走 M3 Expressive 顶栏基线 titleLargeEmphasized（中文 20sp）
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

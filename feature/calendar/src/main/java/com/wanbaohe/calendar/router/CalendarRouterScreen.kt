@@ -75,7 +75,7 @@ fun CalendarRouterScreen(component: CalendarRouterComponent) {
         title = {
             Text(
                 text = titleText,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLargeEmphasized
             )
         },
         onGoBack = component.onGoBack,

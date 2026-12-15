@@ -207,7 +207,7 @@ fun FileTransferScreen(
         title = {
             Text(
                 text = stringResource(R.string.file_transfer_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },
         onGoBack = appComponent.onGoBack

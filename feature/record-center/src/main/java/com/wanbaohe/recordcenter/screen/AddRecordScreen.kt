@@ -104,7 +104,7 @@ fun AddRecordScreen(component: RecordEditorComponent) {
                     if (component.isEditing) R.string.record_center_edit_record
                     else R.string.record_center_add_record
                 ) + definition?.let { " · ${stringResource(it.titleRes)}" }.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },
         onGoBack = component.onGoBack,
