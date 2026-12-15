@@ -111,6 +111,7 @@ import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.text.HtmlText
 import com.wanbaohe.app.component.ActivityLogComponent
 import com.wanbaohe.app.component.FavoriteComponent
@@ -493,29 +494,14 @@ private fun SectionHeader(
     subtitle: String? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    Row(
+    OneBoxSectionHeader(
+        title = title,
+        supporting = subtitle,
+        trailing = trailing,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (!subtitle.isNullOrEmpty()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        trailing?.invoke()
-    }
+    )
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -778,9 +764,9 @@ private fun ActivityLogTimelineItem(
         if (showDateHeader) {
             Text(
                 text = recordDayHeaderText(entry.createdAt),
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
             )
         }
         TimelineRowLayout(

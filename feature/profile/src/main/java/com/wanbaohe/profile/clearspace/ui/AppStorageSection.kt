@@ -342,7 +342,7 @@ private fun StorageTierHeader(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmallEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = humanFileSize(totalBytes),

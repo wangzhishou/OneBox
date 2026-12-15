@@ -84,6 +84,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.unitconverter.R
 import com.wanbaohe.unitconverter.component.CalculatorHistoryItem
 import com.wanbaohe.unitconverter.component.CalculatorUiState
@@ -1289,18 +1290,10 @@ private fun SectionTitle(
     title: String,
     subtitle: String,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    OneBoxSectionHeader(
+        title = title,
+        supporting = subtitle,
+    )
 }
 
 /**

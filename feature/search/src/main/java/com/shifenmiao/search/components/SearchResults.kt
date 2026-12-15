@@ -66,6 +66,7 @@ import com.shifenmiao.search.logic.SearchComponent
 import com.shifenmiao.storage.SearchHistoryStore
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 
@@ -93,13 +94,11 @@ fun SearchResults(
         val onNavigate = LocalOnNavigate.current
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        Text(
-            text = stringResource(R.string.search_result),
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
+        OneBoxSectionHeader(
+            title = stringResource(R.string.search_result),
             modifier = Modifier.padding(
                 horizontal = AppTheme.dimens.pageHorizontal
-            )
+            ),
         )
         LazyVerticalStaggeredGrid(
             state = lazyStaggeredGridState,

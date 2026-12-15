@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -55,6 +54,7 @@ import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
 import com.wanbaohe.profile.components.ProfileLogin
 import com.wanbaohe.setting.display.screen.DebugEnvironmentSettingItem
@@ -138,11 +138,9 @@ fun DrawerMenu(
             }
         }
         item(key = "header_settings", contentType = "header") {
-            Text(
-                text = stringResource(id = R.string.settings).uppercase(java.util.Locale.getDefault()),
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
+            OneBoxSectionHeader(
+                title = stringResource(id = R.string.settings),
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         item(key = "theme_preset", contentType = "theme_preset") {
@@ -178,11 +176,9 @@ fun DrawerMenu(
             FontSizeQuickSettingItem()
         }
         item(key = "header_database", contentType = "header") {
-            Text(
-                text = stringResource(id = R.string.data_database).uppercase(java.util.Locale.getDefault()),
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
+            OneBoxSectionHeader(
+                title = stringResource(id = R.string.data_database),
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         item(key = "backup_restore", contentType = "backup") {

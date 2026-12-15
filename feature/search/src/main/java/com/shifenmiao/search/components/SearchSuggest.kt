@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -37,8 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
 import com.wanbaohe.base.ui.CancelableChip
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.shifenmiao.core.R
 import com.shifenmiao.model.search.SuggestionModel
 import com.shifenmiao.storage.SearchHistoryStore
@@ -55,12 +54,9 @@ fun SearchSuggest(
     val searchHistoryData = remember { mutableStateOf(SearchHistoryStore.getHistoryList().reversed()) }
     if (searchHistoryData.value.isNotEmpty()) {
         val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        Text(
-            text = stringResource(R.string.search_history),
-            style = MaterialTheme.typography.labelMediumEmphasized.copy(
-                letterSpacing = 1.sp
-            ),
-            color = textColor,
+        OneBoxSectionHeader(
+            title = stringResource(R.string.search_history),
+            titleColor = textColor,
         )
         Column(
             modifier = modifier

@@ -137,27 +137,68 @@ object OneBoxDesignSystem {
     val rowGlassStyle: GlassStyle = GlassStyle.Thin
 }
 
+/**
+ * 全应用统一分组（Section）标题：遵循 Material 3 1.5 / Expressive 分组列表基线，
+ * 统一采用 `titleSmallEmphasized`（14sp SemiBold）+ `onSurfaceVariant` 与自然大小写（Sentence case），
+ * 视觉退后一步把重心留给卡片与列表内容。
+ */
 @Composable
 fun OneBoxSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     supporting: String? = null,
+    titleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        if (!supporting.isNullOrBlank()) {
+    if (trailing == null) {
+        if (supporting.isNullOrBlank()) {
             Text(
-                text = supporting,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = titleColor,
+                modifier = modifier,
             )
+        } else {
+            Column(
+                modifier = modifier,
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = titleColor,
+                )
+                Text(
+                    text = supporting,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = titleColor,
+                )
+                if (!supporting.isNullOrBlank()) {
+                    Text(
+                        text = supporting,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            trailing()
         }
     }
 }

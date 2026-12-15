@@ -1242,14 +1242,14 @@ private fun DailySectionHeader(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(18.dp),
                 tint = iconTint,
             )
             Text(
                 text = title,
-                // 分组标题使用 M3 titleLargeEmphasized（中文光学 20sp），与 16sp 卡片主标题拉开 1.25× 清晰阶梯
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
+                // 全应用统一分组标题基线：titleSmallEmphasized（14sp SemiBold）+ onSurfaceVariant
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1272,13 +1272,12 @@ private fun DailyCardAddButton(
 ) {
     GlassIconButton(
         onClick = onClick,
-        style = GlassStyle.Thin,
-        glassBorderWidth = 0.dp,
+        showBackground = false,
     ) {
         Icon(
             imageVector = Icons.Outlined.Add,
             contentDescription = stringResource(CoreR.string.nav_add),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
 }

@@ -74,6 +74,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 private enum class GlassShowcaseMode(
@@ -618,18 +619,10 @@ private fun ShowcaseSectionHeader(
     title: String,
     description: String,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    OneBoxSectionHeader(
+        title = title,
+        supporting = description,
+    )
 }
 
 @Composable

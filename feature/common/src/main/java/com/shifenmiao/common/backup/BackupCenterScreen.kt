@@ -78,6 +78,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
@@ -161,10 +162,8 @@ fun BackupCenterScreen(component: BackupCenterComponent) {
             }
 
             item {
-                Text(
-                    text = stringResource(R.string.backup_center_history),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                OneBoxSectionHeader(
+                    title = stringResource(R.string.backup_center_history),
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp),
                 )
             }

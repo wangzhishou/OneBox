@@ -54,6 +54,7 @@ import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.bookkeeping.R
 import com.wanbaohe.bookkeeping.model.CategoriesGrouped
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 /**
@@ -197,11 +198,8 @@ internal fun CategoryPickerSheet(
  */
 @Composable
 private fun CategorySectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.SemiBold,
+    OneBoxSectionHeader(
+        title = title,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 12.dp),

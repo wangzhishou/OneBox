@@ -64,6 +64,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsM
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.card.TonalCardPalette
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.rememberRipple
 import com.wanbaohe.core.ui.widget.glass.GlassCard
@@ -275,11 +276,9 @@ private fun SectionTitle(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = text,
+    OneBoxSectionHeader(
+        title = text,
         modifier = modifier,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
     )
 }
 

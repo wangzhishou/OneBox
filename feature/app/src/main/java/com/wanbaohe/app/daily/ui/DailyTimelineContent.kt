@@ -80,6 +80,7 @@ import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.timeline.TimelineRail
 import com.wanbaohe.core.ui.widget.timeline.TimelineRowLayout
 import com.wanbaohe.habittracker.model.HabitIcons
@@ -279,11 +280,9 @@ private fun DailyTimelineItemRow(
             .padding(horizontal = AppTheme.dimens.pageHorizontal),
     ) {
         if (showDateHeader) {
-            Text(
-                text = formatDayGroupHeader(LocalDate.ofEpochDay(entry.epochDay), today),
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+            OneBoxSectionHeader(
+                title = formatDayGroupHeader(LocalDate.ofEpochDay(entry.epochDay), today),
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
             )
         }
 

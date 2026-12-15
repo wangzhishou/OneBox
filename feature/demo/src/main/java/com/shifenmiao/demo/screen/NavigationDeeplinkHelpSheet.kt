@@ -43,6 +43,7 @@ import com.shifenmiao.model.HomeTabKey
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 
 private data class DeeplinkExample(
     val label: String,
@@ -244,11 +245,9 @@ fun NavigationDeeplinkHelpSheet(
 
 @Composable
 private fun DeeplinkSectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(horizontal = 16.dp)
+    OneBoxSectionHeader(
+        title = title,
+        modifier = Modifier.padding(horizontal = 16.dp),
     )
 }
 

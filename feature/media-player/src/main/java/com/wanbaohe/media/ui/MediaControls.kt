@@ -194,8 +194,8 @@ fun MediaSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (trailing != null) {
             Spacer(modifier = Modifier.width(8.dp))

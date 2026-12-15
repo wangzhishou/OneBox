@@ -46,8 +46,8 @@ fun PropertySectionTitle(
         Spacer(Modifier.width(8.dp))
         Text(
             text = text,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

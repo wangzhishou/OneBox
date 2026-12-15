@@ -96,6 +96,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.notification.di.NotificationEntryPoint
@@ -248,13 +249,8 @@ fun ProfileContent(
                 // Section header
                 val groupTitleRes = group.groupTitle
                 if (groupTitleRes != R.string.empty_string) {
-                    Text(
-                        text = stringResource(groupTitleRes)
-                            .uppercase(java.util.Locale.getDefault()),
-                        style = MaterialTheme.typography.labelMediumEmphasized.copy(
-                            letterSpacing = 1.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    OneBoxSectionHeader(
+                        title = stringResource(groupTitleRes),
                         modifier = Modifier.padding(
                             start = OneBoxDesignSystem.microSpacing,
                             bottom = OneBoxDesignSystem.compactSpacing

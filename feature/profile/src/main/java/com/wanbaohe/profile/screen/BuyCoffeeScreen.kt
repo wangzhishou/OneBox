@@ -703,8 +703,8 @@ private fun PointsSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         GlassBadge(
             containerColor = badgeContainerColor,

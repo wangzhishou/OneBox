@@ -54,6 +54,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import androidx.compose.ui.res.stringResource
@@ -390,11 +391,9 @@ fun BrowserSettingsPage(component: BrowserComponent) {
 
 @Composable
 private fun SettingsSectionTitle(text: String) {
-    Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.outline,
-        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+    OneBoxSectionHeader(
+        title = text,
+        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
     )
 }
 

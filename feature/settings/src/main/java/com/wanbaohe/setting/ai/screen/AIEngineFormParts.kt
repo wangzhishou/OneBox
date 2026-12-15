@@ -120,7 +120,7 @@ internal fun SettingCard(content: @Composable () -> Unit) {
     }
 }
 
-// 可折叠分组头: 中号加粗标题 + 行尾旋转箭头, 整行可点; summary 用于收起时展示当前取值
+// 可折叠分组头: 统一方案 A 分组标题 + 行尾旋转箭头, 整行可点; summary 用于收起时展示当前取值
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CollapsibleSectionHeader(
@@ -144,8 +144,8 @@ internal fun CollapsibleSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!summary.isNullOrBlank()) {
             Text(

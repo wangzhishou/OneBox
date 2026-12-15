@@ -31,9 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,7 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.shifenmiao.common.components.ClickInfoType
 import com.shifenmiao.common.components.FeaturedCardLayout
 import com.shifenmiao.common.components.FeaturedGrid
@@ -135,7 +132,6 @@ fun SearchScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FeaturedSection(
     searchComponent: SearchComponent,
@@ -148,12 +144,8 @@ private fun FeaturedSection(
 
     if (recommended.isNotEmpty()) {
         Column(modifier = Modifier.padding(vertical = AppTheme.dimens.spaceNormal)) {
-            Text(
-                text = stringResource(R.string.favorite_featured_title),
-                style = MaterialTheme.typography.labelMediumEmphasized.copy(
-                    letterSpacing = 1.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            OneBoxSectionHeader(
+                title = stringResource(R.string.favorite_featured_title),
             )
             Spacer(modifier = Modifier.height(AppTheme.dimens.spaceNormal))
             FeaturedGrid(
@@ -181,7 +173,6 @@ private fun FeaturedSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecentVisitsSection(
     searchComponent: SearchComponent,
@@ -193,12 +184,8 @@ private fun RecentVisitsSection(
     val scope = rememberCoroutineScope()
     if (recentItems.isNotEmpty()) {
         Column(modifier = Modifier.padding(vertical = AppTheme.dimens.spaceNormal)) {
-            Text(
-                text = stringResource(R.string.recent_visits),
-                style = MaterialTheme.typography.labelMediumEmphasized.copy(
-                    letterSpacing = 1.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            OneBoxSectionHeader(
+                title = stringResource(R.string.recent_visits),
             )
             Spacer(modifier = Modifier.height(AppTheme.dimens.spaceNormal))
             FeaturedGrid(

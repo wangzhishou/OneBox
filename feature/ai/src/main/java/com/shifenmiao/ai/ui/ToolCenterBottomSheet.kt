@@ -434,7 +434,7 @@ private fun SectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             GlassTextButton(

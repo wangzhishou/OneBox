@@ -412,7 +412,7 @@ private fun ProtectedItemsSection(
                 Text(
                     text = stringResource(SettingsR.string.auth_code_settings_section_protected),
                     style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
