@@ -20,6 +20,7 @@
 package com.wanbaohe.setting.ai.screen
 
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
@@ -32,11 +33,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,14 +51,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.audio.NetworkAudioPlayer
@@ -64,11 +63,13 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.model.tts.TTSProviderDescriptor
 import com.shifenmiao.model.tts.TTSProviderType
+import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.tts.service.TTSService
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -108,6 +109,7 @@ fun TTSSettingsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun TTSSettingsContent(
     config: TTSConfig,
@@ -123,11 +125,11 @@ internal fun TTSSettingsContent(
     var providerType by remember(config.providerType) {
         mutableStateOf(config.providerType)
     }
-    var baseUrl by remember(config.baseUrl) { mutableStateOf(config.baseUrl) }
-    var apiToken by remember(config.apiToken) { mutableStateOf(config.apiToken) }
-    var model by remember(config.model) { mutableStateOf(config.model) }
-    var voice by remember(config.defaultVoice) { mutableStateOf(config.defaultVoice) }
-    var speed by remember(config.defaultSpeed) { mutableStateOf(config.defaultSpeed.toString()) }
+    val baseUrlState = remember(config.baseUrl) { TextFieldState(config.baseUrl) }
+    val apiTokenState = remember(config.apiToken) { TextFieldState(config.apiToken) }
+    val modelState = remember(config.model) { TextFieldState(config.model) }
+    val voiceState = remember(config.defaultVoice) { TextFieldState(config.defaultVoice) }
+    val speedState = remember(config.defaultSpeed) { TextFieldState(config.defaultSpeed.toString()) }
     var isApiTokenVisible by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var isResetting by remember { mutableStateOf(false) }
@@ -139,11 +141,11 @@ internal fun TTSSettingsContent(
     val isActionRunning = isSaving || isResetting || isPreviewing || isClearingCache
     val draftConfig = config.copy(
         providerType = providerType,
-        baseUrl = baseUrl.trim(),
-        apiToken = apiToken.trim(),
-        model = model.trim(),
-        defaultVoice = voice.trim(),
-        defaultSpeed = speed.toDoubleOrNull() ?: 1.0,
+        baseUrl = baseUrlState.text.toString().trim(),
+        apiToken = apiTokenState.text.toString().trim(),
+        model = modelState.text.toString().trim(),
+        defaultVoice = voiceState.text.toString().trim(),
+        defaultSpeed = speedState.text.toString().toDoubleOrNull() ?: 1.0,
     )
     val providerDescriptor = providerDescriptors.firstOrNull { it.type == providerType }
 
@@ -206,7 +208,7 @@ internal fun TTSSettingsContent(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(16.dp),
+            .padding(AppTheme.dimens.pageHorizontal),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         SettingsSection(title = stringResource(R.string.tts_settings_engine_section)) {
@@ -216,16 +218,15 @@ internal fun TTSSettingsContent(
                 onSelect = { selectedType ->
                     providerType = selectedType
                     val defaults = ttsService.createDefaultConfig(selectedType)
-                    model = defaults.model
-                    voice = defaults.defaultVoice
+                    modelState.setTextAndPlaceCursorAtEnd(defaults.model)
+                    voiceState.setTextAndPlaceCursorAtEnd(defaults.defaultVoice)
                 },
             )
         }
 
         SettingsSection(title = stringResource(R.string.tts_settings_connection_section)) {
             GlassOutlinedTextField(
-                value = baseUrl,
-                onValueChange = { baseUrl = it },
+                state = baseUrlState,
                 label = { Text(stringResource(R.string.tts_settings_api_url_label)) },
                 placeholder = {
                     Text(
@@ -238,15 +239,17 @@ internal fun TTSSettingsContent(
                     Text(stringResource(R.string.tts_settings_api_url_hint))
                 },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
             GlassOutlinedTextField(
-                value = apiToken,
-                onValueChange = { apiToken = it },
+                state = apiTokenState,
                 label = { Text(stringResource(R.string.tts_settings_api_token_label)) },
                 placeholder = { Text(stringResource(R.string.tts_settings_api_token_placeholder)) },
                 trailingIcon = {
-                    IconButton(onClick = { isApiTokenVisible = !isApiTokenVisible }) {
+                    GlassIconButton(
+                        onClick = { isApiTokenVisible = !isApiTokenVisible },
+                        showBackground = false,
+                    ) {
                         Icon(
                             imageVector = if (isApiTokenVisible) {
                                 com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
@@ -263,13 +266,16 @@ internal fun TTSSettingsContent(
                         )
                     }
                 },
-                visualTransformation = if (isApiTokenVisible) {
-                    VisualTransformation.None
+                outputTransformation = if (isApiTokenVisible) {
+                    null
                 } else {
-                    PasswordVisualTransformation()
+                    OutputTransformation {
+                        val len = length
+                        if (len > 0) replace(0, len, "\u2022".repeat(len))
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
             if (ttsService.isProxyRoute(draftConfig)) {
                 Text(
@@ -282,8 +288,7 @@ internal fun TTSSettingsContent(
 
         SettingsSection(title = stringResource(R.string.tts_settings_model_section)) {
             GlassOutlinedTextField(
-                value = model,
-                onValueChange = { model = it },
+                state = modelState,
                 label = { Text(stringResource(R.string.tts_settings_model_label)) },
                 placeholder = {
                     Text(
@@ -293,11 +298,10 @@ internal fun TTSSettingsContent(
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
             GlassOutlinedTextField(
-                value = voice,
-                onValueChange = { voice = it },
+                state = voiceState,
                 label = { Text(stringResource(R.string.tts_settings_voice_label)) },
                 placeholder = {
                     Text(
@@ -307,14 +311,14 @@ internal fun TTSSettingsContent(
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
             val supportedVoices = providerDescriptor?.supportedVoices.orEmpty()
             if (supportedVoices.isNotEmpty()) {
                 VoicePresetPicker(
                     voices = supportedVoices,
-                    selectedVoice = voice,
-                    onSelect = { voice = it },
+                    selectedVoice = voiceState.text.toString(),
+                    onSelect = { voiceState.setTextAndPlaceCursorAtEnd(it) },
                     action = {
                         PreviewActionButton(
                             onClick = ::previewCurrentVoice,
@@ -336,12 +340,11 @@ internal fun TTSSettingsContent(
                 }
             }
             GlassOutlinedTextField(
-                value = speed,
-                onValueChange = { speed = it },
+                state = speedState,
                 label = { Text(stringResource(R.string.tts_settings_speed_label)) },
                 placeholder = { Text("1.0") },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
         }
 
@@ -409,8 +412,8 @@ internal fun TTSSettingsContent(
                                 Formatter.formatFileSize(context, it),
                             )
                         } ?: stringResource(R.string.tts_settings_cache_size_loading),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -442,6 +445,7 @@ internal fun TTSSettingsContent(
                     enabled = !isActionRunning,
                 ) {
                     Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         stringResource(
                             if (isClearingCache) R.string.tts_settings_clear_cache_loading
@@ -553,6 +557,7 @@ private fun voicePresetLabel(id: String): String {
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VoicePresetPicker(
     voices: List<String>,
@@ -560,7 +565,7 @@ private fun VoicePresetPicker(
     onSelect: (String) -> Unit,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -588,8 +593,11 @@ private fun VoicePresetPicker(
                     label = {
                         Text(
                             text = voicePresetLabel(id),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            style = if (isSelected) {
+                                MaterialTheme.typography.labelMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.labelMedium
+                            },
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
@@ -618,6 +626,7 @@ private fun ProviderSelector(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsSection(
     title: String,
@@ -633,7 +642,8 @@ private fun SettingsSection(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             content()
         }

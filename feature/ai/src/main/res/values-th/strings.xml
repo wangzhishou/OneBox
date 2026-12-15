@@ -875,14 +875,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">งานหยุดลงหลังจาก %1$d ขั้นตอน (ถึงขีดจำกัดแล้ว) การดำเนินการล่าสุด: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">ไม่มี Activity ที่ใช้งานได้ในขณะนี้ โปรดตรวจสอบให้แน่ใจว่าเปิดแชทจากหน้าปกติ</string>
     <string name="agent_tool_font_scale_setting_title">ขนาดตัวอักษร</string>
-    <string name="agent_tool_font_scale_setting_summary">อ่านหรือแก้ไขอัตราการขยายตัวอักษรของแอป (0.45–1.5 หรือตามขนาดตัวอักษรของระบบ)</string>
+    <string name="agent_tool_font_scale_setting_summary">อ่านหรือแก้ไขอัตราการขยายตัวอักษรของแอป (0.85–2.0 หรือตามขนาดตัวอักษรของระบบ)</string>
     <string name="agent_tool_font_scale_setting_param_action">ประเภทการดำเนินการ get=อ่านอัตราการขยายตัวอักษรปัจจุบัน; set=แก้ไข **ต้องระบุเฉพาะ action**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">อัตราการขยายตัวอักษร สตริงตัวเลข 0.45 ~ 1.5 (1.0 คือค่าเริ่มต้น) หรือ \"system\" / \"default\" เพื่อตามระบบ ใช้เฉพาะ set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">อัตราการขยายตัวอักษร สตริงตัวเลข 0.85 ~ 2.0 (1.0 คือค่าเริ่มต้น) หรือ \"system\" / \"default\" เพื่อตามระบบ ใช้เฉพาะ set</string>
     <string name="agent_tool_font_scale_setting_failed">ตั้งค่าขนาดตัวอักษรล้มเหลว: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">การดำเนินการที่ไม่รู้จัก: %1$s ต้องเป็น get / set อย่างใดอย่างหนึ่ง</string>
     <string name="agent_tool_font_scale_setting_missing_action">ขาดพารามิเตอร์ action</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">การดำเนินการ set ต้องมีพารามิเตอร์ scale (0.45 ~ 1.5 หรือ \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">อัตราการขยายที่ไม่ถูกต้อง: %1$s ต้องเป็นตัวเลข 0.45 ~ 1.5 หรือ \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">การดำเนินการ set ต้องมีพารามิเตอร์ scale (0.85 ~ 2.0 หรือ \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">อัตราการขยายที่ไม่ถูกต้อง: %1$s ต้องเป็นตัวเลข 0.85 ~ 2.0 หรือ \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">อ่านอัตราการขยายตัวอักษรปัจจุบันแล้ว</string>
     <string name="agent_tool_font_scale_setting_set_message">ตั้งค่าอัตราการขยายตัวอักษรเป็น %1$s แล้ว</string>
     <string name="agent_tool_font_scale_setting_set_system_message">ตั้งค่าขนาดตัวอักษรเป็นตามระบบแล้ว</string>

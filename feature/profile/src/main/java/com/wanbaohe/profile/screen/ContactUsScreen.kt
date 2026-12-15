@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +48,7 @@ import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.model.wechat.Wechat
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -103,10 +101,13 @@ fun ContactUsScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(
+                horizontal = AppTheme.dimens.pageHorizontal,
+                vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
+            item(key = "support_header", contentType = "header") {
                 AboutSectionTitle(
                     text = stringResource(R.string.profile_group_support),
                     modifier = Modifier
@@ -114,7 +115,7 @@ fun ContactUsScreen(
                         .padding(start = 4.dp),
                 )
             }
-            item {
+            item(key = "support_card", contentType = "card") {
                 AboutGlassCard {
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.profile_item_official_website),
@@ -175,7 +176,7 @@ fun ContactUsScreen(
             }
 
             if (enableWechat) {
-                item {
+                item(key = "wechat_service", contentType = "card") {
                     AboutGlassCard {
                         AboutGlassListItem(
                             headlineText = stringResource(R.string.profile_item_wechat_service),
@@ -189,7 +190,7 @@ fun ContactUsScreen(
                 }
             }
 
-            item {
+            item(key = "copyright", contentType = "footer") {
                 Text(
                     modifier = Modifier
                         .padding(top = 8.dp)
@@ -197,10 +198,10 @@ fun ContactUsScreen(
                     text = stringResource(R.string.app_copyright),
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            item {
+            item(key = "bottom_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }

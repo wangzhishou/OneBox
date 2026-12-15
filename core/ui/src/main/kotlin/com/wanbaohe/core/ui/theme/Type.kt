@@ -68,27 +68,28 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
         labelLarge = labelLarge.withDenseScriptLineHeight(),
         labelMedium = labelMedium.withDenseScriptLineHeight(),
         labelSmall = labelSmall.withDenseScriptLineHeight(),
-        displayLargeEmphasized = displayLargeEmphasized.withDenseScriptLineHeight(),
-        displayMediumEmphasized = displayMediumEmphasized.withDenseScriptLineHeight(),
-        displaySmallEmphasized = displaySmallEmphasized.withDenseScriptLineHeight(),
-        headlineLargeEmphasized = headlineLargeEmphasized.withDenseScriptLineHeight(),
-        headlineMediumEmphasized = headlineMediumEmphasized.withDenseScriptLineHeight(),
-        headlineSmallEmphasized = headlineSmallEmphasized.withDenseScriptLineHeight(),
+        displayLargeEmphasized = displayLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        displayMediumEmphasized = displayMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        displaySmallEmphasized = displaySmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        headlineLargeEmphasized = headlineLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        headlineMediumEmphasized = headlineMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        headlineSmallEmphasized = headlineSmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         titleLargeEmphasized = titleLargeEmphasized.withDenseScriptTitleScale().withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         titleMediumEmphasized = titleMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
-        titleSmallEmphasized = titleSmallEmphasized.withDenseScriptLineHeight(),
-        bodyLargeEmphasized = bodyLargeEmphasized.withDenseScriptLineHeight(),
-        bodyMediumEmphasized = bodyMediumEmphasized.withDenseScriptLineHeight(),
-        bodySmallEmphasized = bodySmallEmphasized.withDenseScriptLineHeight(),
-        labelLargeEmphasized = labelLargeEmphasized.withDenseScriptLineHeight(),
-        labelMediumEmphasized = labelMediumEmphasized.withDenseScriptLineHeight(),
-        labelSmallEmphasized = labelSmallEmphasized.withDenseScriptLineHeight()
+        titleSmallEmphasized = titleSmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        bodyLargeEmphasized = bodyLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        bodyMediumEmphasized = bodyMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        bodySmallEmphasized = bodySmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        labelLargeEmphasized = labelLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        labelMediumEmphasized = labelMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        labelSmallEmphasized = labelSmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight()
     )
 }
 
 /**
  * M3 默认 titleLarge 为 22sp（面向拉丁字母 x-height）；中文等方块字满框率更高，
- * 校准至 20sp/26sp 行高后既能与 16sp 正文拉开 1.25× 清晰阶梯，又不会在分组标题或顶栏显得臃肿。
+ * 校准至 20sp/26sp 行高（叠加密集脚本行高后 20sp/28sp）既能与 16sp 正文拉开 1.25× 清晰阶梯，
+ * 又不会在分组标题或顶栏显得臃肿。
  */
 private fun TextStyle.withDenseScriptTitleScale(): TextStyle = copy(
     fontSize = DenseScriptTitleLargeSize,
@@ -96,8 +97,11 @@ private fun TextStyle.withDenseScriptTitleScale(): TextStyle = copy(
 )
 
 /**
- * Android 系统默认中文字体（Noto Sans CJK）下 Medium(500) 易回落成 Regular(400)；
- * 为强调档位标题显式锚定 SemiBold(600)，确保顶栏、弹窗与分组标题稳稳压住正文。
+ * M3 1.5 默认 display/headline/titleLarge/body 的 Emphasized 档位为 Medium(500)，
+ * 而 titleMedium/titleSmall/label 的 Emphasized 档位为 Bold(700)；
+ * 在 Android 默认中文字体（Noto Sans CJK）下 Medium(500) 易回落为 Regular(400)，
+ * 导致 24sp 页标题比 14sp 小标题更细。全量强调档位统一锚定 SemiBold(600)，
+ * 确保从 display 到 label 的字阶与字重严格单调递进。
  */
 private fun TextStyle.withDenseScriptEmphasizedWeight(): TextStyle = copy(
     fontWeight = FontWeight.SemiBold,

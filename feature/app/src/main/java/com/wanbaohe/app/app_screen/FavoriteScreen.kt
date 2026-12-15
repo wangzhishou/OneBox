@@ -35,12 +35,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -71,11 +73,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.base.manager.DeleteConfirmationManager
@@ -117,8 +117,7 @@ import com.wanbaohe.app.component.FavoriteComponent
 import com.wanbaohe.app.navigation.ActivityLogNavigator
 import com.wanbaohe.com.string.TimeFormatter
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Calendar
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
@@ -147,6 +146,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineXiangqi
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.TaijiBagua
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -255,14 +255,16 @@ private fun ContentListSection(
     val headFollow = remember(lazyListState) {
         DiscoverHeadFollowConnection(headPin) { lazyListState.isAtListHead() }
     }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     PinDiscoverListToHead(headPin, lazyListState, listStructure)
 
     LazyColumn(
         state = lazyListState,
+        cacheWindow = cacheWindow,
         modifier = modifier
             .nestedScroll(headFollow)
-            .padding(horizontal = AppTheme.dimens.pageHorizontal)
             .fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal),
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(timelineItemGap, Alignment.Top)
     ) {
@@ -501,17 +503,14 @@ private fun SectionHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (!subtitle.isNullOrEmpty()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -522,38 +521,6 @@ private fun SectionHeader(
 // ══════════════════════════════════════════════════════════════
 //  4. 收藏 — 紧凑双列卡片
 // ══════════════════════════════════════════════════════════════
-
-@Composable
-private fun CompactGrid(
-    items: List<ItemWithCategoriesAndStats>,
-    onItemClick: (ItemWithCategoriesAndStats) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        for (i in items.indices step 2) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                CompactGridItemCard(
-                    item = items[i],
-                    themeIndex = i,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onItemClick(items[i]) }
-                )
-                if (i + 1 < items.size) {
-                    CompactGridItemCard(
-                        item = items[i + 1],
-                        themeIndex = i + 1,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onItemClick(items[i + 1]) }
-                    )
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun CompactGridItemCard(
@@ -574,13 +541,13 @@ private fun CompactGridItemCard(
     GlassCard(
         modifier = modifier,
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = ThemeCorners(16.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(AppTheme.dimens.cardContentPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -617,7 +584,7 @@ private fun CompactGridItemCard(
                     Text(
                         text = pluralStringResource(R.plurals.favorite_usage_count, item.clickCount, item.clickCount),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                 } else if (item.item.updatedAt > 0L) {
@@ -625,7 +592,7 @@ private fun CompactGridItemCard(
                     Text(
                         text = TimeFormatter.formatRelativeTime(java.util.Date(item.item.updatedAt)),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1
                     )
                 }
@@ -752,7 +719,7 @@ private fun MineListItemCard(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
                         contentDescription = stringResource(R.string.card_more_actions),
                         modifier = Modifier.size(AppTheme.dimens.iconSmallSize),
-                        tint = MaterialTheme.colorScheme.outline
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 EnhancedDropdownMenu(
@@ -783,13 +750,13 @@ private fun MineListItemCard(
 //  5. 历史记录分区 — 时间线样式
 // ══════════════════════════════════════════════════════════════
 
-private val recordTimeFormat by lazy { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+private val recordTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
  * 时间线条目之间的间隔 —— 由上方 LazyColumn 的 Arrangement 统一留出。
  * 传给共享 [TimelineRail] 补齐同日连线空档。
  */
-private val timelineItemGap = 6.dp
+private val timelineItemGap = 8.dp
 
 @Composable
 private fun ActivityLogTimelineItem(
@@ -802,15 +769,18 @@ private fun ActivityLogTimelineItem(
 ) {
     // 与「精选」同一套轮换配色：每条记录一个色调, 只负责区分, 浓淡交给 GlassStyle 阶梯
     val theme = sectionThemeForIndex(themeIndex)
-    val timeText = remember(entry.createdAt) { recordTimeFormat.format(entry.createdAt) }
+    val timeText = remember(entry.createdAt) {
+        Instant.ofEpochMilli(entry.createdAt.time)
+            .atZone(ZoneId.systemDefault())
+            .format(recordTimeFormatter)
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         if (showDateHeader) {
             Text(
                 text = recordDayHeaderText(entry.createdAt),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
             )
         }
         TimelineRowLayout(
@@ -829,7 +799,7 @@ private fun ActivityLogTimelineItem(
                     onDeleteRequested = onDeleteRequested,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
+                        .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
                 )
             }
         )
@@ -837,7 +807,6 @@ private fun ActivityLogTimelineItem(
 }
 
 @Composable
-@Suppress("DEPRECATION")
 private fun ActivityLogCard(
     entry: ActivityLogEntry,
     theme: SectionTheme,
@@ -849,20 +818,50 @@ private fun ActivityLogCard(
     val logScope = rememberCoroutineScope()
     val shape = ThemeCorners(16.dp)
     val containerColor = sectionGradient(theme)
+    val dismissState = rememberSwipeToDismissBoxState()
 
     SwipeToDismissBox(
         modifier = modifier,
-        state = rememberSwipeToDismissBoxState(
-            confirmValueChange = { dismissValue ->
-                if (dismissValue == SwipeToDismissBoxValue.EndToStart
-                    || dismissValue == SwipeToDismissBoxValue.StartToEnd
-                ) {
-                    onDeleteRequested()
-                    false
-                } else false
+        state = dismissState,
+        onDismiss = { dismissValue ->
+            if (dismissValue == SwipeToDismissBoxValue.EndToStart ||
+                dismissValue == SwipeToDismissBoxValue.StartToEnd
+            ) {
+                onDeleteRequested()
+                logScope.launch { dismissState.reset() }
             }
-        ),
-        backgroundContent = {},
+        },
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            if (direction == SwipeToDismissBoxValue.EndToStart ||
+                direction == SwipeToDismissBoxValue.StartToEnd
+            ) {
+                val alignment = if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                    Alignment.CenterStart
+                } else {
+                    Alignment.CenterEnd
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .glassBackground(
+                            style = GlassStyle.Medium,
+                            shape = shape,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            borderWidth = 0.dp,
+                        )
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = alignment,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        },
         content = {
             GlassCard(
                 onClick = {
@@ -886,7 +885,7 @@ private fun ActivityLogCard(
                     theme = theme,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                        .padding(AppTheme.dimens.cardContentPadding)
                 )
             }
         }
@@ -914,11 +913,11 @@ private fun ActivityLogCardContent(
             Text(
                 text = topLabel,
                 style = MaterialTheme.typography.labelSmall,
-                color = contentColor.copy(alpha = 0.62f),
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -959,11 +958,11 @@ private fun ActivityLogCardContent(
                 if (entry.description.isNotBlank()) {
                     HtmlText(
                         html = entry.description,
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = MaterialTheme.typography.bodySmall.copy(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        hyperlinkStyle = MaterialTheme.typography.labelSmall.copy(
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        hyperlinkStyle = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.primary
                         ),
                         onHyperlinkClick = { localUrlNavigator.navigate(it) },
                         overflow = TextOverflow.Ellipsis,
@@ -975,8 +974,8 @@ private fun ActivityLogCardContent(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                 contentDescription = null,
-                modifier = Modifier.size(12.dp),
-                tint = contentColor.copy(alpha = 0.5f)
+                modifier = Modifier.size(16.dp),
+                tint = contentColor
             )
         }
     }
@@ -1052,7 +1051,7 @@ private fun recordDayHeaderText(date: Date): String {
                 if (sameYear) "MMMd" else "yMMMd",
             )
         }
-        val dateText = SimpleDateFormat(pattern, locale).format(date)
+        val dateText = targetDay.format(DateTimeFormatter.ofPattern(pattern, locale))
         listOfNotNull(dayLabel, dateText).joinToString(" · ")
     }
 }
@@ -1126,8 +1125,9 @@ private fun EmptyHistoryPlaceholder() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
-            .glassRegular(shape = ThemeCorners(16.dp)),
+            .heightIn(min = 180.dp)
+            .glassRegular(shape = ThemeCorners(16.dp))
+            .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -1138,13 +1138,13 @@ private fun EmptyHistoryPlaceholder() {
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(id = R.string.ai_history_empty),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

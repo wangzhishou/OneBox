@@ -52,13 +52,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -291,13 +291,16 @@ fun ThemeQuickSettingsButton(
 // ══════════════════════════════════════════════════════════════
 
 
-// ── 字体大小（保留原逻辑）──
+// ── 字体大小（对齐 M3 0.85..2.0 无障碍缩放区间）──
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThemeMenuFontSizeItem(settingsManager: SettingsManager) {
     val localSettingsState = LocalSettingsState.current
-    // 默认(null=跟随系统)时滑杆停在 1.0 的中间位置, 可大可小
+    // 默认(null=跟随系统)时滑杆停在 1.0 档位, 可大可小
     val derivedValue by remember(localSettingsState.fontScale) {
-        derivedStateOf { localSettingsState.fontScale ?: 1f }
+        derivedStateOf {
+            (localSettingsState.fontScale ?: 1f).let(SettingsState::coerceFontScale)
+        }
     }
     var sliderValue by remember(derivedValue) { mutableFloatStateOf(derivedValue) }
     val localActivity = LocalComponentActivity.current
@@ -306,30 +309,42 @@ private fun ThemeMenuFontSizeItem(settingsManager: SettingsManager) {
         // 回到 1.0 即恢复"默认(跟随系统)"
         scope.launch { settingsManager.setFontScale(if (it == 1f) 0f else it); localActivity.recreate() }
     }
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-            Text(stringResource(R.string.profile_item_font_size),
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFont,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.profile_item_font_size),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f))
-            AnimatedContent(sliderValue, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "") { value ->
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            AnimatedContent(
+                targetState = sliderValue,
+                transitionSpec = { fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec) },
+                label = "ThemeMenuFontScaleValue",
+            ) { value ->
                 Text(
                     // 1.0 即"默认(跟随系统)"
                     text = value.takeIf { it != 1f }?.toString()?.trimTrailingZero()
                         ?: stringResource(com.t8rin.imagetoolbox.core.resources.R.string.defaultt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         GlassCustomSlider(
             value = sliderValue,
             onValueChange = { sliderValue = it.roundToTwoDigits() },
-            valueRange = 0.45f..1.5f,
-            onValueChangeFinished = { onValueChange(sliderValue) }
+            valueRange = SettingsState.FONT_SCALE_RANGE,
+            steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
+            onValueChangeFinished = { onValueChange(sliderValue) },
         )
     }
 }

@@ -19,14 +19,16 @@
 
 package com.shifenmiao.login
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
@@ -48,8 +51,10 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.text.HtmlText
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BindPhoneSheet(
     loginComponent: LoginComponent,
@@ -67,27 +72,28 @@ fun BindPhoneSheet(
         ) {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                    .fillMaxSize()
-                    .padding(horizontal = AppTheme.dimens.paddingNormal)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp)
             ) {
-                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
                 Text(
                     text = stringResource(id = R.string.login_bind_phone),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMediumEmphasized
                 )
-                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingExtraSmall))
+                Spacer(modifier = Modifier.height(4.dp))
                 val context = LocalComponentActivity.current
                 HtmlText(
                     html = context.getString(R.string.login_bind_phone_desc),
-                    style = MaterialTheme.typography.labelMedium.copy(
+                    style = MaterialTheme.typography.bodySmall.copy(
                         textDecoration = TextDecoration.None,
                         textAlign = TextAlign.Start,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
-                    hyperlinkStyle = MaterialTheme.typography.labelMedium.copy(
+                    hyperlinkStyle = MaterialTheme.typography.bodySmall.copy(
                         textDecoration = TextDecoration.None,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = MaterialTheme.colorScheme.primary
                     ),
                     enableAutoLinkify = false
                 ) { uriString ->
@@ -100,7 +106,7 @@ fun BindPhoneSheet(
                         )
                     )
                 }
-                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+                Spacer(modifier = Modifier.height(8.dp))
                 val phoneNumber = remember { mutableStateOf("") }
                 val codeNumber = remember { mutableStateOf("") }
                 PhoneBody(
@@ -108,8 +114,10 @@ fun BindPhoneSheet(
                     codeNumber = codeNumber,
                     loginComponent = loginComponent
                 )
-                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-                Button(
+                Spacer(modifier = Modifier.height(16.dp))
+                OnePrimaryButton(
+                    text = stringResource(id = R.string.button_bind),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         if (StringUtils.isValidChinesePhoneNumber(phoneNumber.value)
                             && StringUtils.isValidCode(codeNumber.value)
@@ -126,25 +134,8 @@ fun BindPhoneSheet(
                             )
                         }
                     },
-                    colors = AppTheme.colors.getPrimaryButtonColors()
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.button_bind),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
+                )
             }
         }
     }
-}
-
-
-@Composable
-fun IdentityVerificationText() {
-    Text(
-        text = stringResource(id = R.string.identity_verification),
-        style = MaterialTheme.typography.titleMedium.copy(
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    )
 }

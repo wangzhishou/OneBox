@@ -40,21 +40,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,15 +60,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -96,6 +95,8 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -201,6 +202,21 @@ fun AIEngineSettingsDetailScreen(
         val isNameError = showModelValidationErrors && trimmedName.isBlank()
         val hasValidationErrors = trimmedName.isBlank()
         var showModelMoreOptions by rememberSaveable { mutableStateOf(false) }
+        val modelNameState = rememberSyncedTextFieldState(
+            value = editing.name,
+            onValueChange = component::updateEditingModelName,
+            resetKey = editing.id,
+        )
+        val modelTitleState = rememberSyncedTextFieldState(
+            value = editing.title,
+            onValueChange = { value -> component.updateEditingModel { it.copy(title = value) } },
+            resetKey = editing.id,
+        )
+        val modelDescState = rememberSyncedTextFieldState(
+            value = editing.description,
+            onValueChange = { value -> component.updateEditingModel { it.copy(description = value) } },
+            resetKey = editing.id,
+        )
         EnhancedAlertDialog(
             visible = true,
             onDismissRequest = {
@@ -229,18 +245,18 @@ fun AIEngineSettingsDetailScreen(
                     Text(
                         text = stringResource(R.string.ai_engine_model_dialog_primary_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     // 主输入: 模型 ID。显示名自动派生, 细节收进「更多选项」
                     OneBoxOutlinedTextField(
                         modifier = Modifier.fillMaxWidth(),
-                        value = editing.name,
-                        onValueChange = { value -> component.updateEditingModelName(value) },
+                        state = modelNameState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         label = { Text(stringResource(R.string.ai_engine_model_name)) },
                         trailingIcon = {
                             ClearTextFieldTrailingIcon(
-                                value = editing.name,
-                                onClear = { component.updateEditingModelName("") },
+                                value = modelNameState.text.toString(),
+                                onClear = { modelNameState.clearText() },
                             )
                         },
                         isError = isNameError,
@@ -262,17 +278,13 @@ fun AIEngineSettingsDetailScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             OneBoxOutlinedTextField(
                                 modifier = Modifier.fillMaxWidth(),
-                                value = editing.title,
-                                onValueChange = { value ->
-                                    component.updateEditingModel { it.copy(title = value) }
-                                },
+                                state = modelTitleState,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 label = { Text(stringResource(R.string.ai_engine_model_display_name)) },
                                 trailingIcon = {
                                     ClearTextFieldTrailingIcon(
-                                        value = editing.title,
-                                        onClear = {
-                                            component.updateEditingModel { it.copy(title = "") }
-                                        },
+                                        value = modelTitleState.text.toString(),
+                                        onClear = { modelTitleState.clearText() },
                                     )
                                 },
                                 supportingText = {
@@ -281,17 +293,12 @@ fun AIEngineSettingsDetailScreen(
                             )
                             OneBoxOutlinedTextField(
                                 modifier = Modifier.fillMaxWidth(),
-                                value = editing.description,
-                                onValueChange = { value ->
-                                    component.updateEditingModel { it.copy(description = value) }
-                                },
+                                state = modelDescState,
                                 label = { Text(stringResource(R.string.ai_engine_model_description)) },
                                 trailingIcon = {
                                     ClearTextFieldTrailingIcon(
-                                        value = editing.description,
-                                        onClear = {
-                                            component.updateEditingModel { it.copy(description = "") }
-                                        },
+                                        value = modelDescState.text.toString(),
+                                        onClear = { modelDescState.clearText() },
                                     )
                                 },
                             )
@@ -376,7 +383,7 @@ fun AIEngineSettingsDetailScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    androidx.compose.material3.CircularProgressIndicator(
+                    GlassCircularProgressIndicator(
                         modifier = Modifier.size(32.dp),
                         strokeWidth = 3.dp,
                     )
@@ -393,7 +400,7 @@ fun AIEngineSettingsDetailScreen(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = OneBoxDesignSystem.screenPadding)
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal)
                     // 底栏是滚动区的兄弟节点，贴在下面。非聊天协议不渲染 ParameterCard，
                     // 最后一张卡会顶到 Cancelar / Guardar 上，留出底栏高度。
                     .padding(bottom = 72.dp),
@@ -520,14 +527,17 @@ fun AIEngineSettingsDetailScreen(
                     // 两种形态: JSON 原文 / 导入深链(onebox://action/import_engine?config=...)
                     var showExportMenu by remember { mutableStateOf(false) }
                     Box {
-                        IconButton(onClick = { showExportMenu = true }) {
+                        GlassIconButton(
+                            onClick = { showExportMenu = true },
+                            showBackground = false,
+                        ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
                                 contentDescription = stringResource(R.string.ai_engine_export_action),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        DropdownMenu(
+                        EnhancedDropdownMenu(
                             expanded = showExportMenu,
                             onDismissRequest = { showExportMenu = false },
                         ) {
@@ -832,19 +842,22 @@ private fun EngineBasicInfoCard(
     engine: AiEngine,
     onTitleChange: (String) -> Unit,
 ) {
+    val titleState = rememberSyncedTextFieldState(
+        value = engine.title,
+        onValueChange = onTitleChange,
+    )
     SettingCard {
         OneBoxOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = engine.title,
-            onValueChange = onTitleChange,
+            state = titleState,
             label = { Text(stringResource(R.string.ai_engine_title_label)) },
             trailingIcon = {
                 ClearTextFieldTrailingIcon(
-                    value = engine.title,
-                    onClear = { onTitleChange("") },
+                    value = titleState.text.toString(),
+                    onClear = { titleState.clearText() },
                 )
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             supportingText = {
                 Text(stringResource(R.string.ai_engine_title_hint))
             },
@@ -914,6 +927,19 @@ private fun ServerConnectivityCard(
             )
         }
 
+        val urlState = rememberSyncedTextFieldState(
+            value = engine.requestUrl,
+            onValueChange = { if (canEditApiSettings) onUrlChange(it) },
+        )
+        val pathState = rememberSyncedTextFieldState(
+            value = engine.requestPath,
+            onValueChange = { if (canEditApiSettings) onPathChange(it) },
+        )
+        val tokenState = rememberSyncedTextFieldState(
+            value = engine.authorizationCode,
+            onValueChange = onTokenChange,
+        )
+
         OneBoxOutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
@@ -921,26 +947,24 @@ private fun ServerConnectivityCard(
                     if (focusState.isFocused) {
                         urlHasBeenFocused = true
                     } else if (urlHasBeenFocused && canEditApiSettings) {
-                        val normalized = StringUtils.normalizeApiBaseUrl(engine.requestUrl)
-                        if (normalized != engine.requestUrl) {
+                        val current = urlState.text.toString()
+                        val normalized = StringUtils.normalizeApiBaseUrl(current)
+                        if (normalized != current) {
                             onUrlChange(normalized)
                         }
                     }
                 },
-            value = engine.requestUrl,
-            onValueChange = if (canEditApiSettings) onUrlChange else {
-                {}
-            },
+            state = urlState,
             label = { Text(text = stringResource(R.string.ai_engine_api_url)) },
             trailingIcon = {
                 if (canEditApiSettings) {
                     ClearTextFieldTrailingIcon(
-                        value = engine.requestUrl,
-                        onClear = { onUrlChange("") },
+                        value = urlState.text.toString(),
+                        onClear = { urlState.clearText() },
                     )
                 }
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             isError = showUrlError,
             readOnly = !canEditApiSettings,
             supportingText = {
@@ -959,26 +983,24 @@ private fun ServerConnectivityCard(
                     if (focusState.isFocused) {
                         pathHasBeenFocused = true
                     } else if (pathHasBeenFocused && canEditApiSettings) {
-                        val normalized = StringUtils.normalizeApiPath(engine.requestPath)
-                        if (normalized != engine.requestPath) {
+                        val current = pathState.text.toString()
+                        val normalized = StringUtils.normalizeApiPath(current)
+                        if (normalized != current) {
                             onPathChange(normalized)
                         }
                     }
                 },
-            value = engine.requestPath,
-            onValueChange = if (canEditApiSettings) onPathChange else {
-                {}
-            },
+            state = pathState,
             label = { Text(text = stringResource(R.string.ai_engine_api_path)) },
             trailingIcon = {
                 if (canEditApiSettings) {
                     ClearTextFieldTrailingIcon(
-                        value = engine.requestPath,
-                        onClear = { onPathChange("") },
+                        value = pathState.text.toString(),
+                        onClear = { pathState.clearText() },
                     )
                 }
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             isError = showPathError,
             readOnly = !canEditApiSettings,
             supportingText = {
@@ -989,11 +1011,9 @@ private fun ServerConnectivityCard(
         )
 
         PasswordTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = engine.authorizationCode,
-            onValueChange = onTokenChange,
+            state = tokenState,
             label = stringResource(R.string.ai_engine_auth_token),
-            onClearValue = { onTokenChange("") },
+            modifier = Modifier.fillMaxWidth(),
             imeAction = ImeAction.Done,
         )
 
@@ -1055,7 +1075,7 @@ private fun ModelSelectionCard(
                         remoteModelsAvailable
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
                 OneSecondaryButton(
@@ -1134,25 +1154,25 @@ private fun ModelSelectionCard(
                 // 远程下发模型没有编辑/删除权限, 这时整块按钮不渲染:
                 // 禁用态图标只会让用户以为自己点错了, 左侧提示已说明「仅支持选择」
                 if (selectedModel.canEdit) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = { onModelEdit(selectedModel) },
-                        modifier = Modifier.size(36.dp),
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.ai_engine_edit_action),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    IconButton(
+                    GlassIconButton(
                         onClick = { onModelDelete(selectedModel) },
-                        modifier = Modifier.size(36.dp),
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                             contentDescription = stringResource(R.string.ai_engine_delete_action),
-                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -1249,6 +1269,7 @@ private fun ParameterCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ParameterCardContent(
     engine: AiEngine,
@@ -1342,15 +1363,14 @@ private fun ParameterCardContent(
 
     Text(
         text = stringResource(R.string.ai_engine_file_upload_strategy_title),
-        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        style = MaterialTheme.typography.titleSmallEmphasized,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(vertical = 4.dp)
     )
 
     val strategies = com.shifenmiao.model.ai.FileUploadStrategy.entries
     LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(strategies) { strategy ->
@@ -1366,18 +1386,25 @@ private fun ParameterCardContent(
     }
 
     AnimatedVisibility(visible = engine.fileUploadStrategy == com.shifenmiao.model.ai.FileUploadStrategy.CLOUD) {
+        val bucketState = rememberSyncedTextFieldState(
+            value = engine.cloudStorageBucket.orEmpty(),
+            onValueChange = { onCloudStorageBucketChange(it) },
+        )
+        val prefixState = rememberSyncedTextFieldState(
+            value = engine.cloudStoragePrefix,
+            onValueChange = onCloudStoragePrefixChange,
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (cloudConnections.isEmpty()) {
                 Text(
                     text = stringResource(R.string.ai_engine_cloud_storage_no_connection),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    fontWeight = FontWeight.Medium
+                    style = MaterialTheme.typography.bodySmallEmphasized,
+                    color = MaterialTheme.colorScheme.error,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 OneSecondaryButton(
@@ -1390,7 +1417,8 @@ private fun ParameterCardContent(
             } else {
                 Text(
                     text = stringResource(R.string.ai_engine_cloud_storage_connection_label),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 LazyRow(
@@ -1415,28 +1443,26 @@ private fun ParameterCardContent(
                 }
 
                 OneBoxOutlinedTextField(
-                    value = engine.cloudStorageBucket.orEmpty(),
-                    onValueChange = { onCloudStorageBucketChange(it) },
+                    state = bucketState,
                     label = { Text(stringResource(R.string.ai_engine_cloud_storage_bucket_label)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     trailingIcon = {
                         ClearTextFieldTrailingIcon(
-                            value = engine.cloudStorageBucket.orEmpty(),
-                            onClear = { onCloudStorageBucketChange("") },
+                            value = bucketState.text.toString(),
+                            onClear = { bucketState.clearText() },
                         )
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 OneBoxOutlinedTextField(
-                    value = engine.cloudStoragePrefix,
-                    onValueChange = { onCloudStoragePrefixChange(it) },
+                    state = prefixState,
                     label = { Text(stringResource(R.string.ai_engine_cloud_storage_prefix_label)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     trailingIcon = {
                         ClearTextFieldTrailingIcon(
-                            value = engine.cloudStoragePrefix,
-                            onClear = { onCloudStoragePrefixChange("") },
+                            value = prefixState.text.toString(),
+                            onClear = { prefixState.clearText() },
                         )
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -1485,7 +1511,7 @@ private fun CapabilitySwitchRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         },
         contained = true,
@@ -1507,6 +1533,7 @@ private class ParameterInputSpec(
     val onSubmit: (Float) -> Unit,
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ParameterSliderRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -1535,22 +1562,23 @@ private fun ParameterSliderRow(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             Box(
                 modifier = Modifier
                     // 触摸目标至少 48dp(F17): 原来只有文字行高 + 8dp padding, 约 28dp 太难点
                     .heightIn(min = 48.dp)
+                    .clip(OneBoxDesignSystem.pillShape)
                     .glassBackground(
-                        style = GlassStyle.Thin,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = GlassStyle.Medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         shape = OneBoxDesignSystem.pillShape,
                         borderWidth = 0.dp,
                     )
@@ -1564,12 +1592,12 @@ private fun ParameterSliderRow(
                             Modifier
                         }
                     )
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = valueText,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
@@ -1607,14 +1635,20 @@ private fun ParameterValueInputDialog(
     spec: ParameterInputSpec,
     onDismiss: () -> Unit,
 ) {
-    var input by rememberSaveable { mutableStateOf(initialText) }
+    val inputState = rememberTextFieldState(initialText)
     // 错误态: null=无错误; Invalid=非法数字; OutOfRange=超出范围
     var inputError by remember { mutableStateOf<ParameterInputError?>(null) }
     val minText = formatParameterBound(spec.min)
     val maxText = formatParameterBound(spec.max)
 
+    LaunchedEffect(inputState) {
+        snapshotFlow { inputState.text.toString() }.collect {
+            if (inputError != null) inputError = null
+        }
+    }
+
     fun submit() {
-        val parsed = input.trim().toFloatOrNull()
+        val parsed = inputState.text.toString().trim().toFloatOrNull()
         when {
             parsed == null || (spec.isInteger && parsed % 1f != 0f) -> {
                 inputError = ParameterInputError.Invalid
@@ -1636,20 +1670,16 @@ private fun ParameterValueInputDialog(
         text = {
             OneBoxOutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = input,
-                onValueChange = {
-                    input = it
-                    inputError = null
-                },
+                state = inputState,
                 // 标题已在对话框顶部, 输入框不再重复 label(F16)
                 placeholder = { Text(title) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 isError = inputError != null,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (spec.isInteger) KeyboardType.Number else KeyboardType.Decimal,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
+                onKeyboardAction = KeyboardActionHandler { submit() },
                 supportingText = {
                     Text(
                         text = when (inputError) {

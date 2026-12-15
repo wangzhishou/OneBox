@@ -79,12 +79,15 @@ internal fun DailyTypeFilterBar(
                         style = if (selected) {
                             MaterialTheme.typography.labelMediumEmphasized
                         } else {
-                            MaterialTheme.typography.bodySmall
+                            MaterialTheme.typography.labelMedium
                         },
                         maxLines = 1,
                     )
                 },
+                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant,

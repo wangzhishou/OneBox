@@ -27,8 +27,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,18 +61,35 @@ private val EditorCategoryChipShape = ThemeCorners(16.dp)
 private val EditorCategoryChipPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 
 @Composable
-private fun EditorCategoryChipLabel(text: String) {
+private fun EditorCategoryChipLabel(
+    text: String,
+    selected: Boolean = false,
+) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium
+        style = if (selected) {
+            MaterialTheme.typography.labelMediumEmphasized
+        } else {
+            MaterialTheme.typography.labelMedium
+        }
     )
 }
+
+@Composable
+private fun editorCategoryChipColors() = FilterChipDefaults.filterChipColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
 
 // ===================== CategorySelection for CreateNoteComponent =====================
 
 @Composable
 fun NoteCategorySelection(
-    modifier: Modifier = Modifier.padding(horizontal = 14.dp, vertical = 0.dp),
+    modifier: Modifier = Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal),
     createNoteComponent: CreateNoteComponent,
     uiState: ItemDataUiState
 ) {
@@ -79,6 +97,7 @@ fun NoteCategorySelection(
     val onNavigator = LocalOnNavigate.current
     val listState = rememberLazyListState()
     val selectedCategoryIds = uiState.selectedCategories.map { it.id }.toSet()
+    val chipColors = editorCategoryChipColors()
 
     LazyRow(
         modifier = modifier,
@@ -86,7 +105,7 @@ fun NoteCategorySelection(
         verticalAlignment = Alignment.CenterVertically,
         state = listState
     ) {
-        item {
+        item(key = "manage_category", contentType = "manage_chip") {
             GlassFilterChip(
                 selected = false,
                 onClick = {
@@ -94,7 +113,7 @@ fun NoteCategorySelection(
                 },
                 leadingIcon = {
                     Icon(
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                         contentDescription = null
                     )
@@ -104,11 +123,17 @@ fun NoteCategorySelection(
                 },
                 shape = EditorCategoryChipShape,
                 contentPadding = EditorCategoryChipPadding,
-                colors = AppTheme.colors.getFilterChipColors(),
+                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                glassBorderWidth = 0.dp,
+                colors = chipColors,
                 border = null
             )
         }
-        items(categoriesState.value) { category ->
+        items(
+            items = categoriesState.value,
+            key = { it.id },
+            contentType = { "category_chip" },
+        ) { category ->
             val isSelected = category.id in selectedCategoryIds
             GlassFilterChip(
                 selected = isSelected,
@@ -120,26 +145,26 @@ fun NoteCategorySelection(
                     }
                     createNoteComponent.saveCategories(updatedCategories.toList())
                 },
-                leadingIcon = {
-                    if (isSelected) {
+                leadingIcon = if (isSelected) {
+                    {
                         Icon(
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(16.dp),
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                             contentDescription = null
                         )
                     }
-                },
+                } else null,
                 label = {
-                    EditorCategoryChipLabel(text = category.name)
+                    EditorCategoryChipLabel(text = category.name, selected = isSelected)
                 },
                 shape = EditorCategoryChipShape,
                 contentPadding = EditorCategoryChipPadding,
-                colors = AppTheme.colors.getFilterChipColors(),
+                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                glassBorderWidth = 0.dp,
+                colors = chipColors,
                 border = null
             )
         }
-
-
     }
 }
 
@@ -173,6 +198,7 @@ fun DraftCategorySelection(
     val categoriesState = categories.collectAsState()
     val onNavigator = LocalOnNavigate.current
     val listState = rememberLazyListState()
+    val chipColors = editorCategoryChipColors()
 
     LazyRow(
         modifier = modifier,
@@ -180,7 +206,11 @@ fun DraftCategorySelection(
         verticalAlignment = Alignment.CenterVertically,
         state = listState,
     ) {
-        items(categoriesState.value) { category ->
+        items(
+            items = categoriesState.value,
+            key = { it.id },
+            contentType = { "category_chip" },
+        ) { category ->
             val isSelected = selectedCategories.contains(category)
             GlassFilterChip(
                 selected = isSelected,
@@ -195,24 +225,26 @@ fun DraftCategorySelection(
                 leadingIcon = if (isSelected) {
                     {
                         Icon(
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(16.dp),
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                             contentDescription = null,
                         )
                     }
                 } else null,
                 label = {
-                    EditorCategoryChipLabel(text = category.name)
+                    EditorCategoryChipLabel(text = category.name, selected = isSelected)
                 },
                 shape = EditorCategoryChipShape,
                 contentPadding = EditorCategoryChipPadding,
-                colors = AppTheme.colors.getFilterChipColors(),
+                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                glassBorderWidth = 0.dp,
+                colors = chipColors,
                 border = null,
             )
         }
 
         // Trailing "manage" chip — navigates to category management
-        item {
+        item(key = "add_category", contentType = "manage_chip") {
             GlassFilterChip(
                 selected = false,
                 onClick = {
@@ -220,7 +252,7 @@ fun DraftCategorySelection(
                 },
                 leadingIcon = {
                     Icon(
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
                         contentDescription = null,
                     )
@@ -230,13 +262,41 @@ fun DraftCategorySelection(
                 },
                 shape = EditorCategoryChipShape,
                 contentPadding = EditorCategoryChipPadding,
-                colors = AppTheme.colors.getFilterChipColors(),
+                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                glassBorderWidth = 0.dp,
+                colors = chipColors,
                 border = null,
             )
         }
     }
 }
 
+@Composable
+fun ItemTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+) {
+    OneBoxOutlinedTextField(
+        state = state,
+        modifier = modifier.fillMaxWidth(),
+        label = label,
+        lineLimits = lineLimits,
+        trailingIcon = trailingIcon,
+        leadingIcon = leadingIcon,
+        supportingText = supportingText,
+        isError = isError,
+        placeholder = placeholder,
+    )
+}
+
+@Deprecated("请优先迁移到基于 TextFieldState 的 ItemTextField 重载")
 @Composable
 fun ItemTextField(
     value: String,

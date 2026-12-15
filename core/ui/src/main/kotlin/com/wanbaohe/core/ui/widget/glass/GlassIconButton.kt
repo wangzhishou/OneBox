@@ -59,7 +59,7 @@ fun GlassIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     interactionSource: MutableInteractionSource? = null,
@@ -71,7 +71,7 @@ fun GlassIconButton(
 ) {
     val settingsState = LocalSettingsState.current
     val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
-        MaterialTheme.colorScheme.surfaceContainerLow,
+        MaterialTheme.colorScheme.surfaceContainer,
     )
 
     if (!settingsState.isGlassAlphaEnabled || !showBackground) {

@@ -23,7 +23,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,9 +37,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,14 +51,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.Navigation
@@ -76,6 +71,7 @@ import com.t8rin.dynamic.theme.ColorSpecVersion
 import com.t8rin.dynamic.theme.PaletteStyle
 import com.t8rin.imagetoolbox.core.domain.utils.trimTrailingZero
 import com.t8rin.imagetoolbox.core.settings.domain.model.NightMode
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -87,11 +83,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.palette_selection.getSubtitle
 import com.wanbaohe.core.ui.widget.palette_selection.getTitle
-import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.theme.ThemeModeSelector
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
@@ -125,9 +121,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
     val settingsComponent = component.settingsComponent
 
     BaseScreen(
-        title = {
-            Text(text = stringResource(R.string.profile_item_dispaly))
-        },
+        title = stringResource(R.string.profile_item_dispaly),
         onGoBack = component.onGoBack,
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
@@ -135,7 +129,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = OneBoxDesignSystem.screenPadding)
+            contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing)) }
 
@@ -145,32 +139,22 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
                 ) {
                     StartEntrySettingItem()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     ThemePresetSelector(
                         onNavigateToThemeSettings = {
                             onNavigate(Screen.ThemeSettings)
                         }
                     )
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     ThemeSettingItem()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     GlobalAppearanceSettingItem()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     PointsSettingItem()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     QuickSettingItem(component.appComponentProxy)
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     // 微信小程序开关仅国内渠道有意义, 海外(google/foss)隐藏
                     if (!FlavorType.fromName().isOverseas) {
                         MiniProgramSettingItem()
-                        Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     }
                     FontFamilySettingSection()
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     FontSizeSettingSection(settingsComponent)
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                     ConfettiSettingItem(component)
-                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
                 }
             }
 
@@ -254,7 +238,7 @@ fun StartEntrySettingItem(onBeforeNavigate: (() -> Unit)? = null) {
                     modifier = Modifier.size(14.dp)
                 )
             },
-            rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            rowColor = MaterialTheme.colorScheme.surfaceContainer,
         )
     }
 }
@@ -275,6 +259,7 @@ fun ThemeSettingItem() {
  * 分不清哪些被覆盖哪些保留, 因此物理分区到「显示设置」并明说。
  * 全部即时落盘, 没有草稿, 也没有撤销。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GlobalAppearanceSettingItem() {
     val settingsState = LocalSettingsState.current
@@ -327,10 +312,8 @@ fun GlobalAppearanceSettingItem() {
                 }
                 Text(
                     text = stringResource(SettingsR.string.theme_color_system_section),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 if (isAppearanceModified) {
@@ -338,7 +321,7 @@ fun GlobalAppearanceSettingItem() {
                         onClick = {
                             scope.launch { settingsManager.resetThemeColorAndMotion() }
                         },
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
@@ -364,9 +347,8 @@ fun GlobalAppearanceSettingItem() {
 
             Text(
                 text = stringResource(SettingsR.string.theme_palette_style_label),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.bodyMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
@@ -400,7 +382,7 @@ fun GlobalAppearanceSettingItem() {
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                         border = FilterChipDefaults.filterChipBorder(
@@ -426,20 +408,18 @@ fun GlobalAppearanceSettingItem() {
             ) {
                 Text(
                     text = stringResource(SettingsR.string.theme_contrast_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = contrastFormatter.format(
                         (settingsState.themeContrastLevel * 100).roundToInt() / 100.0
                     ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
-            CustomSlider(
+            GlassCustomSlider(
                 modifier = Modifier.fillMaxWidth(),
                 value = settingsState.themeContrastLevel.toFloat(),
                 onValueChange = { scope.launch { settingsManager.setThemeContrast(it.toDouble()) } },
@@ -492,7 +472,7 @@ private fun AppearanceSwitchRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         GlassSwitch(
@@ -612,7 +592,7 @@ fun ConfettiSettingItem(component: DisplaySettingsComponent) {
         Text(
             text = stringResource(R.string.profile_item_confetti),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         GlassSwitch(
@@ -737,7 +717,7 @@ fun DisableRobotSettingItem(appComponent: AppComponent) {
                     modifier = Modifier.size(14.dp)
                 )
             },
-            rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            rowColor = MaterialTheme.colorScheme.surfaceContainer,
         )
     }
 }
@@ -759,7 +739,7 @@ fun MiniProgramSettingItem() {
         Text(
             text = stringResource(R.string.mini_program_remember_choice),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         GlassSwitch(
@@ -798,25 +778,30 @@ private fun FontFamilySettingSection() {
         Text(
             text = stringResource(R.string.profile_item_font_family),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
-        Text(
-            text = stringResource(R.string.edit),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.clickable { onNavigate(Screen.FontSettings) }
-        )
+        GlassTextButton(
+            onClick = { onNavigate(Screen.FontSettings) },
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ) {
+            Text(
+                text = stringResource(R.string.edit),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FontSizeSettingSection(settingsComponent: SettingsComponent) {
     val settingsState = LocalSettingsState.current
     // 默认(null=跟随系统)时滑杆停在 1.0 的中间位置, 可大可小
     val derivedValue by remember(settingsState) {
         derivedStateOf {
-            settingsState.fontScale ?: 1f
+            (settingsState.fontScale ?: 1f).let(SettingsState::coerceFontScale)
         }
     }
     var sliderValue by remember(derivedValue) {
@@ -829,6 +814,7 @@ private fun FontSizeSettingSection(settingsComponent: SettingsComponent) {
         settingsComponent.setFontScale(if (it == 1f) 0f else it)
         localActivity.recreate()
     }
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -845,43 +831,41 @@ private fun FontSizeSettingSection(settingsComponent: SettingsComponent) {
             Text(
                 text = stringResource(R.string.profile_item_font_size),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             AnimatedContent(
                 targetState = sliderValue,
                 transitionSpec = {
-                    fadeIn() togetherWith fadeOut()
-                }, label = ""
+                    fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec)
+                }, label = "FontSizeScaleValue"
             ) { value ->
                 Text(
                     // 1.0 即"默认(跟随系统)"
                     text = value.takeIf { it != 1f }?.toString()?.trimTrailingZero()
                         ?: stringResource(CoreR.string.defaultt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
         GlassCustomSlider(
-            modifier = Modifier.padding(
-                vertical = 0.dp,
-                horizontal = AppTheme.dimens.paddingNormal
-            ),
+            modifier = Modifier.fillMaxWidth(),
             value = sliderValue,
             onValueChange = {
                 sliderValue = it.roundToTwoDigits()
             },
-            valueRange = 0.45f..1.5f,
+            valueRange = SettingsState.FONT_SCALE_RANGE,
             onValueChangeFinished = {
                 onValueChange(sliderValue)
             },
-            steps = 20,
+            steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FontSizeQuickSettingItem() {
     val localSettingsState = LocalSettingsState.current
@@ -889,7 +873,7 @@ fun FontSizeQuickSettingItem() {
     // 默认(null=跟随系统)时滑杆停在 1.0 的中间位置, 可大可小
     val derivedValue by remember(localSettingsState.fontScale) {
         derivedStateOf {
-            localSettingsState.fontScale ?: 1f
+            (localSettingsState.fontScale ?: 1f).let(SettingsState::coerceFontScale)
         }
     }
     var sliderValue by remember(derivedValue) {
@@ -904,6 +888,7 @@ fun FontSizeQuickSettingItem() {
             localActivity.recreate()
         }
     }
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -924,15 +909,15 @@ fun FontSizeQuickSettingItem() {
         AnimatedContent(
             targetState = sliderValue,
             transitionSpec = {
-                fadeIn() togetherWith fadeOut()
-            }, label = ""
+                fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec)
+            }, label = "FontSizeQuickScaleValue"
         ) { value ->
             Text(
                 // 1.0 即"默认(跟随系统)"
                 text = value.takeIf { it != 1f }?.toString()?.trimTrailingZero()
                     ?: stringResource(CoreR.string.defaultt),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -943,10 +928,10 @@ fun FontSizeQuickSettingItem() {
         onValueChange = {
             sliderValue = it.roundToTwoDigits()
         },
-        valueRange = 0.45f..1.5f,
+        valueRange = SettingsState.FONT_SCALE_RANGE,
         onValueChangeFinished = {
             onValueChange(sliderValue)
         },
-        steps = 20,
+        steps = SettingsState.FONT_SCALE_SLIDER_STEPS,
     )
 }

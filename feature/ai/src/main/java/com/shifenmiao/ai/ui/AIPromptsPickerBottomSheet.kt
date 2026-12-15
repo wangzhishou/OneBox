@@ -19,9 +19,8 @@
 
 package com.shifenmiao.ai.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,24 +32,22 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import com.wanbaohe.core.ui.widget.glass.GlassButton
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
@@ -61,8 +58,11 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 
 /**
  * 提示词选择底部弹窗（重构版）
@@ -92,7 +92,7 @@ fun AIPromptsPickerBottomSheet(
             )
         }
     ) {
-        var searchQuery by remember { mutableStateOf("") }
+        val searchState = rememberTextFieldState()
 
         val visiblePrompts by remember(prompts) {
             derivedStateOf {
@@ -100,12 +100,13 @@ fun AIPromptsPickerBottomSheet(
             }
         }
 
-        val filteredPrompts by remember(visiblePrompts, searchQuery) {
+        val filteredPrompts by remember(visiblePrompts) {
             derivedStateOf {
-                if (searchQuery.isBlank()) visiblePrompts
+                val query = searchState.text.toString()
+                if (query.isBlank()) visiblePrompts
                 else visiblePrompts.filter {
-                    (it.title ?: "").contains(searchQuery, ignoreCase = true) ||
-                            (it.description ?: "").contains(searchQuery, ignoreCase = true)
+                    (it.title ?: "").contains(query, ignoreCase = true) ||
+                            (it.description ?: "").contains(query, ignoreCase = true)
                 }
             }
         }
@@ -118,11 +119,10 @@ fun AIPromptsPickerBottomSheet(
                     max = AiBottomSheetDefaults.ContentMaxHeight
                 )
                 .navigationBarsPadding()
-                .padding(horizontal = AiBottomSheetDefaults.HorizontalPadding)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             AiBottomSheetSearchField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+                state = searchState,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.search_prompts_hint)
             )
@@ -134,7 +134,11 @@ fun AIPromptsPickerBottomSheet(
                 contentPadding = PaddingValues(end = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(categories, key = { it.id }) { category ->
+                items(
+                    items = categories,
+                    key = { it.id },
+                    contentType = { "prompt_category" },
+                ) { category ->
                     AiBottomSheetFilterChip(
                         text = category.name,
                         selected = selectedCategoryId == category.id,
@@ -150,7 +154,7 @@ fun AIPromptsPickerBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    hasSearchQuery = searchQuery.isNotBlank(),
+                    hasSearchQuery = searchState.text.isNotBlank(),
                     onCreatePrompt = onCreatePrompt,
                 )
             } else {
@@ -162,10 +166,14 @@ fun AIPromptsPickerBottomSheet(
                     contentPadding = PaddingValues(
                         vertical = AppTheme.dimens.paddingSmall
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(filteredPrompts, key = { it.id }) { prompt ->
+                    items(
+                        items = filteredPrompts,
+                        key = { it.id },
+                        contentType = { "prompt_item" },
+                    ) { prompt ->
                         ChatPromptGridItem(
                             prompt = prompt,
                             onClick = { onPromptSelected(prompt) }
@@ -179,16 +187,29 @@ fun AIPromptsPickerBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = AppTheme.dimens.paddingSmall),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 PromptCreateEntryCard(
                     modifier = Modifier.weight(1f),
                     icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.LinePrompt,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .glassBackground(
+                                    style = GlassStyle.Medium,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = MaterialTheme.shapes.medium,
+                                    borderWidth = 0.dp,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.LinePrompt,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     },
                     title = stringResource(R.string.ai_prompt_picker_create),
                     subtitle = stringResource(R.string.ai_prompt_picker_create_manual_sub),
@@ -232,7 +253,8 @@ private fun PromptEmptyState(
     }
 }
 
-// 提示词卡片：首字符圆形图标 + 标题 + 描述 + 底部全宽“使用”按钮
+// 提示词卡片：首字符图标 + 标题 + 描述 + 底部“使用”按钮
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChatPromptGridItem(
     prompt: PromptEntity,
@@ -247,27 +269,27 @@ private fun ChatPromptGridItem(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(170.dp)
+                .heightIn(min = 168.dp)
                 .padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                // 标题首字符作为圆形图标
                 val firstChar = prompt.title?.firstOrNull()?.toString()
                 if (!firstChar.isNullOrBlank()) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .background(
+                            .glassBackground(
+                                style = GlassStyle.Medium,
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                // 和卡片内其他图标底座统一：medium 圆角，不再用圆形
-                                shape = MaterialTheme.shapes.medium
+                                shape = MaterialTheme.shapes.medium,
+                                borderWidth = 0.dp,
                             ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = firstChar,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMediumEmphasized,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
@@ -277,9 +299,7 @@ private fun ChatPromptGridItem(
                 // 标题
                 Text(
                     text = prompt.title ?: "",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -307,13 +327,11 @@ private fun ChatPromptGridItem(
                 ) {
                     GlassTonalButton(
                         onClick = onClick,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.use),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            style = MaterialTheme.typography.labelMediumEmphasized,
                         )
                     }
                 }
@@ -323,6 +341,7 @@ private fun ChatPromptGridItem(
 }
 
 // 底部创建入口卡片：图标 + 标题/副标题 + 右箭头
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PromptCreateEntryCard(
     icon: @Composable () -> Unit,
@@ -341,14 +360,14 @@ private fun PromptCreateEntryCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             icon()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

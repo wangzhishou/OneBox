@@ -26,10 +26,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -38,8 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.base.ui.CancelableChip
 import com.shifenmiao.core.R
@@ -47,6 +44,7 @@ import com.shifenmiao.model.search.SuggestionModel
 import com.shifenmiao.storage.SearchHistoryStore
 import com.shifenmiao.theme.AppTheme
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SearchSuggest(
     textColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -56,23 +54,22 @@ fun SearchSuggest(
 ) {
     val searchHistoryData = remember { mutableStateOf(SearchHistoryStore.getHistoryList().reversed()) }
     if (searchHistoryData.value.isNotEmpty()) {
+        val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         Text(
             text = stringResource(R.string.search_history),
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelMediumEmphasized.copy(
                 letterSpacing = 1.sp
             ),
             color = textColor,
         )
-        Spacer(modifier = Modifier.height(AppTheme.dimens.spaceNormal))
         Column(
             modifier = modifier
                 .padding(vertical = AppTheme.dimens.spaceNormal)
                 .fillMaxWidth(),
         ) {
             AnimatedContent(
-                targetState = searchHistoryData,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                targetState = searchHistoryData.value,
+                transitionSpec = { fadeIn(effectsSpec) togetherWith fadeOut(effectsSpec) },
                 modifier = Modifier
                     .fillMaxWidth(),
                 label = "SearchSuggestAnimation"
@@ -86,7 +83,7 @@ fun SearchSuggest(
                         rowGap(gap)
                     },
                 ) {
-                    suggestions.value.forEach { suggestionModel ->
+                    suggestions.forEach { suggestionModel ->
                         CancelableChip(
                             suggestion = suggestionModel,
                             onClick = {
@@ -99,7 +96,7 @@ fun SearchSuggest(
                                 if (onSuggestionDelete != null) {
                                     onSuggestionDelete(it)
                                 }
-                                searchHistoryData.value = SearchHistoryStore.getHistoryList()
+                                searchHistoryData.value = SearchHistoryStore.getHistoryList().reversed()
                             }
                         )
                     }

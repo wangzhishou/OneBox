@@ -27,11 +27,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -40,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.StringUtils
@@ -85,7 +91,11 @@ fun InvitationCodeAction(
         }
     } else {
         Column(
-            modifier = Modifier.clickable(onClick = onClick),
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(ThemeCorners(12.dp))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -128,15 +138,26 @@ fun InvitationCodeAction(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ShowInvitationCodeDialog(
     isVisible: MutableState<Boolean>,
     onConfirmHandle: (String) -> Unit = {},
     onDismissHandle: (() -> Unit)? = null
 ) {
-    var invitationCode by remember { mutableStateOf("") }
+    val invitationCodeState = rememberTextFieldState()
     var showError by remember { mutableStateOf(false) }
     val loginState = LocalLoginState.current
+    val maxLengthFilter = remember {
+        InputTransformation {
+            if (length > 8) {
+                revertAllChanges()
+                showError = true
+            } else {
+                showError = false
+            }
+        }
+    }
 
     if (isVisible.value) {
         ConfirmContentDialog(
@@ -149,26 +170,28 @@ fun ShowInvitationCodeDialog(
             confirmButtonText = stringResource(id = R.string.button_confirm),
             dismissButtonText = stringResource(id = R.string.button_cancel),
             onConfirm = {
-                onConfirmHandle(invitationCode)
+                onConfirmHandle(invitationCodeState.text.toString())
             }
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(8.dp, 16.dp)
+                    .padding(horizontal = 8.dp, vertical = 16.dp)
             ) {
+                val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 // 我的邀请码玻璃卡片: 整行可点一键复制分享给好友, 与下方填写好友邀请码视觉分区
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .glassRegular(
-                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            shape = cardShape,
                             color = MaterialTheme.colorScheme.surfaceContainer,
                         )
+                        .clip(cardShape)
                         .clickable {
                             Clipboard.copy(loginState.invitationCode)
                         }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -178,21 +201,21 @@ fun ShowInvitationCodeDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SelectionContainer {
                             Text(
                                 text = loginState.invitationCode,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.titleSmallEmphasized,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                         Icon(
                             modifier = Modifier.size(16.dp),
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
                             contentDescription = stringResource(R.string.copy),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -200,48 +223,40 @@ fun ShowInvitationCodeDialog(
                 Spacer(modifier = Modifier.size(AppTheme.dimens.paddingNormal))
                 GlassOutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = invitationCode,
-                    onValueChange = {
-                        if (it.length <= 8) {
-                            invitationCode = it
-                            showError = false
-                        } else {
-                            showError = true
-                        }
-                    },
+                    state = invitationCodeState,
+                    isError = showError,
+                    inputTransformation = maxLengthFilter,
                     supportingText = {
                         if (showError) {
                             Text(
                                 text = stringResource(R.string.profile_invitation_code_hint),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
                             )
                         }
                     },
                     placeholder = {
                         Text(
                             text = stringResource(R.string.input_invitation_code),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
-                    shape = AppTheme.shapes.getTextFieldShape(),
-                    colors = AppTheme.colors.getOutlinedTextFieldColors(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     trailingIcon = {
-                        IconButton(
+                        GlassIconButton(
                             onClick = {
                                 Clipboard.getText { text ->
-                                    invitationCode = text
+                                    invitationCodeState.setTextAndPlaceCursorAtEnd(text.take(8))
+                                    showError = text.length > 8
                                 }
-                            }
+                            },
+                            showBackground = false,
                         ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineContentPaste,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.outline
+                                contentDescription = stringResource(R.string.draw_import_paste),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

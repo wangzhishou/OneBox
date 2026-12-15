@@ -26,7 +26,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,8 +37,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -50,12 +49,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,7 +75,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -115,6 +113,8 @@ import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassButton
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
@@ -213,6 +213,7 @@ private data class FreePathEntry(
     val onClick: () -> Unit,
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ColumnScope.BuyCoffeeBody(
     modifier: Modifier = Modifier,
@@ -409,8 +410,8 @@ fun ColumnScope.BuyCoffeeBody(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = AppTheme.dimens.paddingNormal,
-                            end = AppTheme.dimens.paddingNormal,
+                            start = AppTheme.dimens.pageHorizontal,
+                            end = AppTheme.dimens.pageHorizontal,
                             bottom = AppTheme.dimens.paddingSmall
                         ),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -418,24 +419,28 @@ fun ColumnScope.BuyCoffeeBody(
                 ) {
                     Text(
                         text = stringResource(id = R.string.current_points, StringUtils.formatNumber(loginState.points)),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.primary
                     )
                     VipLevelBadge(
                         vipLevel = loginState.vipLevel,
-                        modifier = Modifier.clickable { onNavigateToVipLevel() },
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(ThemeCorners(12.dp))
+                            .clickable { onNavigateToVipLevel() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             } else {
                 Text(
                     modifier = Modifier.padding(
-                        start = AppTheme.dimens.paddingNormal,
-                        end = AppTheme.dimens.paddingNormal,
+                        start = AppTheme.dimens.pageHorizontal,
+                        end = AppTheme.dimens.pageHorizontal,
                         bottom = AppTheme.dimens.paddingSmall
                     ),
                     text = stringResource(id = R.string.current_points, StringUtils.formatNumber(loginState.points)),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -458,12 +463,12 @@ fun ColumnScope.BuyCoffeeBody(
                         badgeText = stringResource(id = R.string.points_free_badge),
                         badgeContainerColor = freeBadgeContainer,
                         badgeContentColor = tintedGlassContentColor(freeBadgeContainer),
-                        modifier = Modifier.padding(horizontal = AppTheme.dimens.paddingNormal),
+                        modifier = Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal),
                     )
                     LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = AppTheme.dimens.paddingNormal),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         cacheWindow = freeRowCacheWindow,
                     ) {
                         items(
@@ -496,12 +501,12 @@ fun ColumnScope.BuyCoffeeBody(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AppTheme.dimens.paddingNormal)
+                        .padding(horizontal = AppTheme.dimens.pageHorizontal)
                         .glassMedium(
                             shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                         )
-                        .padding(vertical = 18.dp),
+                        .padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     PointsSectionHeader(
@@ -588,22 +593,23 @@ fun ColumnScope.BuyCoffeeBody(
                         enabled = !isLoading &&
                                 (!payComponent.playBillingEnabled || selectedPlayProduct.value != null),
                         modifier = Modifier
-                            .requiredHeight(AppTheme.dimens.normalButtonHeight)
+                            .heightIn(min = AppTheme.dimens.normalButtonHeight)
                             .padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ) {
                         if (isLoading) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp))
+                            GlassCircularProgressIndicator(modifier = Modifier.size(16.dp))
                         } else {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShoppingCheckout,
                                 contentDescription = null,
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(id = R.string.donate_confirm),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -647,7 +653,7 @@ fun ColumnScope.BuyCoffeeBody(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AppTheme.dimens.paddingNormal),
+                        .padding(horizontal = AppTheme.dimens.pageHorizontal),
                 )
             }
         }
@@ -681,6 +687,7 @@ fun ColumnScope.BuyCoffeeBody(
 }
 
 /** 分区标题 + 语义徽章: 用容器色徽章一目了然区分免费与付费通道 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PointsSectionHeader(
     title: String,
@@ -696,7 +703,7 @@ private fun PointsSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
         GlassBadge(
@@ -707,7 +714,7 @@ private fun PointsSectionHeader(
         ) {
             Text(
                 text = badgeText,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.labelSmallEmphasized,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
@@ -715,6 +722,7 @@ private fun PointsSectionHeader(
 }
 
 /** 付费区顶部的紧凑 VIP 升级进度提示条: 强化付费独有的 VIP 升级价值 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PaidVipProgressBar(
     currentLevel: Int,
@@ -732,19 +740,21 @@ private fun PaidVipProgressBar(
     }
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(durationMillis = 600),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "paid_vip_progress",
     )
     val remaining = (nextRequired - totalRecharged).coerceAtLeast(0.0)
+    val barShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
 
     Column(
         modifier = modifier
             .glassRegular(
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                shape = barShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
+            .clip(barShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
@@ -754,7 +764,7 @@ private fun PaidVipProgressBar(
         ) {
             Text(
                 text = "VIP $currentLevel → VIP $nextLevel",
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -764,25 +774,26 @@ private fun PaidVipProgressBar(
                     String.format("%.0f", remaining),
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        LinearProgressIndicator(
+        GlassLinearProgressIndicator(
             progress = { animatedProgress },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(ThemeCorners(OneBoxDesignSystem.pillRadius)),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            trackColor = MaterialTheme.colorScheme.surfaceContainer,
             strokeCap = StrokeCap.Round,
         )
     }
 }
 
-/** 免费路径卡片: 固定宽高的横向滚动卡(宽 176dp 让右侧露边提示可滑动, 顶部右侧标注后台配置的量化收益) */
+/** 免费路径卡片: 固定宽度的横向滚动卡(宽 176dp 让右侧露边提示可滑动, 顶部右侧标注后台配置的量化收益) */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FreePathCard(
     icon: ImageVector,
@@ -792,17 +803,19 @@ private fun FreePathCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Column(
         modifier = modifier
             .width(176.dp)
-            .height(176.dp)
+            .heightIn(min = 176.dp)
             .glassRegular(
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                shape = cardShape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
+            .clip(cardShape)
             .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val accentContainer = TonalCardPaletteDefaults.tonedContainer(
             MaterialTheme.colorScheme.tertiaryContainer
@@ -826,16 +839,16 @@ private fun FreePathCard(
             ) {
                 Text(
                     text = rewardTag,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.labelSmallEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                 )
             }
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmallEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             minLines = 2,
             maxLines = 2,
@@ -852,6 +865,7 @@ private fun FreePathCard(
 }
 
 /** FOSS 渠道外部浏览器打赏区: 独立 glassMedium 容器 + 会员号一键复制 + 多渠道外部跳转 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FossExternalDonateSection(
     channels: List<ExternalDonateChannel>,
@@ -866,11 +880,12 @@ private fun FossExternalDonateSection(
     modifier: Modifier = Modifier,
 ) {
     val memberId = if (isLogin && userId > 0) userId.toString() else null
+    val rowShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     Column(
         modifier = modifier
             .glassMedium(
                 shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .padding(AppTheme.dimens.paddingNormal),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -900,17 +915,18 @@ private fun FossExternalDonateSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .glassRegular(
-                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                        shape = rowShape,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                     )
+                    .clip(rowShape)
                     .clickable { onCopyMemberId(memberId) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(id = R.string.foss_donate_member_id_label, memberId),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Row(
@@ -921,12 +937,12 @@ private fun FossExternalDonateSection(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = stringResource(id = R.string.copy),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -935,18 +951,19 @@ private fun FossExternalDonateSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .glassRegular(
-                        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                        shape = rowShape,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                     )
+                    .clip(rowShape)
                     .clickable(onClick = onRequestLogin)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(id = R.string.foss_donate_login_to_view_id),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -975,11 +992,12 @@ private fun FossExternalDonateSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .glassRegular(
-                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            shape = rowShape,
                             color = containerColor,
                         )
+                        .clip(rowShape)
                         .clickable { onOpenChannel(channel, memberId) }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -989,7 +1007,7 @@ private fun FossExternalDonateSection(
                     ) {
                         Text(
                             text = channel.title,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.titleSmallEmphasized,
                             color = contentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1084,19 +1102,19 @@ fun PaymentOptionsSelector(
                             .aspectRatio(PAY_BADGE_ASPECT_RATIO),
                     )
                 } else {
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         painter = painterResource(id = option.getIcon()),
                         contentDescription = null,
                         tint = Color.Unspecified,
                         modifier = Modifier.size(24.dp),
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = option.displayName,
                         style = MaterialTheme.typography.titleSmall,
                         color = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
+                            MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
@@ -1151,12 +1169,12 @@ fun VipLevelBadge(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = "VIP $vipLevel · ${stringResource(levelInfo.nameRes)}",
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }

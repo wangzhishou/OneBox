@@ -44,17 +44,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +71,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -79,7 +85,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.manager.DeleteConfirmationManager
@@ -111,10 +116,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.MeshGradientBackground
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.widget.palette_selection.getTitle
-import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.core.ui.widget.theme.CreateThemeCard
 import com.wanbaohe.core.ui.widget.theme.ThemePresetCard
 import com.wanbaohe.core.ui.widget.theme.displayName
@@ -226,12 +232,7 @@ fun ThemeSettingsScreen(
     }
 
     BaseScreen(
-        title = {
-            Text(
-                text = stringResource(R.string.theme_settings_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
+        title = stringResource(R.string.theme_settings_title),
         onGoBack = { requestExit() },
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
@@ -424,10 +425,12 @@ fun ThemeSettingsScreen(
             },
             extraActions = {
                 if (canReset) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             component.resetDraftToSource()
                         },
+                        color = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.primary,
                         modifier = if (compactActions) {
                             Modifier.semantics { contentDescription = resetLabel }
                         } else {
@@ -468,9 +471,10 @@ fun ThemeSettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingSelectPreset = null }) {
-                    Text(stringResource(R.string.theme_discard_dismiss))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.theme_discard_dismiss),
+                    onClick = { pendingSelectPreset = null },
+                )
             },
         )
     }
@@ -510,6 +514,7 @@ fun ThemeSettingsScreen(
 //  编辑模式标识条
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EditModeBanner(editMode: ThemeEditMode?) {
     val (icon, text) = when (editMode) {
@@ -550,7 +555,7 @@ private fun EditModeBanner(editMode: ThemeEditMode?) {
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.labelSmallEmphasized,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
@@ -568,6 +573,22 @@ private fun ThemeNameCard(
 ) {
     var isEditing by remember { mutableStateOf(false) }
     val editDesc = stringResource(R.string.theme_edit_name_desc)
+    val nameState = rememberTextFieldState(name)
+    val latestName by rememberUpdatedState(name)
+    val latestOnNameChange by rememberUpdatedState(onNameChange)
+
+    LaunchedEffect(name) {
+        if (nameState.text.toString() != name) {
+            nameState.setTextAndPlaceCursorAtEnd(name)
+        }
+    }
+    LaunchedEffect(nameState) {
+        snapshotFlow { nameState.text.toString() }.collect { current ->
+            if (current != latestName) {
+                latestOnNameChange(current)
+            }
+        }
+    }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -589,21 +610,21 @@ private fun ThemeNameCard(
             ) {
                 if (isEditing) {
                     OneBoxOutlinedTextField(
-                        value = name,
-                        onValueChange = onNameChange,
+                        state = nameState,
                         modifier = Modifier.weight(1f),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                 } else {
                     Text(
                         text = name,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = { isEditing = !isEditing },
+                    showBackground = false,
                     modifier = Modifier.semantics { contentDescription = editDesc },
                 ) {
                     Icon(
@@ -622,6 +643,7 @@ private fun ThemeNameCard(
 //  颜色方案卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ColorSchemeCard(
     primaryColor: Color,
@@ -653,10 +675,8 @@ private fun ColorSchemeCard(
             ) {
                 Text(
                     text = stringResource(R.string.theme_preset_color_section),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 if (!isTonalSpot) {
@@ -729,7 +749,7 @@ private fun ColorSchemeCard(
             Text(
                 text = stringResource(R.string.theme_dynamic_colors_hint),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -772,6 +792,7 @@ private fun ColorSchemeCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ColorBlock(
     color: Color,
@@ -802,9 +823,7 @@ private fun ColorBlock(
             ) {
                 Text(
                     text = "#${Integer.toHexString(color.toArgb()).uppercase().drop(2)}",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Medium,
-                    ),
+                    style = MaterialTheme.typography.labelSmallEmphasized,
                     color = if (colorLuminance(color) > 0.5f) Color.Black.copy(alpha = 0.7f)
                     else Color.White.copy(alpha = 0.9f),
                 )
@@ -827,6 +846,7 @@ private fun colorLuminance(color: Color): Float {
 //  玻璃效果卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GlassEffectCard(
     isGlassmorphismEnabled: Boolean,
@@ -873,10 +893,8 @@ private fun GlassEffectCard(
                 }
                 Text(
                     text = stringResource(R.string.theme_preset_glass_section),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -915,18 +933,16 @@ private fun GlassEffectCard(
                     ) {
                         Text(
                             text = stringResource(R.string.theme_preset_glass_alpha),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.bodyMediumEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = "${(glassBaseAlpha * 100).toInt()}%",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    CustomSlider(
+                    GlassCustomSlider(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = OneBoxDesignSystem.microSpacing),
@@ -946,17 +962,15 @@ private fun GlassEffectCard(
                     ) {
                         Text(
                             text = stringResource(R.string.theme_preset_glass_border_alpha),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.bodyMediumEmphasized,
+                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha),
                         )
                         Text(
                             text = "${(glassBorderAlpha * 100).toInt()}%",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.onPrimaryContainer
-                            else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = if (hasBackdropLayer) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primary.copy(alpha = DisabledAlpha),
                         )
                     }
                     Text(
@@ -967,7 +981,7 @@ private fun GlassEffectCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    CustomSlider(
+                    GlassCustomSlider(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = OneBoxDesignSystem.microSpacing),
@@ -986,15 +1000,13 @@ private fun GlassEffectCard(
             ) {
                 Text(
                     text = stringResource(R.string.theme_corner_radius_label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "${(cornerRadiusScale * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             Text(
@@ -1002,7 +1014,7 @@ private fun GlassEffectCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            CustomSlider(
+            GlassCustomSlider(
                 modifier = Modifier.fillMaxWidth(),
                 value = cornerRadiusScale,
                 onValueChange = onCornerRadiusScaleChange,
@@ -1016,6 +1028,7 @@ private fun GlassEffectCard(
 //  渐变背景卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GradientBackgroundCard(
     isMeshGradientEnabled: Boolean,
@@ -1075,10 +1088,8 @@ private fun GradientBackgroundCard(
                     }
                     Text(
                         text = stringResource(R.string.mesh_gradient_background),
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 GlassSwitch(
@@ -1129,7 +1140,7 @@ private fun GradientBackgroundCard(
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 ),
                                 border = FilterChipDefaults.filterChipBorder(
@@ -1193,6 +1204,7 @@ private fun GradientBackgroundCard(
 //  自定义背景图片卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CustomBackgroundCard(
     customBackgroundImageUri: String?,
@@ -1253,22 +1265,21 @@ private fun CustomBackgroundCard(
                     }
                     Text(
                         text = stringResource(R.string.custom_background),
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 if (hasCustomBg) {
-                    Text(
-                        text = stringResource(R.string.custom_background_clear),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier
-                            .clip(ThemeCorners(OneBoxDesignSystem.microSpacing))
-                            .clickable { onBackgroundUriChange(null) }
-                            .padding(horizontal = OneBoxDesignSystem.microSpacing, vertical = OneBoxDesignSystem.microSpacing),
-                    )
+                    GlassTextButton(
+                        onClick = { onBackgroundUriChange(null) },
+                        color = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.custom_background_clear),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
 
@@ -1347,12 +1358,16 @@ private fun CustomBackgroundCard(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                                Text(
-                                    text = stringResource(R.string.theme_image_retry),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.clickable { imagePicker.pickImage() },
-                                )
+                                GlassTextButton(
+                                    onClick = { imagePicker.pickImage() },
+                                    color = Color.Transparent,
+                                    contentColor = MaterialTheme.colorScheme.primary,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.theme_image_retry),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
                             }
                         }
                     }
@@ -1365,23 +1380,21 @@ private fun CustomBackgroundCard(
                 ) {
                     Text(
                         text = stringResource(R.string.custom_background_overlay_alpha),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodyMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = "${(overlayAlpha * 100).toInt()}%",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Text(
                     text = stringResource(R.string.theme_overlay_global_hint),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CustomSlider(
+                GlassCustomSlider(
                     modifier = Modifier.fillMaxWidth(),
                     value = overlayAlpha,
                     onValueChange = { overlayAlpha = it },
@@ -1435,6 +1448,7 @@ private fun BackgroundActionTile(
 ) {
     Column(
         modifier = modifier
+            .clip(OneBoxDesignSystem.compactBadgeShape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 shape = OneBoxDesignSystem.compactBadgeShape,
@@ -1445,23 +1459,23 @@ private fun BackgroundActionTile(
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
     ) {
         if (loading) {
-            CircularProgressIndicator(
+            GlassCircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.primary,
             )
         } else {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -1470,6 +1484,7 @@ private fun BackgroundActionTile(
 //  日夜模式卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NightModeCard(
     nightMode: NightMode,
@@ -1527,10 +1542,8 @@ private fun NightModeCard(
                 }
                 Text(
                     text = stringResource(R.string.theme_night_mode_section),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -1563,7 +1576,7 @@ private fun NightModeCard(
                         )
                     }
                 },
-                rowColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                rowColor = MaterialTheme.colorScheme.surfaceContainer,
             )
         }
     }
@@ -1588,8 +1601,8 @@ private fun SwitchRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            color = if (enabled) MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha),
             modifier = Modifier.weight(1f),
         )
         GlassSwitch(

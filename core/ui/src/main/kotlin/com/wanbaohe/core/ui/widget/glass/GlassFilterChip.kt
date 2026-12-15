@@ -82,7 +82,7 @@ fun GlassFilterChip(
     glassBorderWidth: Dp = 0.9.dp,
     @Suppress("UNUSED_PARAMETER")
     selectedColor: Color = Color.Unspecified,
-    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     glassSelectedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     selectedSurfaceStyle: GlassStyle? = null,
 ) {
@@ -90,16 +90,30 @@ fun GlassFilterChip(
     // 指定选中表面层级时，使用和 GlassCard 相同的玻璃与平涂底色。
     val usesSurfaceStyle = enabled && selectedSurfaceStyle != null
     val materialColors = FilterChipDefaults.filterChipColors()
+    val schemePrimaryContainer = MaterialTheme.colorScheme.primaryContainer
     val usesDefaultContainerColors = (
         colors.containerColor == materialColors.containerColor &&
             colors.selectedContainerColor == materialColors.selectedContainerColor
         ) || (
-        colors.containerColor == MaterialTheme.colorScheme.surfaceContainerLow &&
-            colors.selectedContainerColor == MaterialTheme.colorScheme.primaryContainer
+        (colors.containerColor == MaterialTheme.colorScheme.surfaceContainer ||
+            colors.containerColor == MaterialTheme.colorScheme.surfaceContainerLow) &&
+            colors.selectedContainerColor == schemePrimaryContainer
         )
+    // 若调用方通过 FilterChipDefaults.filterChipColors(selectedContainerColor = ...) 指定了非默认色（如 errorContainer），
+    // 且未显式覆盖 glassSelectedContainerColor，则在表面模式下透传该语义色，避免被默认 primaryContainer 静默覆盖。
+    val effectiveSelectedSeedColor = if (
+        glassSelectedContainerColor == schemePrimaryContainer &&
+        colors.selectedContainerColor != materialColors.selectedContainerColor &&
+        colors.selectedContainerColor != Color.Transparent &&
+        colors.selectedContainerColor != Color.Unspecified
+    ) {
+        colors.selectedContainerColor
+    } else {
+        glassSelectedContainerColor
+    }
     // 选中态底色与文字对齐 HCT 色阶，避免 Spec2025 等高饱和容器色在芯片上过艳或字发黑
-    val resolvedSelectedGlassColor = TonalCardPaletteDefaults.tonedContainer(glassSelectedContainerColor)
-    val tonedSelectedContent = TonalCardPaletteDefaults.tonedContent(glassSelectedContainerColor)
+    val resolvedSelectedGlassColor = TonalCardPaletteDefaults.tonedContainer(effectiveSelectedSeedColor)
+    val tonedSelectedContent = TonalCardPaletteDefaults.tonedContent(effectiveSelectedSeedColor)
     val schemeOnPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
     val alignedSelectedLabelColor = if (
         colors.selectedLabelColor == materialColors.selectedLabelColor ||

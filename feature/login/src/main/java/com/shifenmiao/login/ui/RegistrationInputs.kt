@@ -21,18 +21,25 @@ package com.shifenmiao.login.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import com.wanbaohe.base.ui.EmailTextField
-import com.wanbaohe.base.ui.PasswordTextField
-import com.wanbaohe.base.ui.button.PrimaryButton
+import com.shifenmiao.core.R
 import com.shifenmiao.login.state.RegistrationState
 import com.shifenmiao.theme.AppTheme
-import com.shifenmiao.core.R
+import com.wanbaohe.base.ui.EmailTextField
+import com.wanbaohe.base.ui.PasswordTextField
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun RegistrationInputs(
@@ -45,29 +52,64 @@ fun RegistrationInputs(
     onCaptchaRefresh: () -> Unit,
     onSubmit: () -> Unit,
 ) {
+    val emailState = rememberTextFieldState(initialText = registrationState.emailId)
+    val passwordState = rememberTextFieldState(initialText = registrationState.password)
+    val confirmPasswordState = rememberTextFieldState(initialText = registrationState.confirmPassword)
+    val latestEmailChange by rememberUpdatedState(onEmailIdChange)
+    val latestPasswordChange by rememberUpdatedState(onPasswordChange)
+    val latestConfirmChange by rememberUpdatedState(onConfirmPasswordChange)
+
+    LaunchedEffect(emailState) {
+        snapshotFlow { emailState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestEmailChange(it) }
+    }
+    LaunchedEffect(registrationState.emailId) {
+        if (registrationState.emailId != emailState.text.toString()) {
+            emailState.setTextAndPlaceCursorAtEnd(registrationState.emailId)
+        }
+    }
+    LaunchedEffect(passwordState) {
+        snapshotFlow { passwordState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestPasswordChange(it) }
+    }
+    LaunchedEffect(registrationState.password) {
+        if (registrationState.password != passwordState.text.toString()) {
+            passwordState.setTextAndPlaceCursorAtEnd(registrationState.password)
+        }
+    }
+    LaunchedEffect(confirmPasswordState) {
+        snapshotFlow { confirmPasswordState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestConfirmChange(it) }
+    }
+    LaunchedEffect(registrationState.confirmPassword) {
+        if (registrationState.confirmPassword != confirmPasswordState.text.toString()) {
+            confirmPasswordState.setTextAndPlaceCursorAtEnd(registrationState.confirmPassword)
+        }
+    }
+
     // Login Inputs Section
     Column(modifier = Modifier.fillMaxWidth()) {
         // Email ID
         EmailTextField(
+            state = emailState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = registrationState.emailId,
-            onValueChange = onEmailIdChange,
             label = stringResource(id = R.string.registration_email_label),
             isError = registrationState.errorState.emailIdErrorState.hasError,
             errorText = stringResource(id = registrationState.errorState.emailIdErrorState.errorMessageStringResource),
             imeAction = ImeAction.Next
         )
 
-
         // Password
         PasswordTextField(
+            state = passwordState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = registrationState.password,
-            onValueChange = onPasswordChange,
             label = stringResource(id = R.string.registration_password_label),
             isError = registrationState.errorState.passwordErrorState.hasError,
             errorText = stringResource(id = registrationState.errorState.passwordErrorState.errorMessageStringResource),
@@ -76,11 +118,10 @@ fun RegistrationInputs(
 
         // Confirm Password
         PasswordTextField(
+            state = confirmPasswordState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = registrationState.confirmPassword,
-            onValueChange = onConfirmPasswordChange,
             label = stringResource(id = R.string.registration_confirm_password_label),
             isError = registrationState.errorState.confirmPasswordErrorState.hasError,
             errorText = stringResource(id = registrationState.errorState.confirmPasswordErrorState.errorMessageStringResource),
@@ -100,15 +141,14 @@ fun RegistrationInputs(
         }
 
         // Registration Submit Button
-        PrimaryButton(
+        OnePrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingExtraLarge)
-                .requiredHeight(AppTheme.dimens.normalButtonHeight),
+                .heightIn(min = AppTheme.dimens.normalButtonHeight),
             text = stringResource(id = R.string.registration_button_text),
-            enable = enabled && !registrationState.isCaptchaLoading,
+            enabled = enabled && !registrationState.isCaptchaLoading,
             onClick = onSubmit
         )
-
     }
 }

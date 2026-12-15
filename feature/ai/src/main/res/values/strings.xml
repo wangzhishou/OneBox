@@ -1068,14 +1068,14 @@
     <string name="agent_tool_automate_ui_task_no_activity">No Activity is currently available. Make sure you open chat from a normal page.</string>
 
     <string name="agent_tool_font_scale_setting_title">Font Size</string>
-    <string name="agent_tool_font_scale_setting_summary">Read or change the app font scale (0.45–1.5, or follow the system font size)</string>
+    <string name="agent_tool_font_scale_setting_summary">Read or change the app font scale (0.85–2.0, or follow the system font size)</string>
     <string name="agent_tool_font_scale_setting_param_action">Action type. get=read current font scale; set=change it. **Only action is required**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Font scale. Numeric string in range 0.45 ~ 1.5 (1.0 = default), or "system" / "default" to follow the system font size. set only</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Font scale. Numeric string in range 0.85 ~ 2.0 (1.0 = default), or "system" / "default" to follow the system font size. set only</string>
     <string name="agent_tool_font_scale_setting_failed">Font scale setting failed: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Unknown action: %1$s. Must be one of get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Missing action parameter</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set action requires the scale parameter (0.45 ~ 1.5, or "system")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Invalid scale: %1$s. Must be a number in range 0.45 ~ 1.5, or "system" / "default"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set action requires the scale parameter (0.85 ~ 2.0, or "system")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Invalid scale: %1$s. Must be a number in range 0.85 ~ 2.0, or "system" / "default"</string>
     <string name="agent_tool_font_scale_setting_get_message">Current font scale read</string>
     <string name="agent_tool_font_scale_setting_set_message">Font scale set to %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Font scale set to follow the system font size</string>

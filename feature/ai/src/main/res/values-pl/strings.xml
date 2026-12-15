@@ -875,14 +875,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">Zadanie zatrzymane po %1$d krokach (osiągnięto limit). Ostatnia akcja: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Brak dostępnej Activity. Upewnij się, że otwierasz czat ze zwykłej strony.</string>
     <string name="agent_tool_font_scale_setting_title">Rozmiar czcionki</string>
-    <string name="agent_tool_font_scale_setting_summary">Odczytaj lub zmień skalę czcionki aplikacji (0,45–1,5 lub zgodnie z rozmiarem czcionki systemowej)</string>
+    <string name="agent_tool_font_scale_setting_summary">Odczytaj lub zmień skalę czcionki aplikacji (0,85–2,0 lub zgodnie z rozmiarem czcionki systemowej)</string>
     <string name="agent_tool_font_scale_setting_param_action">Typ operacji. get=odczytaj bieżącą skalę czcionki; set=zmień. **Wymagany tylko action**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Skala czcionki. Wartość liczbowa od 0,45 do 1,5 (1,0 to domyślna) lub \"system\" / \"default\" oznaczające zgodność z systemem. Używane tylko z set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Skala czcionki. Wartość liczbowa od 0,85 do 2,0 (1,0 to domyślna) lub \"system\" / \"default\" oznaczające zgodność z systemem. Używane tylko z set</string>
     <string name="agent_tool_font_scale_setting_failed">Ustawienie rozmiaru czcionki nie powiodło się: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Nieznana operacja: %1$s, musi być jedną z get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Brak parametru action</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Operacja set wymaga parametru scale (0,45 ~ 1,5 lub \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Nieprawidłowa skala: %1$s, musi być wartością liczbową od 0,45 do 1,5 lub \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Operacja set wymaga parametru scale (0,85 ~ 2,0 lub \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Nieprawidłowa skala: %1$s, musi być wartością liczbową od 0,85 do 2,0 lub \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Odczytano bieżącą skalę czcionki</string>
     <string name="agent_tool_font_scale_setting_set_message">Skalę czcionki ustawiono na %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Rozmiar czcionki ustawiono na zgodny z systemem</string>

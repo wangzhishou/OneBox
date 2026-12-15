@@ -20,9 +20,6 @@
 package com.wanbaohe.setting.authcode.screen
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,12 +38,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,18 +56,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.handle.HandleEvent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.database.item.entity.ItemWithCategories
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.widget.enhanced.LockScreenActions
 import com.wanbaohe.core.ui.widget.enhanced.LockScreenBase
 import com.wanbaohe.core.ui.widget.enhanced.LockScreenStatus
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
@@ -87,6 +81,7 @@ import kotlinx.coroutines.launch
 import com.wanbaohe.settings.R as SettingsR
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
@@ -156,12 +151,7 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
     }
 
     BaseScreen(
-        title = {
-            Text(
-                text = stringResource(SettingsR.string.auth_code_settings_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
+        title = stringResource(SettingsR.string.auth_code_settings_title),
         onGoBack = component.onGoBack,
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
@@ -170,7 +160,7 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = OneBoxDesignSystem.screenPadding)
+            contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing)) }
 
@@ -188,10 +178,8 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
                                 headlineContent = {
                                     Text(
                                         text = stringResource(SettingsR.string.auth_code_settings_action_change),
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 },
                                 leadingContent = {
@@ -225,10 +213,8 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
                                 headlineContent = {
                                     Text(
                                         text = stringResource(SettingsR.string.auth_code_settings_action_remove),
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.error,
                                     )
                                 },
                                 leadingContent = {
@@ -244,10 +230,8 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
                                 headlineContent = {
                                     Text(
                                         text = stringResource(SettingsR.string.auth_code_settings_action_set),
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 },
                                 leadingContent = {
@@ -366,6 +350,7 @@ fun AuthCodeSettingsScreen(component: AuthCodeSettingsComponent) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StatusRow(loading: Boolean, hasCode: Boolean) {
     val text = when {
@@ -374,7 +359,7 @@ private fun StatusRow(loading: Boolean, hasCode: Boolean) {
         else -> stringResource(SettingsR.string.auth_code_settings_status_off)
     }
     val color = if (hasCode) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -391,19 +376,19 @@ private fun StatusRow(loading: Boolean, hasCode: Boolean) {
         )
         Text(
             text = stringResource(SettingsR.string.auth_code_settings_title),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMediumEmphasized,
             color = color,
-            fontWeight = FontWeight.SemiBold,
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ProtectedItemsSection(
     items: List<ItemWithCategories>,
@@ -426,9 +411,8 @@ private fun ProtectedItemsSection(
             ) {
                 Text(
                     text = stringResource(SettingsR.string.auth_code_settings_section_protected),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
@@ -490,10 +474,8 @@ private fun ProtectedItemRow(
         headlineContent = {
             Text(
                 text = displayTitle,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
         },
@@ -505,20 +487,22 @@ private fun ProtectedItemRow(
         },
         trailingContent = {
             // 显式「关闭保护」按钮:
-            // IconButton 自身会消费点击事件,不会冒泡到行 onClick
-            IconButton(
+            // GlassIconButton 自身会消费点击事件,不会冒泡到行 onClick
+            GlassIconButton(
                 onClick = onRemove,
+                showBackground = false,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibilityOff,
                     contentDescription = closeButtonText,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    tint = MaterialTheme.colorScheme.error,
                 )
             }
         },
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AuthCodeFlowDialog(
     type: AuthCodeFlow?,
@@ -684,18 +668,17 @@ private fun AuthCodeFlowDialog(
         var animateIn by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { animateIn = true }
 
+        val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
         AnimatedVisibility(
             visible = animateIn && visible,
-            enter = fadeIn(tween(240)) + scaleIn(
+            enter = fadeIn(effectsSpec) + scaleIn(
                 initialScale = 0.92f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
+                animationSpec = spatialSpec,
             ),
-            exit = fadeOut(tween(200)) + scaleOut(
+            exit = fadeOut(effectsSpec) + scaleOut(
                 targetScale = 0.92f,
-                animationSpec = tween(200),
+                animationSpec = effectsSpec,
             ),
         ) {
             LockScreenBase(
@@ -732,8 +715,8 @@ private fun AuthCodeFlowDialog(
                 statusText = statusText ?: awaitingHint,
                 status = status,
                 pinLabel = pinLabel,
-                actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else Icons.Outlined.Cancel,
-                actionKeyTint = if (canConfirm) MaterialTheme.colorScheme.onPrimaryContainer else null,
+                actionKeyIcon = if (canConfirm) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                actionKeyTint = if (canConfirm) MaterialTheme.colorScheme.primary else null,
                 modifier = Modifier.fillMaxSize(),
             )
         }

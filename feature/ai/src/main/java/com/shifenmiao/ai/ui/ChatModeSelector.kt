@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.ai.R
@@ -56,8 +55,8 @@ fun ChatModeSelector(
             selectedOption = currentMode,
             onOptionSelected = onModeSelected,
             modifier = modifier,
-            buttonHeight = 64.dp,
             label = { mode ->
+                val isSelected = mode == currentMode
                 val title = stringResource(
                     when (mode) {
                         AIChatMode.CHAT -> R.string.ai_chat_mode_chat_title
@@ -67,7 +66,7 @@ fun ChatModeSelector(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -82,9 +81,11 @@ fun ChatModeSelector(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = FontWeight.SemiBold
-                            ),
+                            style = if (isSelected) {
+                                MaterialTheme.typography.labelLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -95,8 +96,8 @@ fun ChatModeSelector(
                                     AIChatMode.AGENT -> R.string.ai_chat_mode_agent_description
                                 }
                             ),
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }

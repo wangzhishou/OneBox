@@ -35,9 +35,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +65,7 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.remote.AiEngineConfig
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
@@ -134,18 +135,18 @@ internal fun AIServiceHubTitle(
         when {
             isRefreshing -> {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator(
+                    GlassCircularProgressIndicator(
                         modifier = Modifier.size(10.dp),
                         strokeWidth = 1.5.dp,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = stringResource(R.string.ai_engine_auto_refreshing),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -169,7 +170,7 @@ internal fun AIServiceHubTitle(
                     Text(
                         text = stringResource(defaultHintRes),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
@@ -236,7 +237,7 @@ fun AIEngineSettingsContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
             if (visibleEngines.isEmpty()) {
@@ -340,7 +341,7 @@ fun AIEngineSettingsContent(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EngineListCard(
     engine: AiEngine,
@@ -393,8 +394,8 @@ private fun EngineListCard(
                     ) {
                         Text(
                             text = engine.title,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         // 副标题展示当前选中模型名(品牌名 + 模型名, 不再展示引擎简介)
                         Text(
@@ -415,7 +416,7 @@ private fun EngineListCard(
                                     .removePrefix("http://")
                                     .trimEnd('/'),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -428,15 +429,15 @@ private fun EngineListCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FlexBox(
                         modifier = Modifier.weight(1f),
                         config = {
                             wrap(FlexWrap.Wrap)
-                            columnGap(6.dp)
-                            rowGap(6.dp)
+                            columnGap(8.dp)
+                            rowGap(8.dp)
                         },
                     ) {
                     // 协议徽章:同名不同协议的引擎一眼能分开
@@ -482,7 +483,7 @@ private fun EngineListCard(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = stringResource(
@@ -490,7 +491,7 @@ private fun EngineListCard(
                             else R.string.ai_engine_edit_action
                         ),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         softWrap = false,
                     )
@@ -507,7 +508,7 @@ private fun EngineListCard(
                 text = {
                     Text(
                         text = stringResource(R.string.ai_engine_delete_action),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 },
                 onClick = {
@@ -551,11 +552,12 @@ private fun EngineBadge(
     }
     Box(
         modifier = Modifier
+            .clip(ThemeCorners(50))
             .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick) else Modifier)
             .glassBackground(
-                style = if (selected) GlassStyle.Thin else GlassStyle.Regular,
+                style = if (selected || isError) GlassStyle.Thin else GlassStyle.Regular,
                 color = when {
-                    isError -> MaterialTheme.colorScheme.surfaceContainer
+                    isError -> MaterialTheme.colorScheme.errorContainer
                     isPrimary -> MaterialTheme.colorScheme.primaryContainer
                     selected -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.surfaceContainer

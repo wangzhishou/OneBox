@@ -33,6 +33,7 @@ import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import javax.inject.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
@@ -223,9 +224,9 @@ class FontScaleSettingTool @Inject constructor(
     )
 
     private companion object {
-        const val MIN_SCALE = 0.45f
-        const val MAX_SCALE = 1.5f
-        const val SCALE_RANGE_LABEL = "0.45..1.5"
+        const val MIN_SCALE = SettingsState.MIN_FONT_SCALE
+        const val MAX_SCALE = SettingsState.MAX_FONT_SCALE
+        const val SCALE_RANGE_LABEL = "0.85..2.0"
         val SYSTEM_KEYWORDS = listOf("system", "default", "auto", "跟随系统", "系统", "默认")
     }
 }

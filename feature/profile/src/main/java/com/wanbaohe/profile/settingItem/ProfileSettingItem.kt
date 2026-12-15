@@ -23,10 +23,8 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -428,7 +426,10 @@ fun ProfileSettingItem(
                         if (!opened) {
                             scope.launch {
                                 AppToastHost.showToast(
-                                    message = "无法打开应用商店",
+                                    message = context.getString(
+                                        com.t8rin.imagetoolbox.core.resources.R.string.cannot_open_uri,
+                                        uris.firstOrNull().orEmpty(),
+                                    ),
                                     duration = ToastDuration.Short
                                 )
                             }

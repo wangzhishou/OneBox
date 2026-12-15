@@ -23,7 +23,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +50,7 @@ fun BlogTagChips(
 
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         visible.forEach { tag ->
             BlogTagChip(
@@ -74,8 +74,8 @@ private fun BlogTagChip(
         style = GlassStyle.Thin,
         glassContainerColor = container,
         glassBorderWidth = 0.dp,
-        modifier = Modifier.height(28.dp),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+        modifier = Modifier.heightIn(min = 28.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
         colors = FilterChipDefaults.filterChipColors(
             containerColor = container,
             labelColor = content,

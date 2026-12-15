@@ -23,30 +23,40 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.EmailTextField
-import com.wanbaohe.base.ui.ErrorTextInputField
-import com.wanbaohe.base.ui.PasswordTextField
-import com.wanbaohe.base.ui.button.PrimaryButton
-import com.wanbaohe.base.ui.clearFocusOnKeyboardDismiss
 import com.shifenmiao.core.R
 import com.shifenmiao.login.state.ForgotPasswordState
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.EmailTextField
+import com.wanbaohe.base.ui.ErrorTextInputField
+import com.wanbaohe.base.ui.PasswordTextField
+import com.wanbaohe.base.ui.clearFocusOnKeyboardDismiss
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun ForgotPasswordInputs(
@@ -58,46 +68,98 @@ fun ForgotPasswordInputs(
     onSendCode: () -> Unit,
     onSubmit: () -> Unit,
 ) {
+    val emailState = rememberTextFieldState(initialText = forgotPasswordState.email)
+    val codeState = rememberTextFieldState(initialText = forgotPasswordState.code)
+    val newPasswordState = rememberTextFieldState(initialText = forgotPasswordState.newPassword)
+    val confirmPasswordState = rememberTextFieldState(initialText = forgotPasswordState.confirmPassword)
+    val latestEmailChange by rememberUpdatedState(onEmailChange)
+    val latestCodeChange by rememberUpdatedState(onCodeChange)
+    val latestNewPasswordChange by rememberUpdatedState(onNewPasswordChange)
+    val latestConfirmPasswordChange by rememberUpdatedState(onConfirmPasswordChange)
+
+    LaunchedEffect(emailState) {
+        snapshotFlow { emailState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestEmailChange(it) }
+    }
+    LaunchedEffect(forgotPasswordState.email) {
+        if (forgotPasswordState.email != emailState.text.toString()) {
+            emailState.setTextAndPlaceCursorAtEnd(forgotPasswordState.email)
+        }
+    }
+    LaunchedEffect(codeState) {
+        snapshotFlow { codeState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestCodeChange(it) }
+    }
+    LaunchedEffect(forgotPasswordState.code) {
+        if (forgotPasswordState.code != codeState.text.toString()) {
+            codeState.setTextAndPlaceCursorAtEnd(forgotPasswordState.code)
+        }
+    }
+    LaunchedEffect(newPasswordState) {
+        snapshotFlow { newPasswordState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestNewPasswordChange(it) }
+    }
+    LaunchedEffect(forgotPasswordState.newPassword) {
+        if (forgotPasswordState.newPassword != newPasswordState.text.toString()) {
+            newPasswordState.setTextAndPlaceCursorAtEnd(forgotPasswordState.newPassword)
+        }
+    }
+    LaunchedEffect(confirmPasswordState) {
+        snapshotFlow { confirmPasswordState.text.toString() }
+            .distinctUntilChanged()
+            .collect { latestConfirmPasswordChange(it) }
+    }
+    LaunchedEffect(forgotPasswordState.confirmPassword) {
+        if (forgotPasswordState.confirmPassword != confirmPasswordState.text.toString()) {
+            confirmPasswordState.setTextAndPlaceCursorAtEnd(forgotPasswordState.confirmPassword)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxWidth()) {
         EmailTextField(
+            state = emailState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = forgotPasswordState.email,
-            onValueChange = onEmailChange,
             label = stringResource(id = R.string.forgot_password_email_hint),
             isError = forgotPasswordState.errorState.emailErrorState.hasError,
             errorText = stringResource(id = forgotPasswordState.errorState.emailErrorState.errorMessageStringResource),
             imeAction = ImeAction.Next
         )
 
-        Spacer(modifier = Modifier.padding(top = AppTheme.dimens.paddingNormal))
+        Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
 
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val focusManager = LocalFocusManager.current
             GlassOutlinedTextField(
+                state = codeState,
                 modifier = Modifier
-                    .width(160.dp)
+                    .weight(1f)
                     .clearFocusOnKeyboardDismiss(),
-                value = forgotPasswordState.code,
-                onValueChange = onCodeChange,
                 label = {
                     Text(text = stringResource(id = R.string.forgot_password_code_hint))
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 isError = forgotPasswordState.errorState.codeErrorState.hasError,
                 supportingText = {
                     if (forgotPasswordState.errorState.codeErrorState.hasError) {
                         ErrorTextInputField(text = stringResource(id = forgotPasswordState.errorState.codeErrorState.errorMessageStringResource))
                     }
                 },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next,
+                ),
+                onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() },
             )
 
-            Spacer(modifier = Modifier.width(AppTheme.dimens.paddingExtraSmall))
+            Spacer(modifier = Modifier.width(8.dp))
 
             GlassTonalButton(
                 onClick = onSendCode,
@@ -116,11 +178,10 @@ fun ForgotPasswordInputs(
         }
 
         PasswordTextField(
+            state = newPasswordState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = forgotPasswordState.newPassword,
-            onValueChange = onNewPasswordChange,
             label = stringResource(id = R.string.forgot_password_new_password_hint),
             isError = forgotPasswordState.errorState.newPasswordErrorState.hasError,
             errorText = stringResource(id = forgotPasswordState.errorState.newPasswordErrorState.errorMessageStringResource),
@@ -128,21 +189,20 @@ fun ForgotPasswordInputs(
         )
 
         PasswordTextField(
+            state = confirmPasswordState,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingLarge),
-            value = forgotPasswordState.confirmPassword,
-            onValueChange = onConfirmPasswordChange,
             label = stringResource(id = R.string.forgot_password_confirm_password_hint),
             isError = forgotPasswordState.errorState.confirmPasswordErrorState.hasError,
             errorText = stringResource(id = forgotPasswordState.errorState.confirmPasswordErrorState.errorMessageStringResource),
         )
 
-        PrimaryButton(
+        OnePrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = AppTheme.dimens.paddingExtraLarge)
-                .requiredHeight(AppTheme.dimens.normalButtonHeight),
+                .heightIn(min = AppTheme.dimens.normalButtonHeight),
             text = stringResource(id = R.string.forgot_password_submit),
             onClick = onSubmit
         )

@@ -23,8 +23,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +31,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
@@ -52,20 +51,24 @@ fun AppCenterAlignedTopAppBar(
                 text = titleText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         },
         navigationIcon = {
             GlassIconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
-                    contentDescription = "Localized description"
+                    contentDescription = stringResource(R.string.back_button)
                 )
             }
         },
         scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor
+            containerColor = containerColor,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         actions = actions,
         windowInsets = windowInsets

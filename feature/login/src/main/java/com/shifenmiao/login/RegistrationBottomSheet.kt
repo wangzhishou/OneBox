@@ -20,31 +20,27 @@
 package com.shifenmiao.login
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.wanbaohe.base.ui.button.SmallClickableWithIconAndText
-import com.wanbaohe.base.ui.TitleText
-import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.core.R
 import com.shifenmiao.login.state.RegistrationUiEvent
 import com.shifenmiao.login.ui.RegistrationInputs
 import com.shifenmiao.login.viewModel.LoginComponent
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
-import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.wanbaohe.base.ui.TitleText
+import com.wanbaohe.base.ui.button.SmallClickableWithIconAndText
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 
 @Composable
 fun RegistrationBottomSheet(
@@ -64,7 +60,7 @@ fun RegistrationBottomSheet(
         // Full Screen Content
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
@@ -73,8 +69,8 @@ fun RegistrationBottomSheet(
             // Back Button Icon
             SmallClickableWithIconAndText(
                 modifier = Modifier
-                    .padding(horizontal = AppTheme.dimens.paddingLarge)
-                    .padding(top = AppTheme.dimens.paddingLarge),
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal)
+                    .padding(top = AppTheme.dimens.paddingNormal),
                 iconContentDescription = stringResource(id = R.string.navigate_back),
                 iconVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronLeft,
                 text = stringResource(id = R.string.back_to_login),
@@ -86,7 +82,7 @@ fun RegistrationBottomSheet(
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(AppTheme.dimens.paddingLarge)
+                    .padding(AppTheme.dimens.pageHorizontal)
             ) {
 
                 Column(

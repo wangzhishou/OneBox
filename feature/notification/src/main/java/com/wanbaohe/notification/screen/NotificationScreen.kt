@@ -21,6 +21,7 @@ package com.wanbaohe.notification.screen
 
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,11 +36,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import com.wanbaohe.core.ui.widget.glass.GlassButton
-import androidx.compose.material3.CircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,7 +61,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,6 +76,7 @@ import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.components.PageLoader
 import com.shifenmiao.common.components.comments.CommentsHost
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.network.model.comment.MyComment
 import com.shifenmiao.network.model.notification.UserNotification
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -105,7 +108,7 @@ fun NotificationScreen(component: NotificationComponent) {
                 GlassIconButton(onClick = { showMenu = true }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                        contentDescription = null,
+                        contentDescription = stringResource(com.shifenmiao.core.R.string.open_menu),
                     )
                 }
                 EnhancedDropdownMenu(
@@ -143,9 +146,11 @@ fun NotificationScreen(component: NotificationComponent) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NotificationList(component: NotificationComponent) {
     val uiState by component.uiState.collectAsState()
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     val listState = rememberLazyListState()
 
     // 滚动到底部附近时自动追加下一页
@@ -181,18 +186,20 @@ private fun NotificationList(component: NotificationComponent) {
         } else {
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                cacheWindow = cacheWindow,
+                contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 // section 空就不显示该 section
                 if (uiState.myComments.isNotEmpty()) {
-                    item(key = "header_my_comments") {
+                    item(key = "header_my_comments", contentType = "section_header") {
                         SectionHeader(text = stringResource(R.string.notification_section_my_comments))
                     }
                     items(
                         count = uiState.myComments.size,
                         key = { index -> "mc_${uiState.myComments[index].id}" },
+                        contentType = { "my_comment" },
                     ) { index ->
                         val item = uiState.myComments[index]
                         MyCommentCard(
@@ -202,12 +209,13 @@ private fun NotificationList(component: NotificationComponent) {
                     }
                 }
                 if (uiState.notifications.isNotEmpty()) {
-                    item(key = "header_notifications") {
+                    item(key = "header_notifications", contentType = "section_header") {
                         SectionHeader(text = stringResource(R.string.notification_section_messages))
                     }
                     items(
                         count = uiState.notifications.size,
                         key = { index -> "nt_${uiState.notifications[index].id}" },
+                        contentType = { "notification" },
                     ) { index ->
                         val item = uiState.notifications[index]
                         NotificationCard(
@@ -217,14 +225,14 @@ private fun NotificationList(component: NotificationComponent) {
                     }
                 }
                 if (uiState.isLoadingMoreMyComments || uiState.isLoadingMoreNotifications) {
-                    item {
+                    item(key = "loading_more", contentType = "loading") {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(12.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            GlassCircularProgressIndicator(modifier = Modifier.size(24.dp))
                         }
                     }
                 }
@@ -233,13 +241,14 @@ private fun NotificationList(component: NotificationComponent) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SectionHeader(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp),
     )
 }
 
@@ -326,8 +335,12 @@ private fun TypeAvatar(type: String) {
     Box(
         modifier = Modifier
             .size(36.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .glassBackground(
+                style = GlassStyle.Medium,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = CircleShape,
+                borderWidth = 0.dp,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -344,6 +357,7 @@ private fun TypeAvatar(type: String) {
 }
 
 /** 参考图卡片:左侧头像 + 标题 + 引用内容 + 来源,右侧相对时间 + chevron */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MessageCard(
     avatar: @Composable () -> Unit,
@@ -372,25 +386,27 @@ private fun MessageCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = if (titleBold) FontWeight.Bold else FontWeight.Medium,
-                        ),
+                        style = if (titleBold) {
+                            MaterialTheme.typography.bodyMediumEmphasized
+                        } else {
+                            MaterialTheme.typography.bodyMedium
+                        },
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (showUnreadDot) {
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(MaterialTheme.colorScheme.errorContainer, CircleShape),
+                                .background(MaterialTheme.colorScheme.error, CircleShape),
                         )
                     }
                 }
                 if (quote.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -398,8 +414,9 @@ private fun MessageCard(
                                 style = GlassStyle.Thick,
                                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
                                 color = MaterialTheme.colorScheme.surfaceContainer,
+                                borderWidth = 0.dp,
                             )
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Text(
                             text = quote,
@@ -413,10 +430,10 @@ private fun MessageCard(
                     }
                 }
                 if (sourceTitle.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.notification_from_source, sourceTitle),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -446,6 +463,7 @@ private fun MessageCard(
 }
 
 /** 回复人头像:Coil 加载,空 URL / 加载失败时回退为首字母圆形占位 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReplyAvatar(
     avatarUrl: String,
@@ -455,8 +473,12 @@ private fun ReplyAvatar(
     Box(
         modifier = Modifier
             .size(36.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .glassBackground(
+                style = GlassStyle.Medium,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = CircleShape,
+                borderWidth = 0.dp,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (avatarUrl.isNotBlank()) {
@@ -474,7 +496,7 @@ private fun ReplyAvatar(
         if (!imageLoaded) {
             Text(
                 text = name.firstOrNull()?.uppercase() ?: "?",
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }

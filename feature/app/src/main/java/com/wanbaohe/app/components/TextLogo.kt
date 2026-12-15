@@ -19,35 +19,25 @@
 
 package com.wanbaohe.app.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.handle.LocalUrlNavigator
 import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
@@ -61,88 +51,72 @@ import com.wanbaohe.core.ui.widget.modifier.scaleOnTap
 fun TextLogo(
     modifier: Modifier = Modifier,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
     val localUrlNavigator = LocalUrlNavigator.current
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(modifier = modifier) {
-            val titleText = remember {
-                BuildConfig.VERSION_NAME
-            }
-            Row(
-                modifier = if (BuildConfig.DEBUG) {
-                    Modifier.clickable {
-                        localUrlNavigator.navigate(
-                            Screen.Demo()
-                        )
-                    }
-                } else {
-                    Modifier
-                }, verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    modifier = Modifier.padding(
-                        start = WindowInsets
-                            .displayCutout
-                            .asPaddingValues()
-                            .calculateStartPadding(layoutDirection)
-                    ),
-                    // 页标题是顶栏最高一级（24sp Emphasized），压过 20sp 的分组标题
-                    style = MaterialTheme.typography.headlineSmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Box(
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .wrapContentWidth()
-                        .scaleOnTap(
-                            onRelease = {
-                                if (BuildConfig.DEBUG) AppToastHost.showConfetti()
-                            }
-                        )
-                        // 100% 仍是胶囊，0% 变成矩形，跟组件圆角同一套缩放。
-                        .glassBackground(
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = ThemeCorners(50),
-                        )
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (BuildConfig.DEBUG) {
-                            "$titleText-" + BuildConfig.FLAVOR.uppercase(
-                                LocalLocale.current.platformLocale
-                            )
-                        } else {
-                            titleText
-                        },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.68f),
-                        style = TextStyle(
-                            fontSize = 9.sp,
-                            lineHeight = 11.sp,
-                            platformStyle = PlatformTextStyle(includeFontPadding = false),
-                        ),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
+    Column(modifier = modifier) {
+        val titleText = remember {
+            BuildConfig.VERSION_NAME
+        }
+        Row(
+            modifier = if (BuildConfig.DEBUG) {
+                Modifier.clickable {
+                    localUrlNavigator.navigate(
+                        Screen.Demo()
                     )
                 }
-            }
+            } else {
+                Modifier
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = stringResource(R.string.app_slogan),
-                modifier = Modifier.padding(
-                    start = WindowInsets
-                        .displayCutout
-                        .asPaddingValues()
-                        .calculateStartPadding(layoutDirection)
-                ),
-
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(R.string.app_name),
+                // 页标题是顶栏最高一级（24sp Emphasized），压过 20sp 的分组标题
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.height(4.dp))
-
+            Box(
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .wrapContentWidth()
+                    .scaleOnTap(
+                        onRelease = {
+                            if (BuildConfig.DEBUG) AppToastHost.showConfetti()
+                        }
+                    )
+                    // 100% 仍是胶囊，0% 变成矩形，跟组件圆角同一套缩放。
+                    .glassBackground(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = ThemeCorners(50),
+                        borderWidth = 0.dp,
+                    )
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (BuildConfig.DEBUG) {
+                        "$titleText-" + BuildConfig.FLAVOR.uppercase(
+                            LocalLocale.current.platformLocale
+                        )
+                    } else {
+                        titleText
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                )
+            }
         }
+        Text(
+            text = stringResource(R.string.app_slogan),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }

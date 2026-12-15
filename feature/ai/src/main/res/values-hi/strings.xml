@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">मॉडल बदला गया: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">मॉडल बदलने में विफल: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">फ़ॉन्ट आकार</string>
-    <string name="agent_tool_font_scale_setting_summary">ऐप का फ़ॉन्ट स्केल देखें या बदलें (0.45–1.5, या सिस्टम फ़ॉन्ट आकार का पालन करें)</string>
+    <string name="agent_tool_font_scale_setting_summary">ऐप का फ़ॉन्ट स्केल देखें या बदलें (0.85–2.0, या सिस्टम फ़ॉन्ट आकार का पालन करें)</string>
     <string name="agent_tool_font_scale_setting_param_action">क्रिया प्रकार। get=वर्तमान फ़ॉन्ट स्केल पढ़ें; set=उसे बदलें। **केवल action आवश्यक है**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">फ़ॉन्ट स्केल। 0.45 ~ 1.5 सीमा में संख्यात्मक स्ट्रिंग (1.0 = डिफ़ॉल्ट), या सिस्टम फ़ॉन्ट आकार अपनाने के लिए \"system\" / \"default\"। केवल set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">फ़ॉन्ट स्केल। 0.85 ~ 2.0 सीमा में संख्यात्मक स्ट्रिंग (1.0 = डिफ़ॉल्ट), या सिस्टम फ़ॉन्ट आकार अपनाने के लिए \"system\" / \"default\"। केवल set</string>
     <string name="agent_tool_font_scale_setting_failed">फ़ॉन्ट स्केल सेट करने में विफल: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">अज्ञात क्रिया: %1$s। get / set में से एक होनी चाहिए</string>
     <string name="agent_tool_font_scale_setting_missing_action">action पैरामीटर अनुपलब्ध है</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set क्रिया के लिए scale पैरामीटर आवश्यक है (0.45 ~ 1.5, या \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">अमान्य स्केल: %1$s। 0.45 ~ 1.5 सीमा में संख्या, या \"system\" / \"default\" होना चाहिए</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set क्रिया के लिए scale पैरामीटर आवश्यक है (0.85 ~ 2.0, या \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">अमान्य स्केल: %1$s। 0.85 ~ 2.0 सीमा में संख्या, या \"system\" / \"default\" होना चाहिए</string>
     <string name="agent_tool_font_scale_setting_get_message">वर्तमान फ़ॉन्ट स्केल पढ़ा गया</string>
     <string name="agent_tool_font_scale_setting_set_message">फ़ॉन्ट स्केल %1$s पर सेट किया गया</string>
     <string name="agent_tool_font_scale_setting_set_system_message">फ़ॉन्ट स्केल सिस्टम फ़ॉन्ट आकार का पालन करने पर सेट किया गया</string>

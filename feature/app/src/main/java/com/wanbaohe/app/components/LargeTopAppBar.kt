@@ -19,7 +19,6 @@
 
 package com.wanbaohe.app.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.LargeTopAppBar
@@ -29,8 +28,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.TopActions
@@ -44,29 +41,24 @@ fun AppLargeTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     appComponent: AppComponent,
 ) {
+    // Modifier.offset(x = ...) 会按 LocalLayoutDirection 自动镜像，不再手写 Ltr/Rtl 取反
     val insetDelta = AppTheme.dimens.pageHorizontal - MaterialTopAppBarTitleInset
-    val titleOffset = if (LocalLayoutDirection.current == LayoutDirection.Ltr) {
-        insetDelta
-    } else {
-        -insetDelta
-    }
 
     LargeTopAppBar(
         title = {
-            TextLogo(modifier = Modifier.offset(x = titleOffset))
+            TextLogo(modifier = Modifier.offset(x = insetDelta))
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
-            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        modifier = modifier
-            .background(Color.Transparent),
+        modifier = modifier,
         scrollBehavior = scrollBehavior,
         actions = {
-            Row(modifier = Modifier.offset(x = -titleOffset)) {
+            Row(modifier = Modifier.offset(x = -insetDelta)) {
                 TopActions(appComponent)
             }
         }

@@ -875,14 +875,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">Завдання зупинено після %1$d кроків (досягнуто ліміту). Остання дія: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Наразі немає доступної Activity. Переконайтеся, що чат відкрито зі звичайної сторінки.</string>
     <string name="agent_tool_font_scale_setting_title">Розмір шрифту</string>
-    <string name="agent_tool_font_scale_setting_summary">Зчитує або змінює масштаб шрифту застосунку (0.45–1.5, або слідувати системному розміру шрифту)</string>
+    <string name="agent_tool_font_scale_setting_summary">Зчитує або змінює масштаб шрифту застосунку (0.85–2.0, або слідувати системному розміру шрифту)</string>
     <string name="agent_tool_font_scale_setting_param_action">Тип дії. get=зчитати поточний масштаб шрифту; set=змінити. **Обов\'язковий лише action**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Масштаб шрифту. Числовий рядок від 0.45 до 1.5 (1.0 — за замовчуванням), або \"system\" / \"default\" для слідування системі. Використовується лише для set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Масштаб шрифту. Числовий рядок від 0.85 до 2.0 (1.0 — за замовчуванням), або \"system\" / \"default\" для слідування системі. Використовується лише для set</string>
     <string name="agent_tool_font_scale_setting_failed">Не вдалося встановити розмір шрифту: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Невідома дія: %1$s, має бути get або set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Відсутній параметр action</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Для дії set потрібен параметр scale (0.45 ~ 1.5, або \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Недійсний масштаб: %1$s, має бути число від 0.45 до 1.5, або \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Для дії set потрібен параметр scale (0.85 ~ 2.0, або \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Недійсний масштаб: %1$s, має бути число від 0.85 до 2.0, або \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Поточний масштаб шрифту зчитано</string>
     <string name="agent_tool_font_scale_setting_set_message">Масштаб шрифту встановлено на %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Розмір шрифту встановлено відповідно до системного</string>

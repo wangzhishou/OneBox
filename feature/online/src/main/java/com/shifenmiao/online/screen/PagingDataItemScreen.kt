@@ -24,7 +24,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +44,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -72,6 +72,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -110,11 +111,13 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PagingDataItemScreen(
     modifier: Modifier,
@@ -231,11 +234,15 @@ fun PagingDataItemScreen(
     )
     val showAiCreate = listType != ListItemType.AGENT && listType != ListItemType.PROMPT
 
+    val motionScheme = MaterialTheme.motionScheme
+
     Column(modifier = modifier) {
         AnimatedVisibility(
             visible = chipsExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+                shrinkVertically(motionScheme.defaultSpatialSpec()),
         ) {
             ChipFilterRow(
                 chips = chips,
@@ -342,7 +349,7 @@ private fun ChipFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        item(key = "chip_all") {
+        item(key = "chip_all", contentType = "category_chip") {
             CategoryFilterChip(
                 label = allLabel,
                 selected = selectedCategoryId == null,
@@ -351,7 +358,11 @@ private fun ChipFilterRow(
                 closeLabel = closeLabel,
             )
         }
-        items(items = chips, key = { it.categoryId ?: 0 }) { chip ->
+        items(
+            items = chips,
+            key = { it.categoryId ?: 0 },
+            contentType = { "category_chip" },
+        ) { chip ->
             CategoryFilterChip(
                 label = chip.name,
                 selected = selectedCategoryId == chip.categoryId,
@@ -360,7 +371,7 @@ private fun ChipFilterRow(
                 closeLabel = closeLabel,
             )
         }
-        item(key = "chip_manage_tags") {
+        item(key = "chip_manage_tags", contentType = "manage_chip") {
             CategoryFilterChip(
                 label = manageLabel,
                 selected = false,
@@ -393,9 +404,8 @@ private fun CategoryFilterChip(
     // 背景与文字/图标统一到 tertiaryContainer + onTertiaryContainer 同一色系，
     // 修掉 M3 默认 onSecondaryContainer 与玻璃底色不同色系的问题，也拉出层级。
     val selectedContainer = MaterialTheme.colorScheme.tertiaryContainer
-    // 文字与图标压低对比：未选中项更淡，选中态仍保持可读，形成主次。
-    val selectedContent = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
-    val unselectedContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+    val selectedContent = MaterialTheme.colorScheme.onTertiaryContainer
+    val unselectedContent = MaterialTheme.colorScheme.onSurfaceVariant
     GlassFilterChip(
         selected = selected,
         onClick = onClick,
@@ -410,13 +420,17 @@ private fun CategoryFilterChip(
             selectedLabelColor = selectedContent,
             selectedLeadingIconColor = selectedContent,
         ),
-        modifier = Modifier.heightIn(min = 32.dp),
+        modifier = Modifier.heightIn(min = 36.dp),
         border = null,
         glassBorderWidth = 0.dp,
         label = {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = if (selected) {
+                    MaterialTheme.typography.labelMediumEmphasized
+                } else {
+                    MaterialTheme.typography.labelMedium
+                },
                 // 常规字号保持单行；Large/ExtraLarge 允许分类名换行并把 chip 撑高，
                 // 不用缩小用户字号，也不裁掉筛选维度。
                 maxLines = if (AppTheme.uiProfile.fontMode == AppFontMode.Regular) 1 else 2,
@@ -436,11 +450,12 @@ private fun CategoryFilterChip(
             {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
+                        .size(36.dp)
+                        .clip(ThemeCorners(percent = 50))
                         .clickable(
                             interactionSource = closeInteractionSource,
-                            indication = null,
+                            indication = ripple(bounded = false, radius = 18.dp),
+                            role = Role.Button,
                             onClick = onClose,
                         ),
                     contentAlignment = Alignment.Center,
@@ -529,17 +544,26 @@ private fun SkeletonCard(seed: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .height(heights[seed % heights.size])
+            .glassBackground(
+                style = GlassStyle.Thin,
+                shape = shape,
+                borderWidth = 0.dp,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f))
-            .padding(12.dp),
+            .padding(AppTheme.dimens.cardContentPadding),
         contentAlignment = Alignment.BottomStart,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.5f)
                 .height(12.dp)
-                .clip(ThemeCorners(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f))
+                .glassBackground(
+                    style = GlassStyle.Regular,
+                    shape = ThemeCorners(4.dp),
+                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                )
         )
     }
 }
@@ -601,6 +625,7 @@ private fun ItemGrid(
             items(
                 count = pagingItems.itemCount,
                 key = { index -> pagingItemKey(pagingItems, index) },
+                contentType = { "paging_item" },
             ) { index ->
                 val item = pagingItems[index] ?: return@items
                 VerticalStaggeredCard(
@@ -650,13 +675,13 @@ private fun ItemGrid(
             // 加载/错误状态都不提示用户：有本地数据兜底且更新不频繁。
             // 保留 Loading 指示器，仅用于告知还有下一页在加载。
             if (pagingItems.loadState.append is LoadState.Loading) {
-                item(key = "append_loading") {
+                item(key = "append_loading", contentType = "append_loading") {
                     LoadingNextPageItem(modifier = Modifier)
                 }
             }
             // 应用(tab)列表不需要"创建新应用"卡片，其它 tab 保留。
             if (listType != ListItemType.NORMAL) {
-                item(key = "append_create_choice_card") {
+                item(key = "append_create_choice_card", contentType = "append_create_choice") {
                     CreateChoiceCard(
                         onManualCreate = onManualCreate,
                         onAiCreate = onAiCreate,

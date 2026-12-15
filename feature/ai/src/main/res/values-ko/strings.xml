@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">모델 전환 완료: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">모델 전환 실패: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">글꼴 크기</string>
-    <string name="agent_tool_font_scale_setting_summary">앱 글꼴 배율을 확인하거나 변경합니다(0.45~1.5, 또는 시스템 글꼴 크기 따르기)</string>
+    <string name="agent_tool_font_scale_setting_summary">앱 글꼴 배율을 확인하거나 변경합니다(0.85~2.0, 또는 시스템 글꼴 크기 따르기)</string>
     <string name="agent_tool_font_scale_setting_param_action">작업 유형. get=현재 글꼴 배율 읽기, set=변경하기. **action만 필수입니다**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">글꼴 배율. 0.45~1.5 범위의 숫자 문자열(1.0 = 기본값) 또는 시스템 글꼴 크기를 따르는 \"system\" / \"default\". set 전용</string>
+    <string name="agent_tool_font_scale_setting_param_scale">글꼴 배율. 0.85~2.0 범위의 숫자 문자열(1.0 = 기본값) 또는 시스템 글꼴 크기를 따르는 \"system\" / \"default\". set 전용</string>
     <string name="agent_tool_font_scale_setting_failed">글꼴 배율 설정 실패: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">알 수 없는 작업: %1$s. get / set 중 하나여야 합니다</string>
     <string name="agent_tool_font_scale_setting_missing_action">action 매개변수가 없습니다</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set 작업에는 scale 매개변수가 필요합니다(0.45 ~ 1.5 또는 \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">잘못된 배율: %1$s. 0.45~1.5 범위의 숫자 또는 \"system\" / \"default\"여야 합니다</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set 작업에는 scale 매개변수가 필요합니다(0.85 ~ 2.0 또는 \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">잘못된 배율: %1$s. 0.85~2.0 범위의 숫자 또는 \"system\" / \"default\"여야 합니다</string>
     <string name="agent_tool_font_scale_setting_get_message">현재 글꼴 배율을 읽었습니다</string>
     <string name="agent_tool_font_scale_setting_set_message">글꼴 배율을 %1$s(으)로 설정했습니다</string>
     <string name="agent_tool_font_scale_setting_set_system_message">글꼴 배율을 시스템 글꼴 크기에 따르도록 설정했습니다</string>

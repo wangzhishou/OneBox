@@ -21,7 +21,6 @@ package com.wanbaohe.setting.ai.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -31,6 +30,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import com.shifenmiao.common.ui.BaseScreen
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
@@ -68,6 +70,7 @@ private data class PersonalizationTabInfo(
 
 // 「提示词与个性化」聚合页: 底部导航切换 系统提示词 / AI 记忆 / AI 技能,
 // 每个 tab 内嵌对应独立页面的完整内容(独立页面与深链路由保留不动)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AIPersonalizationScreen(
     promptComponent: SystemPromptManagementComponent,
@@ -108,15 +111,17 @@ fun AIPersonalizationScreen(
                     .weight(1f)
                     .fillMaxWidth()
             ) {
+                val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
                         val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                        (fadeIn(animationSpec = tween(250)) +
-                            slideInHorizontally(animationSpec = tween(300)) { it / 4 * direction })
+                        (fadeIn(animationSpec = effectsSpec) +
+                            slideInHorizontally(animationSpec = spatialSpec) { it / 4 * direction })
                             .togetherWith(
-                                fadeOut(animationSpec = tween(200)) +
-                                    slideOutHorizontally(animationSpec = tween(300)) { -it / 4 * direction }
+                                fadeOut(animationSpec = effectsSpec) +
+                                    slideOutHorizontally(animationSpec = spatialSpec) { -it / 4 * direction }
                             )
                     },
                     label = "ai_personalization_tab_switch",

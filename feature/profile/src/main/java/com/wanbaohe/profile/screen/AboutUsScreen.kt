@@ -37,8 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.webview.WebViewParams
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -103,57 +103,57 @@ fun AdditionalInfo(
             AboutGlassCard {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(vertical = 14.dp),
+                    modifier = Modifier.padding(vertical = 12.dp),
                 ) {
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "VersionName: ${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "VersionCode: ${BuildConfig.VERSION_CODE}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "DeviceInfo: ${deviceInfo.toString()}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "GitVersion: ${BuildConfig.GitVersion}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "BuildType: ${BuildConfig.BUILD_TYPE}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "Debug: ${BuildConfig.BUILD_TYPE}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (deviceInfo != null) {
                         Text(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             text = "Channel: ${deviceInfo.channel}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         text = "Flavor: ${BuildConfig.FLAVOR}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.8f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -200,23 +200,23 @@ fun AboutUsContainer(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
+            item(key = "hero", contentType = "hero") {
                 AboutHero(
                     showAdditionalInfo = showAdditionalInfo,
                     onOpenEasterEgg = { onNavigate(Screen.EasterEgg) },
                 )
             }
-            item {
+            item(key = "additional_info", contentType = "card") {
                 AdditionalInfo(showAdditionalInfo = showAdditionalInfo, appComponent = appComponent)
             }
-            item {
+            item(key = "app_info", contentType = "info") {
                 AppTextInfo(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
             }
 
-            item {
+            item(key = "about_model", contentType = "card") {
                 AboutGlassCard {
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.profile_item_about_model),
@@ -227,7 +227,7 @@ fun AboutUsContainer(
                 }
             }
 
-            item {
+            item(key = "about_header", contentType = "header") {
                 AboutSectionTitle(
                     text = stringResource(R.string.profile_group_about),
                     modifier = Modifier
@@ -235,7 +235,7 @@ fun AboutUsContainer(
                         .padding(start = 4.dp),
                 )
             }
-            item {
+            item(key = "about_card", contentType = "card") {
                 AboutGlassCard {
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.user_agreement),
@@ -289,7 +289,7 @@ fun AboutUsContainer(
                 }
             }
 
-            item {
+            item(key = "support_header", contentType = "header") {
                 AboutSectionTitle(
                     text = stringResource(R.string.profile_group_support),
                     modifier = Modifier
@@ -297,7 +297,7 @@ fun AboutUsContainer(
                         .padding(start = 4.dp),
                 )
             }
-            item {
+            item(key = "support_card", contentType = "card") {
                 AboutGlassCard {
                     AboutGlassListItem(
                         headlineText = stringResource(R.string.contact_us),
@@ -316,7 +316,7 @@ fun AboutUsContainer(
                 }
             }
 
-            item {
+            item(key = "copyright", contentType = "footer") {
                 Text(
                     modifier = Modifier
                         .padding(top = 8.dp)
@@ -324,16 +324,17 @@ fun AboutUsContainer(
                     text = stringResource(R.string.app_copyright),
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            item {
+            item(key = "bottom_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AboutHero(
     showAdditionalInfo: MutableState<Boolean>,
@@ -353,39 +354,39 @@ private fun AboutHero(
                 .size(100.dp)
                 .liquidGlassRegular(
                     shape = ThemeCorners(28.dp),
-                    borderWidth = 0.8.dp,
+                    borderWidth = 0.dp,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.logo),
-                contentDescription = "App Logo",
+                contentDescription = stringResource(R.string.app_name),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(72.dp),
             )
         }
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         Box(
             modifier = Modifier
                 .liquidGlassRegular(
                     shape = ThemeCorners(100.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    borderWidth = 0.8.dp,
+                    borderWidth = 0.dp,
                 )
                 .pointerInput(onOpenEasterEgg) {
                     detectTapGestures(onLongPress = { onOpenEasterEgg() })
                 },
         ) {
             Text(
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 text = "V${BuildConfig.VERSION_NAME}",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }

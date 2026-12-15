@@ -19,20 +19,22 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,18 +48,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ErrorTextInputField
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.ErrorTextInputField
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import kotlinx.coroutines.delay
 
 /**
@@ -68,11 +72,17 @@ fun BindEmailSheet(
     loginComponent: LoginComponent,
     onDismiss: () -> Unit,
 ) {
-    val email = remember { mutableStateOf("") }
-    val codeNumber = remember { mutableStateOf("") }
+    val emailState = rememberTextFieldState()
+    val codeState = rememberTextFieldState()
     var isEmailError by remember { mutableStateOf(false) }
     var isCodeError by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(emailState.text) {
+        if (isEmailError) isEmailError = false
+    }
+    LaunchedEffect(codeState.text) {
+        if (isCodeError) isCodeError = false
+    }
 
     EnhancedModalBottomSheet(
         visible = true,
@@ -82,18 +92,15 @@ fun BindEmailSheet(
     ) {
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                .fillMaxSize()
-                .padding(horizontal = AppTheme.dimens.paddingNormal)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp)
         ) {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
             GlassOutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = email.value,
-                onValueChange = { newValue: String ->
-                    email.value = newValue
-                    isEmailError = false
-                },
+                state = emailState,
                 label = {
                     Text(text = stringResource(id = R.string.profile_user_info_email))
                 },
@@ -103,27 +110,21 @@ fun BindEmailSheet(
                         ErrorTextInputField(text = stringResource(id = R.string.forgot_password_error_invalid_email))
                     }
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
-                colors = AppTheme.colors.getOutlinedTextFieldColors(),
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    imeAction = ImeAction.Done
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
                 ),
-                keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() }
-                )
             )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlassOutlinedTextField(
-                    modifier = Modifier.width(160.dp),
-                    value = codeNumber.value,
-                    onValueChange = { newValue: String ->
-                        codeNumber.value = newValue
-                        isCodeError = false
-                    },
+                    modifier = Modifier.weight(1f),
+                    state = codeState,
                     placeholder = {
                         Text(text = stringResource(R.string.code_number))
                     },
@@ -136,30 +137,30 @@ fun BindEmailSheet(
                             ErrorTextInputField(text = stringResource(id = R.string.code_number_error))
                         }
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
-                    colors = AppTheme.colors.getOutlinedTextFieldColors(),
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
                     ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
-                    )
+                    onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
                 )
-                Spacer(modifier = Modifier.width(AppTheme.dimens.paddingExtraSmall))
+                Spacer(modifier = Modifier.width(8.dp))
                 SendBindEmailCodeButton(
-                    email = email.value.trim(),
+                    email = emailState.text.toString().trim(),
                     loginComponent = loginComponent,
                     validatedFail = {
                         isEmailError = true
                     }
                 )
             }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-            Button(
+            Spacer(modifier = Modifier.height(16.dp))
+            OnePrimaryButton(
+                text = stringResource(id = R.string.button_bind),
+                modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    val trimmedEmail = email.value.trim()
-                    val code = codeNumber.value.trim()
+                    val trimmedEmail = emailState.text.toString().trim()
+                    val code = codeState.text.toString().trim()
                     isEmailError = !StringUtils.isValidEmail(trimmedEmail)
                     isCodeError = !StringUtils.isValidCode(code)
                     if (!isEmailError && !isCodeError) {
@@ -176,13 +177,7 @@ fun BindEmailSheet(
                         )
                     }
                 },
-                colors = AppTheme.colors.getPrimaryButtonColors()
-            ) {
-                Text(
-                    text = stringResource(id = R.string.button_bind),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            )
         }
     }
 }

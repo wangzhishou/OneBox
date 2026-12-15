@@ -24,9 +24,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,11 +47,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,10 +71,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -122,14 +119,15 @@ import com.wanbaohe.core.ui.utils.navigation.ScreenCallbackStatus
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.navigation.screenIconByModule
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import android.text.format.DateFormat
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -139,6 +137,7 @@ private const val QUICK_START_STAGGER_DELAY_MILLIS = 45L
 private val QuickStartCardIconTextGap = 8.dp
 private val QuickStartCardMinWidth = 152.dp
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlaceHolderMessageCard(
     conversation: Conversation,
@@ -220,7 +219,7 @@ fun PlaceHolderMessageCard(
                     colors = CardDefaults.cardColors(containerColor = greetingTint)
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(AppTheme.dimens.cardContentPadding),
                         verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceSmall)
                     ) {
                         // 机器人图标独占一行: 标题里 12/14 语言自带 👋 emoji,
@@ -228,12 +227,12 @@ fun PlaceHolderMessageCard(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
                         Text(
                             text = stringResource(id = R.string.ai_chat_placeholder_title),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleSmallEmphasized,
                             color = greetingContentColor
                         )
                         Text(
@@ -252,12 +251,13 @@ fun PlaceHolderMessageCard(
                     )
                 }
 
+                val motionScheme = MaterialTheme.motionScheme
                 AnimatedVisibility(
                     visible = conversation.resolveChatMode(chatMode) != AIChatMode.CHAT,
-                    enter = fadeIn(animationSpec = tween(220)) +
-                        expandVertically(animationSpec = tween(220)),
-                    exit = fadeOut(animationSpec = tween(180)) +
-                        shrinkVertically(animationSpec = tween(180)),
+                    enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                        expandVertically(animationSpec = motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                        shrinkVertically(animationSpec = motionScheme.fastSpatialSpec()),
                 ) {
                     ChatQuickStartSection(
                         onSuggestionClick = onSuggestionClick
@@ -288,7 +288,10 @@ private fun PromptWorkCard(
             AppSharedStorage.saveIsExpandedPrompt(!expanded)
         }
     }
-    val updatedAtText = updatedAtMillis?.takeIf { it > 0L }?.let(::formatPromptUpdatedAt)
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val updatedAtText = remember(updatedAtMillis, locale) {
+        updatedAtMillis?.takeIf { it > 0L }?.let { formatPromptUpdatedAt(it, locale) }
+    }
     val collapsedMaxHeight = LocalWindowInfo.current.containerDpSize.height / 2
 
     CustomChatCard(
@@ -310,8 +313,8 @@ private fun PromptWorkCard(
                 if (promptBadgeLabel != null) {
                     Text(
                         text = promptBadgeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelSmallEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 if (updatedAtText != null) {
@@ -387,7 +390,7 @@ private fun PromptWorkCard(
                                         Brush.verticalGradient(
                                             colors = listOf(
                                                 Color.Transparent,
-                                                MaterialTheme.colorScheme.surfaceContainerLow
+                                                MaterialTheme.colorScheme.surfaceContainer
                                             )
                                         )
                                     )
@@ -398,7 +401,7 @@ private fun PromptWorkCard(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)
                 ) {
                     CardActionIcon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentCopy,
@@ -407,7 +410,9 @@ private fun PromptWorkCard(
                     )
                     CardActionIcon(
                         imageVector = if (expanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
-                        contentDescription = null,
+                        contentDescription = stringResource(
+                            if (expanded) R.string.ai_reasoning_collapse else R.string.create_ai_agent_expand
+                        ),
                         iconSize = 22.dp,
                         onClick = toggleExpanded
                     )
@@ -425,21 +430,25 @@ private fun CardActionIcon(
     iconSize: Dp = 18.dp,
     onClick: () -> Unit
 ) {
-    Icon(
-        imageVector = imageVector,
-        contentDescription = contentDescription,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .clip(CircleShape)
-            .clickable(onClick = onClick)
-            .padding(6.dp)
-            .size(iconSize)
-    )
+    GlassIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        showBackground = false,
+    ) {
+        Icon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(iconSize)
+        )
+    }
 }
 
-private fun formatPromptUpdatedAt(timestamp: Long): String {
-    val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMddHHmm")
-    return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(timestamp))
+private fun formatPromptUpdatedAt(timestamp: Long, locale: Locale): String {
+    val pattern = DateFormat.getBestDateTimePattern(locale, "MMddHHmm")
+    return Instant.ofEpochMilli(timestamp)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern(pattern, locale))
 }
 
 
@@ -463,6 +472,7 @@ private fun ChatSessionStatusBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChatQuickStartSection(
     onSuggestionClick: (String) -> Unit
@@ -478,9 +488,10 @@ fun ChatQuickStartSection(
     var refreshNonce by rememberSaveable(starters) {
         mutableIntStateOf(0)
     }
+    val motionScheme = MaterialTheme.motionScheme
     val refreshRotation by animateFloatAsState(
         targetValue = refreshNonce * 180f,
-        animationSpec = tween(durationMillis = 320),
+        animationSpec = motionScheme.defaultSpatialSpec(),
         label = "ChatQuickStartRefreshRotation"
     )
     val showRefreshButton = starters.size > CHAT_QUICK_START_REFRESH_THRESHOLD
@@ -499,27 +510,29 @@ fun ChatQuickStartSection(
             Text(
                 text = stringResource(R.string.ai_chat_quick_start_title),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (showRefreshButton) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                    contentDescription = stringResource(R.string.see_random),
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable {
-                            visibleStarters = pickQuickStartItems(
-                                items = starters,
-                                previous = visibleStarters
-                            )
-                            refreshNonce += 1
-                        }
-                        .padding(6.dp)
-                        .size(18.dp)
-                        .graphicsLayer { rotationZ = refreshRotation },
-                    tint = LocalContentColor.current.copy(alpha = 0.72f)
-                )
+                GlassIconButton(
+                    onClick = {
+                        visibleStarters = pickQuickStartItems(
+                            items = starters,
+                            previous = visibleStarters
+                        )
+                        refreshNonce += 1
+                    },
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                        contentDescription = stringResource(R.string.see_random),
+                        modifier = Modifier
+                            .size(20.dp)
+                            .graphicsLayer { rotationZ = refreshRotation },
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         AnimatedContent(
@@ -527,7 +540,8 @@ fun ChatQuickStartSection(
             transitionSpec = {
                 // 新一轮卡片的入场动画由各项自身交错完成,这里只负责旧一轮的退出
                 EnterTransition.None togetherWith (
-                    fadeOut(animationSpec = tween(160)) + scaleOut(animationSpec = tween(160), targetScale = 0.96f)
+                    fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                        scaleOut(animationSpec = motionScheme.fastSpatialSpec(), targetScale = 0.96f)
                 )
             },
             label = "ChatQuickStartSwitcher"
@@ -535,6 +549,7 @@ fun ChatQuickStartSection(
             val displayedStarters = remember(refreshRound, visibleStarters) {
                 visibleStarters
             }
+            val entranceSpec = motionScheme.defaultSpatialSpec<Float>()
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val columns = if (maxWidth >= minCardWidth * 2 + cardGap) 2 else 1
                 Column(verticalArrangement = Arrangement.spacedBy(cardGap)) {
@@ -553,10 +568,7 @@ fun ChatQuickStartSection(
                                         delay((QUICK_START_STAGGER_DELAY_MILLIS * itemIndex).milliseconds)
                                         entranceProgress.animateTo(
                                             targetValue = 1f,
-                                            animationSpec = tween(
-                                                durationMillis = 280,
-                                                easing = FastOutSlowInEasing
-                                            )
+                                            animationSpec = entranceSpec
                                         )
                                     }
                                     ChatQuickStartCard(
@@ -720,7 +732,10 @@ private fun StatusCapsule(
         shape = MaterialTheme.shapes.large
     ) {
         Row(
-            modifier = Modifier.clickable(onClick = onClick).clip(MaterialTheme.shapes.large).padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.large)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -733,7 +748,7 @@ private fun StatusCapsule(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
             )
-            if (title != null) {
+            if (!title.isNullOrBlank()) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelSmall,
@@ -742,8 +757,12 @@ private fun StatusCapsule(
             }
             Text(
                 text = value,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = if (highlighted) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

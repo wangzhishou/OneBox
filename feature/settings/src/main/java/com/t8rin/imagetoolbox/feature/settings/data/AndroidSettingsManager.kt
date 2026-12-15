@@ -490,7 +490,7 @@ internal class AndroidSettingsManager @Inject constructor(
     }
 
     override suspend fun setFontScale(scale: Float) = edit {
-        it[FONT_SCALE] = scale
+        it[FONT_SCALE] = if (scale > 0f) SettingsState.coerceFontScale(scale) else 0f
     }
 
     override suspend fun toggleAllowCrashlytics() = toggle(

@@ -20,33 +20,20 @@
 package com.wanbaohe.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.ai.component.AIChatComponent
 import com.shifenmiao.ai.screen.AIChatBody
-import com.wanbaohe.base.ui.DisableContainer
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.state.PageState
-import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import java.util.Date
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
@@ -78,17 +65,16 @@ fun AIChatModalBottomSheet(
         showCloseButton = false,
         startContent = {
             if (!chatUIState.showHistory) {
-                IconButton(onClick = {
+                GlassIconButton(onClick = {
                     aiChatComponent.showHistory()
                 }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        contentDescription = stringResource(CoreR.string.history),
                     )
                 }
             } else {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         aiChatComponent.hideHistory()
                     }
@@ -101,16 +87,15 @@ fun AIChatModalBottomSheet(
             }
         },
         endContent = {
-            DisableContainer(
-                enabled = chatUIState.pageState != PageState.INITIALIZING
+            GlassIconButton(
+                onClick = {
+                    aiChatComponent.changeConversationId(Date().time.toString())
+                },
+                enabled = chatUIState.pageState != PageState.INITIALIZING,
             ) {
                 Icon(
-                    modifier = Modifier.clickable {
-                        aiChatComponent.changeConversationId(Date().time.toString())
-                    },
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAddAiChat,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    contentDescription = stringResource(CoreR.string.nav_add),
                 )
             }
         },

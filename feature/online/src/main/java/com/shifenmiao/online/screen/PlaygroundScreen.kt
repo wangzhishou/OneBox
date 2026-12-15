@@ -22,12 +22,12 @@ package com.shifenmiao.online.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -55,6 +55,7 @@ import com.shifenmiao.model.ScreenParams
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.online.component.PlaygroundComponent
 import com.shifenmiao.online.ui.PlaygroundCard
+import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
@@ -153,7 +154,9 @@ private fun EmptyPlaceholder(
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier.size(width = 240.dp, height = 280.dp),
+            modifier = Modifier
+                .widthIn(min = 240.dp, max = 320.dp)
+                .heightIn(min = 240.dp),
             contentAlignment = Alignment.Center
         ) {
             PlaceholderCard(
@@ -181,19 +184,15 @@ private fun PlaygroundGrid(
             columns = playgroundGridColumns(isGrid, maxWidth),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
             verticalItemSpacing = AppTheme.dimens.contentGap,
-            contentPadding = PaddingValues(
-                start = AppTheme.dimens.pageHorizontal,
-                end = AppTheme.dimens.pageHorizontal,
-                top = 4.dp,
-                bottom = AppTheme.dimens.pageHorizontal,
-            )
+            contentPadding = itemGridContentPadding(),
         ) {
             items(
                 count = pagingItems.itemCount,
                 key = { index ->
                     pagingItems[index]?.id?.let { "playground_blog_$it" }
                         ?: "playground_placeholder_$index"
-                }
+                },
+                contentType = { "playground_blog" },
             ) { index ->
                 val blog = pagingItems[index] ?: return@items
                 PlaygroundCard(
@@ -205,12 +204,12 @@ private fun PlaygroundGrid(
             }
 
             if (pagingItems.loadState.append is LoadState.Loading) {
-                item(key = "playground_append_loading") {
+                item(key = "playground_append_loading", contentType = "playground_append_loading") {
                     LoadingNextPageItem(modifier = Modifier)
                 }
             }
 
-            item(key = "playground_footer_placeholder") {
+            item(key = "playground_footer_placeholder", contentType = "playground_footer") {
                 PlaceholderCard(
                     onClick = onCreateFeedback,
                     title = stringResource(R.string.playground_footer_title),

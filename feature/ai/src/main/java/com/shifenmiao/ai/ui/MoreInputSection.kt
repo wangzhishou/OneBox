@@ -35,10 +35,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -51,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,6 +71,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.FileType
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
@@ -86,6 +87,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MoreInputSection(
     appComponent: AppComponent,
@@ -135,15 +137,23 @@ fun MoreInputSection(
         }
     }
 
+    val motionScheme = MaterialTheme.motionScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp)
+            .padding(
+                start = AppTheme.dimens.pageHorizontal,
+                end = AppTheme.dimens.pageHorizontal,
+                top = 16.dp,
+                bottom = 32.dp,
+            )
     ) {
         AnimatedVisibility(
             visible = showChatModeSelector,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+                shrinkVertically(motionScheme.defaultSpatialSpec()),
         ) {
             Column {
                 ChatModeSelector(
@@ -159,19 +169,19 @@ fun MoreInputSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp),
+                    .padding(bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
+                GlassCircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     modifier = Modifier.padding(start = 8.dp),
                     text = stringResource(R.string.local_model_loading_hint, modelName),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -391,7 +401,10 @@ private fun CircleActionButton(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .clip(ThemeCorners(16.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -407,7 +420,7 @@ private fun CircleActionButton(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = text,
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )
@@ -416,7 +429,7 @@ private fun CircleActionButton(
             text = text,
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -446,15 +459,13 @@ private fun ModelSelectorChip(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
                 contentDescription = stringResource(R.string.ai_chat_model_select),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         Text(
             text = modelTitle,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold
-            ),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            style = MaterialTheme.typography.labelMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -472,13 +483,13 @@ private fun ModelBrandMark(
 ) {
     val brandIcon = providerBrandIcon(providerValue)
     val accent = providerAccentColor(providerValue)
-        ?: MaterialTheme.colorScheme.onPrimaryContainer
+        ?: MaterialTheme.colorScheme.primary
     when {
         brandIcon != null -> Icon(
             imageVector = brandIcon,
             contentDescription = null,
             tint = accent,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(24.dp)
         )
         else -> {
             val fallback = IconRegistry.resolve(fallbackIconName)
@@ -487,14 +498,12 @@ private fun ModelBrandMark(
                     imageVector = fallback,
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             } else {
                 Text(
                     text = monogram.filter { it.isLetterOrDigit() }.take(1).ifBlank { "?" },
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = accent,
                 )
             }
@@ -519,7 +528,7 @@ private fun FeatureToggleChip(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
             GlassSwitch(
                 checked = isEnabled,
@@ -538,8 +547,16 @@ private fun FeatureToggleChip(
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (isEnabled) {
+                MaterialTheme.typography.labelMediumEmphasized
+            } else {
+                MaterialTheme.typography.labelMedium
+            },
+            color = if (isEnabled) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -552,15 +569,17 @@ private fun InputOptionCard(
     onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier = modifier
+            .clip(shape)
             .glassBackground(
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.large,
+                shape = shape,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
 }
@@ -572,7 +591,7 @@ private fun OptionHeaderRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
         content = { content() },

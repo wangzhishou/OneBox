@@ -19,13 +19,10 @@
 
 package com.wanbaohe.profile.clearspace.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,11 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
@@ -66,10 +61,11 @@ import com.wanbaohe.core.storage.StorageTier
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.other.RevealDirection
 import com.wanbaohe.core.ui.widget.other.RevealValue
 import com.wanbaohe.core.ui.widget.other.SwipeToReveal
@@ -207,6 +203,7 @@ internal fun LazyListScope.appStorageItems(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppStorageOverviewCard(
     snapshot: AppStorageSnapshot?,
@@ -246,8 +243,7 @@ private fun AppStorageOverviewCard(
                     )
                     Text(
                         text = stringResource(R.string.clear_space_device_storage),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -275,7 +271,7 @@ private fun AppStorageOverviewCard(
                         .fillMaxWidth()
                         .height(8.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 )
                 Text(
                     text = stringResource(
@@ -314,7 +310,7 @@ private fun AppStorageOverviewCard(
                             R.string.clear_space_action_clear_all_cache,
                             humanFileSize(cacheBytes),
                         ),
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
@@ -322,6 +318,7 @@ private fun AppStorageOverviewCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StorageTierHeader(
     title: String,
@@ -334,7 +331,7 @@ private fun StorageTierHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 2.dp),
+            .padding(top = 8.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -344,8 +341,7 @@ private fun StorageTierHeader(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
@@ -355,16 +351,14 @@ private fun StorageTierHeader(
             )
         }
         if (actionLabel != null) {
-            GlassTonalButton(
+            GlassIconButton(
                 onClick = onAction,
                 enabled = !isBusy,
-                borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Icon(
                     imageVector = actionIcon,
                     contentDescription = actionLabel,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -438,6 +432,7 @@ private fun StorageItemRow(
         },
         swipeableContent = {
             GlassCard(
+                onClick = onOpen,
                 modifier = Modifier.fillMaxWidth(),
                 style = GlassStyle.Regular,
                 borderWidth = 0.dp,
@@ -449,28 +444,30 @@ private fun StorageItemRow(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                            .size(36.dp)
+                            .glassBackground(
+                                style = GlassStyle.Medium,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = MaterialTheme.shapes.small,
+                                borderWidth = 0.dp,
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            modifier = Modifier.size(19.dp),
+                            modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(role = Role.Button, onClick = onOpen),
+                        modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(
@@ -479,8 +476,7 @@ private fun StorageItemRow(
                         ) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.bodyLarge,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -501,7 +497,7 @@ private fun StorageItemRow(
                         if (isBusy) {
                             Spacer(modifier = Modifier.width(8.dp))
                             GlassCircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
                             )
                         }
@@ -509,7 +505,7 @@ private fun StorageItemRow(
                             imageVector = Icons.Outlined.LineChevronRight,
                             contentDescription = stringResource(R.string.clear_space_action_browse),
                             modifier = Modifier
-                                .padding(start = 2.dp)
+                                .padding(start = 4.dp)
                                 .size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -536,7 +532,7 @@ private fun ProtectedUserDataCard(totalBytes: Long) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -553,7 +549,7 @@ private fun ProtectedUserDataCard(totalBytes: Long) {
                 )
                 Text(
                     text = stringResource(R.string.clear_space_tier_user_data),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -576,7 +572,7 @@ private fun ProtectedUserDataCard(totalBytes: Long) {
                         text = stringResource(R.string.clear_space_protected_badge),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
             }

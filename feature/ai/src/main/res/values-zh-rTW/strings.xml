@@ -840,14 +840,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">任務在第 %1$d 步後停止（已達上限）。最後操作：%2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">目前沒有可用的 Activity。請確保從一般頁面開啟聊天。</string>
     <string name="agent_tool_font_scale_setting_title">字型大小</string>
-    <string name="agent_tool_font_scale_setting_summary">讀取或修改 App 字型縮放比例(0.45–1.5,或跟隨系統字型大小)</string>
+    <string name="agent_tool_font_scale_setting_summary">讀取或修改 App 字型縮放比例(0.85–2.0,或跟隨系統字型大小)</string>
     <string name="agent_tool_font_scale_setting_param_action">操作類型。get=讀取目前字型縮放;set=修改。**僅 action 必填**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">字型縮放比例。0.45 ~ 1.5 的數值字串(1.0 為預設),或 \"system\" / \"default\" 表示跟隨系統。僅 set 使用</string>
+    <string name="agent_tool_font_scale_setting_param_scale">字型縮放比例。0.85 ~ 2.0 的數值字串(1.0 為預設),或 \"system\" / \"default\" 表示跟隨系統。僅 set 使用</string>
     <string name="agent_tool_font_scale_setting_failed">字型大小設定失敗:%1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">未知操作:%1$s,必須是 get / set 之一</string>
     <string name="agent_tool_font_scale_setting_missing_action">缺少 action 參數</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set 操作需要 scale 參數(0.45 ~ 1.5,或 \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">無效的縮放比例:%1$s,必須是 0.45 ~ 1.5 的數值,或 \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set 操作需要 scale 參數(0.85 ~ 2.0,或 \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">無效的縮放比例:%1$s,必須是 0.85 ~ 2.0 的數值,或 \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">已讀取目前字型縮放</string>
     <string name="agent_tool_font_scale_setting_set_message">字型縮放已設為 %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">字型大小已設為跟隨系統</string>

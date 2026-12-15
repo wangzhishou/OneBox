@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">Napalitan ang modelo: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">Nabigong palitan ang modelo: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">Laki ng Font</string>
-    <string name="agent_tool_font_scale_setting_summary">Basahin o baguhin ang font scale ng app (0.45–1.5, o sundan ang laki ng font ng system)</string>
+    <string name="agent_tool_font_scale_setting_summary">Basahin o baguhin ang font scale ng app (0.85–2.0, o sundan ang laki ng font ng system)</string>
     <string name="agent_tool_font_scale_setting_param_action">Uri ng action. get=basahin ang kasalukuyang font scale; set=baguhin ito. **Ang action lang ang kailangan**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Font scale. Numeric string sa saklaw 0.45 ~ 1.5 (1.0 = default), o \"system\" / \"default\" para sundan ang laki ng font ng system. set lamang</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Font scale. Numeric string sa saklaw 0.85 ~ 2.0 (1.0 = default), o \"system\" / \"default\" para sundan ang laki ng font ng system. set lamang</string>
     <string name="agent_tool_font_scale_setting_failed">Nabigo ang pagtatakda ng font scale: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Hindi kilalang action: %1$s. Dapat isa sa get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Kulang ang parameter na action</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Ang action na set ay nangangailangan ng parameter na scale (0.45 ~ 1.5, o \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Di-wastong scale: %1$s. Dapat na numero sa saklaw 0.45 ~ 1.5, o \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Ang action na set ay nangangailangan ng parameter na scale (0.85 ~ 2.0, o \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Di-wastong scale: %1$s. Dapat na numero sa saklaw 0.85 ~ 2.0, o \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Nabasa ang kasalukuyang font scale</string>
     <string name="agent_tool_font_scale_setting_set_message">Itinakda ang font scale sa %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Itinakda ang font scale na sumunod sa laki ng font ng system</string>

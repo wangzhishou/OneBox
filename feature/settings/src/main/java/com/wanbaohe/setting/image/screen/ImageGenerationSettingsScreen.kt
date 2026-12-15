@@ -29,14 +29,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,10 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.imagegeneration.model.ImageProviderConfig
@@ -61,10 +62,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.SelectorField
 import com.wanbaohe.settings.R
@@ -184,11 +187,12 @@ fun ImageGenerationSettingsContent(
             } else {
                 SettingsSection(stringResource(R.string.image_settings_detail_section)) {
                     Text(stringResource(R.string.image_settings_provider_unavailable, selected.providerId))
-                    TextButton(onClick = { manager.deleteConfig(selected.id) }) {
-                        Text(
-                            text = stringResource(R.string.image_settings_delete_action),
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                    GlassTextButton(
+                        onClick = { manager.deleteConfig(selected.id) },
+                        color = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ) {
+                        Text(text = stringResource(R.string.image_settings_delete_action))
                     }
                 }
             }
@@ -205,13 +209,26 @@ private fun ConfigEditor(
     onActivate: (ImageProviderConfig) -> Unit,
     onDelete: () -> Unit,
 ) {
-    var draft by remember(savedConfig) { mutableStateOf(savedConfig) }
+    val displayNameState = remember(savedConfig) { TextFieldState(savedConfig.displayName) }
+    val baseUrlState = remember(savedConfig) { TextFieldState(savedConfig.baseUrl) }
+    val apiTokenState = remember(savedConfig) { TextFieldState(savedConfig.apiToken) }
+    val modelState = remember(savedConfig) { TextFieldState(savedConfig.model) }
+    var enabled by remember(savedConfig) { mutableStateOf(savedConfig.enabled) }
     var tokenVisible by remember(savedConfig.id) { mutableStateOf(false) }
+
+    val draft = savedConfig.copy(
+        displayName = displayNameState.text.toString(),
+        baseUrl = baseUrlState.text.toString(),
+        apiToken = apiTokenState.text.toString(),
+        model = modelState.text.toString(),
+        enabled = enabled,
+    )
 
     SettingsSection(stringResource(R.string.image_settings_detail_section)) {
         Text(
             text = descriptor.displayName,
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = buildList {
@@ -222,40 +239,52 @@ private fun ConfigEditor(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         GlassOutlinedTextField(
-            value = draft.displayName,
-            onValueChange = { draft = draft.copy(displayName = it) },
+            state = displayNameState,
             label = { Text(stringResource(R.string.image_settings_name_label)) },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.image_settings_enabled_label), modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.image_settings_enabled_label),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
             GlassSwitch(
-                checked = draft.enabled,
-                onCheckedChange = { draft = draft.copy(enabled = it) },
+                checked = enabled,
+                onCheckedChange = { enabled = it },
             )
         }
     }
 
     SettingsSection(stringResource(R.string.image_settings_direct_section)) {
         GlassOutlinedTextField(
-            value = draft.baseUrl,
-            onValueChange = { draft = draft.copy(baseUrl = it) },
+            state = baseUrlState,
             label = { Text(stringResource(R.string.image_settings_base_url_label)) },
             placeholder = { Text(descriptor.defaultBaseUrl) },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
         GlassOutlinedTextField(
-            value = draft.apiToken,
-            onValueChange = { draft = draft.copy(apiToken = it) },
+            state = apiTokenState,
             label = { Text(stringResource(R.string.image_settings_token_label)) },
-            visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            outputTransformation = if (tokenVisible) {
+                null
+            } else {
+                OutputTransformation {
+                    val len = length
+                    if (len > 0) replace(0, len, "\u2022".repeat(len))
+                }
+            },
             trailingIcon = {
-                IconButton(onClick = { tokenVisible = !tokenVisible }) {
+                GlassIconButton(
+                    onClick = { tokenVisible = !tokenVisible },
+                    showBackground = false,
+                ) {
                     Icon(
                         imageVector = if (tokenVisible) {
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
@@ -270,7 +299,7 @@ private fun ConfigEditor(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
         Text(
             text = stringResource(R.string.image_settings_route_hint),
@@ -281,11 +310,10 @@ private fun ConfigEditor(
 
     SettingsSection(stringResource(R.string.image_settings_model_section)) {
         GlassOutlinedTextField(
-            value = draft.model,
-            onValueChange = { draft = draft.copy(model = it) },
+            state = modelState,
             label = { Text(stringResource(R.string.image_settings_model_label)) },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
         FlexBox(
             config = {
@@ -297,11 +325,11 @@ private fun ConfigEditor(
             descriptor.availableModels.forEach { model ->
                 GlassFilterChip(
                     selected = draft.model == model,
-                    onClick = { draft = draft.copy(model = model) },
+                    onClick = { modelState.setTextAndPlaceCursorAtEnd(model) },
                     label = {
                         Text(
                             text = model,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelMedium,
                         )
                     },
                     colors = filterChipColors(),
@@ -336,16 +364,18 @@ private fun ConfigEditor(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
-            TextButton(onClick = onDelete) {
-                Text(
-                    text = stringResource(R.string.image_settings_delete_action),
-                    color = MaterialTheme.colorScheme.error,
-                )
+            GlassTextButton(
+                onClick = onDelete,
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.error,
+            ) {
+                Text(text = stringResource(R.string.image_settings_delete_action))
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsSection(
     title: String,
@@ -361,7 +391,8 @@ private fun SettingsSection(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             content()
         }

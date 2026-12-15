@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,9 +55,11 @@ import com.shifenmiao.core.constants.Strings
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.profile.ui.AboutGlassCard
 import com.wanbaohe.profile.ui.AboutGlassListItem
 import com.wanbaohe.profile.ui.AboutSectionTitle
@@ -98,12 +99,15 @@ fun CommunityScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(
+                horizontal = AppTheme.dimens.pageHorizontal,
+                vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (isOverseas) {
                 // 海外渠道: Discord / X / YouTube
-                item {
+                item(key = "overseas_header", contentType = "header") {
                     AboutSectionTitle(
                         text = stringResource(R.string.profile_group_support),
                         modifier = Modifier
@@ -112,7 +116,7 @@ fun CommunityScreen(
                     )
                 }
 
-                item {
+                item(key = "overseas_card", contentType = "card") {
                     AboutGlassCard {
                         AboutGlassListItem(
                             headlineText = stringResource(R.string.community_discord),
@@ -136,7 +140,7 @@ fun CommunityScreen(
                 }
             } else {
                 // 国内渠道: QQ 群 / 微信公众号 / 微信群
-                item {
+                item(key = "cn_header", contentType = "header") {
                     AboutSectionTitle(
                         text = stringResource(R.string.profile_group_support),
                         modifier = Modifier
@@ -145,7 +149,7 @@ fun CommunityScreen(
                     )
                 }
 
-                item {
+                item(key = "cn_card", contentType = "card") {
                     AboutGlassCard {
                         AboutGlassListItem(
                             headlineText = stringResource(R.string.community_qq_group),
@@ -167,7 +171,7 @@ fun CommunityScreen(
                 }
 
                 if (!wechatGroupQrcodeUrl.isNullOrBlank()) {
-                    item {
+                    item(key = "wechat_group_header", contentType = "header") {
                         AboutSectionTitle(
                             text = stringResource(R.string.community_wechat_group),
                             modifier = Modifier
@@ -176,7 +180,7 @@ fun CommunityScreen(
                         )
                     }
 
-                    item {
+                    item(key = "wechat_group_card", contentType = "card") {
                         AboutGlassCard {
                             Column(
                                 modifier = Modifier
@@ -234,7 +238,7 @@ private fun WeChatGroupQrcodeImage(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    CircularProgressIndicator(
+                    GlassCircularProgressIndicator(
                         modifier = Modifier.size(32.dp),
                         strokeWidth = 3.dp,
                     )
@@ -256,7 +260,7 @@ private fun WeChatGroupQrcodeImage(
                 Text(
                     text = stringResource(R.string.community_wechat_group_error),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         },

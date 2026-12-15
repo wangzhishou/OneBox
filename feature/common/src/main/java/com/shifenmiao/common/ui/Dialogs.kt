@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -97,7 +98,7 @@ fun PrivacyPolicyDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .heightIn(max = 300.dp)
                 ) {
                     OneBoxMarkdownContent(
                         message = markdown,
@@ -110,7 +111,7 @@ fun PrivacyPolicyDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
-                    style = MaterialTheme.typography.labelMedium.copy(
+                    style = MaterialTheme.typography.bodySmall.copy(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                     enableAutoLinkify = false,
@@ -157,9 +158,9 @@ fun WeChatConfirmDialog(
             ) {
                 Image(
                     painter = painterResource(R.drawable.wechat_qrcode),
-                    contentDescription = "WeChat QR Code",
+                    contentDescription = title,
                 )
-                Spacer(modifier = Modifier.padding(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     modifier = Modifier.fillMaxWidth(),
                     text = message,

@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,11 +49,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -113,7 +114,7 @@ internal fun DailyDateHeader(
                 modifier = Modifier
                     .clip(ThemeCorners(12.dp))
                     .clickable { showMonthPicker = true }
-                    .padding(vertical = 4.dp, horizontal = 2.dp),
+                    .padding(vertical = 4.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -148,7 +149,7 @@ internal fun DailyDateHeader(
                             borderWidth = 0.dp,
                         )
                         .clickable(onClick = onSelectToday)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -233,14 +234,14 @@ private fun ViewModeTogglePill(
                 borderWidth = 0.dp,
             )
             .clickable(onClick = onToggle)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             imageVector = if (isTimeline) Icons.Outlined.LineDashboard else Icons.Outlined.LineHistory,
             contentDescription = null,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(16.dp),
             tint = contentColor,
         )
         Text(
@@ -250,7 +251,7 @@ private fun ViewModeTogglePill(
             style = if (isTimeline) {
                 MaterialTheme.typography.labelMediumEmphasized
             } else {
-                MaterialTheme.typography.bodySmall
+                MaterialTheme.typography.labelMedium
             },
             color = contentColor,
             maxLines = 1,
@@ -284,14 +285,14 @@ private fun LunarAlmanacStrip(
                 borderWidth = 0.dp,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(
             imageVector = Icons.Outlined.LineCalendar,
             contentDescription = null,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.primary,
         )
         if (!info.festivalOrTerm.isNullOrBlank()) {
@@ -299,11 +300,11 @@ private fun LunarAlmanacStrip(
                 modifier = Modifier
                     .glassBackground(
                         style = GlassStyle.Thick,
-                        shape = ThemeCorners(6.dp),
+                        shape = ThemeCorners(8.dp),
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         borderWidth = 0.dp,
                     )
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
             ) {
                 Text(
                     text = info.festivalOrTerm,
@@ -364,7 +365,7 @@ private fun CompactWeekStrip(
         val allShape = ThemeCorners(12.dp)
         Column(
             modifier = Modifier
-                .width(40.dp)
+                .widthIn(min = 44.dp)
                 .clip(allShape)
                 .glassBackground(
                     style = if (isAllRecent) GlassStyle.Thick else GlassStyle.Thin,
@@ -376,15 +377,15 @@ private fun CompactWeekStrip(
                     },
                     borderWidth = 0.dp,
                 )
-                .clickable(onClick = onSelectAllRecent)
-                .padding(vertical = 8.dp),
+                .clickable(role = Role.Button, onClick = onSelectAllRecent)
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineDateRange,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(16.dp),
                 tint = if (isAllRecent) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
@@ -394,10 +395,11 @@ private fun CompactWeekStrip(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = stringResource(CoreR.string.daily_scope_all),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 10.sp,
-                    fontWeight = if (isAllRecent) FontWeight.SemiBold else FontWeight.Normal,
-                ),
+                style = if (isAllRecent) {
+                    MaterialTheme.typography.labelSmallEmphasized
+                } else {
+                    MaterialTheme.typography.labelSmall
+                },
                 color = if (isAllRecent) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
@@ -411,14 +413,15 @@ private fun CompactWeekStrip(
         // 上一周
         Box(
             modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .clickable { onSelectDate(selectedDate.minusWeeks(1)) },
+                .width(32.dp)
+                .heightIn(min = 44.dp)
+                .clip(ThemeCorners(percent = 50))
+                .clickable(role = Role.Button) { onSelectDate(selectedDate.minusWeeks(1)) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineChevronLeft,
-                contentDescription = null,
+                contentDescription = stringResource(CoreR.string.viewer_epub_previous),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -463,13 +466,13 @@ private fun CompactWeekStrip(
                         }
                     )
                     .clickable { onSelectDate(date) }
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = weekdayLabels[index],
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    style = MaterialTheme.typography.labelSmall,
                     color = subColor,
                     maxLines = 1,
                 )
@@ -502,14 +505,15 @@ private fun CompactWeekStrip(
         // 下一周
         Box(
             modifier = Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .clickable { onSelectDate(selectedDate.plusWeeks(1)) },
+                .width(32.dp)
+                .heightIn(min = 44.dp)
+                .clip(ThemeCorners(percent = 50))
+                .clickable(role = Role.Button) { onSelectDate(selectedDate.plusWeeks(1)) },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineChevronRight,
-                contentDescription = null,
+                contentDescription = stringResource(CoreR.string.viewer_epub_next),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -562,7 +566,7 @@ private fun DailyMonthCalendarSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // 月份切换栏
             Row(
@@ -666,7 +670,7 @@ private fun DailyMonthCalendarSheet(
                             )
                             Text(
                                 text = dayInfo.lunarDayName,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                                     dayInfo.solarTerm != null || dayInfo.lunarFestival != null || dayInfo.solarFestival != null ->
@@ -694,7 +698,7 @@ private fun DailyMonthCalendarSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

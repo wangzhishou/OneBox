@@ -23,9 +23,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.MarqueeSpacing
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,10 +39,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,11 +59,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
@@ -73,9 +71,9 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSheetHeader
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuickTiles
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
@@ -123,7 +121,7 @@ fun AIModelsPickerBottomSheet(
             mutableStateOf(if (preferGrid) ModelLayoutMode.Grid else ModelLayoutMode.List)
         }
         var selectedFilter by rememberSaveable { mutableStateOf(ENGINE_FILTER_ALL) }
-        var searchQuery by rememberSaveable(visible) { mutableStateOf("") }
+        val searchState = rememberTextFieldState()
 
         // 决策类协议（Jev/Pikafish）只在象棋专用选择器出现，不进聊天/通用模型面板
         val chatEngines = remember(allEngines) {
@@ -133,7 +131,7 @@ fun AIModelsPickerBottomSheet(
             chatEngines,
             modelsByProvider,
             selectedFilter,
-            searchQuery,
+            searchState,
             selectedEngineName,
             selectedModelName,
         ) {
@@ -142,7 +140,7 @@ fun AIModelsPickerBottomSheet(
                     allEngines = chatEngines,
                     modelsByProvider = modelsByProvider,
                     selectedFilter = selectedFilter,
-                    searchQuery = searchQuery,
+                    searchQuery = searchState.text.toString(),
                 ).sortedByDescending { (engine, model) ->
                     engine.identityKey() == selectedEngineName && model.name == selectedModelName
                 }
@@ -169,11 +167,10 @@ fun AIModelsPickerBottomSheet(
             Spacer(modifier = Modifier.height(8.dp))
 
             ModelSearchBar(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
+                state = searchState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = AppTheme.dimens.spaceLarge)
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -230,7 +227,7 @@ private fun SheetHeader(
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.button_retry),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -239,7 +236,7 @@ private fun SheetHeader(
                 ToolbarIconButton(onClick = onSettings) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.settings),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -250,13 +247,11 @@ private fun SheetHeader(
 
 @Composable
 private fun ModelSearchBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
 ) {
     GlassOutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = state,
         modifier = modifier,
         placeholder = {
             Text(text = stringResource(R.string.ai_model_search_hint))
@@ -268,16 +263,16 @@ private fun ModelSearchBar(
             )
         },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                ToolbarIconButton(onClick = { onQueryChange("") }) {
+            if (state.text.isNotEmpty()) {
+                ToolbarIconButton(onClick = { state.clearText() }) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.clear),
                     )
                 }
             }
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
     )
 }
 
@@ -288,10 +283,10 @@ private fun ToolbarIconButton(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    IconButton(
+    GlassIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(40.dp),
+        modifier = modifier,
         content = content,
     )
 }
@@ -423,14 +418,9 @@ private fun ModelPickCard(
     val palette = TonalCardPaletteDefaults.forIndex(
         (engine.identityKey() + ":" + model.name).hashCode(),
     )
-    val padH = if (spacious) 14.dp else 10.dp
-    val padV = if (spacious) 14.dp else 12.dp
+    val padH = if (spacious) 16.dp else 12.dp
+    val padV = if (spacious) 16.dp else 12.dp
     val iconSize = if (spacious) 40.dp else 32.dp
-    val titleStyle = if (spacious) {
-        MaterialTheme.typography.bodyMedium
-    } else {
-        MaterialTheme.typography.labelMedium
-    }
 
     GlassCard(
         onClick = onClick,
@@ -456,7 +446,11 @@ private fun ModelPickCard(
                 )
                 Text(
                     text = model.title,
-                    style = titleStyle.copy(fontWeight = FontWeight.SemiBold),
+                    style = if (spacious) {
+                        MaterialTheme.typography.titleMediumEmphasized
+                    } else {
+                        MaterialTheme.typography.titleSmallEmphasized
+                    },
                     color = palette.titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -506,7 +500,7 @@ private fun modelTierLabel(model: AiModel): String {
         model.basePoints < 0.5f ||
         RAPID_NAME_HINTS.any { key.contains(it) }
     if (rapid) return stringResource(R.string.ai_model_tier_rapid)
-    return resolveModelTags(model).first().first
+    return resolveModelTags(model).first()
 }
 
 /** 与服务列表同一套胶囊:主色容器 + 玻璃薄底,不另配一套标签色。 */
@@ -521,7 +515,7 @@ private fun ModelBadge(text: String) {
                 shape = ThemeCorners(50),
                 borderWidth = 0.dp,
             )
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         maxLines = 1,
@@ -575,7 +569,7 @@ private fun ModelProviderIcon(
         } else {
             Text(
                 text = resolveProviderMonogram(engine, model),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -583,103 +577,30 @@ private fun ModelProviderIcon(
 }
 
 @Composable
-private fun resolveModelTags(model: AiModel): List<Pair<String, Color>> {
+private fun resolveModelTags(model: AiModel): List<String> {
     return buildList {
         if (model.canReasoning) {
-            add(stringResource(R.string.ai_model_tag_reasoning) to Color(0xFFF08A5D))
+            add(stringResource(R.string.ai_model_tag_reasoning))
         }
         if (model.isCode) {
-            add(stringResource(R.string.ai_model_tag_code) to Color(0xFF4F46E5))
+            add(stringResource(R.string.ai_model_tag_code))
         }
         if (model.isFast) {
-            add(stringResource(R.string.ai_model_tag_fast) to Color(0xFF6366F1))
+            add(stringResource(R.string.ai_model_tag_fast))
         }
         if (model.canImage) {
-            add(stringResource(R.string.ai_model_tag_vision) to Color(0xFF7B61FF))
+            add(stringResource(R.string.ai_model_tag_vision))
         }
         if (model.canNetwork) {
-            add(stringResource(R.string.ai_model_tag_context) to Color(0xFF3D8B7A))
+            add(stringResource(R.string.ai_model_tag_context))
         }
         if (model.free) {
-            add(stringResource(R.string.price_free) to Color(0xFF6B7280))
+            add(stringResource(R.string.price_free))
         } else if (model.basePoints >= 1f) {
-            add(stringResource(R.string.ai_model_not_free) to Color(0xFF6B7280))
+            add(stringResource(R.string.ai_model_not_free))
         }
         if (isEmpty()) {
-            add(stringResource(R.string.ai_model_tag_balanced) to MaterialTheme.colorScheme.onPrimaryContainer)
-        }
-    }
-}
-
-@Composable
-fun ModelGridItem(
-    engine: AiEngine,
-    model: AiModel,
-    isSelected: Boolean = false,
-    onClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
-) {
-    ModelPickCard(
-        engine = engine,
-        model = model,
-        isSelected = isSelected,
-        spacious = false,
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-fun ModelGridItem(
-    text: String = "",
-    onClick: () -> Unit = {},
-    isSelected: Boolean = false,
-) {
-    val containerColor = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-
-    GlassSurface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        color = containerColor,
-        border = if (isSelected) {
-            BorderStroke(1.5.dp, MaterialTheme.colorScheme.onPrimaryContainer)
-        } else {
-            null
-        },
-        style = GlassStyle.None,
-    ) {
-        Box(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                ),
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = if (isSelected) {
-                    Modifier.basicMarquee(
-                        iterations = Int.MAX_VALUE,
-                        spacing = MarqueeSpacing(30.dp),
-                        velocity = 30.dp,
-                        repeatDelayMillis = 1000
-                    )
-                } else {
-                    Modifier
-                }
-            )
+            add(stringResource(R.string.ai_model_tag_balanced))
         }
     }
 }
@@ -761,11 +682,4 @@ private fun resolveProviderMonogram(
     val label = resolveProviderLabel(engine, model)
     return label.filter { it.isLetter() }.take(2).ifBlank { label.take(2) }
 }
-
-@Composable
-fun PrimaryAlphaButton(
-    text: String = "",
-    onClick: () -> Unit = {},
-    isSelected: Boolean = false,
-) = ModelGridItem(text = text, onClick = onClick, isSelected = isSelected)
 

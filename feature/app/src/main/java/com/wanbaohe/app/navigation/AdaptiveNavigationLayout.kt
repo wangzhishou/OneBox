@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +40,6 @@ import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationRailItem
@@ -83,7 +81,6 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
@@ -94,6 +91,8 @@ import com.wanbaohe.core.ui.utils.navigation.LandscapeShellMode
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.navigation.landscapeShellMode
 import com.wanbaohe.core.ui.utils.navigation.locksPortraitOnCompact
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.other.LockScreenOrientation
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -230,7 +229,8 @@ private fun DrawerNavigationContainer(
             drawerContent = {
                 DrawerContentWrapper(
                     appComponent = appComponent,
-                    onCloseDrawer = onCloseDrawer
+                    onCloseDrawer = onCloseDrawer,
+                    contentLayoutDirection = contentLayoutDirection,
                 )
             },
             gesturesEnabled = uiState.showDrawer,
@@ -569,7 +569,7 @@ private fun WideScreenAssistantPane(
         modifier = modifier,
         style = OneBoxDesignSystem.drawerGlassStyle,
         shape = OneBoxDesignSystem.sectionCardShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         borderWidth = 0.dp,
     ) {
         if (loaded == null) {
@@ -590,12 +590,13 @@ private fun AIAssistantPanePlaceholder(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        GlassLoadingIndicator()
         Text(
             text = stringResource(id = com.shifenmiao.core.R.string.ai_tab_chat_title),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -619,7 +620,7 @@ private fun AIAssistantPaneContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     if (chatUIState.showHistory) {
                         aiChatComponent.hideHistory()
@@ -634,7 +635,13 @@ private fun AIAssistantPaneContent(
                     } else {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory
                     },
-                    contentDescription = null,
+                    contentDescription = stringResource(
+                        id = if (chatUIState.showHistory) {
+                            com.shifenmiao.core.R.string.back_button
+                        } else {
+                            com.shifenmiao.core.R.string.history
+                        }
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -642,14 +649,14 @@ private fun AIAssistantPaneContent(
             Text(
                 text = stringResource(id = com.shifenmiao.core.R.string.ai_tab_chat_title),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
 
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     aiChatComponent.changeConversationId(Date().time.toString())
                 }

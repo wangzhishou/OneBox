@@ -31,7 +31,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.material.icons.Icons
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +69,7 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SearchResults(
     searchComponent: SearchComponent,
@@ -94,7 +95,7 @@ fun SearchResults(
         val scope = rememberCoroutineScope()
         Text(
             text = stringResource(R.string.search_result),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(
                 horizontal = AppTheme.dimens.pageHorizontal
@@ -109,7 +110,10 @@ fun SearchResults(
             contentPadding = itemGridContentPadding()
         ) {
             searchItemList.value.forEachIndexed { index, itemWithRelation ->
-                item {
+                item(
+                    key = "item_${itemWithRelation.item.id}",
+                    contentType = "search_item",
+                ) {
                     if (BaseUtils.isShowByIdString(itemWithRelation.item.miniProgramId)
                         && !BaseUtils.isHiddenId(itemWithRelation.item.id)
                     ) {
@@ -158,7 +162,10 @@ fun SearchResults(
                 }
             }
             searchMessageEntity.value.forEachIndexed { index, messageEntity ->
-                item {
+                item(
+                    key = "msg_${messageEntity.id}",
+                    contentType = "search_message",
+                ) {
                     Animation.StaggeredAnimatedItem(index) {
                         SearchMessageCard(
                             id = messageEntity.id,
@@ -179,7 +186,10 @@ fun SearchResults(
                 }
             }
             globalSearchResults.value.forEachIndexed { index, result ->
-                item(key = "${result.sourceId}:${result.id}") {
+                item(
+                    key = "${result.sourceId}:${result.id}",
+                    contentType = "global_result",
+                ) {
                     Animation.StaggeredAnimatedItem(index) {
                         SearchMessageCard(
                             id = result.id.hashCode(),
@@ -202,7 +212,11 @@ fun SearchResults(
                 }
             }
             if (isGlobalSearchTruncated.value) {
-                item(span = StaggeredGridItemSpan.FullLine) {
+                item(
+                    key = "truncated_footer",
+                    contentType = "footer",
+                    span = StaggeredGridItemSpan.FullLine,
+                ) {
                     Text(
                         text = stringResource(R.string.search_results_truncated),
                         style = MaterialTheme.typography.bodySmall,

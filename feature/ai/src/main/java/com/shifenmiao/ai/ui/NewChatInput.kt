@@ -43,11 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -73,7 +69,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.shifenmiao.ai.chat.NewTextInputField
 import com.shifenmiao.ai.component.AIChatComponent
@@ -101,6 +96,7 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -119,6 +115,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NewChatInput(
     modifier: Modifier = Modifier,
@@ -183,11 +180,12 @@ fun NewChatInput(
 
     val isMorePanelOpen = inputState.value.inputMore
     val containerShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val containerColor = MaterialTheme.colorScheme.surfaceContainer
+    val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = chatUIState.pageState != PageState.INITIALIZING,
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = fadeIn(motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(motionScheme.defaultEffectsSpec())
     ) {
         Column(
             modifier = modifier
@@ -228,8 +226,10 @@ fun NewChatInput(
 
                 AnimatedVisibility(
                     visible = isMorePanelOpen,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                    enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                        expandVertically(motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+                        shrinkVertically(motionScheme.defaultSpatialSpec()),
                 ) {
                     MoreInputSection(
                         appComponent = appComponent,
@@ -373,7 +373,6 @@ private fun StandardInputSection(
             val inputMore = inputState.value.inputMore
             GlassIconButton(
                 onClick = { chatInputComponent.toggleInputMore() },
-                modifier = Modifier.size(InputActionSize),
                 showBackground = inputMore,
                 style = GlassStyle.Medium,
                 glassBorderWidth = 0.dp,
@@ -393,7 +392,7 @@ private fun StandardInputSection(
                     } else {
                         stringResource(R.string.nav_add)
                     },
-                    modifier = Modifier.size(if (inputMore) 26.dp else 24.dp),
+                    modifier = Modifier.size(24.dp),
                 )
             }
         },
@@ -412,9 +411,9 @@ private fun StandardInputSection(
         multilineBottomActions = {
             Row(
                 modifier = Modifier
-                    .padding(horizontal = 0.dp, vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (showClear && !isLoading) {
                     SmallIconBtn(
@@ -464,9 +463,9 @@ private fun SmallIconBtn(
     contentDescription: String,
     onClick: () -> Unit,
 ) {
-    IconButton(
-        modifier = Modifier.size(36.dp),
-        onClick = onClick
+    GlassIconButton(
+        onClick = onClick,
+        showBackground = false,
     ) {
         Icon(
             imageVector = icon,
@@ -477,6 +476,7 @@ private fun SmallIconBtn(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SelectedSystemPromptChip(
     chatInputComponent: ChatInputComponent,
@@ -485,11 +485,14 @@ private fun SelectedSystemPromptChip(
     val inputState = chatInputComponent.chatInputState.collectAsState()
     val title = inputState.value.selectedSystemPromptTitle
     val hasPrompt = !title.isNullOrBlank()
+    val motionScheme = MaterialTheme.motionScheme
 
     AnimatedVisibility(
         visible = hasPrompt,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+            expandVertically(motionScheme.defaultSpatialSpec()),
+        exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+            shrinkVertically(motionScheme.defaultSpatialSpec()),
         modifier = modifier
     ) {
         Row(
@@ -499,13 +502,13 @@ private fun SelectedSystemPromptChip(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = ThemeCorners(16.dp)
                 )
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(R.string.ai_system_prompt_selected_label) + (title ?: ""),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -513,7 +516,6 @@ private fun SelectedSystemPromptChip(
             )
             IconButton(
                 onClick = { chatInputComponent.clearSystemPrompt() },
-                modifier = Modifier.size(18.dp)
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
@@ -558,11 +560,19 @@ private fun AttachmentItem(
 ) {
     val backgroundColor = when (item.processingState) {
         is AttachmentProcessingState.ERROR -> MaterialTheme.colorScheme.errorContainer
-        is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.primaryContainer.copy(
-            alpha = 0.5f
-        )
-
+        is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+    val itemTitleColor = when (item.processingState) {
+        is AttachmentProcessingState.ERROR -> MaterialTheme.colorScheme.onErrorContainer
+        is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    val itemSubColor = when (item.processingState) {
+        is AttachmentProcessingState.ERROR -> MaterialTheme.colorScheme.onErrorContainer
+        is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.onPrimaryContainer
+        is AttachmentProcessingState.PROCESSING -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val stateText = getStateText(item)
@@ -571,14 +581,19 @@ private fun AttachmentItem(
     // 统一左右布局：左侧缩略图/图标 + 右侧文字 + 删除按钮
     Row(
         modifier = Modifier
-            .widthIn(max = 240.dp)
+            .widthIn(max = 260.dp)
             .clip(ThemeCorners(16.dp))
             .glassBackground(
+                style = if (item.processingState is AttachmentProcessingState.ERROR) {
+                    GlassStyle.Medium
+                } else {
+                    GlassStyle.Regular
+                },
                 color = backgroundColor,
                 shape = ThemeCorners(16.dp)
             )
             .clickable(onClick = onPreview)
-            .padding(8.dp),
+            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isImage) {
@@ -606,13 +621,13 @@ private fun AttachmentItem(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.4f)),
+                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator(
+                            GlassCircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.inverseOnSurface,
                             )
                         }
                     }
@@ -621,14 +636,14 @@ private fun AttachmentItem(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.4f)),
+                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                                 contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(26.dp)
+                                tint = MaterialTheme.colorScheme.inverseOnSurface,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }
@@ -645,39 +660,37 @@ private fun AttachmentItem(
             Text(
                 modifier = Modifier.basicMarquee(
                     iterations = Int.MAX_VALUE,
-                    spacing = MarqueeSpacing(30.dp),
+                    spacing = MarqueeSpacing(32.dp),
                     velocity = 30.dp,
                     repeatDelayMillis = 1000
                 ),
                 text = item.name,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                color = itemTitleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Clip
             )
             Text(
                 modifier = Modifier.basicMarquee(
                     iterations = Int.MAX_VALUE,
-                    spacing = MarqueeSpacing(30.dp),
+                    spacing = MarqueeSpacing(32.dp),
                     velocity = 30.dp,
                     repeatDelayMillis = 1000
                 ),
                 text = stateText,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.dp.value.sp),
-                color = getStateColor(item.processingState),
+                style = MaterialTheme.typography.labelSmall,
+                color = itemSubColor,
                 maxLines = 1,
                 overflow = TextOverflow.Clip
             )
         }
-        Spacer(modifier = Modifier.width(4.dp))
         IconButton(
             onClick = onRemove,
-            modifier = Modifier.size(18.dp)
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 contentDescription = stringResource(R.string.delete),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = itemTitleColor,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -748,16 +761,6 @@ private fun getStateText(media: com.shifenmiao.model.ai.AttachedMedia): String {
 }
 
 @Composable
-private fun getStateColor(state: AttachmentProcessingState): Color {
-    return when (state) {
-        is AttachmentProcessingState.IDLE -> MaterialTheme.colorScheme.onSurfaceVariant
-        is AttachmentProcessingState.PROCESSING -> MaterialTheme.colorScheme.onPrimaryContainer
-        is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.onPrimaryContainer
-        is AttachmentProcessingState.ERROR -> MaterialTheme.colorScheme.onErrorContainer
-    }
-}
-
-@Composable
 private fun ActionButton(
     modifier: Modifier = Modifier,
     isLoading: Boolean,
@@ -768,7 +771,6 @@ private fun ActionButton(
     onVoiceInput: () -> Unit,
 ) {
     val iconSize = 24.dp
-    val buttonModifier = modifier.size(InputActionSize)
     val neutralContainer = MaterialTheme.colorScheme.surfaceContainer
     val neutralContent = MaterialTheme.colorScheme.onSurfaceVariant
     val (icon, description, onClick, enabled, containerColor, contentColor) = when {
@@ -808,7 +810,7 @@ private fun ActionButton(
     }
     GlassIconButton(
         onClick = onClick,
-        modifier = buttonModifier,
+        modifier = modifier,
         enabled = enabled,
         style = GlassStyle.Dense,
         glassBorderWidth = 0.dp,
@@ -826,8 +828,6 @@ private fun ActionButton(
         )
     }
 }
-
-private val InputActionSize = 40.dp
 
 private data class ActionButtonSpec(
     val icon: androidx.compose.ui.graphics.vector.ImageVector,

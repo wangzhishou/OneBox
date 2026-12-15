@@ -40,18 +40,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -64,7 +56,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.ai.BuildConfig
@@ -76,11 +67,15 @@ import com.shifenmiao.ai.execution.model.ExecutionStepUiModel
 import com.shifenmiao.common.handle.LocalUrlNavigator
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
@@ -94,6 +89,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AiExecutionTimelineCard(
     uiModel: AiExecutionUiModel,
@@ -110,6 +106,7 @@ fun AiExecutionTimelineCard(
     }
     val isExpanded = expanded
     val expandedSteps = remember { mutableStateMapOf<String, Boolean>() }
+    val motionScheme = MaterialTheme.motionScheme
 
     Column(
         modifier = modifier
@@ -117,9 +114,9 @@ fun AiExecutionTimelineCard(
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Middle,
                 shape = ThemeCorners(0.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Box(
             modifier = Modifier
@@ -129,31 +126,30 @@ fun AiExecutionTimelineCard(
                     expanded = !expanded
                     onExpandedChange?.invoke(expanded)
                 }
-                .animateContentSize()
+                .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
                 .flatGlassCardSegment(
                     segment = GlassCardSegment.Solo,
                     shape = ThemeCorners(16.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    style = GlassStyle.Thick,
-                    borderWidth = 0.8.dp,
+                    style = GlassStyle.Medium,
+                    borderWidth = 0.dp,
                 ),
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     HeaderStatusIcon(phase = uiModel.phase)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = uiModel.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         uiModel.summary?.takeIf { it.isNotBlank() }?.let {
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = it,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -166,9 +162,8 @@ fun AiExecutionTimelineCard(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = it,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodySmallEmphasized,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Medium
                             )
                         }
                     }
@@ -184,8 +179,8 @@ fun AiExecutionTimelineCard(
 
                 AnimatedVisibility(
                     visible = isExpanded && uiModel.steps.isNotEmpty(),
-                    enter = fadeIn(),
-                    exit = fadeOut()
+                    enter = fadeIn(motionScheme.defaultEffectsSpec()),
+                    exit = fadeOut(motionScheme.fastEffectsSpec())
                 ) {
                     Column(modifier = Modifier.padding(top = 12.dp)) {
                         uiModel.steps.forEachIndexed { index, step ->
@@ -208,14 +203,13 @@ fun AiExecutionTimelineCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         uiModel.secondaryActionLabel?.let { label ->
-                            TextButton(onClick = { onSecondaryAction?.invoke() }) {
+                            GlassTextButton(onClick = { onSecondaryAction?.invoke() }) {
                                 Text(text = label)
                             }
                         }
                         uiModel.primaryActionLabel?.let { label ->
-                            FilledTonalButton(
+                            GlassTonalButton(
                                 onClick = { onPrimaryAction?.invoke() },
-                                contentPadding = ButtonDefaults.TextButtonContentPadding
                             ) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
@@ -238,10 +232,10 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
     when (phase) {
         AiExecutionPhase.RUNNING,
         AiExecutionPhase.WAITING_FINAL_RESPONSE -> {
-            CircularProgressIndicator(
+            GlassCircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -249,7 +243,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                tint = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -259,7 +253,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWarning,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onErrorContainer,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -268,7 +262,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHourglass,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -335,8 +329,11 @@ private fun AiExecutionStepRow(
         ) {
             Text(
                 text = step.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (step.status == ExecutionStepStatus.RUNNING) FontWeight.SemiBold else FontWeight.Medium,
+                style = if (step.status == ExecutionStepStatus.RUNNING) {
+                    MaterialTheme.typography.bodyMediumEmphasized
+                } else {
+                    MaterialTheme.typography.bodyMedium
+                },
                 color = stepTextColor(step.status)
             )
             step.subtitle?.takeIf { it.isNotBlank() }?.let {
@@ -354,7 +351,7 @@ private fun AiExecutionStepRow(
                 Text(
                     text = step.detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.error,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -414,14 +411,14 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
                     MaterialTheme.colorScheme.surfaceContainer
                 },
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                borderWidth = 0.8.dp,
+                borderWidth = 0.dp,
             )
             .clickable {
                 urlNavigator.navigate(item.uri)
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
             imageVector = if (primary) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLink else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
@@ -438,12 +435,15 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
         ) {
             Text(
                 text = item.label,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+                style = if (primary) {
+                    MaterialTheme.typography.bodyMediumEmphasized
+                } else {
+                    MaterialTheme.typography.bodyMedium
+                },
                 color = if (primary) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MaterialTheme.colorScheme.onSurface
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -452,7 +452,11 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
                 Text(
                     text = guidance,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (primary) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -466,7 +470,7 @@ private fun DeepLinkActionCard(item: DeepLinkItemUiModel) {
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(16.dp),
         )
     }
 }
@@ -491,34 +495,33 @@ private fun ToolCallDetailPanel(
                 style = GlassStyle.Dense,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                borderWidth = 0.7.dp
+                borderWidth = 0.dp
             )
             .clickable(onClick = onToggle)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .size(8.dp)
+                    .clip(ThemeCorners(percent = 50))
+                    .background(MaterialTheme.colorScheme.primary)
             )
             Text(
                 text = stringResource(R.string.ai_execution_detail_collapsed),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f)
             )
             Icon(
                 imageVector = if (isExpanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(10.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
         if (isExpanded) {
@@ -526,7 +529,7 @@ private fun ToolCallDetailPanel(
             if (hasArguments) {
                 ToolCallDetailBlock(
                     label = stringResource(R.string.ai_execution_input_label),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    color = MaterialTheme.colorScheme.tertiary,
                     text = arguments.orEmpty(),
                 )
             }
@@ -534,7 +537,7 @@ private fun ToolCallDetailPanel(
                 if (hasArguments) Spacer(modifier = Modifier.height(8.dp))
                 ToolCallDetailBlock(
                     label = stringResource(R.string.ai_execution_output_label),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.primary,
                     text = result.orEmpty(),
                 )
             }
@@ -545,7 +548,7 @@ private fun ToolCallDetailPanel(
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                     ),
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -565,12 +568,12 @@ private fun ToolCallDetailBlock(
             .fillMaxWidth()
             .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .glassBackground(
-                style = GlassStyle.Dense,
+                style = GlassStyle.Thick,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                borderWidth = 0.6.dp
+                borderWidth = 0.dp
             )
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -578,24 +581,21 @@ private fun ToolCallDetailBlock(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmallEmphasized,
                 color = color,
-                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            val copyDescription = stringResource(R.string.copy)
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                contentDescription = copyDescription,
-                tint = color.copy(alpha = 0.55f),
-                modifier = Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .clickable {
-                        Clipboard.copy(text)
-                    }
-                    .padding(2.dp),
-            )
+            GlassIconButton(
+                onClick = { Clipboard.copy(text) },
+                showBackground = false,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(R.string.copy),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
         Spacer(modifier = Modifier.height(4.dp))
         Box(
@@ -613,11 +613,11 @@ private fun ToolCallDetailBlock(
             )
         }
         if (isJson) {
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "JSON",
                 style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.7f),
+                color = color,
             )
         }
     }
@@ -629,34 +629,34 @@ private fun StepStatusNode(status: ExecutionStepStatus) {
         ExecutionStepStatus.DONE -> Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(18.dp)
         )
 
-        ExecutionStepStatus.RUNNING -> CircularProgressIndicator(
+        ExecutionStepStatus.RUNNING -> GlassCircularProgressIndicator(
             modifier = Modifier.size(18.dp),
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+            color = MaterialTheme.colorScheme.primary
         )
 
         ExecutionStepStatus.WAITING_USER -> Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHourglass,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp)
         )
 
         ExecutionStepStatus.FAILED -> Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.size(24.dp)
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(20.dp)
         )
 
         ExecutionStepStatus.PENDING -> Box(
             modifier = Modifier
                 .size(10.dp)
-                .clip(CircleShape)
+                .clip(ThemeCorners(percent = 50))
                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.24f))
         )
     }
@@ -666,9 +666,9 @@ private fun StepStatusNode(status: ExecutionStepStatus) {
 private fun stepTextColor(status: ExecutionStepStatus): Color {
     return when (status) {
         ExecutionStepStatus.DONE -> MaterialTheme.colorScheme.onSurfaceVariant
-        ExecutionStepStatus.RUNNING -> MaterialTheme.colorScheme.onSurfaceVariant
+        ExecutionStepStatus.RUNNING -> MaterialTheme.colorScheme.onSurface
         ExecutionStepStatus.WAITING_USER -> MaterialTheme.colorScheme.onSurfaceVariant
-        ExecutionStepStatus.FAILED -> MaterialTheme.colorScheme.onErrorContainer
+        ExecutionStepStatus.FAILED -> MaterialTheme.colorScheme.error
         ExecutionStepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

@@ -95,7 +95,7 @@ fun DailyTabScreen(
         state = listState,
         cacheWindow = cacheWindow,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // 1. 顶部时间筛选 + 万年历副标题 + 周历条

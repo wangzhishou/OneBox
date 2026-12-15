@@ -50,7 +50,9 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -163,7 +166,7 @@ fun OneBoxSectionHeader(
 fun OneBoxSectionCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentPadding: PaddingValues = PaddingValues(OneBoxDesignSystem.cardPadding),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
     content: @Composable ColumnScope.() -> Unit,
@@ -172,10 +175,11 @@ fun OneBoxSectionCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         shape = OneBoxDesignSystem.sectionCardShape,
-        style = GlassStyle.Dense,
+        style = GlassStyle.Medium,
+        borderWidth = 0.dp,
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = containerColor,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
     ) {
         Column(
@@ -220,11 +224,11 @@ fun OneBoxThemedIconBadge(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (themeIndex % 4) {
+    val (container, content) = when (Math.floorMod(themeIndex, 4)) {
         0 -> colors.primaryContainer to colors.onPrimaryContainer
         1 -> colors.secondaryContainer to colors.onSecondaryContainer
         2 -> colors.tertiaryContainer to colors.onTertiaryContainer
-        else -> colors.surfaceContainerLow to colors.onSurfaceVariant
+        else -> colors.surfaceContainer to colors.onSurfaceVariant
     }
     OneBoxLeadingIconBadge(
         icon = icon,
@@ -238,7 +242,9 @@ fun OneBoxThemedIconBadge(
 fun OneBoxListItem(
     headlineContent: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
-    colors: ListItemColors = ListItemDefaults.colors(),
+    colors: ListItemColors = ListItemDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ),
     subtitle: (@Composable ColumnScope.() -> Unit)? = null,
     supportingContent: (@Composable ColumnScope.() -> Unit)? = null,
     leadingContent: (@Composable BoxScope.() -> Unit)? = null,
@@ -286,29 +292,47 @@ fun OneBoxListItem(
     }
 
     if (contained) {
-        GlassSurface(
-            modifier = modifier.fillMaxWidth(),
-            onClick = onClick ?: {},
-            enabled = onClick != null,
-            style = if (selected) GlassStyle.Regular else OneBoxDesignSystem.rowGlassStyle,
-            shape = shape,
-            color = if (selected) {
-                colors.selectedContainerColor
-            } else {
-                colors.containerColor
-            },
-            borderWidth = 0.dp,
-        ) {
-            Row(
-                modifier = contentModifier,
-                verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+        val surfaceColor = if (selected) {
+            colors.selectedContainerColor
+        } else {
+            colors.containerColor
+        }
+        val surfaceStyle = if (selected) GlassStyle.Regular else OneBoxDesignSystem.rowGlassStyle
+        if (onClick != null) {
+            GlassSurface(
+                modifier = modifier.fillMaxWidth(),
+                onClick = onClick,
+                style = surfaceStyle,
+                shape = shape,
+                color = surfaceColor,
+                borderWidth = 0.dp,
+            ) {
+                Row(
+                    modifier = contentModifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
+        } else {
+            GlassSurface(
+                modifier = modifier.fillMaxWidth(),
+                style = surfaceStyle,
+                shape = shape,
+                color = surfaceColor,
+                borderWidth = 0.dp,
+            ) {
+                Row(
+                    modifier = contentModifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
         }
     } else {
         Row(
             modifier = modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = 64.dp)
                 .clip(shape)
                 .then(
                     if (onClick != null) {
@@ -462,9 +486,9 @@ fun OneBoxPillButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
     textAutoSize: TextAutoSize? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     glassStyle: GlassStyle = LocalPillButtonGlassStyle.current,
@@ -480,13 +504,14 @@ fun OneBoxPillButton(
     )
     Row(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .defaultMinSize(minHeight = 40.dp)
-            .alpha(if (enabled) 1f else 0.5f)
+            .alpha(if (enabled) 1f else DisabledAlpha)
             .glassBackground(
                 style = glassStyle,
                 color = containerColor,
                 shape = animatedShape,
-                borderWidth = 0.95.dp,
+                borderWidth = 0.dp,
                 blurRadius = 28.dp,
             )
             .clip(animatedShape)
@@ -501,18 +526,20 @@ fun OneBoxPillButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        leadingIcon?.let {
-            it()
-            Spacer(modifier = Modifier.size(OneBoxDesignSystem.compactSpacing))
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            leadingIcon?.let {
+                it()
+                Spacer(modifier = Modifier.size(OneBoxDesignSystem.compactSpacing))
+            }
+            Text(
+                text = text,
+                style = textStyle.copy(color = contentColor),
+                maxLines = if (textAutoSize == null) Int.MAX_VALUE else 1,
+                // 自动降字号仍放不下时（极窄屏 + 长语种）用省略号收尾, 不要硬裁半个字
+                overflow = if (textAutoSize == null) TextOverflow.Clip else TextOverflow.Ellipsis,
+                autoSize = textAutoSize,
+            )
         }
-        Text(
-            text = text,
-            style = textStyle.copy(color = contentColor),
-            maxLines = if (textAutoSize == null) Int.MAX_VALUE else 1,
-            // 自动降字号仍放不下时（极窄屏 + 长语种）用省略号收尾, 不要硬裁半个字
-            overflow = if (textAutoSize == null) TextOverflow.Clip else TextOverflow.Ellipsis,
-            autoSize = textAutoSize,
-        )
     }
 }
 
@@ -642,11 +669,11 @@ fun OneBoxBottomActionBar(
     /** false 表示外层（BaseScreen）已经加过导航栏内边距，避免叠两次 */
     applyNavigationBarsPadding: Boolean = true,
 ) {
-    // 底部栏永远单行：小语种长文案（pt/de/ru…）按可用宽度降字号, 不再折成两行把按钮撑高
-    val actionLabelStyle = MaterialTheme.typography.bodyLarge
+    // 底部栏永远单行：遵循 M3 按钮字阶 labelLarge（14sp），小语种长文案按可用宽度降字号
+    val actionLabelStyle = MaterialTheme.typography.labelLarge
     val actionLabelAutoSize = remember(actionLabelStyle.fontSize) {
-        val maxSize = actionLabelStyle.fontSize.takeIf { it.isSpecified } ?: 16.sp
-        val minSize = 10.sp
+        val maxSize = actionLabelStyle.fontSize.takeIf { it.isSpecified } ?: 14.sp
+        val minSize = 11.sp
         TextAutoSize.StepBased(
             minFontSize = if (maxSize > minSize) minSize else maxSize,
             maxFontSize = maxSize,

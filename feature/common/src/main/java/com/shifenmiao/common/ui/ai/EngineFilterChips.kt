@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AiEngine
@@ -51,7 +50,7 @@ fun EngineFilterChips(
     onFilterSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     includeAllOption: Boolean = true,
-    contentPadding: PaddingValues = PaddingValues(horizontal = AppTheme.dimens.spaceLarge),
+    contentPadding: PaddingValues = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal),
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
@@ -109,19 +108,19 @@ fun EngineFilterChip(
     }
 
     GlassFilterChip(
-        modifier = modifier.height(34.dp),
+        modifier = modifier.heightIn(min = 36.dp),
         selected = isSelected,
         onClick = onClick,
         label = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 leadingIcon?.invoke()
                 Text(
                     text = text,
                     style = if (isSelected) {
-                        MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold)
+                        MaterialTheme.typography.titleSmallEmphasized
                     } else {
                         MaterialTheme.typography.titleSmall
                     },
@@ -138,10 +137,10 @@ fun EngineFilterChip(
         },
         shape = MaterialTheme.shapes.large,
         colors = AppTheme.colors.getFilterChipColors(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         style = if (isSelected) GlassStyle.Regular else GlassStyle.Thin,
-        glassBorderWidth = if (isSelected) 1.dp else 0.9.dp,
-        glassContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        glassBorderWidth = 0.dp,
+        glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
         glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
         border = null,
     )

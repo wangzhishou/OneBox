@@ -53,14 +53,14 @@ fun UserAgreement(
         Spacer(modifier = Modifier.width(8.dp))
         HtmlText(
             html = getString(R.string.user_privacy).trimIndent(),
-            style = MaterialTheme.typography.labelSmall.copy(
+            style = MaterialTheme.typography.bodySmall.copy(
                 textDecoration = TextDecoration.None,
                 color = MaterialTheme.colorScheme.onSurface
             ),
             enableAutoLinkify = false,
-            hyperlinkStyle = MaterialTheme.typography.labelSmall.copy(
+            hyperlinkStyle = MaterialTheme.typography.bodySmall.copy(
                 textDecoration = TextDecoration.None,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.primary
             ),
         ) { uri ->
             onNavigate(

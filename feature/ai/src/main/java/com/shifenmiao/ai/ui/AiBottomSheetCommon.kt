@@ -19,27 +19,31 @@
 
 package com.shifenmiao.ai.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSheetHeader
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 
 internal object AiBottomSheetDefaults {
-    val HorizontalPadding = 20.dp
+    val HorizontalPadding = 16.dp
     val ChipShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val ContentMinHeight = 420.dp
     val ContentMaxHeight = 720.dp
@@ -54,6 +58,42 @@ internal fun AiBottomSheetHeader(
     EnhancedSheetHeader(
         title = title,
         onClose = onClose
+    )
+}
+
+@Composable
+internal fun AiBottomSheetSearchField(
+    state: TextFieldState,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    GlassOutlinedTextField(
+        state = state,
+        modifier = modifier,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        leadingIcon = {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
+                contentDescription = null,
+            )
+        },
+        trailingIcon = {
+            if (state.text.isNotEmpty()) {
+                GlassIconButton(
+                    onClick = { state.clearText() },
+                    showBackground = false,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                        contentDescription = stringResource(R.string.clear),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        },
+        label = {
+            Text(text = placeholder)
+        },
     )
 }
 
@@ -77,11 +117,14 @@ internal fun AiBottomSheetSearchField(
         },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) {
+                GlassIconButton(
+                    onClick = { onValueChange("") },
+                    showBackground = false,
+                ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
+                        contentDescription = stringResource(R.string.clear),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -92,6 +135,7 @@ internal fun AiBottomSheetSearchField(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AiBottomSheetFilterChip(
     text: String,
@@ -102,10 +146,16 @@ internal fun AiBottomSheetFilterChip(
         selected = selected,
         onClick = onClick,
         shape = AiBottomSheetDefaults.ChipShape,
+        glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        glassBorderWidth = 0.dp,
         label = {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelMedium
+                style = if (selected) {
+                    MaterialTheme.typography.labelMediumEmphasized
+                } else {
+                    MaterialTheme.typography.labelMedium
+                }
             )
         }
     )

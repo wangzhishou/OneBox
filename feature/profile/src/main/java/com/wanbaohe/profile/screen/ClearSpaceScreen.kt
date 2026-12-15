@@ -23,13 +23,14 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposurePlus1
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
@@ -68,6 +70,7 @@ import kotlinx.coroutines.launch
  * - 应用存储：设备空间概览、按分区统计；缓存按目录拆开，点一行进文件浏览器。
  * - 相册瘦身：离线扫描重复连拍、超大原图与截屏，支持 WebP 无损感瘦身与系统 30 天回收站。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ClearSpaceScreen(
     component: ClearSpaceComponent,
@@ -214,6 +217,7 @@ fun ClearSpaceScreen(
         )
     }
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     BaseScreen(
         modifier = modifier,
         title = stringResource(R.string.clear_space_title),
@@ -225,8 +229,12 @@ fun ClearSpaceScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                cacheWindow = cacheWindow,
+                contentPadding = PaddingValues(
+                    horizontal = AppTheme.dimens.pageHorizontal,
+                    vertical = 8.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when (state.selectedTab) {
                     ClearSpaceTab.APP_STORAGE -> {

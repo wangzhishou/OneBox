@@ -19,7 +19,7 @@
 
 package com.shifenmiao.ai.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,13 +34,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,23 +48,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.ai.R as AiR
 import com.shifenmiao.ai.component.ToolCenterUiState
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.tool.ToolCatalogItem
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
+import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.shifenmiao.ai.R as AiR
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ToolCenterBottomSheet(
     visible: Boolean,
@@ -78,9 +85,11 @@ fun ToolCenterBottomSheet(
 ) {
     if (!visible) return
 
-    var searchQuery by remember(uiState.allTools) { mutableStateOf("") }
+    val searchState = rememberTextFieldState()
+    val searchQuery = searchState.text.toString()
     var selectedCategory by remember(uiState.allTools) { mutableStateOf<ToolCategory?>(null) }
     var pendingSystemToolDisable by remember { mutableStateOf<ToolCatalogItem?>(null) }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
 
     val enabledSet = uiState.enabledToolNames.toSet()
     val availableCategories =
@@ -156,17 +165,29 @@ fun ToolCenterBottomSheet(
                     max = AiBottomSheetDefaults.ContentMaxHeight
                 )
                 .navigationBarsPadding()
-                .padding(horizontal = AiBottomSheetDefaults.HorizontalPadding)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             if (uiState.disabledSystemToolTitles.isNotEmpty()) {
-                Text(
-                    text = stringResource(
-                        R.string.ai_tools_system_tools_warning,
-                        uiState.disabledSystemToolTitles.joinToString("、")
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .glassBackground(
+                            style = GlassStyle.Medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = ThemeCorners(12.dp),
+                            borderWidth = 0.dp,
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.ai_tools_system_tools_warning,
+                            uiState.disabledSystemToolTitles.joinToString("、")
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
             }
             Row(
@@ -187,8 +208,9 @@ fun ToolCenterBottomSheet(
 
             if (uiState.isLoading) {
                 Spacer(modifier = Modifier.height(12.dp))
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                GlassLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
+            Spacer(modifier = Modifier.height(8.dp))
             // 会话级记忆/技能开关：内容区顶部（搜索框之前）。
             // 全局总开关关闭时行禁用并提示（不隐藏，便于定位"为何没生效"）。
             SessionSwitchRow(
@@ -216,8 +238,7 @@ fun ToolCenterBottomSheet(
             )
             Spacer(modifier = Modifier.height(12.dp))
             AiBottomSheetSearchField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+                state = searchState,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.ai_tools_search_placeholder)
             )
@@ -228,14 +249,18 @@ fun ToolCenterBottomSheet(
                 contentPadding = PaddingValues(end = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                item(key = "all_category") {
+                item(key = "all_category", contentType = "category_chip") {
                     CategoryChip(
                         text = stringResource(R.string.ai_tools_category_all),
                         selected = selectedCategory == null,
                         onClick = { selectedCategory = null }
                     )
                 }
-                items(availableCategories, key = { it.name }) { category ->
+                items(
+                    items = availableCategories,
+                    key = { it.name },
+                    contentType = { "category_chip" },
+                ) { category ->
                     CategoryChip(
                         text = category.displayName(),
                         selected = selectedCategory == category,
@@ -249,10 +274,12 @@ fun ToolCenterBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = true),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                cacheWindow = cacheWindow,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 if (sortedTools.isNotEmpty()) {
-                    item(key = "all_header") {
+                    item(key = "all_header", contentType = "section_header") {
                         SectionHeader(
                             title = headerTitle,
                             selectAllLabel = selectAllLabel,
@@ -265,7 +292,11 @@ fun ToolCenterBottomSheet(
                     }
                 }
 
-                items(sortedTools, key = { it.name }) { tool ->
+                items(
+                    items = sortedTools,
+                    key = { it.name },
+                    contentType = { "tool_row" },
+                ) { tool ->
                     ToolRow(
                         tool = tool,
                         enabled = tool.name in enabledSet,
@@ -275,7 +306,7 @@ fun ToolCenterBottomSheet(
                 }
 
                 if (sortedTools.isEmpty()) {
-                    item(key = "empty_result") {
+                    item(key = "empty_result", contentType = "empty") {
                         Text(
                             text = stringResource(R.string.ai_tools_no_results),
                             style = MaterialTheme.typography.bodyMedium,
@@ -284,8 +315,6 @@ fun ToolCenterBottomSheet(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
@@ -305,29 +334,26 @@ fun ToolCenterBottomSheet(
                 )
             },
             confirmButton = {
-                TextButton(
+                OnePrimaryButton(
+                    text = stringResource(R.string.button_confirm),
                     onClick = {
                         onToggleTool(tool.name, false)
                         pendingSystemToolDisable = null
                     }
-                ) {
-                    Text(text = stringResource(R.string.button_confirm))
-                }
+                )
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        pendingSystemToolDisable = null
-                    }
-                ) {
-                    Text(text = stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { pendingSystemToolDisable = null }
+                )
             }
         )
     }
 
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SessionSwitchRow(
     title: String,
@@ -336,28 +362,30 @@ private fun SessionSwitchRow(
     switchEnabled: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
+    val shape = ThemeCorners(16.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = ThemeCorners(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
             )
+            .clip(shape)
             .toggleable(
                 value = checked,
                 role = Role.Switch,
                 enabled = switchEnabled,
                 onValueChange = onToggle
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.titleSmallEmphasized,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -387,6 +415,7 @@ private fun CategoryChip(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SectionHeader(
     title: String,
@@ -404,21 +433,29 @@ private fun SectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleSmallEmphasized,
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onSelectAll, enabled = canEnableAll) {
+            GlassTextButton(
+                onClick = onSelectAll,
+                enabled = canEnableAll,
+                contentColor = MaterialTheme.colorScheme.primary,
+            ) {
                 Text(text = selectAllLabel)
             }
-            TextButton(onClick = onDeselectAll, enabled = canDisableAll) {
+            GlassTextButton(
+                onClick = onDeselectAll,
+                enabled = canDisableAll,
+                contentColor = MaterialTheme.colorScheme.primary,
+            ) {
                 Text(text = deselectAllLabel)
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ToolRow(
     tool: ToolCatalogItem,
@@ -426,20 +463,23 @@ private fun ToolRow(
     isSystemTool: Boolean,
     onToggle: (ToolCatalogItem, Boolean) -> Unit
 ) {
+    val shape = ThemeCorners(16.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = ThemeCorners(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
             )
+            .clip(shape)
             .toggleable(
                 value = enabled,
                 role = Role.Switch,
                 onValueChange = { onToggle(tool, it) }
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -448,8 +488,7 @@ private fun ToolRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = tool.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -470,18 +509,18 @@ private fun ToolRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isSystemTool) {
-                Text(
+                ToolTagBadge(
                     text = stringResource(R.string.ai_tool_system_required),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
             RiskBadge(riskLevel = tool.riskLevel)
             if (tool.isInteractive) {
-                Text(
+                ToolTagBadge(
                     text = stringResource(R.string.ai_tool_interactive),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             }
         }
@@ -522,16 +561,33 @@ private fun RiskBadge(riskLevel: ToolRiskLevel) {
         ToolRiskLevel.DANGEROUS -> MaterialTheme.colorScheme.onErrorContainer
     }
 
+    ToolTagBadge(
+        text = text,
+        containerColor = background,
+        contentColor = content,
+    )
+}
+
+@Composable
+private fun ToolTagBadge(
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+) {
     Box(
         modifier = Modifier
-            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-            .background(background)
+            .glassBackground(
+                style = GlassStyle.Medium,
+                color = containerColor,
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                borderWidth = 0.dp,
+            )
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = content
+            color = contentColor
         )
     }
 }

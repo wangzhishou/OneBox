@@ -32,14 +32,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
 import com.shifenmiao.common.editor.NativeMarkdownEditor
@@ -75,6 +70,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.setting.prompt.component.SystemPromptDetailComponent
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
@@ -123,7 +120,7 @@ fun SystemPromptDetailScreen(
         // VIP >= 2: 可编辑模式（WebView Markdown 编辑器）
         BaseScreen(
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
-            title = prompt?.title ?: "",
+            title = { Text(text = prompt?.title ?: "") },
             onGoBack = component.onGoBack,
             supportGlassEffect = false,
             actions = {
@@ -177,13 +174,7 @@ fun SystemPromptDetailScreen(
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
         BaseScreen(
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
-            title = {
-                Text(
-                    text = prompt?.title ?: "",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
+            title = { Text(text = prompt?.title ?: "") },
             onGoBack = component.onGoBack,
             supportGlassEffect = false,
             type = EnhancedTopAppBarType.Medium,
@@ -218,7 +209,8 @@ OneBoxMarkdownContent(
             onDismissRequest = { showVipDialog = false },
             confirmButton = {
                 if (enablePayment) {
-                    TextButton(
+                    OnePrimaryButton(
+                        text = stringResource(R.string.system_prompt_edit_vip_upgrade),
                         onClick = {
                             showVipDialog = false
                             // google 渠道(Play Billing)支付入口先登录; 国内渠道直接进入
@@ -229,16 +221,15 @@ OneBoxMarkdownContent(
                             } else {
                                 onNavigate(Screen.BuyCoffee())
                             }
-                        }
-                    ) {
-                        Text(stringResource(R.string.system_prompt_edit_vip_upgrade))
-                    }
+                        },
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showVipDialog = false }) {
-                    Text(stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { showVipDialog = false },
+                )
             },
             title = {
                 Text(stringResource(R.string.system_prompt_edit_vip_required_title))
@@ -250,6 +241,7 @@ OneBoxMarkdownContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SystemPromptFriendlyReminder(
     modifier: Modifier = Modifier,
@@ -266,7 +258,7 @@ private fun SystemPromptFriendlyReminder(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-            .padding(
+                .padding(
                     horizontal = 16.dp,
                     vertical = 12.dp,
                 ),
@@ -277,7 +269,7 @@ private fun SystemPromptFriendlyReminder(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineInfo,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -285,8 +277,8 @@ private fun SystemPromptFriendlyReminder(
             ) {
                 Text(
                     text = stringResource(R.string.system_prompt_friendly_reminder_title),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = stringResource(R.string.system_prompt_friendly_reminder_message),
@@ -294,9 +286,9 @@ private fun SystemPromptFriendlyReminder(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = onDismiss,
-                modifier = Modifier.size(32.dp),
+                showBackground = false,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,

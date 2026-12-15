@@ -20,6 +20,7 @@
 package com.wanbaohe.setting.skill.screen
 
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.editor.NativeMarkdownEditor
 import com.shifenmiao.common.editor.rememberNativeMarkdownEditorState
@@ -141,7 +142,7 @@ fun SkillDetailScreen(component: SkillDetailComponent) {
                 }
             } else {
                 // BUNDLED / REMOTE 只读：另存副本，成功后本页切换为副本编辑态
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         component.saveAsCopy { copy ->
                             scope.launch(Dispatchers.Main) {
@@ -150,7 +151,9 @@ fun SkillDetailScreen(component: SkillDetailComponent) {
                                 }
                             }
                         }
-                    }
+                    },
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary,
                 ) {
                     Text(text = stringResource(SettingsR.string.skill_save_as_copy))
                 }

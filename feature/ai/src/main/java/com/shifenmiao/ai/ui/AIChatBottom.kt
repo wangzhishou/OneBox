@@ -20,7 +20,6 @@
 package com.shifenmiao.ai.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -30,7 +29,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +55,7 @@ fun AIChatBottom(
             .fillMaxSize()
             .padding(
                 bottom = bottomPadding,
-                end = 28.dp
+                end = AppTheme.dimens.pageHorizontal
             ),
         contentAlignment = Alignment.BottomEnd
     ) {
@@ -67,30 +66,31 @@ fun AIChatBottom(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BoxScope.AnimatedGoToTopIcon(
     showTop: Boolean,
     goToTop: () -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = showTop,
-        enter = fadeIn(animationSpec = tween(durationMillis = 300)) +
+        enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
                 slideInVertically(
                     initialOffsetY = { it },
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motionScheme.defaultSpatialSpec()
                 ),
-        exit = fadeOut(animationSpec = tween(durationMillis = 300)) +
+        exit = fadeOut(animationSpec = motionScheme.defaultEffectsSpec()) +
                 slideOutVertically(
                     targetOffsetY = { it },
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motionScheme.defaultSpatialSpec()
                 )
     ) {
         GlassTonalIconButton(
             onClick = { goToTop.invoke() },
             modifier = Modifier
                 .padding(bottom = AppTheme.dimens.paddingNormal)
-                .align(Alignment.BottomEnd)
-                .size(40.dp),
+                .align(Alignment.BottomEnd),
             colors = IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -99,7 +99,7 @@ fun BoxScope.AnimatedGoToTopIcon(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerticalAlignBottom,
                 contentDescription = stringResource(R.string.ai_chat_go_to_top),
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }

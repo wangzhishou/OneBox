@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +42,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.components.ClickInfoType
@@ -135,6 +135,7 @@ fun SearchScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FeaturedSection(
     searchComponent: SearchComponent,
@@ -149,8 +150,7 @@ private fun FeaturedSection(
         Column(modifier = Modifier.padding(vertical = AppTheme.dimens.spaceNormal)) {
             Text(
                 text = stringResource(R.string.favorite_featured_title),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(
                     letterSpacing = 1.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -181,6 +181,7 @@ private fun FeaturedSection(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecentVisitsSection(
     searchComponent: SearchComponent,
@@ -194,8 +195,7 @@ private fun RecentVisitsSection(
         Column(modifier = Modifier.padding(vertical = AppTheme.dimens.spaceNormal)) {
             Text(
                 text = stringResource(R.string.recent_visits),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(
                     letterSpacing = 1.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

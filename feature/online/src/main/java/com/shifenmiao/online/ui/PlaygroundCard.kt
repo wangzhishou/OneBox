@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -65,6 +63,7 @@ import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
@@ -109,8 +108,10 @@ internal fun PlaygroundCard(
 
                     if (blog.fixed) {
                         GlassSurface(
-                            style = GlassStyle.Thin,
+                            style = GlassStyle.Medium,
                             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            borderWidth = 0.dp,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(8.dp)
@@ -131,14 +132,12 @@ internal fun PlaygroundCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(AppTheme.dimens.paddingNormal),
+                    .padding(AppTheme.dimens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = blog.title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = palette.titleColor,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
@@ -223,10 +222,10 @@ private fun CachedCoverImage(
         )
 
         if (showSpinner) {
-            CircularProgressIndicator(
+            GlassCircularProgressIndicator(
                 modifier = Modifier.size(28.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                strokeWidth = 2.dp
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 2.dp,
             )
         }
     }
@@ -274,7 +273,7 @@ private fun PlaygroundAuthorRow(
         Row(
             modifier = Modifier.weight(1f, fill = false),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Avatar(
                 username = name,
@@ -286,7 +285,7 @@ private fun PlaygroundAuthorRow(
             Text(
                 text = name.ifBlank { stringResource(R.string.default_user_nickname) },
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -296,7 +295,7 @@ private fun PlaygroundAuthorRow(
             Text(
                 text = TimeFormatter.formatRelativeTime(Date(it)),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
         }

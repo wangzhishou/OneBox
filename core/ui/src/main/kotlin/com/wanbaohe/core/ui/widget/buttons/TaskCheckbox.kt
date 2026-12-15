@@ -22,11 +22,14 @@ package com.wanbaohe.core.ui.widget.buttons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -41,7 +44,8 @@ val TaskCheckboxSize: Dp = 18.dp
  * 待办任务同款勾选框：未选 LineCheckBoxBlank，选中 CheckCircle。
  *
  * 与 Material3 Checkbox 的核心参数对齐，供全工程统一替换描边方块勾选框。
- * onCheckedChange 为 null 时只渲染状态、不接管点击，交给外层 Row 的 toggleable 处理。
+ * onCheckedChange 为 null 时只渲染状态、不接管点击，交给外层 Row 的 toggleable 处理；
+ * 独立可点时通过 minimumInteractiveComponentSize 保障 48×48dp 无障碍热区。
  */
 @Composable
 fun TaskCheckbox(
@@ -55,7 +59,10 @@ fun TaskCheckbox(
     Box(
         modifier = modifier.then(
             if (onCheckedChange != null && enabled) {
-                Modifier.clickable(role = Role.Checkbox) { onCheckedChange(!checked) }
+                Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(CircleShape)
+                    .clickable(role = Role.Checkbox) { onCheckedChange(!checked) }
             } else {
                 Modifier
             }

@@ -22,44 +22,46 @@ package com.shifenmiao.login.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.EmailTextField
-import com.wanbaohe.base.ui.button.PrimaryButton
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.login.state.LoginShowType
-import com.shifenmiao.model.login.LoginState
-import com.shifenmiao.model.login.LoginType
 import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.viewModel.LoginComponent
+import com.shifenmiao.model.login.LoginState
+import com.shifenmiao.model.login.LoginType
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.wanbaohe.base.ui.EmailTextField
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun LoginBody(
@@ -68,7 +70,7 @@ fun LoginBody(
     loginShowType: LoginShowType = LoginShowType.SCREEN,
     isUserAgreementChecked: MutableState<Boolean>,
     showAgreementDialog: MutableState<Boolean>,
-    setConfirmAction: ((()->Unit)) -> Unit
+    setConfirmAction: ((() -> Unit)) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
     Column(
@@ -79,7 +81,7 @@ fun LoginBody(
             ) {
                 focusManager.clearFocus()
             }
-            .padding(horizontal = AppTheme.dimens.paddingLarge)
+            .padding(horizontal = AppTheme.dimens.pageHorizontal)
     ) {
         val options = loginComponent.getLoginList()
         var selectedLoginType by remember { mutableStateOf(loginComponent.getLoginType()) }
@@ -91,7 +93,6 @@ fun LoginBody(
                 loginComponent.onLoginMethodChanged()
             },
             modifier = Modifier.fillMaxWidth(),
-            buttonHeight = AppTheme.dimens.normalButtonHeight,
             selectedIcon = {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
@@ -104,7 +105,7 @@ fun LoginBody(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     text = loginType.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             },
         )
@@ -149,7 +150,7 @@ fun PhoneLoginBox(
     loginComponent: LoginComponent,
     isUserAgreementChecked: MutableState<Boolean>,
     showAgreementDialog: MutableState<Boolean>,
-    setConfirmAction: ((()->Unit)) -> Unit
+    setConfirmAction: ((() -> Unit)) -> Unit
 ) {
     val phoneNumber = remember { mutableStateOf("") }
     val codeNumber = remember { mutableStateOf("") }
@@ -181,11 +182,11 @@ fun PhoneLoginBox(
         )
         Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
         // Login Submit Button
-        PrimaryButton(
+        OnePrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
-                .requiredHeight(AppTheme.dimens.normalButtonHeight),
-            enable = !loginState.isLoggingIn,
+                .heightIn(min = AppTheme.dimens.normalButtonHeight),
+            enabled = !loginState.isLoggingIn,
             text = stringResource(id = R.string.login_button_text),
             onClick = {
                 loginWithAgreementCheck(
@@ -206,37 +207,38 @@ fun CodeLoginBox(
     loginComponent: LoginComponent,
     isUserAgreementChecked: MutableState<Boolean>,
     showAgreementDialog: MutableState<Boolean>,
-    setConfirmAction: ((()->Unit)) -> Unit
+    setConfirmAction: ((() -> Unit)) -> Unit
 ) {
     val confirmFunction = {
         loginComponent.onUiEvent(loginUiEvent = LoginUiEvent.SubmitCode)
+    }
+    val verificationCodeState = rememberTextFieldState()
+    LaunchedEffect(verificationCodeState) {
+        snapshotFlow { verificationCodeState.text.toString() }
+            .distinctUntilChanged()
+            .collect {
+                loginComponent.onUiEvent(
+                    loginUiEvent = LoginUiEvent.VerificationCodeChanged(it)
+                )
+            }
     }
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
         WeChatQRCodeBox()
 
-        Spacer(modifier = Modifier.padding(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(R.string.wechat_login_tips),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Start
         )
 
-        val verificationCodeInputText = remember { mutableStateOf("") }
-
         EmailTextField(
-            modifier = Modifier
-                .fillMaxWidth(),
-            value = verificationCodeInputText.value,
-            onValueChange = {
-                verificationCodeInputText.value = it
-                loginComponent.onUiEvent(
-                    loginUiEvent = LoginUiEvent.VerificationCodeChanged(
-                        it
-                    )
-                )
-            },
+            state = verificationCodeState,
+            modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.login_verification_code_label),
             isError = loginState.errorState.verificationCodeErrorState.hasError,
             errorText = stringResource(id = loginState.errorState.verificationCodeErrorState.errorMessageStringResource)
@@ -244,11 +246,11 @@ fun CodeLoginBox(
 
         Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
         // Login Submit Button
-        PrimaryButton(
+        OnePrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
-                .requiredHeight(AppTheme.dimens.normalButtonHeight),
-            enable = !loginState.isLoggingIn,
+                .heightIn(min = AppTheme.dimens.normalButtonHeight),
+            enabled = !loginState.isLoggingIn,
             text = stringResource(id = R.string.login_button_text),
             onClick = {
                 loginWithAgreementCheck(

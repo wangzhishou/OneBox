@@ -20,9 +20,7 @@
 package com.shifenmiao.login.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,16 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.utils.ShareUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.model.wechat.Wechat
-import com.wanbaohe.core.ui.utils.helper.Clipboard
-import com.wanbaohe.core.ui.utils.helper.rememberRipple
-import com.t8rin.imagetoolbox.core.utils.appContext
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
+import com.t8rin.imagetoolbox.core.utils.appContext
+import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 
 @Composable
 fun WeChatQRCodeBox() {
     var showIcon by remember { mutableStateOf(false) }
-    val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     Column {
         Box(
             modifier = Modifier
@@ -78,7 +75,7 @@ fun WeChatQRCodeBox() {
             Image(
                 modifier = Modifier.fillMaxWidth(),
                 painter = painterResource(R.drawable.wechat_qrcode),
-                contentDescription = "WeChat QR Code",
+                contentDescription = stringResource(R.string.home_qr_code),
             )
             if (showIcon) {
                 Icon(
@@ -87,67 +84,51 @@ fun WeChatQRCodeBox() {
                     modifier = Modifier
                         .size(36.dp)
                         .align(Alignment.Center),
-                    tint = MaterialTheme.colorScheme.primaryContainer
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
 
-        Spacer(modifier = Modifier.size(2.dp))
+        Spacer(modifier = Modifier.size(4.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = rememberRipple(bounded = true),
-                    ) {
-                        ShareUtils.shareWechatQRCode()
-                    },
-                verticalAlignment = Alignment.CenterVertically
+            GlassTextButton(
+                onClick = { ShareUtils.shareWechatQRCode() },
+                contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                    modifier = Modifier
-                        .size(12.dp),
+                    modifier = Modifier.size(16.dp),
                     contentDescription = null,
-                    tint = contentColor
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(id = R.string.button_share_qr_code),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = contentColor,
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
-            Spacer(modifier = Modifier.size(8.dp))
-            Row(
-                modifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = rememberRipple(bounded = true),
-                    ) {
-                        Clipboard.copy(appContext.getString(R.string.profile_item_wechat_account))
-                        Wechat.launch()
-                    },
-                verticalAlignment = Alignment.CenterVertically
+            GlassTextButton(
+                onClick = {
+                    Clipboard.copy(appContext.getString(R.string.profile_item_wechat_account))
+                    Wechat.launch()
+                },
+                contentColor = MaterialTheme.colorScheme.primary,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-                    modifier = Modifier
-                        .size(12.dp),
+                    modifier = Modifier.size(16.dp),
                     contentDescription = null,
-                    tint = contentColor
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(id = R.string.button_copy_wechat_public_account),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = contentColor,
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
-
         }
     }
-
 }

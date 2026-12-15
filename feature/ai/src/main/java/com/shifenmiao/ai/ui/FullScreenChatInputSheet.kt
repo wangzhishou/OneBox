@@ -20,13 +20,10 @@
 package com.shifenmiao.ai.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,34 +41,25 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -84,10 +72,12 @@ import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.ChatInputEventHandler
 import com.shifenmiao.model.ai.ChatInputState
 import com.shifenmiao.model.state.ChatUIState
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.ArrowUpward
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
@@ -97,17 +87,14 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
  * 内容直接绑定到 ChatInputComponent 的输入文本，与主输入框双向同步；
  * 关闭后保留输入内容，由 [ChatInputComponent.toggleExpand] 控制可见性。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FullScreenChatInputSheet(
     chatInputComponent: ChatInputComponent,
     chatUIState: ChatUIState,
     eventHandler: ChatInputEventHandler,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-    val scope = rememberCoroutineScope()
     val draft = remember(chatInputComponent) { ExpandedChatDraft(chatInputComponent) }
 
     LaunchedEffect(draft) {
@@ -117,36 +104,22 @@ fun FullScreenChatInputSheet(
         ) { _, _ -> Unit }.collect { draft.sync() }
     }
 
-    // Sheet 完全展开后再抢 IME：此时 sheet 的 window 已建立，IME 可无缝 handoff，
-    // 避免先隐藏再重新弹出造成的闪动。
-    LaunchedEffect(sheetState.currentValue) {
-        if (sheetState.currentValue == SheetValue.Expanded) {
+    val dismiss: () -> Unit = {
+        draft.sync()
+        chatInputComponent.toggleExpand(false)
+    }
+
+    EnhancedModalBottomSheet(
+        visible = true,
+        onDismiss = { visible ->
+            if (!visible) dismiss()
+        },
+        dragHandle = {},
+    ) {
+        LaunchedEffect(Unit) {
             focusRequester.requestFocus()
             keyboardController?.show()
         }
-    }
-
-    // 统一的关闭入口：先让 sheet 播完自身的下滑动画，再从父级移除组合，
-    // 这样关闭时能看到明显的滑下 + 内容淡出效果。
-    val dismiss: () -> Unit = {
-        draft.sync()
-        scope.launch {
-            sheetState.hide()
-            chatInputComponent.toggleExpand(false)
-        }
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = {
-            draft.sync()
-            chatInputComponent.toggleExpand(false)
-        },
-        sheetState = sheetState,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        dragHandle = null,
-        shape = ThemeCorners(0.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
         FullScreenContent(
             chatInputComponent = chatInputComponent,
             fieldState = draft.fieldState,
@@ -197,6 +170,7 @@ private class ExpandedChatDraft(private val component: ChatInputComponent) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FullScreenContent(
     chatInputComponent: ChatInputComponent,
@@ -210,6 +184,7 @@ private fun FullScreenContent(
     val inputState = chatInputComponent.chatInputState.collectAsState()
     val charCount = fieldState.text.length
     val isLoading = chatUIState.chatActive
+    val motionScheme = MaterialTheme.motionScheme
 
     // 内容延迟淡入：让 sheet 先滑到位再显示文字与按钮，
     // 避免「输入框被放大」的视觉错觉
@@ -225,14 +200,14 @@ private fun FullScreenContent(
     ) {
         AnimatedVisibility(
             visible = contentVisible,
-            enter = fadeIn(animationSpec = tween(durationMillis = 220, delayMillis = 120))
+            enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
                     + slideInVertically(
-                        animationSpec = tween(durationMillis = 240, delayMillis = 120),
+                        animationSpec = motionScheme.defaultSpatialSpec(),
                         initialOffsetY = { it / 18 }
                     ),
-            exit = fadeOut(animationSpec = tween(durationMillis = 120))
+            exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec())
                     + slideOutVertically(
-                        animationSpec = tween(durationMillis = 120),
+                        animationSpec = motionScheme.fastSpatialSpec(),
                         targetOffsetY = { it / 18 }
                     ),
         ) {
@@ -240,11 +215,14 @@ private fun FullScreenContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End
             ) {
-                IconButton(onClick = onClose) {
+                GlassIconButton(
+                    onClick = onClose,
+                    showBackground = false,
+                ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                         contentDescription = stringResource(R.string.close),
@@ -265,7 +243,7 @@ private fun FullScreenContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             BasicTextField(
                 state = fieldState,
@@ -275,13 +253,13 @@ private fun FullScreenContent(
                 lineLimits = TextFieldLineLimits.MultiLine(),
                 scrollState = scrollState,
                 textStyle = textStyle,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 decorator = { innerTextField ->
                     if (fieldState.text.isEmpty()) {
                         Text(
                             text = stringResource(R.string.create_ai_agent_expand),
                             style = textStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     ProvideTextStyle(value = textStyle) { innerTextField() }
@@ -292,35 +270,38 @@ private fun FullScreenContent(
         // 底部操作栏：左侧字数统计 + 右侧（清空 / 发送）
         AnimatedVisibility(
             visible = contentVisible,
-            enter = fadeIn(animationSpec = tween(durationMillis = 220, delayMillis = 200))
+            enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
                     + slideInVertically(
-                        animationSpec = tween(durationMillis = 240, delayMillis = 200),
+                        animationSpec = motionScheme.defaultSpatialSpec(),
                         initialOffsetY = { it / 4 }
                     ),
-            exit = fadeOut(animationSpec = tween(durationMillis = 100)),
+            exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = if (charCount > 0) charCount.toString() else "",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 if (charCount >= MIN_CHARS_FOR_CLEAR && !isLoading) {
                     // 只清空文本，保留全屏写作态（关闭由 X 负责）
-                    IconButton(onClick = { chatInputComponent.clearInputText(keepExpanded = true) }) {
+                    GlassIconButton(
+                        onClick = { chatInputComponent.clearInputText(keepExpanded = true) },
+                        showBackground = false,
+                    ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.DeleteSweep,
                             contentDescription = stringResource(R.string.clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 }
                 FullScreenSendButton(
                     isLoading = isLoading,
@@ -341,42 +322,41 @@ private fun FullScreenSendButton(
     onSend: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val size = 44.dp
-    val iconSize = 26.dp
-    val activeContainerColor = MaterialTheme.colorScheme.primaryContainer
+    val iconSize = 24.dp
+    val neutralContainer = MaterialTheme.colorScheme.surfaceContainer
+    val neutralContent = MaterialTheme.colorScheme.onSurfaceVariant
     if (isLoading) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(onClick = onCancel),
-            contentAlignment = Alignment.Center
+        GlassIconButton(
+            onClick = onCancel,
+            style = GlassStyle.Dense,
+            glassBorderWidth = 0.dp,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = neutralContainer,
+                contentColor = neutralContent,
+            ),
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
                 contentDescription = stringResource(R.string.ai_duel_stop),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(iconSize)
             )
         }
     } else {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(
-                    if (textEmpty) MaterialTheme.colorScheme.surfaceContainer
-                    else activeContainerColor
-                )
-                .clickable(enabled = !textEmpty, onClick = onSend),
-            contentAlignment = Alignment.Center
+        GlassIconButton(
+            onClick = onSend,
+            enabled = !textEmpty,
+            style = GlassStyle.Dense,
+            glassBorderWidth = 0.dp,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = if (textEmpty) neutralContainer else MaterialTheme.colorScheme.primaryContainer,
+                contentColor = if (textEmpty) neutralContent.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onPrimaryContainer,
+                disabledContainerColor = neutralContainer,
+                disabledContentColor = neutralContent.copy(alpha = 0.38f),
+            ),
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ArrowUpward,
                 contentDescription = stringResource(R.string.ai_chat_send),
-                tint = if (textEmpty) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                else MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(iconSize)
             )
         }

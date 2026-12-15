@@ -63,6 +63,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.toColorInt
+import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.documentfile.provider.DocumentFile
@@ -309,7 +310,7 @@ object ContextUtils {
 
     fun Context.resolveSafeFontScale(scale: Float?): Float {
         val baseScale = resources.configuration.fontScale.takeIf { it.isFinite() && it > 0f } ?: 1f
-        return scale?.takeIf { it.isFinite() && it > 0f } ?: baseScale
+        return scale?.takeIf { it.isFinite() && it > 0f }?.let(SettingsState::coerceFontScale) ?: baseScale
     }
 
     fun Context.createFontScaleOverrideConfiguration(scale: Float): Configuration {

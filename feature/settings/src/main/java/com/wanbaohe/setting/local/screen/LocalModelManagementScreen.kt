@@ -23,22 +23,22 @@ import android.net.Uri
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,12 +48,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.EngineFilterChip
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
@@ -63,9 +64,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUploadFile
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
@@ -97,6 +101,7 @@ fun LocalModelManagementScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LocalModelManagementContent(
     component: LocalModelManagementComponent,
@@ -159,11 +164,14 @@ fun LocalModelManagementContent(
         }
     }
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+
     LazyColumn(
+        cacheWindow = cacheWindow,
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(
-            start = OneBoxDesignSystem.screenPadding,
-            end = OneBoxDesignSystem.screenPadding,
+            start = AppTheme.dimens.pageHorizontal,
+            end = AppTheme.dimens.pageHorizontal,
             top = OneBoxDesignSystem.microSpacing,
             bottom = OneBoxDesignSystem.sectionSpacing,
         ),
@@ -182,7 +190,7 @@ fun LocalModelManagementContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (isImporting) {
-                        LinearProgressIndicator(modifier = Modifier.weight(1f))
+                        GlassLinearProgressIndicator(modifier = Modifier.weight(1f))
                     } else {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -327,7 +335,9 @@ fun LocalModelManagementContent(
                 Text(text = stringResource(R.string.local_models_delete_confirm_message, model.fileName))
             },
             confirmButton = {
-                TextButton(
+                OneBoxDangerButton(
+                    text = stringResource(CoreR.string.button_confirm),
+                    leadingIcon = Icons.Outlined.LineDeleteOutline,
                     onClick = {
                         component.deleteModel(model) { success, revertedChatModel ->
                             when {
@@ -337,30 +347,15 @@ fun LocalModelManagementContent(
                             }
                         }
                         deletingModel = null
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineDeleteOutline,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Text(
-                        text = stringResource(CoreR.string.button_confirm),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { deletingModel = null }) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Text(text = stringResource(CoreR.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(CoreR.string.button_cancel),
+                    leadingIcon = Icons.Outlined.LineClose,
+                    onClick = { deletingModel = null },
+                )
             },
         )
     }
@@ -375,33 +370,23 @@ fun LocalModelManagementContent(
                 Text(text = stringResource(R.string.local_models_import_overwrite_message, fileName))
             },
             confirmButton = {
-                TextButton(
+                OnePrimaryButton(
+                    text = stringResource(CoreR.string.button_confirm),
+                    leadingIcon = Icons.Outlined.LineUploadFile,
                     onClick = {
                         component.importModel(uri, overwrite = true) { result ->
                             handleImportResult(result, uri)
                         }
                         pendingOverwriteUri = null
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineUploadFile,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Text(text = stringResource(CoreR.string.button_confirm))
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingOverwriteUri = null }) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Text(text = stringResource(CoreR.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(CoreR.string.button_cancel),
+                    leadingIcon = Icons.Outlined.LineClose,
+                    onClick = { pendingOverwriteUri = null },
+                )
             },
         )
     }
@@ -434,6 +419,7 @@ private fun ModelRoleBadge(role: LocalModelRole) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecommendedModelCard(
     model: RecommendedLocalModel,
@@ -453,13 +439,13 @@ private fun RecommendedModelCard(
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(model.displayNameRes),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     ModelRoleBadge(role = model.role)
                 }
@@ -477,17 +463,21 @@ private fun RecommendedModelCard(
             when {
                 isDownloaded -> Text(
                     text = stringResource(R.string.local_models_downloaded),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
 
-                downloadState?.isDownloading == true -> TextButton(onClick = onCancel) {
+                downloadState?.isDownloading == true -> GlassTextButton(
+                    onClick = onCancel,
+                    color = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.LineClose,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                     Text(text = stringResource(R.string.local_models_cancel))
                 }
 
@@ -526,7 +516,7 @@ private fun RecommendedModelCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (progress != null) {
-                    LinearProgressIndicator(
+                    GlassLinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.weight(1f),
                     )
@@ -536,7 +526,7 @@ private fun RecommendedModelCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    LinearProgressIndicator(modifier = Modifier.weight(1f))
+                    GlassLinearProgressIndicator(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -544,12 +534,13 @@ private fun RecommendedModelCard(
             Text(
                 text = stringResource(R.string.local_models_download_failed),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadedModelCard(
     displayName: String,
@@ -572,13 +563,13 @@ private fun DownloadedModelCard(
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = displayName,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     ModelRoleBadge(role = role)
                 }
@@ -598,8 +589,8 @@ private fun DownloadedModelCard(
                 !supportsChat -> Spacer(modifier = Modifier.weight(1f))
                 isCurrentChatModel -> Text(
                     text = stringResource(R.string.local_models_current_chat_model),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -619,17 +610,18 @@ private fun DownloadedModelCard(
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }
-            TextButton(onClick = onDelete) {
+            GlassTextButton(
+                onClick = onDelete,
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.error,
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.LineDeleteOutline,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                 )
-                Spacer(modifier = Modifier.size(6.dp))
-                Text(
-                    text = stringResource(R.string.local_models_delete),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Text(text = stringResource(R.string.local_models_delete))
             }
         }
     }

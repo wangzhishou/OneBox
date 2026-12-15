@@ -19,7 +19,7 @@
 
 package com.wanbaohe.setting.display.screen
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +55,7 @@ import com.shifenmiao.base.utils.Navigation
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.storage.AppSharedStorage
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -66,31 +69,33 @@ private const val GRID_COLUMNS = 4
  * 启动入口「更多」设置页:从全部可作为启动页的 Screen 中单选一个,
  * 按 Screen.id 持久化(AppSharedStorage.startEntryScreenId),下次冷启动直达。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StartEntrySettingsScreen(onGoBack: () -> Unit) {
     val selectedScreenId by AppSharedStorage.startEntryScreenId.collectAsState()
     val groups = remember { Navigation.startEntryCandidateGroups() }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState()
 
     BaseScreen(
-        title = {
-            Text(
-                text = stringResource(R.string.profile_start_entry),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
+        title = stringResource(R.string.profile_start_entry),
         onGoBack = onGoBack,
         isShowDefaultActions = true,
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
     ) {
         LazyColumn(
+            state = listState,
+            cacheWindow = cacheWindow,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = OneBoxDesignSystem.screenPadding)
+            contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
-            item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing)) }
+            item(key = "top_spacer", contentType = "spacer") {
+                Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
+            }
 
             groups.forEach { (titleRes, screens) ->
-                item(key = "header_$titleRes") {
+                item(key = "header_$titleRes", contentType = "header") {
                     Text(
                         text = stringResource(titleRes),
                         style = MaterialTheme.typography.labelMedium,
@@ -99,7 +104,7 @@ fun StartEntrySettingsScreen(onGoBack: () -> Unit) {
                     )
                 }
                 screens.chunked(GRID_COLUMNS).forEachIndexed { rowIndex, rowScreens ->
-                    item(key = "row_${titleRes}_$rowIndex") {
+                    item(key = "row_${titleRes}_$rowIndex", contentType = "grid_row") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             rowScreens.forEach { screen ->
                                 StartEntryGridCell(
@@ -120,7 +125,9 @@ fun StartEntrySettingsScreen(onGoBack: () -> Unit) {
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
-                item { Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing)) }
+                item(key = "spacer_$titleRes", contentType = "spacer") {
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.blockSpacing))
+                }
             }
         }
     }
@@ -142,9 +149,9 @@ private fun StartEntryGridCell(
                 .fillMaxWidth()
                 .clip(ThemeCorners(16.dp))
                 .glassBackground(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = ThemeCorners(16.dp),
-                    borderWidth = 0.9.dp,
+                    borderWidth = 0.dp,
                     style = GlassStyle.Dense
                 )
                 .clickable(onClick = onClick)
@@ -163,7 +170,7 @@ private fun StartEntryGridCell(
             Text(
                 text = stringResource(screen.title),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -175,7 +182,12 @@ private fun StartEntryGridCell(
                     .align(Alignment.TopEnd)
                     .offset(x = 4.dp, y = (-4).dp)
                     .size(18.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    .glassBackground(
+                        style = GlassStyle.Medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                        borderWidth = 0.dp,
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

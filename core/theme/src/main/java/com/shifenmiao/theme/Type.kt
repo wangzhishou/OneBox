@@ -23,44 +23,44 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
+@Deprecated(
+    message = "请直接使用 MaterialTheme.typography（优先 M3 1.5 *Emphasized 语义字阶）",
+)
 class AppTypography {
     @Composable
     fun getCardTitle(): TextStyle {
-        return MaterialTheme.typography.titleSmall.copy(
-            fontWeight = FontWeight.Bold,
-            lineHeight = 16.sp,
+        return MaterialTheme.typography.titleSmallEmphasized.copy(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
 
     @Composable
     fun getTitle(): TextStyle {
-        return MaterialTheme.typography.titleMedium.copy(
+        return MaterialTheme.typography.titleMediumEmphasized.copy(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
 
     @Composable
     fun getRecommendCardTitle(): TextStyle {
-        return MaterialTheme.typography.titleSmall.copy(
-            fontWeight = FontWeight.Bold,
+        return MaterialTheme.typography.titleSmallEmphasized.copy(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
 
     @Composable
     fun getSubContent(): TextStyle {
-        return MaterialTheme.typography.labelSmall.copy(
+        return MaterialTheme.typography.bodySmall.copy(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
+@Suppress("DEPRECATION")
 val appAppTypography = AppTypography()
 
+@Suppress("DEPRECATION")
 val LocalAppTypography = staticCompositionLocalOf {
     appAppTypography
 }

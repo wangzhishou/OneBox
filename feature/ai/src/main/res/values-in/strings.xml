@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">Model diganti: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">Gagal mengganti model: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">Ukuran Font</string>
-    <string name="agent_tool_font_scale_setting_summary">Baca atau ubah skala font aplikasi (0.45–1.5, atau ikuti ukuran font sistem)</string>
+    <string name="agent_tool_font_scale_setting_summary">Baca atau ubah skala font aplikasi (0.85–2.0, atau ikuti ukuran font sistem)</string>
     <string name="agent_tool_font_scale_setting_param_action">Jenis tindakan. get=baca skala font saat ini; set=ubah. **Hanya action yang wajib**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Skala font. String angka dalam rentang 0.45 ~ 1.5 (1.0 = default), atau \"system\" / \"default\" untuk mengikuti ukuran font sistem. Hanya untuk set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Skala font. String angka dalam rentang 0.85 ~ 2.0 (1.0 = default), atau \"system\" / \"default\" untuk mengikuti ukuran font sistem. Hanya untuk set</string>
     <string name="agent_tool_font_scale_setting_failed">Pengaturan skala font gagal: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Tindakan tidak dikenal: %1$s. Harus salah satu dari get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Parameter action tidak ada</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Tindakan set memerlukan parameter scale (0.45 ~ 1.5, atau \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Skala tidak valid: %1$s. Harus angka dalam rentang 0.45 ~ 1.5, atau \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Tindakan set memerlukan parameter scale (0.85 ~ 2.0, atau \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Skala tidak valid: %1$s. Harus angka dalam rentang 0.85 ~ 2.0, atau \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Skala font saat ini terbaca</string>
     <string name="agent_tool_font_scale_setting_set_message">Skala font diatur ke %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Skala font diatur untuk mengikuti ukuran font sistem</string>

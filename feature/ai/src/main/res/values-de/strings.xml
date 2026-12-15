@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">Modell gewechselt: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">Modellwechsel fehlgeschlagen: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">Schriftgröße</string>
-    <string name="agent_tool_font_scale_setting_summary">App-Schriftgröße lesen oder ändern (0.45–1.5 oder der Systemschriftgröße folgen)</string>
+    <string name="agent_tool_font_scale_setting_summary">App-Schriftgröße lesen oder ändern (0.85–2.0 oder der Systemschriftgröße folgen)</string>
     <string name="agent_tool_font_scale_setting_param_action">Aktionstyp. get=aktuelle Schriftgröße lesen; set=ändern. **Nur action ist erforderlich**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Schriftgröße. Numerische Zeichenkette im Bereich 0.45 ~ 1.5 (1.0 = Standard) oder \"system\" / \"default\", um der Systemschriftgröße zu folgen. Nur für set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Schriftgröße. Numerische Zeichenkette im Bereich 0.85 ~ 2.0 (1.0 = Standard) oder \"system\" / \"default\", um der Systemschriftgröße zu folgen. Nur für set</string>
     <string name="agent_tool_font_scale_setting_failed">Einstellen der Schriftgröße fehlgeschlagen: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Unbekannte Aktion: %1$s. Muss get oder set sein</string>
     <string name="agent_tool_font_scale_setting_missing_action">Parameter action fehlt</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Die Aktion set erfordert den Parameter scale (0.45 ~ 1.5 oder \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Ungültige Schriftgröße: %1$s. Muss eine Zahl im Bereich 0.45 ~ 1.5 oder \"system\" / \"default\" sein</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Die Aktion set erfordert den Parameter scale (0.85 ~ 2.0 oder \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Ungültige Schriftgröße: %1$s. Muss eine Zahl im Bereich 0.85 ~ 2.0 oder \"system\" / \"default\" sein</string>
     <string name="agent_tool_font_scale_setting_get_message">Aktuelle Schriftgröße gelesen</string>
     <string name="agent_tool_font_scale_setting_set_message">Schriftgröße auf %1$s gesetzt</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Schriftgröße folgt jetzt der Systemschriftgröße</string>

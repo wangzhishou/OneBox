@@ -21,7 +21,6 @@ package com.wanbaohe.setting.skill.screen
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,19 +31,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
-import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,11 +49,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
@@ -67,23 +61,35 @@ import com.shifenmiao.database.ai.SkillImportValidator
 import com.shifenmiao.database.ai.SkillLocalStore
 import com.shifenmiao.database.ai.SkillUsagePolicy
 import com.shifenmiao.database.ai.entity.SkillEntity
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.shareText
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.setting.skill.component.SkillManagementComponent
 import com.wanbaohe.settings.R as SettingsR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.InputStream
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 
 @Composable
 fun SkillManagementScreen(
@@ -101,6 +107,7 @@ fun SkillManagementScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SkillManagementContent(
     component: SkillManagementComponent,
@@ -169,7 +176,7 @@ fun SkillManagementContent(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = OneBoxDesignSystem.screenPadding),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal),
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
     ) {
         Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
@@ -183,8 +190,8 @@ fun SkillManagementContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(SettingsR.string.skill_global_switch_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = stringResource(SettingsR.string.skill_global_switch_subtitle),
@@ -212,18 +219,26 @@ fun SkillManagementContent(
                     supporting = stringResource(SettingsR.string.skill_list_supporting),
                 )
             }
-            IconButton(onClick = { showCreateDialog = true }) {
+            GlassIconButton(
+                onClick = { showCreateDialog = true },
+                showBackground = false,
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+            ) {
                 Icon(
-                    imageVector = Icons.Outlined.Add,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(SettingsR.string.skill_new),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Box {
-                IconButton(onClick = { showImportMenu = true }) {
+                GlassIconButton(
+                    onClick = { showImportMenu = true },
+                    showBackground = false,
+                ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMore,
-                        contentDescription = stringResource(SettingsR.string.skill_import_clipboard),
+                        contentDescription = stringResource(R.string.open_menu),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -272,8 +287,8 @@ fun SkillManagementContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = skill.name,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = skill.description,
@@ -298,27 +313,34 @@ fun SkillManagementContent(
                     Spacer(modifier = Modifier.weight(1f))
                     // 元数据编辑（name/description）与删除仅 LOCAL；分享正文走系统分享
                     if (skill.source == SkillEntity.SOURCE_LOCAL) {
-                        IconButton(onClick = { metadataDialogSkill = skill }) {
+                        GlassIconButton(
+                            onClick = { metadataDialogSkill = skill },
+                            showBackground = false,
+                        ) {
                             Icon(
-                                imageVector = Icons.Outlined.Edit,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                                 contentDescription = stringResource(SettingsR.string.skill_edit_metadata_title),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = { deletingSkill = skill }) {
+                        GlassIconButton(
+                            onClick = { deletingSkill = skill },
+                            showBackground = false,
+                        ) {
                             Icon(
-                                imageVector = Icons.Outlined.Delete,
-                                contentDescription = null,
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.delete),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    IconButton(
-                        onClick = { context.shareText(skill.body) }
+                    GlassIconButton(
+                        onClick = { context.shareText(skill.body) },
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.share_title),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -393,22 +415,19 @@ fun SkillManagementContent(
             title = { Text(text = stringResource(SettingsR.string.skill_delete_confirm_title)) },
             text = { Text(text = skill.name) },
             confirmButton = {
-                TextButton(
+                OneBoxDangerButton(
+                    text = stringResource(R.string.button_confirm),
                     onClick = {
                         component.deleteSkill(skill)
                         deletingSkill = null
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.button_confirm),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { deletingSkill = null }) {
-                    Text(text = stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { deletingSkill = null },
+                )
             }
         )
     }
@@ -416,17 +435,26 @@ fun SkillManagementContent(
 
 @Composable
 private fun SourceBadge(source: String) {
-    val (label, tint) = when (source) {
-        SkillEntity.SOURCE_BUNDLED ->
-            stringResource(SettingsR.string.skill_source_bundled) to MaterialTheme.colorScheme.onPrimaryContainer
+    val (label, containerColor, contentColor) = when (source) {
+        SkillEntity.SOURCE_BUNDLED -> Triple(
+            stringResource(SettingsR.string.skill_source_bundled),
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+        )
 
-        SkillEntity.SOURCE_REMOTE ->
-            stringResource(SettingsR.string.skill_source_remote) to MaterialTheme.colorScheme.onTertiaryContainer
+        SkillEntity.SOURCE_REMOTE -> Triple(
+            stringResource(SettingsR.string.skill_source_remote),
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer,
+        )
 
-        else ->
-            stringResource(SettingsR.string.skill_source_local) to MaterialTheme.colorScheme.onSecondaryContainer
+        else -> Triple(
+            stringResource(SettingsR.string.skill_source_local),
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+        )
     }
-    Badge(text = label, tint = tint)
+    Badge(text = label, containerColor = containerColor, contentColor = contentColor)
 }
 
 @Composable
@@ -444,22 +472,33 @@ private fun UsageBadge(frequency: SkillUsagePolicy.UsageFrequency) {
         SkillUsagePolicy.UsageFrequency.HIGH ->
             stringResource(SettingsR.string.skill_usage_high)
     }
-    Badge(text = label, tint = MaterialTheme.colorScheme.onSurfaceVariant
-)
+    Badge(
+        text = label,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
-private fun Badge(text: String, tint: androidx.compose.ui.graphics.Color) {
+private fun Badge(
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+) {
     Box(
         modifier = Modifier
-            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-            .background(tint.copy(alpha = 0.12f))
+            .glassBackground(
+                style = GlassStyle.Thin,
+                color = containerColor,
+                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                borderWidth = 0.dp,
+            )
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = tint,
+            color = contentColor,
         )
     }
 }
@@ -473,8 +512,8 @@ private fun SkillMetadataDialog(
     onDismiss: () -> Unit,
     onConfirm: (name: String, description: String) -> Unit,
 ) {
-    var name by remember { mutableStateOf(initialName) }
-    var description by remember { mutableStateOf(initialDescription) }
+    val nameState = remember(initialName) { TextFieldState(initialName) }
+    val descriptionState = remember(initialDescription) { TextFieldState(initialDescription) }
     EnhancedAlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
@@ -484,22 +523,19 @@ private fun SkillMetadataDialog(
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
             ) {
                 GlassOutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    state = nameState,
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     placeholder = {
                         Text(text = stringResource(SettingsR.string.skill_name_hint))
                     }
                 )
                 GlassOutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
+                    state = descriptionState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 96.dp, max = 160.dp),
-                    minLines = 3,
-                    maxLines = 4,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 4),
                     placeholder = {
                         Text(text = stringResource(SettingsR.string.skill_description_hint))
                     }
@@ -507,14 +543,16 @@ private fun SkillMetadataDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name, description) }) {
-                Text(text = stringResource(R.string.button_confirm))
-            }
+            OnePrimaryButton(
+                text = stringResource(R.string.button_confirm),
+                onClick = { onConfirm(nameState.text.toString(), descriptionState.text.toString()) },
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.button_cancel))
-            }
+            OneSecondaryButton(
+                text = stringResource(R.string.button_cancel),
+                onClick = onDismiss,
+            )
         }
     )
 }

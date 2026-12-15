@@ -35,6 +35,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +45,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -171,7 +172,7 @@ private fun DailyTimelinePendingBar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(AppTheme.dimens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -193,7 +194,7 @@ private fun DailyTimelinePendingBar(
                         modifier = Modifier
                             .clip(shape)
                             .glassBackground(
-                                style = GlassStyle.Thin,
+                                style = GlassStyle.Medium,
                                 shape = shape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 borderWidth = 0.dp,
@@ -202,14 +203,14 @@ private fun DailyTimelinePendingBar(
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onToggleHabit(habit.id)
                             }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
                             imageVector = HabitIcons.iconFor(habit.iconKey),
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                         Text(
@@ -226,7 +227,7 @@ private fun DailyTimelinePendingBar(
                         modifier = Modifier
                             .clip(shape)
                             .glassBackground(
-                                style = GlassStyle.Thin,
+                                style = GlassStyle.Medium,
                                 shape = shape,
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 borderWidth = 0.dp,
@@ -235,14 +236,14 @@ private fun DailyTimelinePendingBar(
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onToggleTodo(todo)
                             }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LineRadioUnchecked,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                         Text(
@@ -282,7 +283,7 @@ private fun DailyTimelineItemRow(
                 text = formatDayGroupHeader(LocalDate.ofEpochDay(entry.epochDay), today),
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
             )
         }
 
@@ -339,13 +340,13 @@ private fun DailyTimelineCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(AppTheme.dimens.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = labelForTimelineKind(entry.kind),
                 style = MaterialTheme.typography.labelSmall,
-                color = contentColor.copy(alpha = 0.65f),
+                color = contentColor,
                 maxLines = 1,
             )
 
@@ -355,16 +356,22 @@ private fun DailyTimelineCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val todoItem = entry.todoItem
+                val iconBoxShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .then(
+                            if (todoItem != null) Modifier.minimumInteractiveComponentSize()
+                            else Modifier
+                        )
+                        .size(40.dp)
+                        .clip(iconBoxShape)
                         .glassRegular(
-                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            shape = iconBoxShape,
                             color = sectionIconContainerColor(theme),
                         )
                         .then(
                             if (todoItem != null) {
-                                Modifier.clickable {
+                                Modifier.clickable(role = Role.Checkbox) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onToggleTodo(todoItem)
                                 }
@@ -376,21 +383,24 @@ private fun DailyTimelineCard(
                 ) {
                     Icon(
                         imageVector = iconForTimelineEntry(entry),
-                        contentDescription = null,
-                        modifier = Modifier.size(19.dp),
+                        contentDescription = todoItem?.let { entry.title },
+                        modifier = Modifier.size(20.dp),
                         tint = iconTint,
                     )
                 }
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val isDoneTodo = entry.kind == DailyTimelineKind.TODO && entry.isCompleted
                     Text(
                         text = entry.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = if (isDoneTodo) FontWeight.Normal else FontWeight.Medium,
+                        style = (if (isDoneTodo) {
+                            MaterialTheme.typography.bodyLarge
+                        } else {
+                            MaterialTheme.typography.bodyLargeEmphasized
+                        }).copy(
                             textDecoration = if (isDoneTodo) {
                                 TextDecoration.LineThrough
                             } else {
@@ -405,7 +415,7 @@ private fun DailyTimelineCard(
                         Text(
                             text = entry.subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = contentColor.copy(alpha = 0.72f),
+                            color = contentColor,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -428,7 +438,7 @@ private fun DailyTimelineCard(
                         imageVector = Icons.Outlined.LineChevronRight,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = contentColor.copy(alpha = 0.45f),
+                        tint = contentColor,
                     )
                 }
             }
@@ -444,7 +454,7 @@ private fun DailyTimelineEmptyCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal),
-        shape = ThemeCorners(18.dp),
+        shape = ThemeCorners(16.dp),
         style = GlassStyle.Regular,
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(
@@ -454,16 +464,16 @@ private fun DailyTimelineEmptyCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 26.dp),
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .glassBackground(
                         style = GlassStyle.Medium,
-                        shape = ThemeCorners(14.dp),
+                        shape = ThemeCorners(16.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         borderWidth = 0.dp,
                     ),
@@ -472,7 +482,7 @@ private fun DailyTimelineEmptyCard(
                 Icon(
                     imageVector = Icons.Outlined.LineHistory,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }

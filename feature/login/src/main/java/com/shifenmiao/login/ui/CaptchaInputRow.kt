@@ -36,7 +36,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,9 +62,10 @@ import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.wanbaohe.base.ui.ErrorTextInputField
+import com.wanbaohe.core.ui.theme.blend
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -154,7 +154,7 @@ fun CaptchaInputRow(
                 .width(132.dp)
                 .height(56.dp),
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             style = GlassStyle.Medium,
         ) {
             Box(
@@ -165,7 +165,7 @@ fun CaptchaInputRow(
                 contentAlignment = Alignment.Center,
             ) {
                 when {
-                    isLoading -> CircularProgressIndicator(
+                    isLoading -> GlassCircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         strokeWidth = 2.dp,
                         color = captchaForegroundColor,

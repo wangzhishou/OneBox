@@ -158,6 +158,17 @@ data class SettingsState(
 ) {
 
     companion object {
+        /**
+         * 全局字体缩放合法区间（对齐 Android 14+ 与 Material 3 无障碍规范 0.85..2.0；
+         * 步长 0.05，共 23 档并精确命中 1.0「默认/跟随系统」）。
+         */
+        const val MIN_FONT_SCALE: Float = 0.85f
+        const val MAX_FONT_SCALE: Float = 2.0f
+        val FONT_SCALE_RANGE: ClosedFloatingPointRange<Float> = MIN_FONT_SCALE..MAX_FONT_SCALE
+        const val FONT_SCALE_SLIDER_STEPS: Int = 22
+
+        fun coerceFontScale(scale: Float): Float = scale.coerceIn(MIN_FONT_SCALE, MAX_FONT_SCALE)
+
         val Default by lazy {
             SettingsState(
                 nightMode = NightMode.System,

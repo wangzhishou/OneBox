@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">Modelo alterado: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">Falha ao trocar o modelo: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">Tamanho da Fonte</string>
-    <string name="agent_tool_font_scale_setting_summary">Lê ou altera a escala de fonte do app (0,45–1,5, ou segue o tamanho de fonte do sistema)</string>
+    <string name="agent_tool_font_scale_setting_summary">Lê ou altera a escala de fonte do app (0,85–2,0, ou segue o tamanho de fonte do sistema)</string>
     <string name="agent_tool_font_scale_setting_param_action">Tipo de ação. get=lê a escala de fonte atual; set=altera. **Somente action é obrigatório**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Escala de fonte. String numérica no intervalo 0,45 ~ 1,5 (1,0 = padrão), ou \"system\" / \"default\" para seguir o tamanho de fonte do sistema. Somente para set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Escala de fonte. String numérica no intervalo 0,85 ~ 2,0 (1,0 = padrão), ou \"system\" / \"default\" para seguir o tamanho de fonte do sistema. Somente para set</string>
     <string name="agent_tool_font_scale_setting_failed">Falha na configuração da escala de fonte: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Ação desconhecida: %1$s. Deve ser uma entre get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Parâmetro action ausente</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">A ação set exige o parâmetro scale (0,45 ~ 1,5, ou \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Escala inválida: %1$s. Deve ser um número no intervalo 0,45 ~ 1,5, ou \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">A ação set exige o parâmetro scale (0,85 ~ 2,0, ou \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Escala inválida: %1$s. Deve ser um número no intervalo 0,85 ~ 2,0, ou \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Escala de fonte atual lida</string>
     <string name="agent_tool_font_scale_setting_set_message">Escala de fonte definida como %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Escala de fonte definida para seguir o tamanho de fonte do sistema</string>

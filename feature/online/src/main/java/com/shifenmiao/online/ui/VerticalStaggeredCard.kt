@@ -19,11 +19,6 @@
 
 package com.shifenmiao.online.ui
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -59,6 +54,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.PushPin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUnlock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRemove
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavoriteFilled
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddToHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLaunchEntry
@@ -152,7 +148,7 @@ fun VerticalStaggeredCard(
         buildList {
             add(
                 CardAction(
-                    icon = if (isFavorited) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavoriteFilled else Icons.Outlined.FavoriteBorder,
+                    icon = if (isFavorited) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavoriteFilled else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
                     contentDescription = favoriteLabel,
                     onClick = {
                         itemListComponent.setFavorite(item)

@@ -19,10 +19,7 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.foundation.background
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R
@@ -55,7 +52,6 @@ fun BuyCoffeeDialogModalSheet(
         enableBackHandler = true,
     ) {
         BuyCoffeeBody(
-            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
             loginComponent = loginComponent,
             payComponent = payComponent,
             onNavigateToAdWatch = {

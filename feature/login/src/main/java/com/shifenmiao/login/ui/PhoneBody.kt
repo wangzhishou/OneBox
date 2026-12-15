@@ -27,14 +27,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Button
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +42,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -49,27 +50,25 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ErrorTextInputField
-import com.wanbaohe.base.ui.clearFocusOnKeyboardDismiss
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerifiedUser
+import com.wanbaohe.base.ui.ErrorTextInputField
+import com.wanbaohe.base.ui.clearFocusOnKeyboardDismiss
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVerifiedUser
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 
 @Composable
@@ -82,28 +81,51 @@ fun PhoneBody(
     val loginState = LocalLoginState.current
     val isError = remember { mutableStateOf(false) }
     val sendOkPhone = remember { mutableStateOf("") }
+    val phoneState = rememberTextFieldState(initialText = phoneNumber.value)
+    val codeState = rememberTextFieldState(initialText = codeNumber.value)
     LaunchedEffect(loginComponent, sendType) {
         loginComponent.prepareSmsCaptcha()
+    }
+    LaunchedEffect(phoneState) {
+        snapshotFlow { phoneState.text.toString() }
+            .distinctUntilChanged()
+            .collect { newValue ->
+                phoneNumber.value = newValue
+                if (sendOkPhone.value.isNotEmpty() && sendOkPhone.value != newValue) {
+                    sendOkPhone.value = ""
+                }
+            }
+    }
+    LaunchedEffect(phoneNumber.value) {
+        if (phoneNumber.value != phoneState.text.toString()) {
+            phoneState.setTextAndPlaceCursorAtEnd(phoneNumber.value)
+        }
+    }
+    LaunchedEffect(codeState) {
+        snapshotFlow { codeState.text.toString() }
+            .distinctUntilChanged()
+            .collect { newValue ->
+                codeNumber.value = newValue
+            }
+    }
+    LaunchedEffect(codeNumber.value) {
+        if (codeNumber.value != codeState.text.toString()) {
+            codeState.setTextAndPlaceCursorAtEnd(codeNumber.value)
+        }
     }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused = interactionSource.collectIsFocusedAsState().value
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     GlassOutlinedTextField(
+        state = phoneState,
         modifier = Modifier
             .clearFocusOnKeyboardDismiss()
             .focusRequester(focusRequester)
             .padding(top = AppTheme.dimens.paddingSmall)
             .fillMaxWidth(),
-        value = phoneNumber.value,
-        onValueChange = { newValue: String ->
-            phoneNumber.value = newValue
-            if (sendOkPhone.value.isNotEmpty() && sendOkPhone.value != newValue) {
-                sendOkPhone.value = ""
-            }
-        },
         leadingIcon = {
-            Text(text = "+86", color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(text = "+86", color = MaterialTheme.colorScheme.primary)
         },
         placeholder = {
             Text(text = stringResource(R.string.phone_placeholder))
@@ -111,7 +133,7 @@ fun PhoneBody(
         label = {
             Text(text = stringResource(id = R.string.input_phone_number))
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = isError.value,
         supportingText = {
             if (isError.value) {
@@ -121,20 +143,19 @@ fun PhoneBody(
         trailingIcon = {
             if (sendOkPhone.value.isNotEmpty()) {
                 Icon(
-                    com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerifiedUser,
-                    contentDescription = "VerifiedUser",
-                    tint = AppTheme.colors.getPrimaryColor()
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerifiedUser,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         },
         textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
         interactionSource = interactionSource,
-        keyboardOptions = KeyboardOptions.Default.copy(
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Phone,
             imeAction = ImeAction.Done
         ),
-        keyboardActions = KeyboardActions(
-            onDone = { focusManager.clearFocus() }
-        )
+        onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
     )
     LaunchedEffect(isFocused) {
         if (!isFocused && phoneNumber.value.isNotEmpty()) {
@@ -159,17 +180,15 @@ fun PhoneBody(
     }
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
     Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val isCodeError = remember { mutableStateOf(false) }
         val codeInteractionSource = remember { MutableInteractionSource() }
         val codeIsFocused = codeInteractionSource.collectIsFocusedAsState().value
         GlassOutlinedTextField(
-            modifier = Modifier.width(160.dp),
-            value = codeNumber.value,
-            onValueChange = { newValue: String ->
-                codeNumber.value = newValue
-            },
+            state = codeState,
+            modifier = Modifier.weight(1f),
             placeholder = {
                 Text(text = stringResource(R.string.code_number))
             },
@@ -182,16 +201,14 @@ fun PhoneBody(
                     ErrorTextInputField(text = stringResource(id = R.string.code_number_error))
                 }
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
-            colors = AppTheme.colors.getOutlinedTextFieldColors(),
             interactionSource = codeInteractionSource,
-            keyboardOptions = KeyboardOptions.Default.copy(
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
             ),
-            keyboardActions = KeyboardActions(
-                onDone = { focusManager.clearFocus() }
-            )
+            onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
         )
         LaunchedEffect(codeIsFocused) {
             if (!codeIsFocused && codeNumber.value.isNotEmpty()) {
@@ -200,7 +217,7 @@ fun PhoneBody(
                 isCodeError.value = false
             }
         }
-        Spacer(modifier = Modifier.width(AppTheme.dimens.paddingExtraSmall))
+        Spacer(modifier = Modifier.width(8.dp))
         SendCodeButton(
             phoneNumber = phoneNumber.value,
             validatedFail = {
@@ -216,7 +233,6 @@ fun PhoneBody(
                 !loginState.isCaptchaLoading,
         )
     }
-
 }
 
 @Composable
@@ -228,10 +244,7 @@ fun SendCodeButton(
     sendType: Int,
     captchaReady: Boolean,
 ) {
-
-    val codeSent = remember { mutableStateOf(false) }
     val countdown = remember { mutableIntStateOf(0) }
-    val timer = remember { mutableStateOf<Job?>(null) }
     val captchaRequiredMessage = stringResource(R.string.captcha_code_required)
 
     if (countdown.intValue > 0) {
@@ -257,16 +270,7 @@ fun SendCodeButton(
                     }
                 ) {
                     onSendSuccess.invoke()
-                    codeSent.value = true
                     countdown.intValue = 60
-                    timer.value?.cancel()
-                    timer.value = CoroutineScope(Dispatchers.Main).launch {
-                        while (countdown.intValue > 0) {
-                            delay(1000L)
-                            countdown.intValue -= 1
-                        }
-                        codeSent.value = false
-                    }
                 }
             }
         },

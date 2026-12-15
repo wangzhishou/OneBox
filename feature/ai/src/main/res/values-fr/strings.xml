@@ -841,14 +841,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">Tâche arrêtée après %1$d étapes (limite atteinte). Dernière action : %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Aucune Activity disponible actuellement. Assurez-vous d\'ouvrir le chat depuis une page normale.</string>
     <string name="agent_tool_font_scale_setting_title">Taille de police</string>
-    <string name="agent_tool_font_scale_setting_summary">Lire ou modifier l\'échelle de police de l\'App (0,45–1,5, ou suivre la taille de police du système)</string>
+    <string name="agent_tool_font_scale_setting_summary">Lire ou modifier l\'échelle de police de l\'App (0,85–2,0, ou suivre la taille de police du système)</string>
     <string name="agent_tool_font_scale_setting_param_action">Type d\'action. get=lire l\'échelle de police actuelle ; set=modifier. **Seul action est obligatoire**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Échelle de police. Chaîne numérique de 0,45 à 1,5 (1,0 par défaut), ou \"system\" / \"default\" pour suivre le système. Utilisé uniquement avec set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Échelle de police. Chaîne numérique de 0,85 à 2,0 (1,0 par défaut), ou \"system\" / \"default\" pour suivre le système. Utilisé uniquement avec set</string>
     <string name="agent_tool_font_scale_setting_failed">Échec du réglage de la taille de police : %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Action inconnue : %1$s, doit être get ou set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Paramètre action manquant</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">L\'action set nécessite le paramètre scale (0,45 ~ 1,5, ou \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Échelle invalide : %1$s, doit être une valeur numérique entre 0,45 et 1,5, ou \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">L\'action set nécessite le paramètre scale (0,85 ~ 2,0, ou \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Échelle invalide : %1$s, doit être une valeur numérique entre 0,85 et 2,0, ou \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Échelle de police actuelle lue</string>
     <string name="agent_tool_font_scale_setting_set_message">Échelle de police définie sur %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Taille de police définie pour suivre le système</string>

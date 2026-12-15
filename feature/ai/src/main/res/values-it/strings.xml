@@ -875,14 +875,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">Attività interrotta dopo %1$d passi (limite raggiunto). Ultima azione: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Nessuna Activity disponibile al momento. Assicurati di aprire la chat da una pagina normale.</string>
     <string name="agent_tool_font_scale_setting_title">Dimensione carattere</string>
-    <string name="agent_tool_font_scale_setting_summary">Legge o modifica la scala del carattere dell\'App (0.45–1.5, oppure segui la dimensione carattere di sistema)</string>
+    <string name="agent_tool_font_scale_setting_summary">Legge o modifica la scala del carattere dell\'App (0.85–2.0, oppure segui la dimensione carattere di sistema)</string>
     <string name="agent_tool_font_scale_setting_param_action">Tipo di operazione. get=legge la scala carattere attuale; set=modifica. **Solo action è obbligatorio**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Scala del carattere. Stringa numerica da 0.45 a 1.5 (1.0 è il valore predefinito), oppure \"system\" / \"default\" per seguire il sistema. Usato solo con set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Scala del carattere. Stringa numerica da 0.85 a 2.0 (1.0 è il valore predefinito), oppure \"system\" / \"default\" per seguire il sistema. Usato solo con set</string>
     <string name="agent_tool_font_scale_setting_failed">Impostazione dimensione carattere non riuscita: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Operazione sconosciuta: %1$s, deve essere get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Parametro action mancante</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">L\'operazione set richiede il parametro scale (0.45 ~ 1.5, oppure \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Scala non valida: %1$s, deve essere un numero da 0.45 a 1.5, oppure \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">L\'operazione set richiede il parametro scale (0.85 ~ 2.0, oppure \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Scala non valida: %1$s, deve essere un numero da 0.85 a 2.0, oppure \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Scala carattere attuale letta</string>
     <string name="agent_tool_font_scale_setting_set_message">Scala carattere impostata su %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Dimensione carattere impostata per seguire il sistema</string>

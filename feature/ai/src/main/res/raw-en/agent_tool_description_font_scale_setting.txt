@@ -4,7 +4,7 @@ Two actions:
 - get: read the current font scale. Response `fontScale` is the current value;
   `followSystem=true` means following the system font size (fontScale is null).
 - set: change the font scale. `scale` accepts:
-  - a numeric string in range 0.45 ~ 1.5 (1.0 is default; <1 smaller, >1 larger);
+  - a numeric string in range 0.85 ~ 2.0 (1.0 is default; <1 smaller, >1 larger);
   - or the keyword "system" / "default" (follow system).
 
 After a successful set, the interface refreshes itself automatically (the page is
@@ -14,7 +14,7 @@ The result's effectiveHint says this — pass it on to the user.
 Examples:
 - "what is my font size" → {"action": "get"}
 - "make the font bigger" → {"action": "set", "scale": "1.2"}
-- "largest font" → {"action": "set", "scale": "1.5"}
+- "largest font" → {"action": "set", "scale": "2.0"}
 - "follow the system font size" → {"action": "set", "scale": "system"}
 
 Error responses carry `reasonCode` (e.g. "scale_out_of_range", "missing_scale")

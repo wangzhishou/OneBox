@@ -20,10 +20,8 @@
 package com.shifenmiao.ai.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,8 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,7 +63,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.shifenmiao.ai.error.AiChatError
@@ -74,8 +70,6 @@ import com.shifenmiao.ai.model.MessageUiModel
 import com.shifenmiao.ai.ui.AIUsageBar
 import com.shifenmiao.base.provider.LocalDataDraftHelper
 import com.wanbaohe.base.ui.AILoadingRow
-import com.wanbaohe.base.ui.ExpandableMarkdownContent
-import com.wanbaohe.base.ui.MarkdownContent
 import com.shifenmiao.common.ai.report.AiContentReportDialog
 import com.shifenmiao.common.handle.LocalUrlNavigator
 import com.shifenmiao.common.logic.AppComponent
@@ -92,8 +86,10 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.text.firstStrongLayoutDirection
 import com.wanbaohe.core.ui.widget.glass.glassCardSegment
@@ -215,13 +211,24 @@ fun UserAttachmentsContent(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 fileAttachments.forEach { dto ->
+                    val chipShape = ThemeCorners(
+                        OneBoxDesignSystem.mediumRadius,
+                        OneBoxDesignSystem.mediumRadius,
+                        0.dp,
+                        OneBoxDesignSystem.mediumRadius
+                    )
                     Row(
                         modifier = Modifier
-                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius, 0.dp, OneBoxDesignSystem.mediumRadius))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .clip(chipShape)
+                            .glassBackground(
+                                style = GlassStyle.Medium,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = chipShape,
+                                borderWidth = 0.dp,
+                            )
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
@@ -232,7 +239,7 @@ fun UserAttachmentsContent(
                         Column {
                             Text(
                                 text = dto.name.ifBlank { "file" },
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 maxLines = 1
                             )
@@ -241,8 +248,8 @@ fun UserAttachmentsContent(
                                 if (sizeKB > 1024) "${"%.1f".format(sizeKB / 1024.0)}MB" else "${sizeKB}KB"
                             Text(
                                 text = "${dto.mimeType} · $sizeText",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 maxLines = 1
                             )
                         }
@@ -287,7 +294,7 @@ fun UserMessageHeader(
                 Text(
                     text = userContainerHeader.modelSubtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outlineVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -379,7 +386,7 @@ fun RobotMessageHeader(robotContainerHeader: MessageUiModel.RobotContainerHeader
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Top,
                 shape = ThemeCorners(0.dp, 16.dp, 0.dp, 0.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .padding(top = 2.dp)
     )
@@ -397,7 +404,7 @@ fun RobotMessageHeader(robotContainerHeader: MessageUiModel.RobotContainerHeader
                 Text(
                     text = robotContainerHeader.modelSubtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outlineVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -410,6 +417,7 @@ fun RobotMessageHeader(robotContainerHeader: MessageUiModel.RobotContainerHeader
 }
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RobotMessageFooter(
     robotContainerFooter: MessageUiModel.RobotContainerFooter,
@@ -423,6 +431,7 @@ fun RobotMessageFooter(
     // 添加控制导出HTML加载对话框显示的状态
     var isExporting by remember { mutableStateOf(false) }
     var showAiContentReport by remember { mutableStateOf(false) }
+    val motionScheme = MaterialTheme.motionScheme
 
     if (!isShowBar) {
         Spacer(
@@ -433,7 +442,7 @@ fun RobotMessageFooter(
                 .flatGlassCardSegment(
                     segment = GlassCardSegment.Bottom,
                     shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                 )
         )
     }
@@ -443,14 +452,14 @@ fun RobotMessageFooter(
     AnimatedVisibility(
         visible = isShowBar,
         modifier = Modifier.padding(bottom = if (isShowBar) 24.dp else 0.dp),
-        enter = fadeIn(animationSpec = tween(200)),
-        exit = fadeOut(animationSpec = tween(200))
+        enter = fadeIn(animationSpec = motionScheme.fastEffectsSpec()),
+        exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec())
     ) {
         AIUsageBar(
             modifier = Modifier.flatGlassCardSegment(
                 segment = GlassCardSegment.Bottom,
                 shape = ThemeCorners(0.dp, 0.dp, 16.dp, 16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = MaterialTheme.colorScheme.surfaceContainer
             ),
             message = robotContainerFooter.messageEntity,
             showTokens = chatUIState.showTokens && robotContainerFooter.showTokens,
@@ -516,7 +525,6 @@ fun RobotMessageFooter(
             title = {
                 Text(
                     text = stringResource(R.string.exporting_share),
-                    style = MaterialTheme.typography.titleMedium,
                 )
             },
             text = {
@@ -524,7 +532,7 @@ fun RobotMessageFooter(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    GlassCircularProgressIndicator()
                 }
             }
         )
@@ -551,7 +559,7 @@ fun RobotMessageContent(
             .fillMaxWidth()
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Middle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .padding(horizontal = 12.dp)
             .padding(top = chunkContinuationTopPadding),
@@ -561,7 +569,7 @@ fun RobotMessageContent(
 @Composable
 fun RobotReasoningHeader(
     reasoningHeader: MessageUiModel.RobotReasoningHeader,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val isExpandedReasoningChat = AppSharedStorage.isExpandedReasoningChat.collectAsState()
@@ -575,10 +583,10 @@ fun RobotReasoningHeader(
                 color = backgroundColor,
             )
             .padding(
-                start = 10.dp,
-                end = 10.dp,
-                top = 6.dp,
-                bottom = if (expanded) 0.dp else 6.dp
+                start = 12.dp,
+                end = 12.dp,
+                top = 8.dp,
+                bottom = if (expanded) 0.dp else 8.dp
             )
     ) {
         Box(
@@ -594,24 +602,25 @@ fun RobotReasoningHeader(
                 } else {
                     ThemeCorners(16.dp)
                 },
+                style = GlassStyle.Medium,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
             ),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
                         AppSharedStorage.saveIsExpandedReasoningChat(!expanded)
                     }
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwitchAccess,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
@@ -699,9 +708,9 @@ private fun ReasoningCollapseFooter(
 fun RobotReasoningContent(
     reasoningContent: MessageUiModel.RobotReasoningContent,
     codeActions: OneBoxMarkdownCodeActions,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    leftLine: Color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.32f),
+    leftLine: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
 ) {
     val reasoningDirection = remember(reasoningContent.reasoningSource) {
         reasoningContent.reasoningSource.firstStrongLayoutDirection()
@@ -714,12 +723,13 @@ fun RobotReasoningContent(
                 segment = GlassCardSegment.Middle,
                 color = backgroundColor,
             )
-            .padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Box(
             modifier = Modifier.fillMaxWidth().flatGlassCardSegment(
                 segment = GlassCardSegment.Bottom,
                 shape = ThemeCorners(bottomStart = 16.dp, bottomEnd = 16.dp),
+                style = GlassStyle.Medium,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 borderWidth = 0.dp,
             ),
@@ -730,10 +740,10 @@ fun RobotReasoningContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = 22.dp,
-                            end = 14.dp,
-                            top = 2.dp,
-                            bottom = if (reasoningContent.showCollapseFooter) 0.dp else 14.dp,
+                            start = 24.dp,
+                            end = 16.dp,
+                            top = 4.dp,
+                            bottom = if (reasoningContent.showCollapseFooter) 0.dp else 12.dp,
                         )
                         .drawBehind {
                             val widthPx = lineWidth.toPx()
@@ -750,10 +760,7 @@ fun RobotReasoningContent(
                             source = reasoningContent.reasoningSource,
                             isStreaming = reasoningContent.isStreaming,
                             codeActions = codeActions,
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 13.sp,
-                                lineHeight = 20.sp,
-                            ),
+                            textStyle = MaterialTheme.typography.bodySmall,
                             contentColor = contentColor,
                             blockSpacing = 0.dp,
                             modifier = Modifier.fillMaxWidth().padding(start = 12.dp),
@@ -771,7 +778,7 @@ fun RobotReasoningContent(
 
 @Composable
 fun ChatLoadingIndicator(
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     // 等待态的附加轻量引导插槽：与跳动的圆点共用同一块玻璃卡，随回答返回一起消失。
     // 默认空，互聊等其它调用方保持原有 Loading 视觉不变。
     hint: @Composable () -> Unit = {}
@@ -804,7 +811,7 @@ fun ChatErrorMessage(
             .fillMaxSize()
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Middle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
@@ -820,33 +827,6 @@ fun ChatErrorMessage(
 }
 
 @Composable
-private fun EmptyChatMessage() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(R.string.no_messages),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-
-@Composable
 fun LoadingStateContent() {
     AILoadingRow()
-}
-
-@Composable
-private fun SuccessStateContent(
-    answer: String,
-    reasoningContent: String
-) {
-    if (reasoningContent.isNotEmpty()) {
-        ExpandableMarkdownContent(reasoningContent)
-    }
-    Spacer(modifier = Modifier.height(4.dp))
-    MarkdownContent(message = answer)
 }

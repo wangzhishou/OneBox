@@ -31,6 +31,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -38,23 +41,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.ChatInputState
 import com.shifenmiao.model.ai.Conversation
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -65,6 +70,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  * 当文本实际折行 ≥ 2 时切换为 Column 布局：文本占满整行宽度，
  * 操作按钮统一收纳到底部 action bar，避免左右图标和文本混排错位。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NewTextInputField(
     conversation: Conversation,
@@ -79,8 +85,9 @@ fun NewTextInputField(
     val focusRequester = remember { FocusRequester() }
     val interactionSource = remember { MutableInteractionSource() }
     val isInternalFocused by interactionSource.collectIsFocusedAsState()
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
 
-    var lineCount by remember { mutableStateOf(1) }
+    var lineCount by remember { mutableIntStateOf(1) }
     // 多行模式带迟滞（hysteresis）：一旦进入多行就保持，直到文本清空才回到单行。
     // 否则单/多行布局下文本可用宽度不同，会在临界处反复切换，产生抖动动画。
     var stickyMultiline by remember { mutableStateOf(false) }
@@ -89,71 +96,86 @@ fun NewTextInputField(
     LaunchedEffect(lineCount) {
         if (lineCount >= 2) stickyMultiline = true
     }
-    // 文本被外部清空（清空按钮 / 发送）时，复位回单行
-    LaunchedEffect(inputState.value.inputText.isEmpty()) {
-        if (inputState.value.inputText.isEmpty()) stickyMultiline = false
-    }
 
-    // 用 TextFieldValue 同步 [ChatInputState] 中的文本与光标位置，
-    // 与全屏写作态共享同一份选区，避免切换时光标位置错乱。
+    // 使用 Compose 1.13 TextFieldState 与外部 [ChatInputState] 双向同步，
+    // 只把真正来自外部的变化写回编辑器，避免回放自身编辑打断输入法组词。
     val externalText = inputState.value.inputText
     val externalSelection = TextRange(
         inputState.value.cursorStart.coerceIn(0, externalText.length),
         inputState.value.cursorEnd.coerceIn(0, externalText.length),
     )
-    var fieldValue by remember {
-        mutableStateOf(TextFieldValue(text = externalText, selection = externalSelection))
+    val fieldState = remember {
+        TextFieldState(initialText = externalText, initialSelection = externalSelection)
     }
+    val lastSynced = remember {
+        mutableStateOf(externalText to externalSelection)
+    }
+
     LaunchedEffect(externalText, externalSelection) {
-        if (externalText != fieldValue.text || externalSelection != fieldValue.selection) {
-            fieldValue = TextFieldValue(text = externalText, selection = externalSelection)
+        val externalPair = externalText to externalSelection
+        if (externalPair != lastSynced.value) {
+            lastSynced.value = externalPair
+            val currentText = fieldState.text.toString()
+            if (currentText != externalText || fieldState.selection != externalSelection) {
+                fieldState.edit {
+                    if (currentText != externalText) replace(0, length, externalText)
+                    selection = externalSelection
+                }
+            }
+        }
+        if (externalText.isEmpty()) stickyMultiline = false
+    }
+
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() to fieldState.selection }.collect { currentPair ->
+            if (currentPair != lastSynced.value) {
+                lastSynced.value = currentPair
+                if (currentPair.first.isEmpty()) stickyMultiline = false
+                currentOnValueChange(
+                    currentPair.first,
+                    currentPair.second.start,
+                    currentPair.second.end,
+                )
+            }
         }
     }
 
     val shape = ThemeCorners(if (isMultiline) OneBoxDesignSystem.mediumRadius else 28.dp)
-    val backgroundColor = if (isInternalFocused) {
-        MaterialTheme.colorScheme.surfaceContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val placeholderColor = lerp(
-        MaterialTheme.colorScheme.onSurfaceVariant,
-        MaterialTheme.colorScheme.onPrimaryContainer,
-        0.08f
-    ).copy(alpha = 0.58f)
+    val glassStyle = if (isInternalFocused) GlassStyle.Medium else GlassStyle.Regular
+    val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant
     val inputTextStyle = MaterialTheme.typography.bodyLarge.copy(
         color = MaterialTheme.colorScheme.onSurface
     )
+    val motionScheme = MaterialTheme.motionScheme
     BasicTextField(
-        value = fieldValue,
-        onValueChange = { newValue ->
-            fieldValue = newValue
-            onValueChange(newValue.text, newValue.selection.start, newValue.selection.end)
-        },
+        state = fieldState,
         modifier = Modifier
             .focusRequester(focusRequester)
             .fillMaxWidth(),
         textStyle = inputTextStyle,
-        minLines = 1,
-        maxLines = 6,
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         interactionSource = interactionSource,
-        onTextLayout = { result ->
-            val newLineCount = result.lineCount.coerceAtLeast(1)
+        onTextLayout = { getResult ->
+            val newLineCount = getResult()?.lineCount?.coerceAtLeast(1) ?: 1
             if (newLineCount != lineCount) lineCount = newLineCount
         },
-        decorationBox = { innerTextField ->
+        decorator = { innerTextField ->
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassBackground(color = backgroundColor, shape = shape)
-                    .animateContentSize()
+                    .glassBackground(
+                        style = glassStyle,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = shape,
+                    )
+                    .animateContentSize(animationSpec = motionScheme.fastSpatialSpec())
                     .then(
-                        if (isMultiline) Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                        if (isMultiline) Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
                         else Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                     )
             ) {
-                val showPlaceholder = fieldValue.text.isEmpty()
+                val showPlaceholder = fieldState.text.isEmpty()
                         && conversation.placeholder.isNotEmpty()
                         && !isInternalFocused
                 if (isMultiline) {

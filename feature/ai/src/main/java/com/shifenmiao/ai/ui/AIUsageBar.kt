@@ -19,11 +19,13 @@
 
 package com.shifenmiao.ai.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +58,7 @@ fun AIUsageBar(
     showTokens: Boolean = true,
     // 图标/计数的前景色由容器色系决定：中性卡片传 onSurfaceVariant，
     // 彩色卡片（AI 互聊里 primaryContainer 那一侧）传 onPrimaryContainer，否则图标会糊在底上
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onDelete: ((String) -> Unit)? = {},
     reGenerate: () -> Unit = {},
     onShare: (String) -> Unit = {},
@@ -67,36 +69,36 @@ fun AIUsageBar(
     val showDeleteDialog = remember { mutableStateOf(false) }
 
     Row(
-        modifier = modifier.padding(
-            start = AppTheme.dimens.paddingNormal,
-            end = AppTheme.dimens.paddingNormal,
-            // 图标行上下留出呼吸空间，底部比顶部再松一档，避免贴着卡片圆角
-            top = AppTheme.dimens.paddingSmall + AppTheme.dimens.paddingExtraSmall,
-            bottom = AppTheme.dimens.paddingNormal + AppTheme.dimens.paddingExtraSmall,
-        ),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .padding(
+                start = AppTheme.dimens.paddingSmall,
+                end = AppTheme.dimens.paddingSmall,
+                // 图标按钮自带 48dp 热区留白，外边距收紧以防窄屏拥挤
+                top = AppTheme.dimens.paddingExtraSmall,
+                bottom = AppTheme.dimens.paddingSmall,
+            )
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isShowReGenerate) {
             ActionButton(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
-                contentDescription = "",
+                contentDescription = stringResource(R.string.ai_stream_answer_regenerate),
                 contentColor = contentColor,
                 onClick = {
                     reGenerate.invoke()
                 }
             )
-            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
         }
         ActionButton(
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
-            contentDescription = "",
+            contentDescription = stringResource(R.string.copy),
             contentColor = contentColor,
             onClick = {
                 Clipboard.copy(message.answer)
             }
         )
-        Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
         ActionButton(
             // 原 LineTextCard 是「卡片+横线+小图」的自绘方块，表意含混；
             // 功能是生成图片卡片，换成一眼可辨的 Outline 图片图标
@@ -106,16 +108,14 @@ fun AIUsageBar(
             onClick = onCreateCard
         )
         if (onDelete != null) {
-            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
             ActionButton(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                contentDescription = "",
+                contentDescription = stringResource(R.string.delete),
                 contentColor = contentColor,
                 onClick = { showDeleteDialog.value = true },
             )
         }
         onReport?.let { report ->
-            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
             ActionButton(
                 icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFlag,
                 contentDescription = stringResource(R.string.ai_content_report_action),
@@ -123,32 +123,31 @@ fun AIUsageBar(
                 onClick = report
             )
         }
-        Spacer(modifier = Modifier.weight(1f))
         if (showTokens) {
+            Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
             Text(
                 text = pluralStringResource(
                     R.plurals.ai_chat_token_count,
                     message.totalTokens.coerceAtLeast(0),
                     message.totalTokens.toString(),
                 ),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    color = contentColor
-                )
+                style = MaterialTheme.typography.labelSmall,
+                color = contentColor,
+                maxLines = 1,
             )
             Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
         }
         ActionButton(
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-            contentDescription = "",
+            contentDescription = stringResource(R.string.share_title),
             contentColor = contentColor,
             onClick = {
                 onShare("")
             }
         )
-        Spacer(modifier = Modifier.width(AppTheme.dimens.spaceSmall))
         ActionButton(
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
-            contentDescription = "",
+            contentDescription = stringResource(R.string.prompt_save),
             contentColor = contentColor,
             onClick = {
                 onNoteAdd()

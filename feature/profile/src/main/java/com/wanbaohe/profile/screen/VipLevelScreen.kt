@@ -20,8 +20,6 @@
 package com.wanbaohe.profile.screen
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,11 +32,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,19 +46,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
-import com.wanbaohe.core.ui.utils.provider.LocalLoginState
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.profile.ui.AboutGlassCard
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkspacePremium
+import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.profile.ui.AboutGlassCard
+import com.wanbaohe.profile.ui.AboutSectionTitle
 
 
 data class VipLevelInfo(
@@ -84,19 +85,6 @@ val vipLevelList: List<VipLevelInfo> = listOf(
     VipLevelInfo(9, R.string.vip_level_9_name, R.string.vip_level_9_desc, 900),
 )
 
-private val levelColors = listOf(
-    0xFF9E9E9E, // 0 - Gray
-    0xFF8BC34A, // 1 - Light Green
-    0xFF4CAF50, // 2 - Green
-    0xFF00BCD4, // 3 - Cyan
-    0xFF2196F3, // 4 - Blue
-    0xFF3F51B5, // 5 - Indigo
-    0xFF9C27B0, // 6 - Purple
-    0xFFE91E63, // 7 - Pink
-    0xFFFF9800, // 8 - Orange
-    0xFFFFD700, // 9 - Gold
-)
-
 @Composable
 fun VipLevelScreen(
     onGoBack: () -> Unit = {}
@@ -111,12 +99,17 @@ fun VipLevelScreen(
         supportGlassEffect = true,
     ) {
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(
+                horizontal = AppTheme.dimens.pageHorizontal,
+                vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Current level hero card
-            item {
+            item(key = "current_level", contentType = "hero") {
                 VipCurrentLevelCard(
                     currentLevel = currentLevel,
                     totalRecharged = totalRecharged,
@@ -125,7 +118,7 @@ fun VipLevelScreen(
 
             // Progress to next level
             if (currentLevel < 9) {
-                item {
+                item(key = "progress", contentType = "progress") {
                     VipProgressCard(
                         currentLevel = currentLevel,
                         totalRecharged = totalRecharged,
@@ -134,20 +127,19 @@ fun VipLevelScreen(
             }
 
             // Section header
-            item {
+            item(key = "section_header", contentType = "header") {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                AboutSectionTitle(
                     text = stringResource(R.string.vip_level_description),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        letterSpacing = 1.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                 )
             }
 
             // Level list
-            itemsIndexed(vipLevelList) { _, levelInfo ->
+            items(
+                items = vipLevelList,
+                key = { it.level },
+                contentType = { "level_item" },
+            ) { levelInfo ->
                 VipLevelItem(
                     levelInfo = levelInfo,
                     isCurrentLevel = levelInfo.level == currentLevel,
@@ -155,20 +147,20 @@ fun VipLevelScreen(
                 )
             }
 
-            item {
+            item(key = "bottom_spacer", contentType = "spacer") {
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VipCurrentLevelCard(
     currentLevel: Int,
     totalRecharged: Double,
 ) {
     val levelInfo = vipLevelList.getOrNull(currentLevel) ?: vipLevelList[0]
-    val color = levelColors.getOrNull(currentLevel) ?: levelColors[0]
 
     AboutGlassCard {
         Column(
@@ -181,11 +173,15 @@ private fun VipCurrentLevelCard(
             Box(
                 modifier = Modifier
                     .size(72.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .glassBackground(
+                        style = GlassStyle.Medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                        borderWidth = 0.dp,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.material3.Icon(
+                Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium,
                     contentDescription = null,
                     modifier = Modifier.size(36.dp),
@@ -207,9 +203,7 @@ private fun VipCurrentLevelCard(
 
             Text(
                 text = stringResource(levelInfo.nameRes),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                ),
+                style = MaterialTheme.typography.headlineMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
@@ -229,15 +223,14 @@ private fun VipCurrentLevelCard(
                     R.string.vip_level_recharge_from_zero,
                     String.format("%.0f", totalRecharged)
                 ),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VipProgressCard(
     currentLevel: Int,
@@ -256,7 +249,7 @@ private fun VipProgressCard(
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(durationMillis = 800),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "vip_progress",
     )
 
@@ -264,7 +257,7 @@ private fun VipProgressCard(
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        borderWidth = 0.8.dp,
+        borderWidth = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -278,29 +271,25 @@ private fun VipProgressCard(
             ) {
                 Text(
                     text = "VIP $currentLevel",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                    ),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "VIP $nextLevel",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                    ),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            LinearProgressIndicator(
+            GlassLinearProgressIndicator(
                 progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    .height(8.dp)
+                    .clip(ThemeCorners(OneBoxDesignSystem.pillRadius)),
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 strokeCap = StrokeCap.Round,
             )
@@ -319,18 +308,17 @@ private fun VipProgressCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VipLevelItem(
     levelInfo: VipLevelInfo,
     isCurrentLevel: Boolean,
     isUnlocked: Boolean,
 ) {
-    val color = levelColors.getOrNull(levelInfo.level) ?: levelColors[0]
-
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        containerAlpha = if (isCurrentLevel) 0.36f else 0.20f,
-        borderWidth = if (isCurrentLevel) 1.5.dp else 0.6.dp,
+        style = if (isCurrentLevel) GlassStyle.Thick else GlassStyle.Regular,
+        borderWidth = 0.dp,
     ) {
         Row(
             modifier = Modifier
@@ -342,15 +330,20 @@ private fun VipLevelItem(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isUnlocked) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainer
+                    .glassBackground(
+                        style = GlassStyle.Medium,
+                        color = if (isUnlocked) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        },
+                        shape = CircleShape,
+                        borderWidth = 0.dp,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (isUnlocked && !isCurrentLevel) {
-                    androidx.compose.material3.Icon(
+                    Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         modifier = Modifier.size(22.dp),
@@ -359,16 +352,14 @@ private fun VipLevelItem(
                 } else {
                     Text(
                         text = "${levelInfo.level}",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         color = if (isUnlocked) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -377,26 +368,27 @@ private fun VipLevelItem(
                 ) {
                     Text(
                         text = stringResource(levelInfo.nameRes),
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = if (isCurrentLevel) MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = if (isCurrentLevel) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurface,
                     )
                     if (isCurrentLevel) {
-                        Text(
-                            text = stringResource(com.wanbaohe.profile.R.string.vip_level_current_tag),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        Box(
                             modifier = Modifier
-                                .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    ThemeCorners(4.dp)
+                                .glassBackground(
+                                    style = GlassStyle.Medium,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = ThemeCorners(4.dp),
+                                    borderWidth = 0.dp,
                                 )
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(com.wanbaohe.profile.R.string.vip_level_current_tag),
+                                style = MaterialTheme.typography.labelSmallEmphasized,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
                     }
                 }
 
@@ -414,10 +406,8 @@ private fun VipLevelItem(
             Text(
                 text = if (levelInfo.requiredAmount == 0) stringResource(R.string.price_free)
                 else stringResource(com.wanbaohe.profile.R.string.vip_level_required_amount, levelInfo.requiredAmount),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = if (isUnlocked) MaterialTheme.colorScheme.onPrimaryContainer
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = if (isUnlocked) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

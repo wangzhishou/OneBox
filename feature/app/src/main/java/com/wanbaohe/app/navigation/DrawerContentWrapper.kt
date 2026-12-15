@@ -22,30 +22,21 @@ package com.wanbaohe.app.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
@@ -56,14 +47,12 @@ import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.Constants.DRAWER_WIDTH
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDrawerClose
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.color_picker.ColorTuplePicker
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.theme.ThemePresetSelector
@@ -76,21 +65,21 @@ import com.wanbaohe.setting.display.screen.QuickSettingItem
 import com.wanbaohe.setting.display.screen.StartEntrySettingItem
 import com.wanbaohe.setting.display.screen.ThemeSettingItem
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 @Composable
 fun DrawerContentWrapper(
     appComponent: AppComponent,
     onCloseDrawer: () -> Job,
+    contentLayoutDirection: LayoutDirection = LayoutDirection.Ltr,
 ) {
-    LocalLayoutDirection.ProvidesValue(LayoutDirection.Ltr) {
+    LocalLayoutDirection.ProvidesValue(contentLayoutDirection) {
         val shape = ThemeCorners(
             topStart = 16.dp,
             bottomStart = 16.dp,
             bottomEnd = 0.dp,
             topEnd = 0.dp
         )
-        val containerColor = MaterialTheme.colorScheme.surface
+        val containerColor = MaterialTheme.colorScheme.surfaceContainer
         Column(
             modifier = Modifier
                 .then(
@@ -122,28 +111,23 @@ fun DrawerMenu(
 ) {
     val onNavigate = LocalOnNavigate.current
     val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
-    val settingsManager = LocalSettingsManager.current
-    val scope = rememberCoroutineScope()
-
-    var showColorPicker by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         state = listState,
-        modifier = modifier.padding(OneBoxDesignSystem.screenPadding),
+        modifier = modifier,
+        contentPadding = PaddingValues(OneBoxDesignSystem.screenPadding),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
+        item(key = "profile_login", contentType = "profile") {
             ProfileLogin(
                 onClick = {
                     onCloseDrawer()
                 }
             ) {
                 // 抽屉的关闭入口:抽屉打开后顶栏被 scrim 盖住,关闭只能这里走。
-                // 放在登录行右侧(原「邀请码」位置),图标与顶栏打开图标同为 24dp。
-                IconButton(
+                GlassIconButton(
                     onClick = { onCloseDrawer() },
-                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawerClose,
@@ -153,7 +137,7 @@ fun DrawerMenu(
                 }
             }
         }
-        item {
+        item(key = "header_settings", contentType = "header") {
             Text(
                 text = stringResource(id = R.string.settings).uppercase(java.util.Locale.getDefault()),
                 style = MaterialTheme.typography.labelMediumEmphasized,
@@ -161,7 +145,7 @@ fun DrawerMenu(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-        item {
+        item(key = "theme_preset", contentType = "theme_preset") {
             // 横向滚动主题预设选择器（复用组件）
             ThemePresetSelector(
                 onNavigateToThemeSettings = {
@@ -170,38 +154,38 @@ fun DrawerMenu(
                 }
             )
         }
-        item {
-            if (BuildConfig.DEBUG) {
+        if (BuildConfig.DEBUG) {
+            item(key = "debug_env", contentType = "setting_item") {
                 DebugEnvironmentSettingItem(appComponent)
             }
         }
-        item {
+        item(key = "start_entry", contentType = "setting_item") {
             StartEntrySettingItem(onBeforeNavigate = { onCloseDrawer() })
         }
-        item {
+        item(key = "quick_setting", contentType = "setting_item") {
             QuickSettingItem(appComponent, isMe = true)
         }
-        item {
+        item(key = "disable_robot", contentType = "setting_item") {
             DisableRobotSettingItem(appComponent)
         }
-        item {
+        item(key = "points_tip", contentType = "setting_item") {
             PointsSettingItem()
         }
-        item {
+        item(key = "theme_mode", contentType = "setting_item") {
             ThemeSettingItem()
         }
-        item {
+        item(key = "font_size", contentType = "setting_item") {
             FontSizeQuickSettingItem()
         }
-        item {
+        item(key = "header_database", contentType = "header") {
             Text(
                 text = stringResource(id = R.string.data_database).uppercase(java.util.Locale.getDefault()),
                 style = MaterialTheme.typography.labelMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp)
+                modifier = Modifier.padding(top = 8.dp)
             )
         }
-        item {
+        item(key = "backup_restore", contentType = "backup") {
             DatabaseBackupRestoreSection(
                 onOpen = {
                     onCloseDrawer()
@@ -209,30 +193,5 @@ fun DrawerMenu(
                 }
             )
         }
-        }
-
-    if (showColorPicker) {
-        val settingsUIState = LocalSettingsState.current
-        ColorTuplePicker(
-            visible = showColorPicker,
-            colorTuple = settingsUIState.appColorTuple,
-            onDismiss = {
-                showColorPicker = false
-            },
-            onColorChange = {
-                scope.launch {
-                    val tupleString = it.run {
-                        "${primary.toArgb()}*${secondary?.toArgb()}*${tertiary?.toArgb()}*${surface?.toArgb()}"
-                    }
-                    val tuplesString =
-                        (settingsUIState.colorTupleList + it).joinToString(separator = "*") { tuple ->
-                            "${tuple.primary.toArgb()}/${tuple.secondary?.toArgb()}/${tuple.tertiary?.toArgb()}/${tuple.surface?.toArgb()}"
-                        }
-                    settingsManager.setColorTuple(tupleString)
-                    settingsManager.setColorTuples(tuplesString)
-                }
-                showColorPicker = false
-            }
-        )
     }
 }

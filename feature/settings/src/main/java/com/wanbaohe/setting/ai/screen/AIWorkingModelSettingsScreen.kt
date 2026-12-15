@@ -19,22 +19,17 @@
 
 package com.wanbaohe.setting.ai.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,17 +41,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ai.AIModelsPickerBottomSheet
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiRequestProtocol
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSwapHoriz
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.setting.ai.component.AIWorkingModelSettingsComponent
 import com.wanbaohe.settings.R
 import com.shifenmiao.core.R as CoreR
@@ -117,7 +114,7 @@ fun AIWorkingModelSettingsScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
         ) {
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
@@ -155,6 +152,7 @@ fun AIWorkingModelSettingsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WorkingEngineSummaryCard(
     title: String,
@@ -179,7 +177,7 @@ private fun WorkingEngineSummaryCard(
             Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.microSpacing)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -233,7 +231,7 @@ private fun WorkingEngineSummaryCard(
                         ?: statusText.indexOf(':').takeIf { it >= 0 }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (splitAt != null) {
                             Text(
@@ -252,28 +250,12 @@ private fun WorkingEngineSummaryCard(
                         )
                     }
                 }
-                // 胶囊实心 primary:卡片是中性底,更换是唯一动作,颜色仍跟主题走
-                Button(
+                // 统一胶囊主按钮: 兼容玻璃与 M3 48dp 最小点击目标
+                OnePrimaryButton(
+                    text = stringResource(R.string.ai_working_model_change),
                     onClick = onClick,
-                    shape = OneBoxDesignSystem.pillShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineSwapHoriz,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.size(OneBoxDesignSystem.microSpacing))
-                    Text(
-                        text = stringResource(R.string.ai_working_model_change),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                    )
-                }
+                    leadingIcon = Icons.Outlined.LineSwapHoriz,
+                )
             }
         }
     }
@@ -303,8 +285,13 @@ private fun RouteStatusTag(
         style = MaterialTheme.typography.labelMedium,
         color = contentColor,
         modifier = Modifier
-            .background(containerColor, OneBoxDesignSystem.pillShape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .glassBackground(
+                style = GlassStyle.Medium,
+                color = containerColor,
+                shape = OneBoxDesignSystem.pillShape,
+                borderWidth = 0.dp,
+            )
+            .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
 

@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,7 +92,7 @@ internal fun DailyQuickActionsBar(
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = AppTheme.dimens.pageHorizontal),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         itemsIndexed(
             items = QuickActionEntries,
@@ -101,15 +100,15 @@ internal fun DailyQuickActionsBar(
             contentType = { _, _ -> "daily_quick_action" },
         ) { index, action ->
             val palette = TonalCardPaletteDefaults.forIndex(index)
-            val iconShape = ThemeCorners(14.dp)
+            val iconShape = ThemeCorners(16.dp)
             Column(
                 modifier = Modifier
-                    .width(56.dp)
+                    .widthIn(min = 56.dp, max = 88.dp)
                     .clip(ThemeCorners(12.dp))
                     .clickable { onActionClick(action) }
-                    .padding(vertical = 2.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Box(
                     modifier = Modifier
@@ -131,7 +130,7 @@ internal fun DailyQuickActionsBar(
                 }
                 Text(
                     text = stringResource(action.labelRes),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -191,14 +190,14 @@ internal fun DailyHighlightsStrip(
                         borderWidth = 0.dp,
                     )
                     .clickable(onClick = onOpenHousehold)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineWarning,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = contentColor,
                 )
                 Text(
@@ -206,7 +205,7 @@ internal fun DailyHighlightsStrip(
                     style = if (item.isExpired || item.isToday) {
                         MaterialTheme.typography.labelMediumEmphasized
                     } else {
-                        MaterialTheme.typography.bodySmall
+                        MaterialTheme.typography.labelMedium
                     },
                     color = contentColor,
                     maxLines = 1,
@@ -247,14 +246,14 @@ internal fun DailyHighlightsStrip(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenCountdown(cd.id) }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
                     imageVector = if (cd.isToday) Icons.Outlined.LineCelebration else Icons.Outlined.LineHourglass,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = contentColor,
                 )
                 Text(
@@ -262,7 +261,7 @@ internal fun DailyHighlightsStrip(
                     style = if (cd.isToday) {
                         MaterialTheme.typography.labelMediumEmphasized
                     } else {
-                        MaterialTheme.typography.bodySmall
+                        MaterialTheme.typography.labelMedium
                     },
                     color = contentColor,
                     maxLines = 1,

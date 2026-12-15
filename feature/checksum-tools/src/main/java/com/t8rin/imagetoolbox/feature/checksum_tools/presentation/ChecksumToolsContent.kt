@@ -202,7 +202,6 @@ fun ChecksumToolsContent(
                 selectedTab = ChecksumTab.valueOf(item.id)
             },
             modifier = Modifier.fillMaxWidth(),
-            tabTextStyle = MaterialTheme.typography.labelMedium,
             style = BottomNavigationBarStyle(
                 tabHorizontalPadding = 8.dp
             )

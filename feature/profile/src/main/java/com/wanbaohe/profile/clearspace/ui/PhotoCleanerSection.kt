@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,15 +45,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.shifenmiao.core.R
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
@@ -189,6 +191,7 @@ internal fun LazyListScope.photoCleanerItems(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PhotoPermissionGateCard(onRequestPermission: () -> Unit) {
     GlassCard(
@@ -204,12 +207,11 @@ private fun PhotoPermissionGateCard(onRequestPermission: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.clear_space_photo_permission_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
             Text(
                 text = stringResource(R.string.clear_space_photo_permission_desc),
@@ -230,7 +232,7 @@ private fun PhotoPermissionGateCard(onRequestPermission: () -> Unit) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.clear_space_photo_action_scan),
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -242,6 +244,7 @@ private fun PhotoStartScanCard(onStartScan: () -> Unit) {
     PhotoPermissionGateCard(onRequestPermission = onStartScan)
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PhotoScanProgressCard(progress: Float) {
     GlassCard(
@@ -266,8 +269,7 @@ private fun PhotoScanProgressCard(progress: Float) {
             ) {
                 Text(
                     text = stringResource(R.string.clear_space_photo_scanning),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
                 )
                 Text(
                     text = "${(progress * 100).toInt()}%",
@@ -279,9 +281,9 @@ private fun PhotoScanProgressCard(progress: Float) {
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp),
+                    .height(8.dp),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.surfaceContainer,
             )
         }
     }
@@ -377,12 +379,12 @@ private fun PhotoCategoryBar(
             GlassTonalButton(
                 onClick = onSelectAll,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineDoneAll,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -394,12 +396,12 @@ private fun PhotoCategoryBar(
                 GlassTonalButton(
                     onClick = onClearSelection,
                     borderWidth = 0.dp,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineDeselect,
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -412,12 +414,12 @@ private fun PhotoCategoryBar(
             GlassTonalButton(
                 onClick = onRescan,
                 borderWidth = 0.dp,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineRestartAlt,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
@@ -567,7 +569,7 @@ private fun PhotoListRowCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -585,18 +587,24 @@ private fun PhotoListRowCard(
             ) {
                 Text(
                     text = photo.displayName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${humanFileSize(photo.sizeBytes)} · ${photo.width}×${photo.height}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
-            PhotoSelectCheck(selected = selected)
+            PhotoSelectCheck(
+                selected = selected,
+                selectedTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         }
     }
 }
@@ -609,6 +617,7 @@ private fun PhotoListRowCard(
 private fun PhotoSelectCheck(
     selected: Boolean,
     modifier: Modifier = Modifier,
+    selectedTint: Color = MaterialTheme.colorScheme.primary,
 ) {
     Icon(
         imageVector = if (selected) {
@@ -617,10 +626,8 @@ private fun PhotoSelectCheck(
             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCheckBoxBlank
         },
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(
-            alpha = if (selected) 1f else 0.68f,
-        ),
-        modifier = modifier.size(18.dp),
+        tint = if (selected) selectedTint else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.size(20.dp),
     )
 }
 
@@ -662,7 +669,7 @@ internal fun PhotoSelectionActionBar(
     GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
         style = GlassStyle.Thick,
         borderWidth = 0.dp,
         color = MaterialTheme.colorScheme.surfaceContainer,

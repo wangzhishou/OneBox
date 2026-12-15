@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION")
-
 /*
  * OneBox is a free AI agent and toolbox for Android
  * Copyright (c) 2026 zhishouwang(网址兽)
@@ -8,6 +6,7 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -27,11 +26,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,25 +48,27 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shifenmiao.base.channel.ChannelConfig
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
-import com.wanbaohe.base.ui.button.PrimaryButton
-import com.wanbaohe.base.ui.button.SecondaryButton
 import com.shifenmiao.base.utils.CoreUtils
 import com.shifenmiao.core.R
+import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.login.LoginMethod
 import com.shifenmiao.model.login.LoginState
 import com.shifenmiao.model.remote.AiEngineConfig
-import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.system.OneBoxLeadingIconBadge
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSecurity
 
 @Composable
 fun LoginOther(
@@ -111,7 +110,7 @@ fun LoginOther(
 
     Column(
         modifier = Modifier
-            .padding(horizontal = AppTheme.dimens.paddingLarge)
+            .padding(horizontal = AppTheme.dimens.pageHorizontal)
     ) {
 
         Row(
@@ -138,29 +137,29 @@ fun LoginOther(
         }
 
         if (enableWechat) {
-            // 与「登录」按钮共用 PrimaryButton：同样的胶囊圆角 + 玻璃质感，只换品牌色
-            PrimaryButton(
+            // 与「登录」按钮共用 OneBoxPillButton：同样的胶囊圆角，品牌绿实底保持对比度
+            OneBoxPillButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .requiredHeight(AppTheme.dimens.normalButtonHeight),
+                    .heightIn(min = AppTheme.dimens.normalButtonHeight),
                 text = stringResource(id = R.string.wechat_login),
-                enable = !loginState.isLoggingIn,
+                enabled = !loginState.isLoggingIn,
                 containerColor = Color(0xFF07C160),
                 contentColor = Color.White,
-                textStyle = MaterialTheme.typography.titleMedium,
                 // 品牌绿要实底：关掉玻璃时走平涂会被洗淡，白字对比度不够
                 glassStyle = GlassStyle.None,
-                icon = {
+                leadingIcon = {
                     if (loginState.loggingInMethod == LoginMethod.WECHAT) {
-                        CircularProgressIndicator(
+                        GlassCircularProgressIndicator(
                             color = Color.White,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
                         )
                     } else {
                         Icon(
                             painter = painterResource(id = R.drawable.wechat),
                             contentDescription = null,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 },
@@ -180,20 +179,20 @@ fun LoginOther(
             Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
         }
         if (enableGoogle) {
-            PrimaryButton(
+            OneBoxPillButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .requiredHeight(AppTheme.dimens.normalButtonHeight),
+                    .heightIn(min = AppTheme.dimens.normalButtonHeight),
                 text = stringResource(id = R.string.google_login),
-                enable = !loginState.isLoggingIn,
+                enabled = !loginState.isLoggingIn,
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                textStyle = MaterialTheme.typography.titleMedium,
-                icon = {
+                leadingIcon = {
                     if (loginState.loggingInMethod == LoginMethod.GOOGLE) {
-                        CircularProgressIndicator(
+                        GlassCircularProgressIndicator(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
                         )
                     } else {
                         // 用 Google 官方四色 G,别让 Icon 的默认 tint 把品牌色刷掉
@@ -201,7 +200,7 @@ fun LoginOther(
                             painter = painterResource(id = R.drawable.google),
                             contentDescription = null,
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 },
@@ -244,7 +243,7 @@ fun LoginOther(
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 },
@@ -304,7 +303,7 @@ fun LoginAgreementDialog(
                 }
             },
             confirmButton = {
-                PrimaryButton(
+                OnePrimaryButton(
                     text = stringResource(R.string.button_confirm),
                     onClick = {
                         if (isUserAgreementChecked.value) {
@@ -323,7 +322,7 @@ fun LoginAgreementDialog(
                 )
             },
             dismissButton = {
-                SecondaryButton(
+                OneSecondaryButton(
                     text = stringResource(R.string.button_cancel),
                     onClick = {
                         showAgreementDialog.value = false

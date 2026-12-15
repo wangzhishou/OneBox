@@ -891,14 +891,14 @@
     <string name="agent_tool_switch_ai_model_success">モデルを切り替えました: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">モデルの切り替えに失敗しました: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">フォントサイズ</string>
-    <string name="agent_tool_font_scale_setting_summary">アプリのフォントスケールを読み取りまたは変更します（0.45〜1.5、またはシステムのフォントサイズに従う）</string>
+    <string name="agent_tool_font_scale_setting_summary">アプリのフォントスケールを読み取りまたは変更します（0.85〜2.0、またはシステムのフォントサイズに従う）</string>
     <string name="agent_tool_font_scale_setting_param_action">アクションの種類。get=現在のフォントスケールを読み取る、set=変更する。**必須なのは action のみ**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">フォントスケール。0.45〜1.5 の範囲の数値文字列（1.0 = 既定）、または \"system\" / \"default\" でシステムのフォントサイズに従います。set 時のみ</string>
+    <string name="agent_tool_font_scale_setting_param_scale">フォントスケール。0.85〜2.0 の範囲の数値文字列（1.0 = 既定）、または \"system\" / \"default\" でシステムのフォントサイズに従います。set 時のみ</string>
     <string name="agent_tool_font_scale_setting_failed">フォントスケールの設定に失敗しました: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">不明なアクション: %1$s。get / set のいずれかを指定してください</string>
     <string name="agent_tool_font_scale_setting_missing_action">action パラメータがありません</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set アクションには scale パラメータが必要です（0.45〜1.5、または \"system\"）</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">無効なスケール: %1$s。0.45〜1.5 の範囲の数値、または \"system\" / \"default\" を指定してください</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set アクションには scale パラメータが必要です（0.85〜2.0、または \"system\"）</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">無効なスケール: %1$s。0.85〜2.0 の範囲の数値、または \"system\" / \"default\" を指定してください</string>
     <string name="agent_tool_font_scale_setting_get_message">現在のフォントスケールを読み取りました</string>
     <string name="agent_tool_font_scale_setting_set_message">フォントスケールを %1$s に設定しました</string>
     <string name="agent_tool_font_scale_setting_set_system_message">フォントスケールをシステムのフォントサイズに従うよう設定しました</string>

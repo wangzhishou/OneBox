@@ -21,13 +21,16 @@ package com.shifenmiao.online.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,12 +45,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.DeleteConfirmDialog
 import com.wanbaohe.base.ui.card.PlaceholderCard
-import com.shifenmiao.common.components.LocalArticleList
+import com.shifenmiao.common.components.LocalArticleCard
 import com.shifenmiao.common.handle.HandleEvent
 import com.shifenmiao.common.handle.ItemResourceResolver
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.online.component.ItemListComponent
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.CoroutineScope
@@ -69,42 +73,52 @@ fun MyCreatedContentScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState()
+
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
+        state = listState,
+        cacheWindow = cacheWindow,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = AppTheme.dimens.pageHorizontal,
+            end = AppTheme.dimens.pageHorizontal,
+            top = 12.dp,
+            bottom = 16.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        item(key = "my_content_top_spacer") {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
         if (articleItems.isNotEmpty()) {
-            item(key = "my_articles_list") {
-                LocalArticleList(
-                    items = articleItems,
-                    onItemClick = { item -> openItem(scope, itemListComponent, context, onNavigate, item) },
-                    onEditClick = { item -> openItem(scope, itemListComponent, context, onNavigate, item) },
-                    onDeleteClick = { item ->
+            itemsIndexed(
+                items = articleItems,
+                key = { _, item -> "my_article_${item.item.id}" },
+                contentType = { _, _ -> "local_article" },
+            ) { index, item ->
+                LocalArticleCard(
+                    item = item,
+                    themeIndex = index,
+                    onClick = { openItem(scope, itemListComponent, context, onNavigate, item) },
+                    onEditClick = { openItem(scope, itemListComponent, context, onNavigate, item) },
+                    onDeleteClick = {
                         deleteTarget.value = item
                         showDeleteDialog.value = true
                     },
                 )
             }
-        }
-
-        if (articleItems.isEmpty()) {
-            item(key = "my_content_empty") {
+        } else {
+            item(key = "my_content_empty", contentType = "my_content_empty") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(280.dp)
+                        .heightIn(min = 240.dp)
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
-                        modifier = Modifier.size(width = 200.dp, height = 240.dp),
+                        modifier = Modifier
+                            .widthIn(min = 200.dp, max = 320.dp)
+                            .heightIn(min = 220.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         PlaceholderCard(
@@ -115,10 +129,6 @@ fun MyCreatedContentScreen(
                     }
                 }
             }
-        }
-
-        item(key = "my_content_bottom_spacer") {
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 

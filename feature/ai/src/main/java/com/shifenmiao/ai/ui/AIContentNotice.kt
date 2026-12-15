@@ -24,6 +24,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.model.channel.FlavorType
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AIContentNotice(
     isVisible: Boolean,
@@ -41,20 +43,18 @@ fun AIContentNotice(
 ) {
     // "AI 生成内容"声明是国内合规要求,海外(google / foss)渠道不展示
     val showNotice = isVisible && !FlavorType.fromName().isOverseas
+    val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
-        modifier = modifier.padding(top = 20.dp, bottom = 30.dp),
+        modifier = modifier.padding(top = 20.dp, bottom = 28.dp),
         visible = showNotice,
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = fadeIn(motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(motionScheme.defaultEffectsSpec())
     ) {
         Text(
-            modifier = modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             text = stringResource(R.string.ai_content_notice),
-            maxLines = 1,
-            minLines = 1,
-            style = MaterialTheme.typography.labelSmall.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }

@@ -24,9 +24,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,17 +42,127 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 
+private val PasswordMaskTransformation = OutputTransformation {
+    if (length > 0) {
+        replace(0, length, "•".repeat(length))
+    }
+}
+
 /**
- * Password Text Field
+ * 基于 Compose 1.13 [TextFieldState] 的密码输入框。
  */
+@Composable
+fun PasswordTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    errorText: String = "",
+    showClearButton: Boolean = true,
+    imeAction: ImeAction = ImeAction.Done,
+    onKeyboardAction: KeyboardActionHandler? = null,
+) {
+    val localFocusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    var isPasswordVisible by remember { mutableStateOf(false) }
+
+    GlassOutlinedTextField(
+        state = state,
+        modifier = modifier
+            .clearFocusOnKeyboardDismiss()
+            .focusRequester(focusRequester),
+        label = { LabelText(text = label) },
+        trailingIcon = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (showClearButton && state.text.isNotEmpty()) {
+                    ClearTextFieldTrailingIcon(
+                        value = state.text.toString(),
+                        onClear = { state.clearText() },
+                    )
+                }
+                GlassIconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                    val icon = if (isPasswordVisible) {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibility
+                    } else {
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVisibilityOff
+                    }
+                    val desc = stringResource(
+                        id = if (isPasswordVisible) R.string.icon_password_visible else R.string.icon_password_hidden
+                    )
+                    Icon(imageVector = icon, contentDescription = desc)
+                }
+            }
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        outputTransformation = if (isPasswordVisible) null else PasswordMaskTransformation,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = imeAction,
+        ),
+        onKeyboardAction = onKeyboardAction ?: KeyboardActionHandler {
+            localFocusManager.clearFocus()
+        },
+        isError = isError,
+        supportingText = {
+            if (isError) {
+                ErrorTextInputField(text = errorText)
+            }
+        },
+    )
+}
+
+/**
+ * 基于 Compose 1.13 [TextFieldState] 的邮箱/账号输入框。
+ */
+@Composable
+fun EmailTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    errorText: String = "",
+    imeAction: ImeAction = ImeAction.Next,
+    onKeyboardAction: KeyboardActionHandler? = null,
+) {
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    GlassOutlinedTextField(
+        state = state,
+        modifier = modifier
+            .clearFocusOnKeyboardDismiss()
+            .focusRequester(focusRequester),
+        label = { LabelText(text = label) },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Email,
+            imeAction = imeAction,
+        ),
+        onKeyboardAction = onKeyboardAction ?: KeyboardActionHandler {
+            focusManager.clearFocus()
+        },
+        isError = isError,
+        supportingText = {
+            if (isError) {
+                ErrorTextInputField(text = errorText)
+            }
+        },
+    )
+}
+
+/**
+ * Password Text Field (legacy value/onValueChange overload)
+ */
+@Deprecated("请迁移到基于 TextFieldState 的 PasswordTextField 重载")
 @Composable
 fun PasswordTextField(
     modifier: Modifier = Modifier,
@@ -85,7 +198,7 @@ fun PasswordTextField(
                         onClear = onClearValue,
                     )
                 }
-                IconButton(onClick = {
+                GlassIconButton(onClick = {
                     isPasswordVisible = !isPasswordVisible
                 }) {
 
@@ -127,8 +240,9 @@ fun PasswordTextField(
 }
 
 /**
- * Email Text Field
+ * Email Text Field (legacy value/onValueChange overload)
  */
+@Deprecated("请迁移到基于 TextFieldState 的 EmailTextField 重载")
 @Composable
 fun EmailTextField(
     modifier: Modifier = Modifier,
@@ -141,16 +255,12 @@ fun EmailTextField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    val inputValueText = remember { mutableStateOf(value) }
     GlassOutlinedTextField(
         modifier = modifier
             .clearFocusOnKeyboardDismiss()
             .focusRequester(focusRequester),
-        value = inputValueText.value,
-        onValueChange = {
-            inputValueText.value = it
-            onValueChange(it)
-        },
+        value = value,
+        onValueChange = onValueChange,
         label = {
             LabelText(text = label)
         },
@@ -174,6 +284,7 @@ fun EmailTextField(
 /**
  * Mobile Number Text Field
  */
+@Deprecated("请迁移到基于 TextFieldState 的输入框")
 @Composable
 fun UsernameTextField(
     modifier: Modifier = Modifier,

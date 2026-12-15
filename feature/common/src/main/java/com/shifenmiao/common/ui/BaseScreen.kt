@@ -34,8 +34,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +54,6 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.other.TopAppBarEmoji
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
 @Composable
@@ -100,7 +97,7 @@ fun BaseScreen(
             Text(
                 modifier = Modifier.basicMarquee(
                     iterations = Int.MAX_VALUE,
-                    spacing = MarqueeSpacing(30.dp),
+                    spacing = MarqueeSpacing(32.dp),
                     velocity = 30.dp,
                     repeatDelayMillis = 1000
                 ),
@@ -219,7 +216,7 @@ fun BaseScreen(
                     modifier = titleBarTapModifier,
                     type = type,
                     title = title,
-                    isGlassActive = supportGlassEffect,
+                    isGlassActive = isGlassActive,
                     navigationIcon = {
                         if (navigationIcon != null) {
                             navigationIcon()

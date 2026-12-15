@@ -19,8 +19,7 @@
 
 package com.wanbaohe.setting.memory.screen
 
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,17 +29,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,23 +45,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.database.ai.MemoryLimits
 import com.shifenmiao.database.ai.entity.MemoryEntryEntity
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.setting.memory.component.MemoryManagementComponent
 import com.wanbaohe.settings.R as SettingsR
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun MemoryManagementScreen(
@@ -83,6 +89,7 @@ fun MemoryManagementScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MemoryManagementContent(
     component: MemoryManagementComponent,
@@ -97,11 +104,19 @@ fun MemoryManagementContent(
     var deletingEntry by remember { mutableStateOf<MemoryEntryEntity?>(null) }
     var showClearLogConfirm by remember { mutableStateOf(false) }
 
-    val timeFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
-    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
+    val locale = LocalLocale.current.platformLocale
+    val zoneId = remember { ZoneId.systemDefault() }
+    val timeFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMdHm"), locale)
+    }
+    val dateFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yMd"), locale)
+    }
     // log 按日期分组（最新在前），与注入语义（日期桶）一致
-    val logBuckets = remember(logEntries) {
-        logEntries.groupBy { dateFormat.format(Date(it.createdAt)) }
+    val logBuckets = remember(logEntries, dateFormatter, zoneId) {
+        logEntries.groupBy {
+            Instant.ofEpochMilli(it.createdAt).atZone(zoneId).format(dateFormatter)
+        }
     }
     val logClearedText = stringResource(SettingsR.string.memory_log_cleared)
 
@@ -109,7 +124,7 @@ fun MemoryManagementContent(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = OneBoxDesignSystem.screenPadding),
+            .padding(horizontal = AppTheme.dimens.pageHorizontal),
         verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing),
     ) {
         Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
@@ -123,8 +138,8 @@ fun MemoryManagementContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(SettingsR.string.memory_global_switch_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = stringResource(SettingsR.string.memory_global_switch_subtitle),
@@ -150,15 +165,18 @@ fun MemoryManagementContent(
                     supporting = stringResource(SettingsR.string.memory_profile_supporting),
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     editingEntry = MemoryEntryEntity(kind = MemoryEntryEntity.KIND_PROFILE, content = "")
-                }
+                },
+                showBackground = false,
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Add,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(SettingsR.string.memory_add_entry),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }
@@ -172,7 +190,7 @@ fun MemoryManagementContent(
         profileEntries.forEach { entry ->
             MemoryEntryCard(
                 entry = entry,
-                metaText = timeFormat.format(Date(entry.updatedAt)),
+                metaText = Instant.ofEpochMilli(entry.updatedAt).atZone(zoneId).format(timeFormatter),
                 onEdit = { editingEntry = entry },
                 onDelete = { deletingEntry = entry },
                 onToggleEnabled = { enabled -> component.setEntryEnabled(entry, enabled) },
@@ -190,25 +208,31 @@ fun MemoryManagementContent(
                     supporting = stringResource(SettingsR.string.memory_log_supporting),
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = {
                     editingEntry = MemoryEntryEntity(kind = MemoryEntryEntity.KIND_LOG, content = "")
-                }
+                },
+                showBackground = false,
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Add,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(SettingsR.string.memory_add_entry),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            IconButton(
+            GlassIconButton(
                 onClick = { showClearLogConfirm = true },
-                enabled = logEntries.isNotEmpty()
+                enabled = logEntries.isNotEmpty(),
+                showBackground = false,
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Delete,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                     contentDescription = stringResource(SettingsR.string.memory_clear_log),
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
         }
@@ -222,14 +246,14 @@ fun MemoryManagementContent(
         logBuckets.forEach { (date, entries) ->
             Text(
                 text = date,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = MaterialTheme.colorScheme.primary,
             )
             entries.forEach { entry ->
                 MemoryEntryCard(
                     entry = entry,
                     metaText = buildString {
-                        append(timeFormat.format(Date(entry.createdAt)))
+                        append(Instant.ofEpochMilli(entry.createdAt).atZone(zoneId).format(timeFormatter))
                         entry.sourceConversationId?.takeIf { it.isNotBlank() }?.let {
                             append(" · ")
                             append(stringResource(SettingsR.string.memory_source_conversation, it))
@@ -247,7 +271,7 @@ fun MemoryManagementContent(
 
     // 新增/编辑弹窗
     editingEntry?.let { entry ->
-        var content by remember(entry) { mutableStateOf(entry.content) }
+        val contentState = remember(entry) { TextFieldState(entry.content) }
         val tooLongText = stringResource(SettingsR.string.memory_entry_too_long, MemoryLimits.MAX_ENTRY_CHARS)
         EnhancedAlertDialog(
             visible = true,
@@ -262,37 +286,36 @@ fun MemoryManagementContent(
             },
             text = {
                 GlassOutlinedTextField(
-                    value = content,
-                    onValueChange = { content = it },
+                    state = contentState,
                     modifier = Modifier.fillMaxWidth(),
-                    minLines = 3,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
                     placeholder = {
                         Text(text = stringResource(SettingsR.string.memory_entry_content_hint))
                     }
                 )
             },
             confirmButton = {
-                TextButton(
+                OnePrimaryButton(
+                    text = stringResource(R.string.button_confirm),
                     onClick = {
-                        val trimmed = content.trim()
+                        val trimmed = contentState.text.toString().trim()
                         // 与 memory_write 工具统一的单条限长
                         if (trimmed.length > MemoryLimits.MAX_ENTRY_CHARS) {
                             AppToastHost.showToast(tooLongText)
-                            return@TextButton
+                            return@OnePrimaryButton
                         }
                         if (trimmed.isNotEmpty()) {
                             component.saveEntry(entry.copy(content = trimmed))
                         }
                         editingEntry = null
-                    }
-                ) {
-                    Text(text = stringResource(R.string.button_confirm))
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { editingEntry = null }) {
-                    Text(text = stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { editingEntry = null },
+                )
             }
         )
     }
@@ -311,22 +334,19 @@ fun MemoryManagementContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                OneBoxDangerButton(
+                    text = stringResource(R.string.button_confirm),
                     onClick = {
                         component.deleteEntry(entry.id)
                         deletingEntry = null
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.button_confirm),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { deletingEntry = null }) {
-                    Text(text = stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { deletingEntry = null },
+                )
             }
         )
     }
@@ -339,23 +359,20 @@ fun MemoryManagementContent(
             title = { Text(text = stringResource(SettingsR.string.memory_clear_log_title)) },
             text = { Text(text = stringResource(SettingsR.string.memory_clear_log_message)) },
             confirmButton = {
-                TextButton(
+                OneBoxDangerButton(
+                    text = stringResource(R.string.button_confirm),
                     onClick = {
                         component.clearLog()
                         showClearLogConfirm = false
                         AppToastHost.showToast(logClearedText)
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.button_confirm),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { showClearLogConfirm = false }) {
-                    Text(text = stringResource(R.string.button_cancel))
-                }
+                OneSecondaryButton(
+                    text = stringResource(R.string.button_cancel),
+                    onClick = { showClearLogConfirm = false },
+                )
             }
         )
     }
@@ -374,7 +391,7 @@ private fun MemoryEntryCard(
             text = entry.content,
             style = MaterialTheme.typography.bodyMedium,
             color = if (entry.enabled) {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                MaterialTheme.colorScheme.onSurface
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
@@ -393,17 +410,17 @@ private fun MemoryEntryCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onEdit) {
+            GlassIconButton(onClick = onEdit, showBackground = false) {
                 Icon(
-                    imageVector = Icons.Outlined.Edit,
-                    contentDescription = null,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.edit),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = onDelete) {
+            GlassIconButton(onClick = onDelete, showBackground = false) {
                 Icon(
-                    imageVector = Icons.Outlined.Delete,
-                    contentDescription = null,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
+                    contentDescription = stringResource(R.string.delete),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

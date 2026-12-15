@@ -894,14 +894,14 @@
     <string name="agent_tool_switch_ai_model_success">Model değiştirildi: %1$s · %2$s</string>
     <string name="agent_tool_switch_ai_model_failed">Model değiştirilemedi: %1$s</string>
     <string name="agent_tool_font_scale_setting_title">Yazı Boyutu</string>
-    <string name="agent_tool_font_scale_setting_summary">Uygulamanın yazı ölçeğini okur veya değiştirir (0.45–1.5 veya sistem yazı boyutunu izler)</string>
+    <string name="agent_tool_font_scale_setting_summary">Uygulamanın yazı ölçeğini okur veya değiştirir (0.85–2.0 veya sistem yazı boyutunu izler)</string>
     <string name="agent_tool_font_scale_setting_param_action">Eylem türü. get=geçerli yazı ölçeğini okur; set=değiştirir. **Yalnızca action gereklidir**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Yazı ölçeği. 0.45 ~ 1.5 aralığında sayısal dize (1.0 = varsayılan) veya sistem yazı boyutunu izlemek için \"system\" / \"default\". Yalnızca set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Yazı ölçeği. 0.85 ~ 2.0 aralığında sayısal dize (1.0 = varsayılan) veya sistem yazı boyutunu izlemek için \"system\" / \"default\". Yalnızca set</string>
     <string name="agent_tool_font_scale_setting_failed">Yazı ölçeği ayarı başarısız: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Bilinmeyen eylem: %1$s. get / set değerlerinden biri olmalı</string>
     <string name="agent_tool_font_scale_setting_missing_action">action parametresi eksik</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">set eylemi scale parametresini gerektirir (0.45 ~ 1.5 veya \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Geçersiz ölçek: %1$s. 0.45 ~ 1.5 aralığında bir sayı veya \"system\" / \"default\" olmalı</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">set eylemi scale parametresini gerektirir (0.85 ~ 2.0 veya \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Geçersiz ölçek: %1$s. 0.85 ~ 2.0 aralığında bir sayı veya \"system\" / \"default\" olmalı</string>
     <string name="agent_tool_font_scale_setting_get_message">Geçerli yazı ölçeği okundu</string>
     <string name="agent_tool_font_scale_setting_set_message">Yazı ölçeği %1$s olarak ayarlandı</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Yazı ölçeği sistem yazı boyutunu izleyecek şekilde ayarlandı</string>

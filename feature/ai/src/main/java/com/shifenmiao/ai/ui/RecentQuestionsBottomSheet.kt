@@ -31,27 +31,26 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 @Composable
@@ -71,11 +70,12 @@ fun RecentQuestionsBottomSheet(
             )
         }
     ) {
-        var searchQuery by remember { mutableStateOf("") }
-        val filteredQuestions by remember(questions, searchQuery) {
+        val searchState = rememberTextFieldState()
+        val filteredQuestions by remember(questions) {
             derivedStateOf {
-                if (searchQuery.isBlank()) questions
-                else questions.filter { it.contains(searchQuery, ignoreCase = true) }
+                val query = searchState.text.toString()
+                if (query.isBlank()) questions
+                else questions.filter { it.contains(query, ignoreCase = true) }
             }
         }
 
@@ -87,11 +87,10 @@ fun RecentQuestionsBottomSheet(
                     max = AiBottomSheetDefaults.ContentMaxHeight
                 )
                 .navigationBarsPadding()
-                .padding(horizontal = AiBottomSheetDefaults.HorizontalPadding)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
             AiBottomSheetSearchField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+                state = searchState,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.search_recent_hint)
             )
@@ -114,10 +113,14 @@ fun RecentQuestionsBottomSheet(
                     contentPadding = PaddingValues(
                         vertical = AppTheme.dimens.paddingSmall
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(filteredQuestions) { question ->
+                    itemsIndexed(
+                        items = filteredQuestions,
+                        key = { index, question -> "${index}_${question.hashCode()}" },
+                        contentType = { _, _ -> "recent_question" },
+                    ) { _, question ->
                         RecentQuestionCard(
                             question = question,
                             onClick = { onQuestionSelected(question) }
@@ -129,6 +132,7 @@ fun RecentQuestionsBottomSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecentQuestionCard(
     question: String,
@@ -142,16 +146,14 @@ private fun RecentQuestionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(130.dp)
+                .heightIn(min = 130.dp)
                 .padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // 内容
             Text(
                 text = question,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
@@ -163,16 +165,14 @@ private fun RecentQuestionCard(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
+                GlassTextButton(
                     onClick = onClick,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.use),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                     )
                 }
             }

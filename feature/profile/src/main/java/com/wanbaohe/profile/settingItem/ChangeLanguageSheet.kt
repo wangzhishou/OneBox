@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,15 +48,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.shifenmiao.storage.AppSharedStorage
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Close
-import com.t8rin.imagetoolbox.core.resources.icons.Language
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.utils.LocaleSwitchWatcher
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getLanguages
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getSystemLocaleNativeName
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedBottomSheetDefaults
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedRadioButton
@@ -63,18 +65,15 @@ import com.wanbaohe.core.ui.widget.enhanced.enhancedVerticalScroll
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.preferences.PreferenceItemOverload
-import com.wanbaohe.core.ui.widget.text.AutoSizeText
-import com.wanbaohe.core.ui.widget.text.TitleItem
-import com.t8rin.imagetoolbox.core.utils.LocaleSwitchWatcher
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 
 /**
  * 应用内语言选择底部弹窗（语言设置的唯一入口）。
  * 顶部带"切换后将重启"提醒横幅；选择语言后由 LocaleSwitchWatcher 冷重启进程，
  * 整体切换到该语言的 Room 分库与 MMKV 缓存。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChangeLanguageSheet(
     visible: Boolean,
@@ -102,7 +101,12 @@ fun ChangeLanguageSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .enhancedVerticalScroll(rememberScrollState())
-                    .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 72.dp)
+                    .padding(
+                        start = AppTheme.dimens.pageHorizontal,
+                        end = AppTheme.dimens.pageHorizontal,
+                        top = 12.dp,
+                        bottom = 72.dp,
+                    )
             ) {
                 // 重启提醒横幅：切换语言会冷重启进程（数据源按语言隔离），
                 // 进 sheet 即提醒；点关闭按钮后永久不再提示
@@ -115,7 +119,7 @@ fun ChangeLanguageSheet(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 shape = MaterialTheme.shapes.large
                             )
-                            .padding(start = 16.dp, top = 6.dp, bottom = 6.dp, end = 6.dp)
+                            .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LineInfo,
@@ -165,10 +169,12 @@ fun ChangeLanguageSheet(
                             bottom = 8.dp
                         ),
                         color = animateColorAsState(
-                            if (isSelected) MaterialTheme
+                            targetValue = if (isSelected) MaterialTheme
                                 .colorScheme
                                 .secondaryContainer
-                            else EnhancedBottomSheetDefaults.contentContainerColor
+                            else EnhancedBottomSheetDefaults.contentContainerColor,
+                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            label = "language_item_bg",
                         ).value,
                         shape = ShapeDefaults.byIndex(
                             index = index,
@@ -194,12 +200,10 @@ fun ChangeLanguageSheet(
             }
         },
         confirmButton = {
-            EnhancedButton(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                onClick = onDismiss
-            ) {
-                AutoSizeText(stringResource(R.string.close))
-            }
+            OneSecondaryButton(
+                text = stringResource(R.string.close),
+                onClick = onDismiss,
+            )
         },
         visible = visible
     )

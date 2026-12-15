@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,10 +52,13 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.online.component.NoteItemComponent
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButtonType
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import kotlinx.coroutines.launch
 import com.wanbaohe.icons.LineEditorIcons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
@@ -97,7 +99,7 @@ fun NoteItemScreen(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = AppTheme.dimens.pageHorizontal, bottom = NoteEditFabBottomMargin),
-                    type = EnhancedFloatingActionButtonType.Custom(NoteEditFabSize, CircleShape),
+                    type = EnhancedFloatingActionButtonType.Custom(NoteEditFabSize, ThemeCorners(percent = 50)),
                     onClick = {
                         scope.launch {
                             val draftId = dataDraftHelper.createDraft(
@@ -153,22 +155,35 @@ private fun LockedNoteContent(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.padding(AppTheme.dimens.paddingNormal),
+        modifier = modifier.padding(AppTheme.dimens.pageHorizontal),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AppTheme.dimens.spaceNormal)
         ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(48.dp)
-            )
+            GlassSurface(
+                style = GlassStyle.Medium,
+                shape = ThemeCorners(percent = 50),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                borderWidth = 0.dp,
+                modifier = Modifier.size(64.dp),
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
             Text(
                 text = stringResource(R.string.item_locked_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -177,13 +192,11 @@ private fun LockedNoteContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-            EnhancedButton(
+            OnePrimaryButton(
+                text = stringResource(R.string.item_locked_unlock),
                 onClick = onUnlock,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.padding(top = AppTheme.dimens.spaceNormal)
-            ) {
-                Text(stringResource(R.string.item_locked_unlock))
-            }
+            )
         }
     }
 }

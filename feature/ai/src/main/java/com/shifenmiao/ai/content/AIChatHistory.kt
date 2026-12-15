@@ -20,8 +20,8 @@
 package com.shifenmiao.ai.content
 
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import android.text.format.DateFormat
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,9 +31,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -42,9 +41,10 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,18 +53,24 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.ai.component.AIChatBaseComponent
 import com.shifenmiao.base.components.ErrorItem
 import com.shifenmiao.base.manager.DeleteConfirmationManager
-import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
-import com.wanbaohe.base.ui.loading.EmptyBox
 import com.shifenmiao.core.R
 import com.shifenmiao.database.ai.entity.MessageEntity
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
+import com.wanbaohe.base.ui.loading.EmptyBox
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
-import java.text.SimpleDateFormat
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val historyDateFormat by lazy { SimpleDateFormat("yyyy年MM月dd日", Locale.CHINA) }
-
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-@Suppress("DEPRECATION")
 fun AIChatHistory(
     aiChatBaseComponent: AIChatBaseComponent
 ) {
@@ -75,40 +81,73 @@ fun AIChatHistory(
     val shape = MaterialTheme.shapes.medium
     val historyMessageEntityList =
         aiChatBaseComponent.historyMessageEntityListFlow.collectAsLazyPagingItems()
-    
+    val scope = rememberCoroutineScope()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val dateFormatter = remember(locale) {
+        val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMd")
+        DateTimeFormatter.ofPattern(pattern, locale)
+    }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        cacheWindow = cacheWindow,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
+            start = AppTheme.dimens.pageHorizontal,
+            end = AppTheme.dimens.pageHorizontal,
             top = 8.dp,
             bottom = 16.dp
         ),
     ) {
         // 数据渲染
-        items(historyMessageEntityList.itemCount, key = { index ->
-            historyMessageEntityList[index]?.id ?: 0
-        }, itemContent = { index ->
+        items(
+            count = historyMessageEntityList.itemCount,
+            key = { index -> historyMessageEntityList.peek(index)?.id ?: index },
+            contentType = { "chat_history_item" },
+        ) { index ->
             val dataItem = historyMessageEntityList[index]
             if (dataItem != null) {
+                val dismissState = rememberSwipeToDismissBoxState()
                 SwipeToDismissBox(
-                    state = rememberSwipeToDismissBoxState(
-                        confirmValueChange = { dismissValue ->
-                            if (dismissValue == SwipeToDismissBoxValue.EndToStart
-                                || dismissValue == SwipeToDismissBoxValue.StartToEnd
-                            ) {
-                                selectMessageEntity.value = dataItem
-                                showDeleteDialog.value = true
-                                false
-                            } else false
+                    state = dismissState,
+                    onDismiss = { dismissValue ->
+                        if (dismissValue == SwipeToDismissBoxValue.EndToStart ||
+                            dismissValue == SwipeToDismissBoxValue.StartToEnd
+                        ) {
+                            selectMessageEntity.value = dataItem
+                            showDeleteDialog.value = true
                         }
-                    ),
+                        scope.launch { dismissState.reset() }
+                    },
                     backgroundContent = {
+                        val alignment = when (dismissState.dismissDirection) {
+                            SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                            else -> Alignment.CenterEnd
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .glassBackground(
+                                    style = GlassStyle.Medium,
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    shape = shape,
+                                    borderWidth = 0.dp,
+                                )
+                                .padding(horizontal = 20.dp),
+                            contentAlignment = alignment,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.delete),
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
                     },
                     content = {
                         HistoryItemContent(
                             dataItem = dataItem,
+                            dateFormatter = dateFormatter,
                             shape = shape,
                             onClick = {
                                 aiChatBaseComponent.loadHistoryById(dataItem.conversationId)
@@ -117,12 +156,12 @@ fun AIChatHistory(
                     }
                 )
             }
-        })
+        }
 
         // 处理加载状态
         when (historyMessageEntityList.loadState.refresh) {
             is LoadState.Error -> {
-                item {
+                item(key = "refresh_error", contentType = "error") {
                     ErrorItem(
                         message = stringResource(R.string.ai_error_unknown),
                         onRetry = { historyMessageEntityList.retry() }
@@ -130,20 +169,20 @@ fun AIChatHistory(
                 }
             }
             is LoadState.Loading -> {
-                item {
+                item(key = "refresh_loading", contentType = "loading") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator()
+                        GlassCircularProgressIndicator()
                     }
                 }
             }
             is LoadState.NotLoading -> {
                 if (historyMessageEntityList.itemCount == 0) {
-                    item {
+                    item(key = "empty_state", contentType = "empty") {
                         EmptyBox(
                             modifier = Modifier
                                 .padding(16.dp)
@@ -157,7 +196,7 @@ fun AIChatHistory(
         // 处理底部加载更多状态
         when (historyMessageEntityList.loadState.append) {
             is LoadState.Error -> {
-                item {
+                item(key = "append_error", contentType = "error") {
                     ErrorItem(
                         message = stringResource(R.string.ai_error_unknown),
                         onRetry = { historyMessageEntityList.retry() }
@@ -165,14 +204,14 @@ fun AIChatHistory(
                 }
             }
             is LoadState.Loading -> {
-                item {
+                item(key = "append_loading", contentType = "loading") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                        GlassCircularProgressIndicator(modifier = Modifier.size(32.dp))
                     }
                 }
             }
@@ -199,23 +238,19 @@ fun AIChatHistory(
 @Composable
 private fun HistoryItemContent(
     dataItem: MessageEntity,
+    dateFormatter: DateTimeFormatter,
     shape: androidx.compose.ui.graphics.Shape,
     onClick: () -> Unit
 ) {
+    val formattedDate = remember(dataItem.createdAt, dateFormatter) {
+        dataItem.createdAt.toInstant().atZone(ZoneId.systemDefault()).format(dateFormatter)
+    }
     OneBoxListItem(
-        modifier = Modifier
-            .clip(shape)
-            .background(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = shape
-            )
-            .clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
+        onClick = onClick,
+        contained = true,
+        shape = shape,
         headlineContent = {
             Text(
-                modifier = Modifier.padding(vertical = 8.dp),
                 text = dataItem.question,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -224,7 +259,6 @@ private fun HistoryItemContent(
             )
         },
         supportingContent = {
-            val formattedDate = historyDateFormat.format(dataItem.createdAt)
             Text(
                 text = formattedDate,
                 maxLines = 1,

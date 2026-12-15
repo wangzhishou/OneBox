@@ -22,7 +22,6 @@ package com.wanbaohe.app.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,26 +38,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.base.ui.shapes.BubbleShape
 import com.wanbaohe.common.robot.QuickLaunchAction
+import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -95,17 +100,21 @@ fun AddMenuFloatingPanel(
     }
 
     val glass = isOverlayGlassAvailable()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val spatialSizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
 
     // 遮罩透明度动画
     val scrimAlpha by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,
-        animationSpec = tween(if (expanded) 300 else 250),
+        animationSpec = effectsSpec,
         label = "scrim_alpha"
     )
 
     // 全屏遮罩层 — 点击空白区域关闭面板
     if (expanded || visibleState.currentState || visibleState.isIdle.not()) {
-        val scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = (if (glass) .28f else .65f) * scrimAlpha)
+        val scrimColor = MaterialTheme.colorScheme.scrim.copy(
+            alpha = (if (glass) OverlayScrimAlpha else 0.5f) * scrimAlpha
+        )
 
         Box(
             modifier = Modifier
@@ -114,6 +123,7 @@ fun AddMenuFloatingPanel(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
+                    onClickLabel = stringResource(CoreR.string.close),
                     onClick = onDismiss
                 ),
         )
@@ -130,20 +140,21 @@ fun AddMenuFloatingPanel(
             visibleState = visibleState,
             enter = expandVertically(
                 expandFrom = Alignment.Bottom,
-                animationSpec = tween(300)
-            ) + fadeIn(animationSpec = tween(200)),
+                animationSpec = spatialSizeSpec
+            ) + fadeIn(animationSpec = effectsSpec),
             exit = shrinkVertically(
                 shrinkTowards = Alignment.Bottom,
-                animationSpec = tween(250)
-            ) + fadeOut(animationSpec = tween(150)),
+                animationSpec = spatialSizeSpec
+            ) + fadeOut(animationSpec = effectsSpec),
         ) {
             Column(
                 modifier = Modifier
-                    .padding(horizontal = 32.dp)
+                    .widthIn(max = 560.dp)
+                    .padding(horizontal = AppTheme.dimens.pageHorizontal)
                     .fillMaxWidth()
                     .then(
                         if (glass) Modifier.floatingPanelTint(panelShape, MaterialTheme.colorScheme.surfaceContainer)
-                        else Modifier.background(MaterialTheme.colorScheme.surface, panelShape)
+                        else Modifier.background(MaterialTheme.colorScheme.surfaceContainer, panelShape)
                     )
                     // 底部气泡箭头会占掉 panelShape 的 arrowSize(12.dp) 高度，
                     // 多补一个箭头高度，让最后一行文字到卡片下边缘的留白
@@ -154,10 +165,8 @@ fun AddMenuFloatingPanel(
                 // 标题
                 Text(
                     text = stringResource(CoreR.string.nav_create_new_task),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -173,10 +182,7 @@ fun AddMenuFloatingPanel(
                             AddMenuGridItem(
                                 action = action,
                                 themeIndex = themeIndex,
-                                onClick = {
-                                    onDismiss()
-                                    onSelectAction(action)
-                                },
+                                onClick = { onSelectAction(action) },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -203,14 +209,17 @@ private fun AddMenuGridItem(
 ) {
     // 和发现页「最近」大卡同一套四色轮换: 只留色相, 浓淡交给 GlassStyle
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
+    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
+                interactionSource = interactionSource,
+                indication = ripple(bounded = true),
+                role = Role.Button,
                 onClick = onClick
             )
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // 圆形玻璃图标背景
@@ -228,7 +237,7 @@ private fun AddMenuGridItem(
             Icon(
                 imageVector = action.icon,
                 contentDescription = null,
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier.size(24.dp),
                 tint = palette.iconContentColor
             )
         }
@@ -242,7 +251,7 @@ private fun AddMenuGridItem(
             // 葡语等长标签按可用宽度自动降字号,仍放不下时折成两行,最后才 Ellipsis(与底栏同一做法)
             maxLines = 2,
             autoSize = TextAutoSize.StepBased(
-                minFontSize = 9.sp,
+                minFontSize = 10.sp,
                 maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
                 stepSize = 0.5.sp,
             ),

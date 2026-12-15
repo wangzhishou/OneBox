@@ -20,7 +20,7 @@
 package com.wanbaohe.setting.ai.screen
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,20 +31,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.ai.AiRequestProtocol
@@ -54,6 +63,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.base.ui.ClearTextFieldTrailingIcon
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -64,6 +74,39 @@ import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.settings.R
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+
+/**
+ * 双向同步到外部状态（如 Decompose StateFlow 草稿）的 [TextFieldState]。
+ *
+ * 用户键入经 [snapshotFlow] 同步给 [onValueChange]，并通过 `lastDispatched` 避免打字时被
+ * 自身回弹覆写；外部重置/规范化/导入导致的 [value] 变更会自动刷新到输入框。
+ */
+@Composable
+internal fun rememberSyncedTextFieldState(
+    value: String,
+    onValueChange: (String) -> Unit,
+    resetKey: Any? = Unit,
+): TextFieldState {
+    val state = remember(resetKey) { TextFieldState(value) }
+    var lastDispatched by remember(resetKey) { mutableStateOf(value) }
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+
+    LaunchedEffect(value, resetKey) {
+        if (value != lastDispatched && state.text.toString() != value) {
+            lastDispatched = value
+            state.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { current ->
+            if (current != lastDispatched) {
+                lastDispatched = current
+                latestOnValueChange(current)
+            }
+        }
+    }
+    return state
+}
 
 // 分组卡片容器(无标题分组), 模型服务新增/编辑页共用
 @Composable
@@ -78,6 +121,7 @@ internal fun SettingCard(content: @Composable () -> Unit) {
 }
 
 // 可折叠分组头: 中号加粗标题 + 行尾旋转箭头, 整行可点; summary 用于收起时展示当前取值
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CollapsibleSectionHeader(
     title: String,
@@ -85,18 +129,23 @@ internal fun CollapsibleSectionHeader(
     onToggle: () -> Unit,
     summary: String? = null,
 ) {
-    val arrowRotation by animateFloatAsState(if (expanded) 180f else 0f)
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "CollapsibleHeaderArrow",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(ThemeCorners(OneBoxDesignSystem.smallRadius))
             .clickable(onClick = onToggle)
             .padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (!summary.isNullOrBlank()) {
             Text(
@@ -123,7 +172,8 @@ internal fun CollapsibleSectionHeader(
     }
 }
 
-/** 模型网格选择卡片:选中高亮(onPrimaryContainer 描边 + 对勾) */
+/** 模型网格选择卡片:选中高亮(primaryContainer + 对勾) */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SelectGridCard(
     title: String,
@@ -136,21 +186,18 @@ internal fun SelectGridCard(
         onClick = onClick,
         modifier = modifier,
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        style = if (isSelected) GlassStyle.Regular else GlassStyle.Thin,
         color = if (isSelected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
+            MaterialTheme.colorScheme.surfaceContainer
         },
-        border = if (isSelected) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimaryContainer)
-        } else {
-            null
-        },
+        borderWidth = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -158,13 +205,15 @@ internal fun SelectGridCard(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    ),
+                    style = if (isSelected) {
+                        MaterialTheme.typography.bodyMediumEmphasized
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        MaterialTheme.colorScheme.onSurface
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -173,7 +222,11 @@ internal fun SelectGridCard(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
                     )
                 }
@@ -211,6 +264,7 @@ internal fun protocolLabel(protocol: AiRequestProtocol): String {
  * 手输模型 ID 容易打错；拉一次列表后点一下即选中并关闭。加载/失败/空态都在弹窗内
  * 呈现，失败时可直接重试，不用退回页面再点一次按钮。
  */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ProviderModelsPickerDialog(
     models: List<OpenAIModelItem>,
@@ -221,11 +275,13 @@ internal fun ProviderModelsPickerDialog(
     onRefresh: () -> Unit,
     onSelect: (OpenAIModelItem) -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    val queryState = rememberTextFieldState()
+    val query = queryState.text.toString()
     val filteredModels = remember(models, query) {
         val keyword = query.trim()
         if (keyword.isBlank()) models else models.filter { it.id.contains(keyword, ignoreCase = true) }
     }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
 
     EnhancedAlertDialog(
         visible = true,
@@ -239,10 +295,9 @@ internal fun ProviderModelsPickerDialog(
                 if (!isLoading && error == null && models.isNotEmpty()) {
                     OneBoxOutlinedTextField(
                         modifier = Modifier.fillMaxWidth(),
-                        value = query,
-                        onValueChange = { query = it },
+                        state = queryState,
                         label = { Text(stringResource(CoreR.string.search)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         leadingIcon = {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSearch,
@@ -253,7 +308,7 @@ internal fun ProviderModelsPickerDialog(
                         trailingIcon = {
                             ClearTextFieldTrailingIcon(
                                 value = query,
-                                onClear = { query = "" },
+                                onClear = { queryState.clearText() },
                             )
                         },
                     )
@@ -273,7 +328,7 @@ internal fun ProviderModelsPickerDialog(
                         Text(
                             text = stringResource(R.string.ai_engine_remote_models_load_failed),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = MaterialTheme.colorScheme.error,
                         )
                         if (error.isNotBlank()) {
                             Text(
@@ -296,12 +351,17 @@ internal fun ProviderModelsPickerDialog(
                     )
 
                     else -> LazyColumn(
+                        cacheWindow = cacheWindow,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 360.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        items(filteredModels, key = { it.id }) { model ->
+                        items(
+                            items = filteredModels,
+                            key = { it.id },
+                            contentType = { "provider_model" },
+                        ) { model ->
                             val metadata = listOf(model.ownedBy, model.obj)
                                 .filter { it.isNotBlank() }
                                 .joinToString(" · ")
@@ -311,13 +371,12 @@ internal fun ProviderModelsPickerDialog(
                                 headlineContent = {
                                     Text(
                                         text = model.id,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (model.id == selectedModelId) {
-                                                FontWeight.SemiBold
-                                            } else {
-                                                FontWeight.Normal
-                                            }
-                                        ),
+                                        style = if (model.id == selectedModelId) {
+                                            MaterialTheme.typography.bodyMediumEmphasized
+                                        } else {
+                                            MaterialTheme.typography.bodyMedium
+                                        },
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -339,7 +398,7 @@ internal fun ProviderModelsPickerDialog(
                                         Icon(
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp),
                                         )
                                     }

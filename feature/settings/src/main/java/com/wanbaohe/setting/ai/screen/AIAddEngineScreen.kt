@@ -21,7 +21,6 @@ package com.wanbaohe.setting.ai.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +29,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,6 +59,7 @@ import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -183,32 +185,48 @@ fun AIAddEngineScreen(
         showNavigationBarsPadding = false,
         supportGlassEffect = true,
     ) {
+        val titleState = rememberSyncedTextFieldState(
+            value = draft.title,
+            onValueChange = { value ->
+                component.updateDraft { engine ->
+                    engine.copy(
+                        title = value,
+                        name = if (serviceKeyEdited) engine.name else deriveAutoServiceKey(value),
+                    )
+                }
+            },
+        )
+        val nameState = rememberSyncedTextFieldState(
+            value = draft.name,
+            onValueChange = { value ->
+                serviceKeyEdited = true
+                component.updateDraft { it.copy(name = value) }
+            },
+        )
+        val descriptionState = rememberSyncedTextFieldState(
+            value = draft.description,
+            onValueChange = { value -> component.updateDraft { e -> e.copy(description = value) } },
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 // 首屏直接贴住顶栏: 说明卡/导入行删掉后, 上面不再需要额外留白
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing),
         ) {
             SettingCard {
                 OneBoxOutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = draft.title,
-                    onValueChange = { value ->
-                        component.updateDraft { engine ->
-                            engine.copy(
-                                title = value,
-                                name = if (serviceKeyEdited) engine.name else deriveAutoServiceKey(value),
-                            )
-                        }
-                    },
+                    state = titleState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     label = { Text(stringResource(R.string.ai_engine_title_label)) },
                     trailingIcon = {
                         ClearTextFieldTrailingIcon(
-                            value = draft.title,
-                            onClear = { component.updateDraft { it.copy(title = "") } },
+                            value = titleState.text.toString(),
+                            onClear = { titleState.clearText() },
                         )
                     },
                     isError = isTitleError,
@@ -230,15 +248,12 @@ fun AIAddEngineScreen(
                     ) {
                         OneBoxOutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
-                            value = draft.name,
-                            onValueChange = { value ->
-                                serviceKeyEdited = true
-                                component.updateDraft { it.copy(name = value) }
-                            },
+                            state = nameState,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             label = { Text(stringResource(R.string.ai_engine_name_label)) },
                             trailingIcon = {
                                 ClearTextFieldTrailingIcon(
-                                    value = draft.name,
+                                    value = nameState.text.toString(),
                                     onClear = {
                                         serviceKeyEdited = false
                                         component.updateDraft {
@@ -253,13 +268,12 @@ fun AIAddEngineScreen(
                         )
                         OneBoxOutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
-                            value = draft.description,
-                            onValueChange = { component.updateDraft { e -> e.copy(description = it) } },
+                            state = descriptionState,
                             label = { Text(stringResource(R.string.ai_engine_description_label)) },
                             trailingIcon = {
                                 ClearTextFieldTrailingIcon(
-                                    value = draft.description,
-                                    onClear = { component.updateDraft { it.copy(description = "") } },
+                                    value = descriptionState.text.toString(),
+                                    onClear = { descriptionState.clearText() },
                                 )
                             },
                         )
@@ -342,8 +356,8 @@ fun AIAddEngineScreen(
                     headlineContent = {
                         Text(
                             text = stringResource(R.string.ai_engine_set_current_after_save),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     },
                     contained = true,
@@ -519,6 +533,19 @@ private fun CloudUrlPathFields(
         AiRequestProtocol.JEV -> UrlConstants.TYPESAFE_AI_BASE_URL
         else -> "https://api.openai.com/"
     }
+    val urlState = rememberSyncedTextFieldState(
+        value = draft.requestUrl,
+        onValueChange = { value ->
+            // 改 URL 连同已验证标记一并复位(F10), 与详情页 updateRequestUrl 行为对齐
+            component.updateDraft { e ->
+                e.copy(requestUrl = value, isUrlError = false, isDetestPassed = false)
+            }
+        },
+    )
+    val pathState = rememberSyncedTextFieldState(
+        value = draft.requestPath,
+        onValueChange = { value -> component.updateDraft { e -> e.copy(requestPath = value) } },
+    )
     OneBoxOutlinedTextField(
         modifier = Modifier
             .fillMaxWidth()
@@ -534,25 +561,15 @@ private fun CloudUrlPathFields(
                     }
                 }
             },
-        value = draft.requestUrl,
-        onValueChange = {
-            // 改 URL 连同已验证标记一并复位(F10), 与详情页 updateRequestUrl 行为对齐
-            component.updateDraft { e ->
-                e.copy(requestUrl = it, isUrlError = false, isDetestPassed = false)
-            }
-        },
+        state = urlState,
         label = { Text(stringResource(R.string.ai_engine_api_url)) },
         trailingIcon = {
             ClearTextFieldTrailingIcon(
-                value = draft.requestUrl,
-                onClear = {
-                    component.updateDraft {
-                        it.copy(requestUrl = "", isUrlError = false, isDetestPassed = false)
-                    }
-                },
+                value = urlState.text.toString(),
+                onClear = { urlState.clearText() },
             )
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = isRequestUrlError,
         supportingText = {
             if (isRequestUrlError) {
@@ -584,16 +601,15 @@ private fun CloudUrlPathFields(
                     }
                 }
             },
-        value = draft.requestPath,
-        onValueChange = { component.updateDraft { e -> e.copy(requestPath = it) } },
+        state = pathState,
         label = { Text(stringResource(R.string.ai_engine_api_path)) },
         trailingIcon = {
             ClearTextFieldTrailingIcon(
-                value = draft.requestPath,
-                onClear = { component.updateDraft { it.copy(requestPath = "") } },
+                value = pathState.text.toString(),
+                onClear = { pathState.clearText() },
             )
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = isRequestPathError,
         supportingText = {
             if (isRequestPathError) {
@@ -609,15 +625,17 @@ private fun TokenField(
     component: AIAddEngineComponent,
     draft: AiEngine,
 ) {
-    PasswordTextField(
-        modifier = Modifier.fillMaxWidth(),
+    val tokenState = rememberSyncedTextFieldState(
         value = draft.authorizationCode,
         onValueChange = { raw ->
             val cleaned = StringUtils.sanitizeApiToken(raw)
             component.updateDraft { e -> e.copy(authorizationCode = cleaned) }
         },
+    )
+    PasswordTextField(
+        state = tokenState,
         label = stringResource(R.string.ai_engine_auth_token),
-        onClearValue = { component.updateDraft { it.copy(authorizationCode = "") } },
+        modifier = Modifier.fillMaxWidth(),
         imeAction = ImeAction.Done,
     )
 
@@ -629,8 +647,9 @@ private fun TokenField(
         GlassSurface(
             onClick = { component.updateRequestProtocol(detectedProtocol) },
             shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+            style = GlassStyle.Regular,
             color = MaterialTheme.colorScheme.primaryContainer,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimaryContainer),
+            borderWidth = 0.dp,
         ) {
             Text(
                 text = stringResource(
@@ -651,8 +670,7 @@ private fun ModelIdField(
     component: AIAddEngineComponent,
     draft: AiEngine,
 ) {
-    OneBoxOutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
+    val modelNameState = rememberSyncedTextFieldState(
         value = draft.model.name,
         onValueChange = { value ->
             component.updateDraft { engine ->
@@ -667,8 +685,12 @@ private fun ModelIdField(
                 )
             }
         },
+    )
+    OneBoxOutlinedTextField(
+        modifier = Modifier.fillMaxWidth(),
+        state = modelNameState,
         label = { Text(stringResource(R.string.ai_engine_model_name)) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         supportingText = {
             Text(stringResource(R.string.ai_engine_model_name_hint))
         },

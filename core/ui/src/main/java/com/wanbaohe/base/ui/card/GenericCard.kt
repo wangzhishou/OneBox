@@ -107,7 +107,7 @@ private const val ACTION_GRID_COLUMNS = 3
 private const val CARD_CHROME_ICON_ALPHA = 0.7f
 
 /**
- * 铺满整张卡片的动作面板。底是 surfaceContainerLow。
+ * 铺满整张卡片的动作面板。底是 surfaceContainer 玻璃材质。
  * 操作块保留每张卡片自己的主题色, 质感走玻璃。
  * 右上角关闭, 点空白也可收起。
  */
@@ -123,16 +123,18 @@ private fun ActionGridOverlay(
 ) {
     var clickedActionIndex by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(animationSpec = tween(200)) + scaleIn(
+        enter = fadeIn(animationSpec = effectsSpec) + scaleIn(
             initialScale = 0.92f,
-            animationSpec = tween(200)
+            animationSpec = spatialSpec
         ),
-        exit = fadeOut(animationSpec = tween(200)) + scaleOut(
+        exit = fadeOut(animationSpec = effectsSpec) + scaleOut(
             targetScale = 0.92f,
-            animationSpec = tween(200)
+            animationSpec = effectsSpec
         ),
         modifier = modifier
     ) {
@@ -140,7 +142,12 @@ private fun ActionGridOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
+                .glassBackground(
+                    style = GlassStyle.Dense,
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -193,7 +200,7 @@ private fun ActionGridOverlay(
                                 val isClicked = clickedActionIndex == index
                                 val scale by animateFloatAsState(
                                     targetValue = if (isClicked) 0.85f else 1f,
-                                    animationSpec = tween(150),
+                                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                                     label = "actionScale"
                                 )
 
@@ -204,17 +211,19 @@ private fun ActionGridOverlay(
                                     modifier = Modifier
                                         .weight(1f)
                                         .scale(scale)
+                                        .clip(tileShape)
                                         .glassBackground(
                                             style = GlassStyle.Regular,
                                             shape = tileShape,
                                             color = buttonContainerColor,
+                                            borderWidth = 0.dp,
                                         )
                                         .clickable { handleActionClick(index, action) }
                                         .padding(horizontal = 4.dp, vertical = 8.dp)
                                 ) {
                                     Icon(
                                         imageVector = action.icon,
-                                        contentDescription = action.contentDescription,
+                                        contentDescription = null,
                                         tint = buttonContentColor,
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -242,14 +251,12 @@ private fun ActionGridOverlay(
                 onClick = onHide,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(40.dp)
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(com.shifenmiao.core.R.string.close),
-                    tint = buttonContentColor.copy(alpha = CARD_CHROME_ICON_ALPHA),
-                    modifier = Modifier.size(24.dp)
+                    tint = buttonContentColor,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -314,7 +321,7 @@ fun GenericTonalCard(
     actions: List<CardAction> = emptyList(),
     palette: TonalCardPalette? = null,
     stateBar: @Composable ((showActions: Boolean, onToggleActions: () -> Unit) -> Unit)? = null,
-    supportingContentColor: Color = MaterialTheme.colorScheme.outline,
+    supportingContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     // 搜索场景的高亮文本(由调用方预先计算); 为 null 时按普通字符串渲染, 行为与之前一致
     highlightedTitle: AnnotatedString? = null,
     highlightedDescription: AnnotatedString? = null,
@@ -412,10 +419,11 @@ fun GenericTonalCard(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     if (iconName != null) {
+                        val iconFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !showActions,
-                            enter = fadeIn(animationSpec = tween(200)),
-                            exit = fadeOut(animationSpec = tween(200))
+                            enter = fadeIn(animationSpec = iconFadeSpec),
+                            exit = fadeOut(animationSpec = iconFadeSpec)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -590,9 +598,7 @@ fun PlaceholderCard(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                 contentDescription = stringResource(com.shifenmiao.core.R.string.nav_add),
-                tint = MaterialTheme.colorScheme.contentColorFor(
-                    MaterialTheme.colorScheme.surfaceContainer
-                ).copy(alpha = 0.3f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(48.dp)
                     .align(Alignment.Center)
@@ -601,19 +607,18 @@ fun PlaceholderCard(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                modifier = Modifier.padding(AppTheme.dimens.cardContentPadding),
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
                     contentDescription = stringResource(com.shifenmiao.core.R.string.nav_add),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(32.dp),
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
@@ -622,7 +627,7 @@ fun PlaceholderCard(
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }

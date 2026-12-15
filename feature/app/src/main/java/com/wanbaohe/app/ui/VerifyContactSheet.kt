@@ -19,20 +19,22 @@
 
 package com.wanbaohe.app.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,8 +65,11 @@ import com.shifenmiao.model.user.event.BindPhoneEvent
 import com.shifenmiao.storage.TokenStorage
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.delay
 
 /**
@@ -82,11 +88,18 @@ fun VerifyContactSheet(
     val boundEmail = remember { boundRealEmail() }
     val confirmMode = boundEmail != null
 
-    val email = remember { mutableStateOf(boundEmail.orEmpty()) }
-    val codeNumber = remember { mutableStateOf("") }
+    val emailState = rememberTextFieldState(initialText = boundEmail.orEmpty())
+    val codeState = rememberTextFieldState()
     var isEmailError by remember { mutableStateOf(false) }
     var isCodeError by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(emailState.text) {
+        if (isEmailError) isEmailError = false
+    }
+    LaunchedEffect(codeState.text) {
+        if (isCodeError) isCodeError = false
+    }
 
     EnhancedModalBottomSheet(
         visible = true,
@@ -96,36 +109,31 @@ fun VerifyContactSheet(
     ) {
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .imePadding()
-                .padding(horizontal = AppTheme.dimens.paddingNormal)
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal)
         ) {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(id = R.string.verify_contact_ai_desc),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    textAlign = TextAlign.Start,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
             )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            Spacer(modifier = Modifier.height(8.dp))
             if (confirmMode) {
                 Text(
-                    text = stringResource(R.string.profile_code_send_to, email.value),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        textAlign = TextAlign.Start,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
+                    text = stringResource(R.string.profile_code_send_to, emailState.text.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start,
                 )
             } else {
                 GlassOutlinedTextField(
+                    state = emailState,
                     modifier = Modifier.fillMaxWidth(),
-                    value = email.value,
-                    onValueChange = { newValue: String ->
-                        email.value = newValue
-                        isEmailError = false
-                    },
                     label = {
                         Text(text = stringResource(id = R.string.profile_user_info_email))
                     },
@@ -135,28 +143,23 @@ fun VerifyContactSheet(
                             ErrorTextInputField(text = stringResource(id = R.string.forgot_password_error_invalid_email))
                         }
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
                     colors = AppTheme.colors.getOutlinedTextFieldColors(),
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
                     ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
-                    )
+                    onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
                 )
             }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlassOutlinedTextField(
+                    state = codeState,
                     modifier = Modifier.weight(1f),
-                    value = codeNumber.value,
-                    onValueChange = { newValue: String ->
-                        codeNumber.value = newValue
-                        isCodeError = false
-                    },
                     placeholder = {
                         Text(text = stringResource(R.string.code_number))
                     },
@@ -174,29 +177,29 @@ fun VerifyContactSheet(
                             ErrorTextInputField(text = stringResource(id = R.string.code_number_error))
                         }
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
                     colors = AppTheme.colors.getOutlinedTextFieldColors(),
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
                     ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
-                    )
+                    onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
                 )
-                Spacer(modifier = Modifier.width(AppTheme.dimens.paddingExtraSmall))
+                Spacer(modifier = Modifier.width(8.dp))
                 SendVerifyContactCodeButton(
                     loginComponent = loginComponent,
                     confirmMode = confirmMode,
-                    email = { email.value.trim() },
+                    email = { emailState.text.toString().trim() },
                     onInvalidEmail = { isEmailError = true }
                 )
             }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-            Button(
+            Spacer(modifier = Modifier.height(16.dp))
+            OnePrimaryButton(
+                text = stringResource(id = R.string.button_confirm),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    val code = codeNumber.value.trim()
+                    val code = codeState.text.toString().trim()
                     isCodeError = !StringUtils.isValidCode(code)
                     if (confirmMode) {
                         if (!isCodeError) {
@@ -210,7 +213,7 @@ fun VerifyContactSheet(
                             )
                         }
                     } else {
-                        val trimmedEmail = email.value.trim()
+                        val trimmedEmail = emailState.text.toString().trim()
                         isEmailError = !StringUtils.isValidEmail(trimmedEmail)
                         if (!isEmailError && !isCodeError) {
                             loginComponent.bindEmail(
@@ -225,17 +228,13 @@ fun VerifyContactSheet(
                         }
                     }
                 },
-                colors = AppTheme.colors.getPrimaryButtonColors()
-            ) {
-                Text(
-                    text = stringResource(id = R.string.button_confirm),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            )
             // 海外渠道不提供绑定手机功能
             if (LoginChannelConfig.getConfigByFlavor().bindPhoneSupported) {
-                Spacer(modifier = Modifier.height(AppTheme.dimens.paddingExtraSmall))
-                GlassTonalButton(
+                Spacer(modifier = Modifier.height(8.dp))
+                OneSecondaryButton(
+                    text = stringResource(id = R.string.verify_contact_by_phone),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         AppEventBus.emit(
                             BindPhoneEvent(
@@ -245,12 +244,9 @@ fun VerifyContactSheet(
                         )
                         onSwitchToBindPhone()
                     },
-                    colors = AppTheme.colors.getSecondaryContainerButtonColors()
-                ) {
-                    Text(text = stringResource(id = R.string.verify_contact_by_phone))
-                }
+                )
             }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -302,10 +298,11 @@ private fun SendVerifyContactCodeButton(
             }
         },
         enabled = countdown.intValue == 0 && !isSending,
+        borderWidth = 0.dp,
         colors = AppTheme.colors.getSecondaryContainerButtonColors()
     ) {
         if (isSending) {
-            CircularProgressIndicator(
+            GlassCircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 strokeWidth = 2.dp
             )

@@ -21,7 +21,6 @@ package com.wanbaohe.setting.ai.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -35,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.shifenmiao.common.ui.BaseScreen
@@ -79,6 +80,7 @@ private data class HubTab(
 )
 
 // 「服务与模型」聚合页: 底部导航切换 文本引擎 / 本地模型 / 多模态(语音合成 + 图片生成与编辑)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AIServiceHubScreen(
     initialTab: AIServiceHubTab,
@@ -172,6 +174,8 @@ fun AIServiceHubScreen(
                     .weight(1f)
                     .fillMaxWidth()
             ) {
+                val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
@@ -179,11 +183,11 @@ fun AIServiceHubScreen(
                             tabs.indexOfFirst { it.key == targetState } >
                             tabs.indexOfFirst { it.key == initialState }
                         ) 1 else -1
-                        (fadeIn(animationSpec = tween(250)) +
-                            slideInHorizontally(animationSpec = tween(300)) { it / 4 * direction })
+                        (fadeIn(animationSpec = effectsSpec) +
+                            slideInHorizontally(animationSpec = spatialSpec) { it / 4 * direction })
                             .togetherWith(
-                                fadeOut(animationSpec = tween(200)) +
-                                    slideOutHorizontally(animationSpec = tween(300)) { -it / 4 * direction }
+                                fadeOut(animationSpec = effectsSpec) +
+                                    slideOutHorizontally(animationSpec = spatialSpec) { -it / 4 * direction }
                             )
                     },
                     label = "ai_service_hub_tab_switch",

@@ -21,6 +21,7 @@ package com.wanbaohe.profile
 
 import android.net.Uri
 import android.os.Environment
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,12 +40,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -55,11 +57,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,6 +94,7 @@ import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
@@ -151,6 +154,7 @@ fun ProfileScreen(
 }
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileContent(
     modifier: Modifier = Modifier,
@@ -206,26 +210,40 @@ fun ProfileContent(
         )
     }
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     LazyColumn(
         modifier = modifier
             .fillMaxSize(),
+        cacheWindow = cacheWindow,
         contentPadding = PaddingValues(
-            horizontal = OneBoxDesignSystem.screenPadding
+            horizontal = AppTheme.dimens.pageHorizontal
         )
     ) {
-        item {
+        item(key = "top_spacer", contentType = "spacer") {
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
         }
 
         // 2. Stats cards
-        item {
+        item(key = "stats_row", contentType = "stats") {
             ProfileStatsRow(onNavigate = onNavigate)
         }
 
         // 3. Setting groups with section headers
         var globalThemeIndex = 0
         initialSettingGroups.forEach { group ->
-            item {
+            val groupStartIndex = globalThemeIndex
+            val groupItems = if (group.settingsList != null) {
+                group.settingsList.filter {
+                    (showLanguageSetting || it != ProfileSetting.LanguageSetting) &&
+                        (showDonateSetting || it != ProfileSetting.Donate) &&
+                        (showCommunitySetting || it != ProfileSetting.Community) &&
+                        (showSupportDevSetting || it != ProfileSetting.SupportDeveloper)
+                }
+            } else {
+                listOf(group)
+            }
+            globalThemeIndex += groupItems.size
+            item(key = "group_${group::class.simpleName}_${group.title}", contentType = "setting_group") {
                 Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
                 // Section header
                 val groupTitleRes = group.groupTitle
@@ -248,32 +266,14 @@ fun ProfileContent(
                     Column(
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        if (group.settingsList != null) {
-                            val itemsList = remember {
-                                group.settingsList.filter {
-                                    (showLanguageSetting || it != ProfileSetting.LanguageSetting) &&
-                                        (showDonateSetting || it != ProfileSetting.Donate) &&
-                                        (showCommunitySetting || it != ProfileSetting.Community) &&
-                                        (showSupportDevSetting || it != ProfileSetting.SupportDeveloper)
-                                }
-                            }
-                            // 分组内不画分隔线: 卡片底色已把行与行分开, 再加 0.5dp 的线只会让卡面显得脏
-                            itemsList.forEach { setting ->
-                                ProfileSettingItem(
-                                    itemModifier,
-                                    settingsComponent,
-                                    setting,
-                                    appComponent,
-                                    themeIndex = globalThemeIndex++
-                                )
-                            }
-                        } else {
+                        // 分组内不画分隔线: 卡片底色已把行与行分开, 再加 0.5dp 的线只会让卡面显得脏
+                        groupItems.forEachIndexed { idx, setting ->
                             ProfileSettingItem(
                                 modifier = itemModifier,
                                 settingsComponent = settingsComponent,
-                                setting = group,
+                                setting = setting,
                                 appComponent = appComponent,
-                                themeIndex = globalThemeIndex++
+                                themeIndex = groupStartIndex + idx
                             )
                         }
                     }
@@ -283,7 +283,7 @@ fun ProfileContent(
 
         if (loginState.isLogin) {
             // 4. Logout button
-            item {
+            item(key = "logout_btn", contentType = "logout") {
                 Spacer(modifier = Modifier.height(24.dp))
                 OneSecondaryButton(
                     text = stringResource(R.string.profile_user_info_exit),
@@ -297,12 +297,12 @@ fun ProfileContent(
 
 
         // 5. Version text
-        item {
+        item(key = "version_text", contentType = "version") {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "${stringResource(R.string.app_name)} V${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 letterSpacing = 1.sp,
                 modifier = Modifier
@@ -349,8 +349,11 @@ private fun ProfileUserSection(
                 Text(
                     text = "VIP ${loginState.vipLevel} · ${stringResource(levelInfo.nameRes)}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.clickable { onNavigateToVipLevel() },
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(ThemeCorners(8.dp))
+                        .clickable { onNavigateToVipLevel() }
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                 )
             }
         }
@@ -406,7 +409,7 @@ private fun MessageCenterAction(compact: Boolean = false) {
                         .align(Alignment.TopEnd)
                         .offset(x = 3.dp, y = (-3).dp)
                         .size(8.dp)
-                        .background(MaterialTheme.colorScheme.errorContainer, CircleShape)
+                        .background(MaterialTheme.colorScheme.error, CircleShape)
                 )
             }
         }
@@ -417,7 +420,11 @@ private fun MessageCenterAction(compact: Boolean = false) {
         }
     } else {
         Column(
-            modifier = Modifier.clickable { onNavigate(Screen.Notification) },
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(ThemeCorners(12.dp))
+                .clickable { onNavigate(Screen.Notification) }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             bellWithBadge()
@@ -558,7 +565,7 @@ private fun ProfileStatSummary(
                     text = hint,
                     modifier = Modifier.weight(1f).alignByBaseline(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End,
                 )
             }

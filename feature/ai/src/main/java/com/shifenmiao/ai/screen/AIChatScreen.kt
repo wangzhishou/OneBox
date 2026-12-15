@@ -40,11 +40,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.rememberSelectionState
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +97,9 @@ import com.shifenmiao.model.image.ImageViewerInfo
 import com.shifenmiao.model.state.ChatUIState
 import com.shifenmiao.model.state.LocalChatUIState
 import com.shifenmiao.model.state.PageState
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
@@ -772,7 +773,7 @@ private fun MessageLimitNoticeCard() {
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -786,7 +787,7 @@ private fun MessageLimitNoticeCard() {
             )
             Text(
                 text = stringResource(R.string.ai_chat_message_limit_notice),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -807,14 +808,11 @@ internal fun CancelFetchConfirmDialog(
     @androidx.annotation.StringRes messageResId: Int = R.string.ai_chat_cancel_confirm_message,
     @androidx.annotation.StringRes dismissLabelResId: Int = R.string.ai_chat_cancel_confirm_cancel,
 ) {
-    if (!visible) return
-    androidx.compose.material3.AlertDialog(
+    EnhancedAlertDialog(
+        visible = visible,
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = stringResource(R.string.ai_chat_cancel_confirm_title),
-                style = MaterialTheme.typography.titleMedium
-            )
+            Text(text = stringResource(R.string.ai_chat_cancel_confirm_title))
         },
         text = {
             Text(
@@ -824,17 +822,22 @@ internal fun CancelFetchConfirmDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onStop) {
+            GlassTonalButton(
+                onClick = onStop,
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ) {
                 Text(
                     text = stringResource(R.string.ai_chat_cancel_confirm_stop),
-                    color = MaterialTheme.colorScheme.onErrorContainer
+                    style = MaterialTheme.typography.labelLargeEmphasized,
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(dismissLabelResId))
-            }
+            OneSecondaryButton(
+                text = stringResource(dismissLabelResId),
+                onClick = onDismiss,
+            )
         }
     )
 }

@@ -27,7 +27,6 @@ package com.t8rin.imagetoolbox.feature.root.presentation.components.dialogs
 
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -97,7 +96,7 @@ private fun AppExitDialogImpl(
         text = {
             Text(
                 stringResource(R.string.app_closing_sub),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Start
             )
         },
         icon = {

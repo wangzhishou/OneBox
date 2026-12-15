@@ -24,7 +24,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,10 +35,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +66,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -78,6 +76,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 /**
  * 搜索结果展示组件
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RobotSearchResultsBlock(
     searchResults: MessageUiModel.RobotSearchResults,
@@ -85,10 +84,14 @@ fun RobotSearchResultsBlock(
 ) {
     val searchResult = searchResults.searchResult
     var isExpanded by rememberSaveable { mutableStateOf(searchResults.isExpanded) }
+    val motionScheme = MaterialTheme.motionScheme
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .flatGlassCardSegment(segment = GlassCardSegment.Middle)
+            .flatGlassCardSegment(
+                segment = GlassCardSegment.Middle,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
             .padding(
                 vertical = AppTheme.dimens.paddingNormal,
                 horizontal = AppTheme.dimens.spaceNormal
@@ -105,8 +108,10 @@ fun RobotSearchResultsBlock(
         // 折叠状态下显示横向滚动的来源预览
         AnimatedVisibility(
             visible = !isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) +
+                shrinkVertically(motionScheme.fastSpatialSpec())
         ) {
             SearchResultsPreview(citations = searchResult.citations)
         }
@@ -114,8 +119,10 @@ fun RobotSearchResultsBlock(
         // 展开状态下显示完整的来源列表
         AnimatedVisibility(
             visible = isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) +
+                shrinkVertically(motionScheme.fastSpatialSpec())
         ) {
             SearchResultsExpanded(citations = searchResult.citations)
         }
@@ -134,26 +141,25 @@ private fun SearchResultsHeader(
             .fillMaxWidth()
             .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
             .clickable(onClick = onToggle)
-            .padding(
-                bottom = AppTheme.dimens.paddingTooSmall
-            ),
+            .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
             Text(
                 text = stringResource(R.string.ai_search_sources, citationCount),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                color = MaterialTheme.colorScheme.primary
             )
             if (query.isNotBlank()) {
                 Text(
@@ -171,7 +177,7 @@ private fun SearchResultsHeader(
             imageVector = if (isExpanded) com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandLess else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExpandMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(26.dp)
+            modifier = Modifier.size(24.dp)
         )
     }
 }
@@ -183,15 +189,19 @@ private fun SearchResultsPreview(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = AppTheme.dimens.paddingTooSmall),
+            .padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(citations.take(5)) { citation ->
+        items(
+            items = citations.take(5),
+            key = { "${it.index}_${it.url}" },
+            contentType = { "search_citation_chip" },
+        ) { citation ->
             SearchCitationChip(citation = citation)
         }
 
         if (citations.size > 5) {
-            item {
+            item(key = "more_citations", contentType = "more_citations_chip") {
                 MoreCitationsChip(count = citations.size - 5)
             }
         }
@@ -203,21 +213,23 @@ private fun SearchCitationChip(
     citation: SearchCitation
 ) {
     val navigator = LocalUrlNavigator.current
+    val shape = ThemeCorners(16.dp)
     Row(
         modifier = Modifier
-            .clip(ThemeCorners(16.dp))
+            .clip(shape)
             .glassBackground(
-                shape = ThemeCorners(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
             )
             .clickable {
                 if (citation.url.isNotBlank()) {
                     navigator.navigate(citation.url)
                 }
             }
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Favicon
         if (citation.favicon.isNotBlank()) {
@@ -225,15 +237,15 @@ private fun SearchCitationChip(
                 model = citation.favicon,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(14.dp)
-                    .clip(CircleShape),
+                    .size(16.dp)
+                    .clip(ThemeCorners(percent = 50)),
                 contentScale = ContentScale.Crop
             )
         } else {
             Icon(
                 painter = painterResource(R.drawable.web_traffic),
                 contentDescription = null,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -241,8 +253,8 @@ private fun SearchCitationChip(
         // 序号
         Text(
             text = "[${citation.index}]",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+            style = MaterialTheme.typography.labelSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary
         )
 
         // 标题或域名
@@ -258,16 +270,22 @@ private fun SearchCitationChip(
 
 @Composable
 private fun MoreCitationsChip(count: Int) {
+    val shape = ThemeCorners(16.dp)
     Row(
         modifier = Modifier
-            .clip(ThemeCorners(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .clip(shape)
+            .glassBackground(
+                style = GlassStyle.Medium,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = shape,
+                borderWidth = 0.dp,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "+$count",
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmallEmphasized,
             color = MaterialTheme.colorScheme.onPrimaryContainer
         )
     }
@@ -295,18 +313,18 @@ private fun SearchCitationCard(
 ) {
     val navigator = LocalUrlNavigator.current
     GlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                if (citation.url.isNotBlank()) {
-                    navigator.navigate(citation.url)
-                }
-            },
+        onClick = {
+            if (citation.url.isNotBlank()) {
+                navigator.navigate(citation.url)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.padding(AppTheme.dimens.cardContentPadding)
         ) {
             // 头部：序号 + Favicon + 域名 + 打开链接
             Row(
@@ -322,8 +340,8 @@ private fun SearchCitationCard(
                     // 序号
                     Text(
                         text = "[${citation.index}]",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     // Favicon
@@ -333,7 +351,7 @@ private fun SearchCitationCard(
                             contentDescription = null,
                             modifier = Modifier
                                 .size(16.dp)
-                                .clip(CircleShape),
+                                .clip(ThemeCorners(percent = 50)),
                             contentScale = ContentScale.Crop
                         )
                     }
@@ -356,7 +374,7 @@ private fun SearchCitationCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // 标题
             Text(
@@ -385,7 +403,7 @@ private fun SearchCitationCard(
                 Text(
                     text = citation.publishedDate,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

@@ -20,11 +20,11 @@
 package com.wanbaohe.base.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +35,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.shifenmiao.core.R
-import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 
@@ -113,6 +112,9 @@ fun ConfirmContentDialog(
     content: @Composable () -> Unit
 ) {
     val showDialogState = remember { mutableStateOf(showDialog) }
+    LaunchedEffect(showDialog) {
+        showDialogState.value = showDialog
+    }
 
     ConfirmContentDialog(
         title = title,
@@ -181,7 +183,7 @@ fun ConfirmContentDialog(
             )
         },
         icon = icon,
-        containerColor = AppTheme.colors.getContainerSurfaceColor(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         properties = properties
     )
 }

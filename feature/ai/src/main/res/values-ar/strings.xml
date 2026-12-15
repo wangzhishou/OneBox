@@ -840,14 +840,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">توقفت المهمة بعد %1$d خطوة (بلوغ الحد). آخر إجراء: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">لا يتوفر Activity حاليًا. تأكد من فتح المحادثة من صفحة عادية.</string>
     <string name="agent_tool_font_scale_setting_title">حجم الخط</string>
-    <string name="agent_tool_font_scale_setting_summary">اقرأ مقياس خط التطبيق أو غيّره (0.45–1.5، أو اتباع حجم خط النظام)</string>
+    <string name="agent_tool_font_scale_setting_summary">اقرأ مقياس خط التطبيق أو غيّره (0.85–2.0، أو اتباع حجم خط النظام)</string>
     <string name="agent_tool_font_scale_setting_param_action">نوع الإجراء. get=قراءة مقياس الخط الحالي؛ set=تغييره. **يُشترط action فقط**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">مقياس الخط. سلسلة رقمية في النطاق 0.45 ~ 1.5 (1.0 = الافتراضي)، أو \"system\" / \"default\" لاتباع حجم خط النظام. لـ set فقط</string>
+    <string name="agent_tool_font_scale_setting_param_scale">مقياس الخط. سلسلة رقمية في النطاق 0.85 ~ 2.0 (1.0 = الافتراضي)، أو \"system\" / \"default\" لاتباع حجم خط النظام. لـ set فقط</string>
     <string name="agent_tool_font_scale_setting_failed">فشل ضبط مقياس الخط: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">إجراء غير معروف: %1$s. يجب أن يكون أحد get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">معامل action مفقود</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">يتطلب إجراء set وجود معامل scale (0.45 ~ 1.5، أو \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">مقياس غير صالح: %1$s. يجب أن يكون رقمًا في النطاق 0.45 ~ 1.5، أو \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">يتطلب إجراء set وجود معامل scale (0.85 ~ 2.0، أو \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">مقياس غير صالح: %1$s. يجب أن يكون رقمًا في النطاق 0.85 ~ 2.0، أو \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">تمت قراءة مقياس الخط الحالي</string>
     <string name="agent_tool_font_scale_setting_set_message">تم ضبط مقياس الخط على %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">تم ضبط مقياس الخط لاتباع حجم خط النظام</string>

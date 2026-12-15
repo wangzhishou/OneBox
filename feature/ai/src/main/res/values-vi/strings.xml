@@ -841,14 +841,14 @@
     <string name="agent_tool_automate_ui_task_step_limit">Tác vụ dừng sau %1$d bước (đã đạt giới hạn). Thao tác cuối: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Hiện không có Activity khả dụng. Vui lòng đảm bảo mở trò chuyện từ trang thông thường.</string>
     <string name="agent_tool_font_scale_setting_title">Cỡ chữ</string>
-    <string name="agent_tool_font_scale_setting_summary">Đọc hoặc thay đổi tỷ lệ phóng cỡ chữ của App (0.45–1.5, hoặc theo cỡ chữ hệ thống)</string>
+    <string name="agent_tool_font_scale_setting_summary">Đọc hoặc thay đổi tỷ lệ phóng cỡ chữ của App (0.85–2.0, hoặc theo cỡ chữ hệ thống)</string>
     <string name="agent_tool_font_scale_setting_param_action">Loại thao tác. get=đọc tỷ lệ phóng cỡ chữ hiện tại; set=thay đổi. **Chỉ action là bắt buộc**</string>
-    <string name="agent_tool_font_scale_setting_param_scale">Tỷ lệ phóng cỡ chữ. Chuỗi số từ 0.45 ~ 1.5 (1.0 là mặc định), hoặc \"system\" / \"default\" để theo hệ thống. Chỉ dùng cho set</string>
+    <string name="agent_tool_font_scale_setting_param_scale">Tỷ lệ phóng cỡ chữ. Chuỗi số từ 0.85 ~ 2.0 (1.0 là mặc định), hoặc \"system\" / \"default\" để theo hệ thống. Chỉ dùng cho set</string>
     <string name="agent_tool_font_scale_setting_failed">Cài đặt cỡ chữ thất bại: %1$s</string>
     <string name="agent_tool_font_scale_setting_unknown_action">Thao tác không xác định: %1$s, phải là một trong get / set</string>
     <string name="agent_tool_font_scale_setting_missing_action">Thiếu tham số action</string>
-    <string name="agent_tool_font_scale_setting_missing_scale">Thao tác set cần tham số scale (0.45 ~ 1.5, hoặc \"system\")</string>
-    <string name="agent_tool_font_scale_setting_out_of_range">Tỷ lệ phóng không hợp lệ: %1$s, phải là số từ 0.45 ~ 1.5, hoặc \"system\" / \"default\"</string>
+    <string name="agent_tool_font_scale_setting_missing_scale">Thao tác set cần tham số scale (0.85 ~ 2.0, hoặc \"system\")</string>
+    <string name="agent_tool_font_scale_setting_out_of_range">Tỷ lệ phóng không hợp lệ: %1$s, phải là số từ 0.85 ~ 2.0, hoặc \"system\" / \"default\"</string>
     <string name="agent_tool_font_scale_setting_get_message">Đã đọc tỷ lệ phóng cỡ chữ hiện tại</string>
     <string name="agent_tool_font_scale_setting_set_message">Đã đặt tỷ lệ phóng cỡ chữ thành %1$s</string>
     <string name="agent_tool_font_scale_setting_set_system_message">Đã đặt cỡ chữ theo hệ thống</string>

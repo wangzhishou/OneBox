@@ -19,19 +19,22 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,19 +50,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.ErrorTextInputField
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.base.ui.ErrorTextInputField
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import kotlinx.coroutines.delay
 
 /**
@@ -72,9 +78,12 @@ fun VerifyEmailSheet(
 ) {
     val loginState = LocalLoginState.current
     val email = loginState.emailOrMobile
-    val codeNumber = remember { mutableStateOf("") }
+    val codeState = rememberTextFieldState()
     var isCodeError by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(codeState.text) {
+        if (isCodeError) isCodeError = false
+    }
 
     EnhancedModalBottomSheet(
         visible = true,
@@ -84,29 +93,26 @@ fun VerifyEmailSheet(
     ) {
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                .fillMaxSize()
-                .padding(horizontal = AppTheme.dimens.paddingNormal)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 12.dp)
         ) {
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
             Text(
                 text = stringResource(R.string.profile_code_send_to, email),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    textAlign = TextAlign.Start,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
             )
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
+            Spacer(modifier = Modifier.height(12.dp))
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GlassOutlinedTextField(
-                    modifier = Modifier.width(160.dp),
-                    value = codeNumber.value,
-                    onValueChange = { newValue: String ->
-                        codeNumber.value = newValue
-                        isCodeError = false
-                    },
+                    modifier = Modifier.weight(1f),
+                    state = codeState,
                     placeholder = {
                         Text(text = stringResource(R.string.code_number))
                     },
@@ -119,23 +125,23 @@ fun VerifyEmailSheet(
                             ErrorTextInputField(text = stringResource(id = R.string.code_number_error))
                         }
                     },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Start),
-                    colors = AppTheme.colors.getOutlinedTextFieldColors(),
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
                     ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
-                    )
+                    onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
                 )
-                Spacer(modifier = Modifier.width(AppTheme.dimens.paddingExtraSmall))
+                Spacer(modifier = Modifier.width(8.dp))
                 SendConfirmEmailCodeButton(loginComponent = loginComponent)
             }
-            Spacer(modifier = Modifier.height(AppTheme.dimens.paddingNormal))
-            Button(
+            Spacer(modifier = Modifier.height(16.dp))
+            OnePrimaryButton(
+                text = stringResource(id = R.string.button_confirm),
+                modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    val code = codeNumber.value.trim()
+                    val code = codeState.text.toString().trim()
                     isCodeError = !StringUtils.isValidCode(code)
                     if (!isCodeError) {
                         loginComponent.confirmEmail(
@@ -150,13 +156,7 @@ fun VerifyEmailSheet(
                         )
                     }
                 },
-                colors = AppTheme.colors.getPrimaryButtonColors()
-            ) {
-                Text(
-                    text = stringResource(id = R.string.button_confirm),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            )
         }
     }
 }
@@ -196,7 +196,7 @@ private fun SendConfirmEmailCodeButton(
         shape = OneBoxDesignSystem.pillShape,
     ) {
         if (isSending) {
-            CircularProgressIndicator(
+            GlassCircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 strokeWidth = 2.dp
             )

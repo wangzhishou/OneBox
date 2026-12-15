@@ -21,16 +21,15 @@ package com.shifenmiao.common.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +37,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,7 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -102,13 +105,14 @@ fun <T> GenericScrollableTabRow(
     }
 
     val horizontalPadding = 16.dp
-    val verticalPadding = 2.dp
+    val verticalPadding = 4.dp
     val tabSpacing = 8.dp
 
-    val unselectedBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val unselectedBg = MaterialTheme.colorScheme.surfaceContainer
     val selectedBg = MaterialTheme.colorScheme.primaryContainer
     val selectedTextColor = TonalCardPaletteDefaults.tonedContent(selectedBg)
     val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
 
     ScrollableTabRow(
         modifier = modifier.padding(top = 0.dp, bottom = 8.dp),
@@ -125,26 +129,12 @@ fun <T> GenericScrollableTabRow(
             if (highlightBounds != null) {
                 val animatedLeft by animateDpAsState(
                     targetValue = highlightBounds.left,
-                    animationSpec = if (isPagerScrolling) {
-                        snap()
-                    } else {
-                        spring(
-                            dampingRatio = 0.78f,
-                            stiffness = 650f,
-                        )
-                    },
+                    animationSpec = if (isPagerScrolling) snap() else spatialSpec,
                     label = "tabIndicatorLeft",
                 )
                 val animatedWidth by animateDpAsState(
                     targetValue = highlightBounds.width,
-                    animationSpec = if (isPagerScrolling) {
-                        snap()
-                    } else {
-                        spring(
-                            dampingRatio = 0.82f,
-                            stiffness = 700f,
-                        )
-                    },
+                    animationSpec = if (isPagerScrolling) snap() else spatialSpec,
                     label = "tabIndicatorWidth",
                 )
 
@@ -153,7 +143,7 @@ fun <T> GenericScrollableTabRow(
                         modifier = Modifier
                             .offset { IntOffset(x = animatedLeft.roundToPx(), y = 0) }
                             .width(animatedWidth)
-                            .height(indicatorHeight)
+                            .fillMaxSize()
                             .glassSelectedChrome(
                                 shape = indicatorShape,
                                 color = selectedBg,
@@ -194,7 +184,7 @@ fun <T> GenericScrollableTabRow(
 
             Box(
                 modifier = Modifier
-                    .height(indicatorHeight)
+                    .heightIn(min = indicatorHeight)
                     .padding(start = if (index == 0) 0.dp else tabSpacing, end = tabSpacing)
                     .then(
                         // 选中时底色由背后的指示器提供，标签自己不再铺一层，字才能留在玻璃上面。
@@ -204,9 +194,10 @@ fun <T> GenericScrollableTabRow(
                             Modifier
                         }
                     )
+                    .clip(indicatorShape)
                     .clickable(
                         interactionSource = interactionSource,
-                        indication = null,
+                        indication = ripple(bounded = true),
                     ) {
                         if (isSelected && onReselectCurrentTab != null) {
                             // 已选中项再点一次不切页，交给调用方做展开/收起二级筛选。
@@ -218,6 +209,10 @@ fun <T> GenericScrollableTabRow(
                                 }
                             }
                         }
+                    }
+                    .semantics {
+                        role = Role.Tab
+                        selected = isSelected
                     }
                     .padding(
                         start = horizontalPadding,
@@ -256,9 +251,7 @@ fun <T> GenericScrollableTabRow(
                         Text(
                             text = title,
                             style = if (isSelected) {
-                                MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
+                                MaterialTheme.typography.titleSmallEmphasized
                             } else {
                                 MaterialTheme.typography.titleSmall
                             },

@@ -21,34 +21,34 @@ package com.wanbaohe.profile.settingItem
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.collectAsState
 import com.shifenmiao.common.logic.AppComponent
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.network.update.OpenSourceReleaseEntryPoint
 import com.t8rin.imagetoolbox.core.resources.R
-import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
 import com.wanbaohe.core.ui.utils.helper.toUiPath
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
-import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.profile.model.ProfileSetting
 import dagger.hilt.android.EntryPointAccessors
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BaseSettingItem(
     modifier: Modifier,
@@ -125,10 +125,8 @@ fun BaseSettingItem(
         headlineContent = {
             Text(
                 text = stringResource(setting.title),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -137,14 +135,15 @@ fun BaseSettingItem(
             {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = if (emphasizeSubtitle) 12.sp else 11.sp,
-                    fontWeight = if (emphasizeSubtitle) FontWeight.SemiBold else FontWeight.Normal,
-                    lineHeight = 13.sp,
-                    color = if (emphasizeSubtitle) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                    style = if (emphasizeSubtitle) {
+                        MaterialTheme.typography.labelMediumEmphasized
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.64f)
+                        MaterialTheme.typography.bodySmall
+                    },
+                    color = if (emphasizeSubtitle) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -155,11 +154,10 @@ fun BaseSettingItem(
         },
         trailingContent = trailingContent ?: {
             Icon(
-                modifier = Modifier
-                    .size(14.dp),
+                modifier = Modifier.size(16.dp),
                 imageVector = setting.trailingIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.56f)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         leadingContent = {

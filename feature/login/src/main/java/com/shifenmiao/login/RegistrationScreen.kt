@@ -26,22 +26,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.wanbaohe.base.ui.AppCenterAlignedTopAppBar
 import com.shifenmiao.base.utils.ActionUtils
+import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.login.state.RegistrationUiEvent
 import com.shifenmiao.login.ui.RegistrationInputs
@@ -66,26 +64,20 @@ fun RegistrationScreen(
             onGoBack.invoke()
         }
     } else {
-        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-        // Full Screen Content
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
+        BaseScreen(
+            title = stringResource(id = R.string.registration_heading_text),
+            onGoBack = onGoBack,
+            isBackHandler = false,
         ) {
-            AppCenterAlignedTopAppBar(
-                titleText = stringResource(id = R.string.registration_heading_text),
-                onBackClick = onGoBack,
-                scrollBehavior = scrollBehavior
-            )
             Column(
                 modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(
-                        start = AppTheme.dimens.paddingLarge,
-                        end = AppTheme.dimens.paddingLarge,
-                        bottom = AppTheme.dimens.paddingLarge
+                        start = AppTheme.dimens.pageHorizontal,
+                        end = AppTheme.dimens.pageHorizontal,
+                        bottom = AppTheme.dimens.paddingLarge,
                     )
             ) {
                 /**

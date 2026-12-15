@@ -21,12 +21,12 @@ package com.wanbaohe.app.daily.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -95,7 +95,6 @@ internal fun DailyQuickWeightSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .imePadding()
-                .navigationBarsPadding()
                 .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -170,7 +169,6 @@ internal fun DailyQuickTodoSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .imePadding()
-                .navigationBarsPadding()
                 .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -183,15 +181,19 @@ internal fun DailyQuickTodoSheet(
                 onKeyboardAction = { submit() },
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(CoreR.string.daily_quick_todo_priority),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
+                FlexBox(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    config = {
+                        wrap(FlexWrap.Wrap)
+                        columnGap(8.dp)
+                        rowGap(8.dp)
+                    },
                 ) {
                     val options = listOf(
                         0 to CoreR.string.daily_quick_todo_priority_low,
@@ -199,21 +201,37 @@ internal fun DailyQuickTodoSheet(
                         2 to CoreR.string.daily_quick_todo_priority_high,
                     )
                     options.forEach { (value, labelRes) ->
+                        val isSelected = priority == value
+                        val selectedBg = if (value == 2) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        }
+                        val selectedFg = if (value == 2) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        }
                         GlassFilterChip(
-                            selected = priority == value,
+                            selected = isSelected,
                             onClick = { priority = value },
-                            label = { Text(stringResource(labelRes)) },
+                            label = {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = if (isSelected) {
+                                        MaterialTheme.typography.labelMediumEmphasized
+                                    } else {
+                                        MaterialTheme.typography.labelMedium
+                                    },
+                                )
+                            },
+                            glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            glassSelectedContainerColor = selectedBg,
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = if (value == 2) {
-                                    MaterialTheme.colorScheme.errorContainer
-                                } else {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                },
-                                selectedLabelColor = if (value == 2) {
-                                    MaterialTheme.colorScheme.onErrorContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedContainerColor = selectedBg,
+                                selectedLabelColor = selectedFg,
                             ),
                             style = GlassStyle.Regular,
                             selectedSurfaceStyle = GlassStyle.Thick,

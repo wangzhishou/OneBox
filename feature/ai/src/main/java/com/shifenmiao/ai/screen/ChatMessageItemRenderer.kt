@@ -119,7 +119,7 @@ private fun DefaultRobotVerticalSpace(item: MessageUiModel.RobotVerticalSpace) {
             .height(item.height)
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Middle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             ),
     )
 }

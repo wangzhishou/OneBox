@@ -23,7 +23,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
@@ -34,21 +33,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -133,8 +126,8 @@ data class BottomNavigationBarStyle(
     val containerShape: Shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
     val outerHorizontalPadding: Dp = 0.dp,
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
-    val innerHorizontalPadding: Dp = 10.dp,
-    val outerTopPadding: Dp = 2.dp,
+    val innerHorizontalPadding: Dp = 12.dp,
+    val outerTopPadding: Dp = 0.dp,
     val innerTopPadding: Dp = 4.dp,
     val selectedItemGlassStyle: GlassStyle = SelectedChromeStyle,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
@@ -144,11 +137,11 @@ data class BottomNavigationBarStyle(
     /** 选中胶囊的最大宽度:短词贴合文字,长词按槽位宽度自适应展开,上限兜底平板不至于过宽 */
     val tabMaxWidth: Dp = 180.dp,
     val tabHorizontalPadding: Dp = 12.dp,
-    val tabVerticalPadding: Dp = 5.dp,
-    val tabIconSize: Dp = 22.dp,
-    val centerButtonOffsetY: Dp = (-2).dp,
-    val centerButtonSize: Dp = 54.dp,
-    val centerIconSize: Dp = 32.dp,
+    val tabVerticalPadding: Dp = 4.dp,
+    val tabIconSize: Dp = 24.dp,
+    val centerButtonOffsetY: Dp = 0.dp,
+    val centerButtonSize: Dp = 52.dp,
+    val centerIconSize: Dp = 28.dp,
 )
 
 @Composable
@@ -163,21 +156,14 @@ fun BottomNavigationBar(
     imePadding: Boolean = false,
     centerAction: BottomNavCenterAction? = null,
     onCenterActionClick: (() -> Unit)? = null,
-    tabTextStyle: TextStyle = MaterialTheme.typography.titleSmall.copy(lineHeight = 24.sp),
+    tabTextStyle: TextStyle? = null,
     style: BottomNavigationBarStyle = BottomNavigationBarStyle(),
 ) {
-    val systemBarsBottom = if (navigationBarsPadding) {
-        WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-    } else {
-        0.dp
-    }
-    val bottomBarHeight = remember(height, systemBarsBottom) {
-        height + systemBarsBottom
-    }
+    val barSpatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     AnimatedVisibility(
         visible = showBar,
-        enter = slideInVertically(initialOffsetY = { it }),
-        exit = slideOutVertically(targetOffsetY = { it }),
+        enter = slideInVertically(animationSpec = barSpatialSpec, initialOffsetY = { it }),
+        exit = slideOutVertically(animationSpec = barSpatialSpec, targetOffsetY = { it }),
     ) {
         Box(
             modifier = modifier
@@ -218,11 +204,10 @@ fun BottomNavigationBar(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(bottomBarHeight)
                     .bottomBarBackground(shape = style.containerShape)
                     .let { if (navigationBarsPadding) it.navigationBarsPadding() else it }
                     .let { if (imePadding) it.imePadding() else it }
-                    .padding(top = style.innerTopPadding)
+                    .padding(vertical = style.innerTopPadding)
                     .padding(horizontal = style.innerHorizontalPadding)
                     .onGloballyPositioned { coords ->
                         containerCoords = coords
@@ -239,7 +224,9 @@ fun BottomNavigationBar(
                 )
 
                 Row(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = height),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (centerAction == null) {
@@ -427,8 +414,7 @@ private fun RowScope.BottomNavigationTabContainer(
 ) {
     Box(
         modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight(),
+            .weight(1f),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -440,12 +426,17 @@ private fun BottomNavigationTabItem(
     item: BottomNavItem,
     isSelected: Boolean,
     colorIndex: Int,
-    tabTextStyle: TextStyle,
+    tabTextStyle: TextStyle?,
     style: BottomNavigationBarStyle,
     onPillPositioned: (LayoutCoordinates) -> Unit,
     onPillDisposed: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val resolvedTextStyle = tabTextStyle ?: if (isSelected) {
+        MaterialTheme.typography.labelMediumEmphasized
+    } else {
+        MaterialTheme.typography.labelMedium
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val selectedBgSeed = item.selectedContainerColor ?: MaterialTheme.colorScheme.primaryContainer
     val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgSeed)
@@ -465,7 +456,6 @@ private fun BottomNavigationTabItem(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .fillMaxHeight()
             .clickable(
                 enabled = item.enabled,
                 interactionSource = interactionSource,
@@ -488,7 +478,7 @@ private fun BottomNavigationTabItem(
                     horizontal = style.tabHorizontalPadding,
                     vertical = style.tabVerticalPadding,
                 ),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val imageVector = if (isSelected) item.selectedIcon else item.icon
@@ -496,7 +486,7 @@ private fun BottomNavigationTabItem(
                 BadgedBox(
                     badge = {
                         if (item.hasBadge) {
-                            Badge(containerColor = MaterialTheme.colorScheme.errorContainer)
+                            Badge(containerColor = MaterialTheme.colorScheme.error)
                         }
                     }
                 ) {
@@ -510,13 +500,13 @@ private fun BottomNavigationTabItem(
             }
             Text(
                 text = item.label,
-                style = tabTextStyle,
+                style = resolvedTextStyle,
                 maxLines = 1,
                 // 按可用宽度自动降字号:日语 アシスタント / プロフィール 等长标签整词显示,不再被硬裁成残词。
                 // 注意不能同时用 basicMarquee —— marquee 会用无界宽度测量,autoSize 会失效。
                 autoSize = TextAutoSize.StepBased(
-                    minFontSize = 9.sp,
-                    maxFontSize = tabTextStyle.fontSize,
+                    minFontSize = 10.sp,
+                    maxFontSize = resolvedTextStyle.fontSize,
                     stepSize = 0.5.sp,
                 ),
                 textAlign = TextAlign.Center,
@@ -535,9 +525,11 @@ private fun CenterActionButton(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (action.expanded) 45f else 0f,
-        animationSpec = tween(300),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "center_action_icon_rotation",
     )
+    val interactionSource = remember { MutableInteractionSource() }
+    val buttonShape = ThemeCorners(50)
     val defaultSelectedBg = MaterialTheme.colorScheme.primaryContainer
     val selectedBgColor = action.selectedContainerColor ?: defaultSelectedBg
     val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgColor)
@@ -545,13 +537,7 @@ private fun CenterActionButton(
 
     Column(
         modifier = Modifier
-            .offset(y = style.centerButtonOffsetY)
-            .clickable(
-                enabled = onClick != null,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { onClick?.invoke() },
-            ),
+            .offset(y = style.centerButtonOffsetY),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -559,8 +545,16 @@ private fun CenterActionButton(
                 .size(style.centerButtonSize)
                 .glassSelectedChrome(
                     style = style.selectedItemGlassStyle,
-                    shape = CircleShape,
+                    shape = buttonShape,
                     color = selectedBgColor,
+                )
+                .clip(buttonShape)
+                .clickable(
+                    enabled = onClick != null,
+                    interactionSource = interactionSource,
+                    indication = ripple(bounded = true),
+                    role = Role.Button,
+                    onClick = { onClick?.invoke() },
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -574,15 +568,17 @@ private fun CenterActionButton(
             )
         }
 
-        Text(
-            text = action.label,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            color = if (action.expanded) {
-                selectedContentColor
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+        if (action.label.isNotEmpty()) {
+            Text(
+                text = action.label,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                color = if (action.expanded) {
+                    selectedContentColor
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
     }
 }

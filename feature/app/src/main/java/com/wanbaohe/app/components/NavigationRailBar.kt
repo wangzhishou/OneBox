@@ -19,15 +19,14 @@
 
 package com.wanbaohe.app.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +44,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,7 +57,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,47 +79,41 @@ fun NavigationRailBar(
     modifier: Modifier,
     footer: @Composable (() -> Unit)? = null,
 ) {
-    AnimatedVisibility(
-        visible = true,
-        enter = slideInHorizontally(initialOffsetX = { -it }),
-        exit = slideOutHorizontally(targetOffsetX = { -it })
+    GlassSurface(
+        modifier = modifier
+            .displayCutoutPadding()
+            .navigationBarsPadding()
+            .statusBarsPadding()
+            .fillMaxHeight(),
+        style = OneBoxDesignSystem.drawerGlassStyle,
+        shape = OneBoxDesignSystem.sectionCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
     ) {
-        GlassSurface(
-            modifier = modifier
-                .displayCutoutPadding()
-                .navigationBarsPadding()
-                .statusBarsPadding()
-                .fillMaxHeight(),
-            style = OneBoxDesignSystem.drawerGlassStyle,
-            shape = OneBoxDesignSystem.sectionCardShape,
-            color = MaterialTheme.colorScheme.surface,
-            borderWidth = 0.dp,
+        NavigationRail(
+            // 固定宽度: 自绘 item 的 fillMaxWidth 在没有宽度约束时会把 rail 撑满全屏。
+            // 104dp 才能放下「Agregar / Configuración」这类标签，80dp 会截成 Agre / Con。
+            modifier = Modifier
+                .width(104.dp)
+                .padding(vertical = OneBoxDesignSystem.compactSpacing),
+            containerColor = Color.Transparent
         ) {
-            NavigationRail(
-                // 固定宽度: 自绘 item 的 fillMaxWidth 在没有宽度约束时会把 rail 撑满全屏。
-                // 104dp 才能放下「Agregar / Configuración」这类标签，80dp 会截成 Agre / Con。
-                modifier = Modifier
-                    .width(104.dp)
-                    .padding(vertical = OneBoxDesignSystem.compactSpacing),
-                containerColor = Color.Transparent
-            ) {
-                Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
-                val hasUpdateAvailable = rememberUpdateAvailable()
-                screenList.forEachIndexed { index, screen ->
-                    val isSelected = index == currentTabPageIndex
-                    RailNavigationItem(
-                        selected = isSelected,
-                        icon = if (isSelected) screen.twoToneIcon else screen.icon,
-                        label = stringResource(screen.title),
-                        contentDescription = stringResource(screen.subtitle),
-                        showBadge = hasUpdateAvailable && screen is Screen.Profile,
-                        onClick = { rootComponent.navigateTo(screen) },
-                    )
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                footer?.invoke()
-                Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+            val hasUpdateAvailable = rememberUpdateAvailable()
+            screenList.forEachIndexed { index, screen ->
+                val isSelected = index == currentTabPageIndex
+                RailNavigationItem(
+                    selected = isSelected,
+                    icon = if (isSelected) screen.twoToneIcon else screen.icon,
+                    label = stringResource(screen.title),
+                    contentDescription = stringResource(screen.subtitle),
+                    showBadge = hasUpdateAvailable && screen is Screen.Profile,
+                    onClick = { rootComponent.navigateTo(screen) },
+                )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            footer?.invoke()
+            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
     }
 }
@@ -140,16 +133,22 @@ private fun RailNavigationItem(
     val interactionSource = remember { MutableInteractionSource() }
     val shape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
     val selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
-    val contentColor = if (selected) {
+    val targetContentColor = if (selected) {
         TonalCardPaletteDefaults.tonedContent(selectedContainerColor)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val contentColor by animateColorAsState(
+        targetValue = targetContentColor,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "rail_nav_content_color",
+    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 4.dp, vertical = 4.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -174,32 +173,33 @@ private fun RailNavigationItem(
                     }
                 )
                 .indication(interactionSource, ripple(bounded = true))
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (icon != null) {
                 BadgedBox(
                     badge = {
                         if (showBadge) {
-                            Badge(containerColor = MaterialTheme.colorScheme.errorContainer)
+                            Badge(containerColor = MaterialTheme.colorScheme.error)
                         }
                     }
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = contentDescription,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(24.dp),
                         tint = contentColor,
                     )
                 }
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    hyphens = Hyphens.Auto,
-                ),
+                style = (if (selected) {
+                    MaterialTheme.typography.labelMediumEmphasized
+                } else {
+                    MaterialTheme.typography.labelMedium
+                }).copy(hyphens = Hyphens.Auto),
                 color = contentColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

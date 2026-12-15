@@ -29,11 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +44,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -61,6 +56,10 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.shifenmiao.theme.AppFontMode
+import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.Add
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAgent
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoAwesomeMosaic
@@ -114,7 +113,7 @@ fun HomeEmptyState(
             buildList {
                 add(
                     EmptyStateGuideAction(
-                        icon = Icons.Outlined.Edit,
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                         title = stringResource(R.string.home_create_manual),
                         onClick = onManualCreate,
                     )
@@ -152,29 +151,36 @@ fun CreateChoiceCard(
     showAiCreate: Boolean = true,
 ) {
     val shape = MaterialTheme.shapes.large
-    val fixedHeight = siblingHeight?.let { maxOf(it, CREATION_CARD_MIN_HEIGHT) }
+    val cardPadding = AppTheme.dimens.cardContentPadding
+    val isRegularFont = AppTheme.uiProfile.fontMode == AppFontMode.Regular
+    val targetHeight = siblingHeight?.let { maxOf(it, CREATION_CARD_MIN_HEIGHT) }
+    val fixedHeight = if (isRegularFont) targetHeight else null
     val manualLabel = stringResource(R.string.home_create_manual)
     val aiLabel = stringResource(R.string.home_create_with_ai)
     // 两枚按钮取同一个宽度:等于较宽那枚文字所需宽度,封顶 140dp,左右自然留白
     val actionWidth = creationActionWidth(manualLabel, aiLabel, showAiCreate)
     // ＋ 与按钮之间的间距固定,不随卡片高度伸缩:只剩一枚按钮时中间不会空出一大块
-    val plateSize = creationPlateSize(availableHeight = fixedHeight, showAiCreate = showAiCreate)
+    val plateSize = creationPlateSize(
+        availableHeight = targetHeight,
+        cardPadding = cardPadding,
+        showAiCreate = showAiCreate,
+    )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .then(
                 if (fixedHeight != null) Modifier.height(fixedHeight)
-                else Modifier.heightIn(min = CREATION_CARD_MIN_HEIGHT)
+                else Modifier.heightIn(min = targetHeight ?: CREATION_CARD_MIN_HEIGHT)
             )
             .glassBackground(
                 style = GlassStyle.Regular,
                 shape = shape,
-                borderWidth = 0.5.dp,
+                borderWidth = 0.dp,
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .clip(shape)
-            .padding(CREATION_CARD_PADDING),
+            .padding(cardPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         // ＋ 和按钮当成一整组居中;高度确定时用上下两段弹性留白把这一组压到正中
         verticalArrangement = Arrangement.Center,
@@ -192,7 +198,7 @@ fun CreateChoiceCard(
             verticalArrangement = Arrangement.spacedBy(CREATION_BUTTON_SPACING),
         ) {
             CreationActionButton(
-                icon = Icons.Outlined.Edit,
+                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                 title = manualLabel,
                 onClick = onManualCreate,
                 containerColor = softTonalContainer(MaterialTheme.colorScheme.tertiaryContainer),
@@ -223,12 +229,13 @@ fun CreateChoiceCard(
  */
 private fun creationPlateSize(
     availableHeight: Dp?,
+    cardPadding: Dp,
     showAiCreate: Boolean,
 ): Dp {
     val buttonCount = if (showAiCreate) 2 else 1
     val buttonsHeight = CREATION_BUTTON_HEIGHT * buttonCount +
         CREATION_BUTTON_SPACING * (buttonCount - 1)
-    val innerHeight = (availableHeight ?: CREATION_CARD_MIN_HEIGHT) - CREATION_CARD_PADDING * 2
+    val innerHeight = (availableHeight ?: CREATION_CARD_MIN_HEIGHT) - cardPadding * 2
     return (innerHeight - buttonsHeight - CREATION_PLATE_GAP)
         .coerceIn(CREATION_PLATE_MIN_SIZE, CREATION_PLATE_MAX_SIZE)
 }
@@ -246,18 +253,16 @@ private fun CreationPlusPlate(
         modifier = Modifier
             .size(size)
             .clearAndSetSemantics { },
-        shape = CircleShape,
+        shape = ThemeCorners(percent = 50),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            // 卡片自身是 surfaceContainer:底片要再抬一档才有「一片玻璃」的重量,
-            // 落在 surfaceContainerHigh 时和卡面几乎同色,只剩一圈描边
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        style = GlassStyle.Thick,
-        glassBorderWidth = 1.dp,
+        style = GlassStyle.Medium,
+        glassBorderWidth = 0.dp,
     ) {
         Icon(
-            imageVector = Icons.Outlined.Add,
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
             contentDescription = null,
             modifier = Modifier.size(size * CREATION_PLATE_ICON_RATIO),
         )
@@ -278,7 +283,7 @@ private fun creationActionWidth(
     showAiCreate: Boolean,
 ): Dp {
     val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+    val labelStyle = MaterialTheme.typography.labelLargeEmphasized
     val labels = if (showAiCreate) listOf(manualLabel, aiLabel) else listOf(manualLabel)
     val widestLabelPx = labels.maxOf { label ->
         measurer.measure(
@@ -305,7 +310,7 @@ private fun CreationActionButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(CREATION_BUTTON_HEIGHT),
+            .heightIn(min = CREATION_BUTTON_HEIGHT),
         shape = ThemeCorners(percent = 50),
         color = containerColor,
         contentColor = contentColor,
@@ -319,13 +324,12 @@ private fun CreationActionButton(
         Spacer(Modifier.width(CREATION_BUTTON_ICON_GAP))
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
             // 按钮有宽度上限:长语种在这里缩字号,而不是换行或溢出
             autoSize = TextAutoSize.StepBased(
-                minFontSize = 10.sp,
-                maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                minFontSize = 11.sp,
+                maxFontSize = MaterialTheme.typography.labelLargeEmphasized.fontSize,
                 stepSize = 0.5.sp,
             ),
             overflow = TextOverflow.Ellipsis,
@@ -333,15 +337,14 @@ private fun CreationActionButton(
     }
 }
 
-private val CREATION_CARD_PADDING = 16.dp
-private val CREATION_CARD_MIN_HEIGHT = 180.dp
-private val CREATION_PLATE_MAX_SIZE = 58.dp
+private val CREATION_CARD_MIN_HEIGHT = 184.dp
+private val CREATION_PLATE_MAX_SIZE = 56.dp
 private val CREATION_PLATE_MIN_SIZE = 40.dp
 /** ＋ 底片与上方胶囊之间的固定间距 */
 private val CREATION_PLATE_GAP = 12.dp
 private const val CREATION_PLATE_ICON_RATIO = 0.44f
 
-private val CREATION_BUTTON_HEIGHT = 44.dp
+private val CREATION_BUTTON_HEIGHT = 48.dp
 private val CREATION_BUTTON_SPACING = 8.dp
 private val CREATION_BUTTON_ICON_SIZE = 16.dp
 private val CREATION_BUTTON_ICON_GAP = 8.dp

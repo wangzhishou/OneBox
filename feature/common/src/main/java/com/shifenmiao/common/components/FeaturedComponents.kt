@@ -37,11 +37,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +62,7 @@ import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.com.string.TimeFormatter
@@ -100,10 +98,9 @@ data class FeaturedCardLayout(
             return FeaturedCardLayout(
                 horizontalPadding = padding,
                 verticalPadding = padding,
-                iconTitleGap = 14.dp,
+                iconTitleGap = 12.dp,
                 titleDescriptionGap = 4.dp,
                 descriptionLabelGap = 8.dp,
-                titleLineHeight = 20.sp,
             )
         }
 
@@ -114,9 +111,8 @@ data class FeaturedCardLayout(
                 horizontalPadding = padding,
                 verticalPadding = padding,
                 iconTitleGap = 16.dp,
-                titleDescriptionGap = 6.dp,
-                descriptionLabelGap = 10.dp,
-                titleLineHeight = 20.sp,
+                titleDescriptionGap = 8.dp,
+                descriptionLabelGap = 8.dp,
             )
         }
     }
@@ -145,7 +141,11 @@ fun FeaturedGrid(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
         ) {
-            items(count = items.size, key = { index -> "featured_row_$index" }) { rowIndex ->
+            items(
+                count = items.size,
+                key = { index -> "featured_${items[index].item.id}_$index" },
+                contentType = { "featured_card" },
+            ) { rowIndex ->
                 FeaturedCard(
                     item = items[rowIndex],
                     themeIndex = rowIndex,
@@ -171,11 +171,11 @@ private fun FeaturedCard(
     onClick: () -> Unit
 ) {
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
-    val titleStyle = MaterialTheme.typography.titleMedium.copy(
-        fontSize = 15.sp,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-        lineHeight = layout.titleLineHeight ?: 20.sp,
-    )
+    val titleStyle = if (layout.titleLineHeight != null) {
+        MaterialTheme.typography.titleMediumEmphasized.copy(lineHeight = layout.titleLineHeight)
+    } else {
+        MaterialTheme.typography.titleMediumEmphasized
+    }
     val infoText = when (clickInfo) {
         ClickInfoType.TIME -> {
             val time = item.clickTime
@@ -227,8 +227,8 @@ private fun FeaturedCard(
             Spacer(modifier = Modifier.height(layout.titleDescriptionGap))
             Text(
                 text = item.item.description.orEmpty(),
-                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
-                color = palette.descriptionColor.copy(alpha = 0.78f),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.descriptionColor,
                 minLines = 3,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -353,7 +353,6 @@ fun LocalArticleCard(
     modifier: Modifier = Modifier,
 ) {
     val theme = sectionThemeForIndex(themeIndex)
-    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val editButtonTint = sectionIconColor(theme)
     val deleteTheme = sectionThemeForIndex(themeIndex + 1)
     val deleteButtonTint = sectionIconColor(deleteTheme)
@@ -368,15 +367,16 @@ fun LocalArticleCard(
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+        shape = OneBoxDesignSystem.sectionCardShape,
+        borderWidth = 0.dp,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(AppTheme.dimens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -386,22 +386,22 @@ fun LocalArticleCard(
             ) {
                 Text(
                     text = TimeFormatter.formatRelativeTime(java.util.Date(item.item.updatedAt)),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Text(
                 text = item.item.title.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                color = contentColor,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
 
             Text(
                 text = description,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 minLines = 2,
                 maxLines = 2,
@@ -418,8 +418,8 @@ fun LocalArticleCard(
                         modifier = Modifier.weight(1f, fill = false),
                         config = {
                             wrap(FlexWrap.Wrap)
-                            columnGap(6.dp)
-                            rowGap(6.dp)
+                            columnGap(8.dp)
+                            rowGap(8.dp)
                         },
                     ) {
                         categoryTags.forEachIndexed { index, name ->
@@ -429,9 +429,10 @@ fun LocalArticleCard(
                                     .glassBackground(
                                         style = GlassStyle.Thick,
                                         color = sectionIconContainerColor(categoryTheme),
-                                        shape = ThemeCorners(50)
+                                        shape = OneBoxDesignSystem.pillShape,
+                                        borderWidth = 0.dp,
                                     )
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(horizontal = 12.dp, vertical = 4.dp),
                                 text = name,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = sectionIconColor(categoryTheme),
@@ -445,28 +446,24 @@ fun LocalArticleCard(
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    IconButton(
-                        modifier = Modifier
-                            .size(28.dp),
+                    GlassIconButton(
                         onClick = onEditClick
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(18.dp),
                             contentDescription = stringResource(com.shifenmiao.core.R.string.edit),
                             tint = editButtonTint,
                         )
                     }
-                    IconButton(
-                        modifier = Modifier
-                            .size(28.dp),
+                    GlassIconButton(
                         onClick = onDeleteClick
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(18.dp),
                             contentDescription = stringResource(com.shifenmiao.core.R.string.delete),
                             tint = deleteButtonTint,
                         )
@@ -501,7 +498,7 @@ fun sectionGradient(theme: SectionTheme): Color = when (theme) {
     SectionTheme.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
     SectionTheme.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer
     SectionTheme.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer
-    SectionTheme.SURFACE -> MaterialTheme.colorScheme.surfaceContainerHigh
+    SectionTheme.SURFACE -> MaterialTheme.colorScheme.surfaceContainer
 }
 
 @Composable
@@ -525,5 +522,5 @@ fun sectionIconContainerColor(theme: SectionTheme): Color = when (theme) {
     SectionTheme.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
     SectionTheme.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer
     SectionTheme.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer
-    SectionTheme.SURFACE -> MaterialTheme.colorScheme.surfaceContainerHigh
+    SectionTheme.SURFACE -> MaterialTheme.colorScheme.surfaceContainer
 }

@@ -20,11 +20,9 @@
 package com.shifenmiao.online.screen
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.GenericScrollableTabRow
@@ -105,9 +103,8 @@ fun HomeTabRow(
         pagerState = pagerState,
         items = tabs,
         coroutineScope = coroutineScope,
-        indicatorHeight = 32.dp,
+        indicatorHeight = 40.dp,
         trailingContent = trailingContent,
-        modifier = Modifier.padding(end = AppTheme.dimens.pageHorizontal),
         edgePadding = AppTheme.dimens.pageHorizontal,
         indicatorShape = MaterialTheme.shapes.large,
         getTitle = { tab -> stringResource(id = tab.titleRes) },

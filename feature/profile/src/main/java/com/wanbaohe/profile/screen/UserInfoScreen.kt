@@ -19,28 +19,29 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
@@ -57,11 +58,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.wanbaohe.base.ui.ConfirmContentDialog
-import com.wanbaohe.base.ui.ConfirmDialog
-import com.wanbaohe.base.ui.ErrorTextInputField
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.components.Avatar
@@ -71,26 +69,34 @@ import com.shifenmiao.core.constants.Constants.COUNT_DOWN_TIME
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.login.LoginChannelConfig
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmail
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExitToApp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
+import com.wanbaohe.base.ui.ConfirmContentDialog
+import com.wanbaohe.base.ui.ConfirmDialog
+import com.wanbaohe.base.ui.ErrorTextInputField
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.components.InvitationCodeAction
 import com.wanbaohe.profile.ui.AboutGlassCard
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineEmail
-import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhone
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDoorBack
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineExitToApp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteForever
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UserInfoScreen(
     loginComponent: LoginComponent,
@@ -121,18 +127,25 @@ fun UserInfoScreen(
             foreground = {
                 // Countdown overlay for long-press logout
                 if (countdownTime.intValue in 1 until COUNT_DOWN_TIME) {
-                    Text(
-                        text = countdownTime.intValue.toString(),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(0.5f),
-                            fontSize = 600.sp
-                        ),
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.TopCenter)
-                            .padding(top = 30.dp),
-                        textAlign = TextAlign.Center
-                    )
+                            .align(Alignment.Center)
+                            .size(120.dp)
+                            .glassBackground(
+                                style = GlassStyle.Thick,
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                shape = CircleShape,
+                                borderWidth = 0.dp,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = countdownTime.intValue.toString(),
+                            style = MaterialTheme.typography.displayLargeEmphasized,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         ) {
@@ -140,11 +153,14 @@ fun UserInfoScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(
+                    horizontal = AppTheme.dimens.pageHorizontal,
+                    vertical = 12.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // ── Profile info ──
-                item {
+                item(key = "profile_info", contentType = "card") {
                     AboutGlassCard {
                         GlassListItem(
                             headlineContent = {
@@ -188,7 +204,7 @@ fun UserInfoScreen(
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -202,28 +218,28 @@ fun UserInfoScreen(
                             )
                             // 邮箱注册账号未完成验证时给出提示入口
                             if (!loginState.confirmed) {
-                                        GlassListItem(
+                                GlassListItem(
                                     headlineContent = {
                                         Text(
                                             text = stringResource(R.string.profile_email_not_verified),
                                             style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            color = MaterialTheme.colorScheme.error,
                                         )
                                     },
                                     trailingContent = {
-                                        Button(
+                                        GlassTonalButton(
                                             onClick = { showVerifyEmailSheet.value = true },
                                             colors = AppTheme.colors.getSecondaryContainerButtonColors(),
                                         ) {
                                             Icon(
-                                                modifier = Modifier.size(14.dp),
+                                                modifier = Modifier.size(16.dp),
                                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmail,
-                                                contentDescription = "verifyEmail",
+                                                contentDescription = null,
                                             )
                                             Spacer(modifier = Modifier.size(8.dp))
                                             Text(
                                                 text = stringResource(R.string.profile_verify_now),
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                style = MaterialTheme.typography.labelLarge,
                                             )
                                         }
                                     },
@@ -239,19 +255,19 @@ fun UserInfoScreen(
                                     )
                                 },
                                 trailingContent = {
-                                    Button(
+                                    GlassTonalButton(
                                         onClick = { showBindEmailSheet.value = true },
                                         colors = AppTheme.colors.getSecondaryContainerButtonColors(),
                                     ) {
                                         Icon(
-                                            modifier = Modifier.size(14.dp),
+                                            modifier = Modifier.size(16.dp),
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineEmail,
-                                            contentDescription = "email",
+                                            contentDescription = null,
                                         )
                                         Spacer(modifier = Modifier.size(8.dp))
                                         Text(
                                             text = stringResource(R.string.button_bind),
-                                            style = MaterialTheme.typography.bodyMedium,
+                                            style = MaterialTheme.typography.labelLarge,
                                         )
                                     }
                                 },
@@ -259,7 +275,7 @@ fun UserInfoScreen(
                         }
                         // 海外渠道不提供绑定手机功能, 不展示手机号行
                         if (LoginChannelConfig.getConfigByFlavor().bindPhoneSupported) {
-                                GlassListItem(
+                            GlassListItem(
                                 headlineContent = {
                                     Text(
                                         text = stringResource(R.string.profile_user_info_phone),
@@ -269,19 +285,19 @@ fun UserInfoScreen(
                                 },
                                 trailingContent = {
                                     if (loginState.phone.isEmpty()) {
-                                        Button(
+                                        GlassTonalButton(
                                             onClick = { loginComponent.showBindPhone() },
                                             colors = AppTheme.colors.getSecondaryContainerButtonColors(),
                                         ) {
                                             Icon(
-                                                modifier = Modifier.size(14.dp),
+                                                modifier = Modifier.size(16.dp),
                                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhone,
-                                                contentDescription = "phone",
+                                                contentDescription = null,
                                             )
                                             Spacer(modifier = Modifier.size(8.dp))
                                             Text(
                                                 text = stringResource(R.string.button_bind),
-                                                style = MaterialTheme.typography.bodyMedium,
+                                                style = MaterialTheme.typography.labelLarge,
                                             )
                                         }
                                     } else {
@@ -296,7 +312,7 @@ fun UserInfoScreen(
                         }
                         // 已绑手机走短信验证码,未绑手机但有真实邮箱(非占位邮箱)走邮箱验证码
                         if (loginState.phone.isNotEmpty() || isBoundRealEmail(loginState.emailOrMobile)) {
-                                GlassListItem(
+                            GlassListItem(
                                 modifier = Modifier.clickable { showChangePasswordSheet.value = true },
                                 headlineContent = {
                                     Text(
@@ -309,7 +325,7 @@ fun UserInfoScreen(
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 },
@@ -319,7 +335,7 @@ fun UserInfoScreen(
                 }
 
                 // ── Account info ──
-                item {
+                item(key = "account_info", contentType = "card") {
                     AboutGlassCard {
                         GlassListItemText(
                             headline = stringResource(R.string.profile_user_info_points),
@@ -343,12 +359,12 @@ fun UserInfoScreen(
                                     Text(
                                         text = "VIP ${loginState.vipLevel} · ${stringResource(levelInfo.nameRes)}",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = MaterialTheme.colorScheme.primary,
                                     )
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineChevronRight,
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -370,14 +386,14 @@ fun UserInfoScreen(
                                     colors = AppTheme.colors.getSecondaryContainerButtonColors(),
                                 ) {
                                     Icon(
-                                        modifier = Modifier.size(14.dp),
+                                        modifier = Modifier.size(16.dp),
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.ContentCopy,
-                                        contentDescription = "invitationCode",
+                                        contentDescription = null,
                                     )
                                     Spacer(modifier = Modifier.size(8.dp))
                                     Text(
                                         text = loginState.invitationCode,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = MaterialTheme.typography.labelLarge,
                                     )
                                 }
                             },
@@ -386,7 +402,7 @@ fun UserInfoScreen(
                 }
 
                 // ── Danger zone ──
-                item {
+                item(key = "danger_zone", contentType = "card") {
                     AboutGlassCard {
                         GlassLongPressItem(
                             countdownTime = countdownTime,
@@ -411,7 +427,7 @@ fun UserInfoScreen(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.profile_Logout_desc),
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodyMedium,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
@@ -423,7 +439,7 @@ fun UserInfoScreen(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDeleteForever,
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        tint = MaterialTheme.colorScheme.error,
                                     )
                                 }
                             },
@@ -432,28 +448,29 @@ fun UserInfoScreen(
                 }
 
                 // ── Exit button ──
-                item {
+                item(key = "exit_button", contentType = "button") {
                     Spacer(modifier = Modifier.height(8.dp))
                     GlassButton(
                         onClick = { showExitDialog.value = true },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .requiredHeight(AppTheme.dimens.normalButtonHeight),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f),
+                            .heightIn(min = AppTheme.dimens.normalButtonHeight),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineExitToApp,
                             contentDescription = null,
                         )
+                        Spacer(modifier = Modifier.size(8.dp))
                         Text(
                             text = stringResource(R.string.profile_user_info_exit),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
 
-                item {
+                item(key = "bottom_spacer", contentType = "spacer") {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
@@ -504,6 +521,7 @@ fun UserInfoScreen(
         )
         Spacer(modifier = Modifier.size(8.dp))
         ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             headlineContent = {
                 Text(
                     text = stringResource(R.string.profile_user_info_points),
@@ -656,14 +674,18 @@ private fun GlassLongPressItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
+
 @Composable
 private fun NicknameEditDialog(
     currentNickname: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var text by remember { mutableStateOf(currentNickname) }
+    val nicknameState = rememberTextFieldState(initialText = currentNickname)
     var showError by remember { mutableStateOf(false) }
+    LaunchedEffect(nicknameState.text) {
+        if (showError) showError = false
+    }
     EnhancedAlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
@@ -672,13 +694,9 @@ private fun NicknameEditDialog(
         },
         text = {
             GlassOutlinedTextField(
-                value = text,
-                onValueChange = {
-                    text = it
-                    showError = false
-                },
+                state = nicknameState,
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 isError = showError,
                 supportingText = {
                     if (showError) {
@@ -688,23 +706,23 @@ private fun NicknameEditDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            OnePrimaryButton(
+                text = stringResource(R.string.button_confirm),
                 onClick = {
-                    val trimmed = text.trim()
+                    val trimmed = nicknameState.text.toString().trim()
                     if (isValidNickname(trimmed)) {
                         onConfirm(trimmed)
                     } else {
                         showError = true
                     }
                 },
-            ) {
-                Text(text = stringResource(R.string.button_confirm))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.button_cancel))
-            }
+            OneSecondaryButton(
+                text = stringResource(R.string.button_cancel),
+                onClick = onDismiss,
+            )
         },
     )
 }

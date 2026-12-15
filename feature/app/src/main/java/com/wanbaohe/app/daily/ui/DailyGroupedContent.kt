@@ -20,7 +20,6 @@
 package com.wanbaohe.app.daily.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,15 +31,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,7 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +88,7 @@ import com.wanbaohe.app.daily.model.DailyUiState
 import com.wanbaohe.app.daily.model.DailyWeightOverview
 import com.wanbaohe.bookkeeping.model.BookkeepingRecordType
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -236,6 +238,7 @@ internal fun LazyListScope.dailyGroupedSectionItems(
 //  1. 习惯打卡卡片
 // ══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DailyHabitsCard(
     habits: List<DailyHabitItem>,
@@ -247,7 +250,11 @@ private fun DailyHabitsCard(
     val haptics = LocalHapticFeedback.current
     val totalCount = habits.size
     val targetProgress = if (totalCount > 0) doneCount.toFloat() / totalCount.toFloat() else 0f
-    val animatedProgress by animateFloatAsState(targetValue = targetProgress, label = "habit_progress")
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "habit_progress",
+    )
 
     DailySectionContainer {
         DailySectionHeader(
@@ -273,7 +280,7 @@ private fun DailyHabitsCard(
                     .height(6.dp)
                     .clip(ThemeCorners(50)),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
 
@@ -311,9 +318,9 @@ private fun DailyHabitsCard(
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onToggleHabit(habit.id)
                             }
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
                             imageVector = if (habit.isChecked) {
@@ -395,20 +402,20 @@ private fun DailyTodoScheduleCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenSchedule(event.startMillis) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineSchedule,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = event.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLargeEmphasized,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -417,7 +424,7 @@ private fun DailyTodoScheduleCard(
                         Text(
                             text = event.location,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -426,7 +433,7 @@ private fun DailyTodoScheduleCard(
                 Text(
                     text = timeLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
                     maxLines = 1,
                 )
             }
@@ -445,15 +452,16 @@ private fun DailyTodoScheduleCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenTodoDetail(todo) }
-                    .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .clickable {
+                        .minimumInteractiveComponentSize()
+                        .size(40.dp)
+                        .clip(ThemeCorners(percent = 50))
+                        .clickable(role = Role.Checkbox) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onToggleTodo(todo)
                         },
@@ -465,7 +473,7 @@ private fun DailyTodoScheduleCard(
                         } else {
                             Icons.Outlined.LineRadioUnchecked
                         },
-                        contentDescription = null,
+                        contentDescription = todo.title,
                         modifier = Modifier.size(20.dp),
                         tint = when {
                             todo.isCompleted -> MaterialTheme.colorScheme.primary
@@ -478,8 +486,11 @@ private fun DailyTodoScheduleCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = todo.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = if (todo.isCompleted) FontWeight.Normal else FontWeight.Medium,
+                        style = (if (todo.isCompleted) {
+                            MaterialTheme.typography.bodyLarge
+                        } else {
+                            MaterialTheme.typography.bodyLargeEmphasized
+                        }).copy(
                             textDecoration = if (todo.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                         ),
                         color = if (todo.isCompleted) {
@@ -506,11 +517,11 @@ private fun DailyTodoScheduleCard(
                         modifier = Modifier
                             .glassBackground(
                                 style = GlassStyle.Medium,
-                                shape = ThemeCorners(6.dp),
+                                shape = ThemeCorners(8.dp),
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 borderWidth = 0.dp,
                             )
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
                     ) {
                         Text(
                             text = stringResource(CoreR.string.daily_todo_overdue),
@@ -522,7 +533,7 @@ private fun DailyTodoScheduleCard(
                 } else if (todo.hasDueTime && todo.dueDateMillis != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LineAccessTime,
@@ -564,18 +575,18 @@ private fun DailyWeightHealthCard(
             trailingAction = {
                 GlassTonalButton(
                     onClick = onQuickAddWeight,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineAnalytics,
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(CoreR.string.daily_weight_log_action),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                         maxLines = 1,
                     )
                 }
@@ -597,30 +608,30 @@ private fun DailyWeightHealthCard(
                     borderWidth = 0.dp,
                 )
                 .clickable { onOpenHealthType("weight") }
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(AppTheme.dimens.cardContentPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = stringResource(CoreR.string.daily_weight_label),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     if (!weightOverview.hasRecordOnSelectedDay && weightOverview.latestText != null) {
                         Box(
                             modifier = Modifier
                                 .glassBackground(
                                     style = GlassStyle.Thick,
-                                    shape = ThemeCorners(6.dp),
+                                    shape = ThemeCorners(8.dp),
                                     color = MaterialTheme.colorScheme.secondaryContainer,
                                     borderWidth = 0.dp,
                                 )
-                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
                         ) {
                             Text(
                                 text = stringResource(CoreR.string.daily_weight_latest),
@@ -631,7 +642,7 @@ private fun DailyWeightHealthCard(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 if (displayWeight != null) {
                     Row(
                         verticalAlignment = Alignment.Bottom,
@@ -645,8 +656,8 @@ private fun DailyWeightHealthCard(
                         Text(
                             text = weightUnit,
                             style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                            modifier = Modifier.padding(bottom = 3.dp),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(bottom = 4.dp),
                         )
                     }
                 } else {
@@ -681,7 +692,7 @@ private fun DailyWeightHealthCard(
                             color = deltaBg,
                             borderWidth = 0.dp,
                         )
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = "$sign$absFormatted $weightUnit",
@@ -718,9 +729,9 @@ private fun DailyWeightHealthCard(
                                 borderWidth = 0.dp,
                             )
                             .clickable { onOpenHealthType(rec.typeKey) }
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
                             text = title,
@@ -773,11 +784,11 @@ private fun DailyBookkeepingCard(
                         modifier = Modifier
                             .glassBackground(
                                 style = GlassStyle.Regular,
-                                shape = ThemeCorners(10.dp),
+                                shape = ThemeCorners(12.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 borderWidth = 0.dp,
                             )
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                     ) {
                         Text(
                             text = stringResource(
@@ -795,11 +806,11 @@ private fun DailyBookkeepingCard(
                         modifier = Modifier
                             .glassBackground(
                                 style = GlassStyle.Regular,
-                                shape = ThemeCorners(10.dp),
+                                shape = ThemeCorners(12.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 borderWidth = 0.dp,
                             )
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                     ) {
                         Text(
                             text = stringResource(
@@ -839,14 +850,14 @@ private fun DailyBookkeepingCard(
                         borderWidth = 0.dp,
                     )
                     .clickable(onClick = onOpenBookkeeping)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = rec.categoryName,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLargeEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -930,17 +941,17 @@ private fun DailyNotesCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenNote(note) }
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(AppTheme.dimens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = note.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodyLargeEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -950,7 +961,7 @@ private fun DailyNotesCard(
                         Icon(
                             imageVector = Icons.Outlined.LineLock,
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -1022,19 +1033,19 @@ private fun DailyLifetimeCard(
                         borderWidth = 0.dp,
                     )
                     .clickable { onOpenCountdown(cd.id) }
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(AppTheme.dimens.cardContentPadding),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(
                     imageVector = if (cd.isToday) Icons.Outlined.LineCelebration else Icons.Outlined.LineHourglass,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = cd.name,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1048,7 +1059,7 @@ private fun DailyLifetimeCard(
                             color = badgeBg,
                             borderWidth = 0.dp,
                         )
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = statusText,
@@ -1077,7 +1088,7 @@ private fun DailyQuietDayCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal),
-        shape = ThemeCorners(18.dp),
+        shape = ThemeCorners(16.dp),
         style = GlassStyle.Regular,
         borderWidth = 0.dp,
         colors = CardDefaults.cardColors(
@@ -1087,16 +1098,16 @@ private fun DailyQuietDayCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 22.dp),
+                .padding(horizontal = AppTheme.dimens.cardContentPadding, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .glassBackground(
                         style = GlassStyle.Medium,
-                        shape = ThemeCorners(14.dp),
+                        shape = ThemeCorners(16.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         borderWidth = 0.dp,
                     ),
@@ -1105,7 +1116,7 @@ private fun DailyQuietDayCard(
                 Icon(
                     imageVector = Icons.Outlined.LineToday,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
@@ -1165,19 +1176,19 @@ private fun QuickStartActionChip(
                 borderWidth = 0.dp,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             imageVector = Icons.Outlined.Add,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.labelMediumEmphasized,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 1,
         )
@@ -1197,9 +1208,9 @@ private fun DailySectionContainer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            // 分组之间靠顶距拉开：与组内 10dp 形成清晰归属感
-            .padding(top = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            // 分组之间靠顶距拉开：与组内 12dp 形成清晰归属感
+            .padding(top = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         content()
     }
@@ -1222,16 +1233,16 @@ private fun DailySectionHeader(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .clip(ThemeCorners(10.dp))
+                .clip(ThemeCorners(12.dp))
                 .clickable(onClick = onHeaderClick)
-                .padding(vertical = 2.dp),
+                .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(24.dp),
                 tint = iconTint,
             )
             Text(
@@ -1259,24 +1270,15 @@ private fun DailySectionHeader(
 private fun DailyCardAddButton(
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .size(30.dp)
-            .clip(CircleShape)
-            .glassBackground(
-                style = GlassStyle.Thin,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                borderWidth = 0.dp,
-            )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+    GlassIconButton(
+        onClick = onClick,
+        style = GlassStyle.Thin,
+        glassBorderWidth = 0.dp,
     ) {
         Icon(
             imageVector = Icons.Outlined.Add,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentDescription = stringResource(CoreR.string.nav_add),
+            modifier = Modifier.size(20.dp),
         )
     }
 }

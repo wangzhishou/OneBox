@@ -20,8 +20,14 @@
 package com.shifenmiao.ai.component
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,14 +40,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +63,7 @@ import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Block
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
+import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccessTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAccountWallet
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
@@ -74,7 +77,10 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiError
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifiOff
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -85,6 +91,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  * 三段式：本地化的"是什么"标题 + 本地化正文 / 后台原文 + 可折叠技术详情。
  * 重试永远可用；积分不足时给"获取积分"，服务端/未知错误时给"切换模型"。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChatErrorCard(
     error: AiChatError,
@@ -96,6 +103,7 @@ fun ChatErrorCard(
     val clipboard = LocalClipboardManager.current
     var showDetails by remember(error) { mutableStateOf(false) }
     val detailText = remember(error) { error.detailText() }
+    val motionScheme = MaterialTheme.motionScheme
 
     Column(modifier = modifier.fillMaxWidth()) {
         GlassSurface(
@@ -106,7 +114,7 @@ fun ChatErrorCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -118,11 +126,11 @@ fun ChatErrorCard(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(error.kind.titleRes),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 SelectionContainer {
                     Text(
                         text = error.message,
@@ -143,68 +151,67 @@ fun ChatErrorCard(
 
         Spacer(Modifier.height(8.dp))
 
-        Row(
+        FlexBox(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            config = {
+                wrap(FlexWrap.Wrap)
+                alignItems(FlexAlignItems.Center)
+                columnGap(8.dp)
+                rowGap(8.dp)
+            },
         ) {
-            Button(
+            GlassTonalButton(
                 onClick = onRetry,
-                modifier = Modifier.height(34.dp),
+                modifier = Modifier.heightIn(min = 36.dp),
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Outlined.Refresh,
+                    imageVector = Icons.Outlined.Refresh,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.ai_stream_answer_retry),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
                 )
             }
 
             if (error.kind == AiChatErrorKind.POINTS && onGetPoints != null) {
-                TextButton(
+                GlassTextButton(
                     onClick = onGetPoints,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    modifier = Modifier.height(34.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.ai_chat_error_action_get_points),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
             if (error.kind.switchesModelOnFailure && onSwitchModel != null) {
-                TextButton(
+                GlassTextButton(
                     onClick = onSwitchModel,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    modifier = Modifier.height(34.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.heightIn(min = 36.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.ai_chat_error_action_switch_model),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
-            Spacer(Modifier.weight(1f))
-
-            TextButton(
+            GlassTextButton(
                 onClick = { showDetails = !showDetails },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                modifier = Modifier.height(34.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.heightIn(min = 36.dp),
             ) {
                 Text(
                     text = stringResource(
@@ -214,8 +221,8 @@ fun ChatErrorCard(
                             R.string.ai_chat_error_details
                         }
                     ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Icon(
                     imageVector = if (showDetails) {
@@ -225,21 +232,27 @@ fun ChatErrorCard(
                     },
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }
 
-        AnimatedVisibility(visible = showDetails) {
+        AnimatedVisibility(
+            visible = showDetails,
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+                expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+                shrinkVertically(motionScheme.defaultSpatialSpec()),
+        ) {
             GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp),
+                    .padding(top = 8.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {
                 Row(
-                    modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     SelectionContainer {
@@ -255,12 +268,12 @@ fun ChatErrorCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(
+                    GlassIconButton(
                         onClick = {
                             clipboard.setText(AnnotatedString(detailText))
                             AppToastHost.showToast(R.string.ai_chat_error_copied)
                         },
-                        modifier = Modifier.size(36.dp),
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ContentCopy,
