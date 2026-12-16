@@ -27,13 +27,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -107,11 +106,12 @@ fun BindPhoneSheet(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                val phoneNumber = remember { mutableStateOf("") }
-                val codeNumber = remember { mutableStateOf("") }
+                val phoneState = rememberTextFieldState()
+                val codeState = rememberTextFieldState()
                 PhoneBody(
-                    phoneNumber = phoneNumber,
-                    codeNumber = codeNumber,
+                    phoneState = phoneState,
+                    codeState = codeState,
+                    captchaState = loginComponent.loginCaptchaFieldState,
                     loginComponent = loginComponent
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -119,12 +119,14 @@ fun BindPhoneSheet(
                     text = stringResource(id = R.string.button_bind),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        if (StringUtils.isValidChinesePhoneNumber(phoneNumber.value)
-                            && StringUtils.isValidCode(codeNumber.value)
+                        val phone = phoneState.text.toString()
+                        val code = codeState.text.toString()
+                        if (StringUtils.isValidChinesePhoneNumber(phone)
+                            && StringUtils.isValidCode(code)
                         ) {
                             loginComponent.bindPhone(
-                                phone = phoneNumber.value,
-                                code = codeNumber.value,
+                                phone = phone,
+                                code = code,
                                 onSuccess = {
                                     loginComponent.hideBind()
                                 },

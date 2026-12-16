@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -61,7 +60,6 @@ import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun LoginBody(
@@ -152,15 +150,17 @@ fun PhoneLoginBox(
     showAgreementDialog: MutableState<Boolean>,
     setConfirmAction: ((() -> Unit)) -> Unit
 ) {
-    val phoneNumber = remember { mutableStateOf("") }
-    val codeNumber = remember { mutableStateOf("") }
+    val phoneState = rememberTextFieldState()
+    val codeState = rememberTextFieldState()
     val loginFun = {
-        if (StringUtils.isValidChinesePhoneNumber(phoneNumber.value)
-            && StringUtils.isValidCode(codeNumber.value)
+        val phone = phoneState.text.toString()
+        val code = codeState.text.toString()
+        if (StringUtils.isValidChinesePhoneNumber(phone)
+            && StringUtils.isValidCode(code)
         ) {
             loginComponent.loginByPhone(
-                phone = phoneNumber.value,
-                code = codeNumber.value,
+                phone = phone,
+                code = code,
                 onSuccess = {
                 },
                 onFail = {
@@ -175,8 +175,9 @@ fun PhoneLoginBox(
         modifier = Modifier.fillMaxWidth()
     ) {
         PhoneBody(
-            phoneNumber = phoneNumber,
-            codeNumber = codeNumber,
+            phoneState = phoneState,
+            codeState = codeState,
+            captchaState = loginComponent.loginCaptchaFieldState,
             loginComponent = loginComponent,
             sendType = 1
         )
@@ -212,15 +213,11 @@ fun CodeLoginBox(
     val confirmFunction = {
         loginComponent.onUiEvent(loginUiEvent = LoginUiEvent.SubmitCode)
     }
-    val verificationCodeState = rememberTextFieldState()
-    LaunchedEffect(verificationCodeState) {
-        snapshotFlow { verificationCodeState.text.toString() }
-            .distinctUntilChanged()
-            .collect {
-                loginComponent.onUiEvent(
-                    loginUiEvent = LoginUiEvent.VerificationCodeChanged(it)
-                )
-            }
+    val verificationCodeState = loginComponent.verificationCodeFieldState
+    LaunchedEffect(verificationCodeState.text) {
+        if (loginState.errorState.verificationCodeErrorState.hasError) {
+            loginComponent.clearVerificationCodeError()
+        }
     }
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -281,23 +278,13 @@ fun EmailLoginBox(
     // Login Inputs Composable
     LoginInputs(
         loginState = loginState,
-        onEmailOrMobileChange = { inputString ->
-            loginComponent.onUiEvent(
-                loginUiEvent = LoginUiEvent.EmailOrMobileChanged(
-                    inputString
-                )
-            )
-        },
-        onPasswordChange = { inputString ->
-            loginComponent.onUiEvent(
-                loginUiEvent = LoginUiEvent.PasswordChanged(
-                    inputString
-                )
-            )
-        },
-        onCaptchaCodeChange = {
-            loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
-        },
+        emailOrMobileState = loginComponent.emailOrMobileFieldState,
+        passwordState = loginComponent.passwordFieldState,
+        captchaState = loginComponent.loginCaptchaFieldState,
+        onEmailChangedForCaptcha = loginComponent::resetLoginCaptchaState,
+        onClearEmailOrMobileError = loginComponent::clearEmailOrMobileError,
+        onClearPasswordError = loginComponent::clearPasswordError,
+        onClearCaptchaError = loginComponent::clearLoginCaptchaError,
         onCaptchaRefresh = loginComponent::refreshLoginCaptcha,
         onSubmit = {
             loginWithAgreementCheck(

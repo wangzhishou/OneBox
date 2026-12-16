@@ -78,26 +78,14 @@ fun ForgotPasswordScreen(
         ) {
             ForgotPasswordInputs(
                 forgotPasswordState = forgotPasswordState,
-                onEmailChange = { inputString ->
-                    loginComponent.onForgotPasswordUiEvent(
-                        ForgotPasswordUiEvent.EmailChanged(inputValue = inputString)
-                    )
-                },
-                onCodeChange = { inputString ->
-                    loginComponent.onForgotPasswordUiEvent(
-                        ForgotPasswordUiEvent.CodeChanged(inputValue = inputString)
-                    )
-                },
-                onNewPasswordChange = { inputString ->
-                    loginComponent.onForgotPasswordUiEvent(
-                        ForgotPasswordUiEvent.NewPasswordChanged(inputValue = inputString)
-                    )
-                },
-                onConfirmPasswordChange = { inputString ->
-                    loginComponent.onForgotPasswordUiEvent(
-                        ForgotPasswordUiEvent.ConfirmPasswordChanged(inputValue = inputString)
-                    )
-                },
+                emailState = loginComponent.forgotEmailFieldState,
+                codeState = loginComponent.forgotCodeFieldState,
+                newPasswordState = loginComponent.forgotNewPasswordFieldState,
+                confirmPasswordState = loginComponent.forgotConfirmPasswordFieldState,
+                onClearEmailError = loginComponent::clearForgotEmailError,
+                onClearCodeError = loginComponent::clearForgotCodeError,
+                onClearNewPasswordError = loginComponent::clearForgotNewPasswordError,
+                onClearConfirmPasswordError = loginComponent::clearForgotConfirmPasswordError,
                 onSendCode = {
                     loginComponent.onForgotPasswordUiEvent(ForgotPasswordUiEvent.SendCode)
                 },

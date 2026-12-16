@@ -30,19 +30,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -55,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
-import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
@@ -68,49 +64,25 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 
 @Composable
 fun PhoneBody(
-    phoneNumber: MutableState<String>,
-    codeNumber: MutableState<String>,
+    phoneState: TextFieldState,
+    codeState: TextFieldState,
+    captchaState: TextFieldState,
     loginComponent: LoginComponent,
     sendType: Int = 0
 ) {
     val loginState = LocalLoginState.current
     val isError = remember { mutableStateOf(false) }
     val sendOkPhone = remember { mutableStateOf("") }
-    val phoneState = rememberTextFieldState(initialText = phoneNumber.value)
-    val codeState = rememberTextFieldState(initialText = codeNumber.value)
     LaunchedEffect(loginComponent, sendType) {
         loginComponent.prepareSmsCaptcha()
     }
-    LaunchedEffect(phoneState) {
-        snapshotFlow { phoneState.text.toString() }
-            .distinctUntilChanged()
-            .collect { newValue ->
-                phoneNumber.value = newValue
-                if (sendOkPhone.value.isNotEmpty() && sendOkPhone.value != newValue) {
-                    sendOkPhone.value = ""
-                }
-            }
-    }
-    LaunchedEffect(phoneNumber.value) {
-        if (phoneNumber.value != phoneState.text.toString()) {
-            phoneState.setTextAndPlaceCursorAtEnd(phoneNumber.value)
-        }
-    }
-    LaunchedEffect(codeState) {
-        snapshotFlow { codeState.text.toString() }
-            .distinctUntilChanged()
-            .collect { newValue ->
-                codeNumber.value = newValue
-            }
-    }
-    LaunchedEffect(codeNumber.value) {
-        if (codeNumber.value != codeState.text.toString()) {
-            codeState.setTextAndPlaceCursorAtEnd(codeNumber.value)
+    LaunchedEffect(phoneState.text) {
+        if (sendOkPhone.value.isNotEmpty() && sendOkPhone.value != phoneState.text.toString()) {
+            sendOkPhone.value = ""
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -158,24 +130,23 @@ fun PhoneBody(
         onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
     )
     LaunchedEffect(isFocused) {
-        if (!isFocused && phoneNumber.value.isNotEmpty()) {
-            isError.value = !StringUtils.isValidChinesePhoneNumber(phoneNumber.value)
+        val currentPhone = phoneState.text.toString()
+        if (!isFocused && currentPhone.isNotEmpty()) {
+            isError.value = !StringUtils.isValidChinesePhoneNumber(currentPhone)
         } else {
             isError.value = false
         }
     }
     if (loginState.captchaRequired) {
         CaptchaInputRow(
-            captchaCode = loginState.captchaCode,
+            state = captchaState,
             captchaImageBase64 = loginState.captchaImageBase64,
             isLoading = loginState.isCaptchaLoading,
             isError = loginState.errorState.captchaErrorState.hasError,
             errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
-            onCodeChange = {
-                loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
-            },
             onRefresh = loginComponent::refreshLoginCaptcha,
             modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall),
+            onClearError = loginComponent::clearLoginCaptchaError,
         )
     }
     Spacer(modifier = Modifier.height(AppTheme.dimens.paddingSmall))
@@ -211,25 +182,26 @@ fun PhoneBody(
             onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() }
         )
         LaunchedEffect(codeIsFocused) {
-            if (!codeIsFocused && codeNumber.value.isNotEmpty()) {
-                isCodeError.value = !StringUtils.isValidCode(codeNumber.value)
+            val currentCode = codeState.text.toString()
+            if (!codeIsFocused && currentCode.isNotEmpty()) {
+                isCodeError.value = !StringUtils.isValidCode(currentCode)
             } else {
                 isCodeError.value = false
             }
         }
         Spacer(modifier = Modifier.width(8.dp))
         SendCodeButton(
-            phoneNumber = phoneNumber.value,
+            phoneNumber = phoneState.text.toString(),
             validatedFail = {
                 isError.value = true
             },
             loginComponent = loginComponent,
             onSendSuccess = {
-                sendOkPhone.value = phoneNumber.value
+                sendOkPhone.value = phoneState.text.toString()
             },
             sendType = sendType,
             captchaReady = loginState.captchaToken.isNotEmpty() &&
-                loginState.captchaCode.length == 6 &&
+                captchaState.text.length == 6 &&
                 !loginState.isCaptchaLoading,
         )
     }

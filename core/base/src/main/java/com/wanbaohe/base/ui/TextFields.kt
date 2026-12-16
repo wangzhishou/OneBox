@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -71,6 +72,7 @@ fun PasswordTextField(
     showClearButton: Boolean = true,
     imeAction: ImeAction = ImeAction.Done,
     onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
 ) {
     val localFocusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
@@ -104,6 +106,7 @@ fun PasswordTextField(
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = inputTransformation,
         outputTransformation = if (isPasswordVisible) null else PasswordMaskTransformation,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Password,
@@ -133,6 +136,7 @@ fun EmailTextField(
     errorText: String = "",
     imeAction: ImeAction = ImeAction.Next,
     onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -143,6 +147,7 @@ fun EmailTextField(
             .focusRequester(focusRequester),
         label = { LabelText(text = label) },
         lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = inputTransformation,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Email,
             imeAction = imeAction,

@@ -25,15 +25,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,42 +44,36 @@ import com.wanbaohe.base.ui.EmailTextField
 import com.wanbaohe.base.ui.PasswordTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun LoginInputs(
     loginState: LoginState,
-    onEmailOrMobileChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onCaptchaCodeChange: (String) -> Unit,
+    emailOrMobileState: TextFieldState,
+    passwordState: TextFieldState,
+    captchaState: TextFieldState,
+    onEmailChangedForCaptcha: () -> Unit,
+    onClearEmailOrMobileError: () -> Unit,
+    onClearPasswordError: () -> Unit,
+    onClearCaptchaError: () -> Unit,
     onCaptchaRefresh: () -> Unit,
     onSubmit: () -> Unit,
     onForgotPasswordClick: () -> Unit,
     onNavigateToRegistration: () -> Unit
 ) {
-    val emailOrMobileState = rememberTextFieldState(initialText = loginState.emailOrMobile)
-    val passwordState = rememberTextFieldState(initialText = loginState.password)
-    val latestEmailChange by rememberUpdatedState(onEmailOrMobileChange)
-    val latestPasswordChange by rememberUpdatedState(onPasswordChange)
-
-    LaunchedEffect(emailOrMobileState) {
-        snapshotFlow { emailOrMobileState.text.toString() }
-            .distinctUntilChanged()
-            .collect { latestEmailChange(it) }
-    }
-    LaunchedEffect(loginState.emailOrMobile) {
-        if (loginState.emailOrMobile != emailOrMobileState.text.toString()) {
-            emailOrMobileState.setTextAndPlaceCursorAtEnd(loginState.emailOrMobile)
+    var previousEmail by remember { mutableStateOf(emailOrMobileState.text.toString()) }
+    LaunchedEffect(emailOrMobileState.text) {
+        val current = emailOrMobileState.text.toString()
+        if (current != previousEmail) {
+            previousEmail = current
+            onEmailChangedForCaptcha()
+        }
+        if (loginState.errorState.emailOrMobileErrorState.hasError) {
+            onClearEmailOrMobileError()
         }
     }
-    LaunchedEffect(passwordState) {
-        snapshotFlow { passwordState.text.toString() }
-            .distinctUntilChanged()
-            .collect { latestPasswordChange(it) }
-    }
-    LaunchedEffect(loginState.password) {
-        if (loginState.password != passwordState.text.toString()) {
-            passwordState.setTextAndPlaceCursorAtEnd(loginState.password)
+    LaunchedEffect(passwordState.text) {
+        if (loginState.errorState.passwordErrorState.hasError) {
+            onClearPasswordError()
         }
     }
 
@@ -106,14 +100,14 @@ fun LoginInputs(
 
         if (loginState.captchaRequired) {
             CaptchaInputRow(
-                captchaCode = loginState.captchaCode,
+                state = captchaState,
                 captchaImageBase64 = loginState.captchaImageBase64,
                 isLoading = loginState.isCaptchaLoading,
                 isError = loginState.errorState.captchaErrorState.hasError,
                 errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
-                onCodeChange = onCaptchaCodeChange,
                 onRefresh = onCaptchaRefresh,
                 modifier = Modifier.padding(top = AppTheme.dimens.paddingNormal),
+                onClearError = onClearCaptchaError,
             )
         }
 

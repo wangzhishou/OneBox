@@ -23,13 +23,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -39,54 +39,42 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.EmailTextField
 import com.wanbaohe.base.ui.PasswordTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun RegistrationInputs(
     registrationState: RegistrationState,
+    emailState: TextFieldState,
+    passwordState: TextFieldState,
+    confirmPasswordState: TextFieldState,
+    captchaState: TextFieldState,
     enabled: Boolean,
-    onEmailIdChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onConfirmPasswordChange: (String) -> Unit,
-    onCaptchaCodeChange: (String) -> Unit,
+    onEmailChangedForCaptcha: () -> Unit,
+    onClearEmailError: () -> Unit,
+    onClearPasswordError: () -> Unit,
+    onClearConfirmPasswordError: () -> Unit,
+    onClearCaptchaError: () -> Unit,
     onCaptchaRefresh: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    val emailState = rememberTextFieldState(initialText = registrationState.emailId)
-    val passwordState = rememberTextFieldState(initialText = registrationState.password)
-    val confirmPasswordState = rememberTextFieldState(initialText = registrationState.confirmPassword)
-    val latestEmailChange by rememberUpdatedState(onEmailIdChange)
-    val latestPasswordChange by rememberUpdatedState(onPasswordChange)
-    val latestConfirmChange by rememberUpdatedState(onConfirmPasswordChange)
-
-    LaunchedEffect(emailState) {
-        snapshotFlow { emailState.text.toString() }
-            .distinctUntilChanged()
-            .collect { latestEmailChange(it) }
-    }
-    LaunchedEffect(registrationState.emailId) {
-        if (registrationState.emailId != emailState.text.toString()) {
-            emailState.setTextAndPlaceCursorAtEnd(registrationState.emailId)
+    var previousEmail by remember { mutableStateOf(emailState.text.toString()) }
+    LaunchedEffect(emailState.text) {
+        val current = emailState.text.toString()
+        if (current != previousEmail) {
+            previousEmail = current
+            onEmailChangedForCaptcha()
+        }
+        if (registrationState.errorState.emailIdErrorState.hasError) {
+            onClearEmailError()
         }
     }
-    LaunchedEffect(passwordState) {
-        snapshotFlow { passwordState.text.toString() }
-            .distinctUntilChanged()
-            .collect { latestPasswordChange(it) }
-    }
-    LaunchedEffect(registrationState.password) {
-        if (registrationState.password != passwordState.text.toString()) {
-            passwordState.setTextAndPlaceCursorAtEnd(registrationState.password)
+    LaunchedEffect(passwordState.text) {
+        if (registrationState.errorState.passwordErrorState.hasError) {
+            onClearPasswordError()
         }
     }
-    LaunchedEffect(confirmPasswordState) {
-        snapshotFlow { confirmPasswordState.text.toString() }
-            .distinctUntilChanged()
-            .collect { latestConfirmChange(it) }
-    }
-    LaunchedEffect(registrationState.confirmPassword) {
-        if (registrationState.confirmPassword != confirmPasswordState.text.toString()) {
-            confirmPasswordState.setTextAndPlaceCursorAtEnd(registrationState.confirmPassword)
+    LaunchedEffect(confirmPasswordState.text) {
+        if (registrationState.errorState.confirmPasswordErrorState.hasError) {
+            onClearConfirmPasswordError()
         }
     }
 
@@ -129,14 +117,14 @@ fun RegistrationInputs(
 
         if (registrationState.captchaRequired) {
             CaptchaInputRow(
-                captchaCode = registrationState.captchaCode,
+                state = captchaState,
                 captchaImageBase64 = registrationState.captchaImageBase64,
                 isLoading = registrationState.isCaptchaLoading,
                 isError = registrationState.errorState.captchaErrorState.hasError,
                 errorText = stringResource(registrationState.errorState.captchaErrorState.errorMessageStringResource),
-                onCodeChange = onCaptchaCodeChange,
                 onRefresh = onCaptchaRefresh,
                 modifier = Modifier.padding(top = AppTheme.dimens.paddingLarge),
+                onClearError = onClearCaptchaError,
             )
         }
 

@@ -20,6 +20,8 @@
 package com.shifenmiao.login.viewModel
 
 import android.util.Log
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.mutableStateOf
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.instancekeeper.InstanceKeeper
@@ -190,6 +192,21 @@ class LoginComponent @AssistedInject internal constructor(
         loginStateHolder.updateRegistrationState(block)
     }
 
+    val emailOrMobileFieldState = TextFieldState()
+    val passwordFieldState = TextFieldState()
+    val verificationCodeFieldState = TextFieldState()
+    val loginCaptchaFieldState = TextFieldState()
+
+    val regEmailFieldState = TextFieldState()
+    val regPasswordFieldState = TextFieldState()
+    val regConfirmPasswordFieldState = TextFieldState()
+    val regCaptchaFieldState = TextFieldState()
+
+    val forgotEmailFieldState = TextFieldState()
+    val forgotCodeFieldState = TextFieldState()
+    val forgotNewPasswordFieldState = TextFieldState()
+    val forgotConfirmPasswordFieldState = TextFieldState()
+
     var forgotPasswordState = mutableStateOf(ForgotPasswordState())
         private set
 
@@ -252,8 +269,15 @@ class LoginComponent @AssistedInject internal constructor(
         clearBindPhoneEvent()
     }
 
-    private fun resetLoginCaptchaState() {
+    private fun clearTextFieldStates(vararg states: TextFieldState) {
+        componentScope.launch {
+            states.forEach { it.clearText() }
+        }
+    }
+
+    fun resetLoginCaptchaState() {
         captchaRequestGeneration.incrementAndGet()
+        clearTextFieldStates(loginCaptchaFieldState)
         loginStateHolder.update {
             it.copy(
                 captchaRequired = false,
@@ -266,8 +290,9 @@ class LoginComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun resetRegistrationCaptchaState() {
+    fun resetRegistrationCaptchaState() {
         captchaRequestGeneration.incrementAndGet()
+        clearTextFieldStates(regCaptchaFieldState)
         updateRegistrationState {
             it.copy(
                 captchaRequired = false,
@@ -278,6 +303,74 @@ class LoginComponent @AssistedInject internal constructor(
                 errorState = it.errorState.copy(captchaErrorState = ErrorState()),
             )
         }
+    }
+
+    fun clearEmailOrMobileError() {
+        if (!loginState.value.errorState.emailOrMobileErrorState.hasError) return
+        loginStateHolder.update { it.copy(errorState = it.errorState.copy(emailOrMobileErrorState = ErrorState())) }
+    }
+
+    fun clearPasswordError() {
+        if (!loginState.value.errorState.passwordErrorState.hasError) return
+        loginStateHolder.update { it.copy(errorState = it.errorState.copy(passwordErrorState = ErrorState())) }
+    }
+
+    fun clearVerificationCodeError() {
+        if (!loginState.value.errorState.verificationCodeErrorState.hasError) return
+        loginStateHolder.update { it.copy(errorState = it.errorState.copy(verificationCodeErrorState = ErrorState())) }
+    }
+
+    fun clearLoginCaptchaError() {
+        if (!loginState.value.errorState.captchaErrorState.hasError) return
+        loginStateHolder.update { it.copy(errorState = it.errorState.copy(captchaErrorState = ErrorState())) }
+    }
+
+    fun clearRegEmailError() {
+        if (!registrationState.value.errorState.emailIdErrorState.hasError) return
+        updateRegistrationState { it.copy(errorState = it.errorState.copy(emailIdErrorState = ErrorState())) }
+    }
+
+    fun clearRegPasswordError() {
+        if (!registrationState.value.errorState.passwordErrorState.hasError) return
+        updateRegistrationState { it.copy(errorState = it.errorState.copy(passwordErrorState = ErrorState())) }
+    }
+
+    fun clearRegConfirmPasswordError() {
+        if (!registrationState.value.errorState.confirmPasswordErrorState.hasError) return
+        updateRegistrationState { it.copy(errorState = it.errorState.copy(confirmPasswordErrorState = ErrorState())) }
+    }
+
+    fun clearRegCaptchaError() {
+        if (!registrationState.value.errorState.captchaErrorState.hasError) return
+        updateRegistrationState { it.copy(errorState = it.errorState.copy(captchaErrorState = ErrorState())) }
+    }
+
+    fun clearForgotEmailError() {
+        if (!forgotPasswordState.value.errorState.emailErrorState.hasError) return
+        forgotPasswordState.value = forgotPasswordState.value.copy(
+            errorState = forgotPasswordState.value.errorState.copy(emailErrorState = ErrorState())
+        )
+    }
+
+    fun clearForgotCodeError() {
+        if (!forgotPasswordState.value.errorState.codeErrorState.hasError) return
+        forgotPasswordState.value = forgotPasswordState.value.copy(
+            errorState = forgotPasswordState.value.errorState.copy(codeErrorState = ErrorState())
+        )
+    }
+
+    fun clearForgotNewPasswordError() {
+        if (!forgotPasswordState.value.errorState.newPasswordErrorState.hasError) return
+        forgotPasswordState.value = forgotPasswordState.value.copy(
+            errorState = forgotPasswordState.value.errorState.copy(newPasswordErrorState = ErrorState())
+        )
+    }
+
+    fun clearForgotConfirmPasswordError() {
+        if (!forgotPasswordState.value.errorState.confirmPasswordErrorState.hasError) return
+        forgotPasswordState.value = forgotPasswordState.value.copy(
+            errorState = forgotPasswordState.value.errorState.copy(confirmPasswordErrorState = ErrorState())
+        )
     }
 
     fun onLoginMethodChanged() {
@@ -308,6 +401,7 @@ class LoginComponent @AssistedInject internal constructor(
     fun refreshLoginCaptcha() {
         if (loginState.value.isCaptchaLoading) return
         val requestGeneration = captchaRequestGeneration.incrementAndGet()
+        clearTextFieldStates(loginCaptchaFieldState)
         loginStateHolder.update {
             it.copy(
                 captchaRequired = true,
@@ -335,6 +429,7 @@ class LoginComponent @AssistedInject internal constructor(
     fun refreshRegistrationCaptcha() {
         if (registrationState.value.isCaptchaLoading) return
         val requestGeneration = captchaRequestGeneration.incrementAndGet()
+        clearTextFieldStates(regCaptchaFieldState)
         updateRegistrationState {
             it.copy(
                 captchaRequired = true,
@@ -367,6 +462,7 @@ class LoginComponent @AssistedInject internal constructor(
 
     private fun handleLoginCaptchaError(code: String): Boolean {
         if (code != CAPTCHA_REQUIRED && code != CAPTCHA_INVALID) return false
+        clearTextFieldStates(loginCaptchaFieldState)
         loginStateHolder.update {
             it.copy(
                 captchaRequired = true,
@@ -389,6 +485,7 @@ class LoginComponent @AssistedInject internal constructor(
 
     private fun handleRegistrationCaptchaError(code: String): Boolean {
         if (code != CAPTCHA_REQUIRED && code != CAPTCHA_INVALID) return false
+        clearTextFieldStates(regCaptchaFieldState)
         updateRegistrationState {
             it.copy(
                 captchaRequired = true,
@@ -613,6 +710,12 @@ class LoginComponent @AssistedInject internal constructor(
     fun hideForgotPassword() {
         forgotPasswordTimerJob?.cancel()
         forgotPasswordTimerJob = null
+        clearTextFieldStates(
+            forgotEmailFieldState,
+            forgotCodeFieldState,
+            forgotNewPasswordFieldState,
+            forgotConfirmPasswordFieldState,
+        )
         forgotPasswordState.value = ForgotPasswordState()
         loginStateHolder.updateLoginStyle(LoginStyle.LOGIN)
     }
@@ -669,6 +772,16 @@ class LoginComponent @AssistedInject internal constructor(
     private fun updateUserState(login: Login) {
         loginStateHolder.updateLoginState(login)
         resetRegistrationCaptchaState()
+        clearTextFieldStates(
+            emailOrMobileFieldState,
+            passwordFieldState,
+            verificationCodeFieldState,
+            loginCaptchaFieldState,
+            regEmailFieldState,
+            regPasswordFieldState,
+            regConfirmPasswordFieldState,
+            regCaptchaFieldState,
+        )
         GamePointsManager.flushPending()
     }
 
@@ -773,6 +886,7 @@ class LoginComponent @AssistedInject internal constructor(
     private fun login(
         identifier: String,
         password: String,
+        captchaCode: String = loginCaptchaFieldState.text.toString(),
         onSuccess: (str: Response<Login>) -> Unit = { _ -> },
         onFail: (str: String) -> Unit = { _ -> }
     ) {
@@ -791,7 +905,7 @@ class LoginComponent @AssistedInject internal constructor(
                         identifier = identifier,
                         password = password,
                         captchaToken = loginState.value.captchaToken.takeIf { it.isNotEmpty() },
-                        captchaCode = loginState.value.captchaCode.takeIf { it.isNotEmpty() },
+                        captchaCode = captchaCode.takeIf { it.isNotEmpty() },
                     )
                 )
             }
@@ -841,6 +955,7 @@ class LoginComponent @AssistedInject internal constructor(
     private fun registerWithEmail(
         email: String,
         password: String,
+        captchaCode: String = regCaptchaFieldState.text.toString(),
         onSuccess: (str: Response<Login>) -> Unit = { _ -> },
         onFail: (str: String) -> Unit = { _ -> }
     ) {
@@ -869,7 +984,7 @@ class LoginComponent @AssistedInject internal constructor(
                                 email = email,
                                 password = password,
                                 captchaToken = registrationState.value.captchaToken.takeIf { it.isNotEmpty() },
-                                captchaCode = registrationState.value.captchaCode.takeIf { it.isNotEmpty() },
+                                captchaCode = captchaCode.takeIf { it.isNotEmpty() },
                             )
                         )
                     }
@@ -951,64 +1066,8 @@ class LoginComponent @AssistedInject internal constructor(
 
     fun onForgotPasswordUiEvent(event: ForgotPasswordUiEvent) {
         when (event) {
-            is ForgotPasswordUiEvent.EmailChanged -> {
-                forgotPasswordState.value = forgotPasswordState.value.copy(
-                    email = event.inputValue,
-                    errorState = forgotPasswordState.value.errorState.copy(
-                        emailErrorState = if (event.inputValue.trim().isEmpty()) {
-                            forgotPasswordEmailEmptyErrorState
-                        } else {
-                            ErrorState()
-                        }
-                    )
-                )
-            }
-
-            is ForgotPasswordUiEvent.CodeChanged -> {
-                forgotPasswordState.value = forgotPasswordState.value.copy(
-                    code = event.inputValue,
-                    errorState = forgotPasswordState.value.errorState.copy(
-                        codeErrorState = if (event.inputValue.trim().isEmpty()) {
-                            forgotPasswordCodeEmptyErrorState
-                        } else {
-                            ErrorState()
-                        }
-                    )
-                )
-            }
-
-            is ForgotPasswordUiEvent.NewPasswordChanged -> {
-                forgotPasswordState.value = forgotPasswordState.value.copy(
-                    newPassword = event.inputValue,
-                    errorState = forgotPasswordState.value.errorState.copy(
-                        newPasswordErrorState = if (event.inputValue.trim().isEmpty()) {
-                            forgotPasswordNewPasswordEmptyErrorState
-                        } else {
-                            ErrorState()
-                        }
-                    )
-                )
-            }
-
-            is ForgotPasswordUiEvent.ConfirmPasswordChanged -> {
-                forgotPasswordState.value = forgotPasswordState.value.copy(
-                    confirmPassword = event.inputValue,
-                    errorState = forgotPasswordState.value.errorState.copy(
-                        confirmPasswordErrorState = when {
-                            event.inputValue.trim().isEmpty() -> {
-                                forgotPasswordNewPasswordEmptyErrorState
-                            }
-                            forgotPasswordState.value.newPassword.trim() != event.inputValue.trim() -> {
-                                forgotPasswordConfirmPasswordMismatchErrorState
-                            }
-                            else -> ErrorState()
-                        }
-                    )
-                )
-            }
-
             is ForgotPasswordUiEvent.SendCode -> {
-                val email = forgotPasswordState.value.email.trim()
+                val email = forgotEmailFieldState.text.toString().trim()
                 if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                     forgotPasswordState.value = forgotPasswordState.value.copy(
                         errorState = forgotPasswordState.value.errorState.copy(
@@ -1032,10 +1091,10 @@ class LoginComponent @AssistedInject internal constructor(
 
             is ForgotPasswordUiEvent.Submit -> {
                 val state = forgotPasswordState.value
-                val email = state.email.trim()
-                val code = state.code.trim()
-                val newPassword = state.newPassword.trim()
-                val confirmPassword = state.confirmPassword.trim()
+                val email = forgotEmailFieldState.text.toString().trim()
+                val code = forgotCodeFieldState.text.toString().trim()
+                val newPassword = forgotNewPasswordFieldState.text.toString().trim()
+                val confirmPassword = forgotConfirmPasswordFieldState.text.toString().trim()
 
                 val emailError = if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                     forgotPasswordEmailEmptyErrorState
@@ -1229,58 +1288,15 @@ class LoginComponent @AssistedInject internal constructor(
     fun onUiEvent(loginUiEvent: LoginUiEvent) {
         CoroutineScope(defaultDispatcher).launch {
             when (loginUiEvent) {
-                // Email/Mobile changed
-                is LoginUiEvent.EmailOrMobileChanged -> {
-                    if (loginState.value.emailOrMobile != loginUiEvent.inputValue) {
-                        resetLoginCaptchaState()
-                    }
-                    loginStateHolder.update { state ->
-                        state.copy(
-                            emailOrMobile = loginUiEvent.inputValue,
-                            errorState = state.errorState.copy(
-                                emailOrMobileErrorState = if (loginUiEvent.inputValue.trim()
-                                        .isNotEmpty()
-                                ) {
-                                    ErrorState()
-                                } else {
-                                    emailOrMobileEmptyErrorState
-                                }
-                            )
-                        )
-                    }
-                }
-
-                // Password changed
-                is LoginUiEvent.PasswordChanged -> {
-                    loginStateHolder.update { state ->
-                        state.copy(
-                            password = loginUiEvent.inputValue,
-                            errorState = state.errorState.copy(
-                                passwordErrorState = if (loginUiEvent.inputValue.trim().isNotEmpty()) {
-                                    ErrorState()
-                                } else {
-                                    passwordEmptyErrorState
-                                }
-                            )
-                        )
-                    }
-                }
-
-                is LoginUiEvent.CaptchaCodeChanged -> {
-                    loginStateHolder.update { state ->
-                        state.copy(
-                            captchaCode = loginUiEvent.inputValue,
-                            errorState = state.errorState.copy(captchaErrorState = ErrorState()),
-                        )
-                    }
-                }
-
                 is LoginUiEvent.Submit -> {
-                    val inputsValidated = validateInputs()
-                    if (inputsValidated) {
+                    val emailOrMobile = emailOrMobileFieldState.text.toString()
+                    val password = passwordFieldState.text.toString()
+                    val captchaCode = loginCaptchaFieldState.text.toString()
+                    if (validateInputs(emailOrMobile, password, captchaCode)) {
                         login(
-                            identifier = loginState.value.emailOrMobile,
-                            password = loginState.value.password,
+                            identifier = emailOrMobile,
+                            password = password,
+                            captchaCode = captchaCode,
                             onFail = {
                                 ActionUtils.showToast(R.string.login_error_toast)
                             },
@@ -1291,49 +1307,17 @@ class LoginComponent @AssistedInject internal constructor(
                     }
                 }
 
-                is LoginUiEvent.VerificationCodeChanged -> {
-                    loginStateHolder.update { state ->
-                        state.copy(
-                            verificationCode = loginUiEvent.inputValue,
-                            errorState = state.errorState.copy(
-                                verificationCodeErrorState = validateCode(loginUiEvent.inputValue)
-                            )
-                        )
-                    }
-                }
-
                 is LoginUiEvent.SubmitCode -> {
-                    val inputsValidated = validateCodeInputs()
-                    if (inputsValidated) {
+                    val verificationCode = verificationCodeFieldState.text.toString()
+                    if (validateCodeInputs(verificationCode)) {
                         loginByCode(
-                            loginState.value.verificationCode,
+                            verificationCode,
                             onFail = {
                                 ActionUtils.showToast(it)
                             },
                         )
                     }
-
                 }
-            }
-        }
-    }
-
-    private fun validateCode(inputValue: String): ErrorState {
-        return when {
-            inputValue.trim().isEmpty() -> {
-                codeEmptyErrorState
-            }
-
-            inputValue.trim().length > 6 -> {
-                codeLengthErrorState
-            }
-
-            !inputValue.all { it.isDigit() } -> {
-                codeIsDigitErrorState
-            }
-
-            else -> {
-                ErrorState()
             }
         }
     }
@@ -1344,9 +1328,12 @@ class LoginComponent @AssistedInject internal constructor(
      * @return true -> inputs are valid
      * @return false -> inputs are invalid
      */
-    private fun validateInputs(): Boolean {
-        val emailOrMobileString = loginState.value.emailOrMobile.trim()
-        val passwordString = loginState.value.password
+    private fun validateInputs(
+        emailOrMobileRaw: String,
+        passwordString: String,
+        captchaCode: String,
+    ): Boolean {
+        val emailOrMobileString = emailOrMobileRaw.trim()
         return when {
 
             // Email/Mobile empty
@@ -1369,7 +1356,7 @@ class LoginComponent @AssistedInject internal constructor(
                 false
             }
 
-            loginState.value.captchaRequired && loginState.value.captchaCode.length != 6 -> {
+            loginState.value.captchaRequired && captchaCode.length != 6 -> {
                 loginStateHolder.update {
                     it.copy(errorState = LoginErrorState(captchaErrorState = captchaEmptyErrorState))
                 }
@@ -1384,8 +1371,8 @@ class LoginComponent @AssistedInject internal constructor(
         }
     }
 
-    private fun validateCodeInputs(): Boolean {
-        val verificationCodeString = loginState.value.verificationCode.trim()
+    private fun validateCodeInputs(verificationCodeRaw: String): Boolean {
+        val verificationCodeString = verificationCodeRaw.trim()
         return when {
             // Code empty
             verificationCodeString.isEmpty() -> {
@@ -1430,6 +1417,16 @@ class LoginComponent @AssistedInject internal constructor(
     fun loginExit() {
         loginStateHolder.clearLoginState()
         loginStateHolder.resetRegistration()
+        clearTextFieldStates(
+            emailOrMobileFieldState,
+            passwordFieldState,
+            verificationCodeFieldState,
+            loginCaptchaFieldState,
+            regEmailFieldState,
+            regPasswordFieldState,
+            regConfirmPasswordFieldState,
+            regCaptchaFieldState,
+        )
         onSuccessHandle = {}
         onFailHandle = {}
     }
@@ -1453,112 +1450,17 @@ class LoginComponent @AssistedInject internal constructor(
      */
     fun onRegistrationUiEvent(registrationUiEvent: RegistrationUiEvent) {
         when (registrationUiEvent) {
-
-            // Email id changed event
-            is RegistrationUiEvent.EmailChanged -> {
-                if (registrationState.value.emailId != registrationUiEvent.inputValue) {
-                    resetRegistrationCaptchaState()
-                }
-                updateRegistrationState { state ->
-                    state.copy(
-                        emailId = registrationUiEvent.inputValue,
-                        errorState = state.errorState.copy(
-                            emailIdErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
-                                // Email id empty state
-                                emailEmptyErrorState
-                            } else {
-                                // Valid state
-                                ErrorState()
-                            }
-
-                        )
-                    )
-                }
-            }
-
-            // User Name changed event
-            is RegistrationUiEvent.UsernameChanged -> {
-                updateRegistrationState { state ->
-                    state.copy(
-                        username = registrationUiEvent.inputValue,
-                        errorState = state.errorState.copy(
-                            usernameErrorState = if (registrationUiEvent.inputValue.trim()
-                                    .isEmpty()
-                            ) {
-                                // Mobile Number Empty state
-                                userNameEmptyErrorState
-                            } else {
-                                // Valid state
-                                ErrorState()
-                            }
-
-                        )
-                    )
-                }
-            }
-
-            // Password changed event
-            is RegistrationUiEvent.PasswordChanged -> {
-                updateRegistrationState { state ->
-                    state.copy(
-                        password = registrationUiEvent.inputValue,
-                        errorState = state.errorState.copy(
-                            passwordErrorState = if (registrationUiEvent.inputValue.trim().isEmpty()) {
-                                // Password Empty state
-                                passwordEmptyErrorState
-                            } else {
-                                // Valid state
-                                ErrorState()
-                            }
-
-                        )
-                    )
-                }
-            }
-
-            // Confirm Password changed event
-            is RegistrationUiEvent.ConfirmPasswordChanged -> {
-                updateRegistrationState { state ->
-                    state.copy(
-                        confirmPassword = registrationUiEvent.inputValue,
-                        errorState = state.errorState.copy(
-                            confirmPasswordErrorState = when {
-
-                                // Empty state of confirm password
-                                registrationUiEvent.inputValue.trim().isEmpty() -> {
-                                    confirmPasswordEmptyErrorState
-                                }
-
-                                // Password is different than the confirm password
-                                state.password.trim() != registrationUiEvent.inputValue -> {
-                                    passwordMismatchErrorState
-                                }
-
-                                // Valid state
-                                else -> ErrorState()
-                            }
-                        )
-                    )
-                }
-            }
-
-
-            is RegistrationUiEvent.CaptchaCodeChanged -> {
-                updateRegistrationState { state ->
-                    state.copy(
-                        captchaCode = registrationUiEvent.inputValue,
-                        errorState = state.errorState.copy(captchaErrorState = ErrorState()),
-                    )
-                }
-            }
-
             // Submit Registration event
             is RegistrationUiEvent.Submit -> {
-                val inputsValidated = validateRegistrationInputs()
-                if (inputsValidated) {
+                val email = regEmailFieldState.text.toString().trim()
+                val password = regPasswordFieldState.text.toString()
+                val confirmPassword = regConfirmPasswordFieldState.text.toString()
+                val captchaCode = regCaptchaFieldState.text.toString()
+                if (validateRegistrationInputs(email, password, confirmPassword, captchaCode)) {
                     registerWithEmail(
-                        email = registrationState.value.emailId.trim(),
-                        password = registrationState.value.confirmPassword,
+                        email = email,
+                        password = confirmPassword,
+                        captchaCode = captchaCode,
                         onSuccess = {
                             updateRegistrationState { it.copy(isRegistrationSuccessful = true) }
                         },
@@ -1583,11 +1485,15 @@ class LoginComponent @AssistedInject internal constructor(
      * @return true -> inputs are valid
      * @return false -> inputs are invalid
      */
-    private fun validateRegistrationInputs(): Boolean {
+    private fun validateRegistrationInputs(
+        emailString: String,
+        passwordRaw: String,
+        confirmPasswordRaw: String,
+        captchaCode: String,
+    ): Boolean {
         val state = registrationState.value
-        val emailString = state.emailId.trim()
-        val passwordString = state.password.trim()
-        val confirmPasswordString = state.confirmPassword.trim()
+        val passwordString = passwordRaw.trim()
+        val confirmPasswordString = confirmPasswordRaw.trim()
 
         return when {
 
@@ -1639,7 +1545,7 @@ class LoginComponent @AssistedInject internal constructor(
                 false
             }
 
-            state.captchaRequired && state.captchaCode.length != 6 -> {
+            state.captchaRequired && captchaCode.length != 6 -> {
                 updateRegistrationState {
                     it.copy(errorState = RegistrationErrorState(captchaErrorState = captchaEmptyErrorState))
                 }
@@ -1660,6 +1566,16 @@ class LoginComponent @AssistedInject internal constructor(
             if (!loginState.value.isLogin) {
                 loginStateHolder.update { LoginState() }
                 loginStateHolder.resetRegistration()
+                clearTextFieldStates(
+                    emailOrMobileFieldState,
+                    passwordFieldState,
+                    verificationCodeFieldState,
+                    loginCaptchaFieldState,
+                    regEmailFieldState,
+                    regPasswordFieldState,
+                    regConfirmPasswordFieldState,
+                    regCaptchaFieldState,
+                )
             }
         }
     }
@@ -1758,6 +1674,7 @@ class LoginComponent @AssistedInject internal constructor(
         onError: (String) -> Unit = {},
         onSuccess: () -> Unit,
     ) {
+        val captchaCode = loginCaptchaFieldState.text.toString()
         CoroutineScope(defaultDispatcher).launch {
             val response: Response<Status>?
             if (sendType == 0) {
@@ -1768,7 +1685,7 @@ class LoginComponent @AssistedInject internal constructor(
                         smsRequest = SMSRequest(
                             phone = value,
                             captchaToken = loginState.value.captchaToken,
-                            captchaCode = loginState.value.captchaCode,
+                            captchaCode = captchaCode,
                         )
                     )
                 }
@@ -1780,13 +1697,14 @@ class LoginComponent @AssistedInject internal constructor(
                         smsRequest = SMSRequest(
                             phone = value,
                             captchaToken = loginState.value.captchaToken,
-                            captchaCode = loginState.value.captchaCode,
+                            captchaCode = captchaCode,
                         )
                     )
                 }
             }
             if (response != null) {
                 if (response.isSuccessful) {
+                    clearTextFieldStates(loginCaptchaFieldState)
                     loginStateHolder.update {
                         it.copy(
                             captchaToken = "",

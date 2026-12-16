@@ -6,9 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -34,8 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,8 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,18 +66,15 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun CaptchaInputRow(
-    captchaCode: String,
+    state: TextFieldState,
     captchaImageBase64: String?,
     isLoading: Boolean,
     isError: Boolean,
     errorText: String,
-    onCodeChange: (String) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    onClearError: () -> Unit = {},
 ) {
-    val inputState = rememberTextFieldState(initialText = captchaCode)
-    val latestCode by rememberUpdatedState(captchaCode)
-    val latestOnCodeChange by rememberUpdatedState(onCodeChange)
     val digitsOnly = remember {
         InputTransformation {
             val raw = asCharSequence().toString()
@@ -91,15 +82,8 @@ fun CaptchaInputRow(
             if (filtered != raw) replace(0, length, filtered)
         }
     }
-    LaunchedEffect(inputState) {
-        snapshotFlow { inputState.text.toString() }.collect { value ->
-            if (value != latestCode) latestOnCodeChange(value)
-        }
-    }
-    LaunchedEffect(captchaCode) {
-        if (captchaCode != inputState.text.toString()) {
-            inputState.setTextAndPlaceCursorAtEnd(captchaCode)
-        }
+    LaunchedEffect(state.text) {
+        if (isError) onClearError()
     }
     val captchaBitmap by produceState<ImageBitmap?>(null, captchaImageBase64) {
         value = captchaImageBase64?.let { encoded ->
@@ -131,7 +115,7 @@ fun CaptchaInputRow(
         verticalAlignment = Alignment.Top,
     ) {
         GlassOutlinedTextField(
-            state = inputState,
+            state = state,
             modifier = Modifier.weight(1f),
             label = { Text(stringResource(R.string.captcha_code_label)) },
             isError = isError,

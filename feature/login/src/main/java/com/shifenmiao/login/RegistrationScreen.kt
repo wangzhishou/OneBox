@@ -85,31 +85,16 @@ fun RegistrationScreen(
                  */
                 RegistrationInputs(
                     registrationState = registrationState,
+                    emailState = loginComponent.regEmailFieldState,
+                    passwordState = loginComponent.regPasswordFieldState,
+                    confirmPasswordState = loginComponent.regConfirmPasswordFieldState,
+                    captchaState = loginComponent.regCaptchaFieldState,
                     enabled = !registrationState.isSubmitting && !loginState.isLoggingIn,
-                    onEmailIdChange = { inputString ->
-                        loginComponent.onRegistrationUiEvent(
-                            registrationUiEvent = RegistrationUiEvent.EmailChanged(
-                                inputValue = inputString
-                            )
-                        )
-                    },
-                    onPasswordChange = { inputString ->
-                        loginComponent.onRegistrationUiEvent(
-                            registrationUiEvent = RegistrationUiEvent.PasswordChanged(
-                                inputValue = inputString
-                            )
-                        )
-                    },
-                    onConfirmPasswordChange = { inputString ->
-                        loginComponent.onRegistrationUiEvent(
-                            registrationUiEvent = RegistrationUiEvent.ConfirmPasswordChanged(
-                                inputValue = inputString
-                            )
-                        )
-                    },
-                    onCaptchaCodeChange = {
-                        loginComponent.onRegistrationUiEvent(RegistrationUiEvent.CaptchaCodeChanged(it))
-                    },
+                    onEmailChangedForCaptcha = loginComponent::resetRegistrationCaptchaState,
+                    onClearEmailError = loginComponent::clearRegEmailError,
+                    onClearPasswordError = loginComponent::clearRegPasswordError,
+                    onClearConfirmPasswordError = loginComponent::clearRegConfirmPasswordError,
+                    onClearCaptchaError = loginComponent::clearRegCaptchaError,
                     onCaptchaRefresh = loginComponent::refreshRegistrationCaptcha,
                     onSubmit = {
                         if (isUserAgreementChecked.value.not()) {

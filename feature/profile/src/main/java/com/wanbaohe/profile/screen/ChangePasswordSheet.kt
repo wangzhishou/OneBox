@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.core.R
-import com.shifenmiao.login.state.LoginUiEvent
 import com.shifenmiao.login.ui.CaptchaInputRow
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.theme.AppTheme
@@ -125,15 +124,13 @@ fun ChangePasswordSheet(
             Spacer(modifier = Modifier.height(12.dp))
             if (usePhone && loginState.captchaRequired) {
                 CaptchaInputRow(
-                    captchaCode = loginState.captchaCode,
+                    state = loginComponent.loginCaptchaFieldState,
                     captchaImageBase64 = loginState.captchaImageBase64,
                     isLoading = loginState.isCaptchaLoading,
                     isError = loginState.errorState.captchaErrorState.hasError,
                     errorText = stringResource(loginState.errorState.captchaErrorState.errorMessageStringResource),
-                    onCodeChange = {
-                        loginComponent.onUiEvent(LoginUiEvent.CaptchaCodeChanged(it))
-                    },
                     onRefresh = loginComponent::refreshLoginCaptcha,
+                    onClearError = loginComponent::clearLoginCaptchaError,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -170,7 +167,7 @@ fun ChangePasswordSheet(
                     phone = loginState.phone,
                     loginComponent = loginComponent,
                     captchaReady = loginState.captchaToken.isNotEmpty() &&
-                        loginState.captchaCode.length == 6,
+                        loginComponent.loginCaptchaFieldState.text.length == 6,
                     captchaLoading = loginState.isCaptchaLoading,
                 )
             }
