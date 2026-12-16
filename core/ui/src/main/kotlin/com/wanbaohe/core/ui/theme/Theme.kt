@@ -153,8 +153,9 @@ internal fun modifiedShapes(): Shapes {
 @Composable
 internal fun modifiedColorScheme(): ColorScheme {
     val scheme = MaterialTheme.colorScheme
+    val contrastLevel = LocalSettingsState.current.themeContrastLevel
 
-    return remember(scheme) {
+    return remember(scheme, contrastLevel) {
         val isLight = scheme.surface.luminance() > 0.5f
         val (primaryContainer, onPrimaryContainer) = guardContainerPair(
             container = scheme.primaryContainer,
@@ -171,7 +172,26 @@ internal fun modifiedColorScheme(): ColorScheme {
             content = scheme.onTertiaryContainer,
             isLight = isLight,
         )
+        val (onSurface, onSurfaceVariant) = guardLightSurfaceContentPair(
+            onSurface = scheme.onSurface,
+            onSurfaceVariant = scheme.onSurfaceVariant,
+            isLight = isLight,
+            contrastLevel = contrastLevel,
+        )
+        val onBackground = if (scheme.onBackground == scheme.onSurface) {
+            onSurface
+        } else {
+            guardLightSurfaceTone(
+                color = scheme.onBackground,
+                minTone = GUARD_LIGHT_ON_SURFACE_MIN_TONE,
+                isLight = isLight,
+                contrastLevel = contrastLevel,
+            )
+        }
         scheme.copy(
+            onBackground = onBackground,
+            onSurface = onSurface,
+            onSurfaceVariant = onSurfaceVariant,
             primaryContainer = primaryContainer,
             onPrimaryContainer = onPrimaryContainer,
             secondaryContainer = secondaryContainer,
@@ -184,6 +204,47 @@ internal fun modifiedColorScheme(): ColorScheme {
             ),
         )
     }
+}
+
+/**
+ * 浅色模式下中性面主/次前景色的 HCT 护栏（仅在标准对比度生效，高对比度无障碍模式原样放行）：
+ * - M3 浅色默认 `onSurface` 为 Tone 10（近纯黑），与全站 Tone 26–34 的玻璃图标/卡片搭配偏沉；
+ *   柔化至 Tone 20（深炭灰，浅底对比度仍 > 11:1，满足 WCAG AAA），保留全屏最深视觉锚点；
+ * - `onSurfaceVariant` 同步锚定至 ≥ Tone 38（并与 `onSurface` 拉开 ≥ 16 阶明度差），
+ *   让主标题与副标题/线性图标既通透协调，又保持清晰主次层级。
+ */
+private fun guardLightSurfaceContentPair(
+    onSurface: Color,
+    onSurfaceVariant: Color,
+    isLight: Boolean,
+    contrastLevel: Double,
+): Pair<Color, Color> {
+    if (!isLight || contrastLevel > 0.0) return onSurface to onSurfaceVariant
+
+    val primaryHct = FloatArray(3)
+    val variantHct = FloatArray(3)
+    ColorUtils.colorToM3HCT(onSurface.toArgb(), primaryHct)
+    ColorUtils.colorToM3HCT(onSurfaceVariant.toArgb(), variantHct)
+
+    val safePrimaryTone = primaryHct[2].coerceAtLeast(GUARD_LIGHT_ON_SURFACE_MIN_TONE)
+    val safeVariantTone = variantHct[2].coerceAtLeast(
+        maxOf(GUARD_LIGHT_ON_SURFACE_VARIANT_MIN_TONE, safePrimaryTone + GUARD_LIGHT_SURFACE_TONE_GAP)
+    )
+    return Color(ColorUtils.M3HCTToColor(primaryHct[0], primaryHct[1], safePrimaryTone)) to
+        Color(ColorUtils.M3HCTToColor(variantHct[0], variantHct[1], safeVariantTone))
+}
+
+private fun guardLightSurfaceTone(
+    color: Color,
+    minTone: Float,
+    isLight: Boolean,
+    contrastLevel: Double,
+): Color {
+    if (!isLight || contrastLevel > 0.0) return color
+    val hct = FloatArray(3)
+    ColorUtils.colorToM3HCT(color.toArgb(), hct)
+    val safeTone = hct[2].coerceAtLeast(minTone)
+    return Color(ColorUtils.M3HCTToColor(hct[0], hct[1], safeTone))
 }
 
 /**
@@ -238,6 +299,9 @@ private fun guardContainerPair(
     return safeContainer to safeContent
 }
 
+private const val GUARD_LIGHT_ON_SURFACE_MIN_TONE = 20f
+private const val GUARD_LIGHT_ON_SURFACE_VARIANT_MIN_TONE = 38f
+private const val GUARD_LIGHT_SURFACE_TONE_GAP = 16f
 private const val GUARD_ACHROMATIC_CHROMA = 8f
 private const val GUARD_CONTAINER_MAX_CHROMA = 34f
 private const val GUARD_LIGHT_CONTAINER_MIN_TONE = 82f
