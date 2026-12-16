@@ -129,14 +129,39 @@ private fun MilestoneForm(
         title = stringResource(
             if (isEditing) R.string.lifetime_edit_milestone else R.string.lifetime_add_milestone
         ),
-        onGoBack = onCancel
+        onGoBack = onCancel,
+        bottomBar = {
+            BottomSaveCancelBar(
+                modifier = Modifier.imePadding(),
+                primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                onCancel = onCancel,
+                onSave = {
+                    hasSubmitted = true
+                    if (!canSave) return@BottomSaveCancelBar
+
+                    // 编辑时保留 id / 创建时间 / 排序等原字段，只改表单里的四项
+                    val base = initial ?: PersonalMilestone(name = trimmedName)
+                    onSave(
+                        base.copy(
+                            name = trimmedName,
+                            iconKey = selectedIconKey,
+                            targetDate = targetDate,
+                            note = note.takeIf { it.isNotBlank() }
+                        )
+                    )
+                },
+                saveEnabled = true,
+                saveText = stringResource(
+                    if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_milestone
+                )
+            )
+        },
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .imePadding()
                 .padding(
                     horizontal = OneBoxDesignSystem.screenPadding,
                     vertical = OneBoxDesignSystem.compactSpacing
@@ -263,34 +288,6 @@ private fun MilestoneForm(
 
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
-
-        BottomSaveCancelBar(
-            modifier = Modifier.imePadding(),
-            // BaseScreen 已处理导航栏内边距，这里再叠一层会多出一条缝
-            applyNavigationBarsPadding = false,
-            primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-            onCancel = onCancel,
-            onSave = {
-                hasSubmitted = true
-                if (!canSave) return@BottomSaveCancelBar
-
-                // 编辑时保留 id / 创建时间 / 排序等原字段，只改表单里的四项
-                val base = initial ?: PersonalMilestone(name = trimmedName)
-                onSave(
-                    base.copy(
-                        name = trimmedName,
-                        iconKey = selectedIconKey,
-                        targetDate = targetDate,
-                        note = note.takeIf { it.isNotBlank() }
-                    )
-                )
-            },
-            saveEnabled = true,
-            saveText = stringResource(
-                if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_milestone
-            )
-        )
     }
 
     if (showDatePicker) {

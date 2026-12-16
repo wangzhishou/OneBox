@@ -160,10 +160,28 @@ fun DataSyncScreen(
 
     BaseScreen(
         title = stringResource(com.t8rin.imagetoolbox.core.resources.R.string.data_sync),
-        onGoBack = component.onGoBack
+        onGoBack = component.onGoBack,
+        bottomBar = {
+            BottomNavigationBar(
+                items = listOf(
+                    BottomNavItem(
+                        id = "export",
+                        label = stringResource(R.string.data_sync_tab_export),
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload
+                    ),
+                    BottomNavItem(
+                        id = "import",
+                        label = stringResource(R.string.data_sync_tab_import),
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUpload
+                    )
+                ),
+                selectedItemId = currentTab,
+                onItemClick = { currentTab = it.id },
+                showBar = true
+            )
+        },
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.fillMaxSize()) {
                 if (currentTab == "export") {
                     ExportContent(
                         exportableItems = exportableItems,
@@ -215,25 +233,6 @@ fun DataSyncScreen(
                         isImporting = isImporting
                     )
                 }
-            }
-
-            BottomNavigationBar(
-                items = listOf(
-                    BottomNavItem(
-                        id = "export",
-                        label = stringResource(R.string.data_sync_tab_export),
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDownload
-                    ),
-                    BottomNavItem(
-                        id = "import",
-                        label = stringResource(R.string.data_sync_tab_import),
-                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUpload
-                    )
-                ),
-                selectedItemId = currentTab,
-                onItemClick = { currentTab = it.id },
-                showBar = true
-            )
         }
     }
 }

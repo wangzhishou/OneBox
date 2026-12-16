@@ -82,7 +82,7 @@ val normalDimensions: Dimensions = object : Dimensions {
         get() = 840.dp
 
     override val navigationHeight: Dp
-        get() = 72.dp
+        get() = 64.dp
     override val cardIconSize: Dp
         get() = 32.dp
     override val cardHeight: Dp

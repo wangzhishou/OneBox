@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
@@ -89,6 +90,7 @@ fun BaseScreen(
     // 传入后，点击标题栏会把内容滚动区一次性送回首条；不传则标题栏无任何点击行为
     onTitleClick: (() -> Unit)? = null,
     consumeImeInsets: Boolean = false,
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable (ColumnScope.() -> Unit)? = null,
 ) {
     BaseScreen(
@@ -120,16 +122,18 @@ fun BaseScreen(
         scrollBehavior = scrollBehavior,
         onTitleClick = onTitleClick,
         consumeImeInsets = consumeImeInsets,
+        bottomBar = bottomBar,
         content = content
     )
 }
 
 /**
- * 共享页面外壳：顶栏 + 内容列。
+ * 共享页面外壳：顶栏 + 内容列（可选底栏 [bottomBar]）。
  *
  * 边距与 inset 归属（规范 §3「每段留白只能有一个负责方」）：
  * - 水平边距：本壳不加，由页面容器或根列表/网格用 `AppTheme.dimens.pageHorizontal` 负责；
- * - 导航栏：`showNavigationBarsPadding` 打开时由本壳消费一次，页面底栏不再重复加；
+ * - 导航栏：传入 [bottomBar] 时本壳自动关闭外层 `navigationBarsPadding`，让底栏背景自然延展到
+ *   系统手势条下方并由底栏唯一消费导航栏 inset；无底栏时按 [showNavigationBarsPadding] 由本壳消费；
  * - 键盘（IME）：默认不消费（`consumeImeInsets = false`），由页面自己决定加在滚动容器还是底栏上。
  *   表单页需要「整页收在键盘上方」时打开它，并**不要再**在内容里加 `imePadding`，
  *   否则同一段 inset 会被消费两次。图片工具页由 `AdaptiveLayoutScreen` 在底部 contentPadding 里
@@ -170,6 +174,7 @@ fun BaseScreen(
     // 传入后，点击标题栏会把内容滚动区一次性送回首条；不传则标题栏无任何点击行为
     onTitleClick: (() -> Unit)? = null,
     consumeImeInsets: Boolean = false,
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable (ColumnScope.() -> Unit)? = null
 ) {
     // 判断玻璃效果是否真正激活：需要参数开启 + 全局设置启用
@@ -196,11 +201,13 @@ fun BaseScreen(
 
     // 是否显示 UI（非沉浸式模式）
     val isUiVisible = immersiveModeState?.isUiVisible ?: true
+    // 传入 bottomBar 时由底栏背景延伸至手势条并唯一消费 navigationBarsPadding，避免底部切出纯色断层。
+    val applyOuterNavPadding = showNavigationBarsPadding && bottomBar == null
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .let { if (showNavigationBarsPadding) it.navigationBarsPadding() else it }
+            .let { if (applyOuterNavPadding) it.navigationBarsPadding() else it }
             .let { if (consumeImeInsets) it.imePadding() else it }
             .let { if(containerColor != null) it.then(Modifier.background(containerColor)) else it }
     ) {
@@ -235,7 +242,18 @@ fun BaseScreen(
                     drawHorizontalStroke = !isGlassActive,
                 )
             }
-            if (content != null) {
+            if (bottomBar != null) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    if (content != null) {
+                        content()
+                    }
+                }
+                bottomBar()
+            } else if (content != null) {
                 content()
             }
         }

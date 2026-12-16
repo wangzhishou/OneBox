@@ -31,11 +31,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.InputTransformation
@@ -730,7 +734,14 @@ fun OneBoxBottomActionBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (applyNavigationBarsPadding) Modifier.navigationBarsPadding() else Modifier)
+                .then(
+                    if (applyNavigationBarsPadding) {
+                        // 键盘弹出时由外层 imePadding 托起，排除 ime 避免键盘上方多垫一条导航栏空隙。
+                        Modifier.windowInsetsPadding(WindowInsets.navigationBars.exclude(WindowInsets.ime))
+                    } else {
+                        Modifier
+                    }
+                )
                 .padding(
                     horizontal = OneBoxDesignSystem.screenPadding,
                     vertical = OneBoxDesignSystem.compactSpacing,

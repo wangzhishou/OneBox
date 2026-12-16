@@ -128,7 +128,8 @@ data class BottomNavigationBarStyle(
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
     val innerHorizontalPadding: Dp = 12.dp,
     val outerTopPadding: Dp = 0.dp,
-    val innerTopPadding: Dp = 4.dp,
+    val innerTopPadding: Dp = 6.dp,
+    val innerBottomPadding: Dp = 2.dp,
     val selectedItemGlassStyle: GlassStyle = SelectedChromeStyle,
     /** 选中胶囊(图标+文字)的圆角,与底栏容器顶角保持同一个 16dp */
     val tabItemShape: Shape = ThemeCorners(16.dp),
@@ -201,13 +202,19 @@ fun BottomNavigationBar(
             val targetIndicatorColor =
                 selectedItem?.selectedContainerColor ?: MaterialTheme.colorScheme.primaryContainer
 
+            val contentMinHeight =
+                (height - style.innerTopPadding - style.innerBottomPadding).coerceAtLeast(0.dp)
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .bottomBarBackground(shape = style.containerShape)
                     .let { if (navigationBarsPadding) it.navigationBarsPadding() else it }
                     .let { if (imePadding) it.imePadding() else it }
-                    .padding(vertical = style.innerTopPadding)
+                    .padding(
+                        top = style.innerTopPadding,
+                        bottom = style.innerBottomPadding,
+                    )
                     .padding(horizontal = style.innerHorizontalPadding)
                     .onGloballyPositioned { coords ->
                         containerCoords = coords
@@ -226,7 +233,7 @@ fun BottomNavigationBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = height),
+                        .heightIn(min = contentMinHeight),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (centerAction == null) {

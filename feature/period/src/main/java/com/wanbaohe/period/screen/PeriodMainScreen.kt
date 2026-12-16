@@ -137,6 +137,12 @@ fun PeriodMainScreen(
                 )
             }
         },
+        bottomBar = {
+            PeriodBottomTabs(
+                selected = uiState.selectedTab,
+                onSelect = component::switchTab,
+            )
+        },
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (uiState.selectedTab == PeriodTab.RECORDS && uiState.records.isNotEmpty()) {
@@ -185,10 +191,6 @@ fun PeriodMainScreen(
                     }
                 }
             }
-            PeriodBottomTabs(
-                selected = uiState.selectedTab,
-                onSelect = component::switchTab,
-            )
         }
     }
 }

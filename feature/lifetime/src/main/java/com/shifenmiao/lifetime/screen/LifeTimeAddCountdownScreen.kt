@@ -134,14 +134,49 @@ private fun CountdownForm(
         title = stringResource(
             if (isEditing) R.string.lifetime_edit_countdown else R.string.lifetime_add_countdown
         ),
-        onGoBack = onCancel
+        onGoBack = onCancel,
+        bottomBar = {
+            BottomSaveCancelBar(
+                modifier = Modifier.imePadding(),
+                primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                onCancel = onCancel,
+                onSave = {
+                    hasSubmitted = true
+                    if (!canSave) return@BottomSaveCancelBar
+                    val target = targetDate ?: return@BottomSaveCancelBar
+                    val (lunarMonth, lunarDay) = if (isLunarTarget) {
+                        val lunar = LunarCalendarCalculator.solarToLunar(
+                            target.year, target.monthValue, target.dayOfMonth
+                        )
+                        lunar.month to lunar.day
+                    } else 0 to 0
+
+                    // 编辑时保留 id / 排序 / 预置标记等原字段
+                    val base = initial ?: CountdownEvent(name = trimmedName)
+                    onSave(
+                        base.copy(
+                            name = trimmedName,
+                            iconKey = selectedIconKey,
+                            targetDate = target,
+                            isLunarTarget = isLunarTarget,
+                            lunarMonth = lunarMonth.takeIf { isLunarTarget },
+                            lunarDay = lunarDay.takeIf { isLunarTarget },
+                            note = note.takeIf { it.isNotBlank() },
+                        )
+                    )
+                },
+                saveEnabled = true,
+                saveText = stringResource(
+                    if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_countdown
+                )
+            )
+        },
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .imePadding()
                 .padding(
                     horizontal = OneBoxDesignSystem.screenPadding,
                     vertical = OneBoxDesignSystem.compactSpacing
@@ -315,44 +350,6 @@ private fun CountdownForm(
 
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
-
-        BottomSaveCancelBar(
-            modifier = Modifier.imePadding(),
-            // BaseScreen 已处理导航栏内边距，这里再叠一层会多出一条缝
-            applyNavigationBarsPadding = false,
-            primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-            onCancel = onCancel,
-            onSave = {
-                hasSubmitted = true
-                if (!canSave) return@BottomSaveCancelBar
-                val target = targetDate ?: return@BottomSaveCancelBar
-                val (lunarMonth, lunarDay) = if (isLunarTarget) {
-                    val lunar = LunarCalendarCalculator.solarToLunar(
-                        target.year, target.monthValue, target.dayOfMonth
-                    )
-                    lunar.month to lunar.day
-                } else 0 to 0
-
-                // 编辑时保留 id / 排序 / 预置标记等原字段
-                val base = initial ?: CountdownEvent(name = trimmedName)
-                onSave(
-                    base.copy(
-                        name = trimmedName,
-                        iconKey = selectedIconKey,
-                        targetDate = target,
-                        isLunarTarget = isLunarTarget,
-                        lunarMonth = lunarMonth.takeIf { isLunarTarget },
-                        lunarDay = lunarDay.takeIf { isLunarTarget },
-                        note = note.takeIf { it.isNotBlank() },
-                    )
-                )
-            },
-            saveEnabled = true,
-            saveText = stringResource(
-                if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_countdown
-            )
-        )
     }
 
     if (showDatePicker) {

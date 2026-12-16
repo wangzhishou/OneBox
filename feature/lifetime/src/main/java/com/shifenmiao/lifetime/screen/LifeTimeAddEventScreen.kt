@@ -129,14 +129,46 @@ private fun EventForm(
         title = stringResource(
             if (isEditing) R.string.lifetime_edit_event else R.string.lifetime_add_event
         ),
-        onGoBack = onCancel
+        onGoBack = onCancel,
+        bottomBar = {
+            BottomSaveCancelBar(
+                modifier = Modifier.imePadding(),
+                primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                onCancel = onCancel,
+                onSave = {
+                    hasSubmitted = true
+                    if (!canSave) return@BottomSaveCancelBar
+
+                    // 编辑时保留 id / 启用状态 / 预置标记等原字段
+                    val base = initial ?: FrequencyEvent(
+                        name = trimmedName,
+                        iconKey = selectedIconKey,
+                        frequencyType = frequencyType,
+                        timesPerPeriod = parsedTimesPerPeriod ?: 1,
+                        unit = selectedUnit
+                    )
+                    onSave(
+                        base.copy(
+                            name = trimmedName,
+                            iconKey = selectedIconKey,
+                            frequencyType = frequencyType,
+                            timesPerPeriod = parsedTimesPerPeriod ?: 1,
+                            unit = selectedUnit
+                        )
+                    )
+                },
+                saveEnabled = true,
+                saveText = stringResource(
+                    if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_to_timeline
+                )
+            )
+        },
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .imePadding()
                 .padding(
                     horizontal = OneBoxDesignSystem.screenPadding,
                     vertical = OneBoxDesignSystem.compactSpacing
@@ -300,41 +332,6 @@ private fun EventForm(
 
             Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
         }
-
-        BottomSaveCancelBar(
-            modifier = Modifier.imePadding(),
-            // BaseScreen 已处理导航栏内边距，这里再叠一层会多出一条缝
-            applyNavigationBarsPadding = false,
-            primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-            secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-            onCancel = onCancel,
-            onSave = {
-                hasSubmitted = true
-                if (!canSave) return@BottomSaveCancelBar
-
-                // 编辑时保留 id / 启用状态 / 预置标记等原字段
-                val base = initial ?: FrequencyEvent(
-                    name = trimmedName,
-                    iconKey = selectedIconKey,
-                    frequencyType = frequencyType,
-                    timesPerPeriod = parsedTimesPerPeriod ?: 1,
-                    unit = selectedUnit
-                )
-                onSave(
-                    base.copy(
-                        name = trimmedName,
-                        iconKey = selectedIconKey,
-                        frequencyType = frequencyType,
-                        timesPerPeriod = parsedTimesPerPeriod ?: 1,
-                        unit = selectedUnit
-                    )
-                )
-            },
-            saveEnabled = true,
-            saveText = stringResource(
-                if (isEditing) R.string.lifetime_note_save else R.string.lifetime_add_to_timeline
-            )
-        )
     }
 }
 
