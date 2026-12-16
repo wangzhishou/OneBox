@@ -19,12 +19,12 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,10 +36,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,6 +84,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.components.InvitationCodeAction
@@ -96,7 +94,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UserInfoScreen(
     loginComponent: LoginComponent,
@@ -183,7 +180,7 @@ fun UserInfoScreen(
                             value = loginState.username,
                         )
                         GlassListItem(
-                            modifier = Modifier.clickable { showNicknameDialog.value = true },
+                            onClick = { showNicknameDialog.value = true },
                             headlineContent = {
                                 Text(
                                     text = stringResource(R.string.profile_user_info_nickname),
@@ -313,7 +310,7 @@ fun UserInfoScreen(
                         // 已绑手机走短信验证码,未绑手机但有真实邮箱(非占位邮箱)走邮箱验证码
                         if (loginState.phone.isNotEmpty() || isBoundRealEmail(loginState.emailOrMobile)) {
                             GlassListItem(
-                                modifier = Modifier.clickable { showChangePasswordSheet.value = true },
+                                onClick = { showChangePasswordSheet.value = true },
                                 headlineContent = {
                                     Text(
                                         text = stringResource(R.string.profile_change_password),
@@ -342,7 +339,7 @@ fun UserInfoScreen(
                             value = StringUtils.formatNumber(loginState.points),
                         )
                         GlassListItem(
-                            modifier = Modifier.clickable { onNavigateToVipLevel() },
+                            onClick = onNavigateToVipLevel,
                             headlineContent = {
                                 Text(
                                     text = stringResource(R.string.vip_level_current),
@@ -520,8 +517,7 @@ fun UserInfoScreen(
             textAlign = TextAlign.Start,
         )
         Spacer(modifier = Modifier.size(8.dp))
-        ListItem(
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        OneBoxListItem(
             headlineContent = {
                 Text(
                     text = stringResource(R.string.profile_user_info_points),
@@ -586,15 +582,16 @@ fun UserInfoScreen(
 
 @Composable
 private fun GlassListItem(
-    headlineContent: @Composable () -> Unit,
-    trailingContent: @Composable () -> Unit,
+    headlineContent: @Composable ColumnScope.() -> Unit,
+    trailingContent: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
-    ListItem(
+    OneBoxListItem(
         modifier = modifier,
+        onClick = onClick,
         headlineContent = headlineContent,
         trailingContent = trailingContent,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
@@ -626,8 +623,8 @@ private fun GlassListItemText(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun GlassLongPressItem(
-    headlineContent: @Composable () -> Unit,
-    trailingContent: @Composable (() -> Unit)? = null,
+    headlineContent: @Composable ColumnScope.() -> Unit,
+    trailingContent: @Composable (RowScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onLongPressTrigger: () -> Unit = {},
     countdownTime: MutableIntState = remember { mutableIntStateOf(COUNT_DOWN_TIME) },
@@ -636,7 +633,7 @@ private fun GlassLongPressItem(
     var countdownJob: Job? by remember { mutableStateOf(null) }
     var isPressed by remember { mutableStateOf(false) }
 
-    ListItem(
+    OneBoxListItem(
         modifier = modifier
             .pointerInteropFilter { event ->
                 when (event.action) {
@@ -665,13 +662,19 @@ private fun GlassLongPressItem(
                     else -> false
                 }
             }
-            .background(
-                if (isPressed) MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
-                else Color.Transparent
+            .then(
+                if (isPressed) {
+                    Modifier.glassBackground(
+                        style = GlassStyle.Thin,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        borderWidth = 0.dp,
+                    )
+                } else {
+                    Modifier
+                }
             ),
         headlineContent = headlineContent,
         trailingContent = trailingContent,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 

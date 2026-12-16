@@ -23,11 +23,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons as MaterialIcons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.FormatAlignLeft
-import androidx.compose.material.icons.outlined.OpenInFull
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatLineSpacing
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenWith
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -346,9 +344,9 @@ fun CreateNoteScreen(
                         NoteAiAction.Polish,
                     ).forEach { action ->
                         val icon = when (action) {
-                            NoteAiAction.Format -> MaterialIcons.Outlined.FormatAlignLeft
-                            NoteAiAction.Expand -> MaterialIcons.Outlined.OpenInFull
-                            else -> MaterialIcons.Outlined.AutoAwesome
+                            NoteAiAction.Format -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatLineSpacing
+                            NoteAiAction.Expand -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenWith
+                            else -> com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(action.labelRes)) },

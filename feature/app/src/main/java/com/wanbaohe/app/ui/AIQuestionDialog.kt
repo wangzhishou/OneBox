@@ -23,7 +23,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -32,6 +31,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.shifenmiao.ai.agent.tool.AgentUserQuestionRequest
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 
 @Composable
 fun AIQuestionDialog(
@@ -73,12 +73,12 @@ fun AIQuestionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) {
+            GlassTextButton(onClick = onCancel) {
                 Text(request.cancelText.ifBlank { stringResource(R.string.button_cancel) })
             }
         },
         confirmButton = {
-            TextButton(
+            GlassTextButton(
                 onClick = onSubmit,
                 enabled = formState.isValid(request.questions)
             ) {

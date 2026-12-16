@@ -32,8 +32,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +64,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedRadioButton
 import com.wanbaohe.core.ui.widget.enhanced.enhancedVerticalScroll
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.preferences.PreferenceItemOverload
+import com.wanbaohe.core.ui.widget.system.OneBoxListItem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import java.util.Locale
 
@@ -73,7 +73,6 @@ import java.util.Locale
  * 顶部带"切换后将重启"提醒横幅；选择语言后由 LocaleSwitchWatcher 冷重启进程，
  * 整体切换到该语言的 Room 分库与 MMKV 缓存。
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChangeLanguageSheet(
     visible: Boolean,
@@ -150,8 +149,27 @@ fun ChangeLanguageSheet(
                 entries.entries.forEachIndexed { index, locale ->
                     val isSelected =
                         selected == locale.value || (selected.isEmpty() && index == 0)
-                    PreferenceItemOverload(
+                    val animatedContainerColor = animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            EnhancedBottomSheetDefaults.contentContainerColor
+                        },
+                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        label = "language_item_bg",
+                    ).value
+                    OneBoxListItem(
                         modifier = Modifier.fillMaxWidth(),
+                        contained = true,
+                        selected = isSelected,
+                        colors = ListItemDefaults.colors(
+                            containerColor = animatedContainerColor,
+                            selectedContainerColor = animatedContainerColor,
+                        ),
+                        shape = ShapeDefaults.byIndex(
+                            index = index,
+                            size = entries.size,
+                        ),
                         onClick = {
                             // 切换语言后由 LocaleSwitchWatcher 冷重启进程；
                             // 点当前已选中的语言不处理
@@ -162,25 +180,31 @@ fun ChangeLanguageSheet(
                                 )
                             }
                         },
-                        resultModifier = Modifier.padding(
-                            start = 16.dp,
-                            end = 8.dp,
-                            top = 8.dp,
-                            bottom = 8.dp
-                        ),
-                        color = animateColorAsState(
-                            targetValue = if (isSelected) MaterialTheme
-                                .colorScheme
-                                .secondaryContainer
-                            else EnhancedBottomSheetDefaults.contentContainerColor,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            label = "language_item_bg",
-                        ).value,
-                        shape = ShapeDefaults.byIndex(
-                            index = index,
-                            size = entries.size
-                        ),
-                        endIcon = {
+                        headlineContent = {
+                            Text(
+                                text = locale.value,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        },
+                        supportingContent = systemLanguageName.takeIf { locale.key.isEmpty() }?.let { sysName ->
+                            {
+                                Text(
+                                    text = sysName,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                        },
+                        trailingContent = {
                             EnhancedRadioButton(
                                 selected = isSelected,
                                 onClick = {
@@ -190,11 +214,9 @@ fun ChangeLanguageSheet(
                                                 ?.let(Locale::forLanguageTag)
                                         )
                                     }
-                                }
+                                },
                             )
                         },
-                        title = locale.value,
-                        subtitle = systemLanguageName.takeIf { locale.key.isEmpty() }
                     )
                 }
             }

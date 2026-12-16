@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,10 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.base.components.ErrorBox
-import com.shifenmiao.base.pullrefresh.PullToRefreshLayout
-import com.shifenmiao.base.pullrefresh.rememberPullToRefreshStateOnTime
 import com.wanbaohe.base.ui.card.PlaceholderCard
-import com.shifenmiao.base.utils.DateUtils.convertElapsedTimeIntoText
+import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.shifenmiao.common.components.LoadingNextPageItem
 import com.shifenmiao.common.components.PageLoader
 import com.shifenmiao.core.R
@@ -77,17 +77,12 @@ fun PlaygroundScreen(
         playgroundComponent.refreshIfNeeded()
     }
 
-    val pullRefreshLayoutState = rememberPullToRefreshStateOnTime(
-        onTimeUpdated = { convertElapsedTimeIntoText(it) }
-    )
-
     val createFeedbackScreen = rememberCreateFeedbackScreen()
 
-    PullToRefreshLayout(
+    GlassPullToRefreshBox(
         modifier = Modifier.fillMaxSize(),
-        pullRefreshLayoutState = pullRefreshLayoutState,
+        isRefreshing = isRefreshing,
         onRefresh = { playgroundComponent.refresh() },
-        isRefreshing = isRefreshing
     ) {
         when {
             pagingItems.itemCount == 0 && isRefreshing -> {
@@ -176,10 +171,12 @@ private fun PlaygroundGrid(
     onBlogClick: (BlogItem) -> Unit,
     onCreateFeedback: () -> Unit,
 ) {
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     // 玩法页首页格与工具网格同口径：列数只按内容区真实宽度和字号决定。
     BoxWithConstraints(modifier = Modifier.fillMaxHeight()) {
         LazyVerticalStaggeredGrid(
             state = gridState,
+            cacheWindow = cacheWindow,
             modifier = Modifier.fillMaxSize(),
             columns = playgroundGridColumns(isGrid, maxWidth),
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),

@@ -36,12 +36,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -68,6 +65,9 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxBottomActionBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -181,7 +181,7 @@ fun CreateHtmlScreen(
                             }
                         },
                         trailingIcon = {
-                            IconButton(onClick = { showIconPicker.value = true }) {
+                            GlassIconButton(onClick = { showIconPicker.value = true }, showBackground = false) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSingleEdit,
                                     contentDescription = stringResource(R.string.html_title_icon_pick),
@@ -213,7 +213,7 @@ fun CreateHtmlScreen(
                             )
                         },
                         trailingIcon = {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = {
                                     createHtmlComponent.loadHtmlDataFromUrl(
                                         onSuccess = {
@@ -227,9 +227,10 @@ fun CreateHtmlScreen(
                                     )
                                 },
                                 enabled = !uiState.isDownloading,
+                                showBackground = false,
                             ) {
                                 if (uiState.isDownloading) {
-                                    CircularProgressIndicator(
+                                    GlassCircularProgressIndicator(
                                         modifier = Modifier.size(20.dp),
                                         strokeWidth = 2.dp,
                                     )
@@ -272,7 +273,7 @@ fun CreateHtmlScreen(
                     ) {
                         OneBoxSectionHeader(title = stringResource(R.string.scraped_content_section_label))
                         val codeEditorTitle = stringResource(R.string.code_editor_title)
-                        TextButton(
+                        GlassTextButton(
                             onClick = {
                                 scope.launch {
                                     val codeDraftId = createHtmlComponent.prepareCodeEditorDraft()

@@ -19,8 +19,6 @@
 
 package com.wanbaohe.profile.model
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.icons.Language

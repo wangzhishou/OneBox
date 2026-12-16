@@ -43,7 +43,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,8 +67,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import com.shifenmiao.base.pullrefresh.PullToRefreshLayout
-import com.shifenmiao.base.pullrefresh.rememberPullToRefreshStateOnTime
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.wanbaohe.base.ui.loading.EmptyBox
 import com.shifenmiao.base.utils.DateUtils
@@ -86,6 +83,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNotifications
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -165,17 +163,10 @@ private fun NotificationList(component: NotificationComponent) {
         if (shouldLoadMore) component.loadMore()
     }
 
-    val pullRefreshLayoutState = rememberPullToRefreshStateOnTime(
-        onTimeUpdated = { timeElapsed ->
-            DateUtils.convertElapsedTimeIntoText(timeElapsed)
-        }
-    )
-
-    PullToRefreshLayout(
+    GlassPullToRefreshBox(
         modifier = Modifier.fillMaxSize(),
-        pullRefreshLayoutState = pullRefreshLayoutState,
-        onRefresh = component::refresh,
         isRefreshing = uiState.isRefreshing,
+        onRefresh = component::refresh,
     ) {
         if (uiState.myComments.isEmpty() && uiState.notifications.isEmpty()) {
             EmptyBox(
@@ -355,7 +346,6 @@ private fun TypeAvatar(type: String) {
 }
 
 /** 参考图卡片:左侧头像 + 标题 + 引用内容 + 来源,右侧相对时间 + chevron */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MessageCard(
     avatar: @Composable () -> Unit,
@@ -461,7 +451,6 @@ private fun MessageCard(
 }
 
 /** 回复人头像:Coil 加载,空 URL / 加载失败时回退为首字母圆形占位 */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReplyAvatar(
     avatarUrl: String,

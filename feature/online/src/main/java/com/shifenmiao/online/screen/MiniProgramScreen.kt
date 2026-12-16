@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
-import com.wanbaohe.base.ui.button.PrimaryButton
-import com.wanbaohe.base.ui.button.SecondaryButton
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
@@ -51,6 +49,8 @@ import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.buttons.TaskCheckbox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.coloredGlass
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 @Composable
 fun MiniProgramScreen(
@@ -143,7 +143,7 @@ fun MiniProgramScreen(
                             )
                         }
                         Row {
-                            PrimaryButton(
+                            OnePrimaryButton(
                                 onClick = {
                                     if (rememberChoice) {
                                         AppSharedStorage.saveMiniProgramRememberChoice(true)
@@ -156,7 +156,7 @@ fun MiniProgramScreen(
                                 text = stringResource(id = R.string.button_confirm)
                             )
                             Spacer(modifier = Modifier.padding(AppTheme.dimens.paddingNormal))
-                            SecondaryButton(
+                            OneSecondaryButton(
                                 onClick = {
                                     onGoBack.invoke()
                                 },

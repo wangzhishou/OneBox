@@ -519,7 +519,7 @@ private fun LandscapeRailUtilityActions(
         icon = {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-                contentDescription = stringResource(id = com.shifenmiao.core.R.string.nav_add),
+                contentDescription = null,
             )
         },
         label = {
@@ -537,7 +537,7 @@ private fun LandscapeRailUtilityActions(
         icon = {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawer,
-                contentDescription = stringResource(id = com.shifenmiao.core.R.string.settings),
+                contentDescription = null,
             )
         },
         label = {

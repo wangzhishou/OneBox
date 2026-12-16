@@ -40,11 +40,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,10 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.shifenmiao.base.pullrefresh.PullToRefreshLayout
-import com.shifenmiao.base.pullrefresh.rememberPullToRefreshStateOnTime
 import com.wanbaohe.base.ui.DeleteConfirmDialog
-import com.shifenmiao.base.utils.DateUtils.convertElapsedTimeIntoText
 import com.shifenmiao.base.utils.NetWorkUtils
 import com.shifenmiao.common.components.LoadingNextPageItem
 import com.shifenmiao.common.components.comments.commentUidForListType
@@ -110,6 +107,7 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -117,7 +115,6 @@ import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PagingDataItemScreen(
     modifier: Modifier,
@@ -202,9 +199,6 @@ fun PagingDataItemScreen(
     }
 
     val isGrid = LocalSettingsState.current.groupOptionsByTypes
-    val pullRefreshState = rememberPullToRefreshStateOnTime(
-        onTimeUpdated = { convertElapsedTimeIntoText(it) }
-    )
     val createScreen = createScreenForListType(listType)
 
     fun onCategoryBadgeTap(categoryId: Int?) {
@@ -258,9 +252,9 @@ fun PagingDataItemScreen(
             )
         }
 
-        PullToRefreshLayout(
+        GlassPullToRefreshBox(
             modifier = Modifier.fillMaxWidth(),
-            pullRefreshLayoutState = pullRefreshState,
+            isRefreshing = isRefreshing,
             onRefresh = {
                 if (ManualRefreshPolicy.canRefresh()) {
                     userRefreshTriggered = true
@@ -271,7 +265,6 @@ fun PagingDataItemScreen(
                     AppToastHost.showToast(refreshCooldownText)
                 }
             },
-            isRefreshing = isRefreshing,
         ) {
             when {
                 pagingItems.itemCount == 0 -> EmptyOrErrorState(
@@ -611,9 +604,11 @@ private fun ItemGrid(
         message = stringResource(R.string.delete_item_confirm_message, deleteState.title),
     )
 
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             state = gridState,
+            cacheWindow = cacheWindow,
             modifier = Modifier
                 .fillMaxHeight()
                 .nestedScroll(headFollow),

@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +31,8 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.CancellationException
 import java.text.DateFormat
@@ -46,7 +46,7 @@ internal fun EditorHistoryPicker(
 ) {
     var expanded by remember(actionKey) { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    IconButton(
+    GlassIconButton(
         enabled = enabled,
         onClick = {
             focus.clearFocus()
@@ -94,7 +94,7 @@ private fun EditorHistoryResults(
     val rows = results?.getOrNull()
     val dateFormat = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
     when {
-        results == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        results == null -> GlassLinearProgressIndicator(Modifier.fillMaxWidth())
         rows == null -> Text(stringResource(com.shifenmiao.online.R.string.editor_history_load_failed))
         rows.isEmpty() -> Text(
             stringResource(com.shifenmiao.online.R.string.editor_history_empty),

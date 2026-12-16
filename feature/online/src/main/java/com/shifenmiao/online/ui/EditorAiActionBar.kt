@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +21,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRobot
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 
@@ -55,7 +55,7 @@ internal fun EditorAiActionBar(
         val engineName = engine?.model?.name?.takeIf { it.isNotBlank() }
             ?: engine?.title?.takeIf { it.isNotBlank() }
             ?: stringResource(R.string.note_ai_no_engine)
-        IconButton(
+        GlassIconButton(
             enabled = !isGenerating,
             onClick = onSwitchEngine,
         ) {
@@ -75,7 +75,7 @@ internal fun EditorAiActionBar(
                 modifier = Modifier.height(buttonHeight),
             )
         } else if (hasResult) {
-            IconButton(
+            GlassIconButton(
                 onClick = onGenerate,
                 enabled = canGenerate && engine?.name?.isNotBlank() == true,
             ) {

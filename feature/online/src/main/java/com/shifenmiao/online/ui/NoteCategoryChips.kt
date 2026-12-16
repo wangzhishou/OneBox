@@ -22,8 +22,6 @@ package com.shifenmiao.online.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +36,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 
 /**
@@ -119,7 +118,7 @@ internal fun NoteAddCategoryChip(
         },
         leadingIcon = {
             Icon(
-                imageVector = Icons.Outlined.Add,
+                imageVector = OneBoxIcons.Outlined.LineAddCircleOutline,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import com.shifenmiao.core.R
 import com.wanbaohe.a2ui.catalog.A2uiRenderProvider
 import com.wanbaohe.a2ui.ui.A2uiDynamicContent
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import kotlinx.coroutines.delay
 
 @Composable
@@ -57,7 +57,7 @@ internal fun A2uiMarkdownCard(
             ) {
                 Text(text = "A2UI", style = MaterialTheme.typography.titleSmall)
                 if (!isStreaming && source.isNotEmpty()) {
-                    TextButton(onClick = { onCopy(source) }) {
+                    GlassTextButton(onClick = { onCopy(source) }) {
                         Text(stringResource(R.string.copy))
                     }
                 }

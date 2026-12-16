@@ -19,41 +19,26 @@
 
 package com.wanbaohe.profile.settingItem
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.glass.glassMedium
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 
 /**
- * 「我的」页设置分组卡片。
- *
- * 与页面底部「备份 / 恢复」按钮、胶囊按钮共用 glassMedium + surfaceContainerLow，
- * 保证卡片与按钮是同一套玻璃灰度。
+ * 「我的」页设置分组卡片，复用共享 [OneBoxSectionCard] 保证与页面内其它卡片与按钮一致的玻璃灰度与圆角。
  */
 @Composable
 fun ProfileGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = OneBoxDesignSystem.sectionCardShape
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .glassMedium(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = shape,
-            )
-            .padding(PaddingValues(horizontal = 0.dp, vertical = 8.dp))
-    ) {
-        content()
-    }
+    OneBoxSectionCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.Top,
+        content = content,
+    )
 }

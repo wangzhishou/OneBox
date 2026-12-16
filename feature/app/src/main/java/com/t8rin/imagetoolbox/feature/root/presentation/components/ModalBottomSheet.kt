@@ -23,12 +23,8 @@
 
 package com.t8rin.imagetoolbox.feature.root.presentation.components
 
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,6 +38,7 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.feature.root.presentation.screenLogic.RootComponent
 import com.shifenmiao.common.components.blog.BlogHeader
 import com.wanbaohe.blog.ui.BlogContent
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 
 
 @Composable
@@ -58,7 +55,6 @@ fun BlogModalBottomSheet(
             )
         )
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val blogDetailState by feedbackComponent.blogDetailState.collectAsState()
     val currentTitle = remember(blogDetailState) {
         mutableStateOf(
@@ -66,24 +62,23 @@ fun BlogModalBottomSheet(
         )
     }
 
-    ModalBottomSheet(
-        modifier = Modifier
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-        onDismissRequest = { appComponent.hideBlogModalBottomSheet() },
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+    EnhancedModalBottomSheet(
+        visible = true,
+        onDismiss = { if (!it) appComponent.hideBlogModalBottomSheet() },
+        nestedScrollEnabled = true,
     ) {
-        BlogHeader(
-            modifier = Modifier.padding(horizontal = AppTheme.dimens.spaceNormal),
-            title = currentTitle.value, isFixed = false
-        )
-        BlogContent(
-            blogComponent = feedbackComponent,
-            appComponent = appComponent,
-            onGoBack = {
-                appComponent.hideBlogModalBottomSheet()
-            },
-        )
+        Column {
+            BlogHeader(
+                modifier = Modifier.padding(horizontal = AppTheme.dimens.spaceNormal),
+                title = currentTitle.value, isFixed = false
+            )
+            BlogContent(
+                blogComponent = feedbackComponent,
+                appComponent = appComponent,
+                onGoBack = {
+                    appComponent.hideBlogModalBottomSheet()
+                },
+            )
+        }
     }
 }

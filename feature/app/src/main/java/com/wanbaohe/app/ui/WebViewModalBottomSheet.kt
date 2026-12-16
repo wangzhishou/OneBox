@@ -23,7 +23,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -35,18 +34,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +67,9 @@ import com.shifenmiao.webview.common.CommonWebView
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFileCreator
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.t8rin.imagetoolbox.core.resources.R as ResourceR
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBar
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
@@ -79,7 +77,6 @@ import com.t8rin.modalsheet.FullscreenPopup
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdf
@@ -179,10 +176,10 @@ fun WebViewModalBottomSheet(
     ) {
         AnimatedVisibility(
             visible = isVisible,
-            enter = fadeIn(tween(SheetAnimationDurationMs)) +
-                    slideInVertically(tween(SheetAnimationDurationMs)) { it },
-            exit = fadeOut(tween(SheetAnimationDurationMs)) +
-                    slideOutVertically(tween(SheetAnimationDurationMs)) { it },
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    slideOutVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
         ) {
             Box(
                 modifier = Modifier
@@ -193,8 +190,11 @@ fun WebViewModalBottomSheet(
                 Column(
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    CenterAlignedTopAppBar(
+                    EnhancedTopAppBar(
                         title = {},
+                        type = EnhancedTopAppBarType.Center,
+                        drawHorizontalStroke = false,
+                        windowInsets = WindowInsets(0),
                         navigationIcon = {
                             if (webViewState.canGoBack) {
                                 GlassIconButton(onClick = {
@@ -221,7 +221,7 @@ fun WebViewModalBottomSheet(
                             GlassIconButton(onClick = { destroyWebView() }) {
                                 Icon(
                                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                                    contentDescription = "close",
+                                    contentDescription = stringResource(ResourceR.string.close),
                                 )
                             }
                         }
@@ -258,7 +258,6 @@ fun WebViewModalBottomSheet(
                                         borderWidth = 0.dp,
                                     )
                                     .fillMaxWidth()
-                                    .navigationBarsPadding()
                                     .padding(horizontal = 8.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.CenterEnd,
                             ) {
@@ -277,7 +276,7 @@ fun WebViewModalBottomSheet(
                                     ) {
                                         Icon(
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                                            contentDescription = "Share",
+                                            contentDescription = null,
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(Modifier.size(4.dp))
@@ -304,7 +303,7 @@ fun WebViewModalBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePdf,
-                                        contentDescription = "Pdf",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.size(4.dp))
@@ -324,7 +323,7 @@ fun WebViewModalBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePrint,
-                                        contentDescription = "Print",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.size(4.dp))
@@ -350,7 +349,7 @@ fun WebViewModalBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage,
-                                        contentDescription = "Image",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Spacer(Modifier.size(4.dp))

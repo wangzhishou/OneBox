@@ -54,16 +54,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.rememberSelectionState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -135,9 +130,11 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCardSegment
+import com.wanbaohe.core.ui.widget.glass.GlassLoadingIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassCardSegment
 import com.wanbaohe.core.ui.widget.glass.flatGlassCardSegment
@@ -298,7 +295,7 @@ fun AIDuelChatScreen(
                 visible = true,
                 onDismissRequest = { showNewConfirm.value = false },
                 confirmButton = {
-                    TextButton(
+                    GlassTextButton(
                         onClick = {
                             showNewConfirm.value = false
                             duelChatComponent.stopDuel()
@@ -309,7 +306,7 @@ fun AIDuelChatScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showNewConfirm.value = false }) {
+                    GlassTextButton(onClick = { showNewConfirm.value = false }) {
                         Text(text = stringResource(R.string.button_cancel))
                     }
                 },
@@ -579,7 +576,7 @@ private fun DuelChatContent(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    GlassLoadingIndicator()
                 }
             }
         )
@@ -803,9 +800,10 @@ private fun DuelInlineConfigPanel(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
+                        GlassIconButton(
                             enabled = !duelState.running && maxRounds.value > 1,
-                            onClick = { maxRounds.value = (maxRounds.value - 1).coerceAtLeast(1) }
+                            onClick = { maxRounds.value = (maxRounds.value - 1).coerceAtLeast(1) },
+                            showBackground = false,
                         ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMinus,
@@ -819,9 +817,10 @@ private fun DuelInlineConfigPanel(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        IconButton(
+                        GlassIconButton(
                             enabled = !duelState.running && maxRounds.value < 50,
-                            onClick = { maxRounds.value = (maxRounds.value + 1).coerceAtMost(50) }
+                            onClick = { maxRounds.value = (maxRounds.value + 1).coerceAtMost(50) },
+                            showBackground = false,
                         ) {
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
@@ -980,7 +979,7 @@ private fun DuelRoleSummaryCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!expanded && hasCustomPersona) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = onResetPersona,
                         contentPadding = PaddingValues(0.dp),
                     ) {
@@ -991,7 +990,7 @@ private fun DuelRoleSummaryCard(
                     }
                 }
             }
-            TextButton(onClick = onToggle) {
+            GlassTextButton(onClick = onToggle) {
                 Text(
                     text = stringResource(
                         if (expanded) R.string.ai_duel_done_editing else R.string.ai_duel_edit_role
@@ -1121,7 +1120,7 @@ private fun DuelRoleConfigSection(
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                TextButton(
+                GlassTextButton(
                     enabled = !duelState.running,
                     onClick = {
                         pickingPromptRole.value = speaker
@@ -1149,13 +1148,13 @@ private fun DuelRoleConfigSection(
                 label = { Text(roleNameLabel) },
                 placeholder = { Text(stringResource(R.string.ai_duel_role_name_optional_hint)) },
                 trailingIcon = {
-                    IconButton(
+                    GlassIconButton(
                         enabled = !duelState.running,
                         onClick = {
                             pickingRoleNameHistoryRole.value = speaker
                             showRoleNameHistoryPicker.value = true
                         },
-                        modifier = Modifier.size(28.dp)
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
@@ -1228,13 +1227,13 @@ private fun DuelRoleConfigSection(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                IconButton(
+                GlassIconButton(
                     enabled = !duelState.running,
                     onClick = {
                         pickingPersonaHistoryRole.value = speaker
                         showPersonaHistoryPicker.value = true
                     },
-                    modifier = Modifier.size(28.dp)
+                    showBackground = false,
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
@@ -1245,7 +1244,7 @@ private fun DuelRoleConfigSection(
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 if (persona.value.isNotBlank() || promptName.isNotBlank()) {
-                    TextButton(
+                    GlassTextButton(
                         onClick = onResetPersona,
                         enabled = !duelState.running,
                     ) {
@@ -1592,7 +1591,7 @@ private fun DuelStatusBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (showShare) {
-                    IconButton(onClick = onShare) {
+                    GlassIconButton(onClick = onShare, showBackground = false) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
                             contentDescription = stringResource(R.string.exporting_share),
@@ -1606,7 +1605,7 @@ private fun DuelStatusBar(
                     !showInlineConfig &&
                     duelState.phase == com.shifenmiao.ai.model.DuelPhase.PAUSED
                 ) {
-                    TextButton(onClick = onWrapUp) {
+                    GlassTextButton(onClick = onWrapUp) {
                         Text(text = stringResource(R.string.ai_duel_wrap_up))
                     }
                 }

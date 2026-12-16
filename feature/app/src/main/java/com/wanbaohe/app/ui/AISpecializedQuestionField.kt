@@ -24,10 +24,8 @@ import android.net.Uri
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTimePickerState
@@ -61,6 +59,7 @@ import com.wanbaohe.core.ui.utils.content_pickers.rememberFolderPicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.widget.color_picker.ColorPickerSheet
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTimePickerDialog
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassTextFieldVisualPreset
 import androidx.compose.runtime.compositionLocalOf
@@ -135,7 +134,7 @@ fun AISpecializedQuestionField(
         trailingIcon = {
             val icon = pickerIconFor(type)
             if (icon != null) {
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         val launcher = launchSystemPicker
                         if (launcher != null) {
@@ -143,7 +142,8 @@ fun AISpecializedQuestionField(
                         } else {
                             pickerVisible = true
                         }
-                    }
+                    },
+                    showBackground = false,
                 ) {
                     Icon(
                         imageVector = icon,

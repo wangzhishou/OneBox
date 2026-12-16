@@ -41,13 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
 import com.shifenmiao.database.item.entity.Category
-import com.shifenmiao.database.item.entity.toModel
-import com.shifenmiao.model.item.ItemDataUiState
 import com.shifenmiao.model.reorderable.ReorderableType
 import com.shifenmiao.online.component.CreateHtmlComponent
 import com.shifenmiao.online.component.CreateHtmlUiState
-import com.shifenmiao.online.component.CreateNoteComponent
-import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
@@ -84,89 +80,6 @@ private fun editorCategoryChipColors() = FilterChipDefaults.filterChipColors(
     iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
 )
-
-// ===================== CategorySelection for CreateNoteComponent =====================
-
-@Composable
-fun NoteCategorySelection(
-    modifier: Modifier = Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal),
-    createNoteComponent: CreateNoteComponent,
-    uiState: ItemDataUiState
-) {
-    val categoriesState = createNoteComponent.categories.collectAsState()
-    val onNavigator = LocalOnNavigate.current
-    val listState = rememberLazyListState()
-    val selectedCategoryIds = uiState.selectedCategories.map { it.id }.toSet()
-    val chipColors = editorCategoryChipColors()
-
-    LazyRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        state = listState
-    ) {
-        item(key = "manage_category", contentType = "manage_chip") {
-            GlassFilterChip(
-                selected = false,
-                onClick = {
-                    onNavigator(Screen.Reorderable(type = createNoteComponent.reorderableType))
-                },
-                leadingIcon = {
-                    Icon(
-                        modifier = Modifier.size(16.dp),
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSettings,
-                        contentDescription = null
-                    )
-                },
-                label = {
-                    EditorCategoryChipLabel(text = stringResource(R.string.manage))
-                },
-                shape = EditorCategoryChipShape,
-                contentPadding = EditorCategoryChipPadding,
-                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                glassBorderWidth = 0.dp,
-                colors = chipColors,
-                border = null
-            )
-        }
-        items(
-            items = categoriesState.value,
-            key = { it.id },
-            contentType = { "category_chip" },
-        ) { category ->
-            val isSelected = category.id in selectedCategoryIds
-            GlassFilterChip(
-                selected = isSelected,
-                onClick = {
-                    val updatedCategories = if (isSelected) {
-                        uiState.selectedCategories.filterNot { it.id == category.id }
-                    } else {
-                        uiState.selectedCategories + category.toModel()
-                    }
-                    createNoteComponent.saveCategories(updatedCategories.toList())
-                },
-                leadingIcon = if (isSelected) {
-                    {
-                        Icon(
-                            modifier = Modifier.size(16.dp),
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
-                            contentDescription = null
-                        )
-                    }
-                } else null,
-                label = {
-                    EditorCategoryChipLabel(text = category.name, selected = isSelected)
-                },
-                shape = EditorCategoryChipShape,
-                contentPadding = EditorCategoryChipPadding,
-                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                glassBorderWidth = 0.dp,
-                colors = chipColors,
-                border = null
-            )
-        }
-    }
-}
 
 // ===================== CategorySelection for CreateHtmlComponent =====================
 

@@ -21,9 +21,7 @@ package com.shifenmiao.online.ui
 
 import com.shifenmiao.database.ai.EditorHistoryResult
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.ScrollState
@@ -39,7 +37,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +66,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -335,7 +334,7 @@ private fun NoteAiResultSection(
             }
         }
         if (state.isGenerating) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            GlassLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         when {
             state.error != null -> {
@@ -380,12 +379,10 @@ private fun NoteAiCopyIcon(
     onCopy: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .size(28.dp)
-            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
-            .clickable(onClick = onCopy),
-        contentAlignment = Alignment.Center,
+    GlassIconButton(
+        onClick = onCopy,
+        modifier = modifier,
+        showBackground = false,
     ) {
         Icon(
             imageVector = if (copied) OneBoxIcons.Outlined.Check else OneBoxIcons.Rounded.ContentCopy,

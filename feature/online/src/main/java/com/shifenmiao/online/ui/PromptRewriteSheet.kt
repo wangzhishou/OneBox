@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -32,9 +30,11 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 
 @Composable
@@ -111,11 +111,11 @@ internal fun PromptRewriteSheet(
                 minLines = 3,
                 maxLines = 6,
             )
-            if (state.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.running) GlassLinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { error ->
                 Text(error.message, color = MaterialTheme.colorScheme.error)
                 if (error.isBlocked) {
-                    TextButton(onClick = onGetPoints) {
+                    GlassTextButton(onClick = onGetPoints) {
                         Text(stringResource(CoreR.string.ai_chat_error_action_get_points))
                     }
                 }

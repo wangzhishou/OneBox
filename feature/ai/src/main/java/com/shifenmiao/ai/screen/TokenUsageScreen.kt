@@ -32,12 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +60,8 @@ import com.shifenmiao.database.ai.dao.TokenUsageSummary
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassLoadingIndicator
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxGroupDivider
 import com.wanbaohe.core.ui.widget.system.OneBoxListItem
@@ -93,7 +91,7 @@ fun TokenUsageScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    GlassLoadingIndicator()
                 }
             }
 
@@ -308,12 +306,13 @@ private fun ModelDistributionItem(
     totalTokens: Long,
     progress: Float
 ) {
-    val displayName = remember(stat.model, stat.engine) {
+    val defaultModelLabel = stringResource(R.string.token_usage_default_model)
+    val displayName = remember(stat.model, stat.engine, defaultModelLabel) {
         when {
             stat.model.isNotBlank() && stat.engine.isNotBlank() -> "${stat.engine} · ${stat.model}"
             stat.model.isNotBlank() -> stat.model
             stat.engine.isNotBlank() -> stat.engine
-            else -> "Default Model"
+            else -> defaultModelLabel
         }
     }
 
@@ -344,10 +343,10 @@ private fun ModelDistributionItem(
             )
         }
 
-        LinearProgressIndicator(
+        GlassLinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceContainer,
         )
 

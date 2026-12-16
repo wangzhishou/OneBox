@@ -19,27 +19,18 @@
 
 package com.wanbaohe.profile.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
@@ -52,14 +43,15 @@ import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.core.constants.UrlConstants
 import com.shifenmiao.model.webview.WebViewParams
-import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
+import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.system.OneBoxListItem
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.ui.AboutGlassCard
 import com.wanbaohe.profile.ui.AboutSectionTitle
-import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
 
 @Composable
 fun AboutModelScreen(
@@ -79,29 +71,20 @@ fun AboutModelScreen(
 fun ShowAboutAIModelsModalSheet(
     isVisible: MutableState<Boolean>
 ) {
-    if (isVisible.value) {
-        val sheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
-        )
-        ModalBottomSheet(
-            modifier = Modifier.navigationBarsPadding().statusBarsPadding(),
-            onDismissRequest = {
-                isVisible.value = false
-            },
-            sheetState = sheetState,
-            dragHandle = {
-                Text(
-                    modifier = Modifier.padding(AppTheme.dimens.paddingNormal),
-                    text = stringResource(id = R.string.profile_item_about_model),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-            containerColor = AppTheme.colors.getContainerSurfaceColor(),
-        ) {
+    EnhancedModalBottomSheet(
+        visible = isVisible.value,
+        onDismiss = { isVisible.value = it },
+        title = stringResource(id = R.string.profile_item_about_model),
+        confirmButton = {
+            OneSecondaryButton(
+                text = stringResource(id = R.string.close),
+                onClick = { isVisible.value = false },
+            )
+        },
+        sheetContent = {
             AboutAIModelContainer()
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -250,17 +233,10 @@ private fun ModelItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+    OneBoxListItem(
+        modifier = modifier,
+        onClick = onClick,
+        headlineContent = {
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleMedium,
@@ -268,21 +244,23 @@ private fun ModelItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        },
+        supportingContent = {
             Text(
                 text = filingNumber,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        Icon(
-            modifier = Modifier
-                .padding(start = 12.dp)
-                .size(16.dp),
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+        },
+        trailingContent = {
+            Icon(
+                modifier = Modifier.size(16.dp),
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.OpenInNew,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
 }

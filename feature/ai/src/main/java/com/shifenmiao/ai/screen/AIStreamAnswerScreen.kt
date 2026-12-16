@@ -43,13 +43,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -75,7 +71,6 @@ import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AIConversationEntryType
-import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.markdown.OneBoxMarkdown
 import kotlinx.coroutines.delay
@@ -83,6 +78,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 
 @Composable
 fun AIStreamAnswerScreen(
@@ -153,10 +150,13 @@ fun AIStreamAnswerScreen(
             }
         },
     ) {
+val enterFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+val exitFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 AnimatedContent(
     targetState = status,
     transitionSpec = {
-        fadeIn(tween(300)).togetherWith(fadeOut(tween(150)))
+        fadeIn(enterFadeSpec)
+            .togetherWith(fadeOut(exitFadeSpec))
     },
     label = "AIStreamAnswerContent",
     modifier = Modifier
@@ -228,7 +228,7 @@ AnimatedContent(
             visible = true,
             onDismissRequest = { showInterruptDialog = false },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showInterruptDialog = false
                         pendingAction?.invoke()
@@ -239,7 +239,7 @@ AnimatedContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showInterruptDialog = false }) {
+                GlassTextButton(onClick = { showInterruptDialog = false }) {
                     Text(stringResource(R.string.button_cancel))
                 }
             },
@@ -412,9 +412,8 @@ private fun StreamAnswerErrorBlock(
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
-        FilledTonalButton(
+        GlassTonalButton(
             onClick = onRetry,
-            colors = AppTheme.colors.filledTonalButtonColors(),
         ) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,

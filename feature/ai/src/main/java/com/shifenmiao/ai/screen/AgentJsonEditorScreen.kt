@@ -32,8 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,7 +111,7 @@ fun AgentJsonEditorScreen(
                     Icon(
                         modifier = Modifier.size(18.dp),
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTextSnippet,
-                        contentDescription = stringResource(R.string.code_editor_mode_text),
+                        contentDescription = null,
                         tint = if (!uiState.isTreeMode) {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
@@ -138,7 +136,7 @@ fun AgentJsonEditorScreen(
                     Icon(
                         modifier = Modifier.size(18.dp),
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkModels,
-                        contentDescription = stringResource(R.string.code_editor_mode_tree),
+                        contentDescription = null,
                         tint = if (uiState.isTreeMode) {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
@@ -162,7 +160,7 @@ fun AgentJsonEditorScreen(
                         Icon(
                             modifier = Modifier.size(18.dp),
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatPaint,
-                            contentDescription = stringResource(R.string.code_editor_format),
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.width(6.dp))

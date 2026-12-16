@@ -32,12 +32,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +55,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import com.shifenmiao.core.R
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 
@@ -353,7 +351,7 @@ private fun JsonLeafNode(
                 )
             },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         onEditValue(path, editText)
                         showEditDialog = false
@@ -363,7 +361,7 @@ private fun JsonLeafNode(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showEditDialog = false }) {
+                GlassTextButton(onClick = { showEditDialog = false }) {
                     Text(stringResource(R.string.button_cancel))
                 }
             },

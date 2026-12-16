@@ -499,7 +499,7 @@ private fun BottomNavigationTabItem(
                 ) {
                     Icon(
                         imageVector = imageVector,
-                        contentDescription = item.contentDescription,
+                        contentDescription = if (item.label.isBlank()) item.contentDescription else null,
                         modifier = Modifier.size(style.tabIconSize),
                         tint = contentColor,
                     )

@@ -28,12 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R
-import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.resources.icons.Check
@@ -157,9 +152,9 @@ internal fun EditableMetaSection(
                 modifier = Modifier.align(Alignment.End),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(
+                GlassIconButton(
                     onClick = onToggleEditing,
-                    colors = AppTheme.colors.iconButtonColors(),
+                    showBackground = false,
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
@@ -167,13 +162,13 @@ internal fun EditableMetaSection(
                         modifier = Modifier.size(26.dp)
                     )
                 }
-                IconButton(
+                GlassIconButton(
                     onClick = {
                         onTitleChange(draftTitle)
                         onDescriptionChange(draftDescription)
                         onToggleEditing()
                     },
-                    colors = AppTheme.colors.iconButtonColors(),
+                    showBackground = false,
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
@@ -208,9 +203,9 @@ internal fun EditableMetaSection(
                 )
             }
 
-            IconButton(
+            GlassIconButton(
                 onClick = onToggleEditing,
-                colors = AppTheme.colors.iconButtonColors(),
+                showBackground = false,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,

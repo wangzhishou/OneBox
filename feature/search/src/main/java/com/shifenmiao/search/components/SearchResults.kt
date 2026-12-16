@@ -27,11 +27,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -70,7 +70,6 @@ import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlinx.coroutines.launch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SearchResults(
     searchComponent: SearchComponent,
@@ -90,6 +89,7 @@ fun SearchResults(
     val commentsSlot by itemListComponent.commentsSlot.subscribeAsState()
 
     if (hasResults) {
+        val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
         val lazyStaggeredGridState: LazyStaggeredGridState = rememberLazyStaggeredGridState()
         val onNavigate = LocalOnNavigate.current
         val context = LocalContext.current
@@ -102,6 +102,7 @@ fun SearchResults(
         )
         LazyVerticalStaggeredGrid(
             state = lazyStaggeredGridState,
+            cacheWindow = cacheWindow,
             modifier = Modifier.fillMaxSize(),
             columns = gridSpec.cells,
             horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),

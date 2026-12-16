@@ -23,8 +23,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -52,19 +50,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -113,7 +102,9 @@ import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
+import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.t8rin.imagetoolbox.core.utils.getString
@@ -266,17 +257,18 @@ fun CreateAIAgentScreen(
             }
 
             // ── 1.2 结果区域（动态高度卡片：占位 / loading / 预览 / 错误） ─
+            val motionScheme = MaterialTheme.motionScheme
             AnimatedContent(
                 targetState = uiState.status,
                 label = "result_area",
                 transitionSpec = {
-                    (fadeIn(tween(300)) + scaleIn(
+                    (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(
                         initialScale = 0.94f,
-                        animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f)
+                        animationSpec = motionScheme.defaultSpatialSpec()
                     )).togetherWith(
-                        fadeOut(tween(200)) + scaleOut(
+                        fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(
                             targetScale = 0.94f,
-                            animationSpec = tween(200)
+                            animationSpec = motionScheme.fastEffectsSpec()
                         )
                     )
                 }
@@ -472,7 +464,7 @@ fun CreateAIAgentScreen(
             visible = true,
             onDismissRequest = { showDiscardDialog = false },
             confirmButton = {
-                TextButton(
+                GlassTextButton(
                     onClick = {
                         showDiscardDialog = false
                         pendingAction?.invoke()
@@ -483,7 +475,7 @@ fun CreateAIAgentScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) {
+                GlassTextButton(onClick = { showDiscardDialog = false }) {
                     Text(stringResource(R.string.button_cancel))
                 }
             },
@@ -597,9 +589,8 @@ private fun InputSection(
                     )
                 }
                 if (isGenerating) {
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = onCancel,
-                        colors = AppTheme.colors.filledTonalButtonColors(),
                     ) {
                         Icon(
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
@@ -610,10 +601,9 @@ private fun InputSection(
                         Text(stringResource(R.string.create_ai_agent_cancel))
                     }
                 } else {
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = onGenerate,
                         enabled = inputText.isNotBlank(),
-                        colors = AppTheme.colors.filledTonalButtonColors(),
                     ) {
                         Icon(
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSend,
@@ -692,7 +682,7 @@ private fun StreamingSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CircularProgressIndicator(
+                GlassCircularProgressIndicator(
                     modifier = Modifier.size(14.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -705,9 +695,9 @@ private fun StreamingSection(
                 Spacer(modifier = Modifier.weight(1f))
                 // 技术详情切换按钮
                 if (rawJson.isNotEmpty()) {
-                    IconButton(
+                    GlassIconButton(
                         onClick = { showRawJson = !showRawJson },
-                        modifier = Modifier.size(28.dp),
+                        showBackground = false,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCodeEditor,
@@ -966,7 +956,7 @@ private fun AgentPreviewSection(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     if (isSaving) {
-                        CircularProgressIndicator(
+                        GlassCircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,

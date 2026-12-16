@@ -28,7 +28,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,9 +42,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,8 +95,10 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassInputChip
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -495,36 +496,26 @@ private fun SelectedSystemPromptChip(
             shrinkVertically(motionScheme.defaultSpatialSpec()),
         modifier = modifier
     ) {
-        Row(
-            modifier = Modifier
-                .clip(ThemeCorners(16.dp))
-                .glassBackground(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = ThemeCorners(16.dp)
+        GlassInputChip(
+            selected = true,
+            onClick = { chatInputComponent.clearSystemPrompt() },
+            label = {
+                Text(
+                    text = stringResource(R.string.ai_system_prompt_selected_label) + (title ?: ""),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                .padding(start = 12.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.ai_system_prompt_selected_label) + (title ?: ""),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            IconButton(
-                onClick = { chatInputComponent.clearSystemPrompt() },
-            ) {
+            },
+            trailingIcon = {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                     contentDescription = stringResource(R.string.clear),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
-            }
-        }
+            },
+            glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        )
     }
 }
 
@@ -579,120 +570,125 @@ private fun AttachmentItem(
     val isImage = item.mimeType.startsWith("image/") || item.isImage
 
     // 统一左右布局：左侧缩略图/图标 + 右侧文字 + 删除按钮
-    Row(
-        modifier = Modifier
-            .widthIn(max = 260.dp)
-            .clip(ThemeCorners(16.dp))
-            .glassBackground(
-                style = if (item.processingState is AttachmentProcessingState.ERROR) {
-                    GlassStyle.Medium
-                } else {
-                    GlassStyle.Regular
-                },
-                color = backgroundColor,
-                shape = ThemeCorners(16.dp)
-            )
-            .clickable(onClick = onPreview)
-            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+    GlassCard(
+        onClick = onPreview,
+        modifier = Modifier.widthIn(max = 260.dp),
+        style = if (item.processingState is AttachmentProcessingState.ERROR) {
+            GlassStyle.Medium
+        } else {
+            GlassStyle.Regular
+        },
+        shape = ThemeCorners(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = backgroundColor,
+            contentColor = itemTitleColor,
+        ),
     ) {
-        if (isImage) {
-            // 图片缩略图 48dp
-            val imageModel = remember(item) {
-                item.localPath?.let { path ->
-                    val file = java.io.File(path)
-                    if (file.exists()) file else null
-                } ?: item.thumbnailBase64?.takeIf { it.isNotBlank() }
-                ?: item.localContent?.takeIf { it.isNotBlank() }
-                ?: item.uri
-            }
-            Box(modifier = Modifier
-                .size(48.dp)
-                .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))) {
-                AsyncImage(
-                    model = imageModel,
-                    contentDescription = item.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                // 处理中/错误覆盖层
-                when (item.processingState) {
-                    is AttachmentProcessingState.PROCESSING -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            GlassCircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.inverseOnSurface,
-                            )
+        Row(
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isImage) {
+                // 图片缩略图 48dp
+                val imageModel = remember(item) {
+                    item.localPath?.let { path ->
+                        val file = java.io.File(path)
+                        if (file.exists()) file else null
+                    } ?: item.thumbnailBase64?.takeIf { it.isNotBlank() }
+                    ?: item.localContent?.takeIf { it.isNotBlank() }
+                    ?: item.uri
+                }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius))
+                ) {
+                    AsyncImage(
+                        model = imageModel,
+                        contentDescription = item.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    // 处理中/错误覆盖层
+                    when (item.processingState) {
+                        is AttachmentProcessingState.PROCESSING -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                GlassCircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                                )
+                            }
                         }
-                    }
 
-                    is AttachmentProcessingState.ERROR -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.inverseOnSurface,
-                                modifier = Modifier.size(24.dp)
-                            )
+                        is AttachmentProcessingState.ERROR -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.inverseOnSurface,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
-                    }
 
-                    else -> {}
+                        else -> {}
+                    }
                 }
             }
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        // 文件名 + 状态
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                modifier = Modifier.basicMarquee(
-                    iterations = Int.MAX_VALUE,
-                    spacing = MarqueeSpacing(32.dp),
-                    velocity = 30.dp,
-                    repeatDelayMillis = 1000
-                ),
-                text = item.name,
-                style = MaterialTheme.typography.labelMedium,
-                color = itemTitleColor,
-                maxLines = 1,
-                overflow = TextOverflow.Clip
-            )
-            Text(
-                modifier = Modifier.basicMarquee(
-                    iterations = Int.MAX_VALUE,
-                    spacing = MarqueeSpacing(32.dp),
-                    velocity = 30.dp,
-                    repeatDelayMillis = 1000
-                ),
-                text = stateText,
-                style = MaterialTheme.typography.labelSmall,
-                color = itemSubColor,
-                maxLines = 1,
-                overflow = TextOverflow.Clip
-            )
-        }
-        IconButton(
-            onClick = onRemove,
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                contentDescription = stringResource(R.string.delete),
-                tint = itemTitleColor,
-                modifier = Modifier.size(16.dp)
-            )
+            Spacer(modifier = Modifier.width(8.dp))
+            // 文件名 + 状态
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    modifier = Modifier.basicMarquee(
+                        iterations = Int.MAX_VALUE,
+                        spacing = MarqueeSpacing(32.dp),
+                        velocity = 30.dp,
+                        repeatDelayMillis = 1000
+                    ),
+                    text = item.name,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = itemTitleColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip
+                )
+                Text(
+                    modifier = Modifier.basicMarquee(
+                        iterations = Int.MAX_VALUE,
+                        spacing = MarqueeSpacing(32.dp),
+                        velocity = 30.dp,
+                        repeatDelayMillis = 1000
+                    ),
+                    text = stateText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = itemSubColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip
+                )
+            }
+            GlassIconButton(
+                onClick = onRemove,
+                showBackground = false,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                    contentDescription = stringResource(R.string.delete),
+                    tint = itemTitleColor,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -85,7 +86,6 @@ import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.liquidGlassRegular
 import com.wanbaohe.core.ui.widget.other.EmojiItem
-import com.wanbaohe.core.ui.widget.text.AutoSizeText
 import com.wanbaohe.core.ui.widget.text.marquee
 import com.wanbaohe.setting.easter.component.EasterEggComponent
 import kotlinx.coroutines.delay
@@ -310,7 +310,7 @@ fun EasterEggScreen(component: EasterEggComponent) {
                             ),
                             maxLines = 1
                         )
-                        AutoSizeText(
+                        Text(
                             text = "$AppVersion\n(${BuildConfig.VERSION_CODE})",
                             style = LocalTextStyle.current.copy(
                                 fontSize = 12.sp,
@@ -319,7 +319,12 @@ fun EasterEggScreen(component: EasterEggComponent) {
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(0.5f)
                             ),
-                            maxLines = 2
+                            maxLines = 2,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 8.sp,
+                                maxFontSize = 12.sp,
+                                stepSize = 0.5.sp,
+                            ),
                         )
                     }
                 }

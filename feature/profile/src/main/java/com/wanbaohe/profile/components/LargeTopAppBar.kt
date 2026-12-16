@@ -32,7 +32,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,9 +60,10 @@ import com.wanbaohe.base.ui.ConfirmContentDialog
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
+import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -138,7 +139,6 @@ fun InvitationCodeAction(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ShowInvitationCodeDialog(
     isVisible: MutableState<Boolean>,
@@ -178,45 +178,48 @@ fun ShowInvitationCodeDialog(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 16.dp)
             ) {
-                val cardShape = ThemeCorners(OneBoxDesignSystem.mediumRadius)
                 // 我的邀请码玻璃卡片: 整行可点一键复制分享给好友, 与下方填写好友邀请码视觉分区
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .glassRegular(
-                            shape = cardShape,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                        )
-                        .clip(cardShape)
-                        .clickable {
-                            Clipboard.copy(loginState.invitationCode)
-                        }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                GlassCard(
+                    onClick = { Clipboard.copy(loginState.invitationCode) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = OneBoxDesignSystem.listRowShape,
+                    style = GlassStyle.Regular,
+                    borderWidth = 0.dp,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                 ) {
-                    Text(
-                        text = stringResource(R.string.copy_invitation_code_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SelectionContainer {
-                            Text(
-                                text = loginState.invitationCode,
-                                style = MaterialTheme.typography.titleSmallEmphasized,
-                                color = MaterialTheme.colorScheme.primary,
+                        Text(
+                            text = stringResource(R.string.copy_invitation_code_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SelectionContainer {
+                                Text(
+                                    text = loginState.invitationCode,
+                                    style = MaterialTheme.typography.titleSmallEmphasized,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                            Icon(
+                                modifier = Modifier.size(16.dp),
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
+                                contentDescription = stringResource(R.string.copy),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
-                        Icon(
-                            modifier = Modifier.size(16.dp),
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
-                            contentDescription = stringResource(R.string.copy),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
                     }
                 }
 
