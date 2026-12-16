@@ -65,7 +65,7 @@ fun EnhancedSheetHeader(
     closeEnabled: Boolean = true,
     showDragHandle: Boolean = true,
     showCloseButton: Boolean = true,
-    titleStyle: TextStyle = MaterialTheme.typography.titleLargeEmphasized,
+    titleStyle: TextStyle = MaterialTheme.typography.titleMediumEmphasized,
     titleTrailing: @Composable (() -> Unit)? = null,
     startContent: @Composable RowScope.() -> Unit = {},
     endContent: @Composable RowScope.() -> Unit = {},

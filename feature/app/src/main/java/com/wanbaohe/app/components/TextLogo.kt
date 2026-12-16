@@ -70,7 +70,7 @@ fun TextLogo(
         ) {
             Text(
                 text = stringResource(R.string.app_name),
-                // 页标题统一走 M3 Expressive 顶栏基线 titleLargeEmphasized（中文 20sp）
+                // 页标题统一走 M3 Expressive 顶栏基线 titleLargeEmphasized（全语言 18sp）
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

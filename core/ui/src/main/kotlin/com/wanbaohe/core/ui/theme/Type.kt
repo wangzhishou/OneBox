@@ -45,9 +45,37 @@ fun rememberTypography(
     return remember(fontRes, language) {
         Typography(
             fontFamily = fontRes.fontFamily
-        ).withLocalizedLineHeight(language)
+        ).withAppTitleScale()
+            .withLocalizedLineHeight(language)
     }
 }
+
+/**
+ * 全语言统一标题字阶校准：
+ * - 页面主标题（TopAppBar / BaseScreen / TextLogo）统一走 `titleLargeEmphasized`，
+ *   从 M3 默认 22sp（CJK 原 20sp）收一档至 18sp/24sp，并在全语言下将 title 强调字重统一锚定 SemiBold(600)，
+ *   避免英文下 titleLargeEmphasized(Medium 500) 反比 titleMediumEmphasized(Bold 700) 更细的问题；
+ * - 形成严格单调且清晰的四级标题阶梯：
+ *   页面主标题 titleLargeEmphasized(18sp) > 弹层/弹窗/卡片标题 titleMediumEmphasized(16sp)
+ *   > 分组小标题 titleSmallEmphasized(14sp) > 正文 bodyLarge/bodyMedium(16sp/14sp Regular)。
+ */
+private fun Typography.withAppTitleScale(): Typography = copy(
+    titleLarge = titleLarge.copy(
+        fontSize = AppTitleLargeSize,
+        lineHeight = AppTitleLargeLineHeight,
+    ),
+    titleLargeEmphasized = titleLargeEmphasized.copy(
+        fontSize = AppTitleLargeSize,
+        lineHeight = AppTitleLargeLineHeight,
+        fontWeight = FontWeight.SemiBold,
+    ),
+    titleMediumEmphasized = titleMediumEmphasized.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
+    titleSmallEmphasized = titleSmallEmphasized.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
+)
 
 private fun Typography.withLocalizedLineHeight(language: String): Typography {
     if (language !in DenseScriptLanguages) return this
@@ -59,7 +87,7 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
         headlineLarge = headlineLarge.withDenseScriptLineHeight(),
         headlineMedium = headlineMedium.withDenseScriptLineHeight(),
         headlineSmall = headlineSmall.withDenseScriptLineHeight(),
-        titleLarge = titleLarge.withDenseScriptTitleScale().withDenseScriptLineHeight(),
+        titleLarge = titleLarge.withDenseScriptLineHeight(),
         titleMedium = titleMedium.withDenseScriptLineHeight(),
         titleSmall = titleSmall.withDenseScriptLineHeight(),
         bodyLarge = bodyLarge.withDenseScriptLineHeight(),
@@ -74,7 +102,7 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
         headlineLargeEmphasized = headlineLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         headlineMediumEmphasized = headlineMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         headlineSmallEmphasized = headlineSmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
-        titleLargeEmphasized = titleLargeEmphasized.withDenseScriptTitleScale().withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
+        titleLargeEmphasized = titleLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         titleMediumEmphasized = titleMediumEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         titleSmallEmphasized = titleSmallEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
         bodyLargeEmphasized = bodyLargeEmphasized.withDenseScriptEmphasizedWeight().withDenseScriptLineHeight(),
@@ -87,20 +115,10 @@ private fun Typography.withLocalizedLineHeight(language: String): Typography {
 }
 
 /**
- * M3 默认 titleLarge 为 22sp（面向拉丁字母 x-height）；中文等方块字满框率更高，
- * 校准至 20sp/26sp 行高（叠加密集脚本行高后 20sp/28sp）既能与 16sp 正文拉开 1.25× 清晰阶梯，
- * 又不会在分组标题或顶栏显得臃肿。
- */
-private fun TextStyle.withDenseScriptTitleScale(): TextStyle = copy(
-    fontSize = DenseScriptTitleLargeSize,
-    lineHeight = DenseScriptTitleLargeLineHeight,
-)
-
-/**
  * M3 1.5 默认 display/headline/titleLarge/body 的 Emphasized 档位为 Medium(500)，
  * 而 titleMedium/titleSmall/label 的 Emphasized 档位为 Bold(700)；
  * 在 Android 默认中文字体（Noto Sans CJK）下 Medium(500) 易回落为 Regular(400)，
- * 导致 24sp 页标题比 14sp 小标题更细。全量强调档位统一锚定 SemiBold(600)，
+ * 导致大号标题反比小标题更细。全量强调档位统一锚定 SemiBold(600)，
  * 确保从 display 到 label 的字阶与字重严格单调递进。
  */
 private fun TextStyle.withDenseScriptEmphasizedWeight(): TextStyle = copy(
@@ -113,8 +131,8 @@ private fun TextStyle.withDenseScriptLineHeight(): TextStyle = copy(
 )
 
 private val DenseScriptLanguages = setOf("zh", "ja", "ko")
-private val DenseScriptTitleLargeSize = 20.sp
-private val DenseScriptTitleLargeLineHeight = 26.sp
+private val AppTitleLargeSize = 18.sp
+private val AppTitleLargeLineHeight = 24.sp
 private const val DenseScriptLineHeightRatio = 0.1f
 private val DenseScriptLineHeightStyle = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Proportional,

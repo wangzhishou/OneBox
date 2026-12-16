@@ -284,7 +284,6 @@ private fun CommentsSheetHeader(
     EnhancedSheetHeader(
         title = title,
         onClose = onClose,
-        titleStyle = MaterialTheme.typography.titleLargeEmphasized,
         titleTrailing = countLabel?.let { label ->
             {
                 CommentCountMark(count = total, label = label)

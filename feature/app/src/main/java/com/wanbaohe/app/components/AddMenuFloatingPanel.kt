@@ -165,7 +165,7 @@ fun AddMenuFloatingPanel(
                 // 标题
                 Text(
                     text = stringResource(CoreR.string.nav_create_new_task),
-                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
