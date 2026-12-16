@@ -25,9 +25,7 @@
 
 package com.wanbaohe.core.ui.widget.other
 
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,7 +40,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -58,15 +55,16 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.utils.animation.FancyTransitionEasing
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.hapticsCombinedClickable
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.animateContentSizeNoClip
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
 
 @Composable
 fun ExpandableItem(
@@ -76,7 +74,7 @@ fun ExpandableItem(
     initialState: Boolean = false,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     shape: Shape = OneBoxDesignSystem.sectionCardShape,
-    pressedShape: Shape = OneBoxDesignSystem.listRowShape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     color: Color = Color.Unspecified,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     canExpand: Boolean = true,
@@ -89,6 +87,8 @@ fun ExpandableItem(
         pressedShape = pressedShape,
         interactionSource = interactionSource
     )
+    val spatialSizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val effectsAlphaSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
     Column(
         modifier = Modifier
@@ -99,11 +99,15 @@ fun ExpandableItem(
                 shape = animatedShape
             )
             .animateContentSizeNoClip(
-                animationSpec = spec(10)
+                animationSpec = spatialSizeSpec
             )
     ) {
         var expanded by rememberSaveable(initialState) { mutableStateOf(initialState) }
-        val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+        val rotation by animateFloatAsState(
+            targetValue = if (expanded) 180f else 0f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "expandableItemRotation",
+        )
         Row(
             modifier = Modifier
                 .clip(animatedShape)
@@ -139,8 +143,8 @@ fun ExpandableItem(
         }
         BoxAnimatedVisibility(
             visible = expanded,
-            enter = fadeIn(spec(500)) + expandVertically(spec(500)),
-            exit = fadeOut(spec(700)) + shrinkVertically(spec(700))
+            enter = fadeIn(effectsAlphaSpec) + expandVertically(spatialSizeSpec),
+            exit = fadeOut(effectsAlphaSpec) + shrinkVertically(spatialSizeSpec)
         ) {
             Column(verticalArrangement = verticalArrangement) {
                 Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
@@ -150,8 +154,3 @@ fun ExpandableItem(
         }
     }
 }
-
-private fun <T> spec(duration: Int): FiniteAnimationSpec<T> = tween(
-    durationMillis = duration,
-    easing = FancyTransitionEasing
-)

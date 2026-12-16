@@ -25,15 +25,12 @@
 
 package com.wanbaohe.core.ui.widget.text
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -43,7 +40,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
+@Deprecated(
+    message = "请优先直接使用 Compose 1.13 原生 Text(..., autoSize = TextAutoSize.StepBased(...))",
+)
 @Composable
 fun AutoSizeText(
     text: String,
@@ -61,13 +63,34 @@ fun AutoSizeText(
     maxLines: Int = 1,
     minLines: Int = 1,
     style: TextStyle = LocalTextStyle.current,
+    @Suppress("UNUSED_PARAMETER")
     key: (String) -> Any? = { it }
 ) {
-    var sizedStyle by remember(style, key(text)) { mutableStateOf(style) }
-    var readyToDraw by remember(minLines, key(text)) { mutableStateOf(false) }
+    val inheritedFontSize = LocalTextStyle.current.fontSize
+    val maxFontSize = when {
+        style.fontSize.isSpecified && style.fontSize.value > 0f -> style.fontSize
+        inheritedFontSize.isSpecified && inheritedFontSize.value > 0f -> inheritedFontSize
+        else -> 14.sp
+    }
+    val autoSize = remember(maxFontSize) {
+        if (!maxFontSize.isSp) {
+            null
+        } else {
+            val minSp = (maxFontSize.value * 0.55f)
+                .coerceAtLeast(8f)
+                .coerceAtMost(maxFontSize.value)
+                .sp
+            TextAutoSize.StepBased(
+                minFontSize = minSp,
+                maxFontSize = maxFontSize,
+                stepSize = 0.5.sp,
+            )
+        }
+    }
 
     Text(
         text = text,
+        modifier = modifier,
         color = color,
         maxLines = maxLines,
         fontStyle = fontStyle,
@@ -80,15 +103,7 @@ fun AutoSizeText(
         overflow = overflow,
         softWrap = softWrap,
         style = style,
-        fontSize = sizedStyle.fontSize,
         minLines = minLines,
-        onTextLayout = {
-            if (it.didOverflowHeight) {
-                sizedStyle = sizedStyle.copy(fontSize = sizedStyle.fontSize * 0.9)
-            } else {
-                readyToDraw = true
-            }
-        },
-        modifier = modifier.drawWithContent { if (readyToDraw) drawContent() }
+        autoSize = autoSize,
     )
 }

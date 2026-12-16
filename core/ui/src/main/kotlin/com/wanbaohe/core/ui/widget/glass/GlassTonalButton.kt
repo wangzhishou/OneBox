@@ -21,6 +21,7 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonColors
@@ -29,9 +30,11 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -71,7 +74,7 @@ fun GlassTonalButton(
             enabled = enabled,
             shape = shape,
             colors = colors ?: ButtonDefaults.filledTonalButtonColors(
-                containerColor = color,
+                containerColor = flatGlassContainerColor(color = color, style = style),
                 contentColor = contentColor,
             ),
             elevation = elevation,
@@ -91,37 +94,43 @@ fun GlassTonalButton(
         contentColor.copy(alpha = 0.38f),
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        FilledTonalButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.03f).coerceAtMost(1f),
-                shape = shape,
-                color = resolvedContainerColor,
-                borderWidth = borderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+        propagateMinConstraints = true,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            FilledTonalButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = (style.backgroundAlpha + 0.03f).coerceAtMost(1f),
+                    shape = shape,
+                    color = resolvedContainerColor,
+                    borderWidth = borderWidth,
+                    enabled = enabled,
+                ),
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = disabledContentColor,
-            ),
-            elevation = ButtonDefaults.filledTonalButtonElevation(
-                defaultElevation = 0.dp,
-                pressedElevation = 0.dp,
-                focusedElevation = 0.dp,
-                hoveredElevation = 0.dp,
-                disabledElevation = 0.dp,
-            ),
-            border = null,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledContentColor,
+                ),
+                elevation = ButtonDefaults.filledTonalButtonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                    disabledElevation = 0.dp,
+                ),
+                border = null,
+                contentPadding = contentPadding,
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 

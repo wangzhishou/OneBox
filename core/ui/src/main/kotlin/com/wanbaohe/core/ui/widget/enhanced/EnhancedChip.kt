@@ -42,15 +42,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.theme.outlineVariant
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.utils.provider.LocalContainerShape
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -66,30 +69,34 @@ fun EnhancedChip(
     unselectedColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
     shape: Shape = OneBoxDesignSystem.chipShape,
-    pressedShape: Shape = OneBoxDesignSystem.chipShape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     interactionSource: MutableInteractionSource? = null,
     defaultMinSize: Dp = 36.dp,
+    enabled: Boolean = true,
     label: @Composable () -> Unit
 ) {
+    val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
     val color by animateColorAsState(
-        if (selected) selectedColor
-        else unselectedColor
+        targetValue = if (selected) selectedColor else unselectedColor,
+        animationSpec = colorSpec,
+        label = "enhancedChipContainerColor",
     )
     val contentColor by animateColorAsState(
-        if (selected) selectedContentColor
-        else unselectedContentColor
+        targetValue = if (selected) selectedContentColor else unselectedContentColor,
+        animationSpec = colorSpec,
+        label = "enhancedChipContentColor",
     )
 
     val realInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resultShape = shapeByInteraction(
         shape = shape,
         pressedShape = pressedShape,
-        interactionSource = realInteractionSource
+        interactionSource = realInteractionSource,
+        enabled = enabled && onClick != null,
     )
 
     CompositionLocalProvider(
-        LocalTextStyle provides MaterialTheme.typography.labelLarge.copy(
-            fontWeight = FontWeight.SemiBold,
+        LocalTextStyle provides MaterialTheme.typography.labelLargeEmphasized.copy(
             color = contentColor
         ),
         LocalContentColor provides contentColor,
@@ -98,6 +105,7 @@ fun EnhancedChip(
         Box(
             modifier = modifier
                 .defaultMinSize(defaultMinSize, defaultMinSize)
+                .alpha(if (enabled) 1f else DisabledAlpha)
                 .container(
                     color = color,
                     resultPadding = 0.dp,
@@ -105,11 +113,17 @@ fun EnhancedChip(
                 )
                 .then(
                     onClick?.let {
-                        Modifier.hapticsClickable(
-                            indication = LocalIndication.current,
-                            interactionSource = realInteractionSource,
-                            onClick = onClick
-                        )
+                        Modifier
+                            .semantics {
+                                this.selected = selected
+                                this.role = Role.Checkbox
+                            }
+                            .hapticsClickable(
+                                indication = LocalIndication.current,
+                                interactionSource = realInteractionSource,
+                                enabled = enabled,
+                                onClick = it
+                            )
                     } ?: Modifier
                 ),
             contentAlignment = Alignment.Center

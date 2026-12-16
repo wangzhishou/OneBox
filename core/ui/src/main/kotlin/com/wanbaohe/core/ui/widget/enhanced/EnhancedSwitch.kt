@@ -28,11 +28,11 @@ package com.wanbaohe.core.ui.widget.enhanced
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -43,6 +43,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -86,136 +87,140 @@ fun EnhancedSwitch(
     val haptics = LocalHapticFeedback.current
     val focus = LocalFocusManager.current
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        val switchModifier = modifier
-            .minimumInteractiveComponentSize()
-            .container(
+    // 外层先消费 48dp 最小触控尺寸，内层再清空 LocalMinimumInteractiveComponentSize，避免修饰符相互抵消或重复施加外层 modifier。
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            val switchModifier = Modifier.container(
                 shape = CircleShape,
                 resultPadding = 0.dp,
                 color = Color.Transparent
             )
-        val switchOnCheckedChange: ((Boolean) -> Unit)? = onCheckedChange?.let {
-            { boolean ->
-                onCheckedChange(boolean)
-                haptics.longPress()
-                focus.clearFocus()
-            }
-        }
-        val thumbContent: (@Composable () -> Unit)? = thumbIcon?.let {
-            {
-                AnimatedContent(thumbIcon) { thumbIcon ->
-                    Icon(
-                        imageVector = thumbIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize)
-                    )
+            val switchOnCheckedChange: ((Boolean) -> Unit)? = onCheckedChange?.let {
+                { boolean ->
+                    onCheckedChange(boolean)
+                    haptics.press()
+                    focus.clearFocus()
                 }
             }
-        }
-
-        AnimatedContent(
-            targetState = settingsState.switchType,
-            transitionSpec = {
-                fadeIn() togetherWith fadeOut() using SizeTransform(false)
+            val thumbContent: (@Composable () -> Unit)? = thumbIcon?.let {
+                {
+                    AnimatedContent(thumbIcon) { thumbIcon ->
+                        Icon(
+                            imageVector = thumbIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize)
+                        )
+                    }
+                }
             }
-        ) { switchType ->
-            when (switchType) {
-                is SwitchType.MaterialYou -> {
-                    M3Switch(
-                        modifier = modifier,
-                        internalModifier = switchModifier,
-                        colors = switchColors,
-                        checked = checked,
-                        enabled = enabled,
-                        onCheckedChange = switchOnCheckedChange,
-                        interactionSource = interactionSource
-                    )
-                }
 
-                is SwitchType.Compose -> {
-                    Switch(
-                        modifier = switchModifier,
-                        colors = switchColors,
-                        checked = checked,
-                        enabled = enabled,
-                        onCheckedChange = switchOnCheckedChange,
-                        interactionSource = interactionSource,
-                        thumbContent = thumbContent
-                    )
+            AnimatedContent(
+                targetState = settingsState.switchType,
+                transitionSpec = {
+                    fadeIn() togetherWith fadeOut() using SizeTransform(false)
                 }
+            ) { switchType ->
+                when (switchType) {
+                    is SwitchType.MaterialYou -> {
+                        M3Switch(
+                            modifier = Modifier,
+                            internalModifier = switchModifier,
+                            colors = switchColors,
+                            checked = checked,
+                            enabled = enabled,
+                            onCheckedChange = switchOnCheckedChange,
+                            interactionSource = interactionSource
+                        )
+                    }
 
-                is SwitchType.Pixel -> {
-                    PixelSwitch(
-                        modifier = switchModifier,
-                        colors = switchColors,
-                        checked = checked,
-                        enabled = enabled,
-                        onCheckedChange = switchOnCheckedChange,
-                        interactionSource = interactionSource
-                    )
-                }
+                    is SwitchType.Compose -> {
+                        Switch(
+                            modifier = switchModifier,
+                            colors = switchColors,
+                            checked = checked,
+                            enabled = enabled,
+                            onCheckedChange = switchOnCheckedChange,
+                            interactionSource = interactionSource,
+                            thumbContent = thumbContent
+                        )
+                    }
 
-                is SwitchType.Fluent -> {
-                    FluentSwitch(
-                        modifier = switchModifier,
-                        colors = switchColors,
-                        checked = checked,
-                        enabled = enabled,
-                        onCheckedChange = switchOnCheckedChange,
-                        interactionSource = interactionSource
-                    )
-                }
+                    is SwitchType.Pixel -> {
+                        PixelSwitch(
+                            modifier = switchModifier,
+                            colors = switchColors,
+                            checked = checked,
+                            enabled = enabled,
+                            onCheckedChange = switchOnCheckedChange,
+                            interactionSource = interactionSource
+                        )
+                    }
 
-                is SwitchType.Cupertino -> {
-                    CupertinoSwitch(
-                        checked = checked,
-                        onCheckedChange = switchOnCheckedChange,
-                        modifier = switchModifier,
-                        enabled = enabled,
-                        interactionSource = interactionSource,
-                        colors = CupertinoSwitchDefaults.colors()
-                    )
-                }
+                    is SwitchType.Fluent -> {
+                        FluentSwitch(
+                            modifier = switchModifier,
+                            colors = switchColors,
+                            checked = checked,
+                            enabled = enabled,
+                            onCheckedChange = switchOnCheckedChange,
+                            interactionSource = interactionSource
+                        )
+                    }
 
-                is SwitchType.LiquidGlass -> {
-                    LiquidGlassSwitch(
-                        checked = checked,
-                        onCheckedChange = switchOnCheckedChange,
-                        internalModifier = switchModifier,
-                        modifier = modifier,
-                        enabled = enabled,
-                        interactionSource = interactionSource,
-                        colors = CupertinoSwitchDefaults.colors(),
-                        backgroundColor = colorUnderSwitch
-                    )
-                }
+                    is SwitchType.Cupertino -> {
+                        CupertinoSwitch(
+                            checked = checked,
+                            onCheckedChange = switchOnCheckedChange,
+                            modifier = switchModifier,
+                            enabled = enabled,
+                            interactionSource = interactionSource,
+                            colors = CupertinoSwitchDefaults.colors()
+                        )
+                    }
 
-                is SwitchType.HyperOS -> {
-                    HyperOSSwitch(
-                        modifier = switchModifier,
-                        colors = switchColors.copy(
-                            checkedTrackColor = flatGlassContainerColor(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                style = GlassStyle.Regular,
-                                backgroundAlpha = glassSelectionBackgroundAlpha(
+                    is SwitchType.LiquidGlass -> {
+                        LiquidGlassSwitch(
+                            checked = checked,
+                            onCheckedChange = switchOnCheckedChange,
+                            internalModifier = switchModifier,
+                            modifier = Modifier,
+                            enabled = enabled,
+                            interactionSource = interactionSource,
+                            colors = CupertinoSwitchDefaults.colors(),
+                            backgroundColor = colorUnderSwitch
+                        )
+                    }
+
+                    is SwitchType.HyperOS -> {
+                        HyperOSSwitch(
+                            modifier = switchModifier,
+                            colors = switchColors.copy(
+                                checkedTrackColor = flatGlassContainerColor(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
                                     style = GlassStyle.Regular,
-                                    selected = true,
+                                    backgroundAlpha = glassSelectionBackgroundAlpha(
+                                        style = GlassStyle.Regular,
+                                        selected = true,
+                                    ),
+                                ),
+                                uncheckedTrackColor = flatGlassContainerColor(
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    style = GlassStyle.Regular,
+                                    backgroundAlpha = glassSelectionBackgroundAlpha(
+                                        style = GlassStyle.Regular,
+                                        selected = false,
+                                    ),
                                 ),
                             ),
-                            uncheckedTrackColor = flatGlassContainerColor(
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                style = GlassStyle.Regular,
-                                backgroundAlpha = glassSelectionBackgroundAlpha(
-                                    style = GlassStyle.Regular,
-                                    selected = false,
-                                ),
-                            ),
-                        ),
-                        checked = checked,
-                        enabled = enabled,
-                        onCheckedChange = switchOnCheckedChange,
-                        interactionSource = interactionSource
-                    )
+                            checked = checked,
+                            enabled = enabled,
+                            onCheckedChange = switchOnCheckedChange,
+                            interactionSource = interactionSource
+                        )
+                    }
                 }
             }
         }

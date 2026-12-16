@@ -21,6 +21,7 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonColors
@@ -29,9 +30,11 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -67,7 +70,6 @@ fun GlassOutlinedButton(
     @Suppress("UNUSED_PARAMETER")
     blurRadius: Dp = 20.dp,
     colors: ButtonColors? = null,
-    @Suppress("UNUSED_PARAMETER")
     border: BorderStroke? = null,
     elevation: ButtonElevation? = null,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
@@ -77,17 +79,33 @@ fun GlassOutlinedButton(
     val settingsState = LocalSettingsState.current
 
     if (!settingsState.isGlassAlphaEnabled) {
+        val resolvedBorder = border ?: if (borderWidth > 0.dp) {
+            BorderStroke(
+                width = borderWidth,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.outlineVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                },
+            )
+        } else {
+            null
+        }
         OutlinedButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
             shape = shape,
             colors = colors ?: ButtonDefaults.outlinedButtonColors(
-                containerColor = flatGlassContainerColor(color = color),
+                containerColor = if (color == MaterialTheme.colorScheme.surface) {
+                    Color.Transparent
+                } else {
+                    flatGlassContainerColor(color = color, style = style)
+                },
                 contentColor = contentColor,
             ),
             elevation = elevation,
-            border = null,
+            border = resolvedBorder,
             contentPadding = contentPadding,
             interactionSource = interactionSource,
             content = content,
@@ -103,31 +121,37 @@ fun GlassOutlinedButton(
         contentColor.copy(alpha = 0.38f),
     )
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
-                shape = shape,
-                color = resolvedContainerColor,
-                borderWidth = borderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+        propagateMinConstraints = true,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            OutlinedButton(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = style,
+                    backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
+                    shape = shape,
+                    color = resolvedContainerColor,
+                    borderWidth = borderWidth,
+                    enabled = enabled,
+                ),
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = disabledContentColor,
-            ),
-            elevation = null,
-            border = null,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledContentColor,
+                ),
+                elevation = null,
+                border = null,
+                contentPadding = contentPadding,
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 

@@ -21,22 +21,27 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -118,30 +123,38 @@ fun GlassButton(
         contentColor.copy(alpha = 0.38f),
     )
 
-    Button(
-        onClick = onClick,
-        modifier = modifier.glassControlStyle(
-            style = GlassStyle.Regular,
-            backgroundAlpha = containerAlpha,
-            shape = animatedShape,
-            borderWidth = borderWidth,
-            color = resolvedContainerColor,
-            enabled = enabled,
-        ),
-        enabled = enabled,
-        shape = animatedShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = resolvedContentColor,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = disabledContentColor,
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-        border = null,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+        propagateMinConstraints = true,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            Button(
+                onClick = onClick,
+                modifier = Modifier.glassControlStyle(
+                    style = GlassStyle.Regular,
+                    backgroundAlpha = containerAlpha,
+                    shape = animatedShape,
+                    borderWidth = borderWidth,
+                    color = resolvedContainerColor,
+                    enabled = enabled,
+                ),
+                enabled = enabled,
+                shape = animatedShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledContentColor,
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+                border = null,
+                contentPadding = contentPadding,
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
+    }
 }
 
 @Stable

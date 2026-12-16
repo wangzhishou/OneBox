@@ -68,10 +68,20 @@ fun GlassAssistChip(
     contentPadding: PaddingValues = AssistChipDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Regular,
-    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     glassBorderWidth: Dp = 0.9.dp,
 ) {
     val settingsState = LocalSettingsState.current
+    val defaultSurfaceContainer = MaterialTheme.colorScheme.surfaceContainer
+    val effectiveContainerColor = if (
+        colors.containerColor == Color.Transparent || colors.containerColor == Color.Unspecified
+    ) {
+        glassContainerColor
+    } else if (glassContainerColor == defaultSurfaceContainer) {
+        colors.containerColor
+    } else {
+        glassContainerColor
+    }
 
     LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
         if (!settingsState.isGlassAlphaEnabled) {
@@ -84,7 +94,10 @@ fun GlassAssistChip(
                 trailingIcon = trailingIcon,
                 shape = shape,
                 colors = colors.copy(
-                    containerColor = flatGlassContainerColor(color = colors.containerColor)
+                    containerColor = flatGlassContainerColor(
+                        color = effectiveContainerColor,
+                        style = style,
+                    ),
                 ),
                 elevation = elevation,
                 border = null,
@@ -93,15 +106,10 @@ fun GlassAssistChip(
                 interactionSource = interactionSource,
             )
         } else {
+            // 仅将容器背景交由玻璃层绘制，保留调用方文字、图标及禁用态配色。
             val transparentColors = colors.copy(
                 containerColor = Color.Transparent,
-                labelColor = Color.Unspecified,
-                leadingIconContentColor = Color.Unspecified,
-                trailingIconContentColor = Color.Unspecified,
                 disabledContainerColor = Color.Transparent,
-                disabledLabelColor = Color.Unspecified,
-                disabledLeadingIconContentColor = Color.Unspecified,
-                disabledTrailingIconContentColor = Color.Unspecified,
             )
             AssistChip(
                 onClick = onClick,
@@ -110,7 +118,7 @@ fun GlassAssistChip(
                     style = style,
                     backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
                     shape = shape,
-                    color = glassContainerColor,
+                    color = effectiveContainerColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
                 ),
@@ -150,10 +158,20 @@ fun GlassSuggestionChip(
     contentPadding: PaddingValues = SuggestionChipDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Regular,
-    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    glassContainerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     glassBorderWidth: Dp = 0.9.dp,
 ) {
     val settingsState = LocalSettingsState.current
+    val defaultSurfaceContainer = MaterialTheme.colorScheme.surfaceContainer
+    val effectiveContainerColor = if (
+        colors.containerColor == Color.Transparent || colors.containerColor == Color.Unspecified
+    ) {
+        glassContainerColor
+    } else if (glassContainerColor == defaultSurfaceContainer) {
+        colors.containerColor
+    } else {
+        glassContainerColor
+    }
 
     LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
         if (!settingsState.isGlassAlphaEnabled) {
@@ -165,7 +183,10 @@ fun GlassSuggestionChip(
                 icon = icon,
                 shape = shape,
                 colors = colors.copy(
-                    containerColor = flatGlassContainerColor(color = colors.containerColor)
+                    containerColor = flatGlassContainerColor(
+                        color = effectiveContainerColor,
+                        style = style,
+                    ),
                 ),
                 elevation = elevation,
                 border = null,
@@ -176,13 +197,7 @@ fun GlassSuggestionChip(
         } else {
             val transparentColors = colors.copy(
                 containerColor = Color.Transparent,
-                labelColor = Color.Unspecified,
-                leadingIconContentColor = Color.Unspecified,
-                trailingIconContentColor = Color.Unspecified,
                 disabledContainerColor = Color.Transparent,
-                disabledLabelColor = Color.Unspecified,
-                disabledLeadingIconContentColor = Color.Unspecified,
-                disabledTrailingIconContentColor = Color.Unspecified,
             )
             SuggestionChip(
                 onClick = onClick,
@@ -191,7 +206,7 @@ fun GlassSuggestionChip(
                     style = style,
                     backgroundAlpha = (style.backgroundAlpha + 0.04f).coerceAtMost(1f),
                     shape = shape,
-                    color = glassContainerColor,
+                    color = effectiveContainerColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
                 ),

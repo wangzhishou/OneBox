@@ -22,11 +22,7 @@ package com.wanbaohe.core.ui.widget.glass
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -48,6 +44,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,9 +67,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 
 // ──────────────────────────────────────────────────────────────
 //  毛玻璃分段选择按钮行 —— 替代 Material3 SingleChoiceSegmentedButtonRow
@@ -169,10 +165,13 @@ fun <T> GlassSegmentedButtonRow(
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
     buttonBorderWidth: Dp = 0.9.dp,
+    enabled: Boolean = true,
 ) {
     GlassSegmentedButtonRowImpl(
         options = options,
         selectedIndices = setOf(options.indexOf(selectedOption).coerceAtLeast(0)),
+        isMultiSelect = false,
+        enabled = enabled,
         onOptionSelected = { index, _ -> onOptionSelected(options[index]) },
         modifier = modifier,
         label = label,
@@ -234,6 +233,7 @@ fun <T> GlassSegmentedButtonRow(
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
     buttonBorderWidth: Dp = 0.9.dp,
+    enabled: Boolean = true,
 ) {
     val selectedIndices = remember(options, selectedOptions) {
         options.mapIndexedNotNull { index, option ->
@@ -243,6 +243,8 @@ fun <T> GlassSegmentedButtonRow(
     GlassSegmentedButtonRowImpl(
         options = options,
         selectedIndices = selectedIndices,
+        isMultiSelect = true,
+        enabled = enabled,
         onOptionSelected = { index, selected -> onOptionSelected(options[index], selected) },
         modifier = modifier,
         label = label,
@@ -269,13 +271,15 @@ fun <T> GlassSegmentedButtonRow(
 /**
  * 单选 / 多选的共同实现。
  *
- * - 单选（[selectedIndices] 只有一个）：保留原来「一个会滑动并带缩放动画的指示器」
- * - 多选：每个选中项各自在按钮下方叠一层玻璃滑块（淡入淡出）
+ * - 单选（[isMultiSelect] 为 false）：保留滑动并带缩放动画的指示器
+ * - 多选（[isMultiSelect] 为 true）：每个选中项各自在按钮下方叠一层玻璃滑块，支持 0 项/多项选中
  */
 @Composable
 private fun <T> GlassSegmentedButtonRowImpl(
     options: List<T>,
     selectedIndices: Set<Int>,
+    isMultiSelect: Boolean,
+    enabled: Boolean,
     onOptionSelected: (index: Int, selected: Boolean) -> Unit,
     modifier: Modifier,
     label: @Composable (T) -> Unit,
@@ -298,10 +302,8 @@ private fun <T> GlassSegmentedButtonRowImpl(
     buttonBorderWidth: Dp,
 ) {
     val bgColor = if (rowColor != Color.Unspecified) rowColor
-    else MaterialTheme.colorScheme.surfaceContainerLow
+    else MaterialTheme.colorScheme.surfaceContainer
     if (options.isEmpty()) return
-
-    val isMultiSelect = selectedIndices.size > 1
 
     val rowWidthModifier = if (hugContent) Modifier.wrapContentWidth() else Modifier.fillMaxWidth()
 
@@ -339,7 +341,8 @@ private fun <T> GlassSegmentedButtonRowImpl(
                 color = bgColor,
                 shape = rowShape,
                 borderWidth = rowBorderWidth,
-                style = rowStyle
+                style = rowStyle,
+                enabled = enabled,
             )
             .then(rowWidthModifier),
     ) {
@@ -363,6 +366,7 @@ private fun <T> GlassSegmentedButtonRowImpl(
                                 shape = buttonShape,
                                 color = indicatorColor,
                                 borderWidth = buttonBorderWidth,
+                                enabled = enabled,
                             )
                     )
                 }
@@ -376,6 +380,7 @@ private fun <T> GlassSegmentedButtonRowImpl(
                     GlassSegmentedButton(
                         selected = isSelected,
                         isMultiSelect = isMultiSelect,
+                        enabled = enabled,
                         onClick = { onOptionSelected(index, !isSelected) },
                         modifier = if (buttonHeight != null) Modifier.height(buttonHeight) else Modifier,
                         shape = buttonShape,
@@ -388,6 +393,7 @@ private fun <T> GlassSegmentedButtonRowImpl(
                             {
                                 MultiSelectIndicator(
                                     visible = isSelected,
+                                    enabled = enabled,
                                     shape = buttonShape,
                                     style = selectedStyle,
                                     color = selectedColorForOption?.invoke(option)
@@ -514,6 +520,7 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     unselectedColor: Color = Color.Transparent,
     rowBorderWidth: Dp = 0.9.dp,
     buttonBorderWidth: Dp = 0.9.dp,
+    enabled: Boolean = true,
 ) = GlassSegmentedButtonRow(
     options = options,
     selectedOption = selectedOption,
@@ -537,6 +544,7 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     unselectedColor = unselectedColor,
     rowBorderWidth = rowBorderWidth,
     buttonBorderWidth = buttonBorderWidth,
+    enabled = enabled,
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -549,20 +557,23 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
 @Composable
 private fun MultiSelectIndicator(
     visible: Boolean,
+    enabled: Boolean,
     shape: Shape,
     style: GlassStyle,
     color: Color,
     borderWidth: Dp,
 ) {
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(220)) + scaleIn(
+        enter = fadeIn(effectsSpec) + scaleIn(
             initialScale = 0.96f,
-            animationSpec = tween(220),
+            animationSpec = spatialSpec,
         ),
-        exit = fadeOut(tween(150)) + scaleOut(
+        exit = fadeOut(effectsSpec) + scaleOut(
             targetScale = 0.96f,
-            animationSpec = tween(150),
+            animationSpec = spatialSpec,
         ),
     ) {
         Box(
@@ -574,6 +585,7 @@ private fun MultiSelectIndicator(
                     shape = shape,
                     color = color,
                     borderWidth = borderWidth,
+                    enabled = enabled,
                 )
         )
     }
@@ -588,7 +600,7 @@ private fun MultiSelectIndicator(
  *
  * - 选中态：玻璃底色绘制在 `Surface` 内容内部，保证点击态/ripple 与形状完全一致
  * - 未选中态：透明，透出外层容器的玻璃效果
- * - 切换时内容颜色平滑过渡（300 ms `animateColorAsState`）
+ * - 切换时内容颜色平滑过渡
  * - 选中图标带缩放 + 淡入淡出动画
  * - [selectionLayer] 仅多选模式使用：每个选中按钮各自的玻璃滑块
  */
@@ -598,6 +610,7 @@ private const val SEGMENT_INDICATOR_ID = "glass_segment_indicator"
 private fun GlassSegmentedButton(
     selected: Boolean,
     isMultiSelect: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
@@ -612,16 +625,18 @@ private fun GlassSegmentedButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressedScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
+        targetValue = if (enabled && isPressed) 0.97f else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "glassSegmentedButtonPressedScale",
     )
+    val baseContentColor = if (selected) selectedContentColor else unselectedContentColor
     val contentColor by animateColorAsState(
-        targetValue = if (selected) selectedContentColor else unselectedContentColor,
+        targetValue = if (enabled) baseContentColor else baseContentColor.copy(alpha = DisabledAlpha),
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "glassSegmentedButtonContentColor",
     )
     val semanticRole = if (isMultiSelect) Role.Checkbox else Role.RadioButton
+    val labelStyle = MaterialTheme.typography.labelLarge
 
     if (selectionLayer == null) {
         Row(
@@ -638,6 +653,7 @@ private fun GlassSegmentedButton(
                         color = unselectedColor,
                         shape = shape,
                         borderWidth = 0.dp,
+                        enabled = enabled,
                     )
                     .clip(shape)
                     .semantics {
@@ -645,6 +661,7 @@ private fun GlassSegmentedButton(
                         this.role = semanticRole
                     }
                     .clickable(
+                        enabled = enabled,
                         onClick = onClick,
                         interactionSource = interactionSource,
                         indication = androidx.compose.foundation.LocalIndication.current,
@@ -653,7 +670,10 @@ private fun GlassSegmentedButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) {
+            CompositionLocalProvider(
+                LocalContentColor provides contentColor,
+                LocalTextStyle provides labelStyle,
+            ) {
                 SegmentedButtonContent(
                     selected = selected,
                     selectedIcon = selectedIcon,
@@ -677,6 +697,7 @@ private fun GlassSegmentedButton(
                 color = unselectedColor,
                 shape = shape,
                 borderWidth = 0.dp,
+                enabled = enabled,
             )
             .clip(shape)
             .semantics {
@@ -684,6 +705,7 @@ private fun GlassSegmentedButton(
                 this.role = semanticRole
             }
             .clickable(
+                enabled = enabled,
                 onClick = onClick,
                 interactionSource = interactionSource,
                 indication = androidx.compose.foundation.LocalIndication.current,
@@ -697,7 +719,10 @@ private fun GlassSegmentedButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) {
+            CompositionLocalProvider(
+                LocalContentColor provides contentColor,
+                LocalTextStyle provides labelStyle,
+            ) {
                 SegmentedButtonContent(
                     selected = selected,
                     selectedIcon = selectedIcon,
@@ -716,15 +741,17 @@ private fun SegmentedButtonContent(
 ) {
     // 选中态动画图标
     if (selectedIcon != null) {
+        val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
         AnimatedVisibility(
             visible = selected,
-            enter = fadeIn(tween(200)) + scaleIn(
+            enter = fadeIn(effectsSpec) + scaleIn(
                 initialScale = 0.6f,
-                animationSpec = tween(200),
+                animationSpec = spatialSpec,
             ),
-            exit = fadeOut(tween(150)) + scaleOut(
+            exit = fadeOut(effectsSpec) + scaleOut(
                 targetScale = 0.6f,
-                animationSpec = tween(150),
+                animationSpec = spatialSpec,
             ),
         ) {
             selectedIcon()

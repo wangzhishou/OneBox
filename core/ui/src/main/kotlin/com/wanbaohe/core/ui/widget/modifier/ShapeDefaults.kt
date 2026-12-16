@@ -41,7 +41,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -57,6 +59,7 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.ShapeType
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.animation.lessSpringySpec
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -267,29 +270,49 @@ internal class AnimatedShape(
         height = with(density) { 48.dp.toPx() }
     )
 
-    private val halfHeight: Float get() = size.height / 2f
+    private val halfMinDimension: Float get() = size.minDimension / 2f
 
-    private val topStart = Animatable(initialShape.topStart.toPx())
-    private val topEnd = Animatable(initialShape.topEnd.toPx())
-    private val bottomStart = Animatable(initialShape.bottomStart.toPx())
-    private val bottomEnd = Animatable(initialShape.bottomEnd.toPx())
+    // 静止态直接按真实测量尺寸解析目标圆角，消除首帧百分比圆角偏差与超大 Dp 圆角按压死区。
+    private var settledTarget by mutableStateOf<CornerBasedShape?>(initialShape)
+    private var animationGeneration: Long = 0L
 
-    private inline fun CornerSize.toPx() = toPx(size, density)
+    private val topStart = Animatable(initialShape.topStart.toBoundedPx())
+    private val topEnd = Animatable(initialShape.topEnd.toBoundedPx())
+    private val bottomStart = Animatable(initialShape.bottomStart.toBoundedPx())
+    private val bottomEnd = Animatable(initialShape.bottomEnd.toBoundedPx())
+
+    private inline fun CornerSize.toBoundedPx() =
+        toPx(size, density).fastCoerceIn(0f, halfMinDimension)
 
     private suspend inline fun ShapeAnimatable.animateTo(
         cornerSize: CornerSize
     ) = animateTo(
-        targetValue = cornerSize.toPx(),
+        targetValue = cornerSize.toBoundedPx(),
         animationSpec = animationSpec
     )
 
-    private inline fun ShapeAnimatable.boundedValue() = value.fastCoerceIn(0f, halfHeight)
+    private inline fun ShapeAnimatable.boundedValue() = value.fastCoerceIn(0f, halfMinDimension)
 
-    suspend fun animateTo(targetShape: CornerBasedShape) = coroutineScope {
-        launch { topStart.animateTo(targetShape.topStart) }
-        launch { topEnd.animateTo(targetShape.topEnd) }
-        launch { bottomStart.animateTo(targetShape.bottomStart) }
-        launch { bottomEnd.animateTo(targetShape.bottomEnd) }
+    suspend fun animateTo(targetShape: CornerBasedShape) {
+        val generation = ++animationGeneration
+        val previous = settledTarget
+        if (previous != null) {
+            if (previous == targetShape) return
+            topStart.snapTo(previous.topStart.toBoundedPx())
+            topEnd.snapTo(previous.topEnd.toBoundedPx())
+            bottomStart.snapTo(previous.bottomStart.toBoundedPx())
+            bottomEnd.snapTo(previous.bottomEnd.toBoundedPx())
+            settledTarget = null
+        }
+        coroutineScope {
+            launch { topStart.animateTo(targetShape.topStart) }
+            launch { topEnd.animateTo(targetShape.topEnd) }
+            launch { bottomStart.animateTo(targetShape.bottomStart) }
+            launch { bottomEnd.animateTo(targetShape.bottomEnd) }
+        }
+        if (generation == animationGeneration) {
+            settledTarget = targetShape
+        }
     }
 
     override fun createOutline(
@@ -311,6 +334,15 @@ internal class AnimatedShape(
     ): Outline {
         if (size.width > 1f && size.height > 1f) {
             this.size = size
+        }
+
+        val currentSettled = settledTarget
+        if (currentSettled != null) {
+            return currentSettled.createOutline(
+                size = size,
+                layoutDirection = layoutDirection,
+                density = density
+            )
         }
 
         return AutoCornersShape(
@@ -360,9 +392,11 @@ internal fun rememberAnimatedShape(
     }
 
     LaunchedEffect(state, channel) {
+        var activeJob: Job? = null
         for (target in channel) {
             val newTarget = channel.tryReceive().getOrNull() ?: target
-            launch { state.animateTo(newTarget) }
+            activeJob?.cancel()
+            activeJob = launch { state.animateTo(newTarget) }
         }
     }
 

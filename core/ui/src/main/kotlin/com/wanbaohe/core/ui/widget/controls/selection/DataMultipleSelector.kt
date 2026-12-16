@@ -24,33 +24,31 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,27 +57,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewLabel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
 import com.wanbaohe.core.ui.widget.modifier.fadingEdges
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import kotlinx.coroutines.delay
-import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowDown
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNewLabel
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 
 @Composable
 fun <T : Any> DataMultipleSelector(
@@ -104,29 +103,39 @@ fun <T : Any> DataMultipleSelector(
     val newSpanCount = spanCount.coerceAtLeast(1)
     var showNewItemDialog by rememberSaveable { mutableStateOf(false) }
     var showManageIcon by rememberSaveable { mutableStateOf(false) }
-    val newItemText = remember { mutableStateOf("") }
-
     var showEditItemDialog by rememberSaveable { mutableStateOf(false) }
-    val editItem = remember { mutableStateOf<T?>(value.firstOrNull()) }
-    Column {
+    var editItem by remember { mutableStateOf<T?>(null) }
+    var editInitialText by rememberSaveable { mutableStateOf("") }
+
+    Column(modifier = modifier) {
         var expanded by rememberSaveable(initialExpanded, newSpanCount) {
             mutableStateOf(
                 initialExpanded && newSpanCount > 1
             )
         }
-        val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+        val rotation by animateFloatAsState(
+            targetValue = if (expanded) 180f else 0f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "dataMultipleSelectorExpandRotation",
+        )
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
-                modifier = Modifier.clickable { expanded = !expanded },
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(OneBoxDesignSystem.chipShape)
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (newSpanCount > 1) {
                     Icon(
@@ -134,7 +143,8 @@ fun <T : Any> DataMultipleSelector(
                         contentDescription = stringResource(com.shifenmiao.core.R.string.expand),
                         modifier = Modifier
                             .size(18.dp)
-                            .rotate(rotation)
+                            .rotate(rotation),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -142,33 +152,34 @@ fun <T : Any> DataMultipleSelector(
             if (showEdit) {
                 Row(
                     modifier = Modifier
-                        .wrapContentSize()
-                        .clickable {
-                            newItemText.value = ""
-                            showNewItemDialog = true
-                        },
-                    verticalAlignment = Alignment.CenterVertically
+                        .minimumInteractiveComponentSize()
+                        .clip(OneBoxDesignSystem.chipShape)
+                        .clickable(role = Role.Button) { showNewItemDialog = true }
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        modifier = Modifier.size(12.dp),
+                        modifier = Modifier.size(14.dp),
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNewLabel,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = stringResource(com.t8rin.imagetoolbox.core.resources.R.string.create_new),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Row(
                     modifier = Modifier
-                        .wrapContentSize()
-                        .clickable {
-                            showManageIcon = !showManageIcon
-                        },
-                    verticalAlignment = Alignment.CenterVertically
+                        .minimumInteractiveComponentSize()
+                        .clip(OneBoxDesignSystem.chipShape)
+                        .clickable(role = Role.Button) { showManageIcon = !showManageIcon }
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
                         modifier = Modifier.size(16.dp),
@@ -178,7 +189,7 @@ fun <T : Any> DataMultipleSelector(
                             com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNote
                         },
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = if (showManageIcon) {
@@ -186,13 +197,13 @@ fun <T : Any> DataMultipleSelector(
                         } else {
                             stringResource(com.shifenmiao.core.R.string.manage)
                         },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         val state = rememberLazyStaggeredGridState()
         LaunchedEffect(value, entries) {
             delay(300)
@@ -202,39 +213,34 @@ fun <T : Any> DataMultipleSelector(
             }
         }
 
+        val gridMaxHeight by animateDpAsState(
+            targetValue = if (expanded) 52.dp * newSpanCount else 36.dp,
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "dataMultipleSelectorGridHeight",
+        )
         LazyHorizontalStaggeredGrid(
             verticalArrangement = Arrangement.spacedBy(
                 space = 8.dp,
-                alignment = Alignment.CenterVertically
+                alignment = Alignment.CenterVertically,
             ),
             state = state,
             horizontalItemSpacing = 8.dp,
-            rows = StaggeredGridCells.Adaptive(30.dp),
+            rows = StaggeredGridCells.Adaptive(32.dp),
             modifier = Modifier
-                .heightIn(
-                    max = animateDpAsState(
-                        if (expanded) {
-                            54.dp * newSpanCount
-                        } else 32.dp
-                    ).value
-                )
+                .heightIn(max = gridMaxHeight)
                 .fadingEdges(
                     scrollableState = state,
                     isVertical = false,
-                    spanCount = newSpanCount
+                    spanCount = newSpanCount,
                 ),
         ) {
             items(entries) { entry ->
                 val selected by remember(entry, value) {
-                    derivedStateOf {
-                        entry in value
-                    }
+                    derivedStateOf { entry in value }
                 }
                 val currentText = itemContentText(entry)
-                FilterChip(
-                    modifier = Modifier.height(32.dp),
+                GlassFilterChip(
                     selected = selected,
-                    border = null,
                     onClick = {
                         val newValue = if (selected) {
                             value.toMutableList().apply { remove(entry) }
@@ -246,7 +252,7 @@ fun <T : Any> DataMultipleSelector(
                     label = {
                         Text(
                             text = currentText,
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     },
                     leadingIcon = if (selected) {
@@ -254,8 +260,7 @@ fun <T : Any> DataMultipleSelector(
                             Icon(
                                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                                 contentDescription = null,
-                                modifier = Modifier
-                                    .size(14.dp)
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     } else null,
@@ -263,68 +268,79 @@ fun <T : Any> DataMultipleSelector(
                         {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
-                                    contentDescription = null,
+                                Box(
                                     modifier = Modifier
-                                        .size(14.dp)
-                                        .clickable {
-                                            editItem.value = entry
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Button) {
+                                            editItem = entry
+                                            editInitialText = currentText
                                             showEditItemDialog = true
-                                        }
-                                )
-                                Icon(
-                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
-                                    contentDescription = null,
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
+                                        contentDescription = stringResource(com.t8rin.imagetoolbox.core.resources.R.string.edit),
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                                Box(
                                     modifier = Modifier
-                                        .size(18.dp)
-                                        .clickable {
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .clickable(role = Role.Button) {
                                             onDeleteChange(entry)
-                                        }
-                                )
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                                        contentDescription = stringResource(com.t8rin.imagetoolbox.core.resources.R.string.delete),
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
                             }
                         }
                     } else null,
-
                     shape = shape,
+                    glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                        selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                 )
             }
         }
     }
 
     if (showNewItemDialog) {
-        newItemText.value = ""
         NewItemDialog(
-            newItemText = newItemText,
+            initialText = "",
             onDismiss = { showNewItemDialog = false },
             onConfirm = { newValue ->
                 onNewItemChange(newValue)
                 showNewItemDialog = false
-            }
+            },
         )
     }
-    if (showEditItemDialog && editItem.value != null) {
-        newItemText.value = itemContentText(editItem.value!!)
+    val currentEditItem = editItem
+    if (showEditItemDialog && currentEditItem != null) {
         NewItemDialog(
-            newItemText = newItemText,
-            onDismiss = {
-                showEditItemDialog = false
-            },
+            initialText = editInitialText,
+            onDismiss = { showEditItemDialog = false },
             onConfirm = { newValue ->
-                onEditItemChange(editItem.value!!, newValue)
+                onEditItemChange(currentEditItem, newValue)
                 showEditItemDialog = false
             },
-            isEdit = true
+            isEdit = true,
         )
     }
 }
@@ -333,17 +349,18 @@ fun <T : Any> DataMultipleSelector(
 fun NewItemDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    newItemText: MutableState<String>,
-    isEdit: Boolean = false
+    initialText: String = "",
+    isEdit: Boolean = false,
 ) {
+    val textState = rememberTextFieldState(initialText = initialText)
     EnhancedAlertDialog(
         visible = true,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismiss,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = if (isEdit) {
@@ -351,7 +368,7 @@ fun NewItemDialog(
                     } else {
                         com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNewLabel
                     },
-                    contentDescription = null
+                    contentDescription = null,
                 )
                 Text(
                     text = if (isEdit) {
@@ -359,34 +376,29 @@ fun NewItemDialog(
                     } else {
                         stringResource(com.t8rin.imagetoolbox.core.resources.R.string.create_new)
                     },
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
             }
         },
         text = {
             OneBoxOutlinedTextField(
-                value = newItemText.value,
-                onValueChange = {
-                    newItemText.value = it
-                },
+                state = textState,
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
         },
         confirmButton = {
             OnePrimaryButton(
                 text = stringResource(com.shifenmiao.core.R.string.button_confirm),
-                onClick = {
-                    onConfirm(newItemText.value)
-                },
-                enabled = newItemText.value.isNotBlank()
+                onClick = { onConfirm(textState.text.toString()) },
+                enabled = textState.text.isNotBlank(),
             )
         },
         dismissButton = {
             OneSecondaryButton(
                 text = stringResource(com.shifenmiao.core.R.string.button_cancel),
-                onClick = onDismiss
+                onClick = onDismiss,
             )
-        }
+        },
     )
 }

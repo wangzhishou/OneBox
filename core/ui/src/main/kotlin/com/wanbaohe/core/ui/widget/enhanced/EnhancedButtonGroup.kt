@@ -46,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
@@ -199,7 +198,8 @@ fun EnhancedButtonGroup(
         inactiveButtonColor = inactiveButtonColor,
         activeButtonColor = activeButtonColor,
         isScrollable = isScrollable,
-        contentPadding = contentPadding
+        contentPadding = contentPadding,
+        multiSelect = false,
     )
 }
 
@@ -219,7 +219,9 @@ fun <T> EnhancedButtonGroup(
 ) {
     val selectedIndices by remember(values, entries) {
         derivedStateOf {
-            values.mapTo(mutableSetOf()) { entries.indexOf(it) }
+            values.mapNotNullTo(mutableSetOf()) {
+                entries.indexOf(it).takeIf { idx -> idx >= 0 }
+            }
         }
     }
 
@@ -250,7 +252,8 @@ fun <T> EnhancedButtonGroup(
         inactiveButtonColor = inactiveButtonColor,
         activeButtonColor = activeButtonColor,
         isScrollable = isScrollable,
-        contentPadding = contentPadding
+        contentPadding = contentPadding,
+        multiSelect = true,
     )
 }
 
@@ -266,7 +269,8 @@ fun EnhancedButtonGroup(
     inactiveButtonColor: Color = MaterialTheme.colorScheme.surface,
     activeButtonColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     isScrollable: Boolean = true,
-    contentPadding: PaddingValues = DefaultContentPadding
+    contentPadding: PaddingValues = DefaultContentPadding,
+    multiSelect: Boolean = selectedIndices.size > 1,
 ) {
     val disabledColor = MaterialTheme.colorScheme.onSurface
         .copy(alpha = 0.38f)
@@ -281,7 +285,6 @@ fun EnhancedButtonGroup(
     val unselectedColor = inactiveButtonColor.takeIf {
         it != MaterialTheme.colorScheme.surface
     }
-    val isMultiSelect = selectedIndices.size > 1
 
     ProvideTextStyle(
         value = LocalTextStyle.current.copy(
@@ -290,7 +293,7 @@ fun EnhancedButtonGroup(
         )
     ) {
         Column(
-            modifier = modifier.alpha(if (enabled) 1f else 0.55f),
+            modifier = modifier,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -303,7 +306,7 @@ fun EnhancedButtonGroup(
                 val sharedLabel: @Composable (Int) -> Unit = { itemContent(it) }
                 val rowContentPadding =
                     if (isScrollable) DefaultContentPadding else contentPadding
-                if (isMultiSelect) {
+                if (multiSelect) {
                     GlassSegmentedButtonRow(
                         options = (0 until itemCount).toList(),
                         selectedOptions = selectedIndices,
@@ -315,6 +318,7 @@ fun EnhancedButtonGroup(
                         unselectedColor = unselectedColor ?: Color.Transparent,
                         contentPadding = rowContentPadding,
                         hugContent = isScrollable,
+                        enabled = enabled,
                     )
                 } else {
                     GlassSegmentedButtonRow(
@@ -328,6 +332,7 @@ fun EnhancedButtonGroup(
                         unselectedColor = unselectedColor ?: Color.Transparent,
                         contentPadding = rowContentPadding,
                         hugContent = isScrollable,
+                        enabled = enabled,
                     )
                 }
             }

@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
@@ -57,16 +58,16 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.utils.provider.ProvideContainerDefaults
 import com.wanbaohe.core.ui.widget.enhanced.hapticsClickable
 import com.wanbaohe.core.ui.widget.enhanced.hapticsCombinedClickable
 import com.wanbaohe.core.ui.widget.icon_shape.IconShapeContainer
 import com.wanbaohe.core.ui.widget.icon_shape.IconShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.container
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -83,7 +84,7 @@ fun PreferenceItemOverload(
     endIcon: (@Composable () -> Unit)? = null,
     badge: (@Composable RowScope.() -> Unit)? = null,
     shape: Shape = OneBoxDesignSystem.listRowShape,
-    pressedShape: Shape = OneBoxDesignSystem.compactBadgeShape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     color: Color = Color.Unspecified,
     contentColor: Color = contentColorFor(backgroundColor = color),
     overrideIconShapeContentColor: Boolean = false,
@@ -111,7 +112,8 @@ fun PreferenceItemOverload(
         val animatedShape = shapeByInteraction(
             shape = shape,
             pressedShape = pressedShape,
-            interactionSource = interactionSource
+            interactionSource = interactionSource,
+            enabled = enabled,
         )
         Card(
             shape = animatedShape,
@@ -121,7 +123,13 @@ fun PreferenceItemOverload(
                     resultPadding = 0.dp,
                     color = color
                 )
-                .alpha(animateFloatAsState(targetValue = if (enabled) 1f else 0.5f).value),
+                .alpha(
+                    animateFloatAsState(
+                        targetValue = if (enabled) 1f else DisabledAlpha,
+                        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                        label = "preferenceItemEnabledAlpha",
+                    ).value
+                ),
             colors = CardDefaults.cardColors(
                 containerColor = Color.Transparent,
                 contentColor = contentColor

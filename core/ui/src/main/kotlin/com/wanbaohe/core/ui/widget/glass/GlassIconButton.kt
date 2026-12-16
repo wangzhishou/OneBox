@@ -221,7 +221,6 @@ fun GlassOutlinedIconButton(
     enabled: Boolean = true,
     shape: Shape = IconButtonDefaults.outlinedShape,
     colors: IconButtonColors = IconButtonDefaults.outlinedIconButtonColors(),
-    @Suppress("UNUSED_PARAMETER")
     border: BorderStroke? = IconButtonDefaults.outlinedIconButtonBorder(enabled),
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Regular,
@@ -241,7 +240,7 @@ fun GlassOutlinedIconButton(
                     color = colors.containerColor(enabled = enabled)
                 )
             ),
-            border = null,
+            border = border,
             interactionSource = interactionSource,
             content = content,
         )
@@ -252,7 +251,7 @@ fun GlassOutlinedIconButton(
     val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContentColor = colors.contentColor(enabled = enabled)
     val glassColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
-        Color.Transparent,
+        MaterialTheme.colorScheme.surfaceContainer,
     )
 
     Box(

@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -55,7 +53,6 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
  * @param shape        容器形状
  * @param borderWidth  描边宽度
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassTopAppBar(
     title: @Composable () -> Unit,
@@ -80,6 +77,7 @@ fun GlassTopAppBar(
             modifier = modifier,
             navigationIcon = navigationIcon,
             actions = actions,
+            expandedHeight = height,
             windowInsets = windowInsets,
             colors = colors,
             scrollBehavior = scrollBehavior,
@@ -95,10 +93,10 @@ fun GlassTopAppBar(
         actionIconContentColor = Color.Unspecified,
     )
 
+    // 高度交由内部 TopAppBar 的 expandedHeight + windowInsets 自然决定，避免固定 height 挤压裁切状态栏区域。
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(height)
             .glassControlStyle(
                 style = style,
                 backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
@@ -113,6 +111,7 @@ fun GlassTopAppBar(
                 modifier = Modifier.fillMaxWidth(),
                 navigationIcon = navigationIcon,
                 actions = actions,
+                expandedHeight = height,
                 windowInsets = windowInsets,
                 colors = transparentColors,
                 scrollBehavior = scrollBehavior,

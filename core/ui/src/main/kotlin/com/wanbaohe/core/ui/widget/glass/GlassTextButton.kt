@@ -21,6 +21,9 @@ package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonColors
@@ -29,9 +32,12 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -94,34 +100,51 @@ fun GlassTextButton(
 
     @Suppress("NAME_SHADOWING")
     val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isFocused by interactionSource.collectIsFocusedAsState()
     val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(color)
     val resolvedContentColor = colors.contentColor(enabled = enabled).takeIfSpecifiedOrElse(contentColor)
+    val disabledContentColor = colors.contentColor(enabled = false).takeIfSpecifiedOrElse(
+        resolvedContentColor.copy(alpha = 0.38f),
+    )
+    // 保持 TextButton 低视觉权重：常态透明，按压或聚焦时再浮现轻玻璃高亮。
+    val showGlassHighlight = enabled && (isPressed || isFocused)
 
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        TextButton(
-            onClick = onClick,
-            modifier = modifier.glassControlStyle(
-                style = style,
-                backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
-                shape = shape,
-                color = resolvedContainerColor,
-                borderWidth = borderWidth,
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+        propagateMinConstraints = true,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            TextButton(
+                onClick = onClick,
+                modifier = if (showGlassHighlight) {
+                    Modifier.glassControlStyle(
+                        style = style,
+                        backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
+                        shape = shape,
+                        color = resolvedContainerColor,
+                        borderWidth = borderWidth,
+                        enabled = enabled,
+                    )
+                } else {
+                    Modifier
+                },
                 enabled = enabled,
-            ),
-            enabled = enabled,
-            shape = shape,
-            colors = ButtonDefaults.textButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = resolvedContentColor,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = resolvedContentColor.copy(alpha = 0.38f),
-            ),
-            elevation = null,
-            border = border,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content,
-        )
+                shape = shape,
+                colors = ButtonDefaults.textButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = resolvedContentColor,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = disabledContentColor,
+                ),
+                elevation = null,
+                border = border,
+                contentPadding = contentPadding,
+                interactionSource = interactionSource,
+                content = content,
+            )
+        }
     }
 }
 

@@ -27,8 +27,10 @@ package com.wanbaohe.core.ui.widget.enhanced
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.sizeIn
@@ -36,21 +38,25 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -61,9 +67,6 @@ import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.modifier.containerFabBorder
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun EnhancedFloatingActionButton(
@@ -76,79 +79,118 @@ fun EnhancedFloatingActionButton(
     interactionSource: MutableInteractionSource? = remember { MutableInteractionSource() },
     content: @Composable RowScope.() -> Unit
 ) {
-    val width by animateDpAsState(type.width)
-    val height by animateDpAsState(type.height)
+    val spatialDpSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
+    val effectsColorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val width by animateDpAsState(
+        targetValue = type.width,
+        animationSpec = spatialDpSpec,
+        label = "enhancedFabWidth",
+    )
+    val height by animateDpAsState(
+        targetValue = type.height,
+        animationSpec = spatialDpSpec,
+        label = "enhancedFabHeight",
+    )
+    val animatedContainerColor by animateColorAsState(
+        targetValue = containerColor,
+        animationSpec = effectsColorSpec,
+        label = "enhancedFabContainerColor",
+    )
+    val animatedContentColor by animateColorAsState(
+        targetValue = contentColor,
+        animationSpec = effectsColorSpec,
+        label = "enhancedFabContentColor",
+    )
     val haptics = LocalHapticFeedback.current
     val focus = LocalFocusManager.current
+    val realInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val enabled = onClick != null || onLongClick != null
 
     val shape = shapeByInteraction(
         shape = type.shape(),
         pressedShape = AutoCornersShape(max(width, height) / 8),
-        interactionSource = interactionSource
+        interactionSource = realInteractionSource,
+        enabled = enabled,
     )
 
-    val realInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
-
-    LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
-        if (onLongClick != null) {
-            val viewConfiguration = LocalViewConfiguration.current
-
-            LaunchedEffect(realInteractionSource) {
-                var isLongClick = false
-
-                realInteractionSource.interactions.collectLatest { interaction ->
-                    when (interaction) {
-                        is PressInteraction.Press -> {
-                            isLongClick = false
-                            delay(viewConfiguration.longPressTimeoutMillis.milliseconds)
-                            isLongClick = true
-                            onLongClick()
+    Box(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
+            if (onLongClick == null) {
+                FloatingActionButton(
+                    onClick = {
+                        if (onClick != null) {
+                            onClick()
                             focus.clearFocus()
-                            haptics.longPress()
+                            haptics.press()
                         }
-
-                        is PressInteraction.Release -> {
-                            if (!isLongClick && onClick != null) {
-                                onClick()
+                    },
+                    modifier = Modifier
+                        .sizeIn(minWidth = width, minHeight = height)
+                        .containerFabBorder(
+                            shape = shape,
+                            autoElevation = 0.dp
+                        ),
+                    elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
+                    contentColor = animatedContentColor,
+                    shape = shape,
+                    containerColor = animatedContainerColor,
+                    interactionSource = realInteractionSource,
+                    content = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = content
+                        )
+                    }
+                )
+            } else {
+                Surface(
+                    modifier = Modifier
+                        .sizeIn(minWidth = width, minHeight = height)
+                        .containerFabBorder(
+                            shape = shape,
+                            autoElevation = 0.dp
+                        )
+                        .clip(shape)
+                        .combinedClickable(
+                            interactionSource = realInteractionSource,
+                            indication = LocalIndication.current,
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = {
+                                if (onClick != null) {
+                                    onClick()
+                                    focus.clearFocus()
+                                    haptics.press()
+                                }
+                            },
+                            onLongClick = {
+                                onLongClick()
                                 focus.clearFocus()
-                                haptics.press()
-                            }
-                        }
-
-                        is PressInteraction.Cancel -> {
-                            isLongClick = false
+                                haptics.longPress()
+                            },
+                        ),
+                    shape = shape,
+                    color = animatedContainerColor,
+                    contentColor = animatedContentColor,
+                    shadowElevation = 0.dp,
+                ) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides animatedContentColor,
+                        LocalTextStyle provides MaterialTheme.typography.labelLarge,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                content = content,
+                            )
                         }
                     }
                 }
             }
         }
-
-        FloatingActionButton(
-            onClick = {
-                if (onLongClick == null && onClick != null) {
-                    onClick()
-                    focus.clearFocus()
-                    haptics.longPress()
-                }
-            },
-            modifier = modifier
-                .sizeIn(minWidth = width, minHeight = height)
-                .containerFabBorder(
-                    shape = shape,
-                    autoElevation = 0.dp
-                ),
-            elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
-            contentColor = animateColorAsState(contentColor).value,
-            shape = shape,
-            containerColor = animateColorAsState(containerColor).value,
-            interactionSource = realInteractionSource,
-            content = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = content
-                )
-            }
-        )
     }
 }
 

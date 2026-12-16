@@ -50,10 +50,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 private val DefaultStartTransition: AnimatedContentTransitionScope<ImageVector>.() -> ContentTransform =
@@ -79,7 +78,7 @@ fun PreferenceItem(
     startIcon: ImageVector? = null,
     endIcon: ImageVector? = null,
     shape: Shape = OneBoxDesignSystem.listRowShape,
-    pressedShape: Shape = OneBoxDesignSystem.compactBadgeShape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     containerColor: Color = Color.Unspecified,
     contentColor: Color = contentColorFor(backgroundColor = containerColor),
     overrideIconShapeContentColor: Boolean = false,

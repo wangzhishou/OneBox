@@ -80,6 +80,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
+import com.wanbaohe.core.ui.widget.modifier.AutoCircleShape
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 
@@ -121,7 +122,7 @@ object OneBoxDesignSystem {
     val compactBadgeShape: Shape
         @Composable get() = AutoCornersShape(mediumRadius)
     val pillShape: Shape
-        @Composable get() = AutoCornersShape(pillRadius)
+        @Composable get() = AutoCircleShape()
     /**
      * 全项目 chip 统一圆角：和卡片/列表行的 16.dp 对齐。
      * chip 高度通常只有 28-32dp，16.dp 圆角在实际渲染时已接近胶囊，

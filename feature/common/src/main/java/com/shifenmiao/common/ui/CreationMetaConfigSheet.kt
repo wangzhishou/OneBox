@@ -124,7 +124,6 @@ fun CreationMetaConfigSheet(
             }
         )
     }
-    val newCategoryName = remember { mutableStateOf("") }
     val selectedTab = remember(selectedTabName, showCategorySection) {
         runCatching { CreationConfigTab.valueOf(selectedTabName) }
             .getOrElse { if (showCategorySection) CreationConfigTab.Categories else CreationConfigTab.Tools }
@@ -353,9 +352,7 @@ fun CreationMetaConfigSheet(
     )
 
     if (showAddDialog) {
-        newCategoryName.value = ""
         NewItemDialog(
-            newItemText = newCategoryName,
             onDismiss = { showAddDialog = false },
             onConfirm = { name ->
                 onAddCategory(name)
