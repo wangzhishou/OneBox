@@ -28,7 +28,6 @@ package com.wanbaohe.core.ui.widget.enhanced
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -71,6 +70,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -232,18 +232,21 @@ fun EnhancedDropdownMenu(
     val settings = LocalSettingsState.current
     val backdrop = overlayBackdrop()
     val backdropProgress = remember { Animatable(0f) }
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(expanded) {
         backdropProgress.animateTo(
             targetValue = if (expanded) 1f else 0f,
-            animationSpec = tween(if (expanded) 180 else 140)
+            animationSpec = effectsSpec
         )
     }
     HoldOverlayBlur(backdrop) { backdropProgress.value }
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val windowSize = LocalWindowInfo.current.containerSize
 
-    val startPadding = contentPadding.calculateStartPadding(LayoutDirection.Ltr)
-    val endPadding = contentPadding.calculateEndPadding(LayoutDirection.Ltr)
+    val startPadding = contentPadding.calculateStartPadding(layoutDirection)
+    val endPadding = contentPadding.calculateEndPadding(layoutDirection)
     // 气泡主体被箭头切掉一侧 [BUBBLE_ARROW_SIZE]：那一侧补回箭头高度，
     // 内容在气泡主体里的上下留白才和另一侧一致，而不是只有 2dp。
     val topPadding = contentPadding.calculateTopPadding() +
@@ -367,13 +370,13 @@ fun EnhancedDropdownMenu(
         ) {
             AnimatedVisibility(
                 visibleState = transition,
-                enter = fadeIn(tween(180)) + scaleIn(
-                    animationSpec = tween(180),
+                enter = fadeIn(effectsSpec) + scaleIn(
+                    animationSpec = spatialSpec,
                     initialScale = .96f,
                     transformOrigin = menuTransformOrigin
                 ),
-                exit = fadeOut(tween(140)) + scaleOut(
-                    animationSpec = tween(140),
+                exit = fadeOut(effectsSpec) + scaleOut(
+                    animationSpec = spatialSpec,
                     targetScale = .98f,
                     transformOrigin = menuTransformOrigin
                 )

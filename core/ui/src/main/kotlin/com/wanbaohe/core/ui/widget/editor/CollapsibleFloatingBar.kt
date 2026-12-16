@@ -30,14 +30,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -62,20 +61,28 @@ fun CollapsibleFloatingBar(
     collapseIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .glassBackground(
-                style = GlassStyle.None,
+                style = GlassStyle.Regular,
                 shape = ShapeDefaults.circle,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
             .padding(horizontal = 2.dp),
     ) {
         AnimatedVisibility(
             visible = expanded,
-            enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
-            exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(),
+            enter = expandHorizontally(
+                animationSpec = spatialSpec,
+                expandFrom = Alignment.End,
+            ) + fadeIn(effectsSpec),
+            exit = shrinkHorizontally(
+                animationSpec = spatialSpec,
+                shrinkTowards = Alignment.End,
+            ) + fadeOut(effectsSpec),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 content()

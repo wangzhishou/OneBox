@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -63,6 +64,7 @@ fun GlassOutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     color: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     style: GlassStyle = GlassStyle.Regular,
@@ -77,6 +79,14 @@ fun GlassOutlinedButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    @Suppress("NAME_SHADOWING")
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled) {
         val resolvedBorder = border ?: if (borderWidth > 0.dp) {
@@ -95,7 +105,7 @@ fun GlassOutlinedButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = colors ?: ButtonDefaults.outlinedButtonColors(
                 containerColor = if (color == MaterialTheme.colorScheme.surface) {
                     Color.Transparent
@@ -113,8 +123,6 @@ fun GlassOutlinedButton(
         return
     }
 
-    @Suppress("NAME_SHADOWING")
-    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(color)
     val resolvedContentColor = colors.contentColor(enabled = enabled).takeIfSpecifiedOrElse(contentColor)
     val disabledContentColor = colors.contentColor(enabled = false).takeIfSpecifiedOrElse(
@@ -132,13 +140,13 @@ fun GlassOutlinedButton(
                 modifier = Modifier.glassControlStyle(
                     style = style,
                     backgroundAlpha = (style.backgroundAlpha + 0.02f).coerceAtMost(1f),
-                    shape = shape,
+                    shape = animatedShape,
                     color = resolvedContainerColor,
                     borderWidth = borderWidth,
                     enabled = enabled,
                 ),
                 enabled = enabled,
-                shape = shape,
+                shape = animatedShape,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = resolvedContentColor,

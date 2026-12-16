@@ -54,10 +54,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.material3.MaterialTheme
 import com.t8rin.imagetoolbox.core.domain.utils.autoCast
 import com.t8rin.imagetoolbox.core.settings.domain.model.ShapeType
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.core.ui.utils.animation.lessSpringySpec
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -214,7 +214,7 @@ object ShapeDefaults {
                 density = this
             ).toDp()
         },
-        animationSpec = lessSpringySpec()
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     ).value
 
 }
@@ -365,7 +365,7 @@ internal typealias ShapeAnimatable = Animatable<Float, AnimationVector1D>
 @Composable
 internal fun rememberAnimatedShape(
     currentShape: CornerBasedShape,
-    animationSpec: FiniteAnimationSpec<Float> = lessSpringySpec(),
+    animationSpec: FiniteAnimationSpec<Float> = MaterialTheme.motionScheme.fastSpatialSpec(),
 ): AnimatedShape {
     val density = LocalDensity.current
     val shapesType = LocalSettingsState.current.shapesType
@@ -406,7 +406,7 @@ internal fun rememberAnimatedShape(
 @Composable
 fun animateShape(
     targetValue: CornerBasedShape,
-    animationSpec: FiniteAnimationSpec<Float> = lessSpringySpec(),
+    animationSpec: FiniteAnimationSpec<Float> = MaterialTheme.motionScheme.fastSpatialSpec(),
 ): Shape = rememberAnimatedShape(
     currentShape = targetValue,
     animationSpec = animationSpec

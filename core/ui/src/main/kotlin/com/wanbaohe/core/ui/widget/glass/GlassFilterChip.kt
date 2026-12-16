@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
@@ -68,6 +71,7 @@ fun GlassFilterChip(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     shape: Shape = OneBoxDesignSystem.chipShape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     colors: SelectableChipColors = FilterChipDefaults.filterChipColors(),
     elevation: SelectableChipElevation? = FilterChipDefaults.filterChipElevation(),
     @Suppress("UNUSED_PARAMETER")
@@ -87,6 +91,13 @@ fun GlassFilterChip(
     selectedSurfaceStyle: GlassStyle? = null,
 ) {
     val settingsState = LocalSettingsState.current
+    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = resolvedInteractionSource,
+        enabled = enabled,
+    )
     // 指定选中表面层级时，使用和 GlassCard 相同的玻璃与平涂底色。
     val usesSurfaceStyle = enabled && selectedSurfaceStyle != null
     val materialColors = FilterChipDefaults.filterChipColors()
@@ -138,7 +149,7 @@ fun GlassFilterChip(
                 enabled = enabled,
                 leadingIcon = leadingIcon,
                 trailingIcon = trailingIcon,
-                shape = shape,
+                shape = animatedShape,
                 colors = colors.copy(
                     containerColor = if (usesDefaultContainerColors) {
                         flatGlassContainerColor(
@@ -190,7 +201,7 @@ fun GlassFilterChip(
                 border = null,
                 horizontalArrangement = horizontalArrangement,
                 contentPadding = contentPadding,
-                interactionSource = interactionSource,
+                interactionSource = resolvedInteractionSource,
             )
         } else {
             val containerColor = if (selected) resolvedSelectedGlassColor else glassContainerColor
@@ -198,7 +209,7 @@ fun GlassFilterChip(
                 val surfaceStyle = if (selected) selectedSurfaceStyle ?: style else style
                 modifier.glassSimpleStyle(
                     style = surfaceStyle,
-                    shape = shape,
+                    shape = animatedShape,
                     color = containerColor,
                     borderWidth = glassBorderWidth,
                 )
@@ -206,7 +217,7 @@ fun GlassFilterChip(
                 modifier.glassSelectionBackground(
                     selected = selected,
                     style = style,
-                    shape = shape,
+                    shape = animatedShape,
                     color = containerColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
@@ -230,13 +241,13 @@ fun GlassFilterChip(
                 enabled = enabled,
                 leadingIcon = leadingIcon,
                 trailingIcon = trailingIcon,
-                shape = shape,
+                shape = animatedShape,
                 colors = resolvedColors,
                 elevation = elevation,
                 border = null,
                 horizontalArrangement = horizontalArrangement,
                 contentPadding = contentPadding,
-                interactionSource = interactionSource,
+                interactionSource = resolvedInteractionSource,
             )
         }
     }

@@ -40,7 +40,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 毛玻璃风格 [IconButton]（标准变体，无填充）—— 参数与 M3 对齐。
@@ -67,11 +70,20 @@ fun GlassIconButton(
     showBackground: Boolean = true,
     glassBorderWidth: Dp = 0.9.dp,
     shape: Shape = ThemeCorners(50),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
     val resolvedContainerColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
         MaterialTheme.colorScheme.surfaceContainer,
+    )
+    @Suppress("NAME_SHADOWING")
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
     )
 
     if (!settingsState.isGlassAlphaEnabled || !showBackground) {
@@ -95,14 +107,12 @@ fun GlassIconButton(
                 },
             ),
             interactionSource = interactionSource,
-            shape = shape,
+            shape = animatedShape,
             content = content,
         )
         return
     }
 
-    @Suppress("NAME_SHADOWING")
-    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContentColor = colors.contentColor(enabled = enabled)
 
     Box(
@@ -115,7 +125,7 @@ fun GlassIconButton(
                 modifier = Modifier.glassControlStyle(
                     style = style,
                     backgroundAlpha = style.backgroundAlpha,
-                    shape = shape,
+                    shape = animatedShape,
                     color = resolvedContainerColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
@@ -128,7 +138,7 @@ fun GlassIconButton(
                     disabledContentColor = colors.contentColor(enabled = false),
                 ),
                 interactionSource = interactionSource,
-                shape = shape,
+                shape = animatedShape,
                 content = content,
             )
         }
@@ -144,7 +154,8 @@ fun GlassFilledIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = IconButtonDefaults.filledShape,
+    shape: Shape = ThemeCorners(50),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     colors: IconButtonColors = IconButtonDefaults.filledIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -155,13 +166,21 @@ fun GlassFilledIconButton(
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    @Suppress("NAME_SHADOWING")
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled) {
         FilledIconButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = colors.copy(
                 containerColor = flatGlassContainerColor(
                     color = colors.containerColor(enabled = enabled)
@@ -173,8 +192,6 @@ fun GlassFilledIconButton(
         return
     }
 
-    @Suppress("NAME_SHADOWING")
-    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContentColor = colors.contentColor(enabled = enabled)
     val glassColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
         MaterialTheme.colorScheme.primaryContainer,
@@ -190,13 +207,13 @@ fun GlassFilledIconButton(
                 modifier = Modifier.glassControlStyle(
                     style = style,
                     backgroundAlpha = (style.backgroundAlpha + 0.10f).coerceAtMost(1f),
-                    shape = shape,
+                    shape = animatedShape,
                     color = glassColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
                 ),
                 enabled = enabled,
-                shape = shape,
+                shape = animatedShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = resolvedContentColor,
@@ -219,7 +236,8 @@ fun GlassOutlinedIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = IconButtonDefaults.outlinedShape,
+    shape: Shape = ThemeCorners(50),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     colors: IconButtonColors = IconButtonDefaults.outlinedIconButtonColors(),
     border: BorderStroke? = IconButtonDefaults.outlinedIconButtonBorder(enabled),
     interactionSource: MutableInteractionSource? = null,
@@ -228,13 +246,21 @@ fun GlassOutlinedIconButton(
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    @Suppress("NAME_SHADOWING")
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = interactionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled) {
         OutlinedIconButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = colors.copy(
                 containerColor = flatGlassContainerColor(
                     color = colors.containerColor(enabled = enabled)
@@ -247,8 +273,6 @@ fun GlassOutlinedIconButton(
         return
     }
 
-    @Suppress("NAME_SHADOWING")
-    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val resolvedContentColor = colors.contentColor(enabled = enabled)
     val glassColor = colors.containerColor(enabled = enabled).takeIfSpecifiedOrElse(
         MaterialTheme.colorScheme.surfaceContainer,
@@ -264,13 +288,13 @@ fun GlassOutlinedIconButton(
                 modifier = Modifier.glassControlStyle(
                     style = style,
                     backgroundAlpha = (style.backgroundAlpha + 0.03f).coerceAtMost(1f),
-                    shape = shape,
+                    shape = animatedShape,
                     color = glassColor,
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
                 ),
                 enabled = enabled,
-                shape = shape,
+                shape = animatedShape,
                 colors = IconButtonDefaults.outlinedIconButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = resolvedContentColor,

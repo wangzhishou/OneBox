@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 
@@ -154,6 +156,7 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     color: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(color),
     tonalElevation: Dp = 0.dp,
@@ -168,24 +171,31 @@ fun GlassSurface(
     val glassTint = if (color == Color.Transparent) Color.Unspecified else color
     val resolvedShadowElevation =
         if (settingsState.drawContainerShadows) shadowElevation else 0.dp
+    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = resolvedInteractionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled || style == GlassStyle.None) {
         // 底色交给与 GlassCard 同一套平涂, Surface 自身透明。关玻璃不跟白霜。
         Surface(
             onClick = onClick,
             modifier = modifier.glassFlatSurface(
-                shape = shape,
+                shape = animatedShape,
                 color = glassTint,
                 style = style,
             ),
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             color = Color.Transparent,
             contentColor = contentColor,
             tonalElevation = tonalElevation,
             shadowElevation = resolvedShadowElevation,
             border = border,
-            interactionSource = interactionSource,
+            interactionSource = resolvedInteractionSource,
             content = content,
         )
         return
@@ -195,18 +205,18 @@ fun GlassSurface(
         onClick = onClick,
         modifier = modifier.glassBackground(
             style = style,
-            shape = shape,
+            shape = animatedShape,
             color = glassTint,
             borderWidth = borderWidth,
         ),
         enabled = enabled,
-        shape = shape,
+        shape = animatedShape,
         color = Color.Transparent,
         contentColor = contentColor,
         tonalElevation = tonalElevation,
         shadowElevation = 0.dp,
         border = border,
-        interactionSource = interactionSource,
+        interactionSource = resolvedInteractionSource,
         content = content,
     )
 }

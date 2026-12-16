@@ -20,7 +20,6 @@
 package com.wanbaohe.core.ui.widget.glass
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -28,6 +27,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -41,6 +41,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * Glass-styled tonal icon button that stays as close as possible to Material3
@@ -51,7 +55,8 @@ fun GlassTonalIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = IconButtonDefaults.filledShape,
+    shape: Shape = ThemeCorners(50),
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     style: GlassStyle = GlassStyle.Medium,
@@ -59,21 +64,27 @@ fun GlassTonalIconButton(
     content: @Composable () -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
+    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = resolvedInteractionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled) {
         FilledTonalIconButton(
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = colors,
-            interactionSource = interactionSource,
+            interactionSource = resolvedInteractionSource,
             content = content,
         )
         return
     }
 
-    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val isPressed by resolvedInteractionSource.collectIsPressedAsState()
     val containerColor = colors.containerColor(enabled = enabled)
     val contentColor = colors.contentColor(enabled = enabled)
@@ -84,7 +95,7 @@ fun GlassTonalIconButton(
             isPressed -> (style.backgroundAlpha + 0.15f).coerceAtMost(1f)
             else -> (style.backgroundAlpha + 0.10f).coerceAtMost(1f)
         },
-        animationSpec = tween(durationMillis = if (isPressed) 140 else 220),
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "GlassTonalIconButtonBackgroundAlpha",
     )
 
@@ -98,14 +109,14 @@ fun GlassTonalIconButton(
                 modifier = Modifier.glassControlStyle(
                     style = style,
                     backgroundAlpha = animatedBackgroundAlpha,
-                    shape = shape,
+                    shape = animatedShape,
                     color = containerColor.takeIfSpecifiedOrElse(colors.contentColor(enabled = true)),
                     borderWidth = glassBorderWidth,
                     enabled = enabled,
                     showInnerHighlight = true,
                 ),
                 enabled = enabled,
-                shape = shape,
+                shape = animatedShape,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = contentColor,

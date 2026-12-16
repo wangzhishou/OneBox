@@ -93,7 +93,6 @@ import com.wanbaohe.core.ui.theme.ImageToolboxThemeForPreview
 import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.theme.harmonizeWithPrimary
 import com.wanbaohe.core.ui.theme.outlineVariant
-import com.wanbaohe.core.ui.utils.animation.lessSpringySpec
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestStoragePermission
 import com.wanbaohe.core.ui.utils.helper.EnPreview
@@ -164,17 +163,19 @@ fun ToastHost(
             transitionSpec = transitionSpec
         ) { data ->
             if (enableSwipes) {
+                val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
                 val reset: CoroutineScope.() -> Unit = {
                     launch {
                         alpha.animateTo(
                             targetValue = 1f,
-                            animationSpec = lessSpringySpec()
+                            animationSpec = effectsSpec
                         )
                     }
                     launch {
                         offsetX.animateTo(
                             targetValue = 0f,
-                            animationSpec = lessSpringySpec()
+                            animationSpec = spatialSpec
                         )
                     }
                 }

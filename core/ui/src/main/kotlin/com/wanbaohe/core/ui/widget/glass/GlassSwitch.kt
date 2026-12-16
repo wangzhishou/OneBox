@@ -86,7 +86,7 @@ fun GlassSwitch(
     style: GlassStyle = GlassStyle.Regular,
     shape: Shape = ThemeCorners(50),
     checkedGlassColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    uncheckedGlassColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    uncheckedGlassColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     glassBorderWidth: Dp = 0.9.dp,
 ) {
     val settingsState = LocalSettingsState.current

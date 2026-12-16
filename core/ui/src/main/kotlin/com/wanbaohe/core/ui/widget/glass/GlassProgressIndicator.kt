@@ -123,7 +123,14 @@ fun GlassLinearProgressIndicator(
     trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
     strokeCap: androidx.compose.ui.graphics.StrokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
     gapSize: Dp = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
-    drawStopIndicator: DrawScope.() -> Unit = {},
+    drawStopIndicator: DrawScope.() -> Unit = {
+        ProgressIndicatorDefaults.drawStopIndicator(
+            drawScope = this,
+            stopSize = ProgressIndicatorDefaults.LinearTrackStopIndicatorSize,
+            color = color,
+            strokeCap = strokeCap,
+        )
+    },
     style: GlassStyle = GlassStyle.Regular,
 ) {
     val settingsState = LocalSettingsState.current

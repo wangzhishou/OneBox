@@ -119,37 +119,35 @@ internal fun modifiedShapes(): Shapes {
     // 保留 M3 1.5 / Expressive 的圆角阶梯（4/8/12/16/20/24/28/32dp），
     // 全部经 AutoCornersShape 包装，保证主题圆角滑杆可平滑缩放到 0dp 矩形。
     return remember(shapes, shapesType) {
-        derivedStateOf {
-            shapes.copy(
-                extraSmall = AutoCornersShape(4.dp, shapesType),
-                small = AutoCornersShape(8.dp, shapesType),
-                medium = AutoCornersShape(OneBoxDesignSystem.smallRadius, shapesType),
-                large = AutoCornersShape(OneBoxDesignSystem.mediumRadius, shapesType),
-                extraLarge = AutoCornersShape(
-                    topStart = shapes.extraLarge.topStart,
-                    topEnd = shapes.extraLarge.topEnd,
-                    bottomEnd = shapes.extraLarge.bottomEnd,
-                    bottomStart = shapes.extraLarge.bottomStart,
-                    shapesType = shapesType
-                ),
-                largeIncreased = AutoCornersShape(OneBoxDesignSystem.largeRadius, shapesType),
-                extraLargeIncreased = AutoCornersShape(
-                    topStart = shapes.extraLargeIncreased.topStart,
-                    topEnd = shapes.extraLargeIncreased.topEnd,
-                    bottomEnd = shapes.extraLargeIncreased.bottomEnd,
-                    bottomStart = shapes.extraLargeIncreased.bottomStart,
-                    shapesType = shapesType
-                ),
-                extraExtraLarge = AutoCornersShape(
-                    topStart = shapes.extraExtraLarge.topStart,
-                    topEnd = shapes.extraExtraLarge.topEnd,
-                    bottomEnd = shapes.extraExtraLarge.bottomEnd,
-                    bottomStart = shapes.extraExtraLarge.bottomStart,
-                    shapesType = shapesType
-                )
+        shapes.copy(
+            extraSmall = AutoCornersShape(4.dp, shapesType),
+            small = AutoCornersShape(8.dp, shapesType),
+            medium = AutoCornersShape(OneBoxDesignSystem.smallRadius, shapesType),
+            large = AutoCornersShape(OneBoxDesignSystem.mediumRadius, shapesType),
+            extraLarge = AutoCornersShape(
+                topStart = shapes.extraLarge.topStart,
+                topEnd = shapes.extraLarge.topEnd,
+                bottomEnd = shapes.extraLarge.bottomEnd,
+                bottomStart = shapes.extraLarge.bottomStart,
+                shapesType = shapesType
+            ),
+            largeIncreased = AutoCornersShape(OneBoxDesignSystem.largeRadius, shapesType),
+            extraLargeIncreased = AutoCornersShape(
+                topStart = shapes.extraLargeIncreased.topStart,
+                topEnd = shapes.extraLargeIncreased.topEnd,
+                bottomEnd = shapes.extraLargeIncreased.bottomEnd,
+                bottomStart = shapes.extraLargeIncreased.bottomStart,
+                shapesType = shapesType
+            ),
+            extraExtraLarge = AutoCornersShape(
+                topStart = shapes.extraExtraLarge.topStart,
+                topEnd = shapes.extraExtraLarge.topEnd,
+                bottomEnd = shapes.extraExtraLarge.bottomEnd,
+                bottomStart = shapes.extraExtraLarge.bottomStart,
+                shapesType = shapesType
             )
-        }
-    }.value
+        )
+    }
 }
 
 @Composable
@@ -157,37 +155,35 @@ internal fun modifiedColorScheme(): ColorScheme {
     val scheme = MaterialTheme.colorScheme
 
     return remember(scheme) {
-        derivedStateOf {
-            val isLight = scheme.surface.luminance() > 0.5f
-            val (primaryContainer, onPrimaryContainer) = guardContainerPair(
-                container = scheme.primaryContainer,
-                content = scheme.onPrimaryContainer,
-                isLight = isLight,
-            )
-            val (secondaryContainer, onSecondaryContainer) = guardContainerPair(
-                container = scheme.secondaryContainer,
-                content = scheme.onSecondaryContainer,
-                isLight = isLight,
-            )
-            val (tertiaryContainer, onTertiaryContainer) = guardContainerPair(
-                container = scheme.tertiaryContainer,
-                content = scheme.onTertiaryContainer,
-                isLight = isLight,
-            )
-            scheme.copy(
-                primaryContainer = primaryContainer,
-                onPrimaryContainer = onPrimaryContainer,
-                secondaryContainer = secondaryContainer,
-                onSecondaryContainer = onSecondaryContainer,
-                tertiaryContainer = tertiaryContainer,
-                onTertiaryContainer = onTertiaryContainer,
-                errorContainer = scheme.errorContainer.blend(
-                    color = scheme.primary,
-                    fraction = 0.15f
-                ),
-            )
-        }
-    }.value
+        val isLight = scheme.surface.luminance() > 0.5f
+        val (primaryContainer, onPrimaryContainer) = guardContainerPair(
+            container = scheme.primaryContainer,
+            content = scheme.onPrimaryContainer,
+            isLight = isLight,
+        )
+        val (secondaryContainer, onSecondaryContainer) = guardContainerPair(
+            container = scheme.secondaryContainer,
+            content = scheme.onSecondaryContainer,
+            isLight = isLight,
+        )
+        val (tertiaryContainer, onTertiaryContainer) = guardContainerPair(
+            container = scheme.tertiaryContainer,
+            content = scheme.onTertiaryContainer,
+            isLight = isLight,
+        )
+        scheme.copy(
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+            secondaryContainer = secondaryContainer,
+            onSecondaryContainer = onSecondaryContainer,
+            tertiaryContainer = tertiaryContainer,
+            onTertiaryContainer = onTertiaryContainer,
+            errorContainer = scheme.errorContainer.blend(
+                color = scheme.primary,
+                fraction = 0.15f
+            ),
+        )
+    }
 }
 
 /**

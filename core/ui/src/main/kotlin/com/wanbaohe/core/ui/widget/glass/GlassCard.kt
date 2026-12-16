@@ -28,6 +28,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -36,6 +37,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 /**
  * 毛玻璃风格卡片 —— 非点击版本，参数风格尽量与 Material3 [Card] 对齐。
@@ -112,6 +116,7 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = CardDefaults.shape,
+    pressedShape: Shape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
     colors: CardColors? = null,
     elevation: CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
@@ -123,22 +128,29 @@ fun GlassCard(
 ) {
     val settingsState = LocalSettingsState.current
     val resolvedColors = colors ?: defaultGlassCardColors()
+    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = shape,
+        pressedShape = pressedShape,
+        interactionSource = resolvedInteractionSource,
+        enabled = enabled,
+    )
 
     if (!settingsState.isGlassAlphaEnabled || style == GlassStyle.None) {
         Card(
             onClick = onClick,
             modifier = modifier.glassFlatSurface(
-                shape = shape,
+                shape = animatedShape,
                 color = resolvedColors.containerColor,
                 style = style,
                 backgroundAlpha = containerAlpha,
             ),
             enabled = enabled,
-            shape = shape,
+            shape = animatedShape,
             colors = glassTransparentCardColors(resolvedColors),
             elevation = elevation,
             border = border,
-            interactionSource = interactionSource,
+            interactionSource = resolvedInteractionSource,
             content = content,
         )
         return
@@ -147,7 +159,7 @@ fun GlassCard(
     val glassModifier = modifier.glassSimpleStyle(
         style = style,
         backgroundAlpha = containerAlpha,
-        shape = shape,
+        shape = animatedShape,
         borderWidth = if (border == null) borderWidth else 0.dp,
         color = resolvedColors.containerColor,
     )
@@ -156,11 +168,11 @@ fun GlassCard(
         onClick = onClick,
         modifier = glassModifier,
         enabled = enabled,
-        shape = shape,
+        shape = animatedShape,
         colors = glassTransparentCardColors(resolvedColors),
         elevation = elevation,
         border = border,
-        interactionSource = interactionSource,
+        interactionSource = resolvedInteractionSource,
         content = content,
     )
 }
